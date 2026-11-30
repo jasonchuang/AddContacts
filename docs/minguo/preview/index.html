@@ -968,6 +968,7 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
     recruit: {
       freeBase: 0.15, freeCha: 0.55, freeMax: 0.85,         // 在野武將：基礎＋魅力/100×係數
       prisonerBase: 0.05, prisonerCha: 0.45, prisonerMax: 0.6, // 俘虜
+      rulerExecute: 0.4,                                        // 電腦俘虜敵方君主時斬首的機率（否則釋放）
     },
     // ---------- 難易度 ----------
     difficulty: {
@@ -1979,6 +1980,7 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
         if (!t || t.city !== city.id || !(t.status === 'prisoner' || (t.status === 'free' && !t.hidden))) {
           return fail('找不到登用對象');
         }
+        if (t.ruler) return fail('被俘的君主只能斬首或釋放');
         g.acted = true;
         const p = recruitChance(s, g, t);
         if (rand(s) < p) {
@@ -2041,6 +2043,7 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
       case 'execute': {
         const t = s.generals[cmd.target];
         if (!t || t.city !== city.id || t.status !== 'prisoner') return fail('找不到俘虜');
+        if (t.ruler) return ok(settleRuler(s, t, cmd.type === 'execute'));
         if (cmd.type === 'release') {
           t.status = 'free';
           t.hidden = false;
@@ -2314,6 +2317,7 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
     lines.push(summary);
     for (const l of lines) addLog(s, l, 'battle', ctx.parties);
     if (gone) destroyFaction(s, gone);
+    if (result === 'win' && atk.faction !== s.player) aiSettleRulers(s, atk.faction);
     const res = {
       result, retreated: ctx.result === 'retreat', summary, lines, frames: ctx.frames, atkLoss: ctx.A0 - A.troops, defLoss: ctx.D0 - D.troops,
       city: city.id, from: atk.from,
@@ -2363,12 +2367,40 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
     return oldOwner && citiesOf(s, oldOwner).length === 0 ? oldOwner : null;
   }
 
+  // 被俘的君主不能關押：只能斬首（對方由繼承人接任）或釋放（回到本國）
+  function capturedRulers(s, fid) {
+    return Object.values(s.generals).filter((g) => g.status === 'prisoner' && g.ruler && g.city && s.cities[g.city].owner === fid);
+  }
+  function settleRuler(s, t, execute) {
+    const fid = t.formerFaction, f = s.factions[fid];
+    const reigning = f && f.alive && f.ruler === t.name;
+    if (execute) {
+      if (reigning) { rulerDies(s, fid, `${t.name}被處斬了。`); return `處斬了${t.name}`; }
+      t.status = 'dead'; t.ruler = false; t.city = null;
+      addLog(s, `${t.name}被處斬了。`, 'major', fid ? [fid] : []);
+      return `處斬了${t.name}`;
+    }
+    const home = reigning ? citiesOf(s, fid).sort((a, b) => b.troops - a.troops)[0] : null;
+    if (home) {
+      joinFaction(t, fid, 100);
+      t.city = home.id;
+      addLog(s, `${t.name}獲釋，回到${home.name}。`, 'major', [fid]);
+      return `釋放了${t.name}，${t.name}回到${home.name}`;
+    }
+    t.ruler = false; t.status = 'free'; t.hidden = false;
+    return `釋放了${t.name}`;
+  }
+  // 電腦方（以及沒處理的玩家）當場決定被俘君主的去留
+  function aiSettleRulers(s, fid) {
+    for (const t of capturedRulers(s, fid)) settleRuler(s, t, rand(s) < T.recruit.rulerExecute);
+  }
+
   // 君主去世：由繼承人（資料指定，否則魅力最高者）接任
-  function rulerDies(s, fid) {
+  function rulerDies(s, fid, why) {
     const f = s.factions[fid];
     if (!f || !f.alive) return;
     const old = s.generals[f.ruler];
-    if (old) { old.status = 'dead'; old.ruler = false; old.city = null; addLog(s, `${old.name}去世了。`, 'major', [fid]); }
+    if (old) { old.status = 'dead'; old.ruler = false; old.city = null; addLog(s, why || `${old.name}去世了。`, 'major', [fid]); }
     const act = (g) => g && g.status === 'active' && g.faction === fid;
     let heir = (f.heirs || []).map((n) => s.generals[n]).find(act);
     if (!heir) heir = Object.values(s.generals).filter(act).sort((a, b) => b.cha - a.cha)[0];
@@ -2383,6 +2415,8 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
   function destroyFaction(s, fid) {
     const f = s.factions[fid];
     f.alive = false;
+    // 君主身亡又無人繼承時，剩下的城成為無主之地
+    for (const c of Object.values(s.cities)) if (c.owner === fid) c.owner = null;
     for (const g of Object.values(s.generals)) {
       if (g.faction === fid && g.status === 'active') {
         g.faction = null;
@@ -2417,6 +2451,7 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
   }
 
   function monthEnd(s) {
+    for (const fid of Object.keys(s.factions)) aiSettleRulers(s, fid);
     for (const c of Object.values(s.cities)) {
       if (!c.owner) {
         // 無主城緩慢恢復守軍
@@ -2489,7 +2524,7 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
   TK.Engine = {
     duel,
     destroyFaction, DIFFICULTY, diff, tradeQuote, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
-    MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, ensure,
+    MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
     maxDraft, recruitChance, powerOf, rand, rint, pick, clamp,
     UNITS, UNIT_KEYS, LAND, BEATS, FACILITY, APT_MULT, matchup, canDraft, emptyUnits, unitWeight, aptitude, mixOf, scaleMix, unitsTotal, mixName, fractions,
@@ -5814,7 +5849,7 @@ function svg(g, color, mode, t) {
       $('layer').append(win.shade);
     }
     const el = win.el;
-    if (!el.querySelector(':scope > .win-x')) {
+    if (!opts.noCancel && !el.querySelector(':scope > .win-x')) {
       el.prepend(h('button', { class: 'win-x', title: '關閉（Esc）', onclick: (e) => { e.stopPropagation(); if (win.onKey) win.onKey({ key: 'Escape' }); else { SND.cancel(); popWin(); } } }, '✕'));
     }
     if (opts.full) {
@@ -5896,7 +5931,7 @@ function svg(g, color, mode, t) {
     const m = makeMenu(items, (it) => it.act(), opts);
     el.append(m.ul);
     win.onKey = (e) => {
-      if (e.key === 'Escape') { SND.cancel(); popWin(); if (onCancel) onCancel(); return true; }
+      if (e.key === 'Escape') { if (opts.noCancel) return true; SND.cancel(); popWin(); if (onCancel) onCancel(); return true; }
       return m.onKey(e);
     };
     win.menu = m;
@@ -6501,7 +6536,7 @@ function svg(g, color, mode, t) {
       const idle = E.officers(S, c.id).some((g) => !g.acted);
       const why = '本城的武將本月都已行動了。';
       const adj = E.neighbors(S, c.id);
-      const cand = E.generalsIn(S, c.id, (g) => (g.status === 'free' && !g.hidden) || g.status === 'prisoner');
+      const cand = E.generalsIn(S, c.id, (g) => (g.status === 'free' && !g.hidden) || (g.status === 'prisoner' && !g.ruler));
       const pris = E.generalsIn(S, c.id, (g) => g.status === 'prisoner');
       const hasNonRuler = E.officers(S, c.id).some((g) => !g.ruler);
       for (const type of ['farm', 'commerce', 'order', 'defense', 'train']) {
@@ -6584,7 +6619,7 @@ function svg(g, color, mode, t) {
     closeAll();
     render();
     if (r.battle) {
-      playBattle(r.battle).then(() => { render(); checkOver(); });
+      playBattle(r.battle).then(() => { render(); rulerCaptiveFlow(checkOver); });
       return r;
     }
     if (r.live) {
@@ -6594,7 +6629,7 @@ function svg(g, color, mode, t) {
         atk: { faction: ctx.atk.faction, name: ctx.aName, commander: ctx.aCmd, generals: ctx.atk.generals.map((g) => g.name), troops: ctx.A0, units: ctx.aUnits },
         def: { faction: ctx.defOwner, name: ctx.dName, commander: ctx.dCmd, generals: ctx.defGens.map((g) => g.name), troops: ctx.D0, units: ctx.dUnits },
       };
-      playBattle(view, ctx).then(() => { render(); checkOver(); });
+      playBattle(view, ctx).then(() => { render(); rulerCaptiveFlow(checkOver); });
       return r;
     }
     const gain = (r.msg.match(/\+(\d+)/) || [])[1];
@@ -6762,11 +6797,32 @@ function svg(g, color, mode, t) {
     tableWin('賞賜：選擇武將（金 100）', genCols(null), genRows(list), (r) => run({ type: 'reward', city: c.id, target: r.g.id }, r.g, () => '謝主公厚賞！在下必定盡心效力。'), { side: genSide, width: 800, x: 200 });
   }
 
+  // 俘虜了敵方君主：當場決定斬首或釋放（不能關押、不能登用）
+  function rulerCaptiveFlow(done) {
+    const t = E.capturedRulers(S, S.player)[0];
+    if (!t) { done(); return; }
+    const f = S.factions[t.formerFaction];
+    const heirNote = f && f.alive ? `斬首後，${f.name}將由繼承人接任；釋放則${t.name}回到本國。` : '';
+    const decide = (exec) => {
+      popWin();
+      const msg = E.settleRuler(S, t, exec);
+      E.addLog(S, msg, 'info', [S.player]);
+      render();
+      say(exec ? null : t, exec ? `${msg}。` : '……今日之恩，他日必報。');
+      rulerCaptiveFlow(done);
+    };
+    say(t, `${t.name}被俘了。${heirNote}`);
+    menuWin(`處置被俘的君主：${t.name}`, [
+      { label: '斬首', act: () => decide(true) },
+      { label: '釋放', act: () => decide(false) },
+    ], null, { x: 620, y: 300, width: 320, noCancel: true, shade: true });
+  }
+
   function prisonerFlow(c, pris) {
     tableWin('俘虜', genCols(null), genRows(pris), (r) => {
       const t = r.g;
       menuWin(`處置${t.name}`, [
-        { label: '登用', off: !E.officers(S, c.id).some((g) => !g.acted), why: '沒有可派遣的武將。', act: () => recruitFlow(c, [t]) },
+        { label: '登用', off: t.ruler || !E.officers(S, c.id).some((g) => !g.acted), why: t.ruler ? '君主不會投降。' : '沒有可派遣的武將。', act: () => recruitFlow(c, [t]) },
         { label: '釋放', act: () => run({ type: 'release', city: c.id, target: t.id }, t, () => '……這份恩情，我記下了。') },
         { label: '處斬', act: () => confirmWin(`真的要處斬${t.name}嗎？`, () => run({ type: 'execute', city: c.id, target: t.id }, null, () => `${t.name}已被處斬。`)) },
       ], null, { x: 620, y: 300, width: 300 });
@@ -7561,13 +7617,13 @@ function svg(g, color, mode, t) {
 
   bind();
   // 供自動測試直接播放戰鬥畫面
-  TK.UI = { playBattle, state: () => S };
+  TK.UI = { playBattle, rulerCaptiveFlow, state: () => S };
   const start = () => showTitle();
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('24px Kai'), document.fonts.load('16px Body')]).then(start, start);
   else start();
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
-<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/11/27 22:43</div>
+<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/11/30 15:47</div>
 </body>
 </html>

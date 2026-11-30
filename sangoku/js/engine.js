@@ -757,6 +757,8 @@
   function destroyFaction(s, fid) {
     const f = s.factions[fid];
     f.alive = false;
+    // 君主身亡又無人繼承時，剩下的城成為無主之地
+    for (const c of Object.values(s.cities)) if (c.owner === fid) c.owner = null;
     for (const g of Object.values(s.generals)) {
       if (g.faction === fid && g.status === 'active') {
         g.faction = null;
