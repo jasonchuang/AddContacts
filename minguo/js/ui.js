@@ -151,7 +151,7 @@
       $('layer').append(win.shade);
     }
     const el = win.el;
-    if (!el.querySelector(':scope > .win-x')) {
+    if (!opts.noCancel && !el.querySelector(':scope > .win-x')) {
       el.prepend(h('button', { class: 'win-x', title: '關閉（Esc）', onclick: (e) => { e.stopPropagation(); if (win.onKey) win.onKey({ key: 'Escape' }); else { SND.cancel(); popWin(); } } }, '✕'));
     }
     if (opts.full) {
@@ -233,7 +233,7 @@
     const m = makeMenu(items, (it) => it.act(), opts);
     el.append(m.ul);
     win.onKey = (e) => {
-      if (e.key === 'Escape') { SND.cancel(); popWin(); if (onCancel) onCancel(); return true; }
+      if (e.key === 'Escape') { if (opts.noCancel) return true; SND.cancel(); popWin(); if (onCancel) onCancel(); return true; }
       return m.onKey(e);
     };
     win.menu = m;
@@ -838,7 +838,7 @@
       const idle = E.officers(S, c.id).some((g) => !g.acted);
       const why = '本城的武將本月都已行動了。';
       const adj = E.neighbors(S, c.id);
-      const cand = E.generalsIn(S, c.id, (g) => (g.status === 'free' && !g.hidden) || g.status === 'prisoner');
+      const cand = E.generalsIn(S, c.id, (g) => (g.status === 'free' && !g.hidden) || (g.status === 'prisoner' && !g.ruler));
       const pris = E.generalsIn(S, c.id, (g) => g.status === 'prisoner');
       const hasNonRuler = E.officers(S, c.id).some((g) => !g.ruler);
       for (const type of ['farm', 'commerce', 'order', 'defense', 'train']) {
@@ -921,7 +921,7 @@
     closeAll();
     render();
     if (r.battle) {
-      playBattle(r.battle).then(() => { render(); checkOver(); });
+      playBattle(r.battle).then(() => { render(); rulerCaptiveFlow(checkOver); });
       return r;
     }
     if (r.live) {
@@ -931,7 +931,7 @@
         atk: { faction: ctx.atk.faction, name: ctx.aName, commander: ctx.aCmd, generals: ctx.atk.generals.map((g) => g.name), troops: ctx.A0, units: ctx.aUnits },
         def: { faction: ctx.defOwner, name: ctx.dName, commander: ctx.dCmd, generals: ctx.defGens.map((g) => g.name), troops: ctx.D0, units: ctx.dUnits },
       };
-      playBattle(view, ctx).then(() => { render(); checkOver(); });
+      playBattle(view, ctx).then(() => { render(); rulerCaptiveFlow(checkOver); });
       return r;
     }
     const gain = (r.msg.match(/\+(\d+)/) || [])[1];
@@ -1099,11 +1099,32 @@
     tableWin('賞賜：選擇武將（金 100）', genCols(null), genRows(list), (r) => run({ type: 'reward', city: c.id, target: r.g.id }, r.g, () => '謝主公厚賞！在下必定盡心效力。'), { side: genSide, width: 800, x: 200 });
   }
 
+  // 俘虜了敵方君主：當場決定斬首或釋放（不能關押、不能登用）
+  function rulerCaptiveFlow(done) {
+    const t = E.capturedRulers(S, S.player)[0];
+    if (!t) { done(); return; }
+    const f = S.factions[t.formerFaction];
+    const heirNote = f && f.alive ? `斬首後，${f.name}將由繼承人接任；釋放則${t.name}回到本國。` : '';
+    const decide = (exec) => {
+      popWin();
+      const msg = E.settleRuler(S, t, exec);
+      E.addLog(S, msg, 'info', [S.player]);
+      render();
+      say(exec ? null : t, exec ? `${msg}。` : '……今日之恩，他日必報。');
+      rulerCaptiveFlow(done);
+    };
+    say(t, `${t.name}被俘了。${heirNote}`);
+    menuWin(`處置被俘的君主：${t.name}`, [
+      { label: '斬首', act: () => decide(true) },
+      { label: '釋放', act: () => decide(false) },
+    ], null, { x: 620, y: 300, width: 320, noCancel: true, shade: true });
+  }
+
   function prisonerFlow(c, pris) {
     tableWin('俘虜', genCols(null), genRows(pris), (r) => {
       const t = r.g;
       menuWin(`處置${t.name}`, [
-        { label: '登用', off: !E.officers(S, c.id).some((g) => !g.acted), why: '沒有可派遣的武將。', act: () => recruitFlow(c, [t]) },
+        { label: '登用', off: t.ruler || !E.officers(S, c.id).some((g) => !g.acted), why: t.ruler ? '君主不會投降。' : '沒有可派遣的武將。', act: () => recruitFlow(c, [t]) },
         { label: '釋放', act: () => run({ type: 'release', city: c.id, target: t.id }, t, () => '……這份恩情，我記下了。') },
         { label: '處斬', act: () => confirmWin(`真的要處斬${t.name}嗎？`, () => run({ type: 'execute', city: c.id, target: t.id }, null, () => `${t.name}已被處斬。`)) },
       ], null, { x: 620, y: 300, width: 300 });
@@ -1898,7 +1919,7 @@
 
   bind();
   // 供自動測試直接播放戰鬥畫面
-  TK.UI = { playBattle, state: () => S };
+  TK.UI = { playBattle, rulerCaptiveFlow, state: () => S };
   const start = () => showTitle();
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('24px Kai'), document.fonts.load('16px Body')]).then(start, start);
   else start();
