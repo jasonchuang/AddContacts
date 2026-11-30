@@ -111,6 +111,7 @@
     recruit: {
       freeBase: 0.15, freeCha: 0.55, freeMax: 0.85,         // 在野武將：基礎＋魅力/100×係數
       prisonerBase: 0.05, prisonerCha: 0.45, prisonerMax: 0.6, // 俘虜
+      rulerExecute: 0.4,                                        // 電腦俘虜敵方君主時斬首的機率（否則釋放）
     },
     // ---------- 難易度 ----------
     difficulty: {

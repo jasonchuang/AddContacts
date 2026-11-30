@@ -256,6 +256,30 @@ test('外交提議：不用先點下方訊息，接受／拒絕視窗會直接�
   await ctx.close();
 });
 
+test('被俘的君主：只能斬首或釋放（Esc 關不掉），斬首後對方換君主', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await newGame(p, '第二十九軍');
+  const ruler0 = await p.evaluate(() => {
+    const S = TK.UI.state(), E = TK.Engine;
+    const fid = Object.keys(S.factions).find((id) => id !== S.player && S.factions[id].alive);
+    const g = S.generals[S.factions[fid].ruler];
+    Object.assign(g, { status: 'prisoner', formerFaction: fid, faction: null, city: E.citiesOf(S, S.player)[0].id });
+    TK.UI.rulerCaptiveFlow(() => { window.__captiveDone = true; });
+    return { fid, name: g.name };
+  });
+  await p.waitForSelector('.win.pop li');
+  await p.keyboard.press('Escape');
+  const labels = await p.$$eval('.win.pop li', (els) => els.map((e) => e.textContent.trim()));
+  assert(labels.join() === '斬首,釋放', '選項應只有斬首與釋放：' + labels);
+  await shot(p, '12-被俘君主');
+  await p.click('.win.pop li:first-child');
+  const after = await p.evaluate((fid) => ({ ruler: TK.UI.state().factions[fid].ruler, done: !!window.__captiveDone }), ruler0.fid);
+  assert(after.done, '處置完要繼續流程');
+  assert(after.ruler !== ruler0.name, '斬首後對方要換君主');
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
 test('結束本月：月份前進、自動存檔、武將行動次數重置', async (b, base) => {
   const { ctx, p } = await open(b, base);
   await newGame(p, '國民政府');
