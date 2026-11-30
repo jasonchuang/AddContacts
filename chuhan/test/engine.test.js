@@ -9,6 +9,36 @@ function test(name, fn) { try { fn(); passed++; console.log('ok  -', name); } ca
 const use = (id) => { TK.SCENARIO = TK.scenarioById(id); };
 const jump = (s, y, m) => { s.year = y; s.month = m; };
 
+test('被俘的君主：不能登用；斬首後由繼承人接任，釋放則回到本國；月底一定會被處置', () => {
+  const s = E.newGame(null, 31);
+  const fids = Object.keys(s.factions).filter((id) => { const f = s.factions[id]; return f.alive && !f.npc && !f.dormant && f.side !== 'axis' && E.citiesOf(s, id).length; });
+  const [a, b] = fids;
+  s.player = a;
+  const ruler = s.generals[s.factions[b].ruler];
+  const capture = () => {
+    const city = E.citiesOf(s, a)[0];
+    Object.assign(ruler, { status: 'prisoner', formerFaction: b, faction: null, city: city.id });
+    return city;
+  };
+  let city = capture();
+  assert.deepStrictEqual(E.capturedRulers(s, a).map((g) => g.name), [ruler.name]);
+  const rec = E.generalsIn(s, city.id, (g) => g.status === 'active' && g.faction === a)[0];
+  if (rec) assert(!E.exec(s, a, { type: 'recruit', city: city.id, general: rec.id, target: ruler.id }).ok, '君主不能登用');
+  assert(E.exec(s, a, { type: 'release', city: city.id, target: ruler.id }).ok);
+  assert.strictEqual(ruler.status, 'active');
+  assert.strictEqual(ruler.faction, b);
+  assert.strictEqual(s.cities[ruler.city].owner, b, '釋放後回到本國的城');
+  city = capture();
+  assert(E.exec(s, a, { type: 'execute', city: city.id, target: ruler.id }).ok);
+  assert.strictEqual(ruler.status, 'dead');
+  assert.notStrictEqual(s.factions[b].ruler, ruler.name, '斬首後換人');
+  const s2 = E.newGame(null, 32);
+  const r2 = s2.generals[s2.factions[b].ruler];
+  Object.assign(r2, { status: 'prisoner', formerFaction: b, faction: null, city: E.citiesOf(s2, a)[0].id });
+  E.monthEnd(s2);
+  assert.strictEqual(E.capturedRulers(s2, a).length, 0, '月底一定會被處置');
+});
+
 test('劇本：兩個劇本都能開局，每個勢力有君主與城，AI 跑五年不出錯', () => {
   assert.deepStrictEqual(TK.SCENARIOS.map((x) => x.id), ['-206', '-205', '-202']);
   for (const sc of TK.SCENARIOS) {

@@ -362,6 +362,7 @@
         if (!t || t.city !== city.id || !(t.status === 'prisoner' || (t.status === 'free' && !t.hidden))) {
           return fail('找不到登用對象');
         }
+        if (t.ruler) return fail('被俘的君主只能斬首或釋放');
         g.acted = true;
         const p = recruitChance(s, g, t);
         if (rand(s) < p) {
@@ -461,6 +462,7 @@
       case 'execute': {
         const t = s.generals[cmd.target];
         if (!t || t.city !== city.id || t.status !== 'prisoner') return fail('找不到俘虜');
+        if (t.ruler) return ok(settleRuler(s, t, cmd.type === 'execute'));
         if (cmd.type === 'release') {
           t.status = 'free';
           t.hidden = false;
@@ -752,6 +754,7 @@
     lines.push(summary);
     for (const l of lines) addLog(s, l, 'battle', ctx.parties);
     if (gone) destroyFaction(s, gone);
+    if (result === 'win' && atk.faction !== s.player) aiSettleRulers(s, atk.faction);
     const res = {
       result, retreated: ctx.result === 'retreat', summary, lines, frames: ctx.frames, atkLoss: ctx.A0 - A.troops, defLoss: ctx.D0 - D.troops,
       city: city.id, from: atk.from,
@@ -801,12 +804,40 @@
     return oldOwner && citiesOf(s, oldOwner).length === 0 ? oldOwner : null;
   }
 
+  // 被俘的君主不能關押：只能斬首（對方由繼承人接任）或釋放（回到本國）
+  function capturedRulers(s, fid) {
+    return Object.values(s.generals).filter((g) => g.status === 'prisoner' && g.ruler && g.city && s.cities[g.city].owner === fid);
+  }
+  function settleRuler(s, t, execute) {
+    const fid = t.formerFaction, f = s.factions[fid];
+    const reigning = f && f.alive && f.ruler === t.name;
+    if (execute) {
+      if (reigning) { rulerDies(s, fid, `${t.name}被處斬了。`); return `處斬了${t.name}`; }
+      t.status = 'dead'; t.ruler = false; t.city = null;
+      addLog(s, `${t.name}被處斬了。`, 'major', fid ? [fid] : []);
+      return `處斬了${t.name}`;
+    }
+    const home = reigning ? citiesOf(s, fid).sort((a, b) => b.troops - a.troops)[0] : null;
+    if (home) {
+      joinFaction(t, fid, 100);
+      t.city = home.id;
+      addLog(s, `${t.name}獲釋，回到${home.name}。`, 'major', [fid]);
+      return `釋放了${t.name}，${t.name}回到${home.name}`;
+    }
+    t.ruler = false; t.status = 'free'; t.hidden = false;
+    return `釋放了${t.name}`;
+  }
+  // 電腦方（以及沒處理的玩家）當場決定被俘君主的去留
+  function aiSettleRulers(s, fid) {
+    for (const t of capturedRulers(s, fid)) settleRuler(s, t, rand(s) < T.recruit.rulerExecute);
+  }
+
   // 君主去世：由繼承人（資料指定，否則魅力最高者）接任
-  function rulerDies(s, fid) {
+  function rulerDies(s, fid, why) {
     const f = s.factions[fid];
     if (!f || !f.alive) return;
     const old = s.generals[f.ruler];
-    if (old) { old.status = 'dead'; old.ruler = false; old.city = null; addLog(s, `${old.name}去世了。`, 'major', [fid]); }
+    if (old) { old.status = 'dead'; old.ruler = false; old.city = null; addLog(s, why || `${old.name}去世了。`, 'major', [fid]); }
     const act = (g) => g && g.status === 'active' && g.faction === fid;
     let heir = (f.heirs || []).map((n) => s.generals[n]).find(act);
     if (!heir) heir = Object.values(s.generals).filter(act).sort((a, b) => b.cha - a.cha)[0];
@@ -821,6 +852,8 @@
   function destroyFaction(s, fid) {
     const f = s.factions[fid];
     f.alive = false;
+    // 君主身亡又無人繼承時，剩下的城成為無主之地
+    for (const c of Object.values(s.cities)) if (c.owner === fid) c.owner = null;
     for (const g of Object.values(s.generals)) {
       if (g.faction === fid && g.status === 'active') {
         g.faction = null;
@@ -855,6 +888,7 @@
   }
 
   function monthEnd(s) {
+    for (const fid of Object.keys(s.factions)) aiSettleRulers(s, fid);
     for (const c of Object.values(s.cities)) {
       if (!c.owner) {
         // 無主城緩慢恢復守軍
@@ -928,7 +962,7 @@
   TK.Engine = {
     duel,
     destroyFaction, DIFFICULTY, diff, SKILLS, yearText, RAID_COST, DISCORD_COST, raidRisk, discordChance, ambition, rebel, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
-    MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, ensure,
+    MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
     maxDraft, recruitChance, powerOf, rand, rint, pick, clamp,
     UNITS, UNIT_KEYS, BEATS, APT_MULT, matchup, aptitude, mixOf, scaleMix, unitsTotal, mixName, fractions,
