@@ -74,6 +74,7 @@
 |---|---|---|
 | freeBase / freeCha / freeMax | 0.15 / 0.55 / 0.85 | 在野武將：成功率＝基礎＋魅力/100×係數，上限 |
 | prisonerBase / prisonerCha / prisonerMax | 0.05 / 0.45 / 0.6 | 俘虜（再扣忠誠） |
+| rulerExecute | 0.4 | 電腦俘虜敵方君主時斬首的機率（否則釋放回國）；被俘君主不能關押或登用 |
 
 ### 難易度 `difficulty`
 

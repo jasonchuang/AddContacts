@@ -56,6 +56,7 @@ const DOCS = [
   { key: 'recruit', title: '登用', rows: [
     [['freeBase', 'freeCha', 'freeMax'], '在野武將：成功率＝基礎＋魅力/100×係數，上限'],
     [['prisonerBase', 'prisonerCha', 'prisonerMax'], '俘虜（再扣忠誠）'],
+    [['rulerExecute'], '電腦俘虜敵方君主時斬首的機率（否則釋放回國）；被俘君主不能關押或登用'],
   ] },
 ];
 
