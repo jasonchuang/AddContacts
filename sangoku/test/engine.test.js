@@ -225,6 +225,35 @@ test('歷史事件：三顧茅廬、君主繼承', () => {
   assert.strictEqual(s.generals['孫堅'].status, 'dead');
 });
 
+test('被俘的君主：不能登用；斬首後由繼承人接任，釋放則回到本國', () => {
+  const s = E.newGame('liu', 31);
+  const sun = s.generals['孫堅'];
+  const capture = () => {
+    const city = E.citiesOf(s, 'liu')[0];
+    Object.assign(sun, { status: 'prisoner', formerFaction: 'sun', faction: null, city: city.id });
+    return city;
+  };
+  let city = capture();
+  assert.deepStrictEqual(E.capturedRulers(s, 'liu').map((g) => g.name), ['孫堅']);
+  const rec = E.generalsIn(s, city.id, (g) => g.status === 'active' && g.faction === 'liu')[0];
+  assert(!E.exec(s, 'liu', { type: 'recruit', city: city.id, general: rec.id, target: '孫堅' }).ok, '君主不能登用');
+  assert(E.exec(s, 'liu', { type: 'release', city: city.id, target: '孫堅' }).ok);
+  assert.strictEqual(sun.status, 'active');
+  assert.strictEqual(sun.faction, 'sun');
+  assert.strictEqual(s.cities[sun.city].owner, 'sun', '釋放後回到本國的城');
+  assert.strictEqual(s.factions.sun.ruler, '孫堅');
+  city = capture();
+  assert(E.exec(s, 'liu', { type: 'execute', city: city.id, target: '孫堅' }).ok);
+  assert.strictEqual(sun.status, 'dead');
+  assert.notStrictEqual(s.factions.sun.ruler, '孫堅', '斬首後換人');
+  assert.strictEqual(s.generals[s.factions.sun.ruler].ruler, true);
+  // 電腦方或未處理的被俘君主，月底一定會被決定，不會一直關著
+  const s2 = E.newGame('liu', 32);
+  Object.assign(s2.generals['孫堅'], { status: 'prisoner', formerFaction: 'sun', faction: null, city: E.citiesOf(s2, 'cao')[0].id });
+  E.monthEnd(s2);
+  assert.strictEqual(E.capturedRulers(s2, 'cao').length, 0);
+});
+
 // ---------- 劇本 ----------
 const withScenario = (id, fn) => {
   const T = globalThis.TK, keep = T.SCENARIO;
