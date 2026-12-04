@@ -4887,6 +4887,99 @@ function svg(g, color, mode, t) {
     }
   }
 
+  // ---------- 領土與國界 ----------
+  const STEP = 2;                 // 格子大小（世界座標）
+  const GW = 1000 / STEP, GH = 720 / STEP;
+  const REACH = 125;              // 離最近的城超過此距離即為荒野
+  function coastX(y) {
+    for (let i = 0; i < COAST.length - 1; i++) {
+      const [x0, y0] = COAST[i], [x1, y1] = COAST[i + 1];
+      if (y >= y0 && y <= y1) return x0 + (x1 - x0) * (y - y0) / (y1 - y0 || 1);
+    }
+    return COAST[COAST.length - 1][0];
+  }
+  // 最近城的格子（城的位置不變，算一次即可）
+  let gridCache = null;
+  function cityGrid(cities) {
+    const key = cities.map((c) => c.id + c.x + ',' + c.y).join('|');
+    if (gridCache && gridCache.key === key) return gridCache;
+    const idx = new Int16Array(GW * GH).fill(-1);
+    for (let gy = 0; gy < GH; gy++) {
+      const y = gy * STEP + STEP / 2, cx = coastX(y);
+      for (let gx = 0; gx < GW; gx++) {
+        const x = gx * STEP + STEP / 2;
+        if (x > cx - 2) continue; // 海
+        let best = -1, bd = REACH * REACH;
+        for (let i = 0; i < cities.length; i++) {
+          const dx = cities[i].x - x, dy = cities[i].y - y, d = dx * dx + dy * dy;
+          if (d < bd) { bd = d; best = i; }
+        }
+        idx[gy * GW + gx] = best;
+      }
+    }
+    gridCache = { key, idx };
+    return gridCache;
+  }
+  // 領土圖層：依歸屬組合快取，歸屬或畫布大小改變才重畫
+  let layerCache = null;
+  function territoryLayer(state, color, W, H) {
+    const cities = Object.values(state.cities);
+    const sig = W + 'x' + H + ':' + cities.map((c) => c.owner || '-').join(',') + ':' + cities.map((c) => (c.owner ? color(c.owner) : '')).join(',');
+    if (layerCache && layerCache.sig === sig) return layerCache.canvas;
+    const { idx } = cityGrid(cities);
+    const own = (gx, gy) => {
+      if (gx < 0 || gy < 0 || gx >= GW || gy >= GH) return undefined;
+      const i = idx[gy * GW + gx];
+      return i < 0 ? (gx * STEP > coastX(gy * STEP) - 2 ? undefined : null) : (cities[i].owner || null);
+    };
+    const cityOf = (gx, gy) => (gx < 0 || gy < 0 || gx >= GW || gy >= GH ? -2 : idx[gy * GW + gx]);
+    // 底色：小圖填色後放大（平滑）
+    const small = document.createElement('canvas');
+    small.width = GW; small.height = GH;
+    const sc = small.getContext('2d');
+    const img = sc.createImageData(GW, GH);
+    const rgb = {};
+    for (const c of cities) if (c.owner && !rgb[c.owner]) { const n = parseInt(color(c.owner).slice(1), 16); rgb[c.owner] = [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+    for (let k = 0; k < GW * GH; k++) {
+      const i = idx[k];
+      if (i < 0 || !cities[i].owner) continue;
+      const c = rgb[cities[i].owner];
+      img.data[k * 4] = c[0]; img.data[k * 4 + 1] = c[1]; img.data[k * 4 + 2] = c[2]; img.data[k * 4 + 3] = 72;
+    }
+    sc.putImageData(img, 0, 0);
+    const cv = (layerCache && layerCache.canvas) || document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    g.clearRect(0, 0, W, H);
+    g.imageSmoothingEnabled = true;
+    const [ox, oy] = P([0, 0]), [ex, ey] = P([1000, 720]);
+    g.drawImage(small, ox, oy, ex - ox, ey - oy);
+    // 邊界線段：國界（不同勢力或荒野）與州界（同勢力不同城）
+    const nation = new Path2D(), prov = new Path2D();
+    const seg = (path, x0, y0, x1, y1) => { const a = P([x0, y0]), b = P([x1, y1]); path.moveTo(a[0], a[1]); path.lineTo(b[0], b[1]); };
+    for (let gy = 0; gy < GH; gy++) {
+      for (let gx = 0; gx < GW; gx++) {
+        const me = own(gx, gy);
+        if (me === undefined) continue;
+        for (const [dx, dy] of [[1, 0], [0, 1]]) {
+          const ot = own(gx + dx, gy + dy);
+          if (ot === undefined) continue; // 海岸由海岸線負責
+          const x = (gx + dx) * STEP, y = (gy + dy) * STEP;
+          const line = dx ? [x, gy * STEP, x, (gy + 1) * STEP] : [gx * STEP, y, (gx + 1) * STEP, y];
+          if (me !== ot) { if (me || ot) seg(nation, ...line); }
+          else if (me && cityOf(gx, gy) !== cityOf(gx + dx, gy + dy)) seg(prov, ...line);
+        }
+      }
+    }
+    const s = view.s;
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    g.strokeStyle = 'rgba(70,58,44,.22)'; g.lineWidth = 1.1 * s; g.stroke(prov);
+    g.strokeStyle = 'rgba(248,241,223,.75)'; g.lineWidth = 5 * s; g.stroke(nation);
+    g.strokeStyle = 'rgba(58,44,30,.78)'; g.lineWidth = 2.2 * s; g.stroke(nation);
+    layerCache = { sig, canvas: cv };
+    return cv;
+  }
+
   // opts: {selected, hovered, targets, blink, color(fid), legend, player}
   function render(canvas, state, opts) {
     const r = canvas.getBoundingClientRect();
@@ -4916,33 +5009,9 @@ function svg(g, color, mode, t) {
       ctx.beginPath(); ctx.arc(x + 6 * s, y, 6 * s, Math.PI, 2 * Math.PI); ctx.stroke();
     }
 
-    // 勢力領土：同一勢力相鄰（有道路相連）的城，領土連成一整片。
-    // 先在離屏畫布上用不透明色畫出聯集，再一次以半透明疊上去，重疊處才不會變深。
-    const owners = [...new Set(cities.map((c) => c.owner).filter(Boolean))];
-    const off = render.off || (render.off = document.createElement('canvas'));
-    off.width = canvas.width; off.height = canvas.height;
-    const o = off.getContext('2d');
-    for (const fid of owners) {
-      const col = color(fid);
-      o.clearRect(0, 0, off.width, off.height);
-      o.fillStyle = col; o.strokeStyle = col; o.lineCap = 'round'; o.lineJoin = 'round';
-      const mine = cities.filter((c) => c.owner === fid);
-      for (const c of mine) { const [x, y] = P([c.x, c.y]); o.beginPath(); o.arc(x, y, 60 * s, 0, 7); o.fill(); }
-      o.lineWidth = 96 * s;
-      for (const [a, b] of state.roads) {
-        const A = byId[a], B = byId[b];
-        if (A.owner === fid && B.owner === fid) { o.beginPath(); o.moveTo(...P([A.x, A.y])); o.lineTo(...P([B.x, B.y])); o.stroke(); }
-      }
-      // 領土：柔邊的淡色塊＋外圍再淡一圈
-      ctx.save();
-      ctx.globalAlpha = 0.13;
-      if ('filter' in ctx) ctx.filter = 'blur(10px)';
-      ctx.drawImage(off, 0, 0);
-      ctx.filter = 'none';
-      ctx.globalAlpha = 0.2;
-      ctx.drawImage(off, 0, 0);
-      ctx.restore();
-    }
+    // 勢力領土：每塊土地歸最近的城（離城太遠的是荒野），同勢力的城連成一片，
+    // 不同勢力之間畫出國界線，同勢力城與城之間畫淡淡的州界。
+    ctx.drawImage(territoryLayer(state, color, W, H), 0, 0);
 
     // 河流
     for (const rv of RIVERS) {
