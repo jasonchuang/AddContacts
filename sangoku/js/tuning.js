@@ -14,6 +14,8 @@
       routAttacker: 0.3,       // 攻方剩不到開戰時的 30%，且少於守方 → 敗退
       retreatLoss: 0.08,       // 撤退時殿後損失
       phaseRounds: 4,          // 手動指揮時，每下一次指令打幾回合
+      reinforceShare: 0.35,    // 城池被攻時，相鄰同勢力城市派出（超過留守量部分的）此比例當援軍
+      reinforceKeep: 4000,     // 派援軍的城至少留守這麼多兵
     },
     orders: {
       assault: { dealt: 1.35, taken: 1.25 }, // 突擊：對敵傷害、我方損失倍率
@@ -70,7 +72,30 @@
     recruit: {
       freeBase: 0.15, freeCha: 0.55, freeMax: 0.85,         // 在野武將：基礎＋魅力/100×係數
       prisonerBase: 0.05, prisonerCha: 0.45, prisonerMax: 0.6, // 俘虜
-      rulerExecute: 0.4,                                        // 電腦俘虜敵方君主時斬首的機率（否則釋放）
+      rulerExecute: 0.4,
+      poachCost: 300,          // 挖角：每次花費的金
+      poachBase: 0.08, poachCha: 0.7, poachMax: 0.6, // 挖角成功率＝基礎＋(魅力－對方忠誠)/100×係數，上限
+      aiPoach: 0.2,            // 電腦勢力每月嘗試挖角的機率（金夠時）                                        // 電腦俘虜敵方君主時斬首的機率（否則釋放）
+    },
+    // ---------- 世界：隨機事件、包圍網、犒賞 ----------
+    world: {
+      randomChance: 0.3,       // 每月發生一件地方隨機事件的機率
+      playerBias: 0.6,         // 隨機事件落在玩家城市的機率
+      coalitionShare: 0.38,    // 玩家城數達全圖此比例時，其他勢力可能組成包圍網
+      coalitionChance: 0.25,   // 達到條件後每月組成包圍網的機率
+      coalitionCooldown: 48,   // 兩次包圍網至少間隔的月數
+      feastPer: 25,            // 犒賞三軍：每此數量的兵花 1 金（至少 200）
+      feastTrain: 10, feastOrder: 5, feastLoyalty: 3, // 犒賞效果：訓練、民心、城中武將忠誠
+    },
+    // ---------- 忠誠 ----------
+    loyalty: {
+      driftBase: 0.06,         // 每月忠誠下降的基本機率
+      driftAmbition: 0.3,      // 野心（統武智平均）每高於 60 一點，機率 +此值/100
+      driftCha: 0.1,           // 君主魅力每高於 60 一點，機率 −此值/100
+      dropMin: 1, dropMax: 3,  // 每次下降的點數
+      floor: 25,               // 自然下降的下限
+      desertBelow: 35,         // 忠誠低於此值時可能出奔
+      desert: 0.04,            // 出奔的每月機率
     },
     // ---------- 難易度 ----------
     difficulty: {

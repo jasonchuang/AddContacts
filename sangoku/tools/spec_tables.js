@@ -22,6 +22,7 @@ const DOCS = [
     [['routAttacker'], '攻方剩不到此比例且少於守方就敗退', '進攻方更早放棄'],
     [['retreatLoss'], '撤退時殿後損失', '撤退代價更高'],
     [['phaseRounds'], '手動指揮時，每下一次指令打幾回合', '下指令的次數變少'],
+    [['reinforceShare', 'reinforceKeep'], '城池被攻時，相鄰同勢力城市派出援軍的比例（超過留守量的部分）、至少留守兵數', '守城更容易、後方更空虛'],
   ] },
   { key: 'orders', title: '戰鬥指令', rows: [
     [['assault.dealt', 'assault.taken'], '突擊：對敵傷害、我方損失倍率'],
@@ -70,6 +71,24 @@ const DOCS = [
     [['freeBase', 'freeCha', 'freeMax'], '在野武將：成功率＝基礎＋魅力/100×係數，上限'],
     [['prisonerBase', 'prisonerCha', 'prisonerMax'], '俘虜（再扣忠誠）'],
     [['rulerExecute'], '電腦俘虜敵方君主時斬首的機率（否則釋放回國）；被俘君主不能關押或登用'],
+    [['poachCost'], '挖角（遊說相鄰敵城的武將）每次花費的金'],
+    [['poachBase', 'poachCha', 'poachMax'], '挖角成功率＝基礎＋(魅力－對方忠誠)/100×係數，對方君主魅力 70 以上再扣；上限'],
+    [['aiPoach'], '電腦勢力每月嘗試挖角的機率'],
+  ] },
+  { key: 'world', title: '世界', rows: [
+    [['randomChance'], '每月發生一件地方隨機事件（瘟疫、流民、豪族獻金、名士來訪、山賊、洪水、商隊、良馬）的機率'],
+    [['playerBias'], '隨機事件落在玩家城市的機率'],
+    [['coalitionShare', 'coalitionChance', 'coalitionCooldown'], '玩家城數達全圖此比例時，每月有此機率由其他勢力組成包圍網（互相同盟並對玩家宣戰）；兩次至少間隔月數'],
+    [['feastPer'], '犒賞三軍：每此數量的兵花 1 金（至少 200），每城每月一次，不需武將'],
+    [['feastTrain', 'feastOrder', 'feastLoyalty'], '犒賞效果：訓練、民心、城中武將忠誠'],
+  ] },
+  { key: 'loyalty', title: '忠誠', rows: [
+    [['driftBase'], '每月忠誠下降的基本機率'],
+    [['driftAmbition'], '野心（統武智平均）每高於 60 一點，下降機率 +此值/100'],
+    [['driftCha'], '君主魅力每高於 60 一點，下降機率 −此值/100'],
+    [['dropMin', 'dropMax'], '每次下降的點數'],
+    [['floor'], '自然下降的下限'],
+    [['desertBelow', 'desert'], '忠誠低於此值時，每月有此機率出奔'],
   ] },
 ];
 

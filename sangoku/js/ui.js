@@ -178,7 +178,7 @@
   const MENU_ICON = {
     內政: 'domestic', 軍事: 'military', 人事: 'personnel', 外交: 'diplo', 情報: 'info', 系統: 'system', 結束本月: 'endturn',
     開墾: 'farm', 商業: 'commerce', 巡察: 'order', 築城: 'defense', 訓練: 'train',
-    徵兵: 'draft', 出征: 'attack', 移動: 'move', 搜索: 'search', 交易: 'commerce', 送禮: 'reward', 登用: 'recruit', 賞賜: 'reward', 俘虜: 'prisoner', 任命: 'appoint', 軍師: 'info', 太守: 'city',
+    徵兵: 'draft', 出征: 'attack', 移動: 'move', 搜索: 'search', 交易: 'commerce', 送禮: 'reward', 登用: 'recruit', 挖角: 'recruit', 犒賞: 'reward', 賞賜: 'reward', 俘虜: 'prisoner', 任命: 'appoint', 委任: 'city', 軍師: 'info', 太守: 'city',
   };
   const UNIT_BY_NAME = { 槍兵: 'spear', 騎兵: 'cav', 弩兵: 'xbow' };
   function svgNode(str) {
@@ -708,9 +708,82 @@
     return E.neighbors(S, c.id).filter((id) => S.cities[id].owner !== S.player);
   }
 
-  function renderMap() {
-    MV.render($('map'), S, { selected, hovered, targets: attackTargets(), blink, color, player: S.player });
+  function renderMap(ghost) {
+    MV.render($('map'), ghost || S, { selected, hovered, targets: attackTargets(), blink, color, player: S.player });
   }
+
+  // ---------- 地圖動畫：行軍、城池易手 ----------
+  // 開戰前先用「戰前的歸屬」畫地圖，行軍抵達後再換成新的歸屬並插旗
+  function ghostState(owners) {
+    const cities = {};
+    for (const [id, c] of Object.entries(S.cities)) cities[id] = id in owners ? Object.assign({}, c, { owner: owners[id] }) : c;
+    return Object.assign({}, S, { cities });
+  }
+  // 使用者偏好減少動態，或地圖不在畫面上（手機捲動時）就不演出
+  const reduceMotion = () => {
+    const m = $('map');
+    if (m) { const r = m.getBoundingClientRect(); if (r.bottom < 40 || r.top > innerHeight - 40 || !r.width) return true; }
+    try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  };
+  // moves：[{ from, to, color, won, newColor, kind: 'attack'|'move' }]
+  function animMarch(moves, ghost) {
+    const map = $('map');
+    if (!moves.length || !map || !MV.toScreen || reduceMotion() || !document.body.animate) { renderMap(); return Promise.resolve(); }
+    if (ghost) renderMap(ghost);
+    const layer = h('div', { class: 'march-layer' });
+    document.body.append(layer);
+    const DUR = 900;
+    const jobs = moves.map((m, i) => new Promise((resolve) => {
+      const a = S.cities[m.from], b = S.cities[m.to];
+      const [x0, y0] = MV.toScreen(map, a.x, a.y), [x1, y1] = MV.toScreen(map, b.x, b.y);
+      const delay = i * 120;
+      // 行軍路線（虛線逐漸畫出）
+      const len = Math.hypot(x1 - x0, y1 - y0);
+      const line = h('div', { class: 'mline', style: `left:${x0}px;top:${y0}px;width:${len}px;transform:rotate(${Math.atan2(y1 - y0, x1 - x0)}rad);border-color:${m.color}` });
+      const army = h('div', { class: 'march ' + (m.kind || 'attack'), style: `left:${x0}px;top:${y0}px` },
+        h('span', { class: 'mflag', style: `background:${m.color}` }), h('span', { class: 'mdust' }));
+      layer.append(line, army);
+      line.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: DUR, delay, easing: 'ease-in-out', fill: 'both' });
+      const mv = army.animate([{ transform: 'translate(-50%,-80%) scale(.8)' }, { transform: `translate(calc(-50% + ${x1 - x0}px), calc(-80% + ${y1 - y0}px)) scale(1)` }],
+        { duration: DUR, delay, easing: 'ease-in-out', fill: 'forwards' });
+      mv.onfinish = () => {
+        if (m.kind === 'move') { army.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }).onfinish = resolve; return; }
+        // 交鋒：刀光一閃；攻下時插上新旗並擴散光圈
+        const clash = h('div', { class: 'mclash', style: `left:${x1}px;top:${y1}px` }, '⚔');
+        layer.append(clash);
+        clash.animate([{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.3)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 0 }], { duration: 520 });
+        army.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: 200, fill: 'forwards' });
+        if (!m.won) { setTimeout(resolve, 560); return; }
+        const ring = h('div', { class: 'mring', style: `left:${x1}px;top:${y1}px;border-color:${m.newColor || m.color}` });
+        const flag = h('div', { class: 'mplant', style: `left:${x1}px;top:${y1}px` }, h('span', { class: 'mflag', style: `background:${m.newColor || m.color}` }));
+        layer.append(ring, flag);
+        ring.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(2.4)', opacity: 0 }], { duration: 750, delay: 250, easing: 'ease-out' });
+        flag.animate([{ transform: 'translate(-50%,-160%)', opacity: 0 }, { transform: 'translate(-50%,-100%)', opacity: 1, offset: 0.6 }, { transform: 'translate(-50%,-100%)', opacity: 0 }], { duration: 1100, delay: 250, easing: 'ease-out' })
+          .onfinish = resolve;
+      };
+    }));
+    // 中途換上新歸屬（攻下的城在插旗時變色）
+    setTimeout(() => renderMap(), DUR + 300 + moves.length * 120);
+    return Promise.all(jobs).then(() => { layer.remove(); renderMap(); });
+  }
+  // 只演出插旗（手動戰鬥打完之後）
+  function animCapture(cityId, color) {
+    const map = $('map'), c = S.cities[cityId];
+    if (!map || !MV.toScreen || reduceMotion() || !document.body.animate) { renderMap(); return Promise.resolve(); }
+    const [x, y] = MV.toScreen(map, c.x, c.y);
+    const layer = h('div', { class: 'march-layer' });
+    const ring = h('div', { class: 'mring', style: `left:${x}px;top:${y}px;border-color:${color}` });
+    const flag = h('div', { class: 'mplant', style: `left:${x}px;top:${y}px` }, h('span', { class: 'mflag', style: `background:${color}` }));
+    layer.append(ring, flag);
+    document.body.append(layer);
+    setTimeout(() => renderMap(), 450);
+    ring.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(2.4)', opacity: 0 }], { duration: 750, easing: 'ease-out' });
+    return new Promise((resolve) => {
+      flag.animate([{ transform: 'translate(-50%,-160%)', opacity: 0 }, { transform: 'translate(-50%,-100%)', opacity: 1, offset: 0.6 }, { transform: 'translate(-50%,-100%)', opacity: 0 }], { duration: 1100, easing: 'ease-out' })
+        .onfinish = () => { layer.remove(); resolve(); };
+    });
+  }
+  const fColor = (fid) => (fid && S.factions[fid] ? S.factions[fid].color : '#8a7a5c');
 
   // 每月金收支：商業收入減軍餉
   function netGold(c) {
@@ -744,7 +817,7 @@
     box.replaceChildren(
       h('div', { class: 'city-head' }, h('span', { class: 'name' }, c.name),
         h('span', { class: 'owner', style: `background:${color(c.owner)}` }, E.factionName(S, c.owner)),
-        c.owner ? h('span', { class: 'gov dim' }, `太守 ${gov ? gov.name : '空缺'}`) : null),
+        c.owner ? h('span', { class: 'gov dim' }, `太守 ${gov ? gov.name : '空缺'}${c.delegate && c.owner === S.player ? '・委任中' : ''}`) : null),
       h('div', { class: 'cres-row' },
         res('gold', '金', mine ? h('span', {}, fmt(c.gold), netGold(c)) : fmt(c.gold)), res('food', '糧', fmtW(c.food)),
         res('troops', '兵', mine ? h('span', { title: '可養兵力上限（人口的 12%）' }, fmtW(c.troops), h('small', { class: 'dim' }, `／${fmtW(E.troopCap(c))}`)) : fmtW(c.troops)),
@@ -793,8 +866,15 @@
       items.push({ label: '搜索', off: busy || !idle, why, act: () => pickGeneral(c, 'int', '搜索：選擇武將', (g) => run({ type: 'search', city: c.id, general: g.id }, g, searchSpeech)) });
       items.push({ label: '交易', hint: '買賣軍糧', off: busy || !idle || c.commerce < TK.TUNING.trade.minCommerce, why: !idle ? why : `商業需達 ${TK.TUNING.trade.minCommerce} 才能交易。`, act: () => tradeFlow(c) });
       items.push({ label: '登用', off: busy || !idle || !cand.length, why: cand.length ? why : '城中沒有可登用的人才，先搜索看看吧。', act: () => recruitFlow(c, cand) });
+      const poachable = adj.filter((id) => S.cities[id].owner && S.cities[id].owner !== S.player).flatMap((id) => E.officers(S, id).filter((g) => !g.ruler));
+      const pc = TK.TUNING.recruit.poachCost;
+      items.push({ label: '挖角', hint: `金${pc}`, off: busy || !idle || !poachable.length || c.gold < pc, why: !idle ? why : !poachable.length ? '相鄰的敵城沒有可以遊說的武將。' : '金不足。', act: () => poachFlow(c, poachable) });
+      const fc = E.feastCost(c), feasted = c.feasted === S.year * 12 + S.month;
+      items.push({ label: '犒賞', hint: `金${fc}`, off: busy || feasted || c.gold < fc || !c.troops, why: feasted ? '本月已經犒賞過了。' : !c.troops ? '城中沒有士兵。' : '金不足。',
+        act: () => run({ type: 'feast', city: c.id }, E.governorOf(S, c) || null, () => '將士們歡聲雷動，士氣大振！') });
       items.push({ label: '賞賜', hint: '金100', off: busy || c.gold < 100 || !hasNonRuler, why: c.gold < 100 ? '金不足。' : '沒有可以賞賜的武將。', act: () => rewardFlow(c) });
       items.push({ label: '任命', hint: '軍師・太守', off: busy, act: () => appointMenu(c) });
+      items.push({ label: '委任', hint: c.delegate ? '委任中' : '自己管', off: busy, act: () => delegateFlow(c) });
       items.push({ label: '俘虜', off: busy || !pris.length, why: '沒有俘虜。', act: () => prisonerFlow(c, pris) });
     }
     items.push({ label: '外交', off: busy || !!S.over, act: diplomacyFlow });
@@ -863,9 +943,15 @@
     closeAll();
     render();
     if (r.battle) {
-      playBattle(r.battle).then(() => { render(); rulerCaptiveFlow(checkOver); });
+      const b = r.battle, won = b.result === 'win';
+      busy = true;
+      animMarch([{ from: b.from, to: b.city, color: fColor(S.player), won: false }], ghostState({ [b.city]: b.def.faction }))
+        .then(() => { renderMap(ghostState({ [b.city]: b.def.faction })); return playBattle(b); })
+        .then(() => (won ? animCapture(b.city, fColor(S.player)) : null))
+        .then(() => { busy = false; render(); rulerCaptiveFlow(checkOver); });
       return r;
     }
+    if (cmd.type === 'move') animMarch([{ from: cmd.city, to: cmd.dest, color: fColor(S.player), kind: 'move' }]);
     if (r.live) {
       const ctx = r.live;
       const view = {
@@ -873,7 +959,11 @@
         atk: { faction: ctx.atk.faction, name: ctx.aName, commander: ctx.aCmd, generals: ctx.atk.generals.map((g) => g.name), troops: ctx.A0, units: ctx.aUnits },
         def: { faction: ctx.defOwner, name: ctx.dName, commander: ctx.dCmd, generals: ctx.defGens.map((g) => g.name), troops: ctx.D0, units: ctx.dUnits },
       };
-      playBattle(view, ctx).then(() => { render(); rulerCaptiveFlow(checkOver); });
+      busy = true;
+      animMarch([{ from: ctx.atk.from, to: ctx.city.id, color: fColor(S.player), won: false }])
+        .then(() => playBattle(view, ctx))
+        .then(() => (S.cities[ctx.city.id].owner === S.player ? (renderMap(ghostState({ [ctx.city.id]: view.def.faction })), animCapture(ctx.city.id, fColor(S.player))) : null))
+        .then(() => { busy = false; render(); rulerCaptiveFlow(checkOver); });
       return r;
     }
     const gain = (r.msg.match(/\+(\d+)/) || [])[1];
@@ -1035,9 +1125,39 @@
     }, { side: genSide, width: 860, x: 200 });
   }
 
+  // 挖角：遊說相鄰敵城的武將來投（忠誠越低越容易）
+  function poachFlow(c, list) {
+    list = list.slice().sort((a, b) => a.loyalty - b.loyalty);
+    tableWin(`挖角：選擇對象（金 ${TK.TUNING.recruit.poachCost}）`, genCols(null, ['所屬']), genRows(list, { extra: (g) => [`${E.factionName(S, g.faction)}・${S.cities[g.city].name}`] }), (r) => {
+      const t = r.g;
+      pickGeneral(c, 'cha', `挖角${t.name}：派遣說客`, (g) => run({ type: 'poach', city: c.id, general: g.id, target: t.id }, g,
+        (n, res) => (res.msg.includes('來投') ? `${t.name}被說動了，已經往我軍這邊來了！` : `${t.name}不為所動……忠誠還很高吧。`)), {
+        info: (row) => `成功率約 ${Math.round(E.poachChance(S, row.g, t) * 100)}%（說客魅力對上對方忠誠）`,
+      });
+    }, { side: genSide, width: 900, x: 180 });
+  }
+
   function rewardFlow(c) {
     const list = E.officers(S, c.id).filter((g) => !g.ruler).sort((a, b) => a.loyalty - b.loyalty);
     tableWin('賞賜：選擇武將（金 100）', genCols(null), genRows(list), (r) => run({ type: 'reward', city: c.id, target: r.g.id }, r.g, () => '謝主公厚賞！在下必定盡心效力。'), { side: genSide, width: 800, x: 200 });
+  }
+
+  // 委任：月底由太守自動處理該城的內政、徵兵、訓練（出征與移動仍由玩家決定）
+  function delegateFlow(c) {
+    const gov = E.governorOf(S, c) || E.officers(S, c.id).sort((a, b) => b.pol - a.pol)[0];
+    const others = E.citiesOf(S, S.player).filter((x) => x.id !== c.id);
+    const setAll = (on, list) => { for (const x of list) x.delegate = on; closeAll(); render(); };
+    menuWin(`委任${c.name}`, [
+      { label: c.delegate ? '收回（自己下指令）' : '委任給太守', act: () => {
+        c.delegate = !c.delegate; closeAll(); render();
+        say(gov || null, c.delegate ? `${c.name}的內政、徵兵與訓練，就交給在下吧。每月底會自動處理，出征與調兵仍聽主公吩咐。` : `遵命，${c.name}的事務請主公親自裁決。`);
+      } },
+      { label: '委任所有後方城市', hint: '不與敵接壤', off: !others.length, act: () => {
+        const back = E.citiesOf(S, S.player).filter((x) => E.neighbors(S, x.id).every((n) => S.cities[n].owner === S.player));
+        setAll(true, back); say(null, back.length ? `已委任 ${back.map((x) => x.name).join('、')}。` : '目前沒有不與敵接壤的後方城市。');
+      } },
+      { label: '全部收回', act: () => { setAll(false, E.citiesOf(S, S.player)); say(null, '所有城市改由主公親自下令。'); } },
+    ], null, { x: 620, y: 300, width: 340 });
   }
 
   // 俘虜了敵方君主：當場決定斬首或釋放（不能關押、不能登用）
@@ -1421,6 +1541,11 @@
       if (E.goldIncome(c, S) < E.upkeep(c) && c.gold < E.upkeep(c) * 6) { out.push(`${c.name}的軍餉比收入還多，金庫快見底了。發展商業，或把兵移到別城吧。`); break; }
     }
     let warned = false;
+    for (const x of S.intel || []) {
+      if (warned || !S.factions[x.fid].alive || S.cities[x.target].owner !== S.player || S.cities[x.staging].owner !== x.fid) continue;
+      out.unshift(`探馬來報：${E.factionName(S, x.fid)}正在${S.cities[x.staging].name}集結兵馬，目標恐怕是${S.cities[x.target].name}！快從鄰城調兵增援。`);
+      warned = true;
+    }
     for (const c of mine) {
       for (const n of E.neighbors(S, c.id)) {
         const o = S.cities[n];
@@ -1430,6 +1555,8 @@
         }
       }
     }
+    const shaky = Object.values(S.generals).filter((g) => g.faction === S.player && g.status === 'active' && !g.ruler && g.loyalty < 55).sort((a, b) => a.loyalty - b.loyalty)[0];
+    if (shaky) out.push(`${shaky.name}的忠誠只剩 ${shaky.loyalty}，恐怕會被敵方挖角或出奔，不妨賞賜安撫。`);
     for (const c of mine) {
       const free = E.generalsIn(S, c.id, (g) => g.status === 'free' && !g.hidden);
       if (free.length) { out.push(`${c.name}有在野人才${free[0].name}，不妨派人登用。`); break; }
@@ -1443,10 +1570,17 @@
     busy = true;
     closeAll();
     renderCmd();
-    const battles = [];
-    E.onBattle = (r) => { if (r.atk.faction === S.player || r.def.faction === S.player) battles.push(r); };
+    const battles = [], all = [];
+    const owners0 = {};
+    for (const [id, c] of Object.entries(S.cities)) owners0[id] = c.owner;
+    E.onBattle = (r) => { all.push(r); if (r.atk.faction === S.player || r.def.faction === S.player) battles.push(r); };
     let fired = [];
     try { fired = E.endTurn(S) || []; } finally { E.onBattle = null; }
+    // 地圖上演出本月各勢力的行軍與攻城（同一座城只演一次，最多 8 場）
+    const seen = new Set();
+    const marches = all.filter((r) => !seen.has(r.city) && seen.add(r.city)).slice(0, 8).map((r) => ({
+      from: r.from, to: r.city, color: fColor(r.atk.faction), won: r.result === 'win' && S.cities[r.city].owner === r.atk.faction, newColor: fColor(r.atk.faction),
+    }));
     store(AUTO_KEY, JSON.stringify(S));
     if (S.cities[selected].owner !== S.player) {
       const c = E.citiesOf(S, S.player)[0];
@@ -1454,6 +1588,7 @@
     }
     render();
     await banner();
+    await animMarch(marches, ghostState(owners0));
     for (const r of battles.slice(0, 3)) await playBattle(r);
     if (battles.length > 3) say(null, `另有 ${battles.length - 3} 場戰事，詳見記錄。`);
     await playEvents(fired);
@@ -1795,7 +1930,7 @@
 
   bind();
   // 供自動測試直接播放戰鬥畫面
-  TK.UI = { playBattle, rulerCaptiveFlow, state: () => S };
+  TK.UI = { playBattle, rulerCaptiveFlow, animMarch, ghostState, render: () => render(), state: () => S };
   const start = () => showTitle();
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('24px Kai'), document.fonts.load('16px Body')]).then(start, start);
   else start();

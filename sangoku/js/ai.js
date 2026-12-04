@@ -99,6 +99,11 @@
     appointOfficials(s, fid);
     const cities = Eng.citiesOf(s, fid);
     const p = plan(s, fid);
+    // 探馬：電腦準備進攻玩家時留下情報，下個月由軍師告知
+    if (s.player && fid !== s.player) {
+      s.intel = (s.intel || []).filter((x) => x.fid !== fid);
+      if (p && p.score >= 1.1 && s.cities[p.target].owner === s.player) s.intel.push({ fid, staging: p.staging, target: p.target });
+    }
 
     for (const city of cities) {
       if (city.owner !== fid) continue; // 本回合可能已失守
@@ -124,45 +129,14 @@
       // 進攻（集結地全力出擊）
       tryAttack(s, fid, city, p && p.staging === city.id ? p.target : null);
 
-      // 內政
-      const threat = threatTo(s, city);
-      for (const g of idle(s, city.id, fid)) {
-        if (g.acted) continue;
-        const free = Eng.generalsIn(s, city.id, (x) => x.status === 'free' && !x.hidden);
-        if (free.length && g.cha >= 60) {
-          Eng.exec(s, fid, { type: 'recruit', city: city.id, general: g.id, target: free[0].id });
-          continue;
-        }
-        // 目標兵力：經濟養得起的量（月收入的八成用於軍餉），且不超過人口上限；前線多養一些
-        const income = city.commerce * 0.35 * (0.5 + city.order / 200) + city.pop / 10000;
-        const frontline = threat > 0 || hasNeutralNeighbor(s, city);
-        const want = Math.min(Eng.troopCap(city), Math.max(8000, income * 250 * (frontline ? 0.9 : 0.5)));
-        const unit = draftUnit(s, city, g);
-        const max = Eng.maxDraft(s, city, g, unit);
-        if (city.troops < want && max >= 1000 && city.gold > 300 + city.troops / 50 && city.food > city.troops / TK.TUNING.economy.foodPer * 6) {
-          Eng.exec(s, fid, { type: 'draft', city: city.id, general: g.id, unit, amount: Math.min(max, Math.round(want - city.troops) + 1000, 5000) });
-          continue;
-        }
-        if (city.train < 70 && city.troops > 3000) {
-          Eng.exec(s, fid, { type: 'train', city: city.id, general: g.id });
-          continue;
-        }
-        if (Eng.rand(s) < 0.15 && Eng.generalsIn(s, city.id, (x) => x.status === 'free' && x.hidden).length) {
-          Eng.exec(s, fid, { type: 'search', city: city.id, general: g.id });
-          continue;
-        }
-        const opts = [
-          ['order', city.order < 60 ? 3 : city.order < 90 ? 1 : 0],
-          ['farm', city.farm < 999 ? 2 : 0],
-          ['commerce', city.commerce < 999 ? 2 : 0],
-          ['defense', city.defense < 999 ? (threat ? 2 : 0.5) : 0],
-        ].filter((o) => o[1] > 0);
-        if (!opts.length) { Eng.exec(s, fid, { type: 'train', city: city.id, general: g.id }); continue; }
-        const total = opts.reduce((a, o) => a + o[1], 0);
-        let r = Eng.rand(s) * total, choice = opts[0][0];
-        for (const o of opts) { if ((r -= o[1]) <= 0) { choice = o[0]; break; } }
-        Eng.exec(s, fid, { type: choice, city: city.id, general: g.id });
-      }
+      domestic(s, fid, city);
+    }
+
+    loyaltyCare(s, fid);
+    tryPoach(s, fid);
+    // 金多時犒賞前線部隊
+    for (const c of Eng.citiesOf(s, fid)) {
+      if (c.troops >= 5000 && c.gold > 2500 + Eng.feastCost(c) && (c.train < 95 || c.order < 90) && threatTo(s, c) > 0) Eng.exec(s, fid, { type: 'feast', city: c.id });
     }
 
     // 依作戰計畫集結兵力
@@ -189,6 +163,80 @@
         type: 'move', city: city.id, general: carrier.id, dest: dest.id, generals: extra,
         troops: Math.floor(city.troops * (all.length < 2 ? 0.9 : 0.7)), gold: Math.floor(city.gold * 0.3), food: Math.floor(city.food * 0.3),
       });
+    }
+  }
+
+  // 安撫：忠誠偏低的武將用金賞賜
+  function loyaltyCare(s, fid) {
+    const Eng = E();
+    for (const g of Object.values(s.generals)) {
+      if (g.faction !== fid || g.status !== 'active' || g.ruler || g.loyalty >= 70) continue;
+      const c = s.cities[g.city];
+      if (c && c.owner === fid && c.gold >= 600) Eng.exec(s, fid, { type: 'reward', city: c.id, target: g.id });
+    }
+  }
+
+  // 挖角：找相鄰敵城裡最容易說動的武將
+  function tryPoach(s, fid) {
+    const Eng = E();
+    if (Eng.rand(s) >= TK.TUNING.recruit.aiPoach) return;
+    let best = null;
+    for (const c of Eng.citiesOf(s, fid)) {
+      if (c.gold < TK.TUNING.recruit.poachCost + 500) continue;
+      const envoy = idle(s, c.id, fid).sort((a, b) => b.cha - a.cha)[0];
+      if (!envoy) continue;
+      for (const n of Eng.neighbors(s, c.id)) {
+        const o = s.cities[n];
+        if (!o.owner || o.owner === fid) continue;
+        for (const t of Eng.officers(s, n)) {
+          const p = Eng.poachChance(s, envoy, t) * (1 + (t.lead + t.war + t.int) / 300);
+          if (!best || p > best.p) best = { p, c, envoy, t };
+        }
+      }
+    }
+    if (best && best.p > 0.2) Eng.exec(s, fid, { type: 'poach', city: best.c.id, general: best.envoy.id, target: best.t.id });
+  }
+
+  // 內政：電腦勢力與玩家「委任」的城共用（只派還沒行動的武將）
+  function domestic(s, fid, city) {
+    const Eng = E();
+    const threat = threatTo(s, city);
+    for (const g of idle(s, city.id, fid)) {
+      if (g.acted) continue;
+      const free = Eng.generalsIn(s, city.id, (x) => x.status === 'free' && !x.hidden);
+      if (free.length && g.cha >= 60) {
+        Eng.exec(s, fid, { type: 'recruit', city: city.id, general: g.id, target: free[0].id });
+        continue;
+      }
+      // 目標兵力：經濟養得起的量（月收入的八成用於軍餉），且不超過人口上限；前線多養一些
+      const income = city.commerce * 0.35 * (0.5 + city.order / 200) + city.pop / 10000;
+      const frontline = threat > 0 || hasNeutralNeighbor(s, city);
+      const want = Math.min(Eng.troopCap(city), Math.max(8000, income * 250 * (frontline ? 0.9 : 0.5)));
+      const unit = draftUnit(s, city, g);
+      const max = Eng.maxDraft(s, city, g, unit);
+      if (city.troops < want && max >= 1000 && city.gold > 300 + city.troops / 50 && city.food > city.troops / TK.TUNING.economy.foodPer * 6) {
+        Eng.exec(s, fid, { type: 'draft', city: city.id, general: g.id, unit, amount: Math.min(max, Math.round(want - city.troops) + 1000, 5000) });
+        continue;
+      }
+      if (city.train < 70 && city.troops > 3000) {
+        Eng.exec(s, fid, { type: 'train', city: city.id, general: g.id });
+        continue;
+      }
+      if (Eng.rand(s) < 0.15 && Eng.generalsIn(s, city.id, (x) => x.status === 'free' && x.hidden).length) {
+        Eng.exec(s, fid, { type: 'search', city: city.id, general: g.id });
+        continue;
+      }
+      const opts = [
+        ['order', city.order < 60 ? 3 : city.order < 90 ? 1 : 0],
+        ['farm', city.farm < 999 ? 2 : 0],
+        ['commerce', city.commerce < 999 ? 2 : 0],
+        ['defense', city.defense < 999 ? (threat ? 2 : 0.5) : 0],
+      ].filter((o) => o[1] > 0);
+      if (!opts.length) { Eng.exec(s, fid, { type: 'train', city: city.id, general: g.id }); continue; }
+      const total = opts.reduce((a, o) => a + o[1], 0);
+      let r = Eng.rand(s) * total, choice = opts[0][0];
+      for (const o of opts) { if ((r -= o[1]) <= 0) { choice = o[0]; break; } }
+      Eng.exec(s, fid, { type: choice, city: city.id, general: g.id });
     }
   }
 
@@ -266,5 +314,23 @@
     }
   }
 
-  TK.AI = { run, threatTo, defenseValue, estimate, appointOfficials };
+  // 玩家委任的城：太守代為處理內政、徵兵、訓練（缺糧時買糧）
+  function delegate(s, fid) {
+    const Eng = E();
+    for (const city of Eng.citiesOf(s, fid)) {
+      if (!city.delegate) continue;
+      const monthly = Math.ceil(city.troops / TK.TUNING.economy.foodPer);
+      if (city.commerce >= TK.TUNING.trade.minCommerce && city.food < monthly * 3) {
+        const tr = idle(s, city.id, fid).filter((g) => !g.acted).sort((a, b) => b.pol - a.pol)[0];
+        if (tr) {
+          const q = Eng.tradeQuote(s, city, tr);
+          const amt = Math.min(q.max, monthly * 4, Math.floor((city.gold - 300) * 100 / q.buy));
+          if (amt >= 500) Eng.exec(s, fid, { type: 'trade', city: city.id, general: tr.id, mode: 'buy', amount: amt });
+        }
+      }
+      domestic(s, fid, city);
+    }
+  }
+
+  TK.AI = { run, delegate, threatTo, defenseValue, estimate, appointOfficials };
 })(globalThis.TK = globalThis.TK || {});

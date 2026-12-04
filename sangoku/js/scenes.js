@@ -180,7 +180,7 @@
   // 抉擇後的演出 id 是「事件id_選項序號」：沒有該選項專屬的圖時，沿用原事件的插圖
   function fileFor(ev) {
     const F = TK.SCENE_FILES || {};
-    return F[ev.id] || (ev.id && F[String(ev.id).replace(/_\d+$/, '')]) || null;
+    return F[ev.id] || (ev.art && F[ev.art]) || (ev.id && F[String(ev.id).replace(/_\d+$/, '')]) || null;
   }
   function urlFor(ev) { return fileFor(ev) || url(forEvent(ev)); }
 

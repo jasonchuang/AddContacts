@@ -225,5 +225,12 @@
     return best;
   }
 
-  TK.MapView = { render, cityAt };
+  // 地圖座標 → 螢幕座標（CSS px，position: fixed 用）
+  function toScreen(canvas, x, y) {
+    const r = canvas.getBoundingClientRect();
+    const [px, py] = P([x, y]);
+    return [r.left + px * r.width / canvas.width, r.top + py * r.height / canvas.height];
+  }
+
+  TK.MapView = { render, cityAt, toScreen };
 })(globalThis.TK = globalThis.TK || {});

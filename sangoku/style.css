@@ -802,3 +802,17 @@ body.nomsg #msg-win { display: none !important; }
 #map-win .msg-show { display: none; position: absolute; left: 12px; bottom: 44px; z-index: 3; padding: 6px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); font-size: 15px; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, .15); }
 body.nomsg #map-win .msg-show { display: block; }
 body.nomsg:not(.mobile) #map-win, body.nomsg:not(.mobile) #map { height: 722px; }
+
+/* ---------- 地圖動畫：行軍、交鋒、插旗 ---------- */
+.march-layer { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+.march-layer .mline { position: fixed; height: 0; border-top: 3px dashed; transform-origin: 0 50%; opacity: .75; }
+.march-layer .march { position: fixed; width: 26px; height: 34px; }
+.march-layer .march .mflag, .march-layer .mplant .mflag { position: absolute; left: 50%; bottom: 0; width: 20px; height: 14px; transform: translateX(-2px); border: 2px solid #2b2419; box-shadow: 0 2px 4px rgba(0,0,0,.35); }
+.march-layer .march .mflag::before, .march-layer .mplant .mflag::before { content: ''; position: absolute; left: -4px; top: -2px; width: 3px; height: 30px; background: #3b2f22; }
+.march-layer .march .mdust { position: absolute; left: -6px; bottom: -14px; width: 26px; height: 10px; border-radius: 50%; background: radial-gradient(rgba(150,120,80,.55), rgba(150,120,80,0) 70%); animation: mdust .35s infinite alternate; }
+.march-layer .march.move .mflag { opacity: .85; }
+@keyframes mdust { from { transform: scale(.8); opacity: .5; } to { transform: scale(1.15); opacity: .9; } }
+.march-layer .mclash { position: fixed; font-size: 30px; color: #b3261e; text-shadow: 0 0 6px #fff, 0 0 2px #fff; }
+.march-layer .mring { position: fixed; width: 60px; height: 60px; border-radius: 50%; border: 4px solid; }
+.march-layer .mplant { position: fixed; width: 26px; height: 34px; }
+body.mobile .march-layer .mclash { font-size: 22px; }

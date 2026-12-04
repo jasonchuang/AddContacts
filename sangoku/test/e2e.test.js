@@ -236,8 +236,9 @@ test('外交提議：不用先點下方訊息，接受／拒絕視窗會直接�
   let found = false;
   for (let i = 0; i < 80 && !found; i++) {
     if (await p.$('.win.pop:has-text("派使者前來")')) { found = true; break; }
-    if (await p.$('.win.battle')) await p.click('.win.battle');
-    if (await p.$('.scene')) await p.click('.scene');
+    // 畫面可能在點之前就自己關掉了，點不到就略過
+    if (await p.$('.win.battle')) await p.click('.win.battle', { timeout: 1000 }).catch(() => {});
+    if (await p.$('.scene')) await p.click('.scene', { timeout: 1000 }).catch(() => {});
     await p.waitForTimeout(250);
   }
   assert(found, '外交提議的視窗沒有出現（卡住）');
@@ -272,6 +273,33 @@ test('被俘的君主：只能斬首或釋放（Esc 關不掉），斬首後對�
   const after = await p.evaluate((fid) => ({ ruler: TK.UI.state().factions[fid].ruler, done: !!window.__captiveDone }), ruler0.fid);
   assert(after.done, '處置完要繼續流程');
   assert(after.ruler !== ruler0.name, '斬首後對方要換君主');
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
+test('新指令與地圖動畫：委任、挖角、犒賞可用；行軍動畫播放後地圖換上新歸屬', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await newGame(p, '曹操軍');
+  for (const label of ['委任', '犒賞', '挖角']) assert(await p.$(`#cmd-win li:has-text("${label}")`), '沒有指令：' + label);
+  // 犒賞：花金、訓練上升
+  const cur = (await p.textContent('#cmd-win h3')).split('・')[0];
+  const before = await p.evaluate((id) => { const c = TK.UI.state().cities[id]; c.gold = 5000; c.train = 50; TK.UI.render(); return { train: c.train, gold: c.gold, id: c.id }; }, cur);
+  await p.click('#cmd-win li:has-text("犒賞")');
+  const after = await p.evaluate((id) => { const c = TK.UI.state().cities[id]; return { train: c.train, gold: c.gold }; }, before.id);
+  assert(after.gold < before.gold && (after.train > before.train || before.train === 100), '犒賞沒有生效：' + JSON.stringify([before, after]));
+  // 委任：切換後城市標示委任中
+  await p.click('#cmd-win li:has-text("委任")');
+  await p.click('.win.pop li:has-text("委任給太守")');
+  assert(await p.evaluate((id) => TK.UI.state().cities[id].delegate, before.id), '委任沒有生效');
+  // 行軍動畫：在地圖上出現行軍與插旗元素，結束後移除
+  const done = p.evaluate(() => {
+    const S = TK.UI.state(), mine = TK.Engine.citiesOf(S, S.player)[0];
+    const to = TK.Engine.neighbors(S, mine.id)[0];
+    return TK.UI.animMarch([{ from: mine.id, to, color: '#c0392b', won: true, newColor: '#c0392b' }]).then(() => true);
+  });
+  await p.waitForSelector('.march-layer .march', { state: 'attached' });
+  assert(await done, '動畫沒有結束');
+  assert(!(await p.$('.march-layer')), '動畫元素沒有清除');
   assert(!p.errors.length, p.errors.join('\n'));
   await ctx.close();
 });

@@ -293,7 +293,72 @@
       E().addLog(s, `【${ev.title}】${ev.lines[0][1]}`, 'major', []);
       fired.push(ev);
     }
+    coalition(s, fired);
+    local(s, fired);
     return fired;
+  }
+
+  // ---------- 地方隨機事件與包圍網 ----------
+  // 每月最多一件；落在玩家城市時以場景演出，其他勢力只記錄。art：沿用的插圖 id
+  const LOCAL = [
+    { kind: 'plague', title: '瘟疫', scene: 'field', art: 'flood', w: 2, apply: (s, c) => {
+      c.pop = Math.round(c.pop * 0.9); const lost = Math.round(c.troops * 0.1); E().takeUnits(c, E().scaleMix(E().mixOf(c), lost));
+      return [`${c.name}爆發瘟疫，百姓與士兵病倒了不少（人口與兵力各減一成，損失 ${lost} 兵）。`]; } },
+    { kind: 'refugees', title: '流民來投', scene: 'field', art: 'return', w: 2, apply: (s, c) => {
+      const n = 10000 + Math.round(E().rand(s) * 20000); c.pop += n; c.order = Math.max(0, c.order - 5);
+      return [`戰亂中的流民 ${n} 人湧入${c.name}，人口增加了，但治安有些混亂（民心 −5）。`]; } },
+    { kind: 'donation', title: '豪族獻金', scene: 'palace', w: 2, apply: (s, c) => {
+      const n = 300 + Math.round(E().rand(s) * 500); c.gold += n;
+      return [`${c.name}的地方豪族前來拜見，獻上金 ${n}，希望得到庇護。`]; } },
+    { kind: 'scholar', title: '名士來訪', scene: 'palace', art: 'three_visits', w: 2, ok: (s, c) => E().generalsIn(s, c.id, (g) => g.status === 'free' && g.hidden).length > 0, apply: (s, c) => {
+      const g = E().generalsIn(s, c.id, (x) => x.status === 'free' && x.hidden)[0]; g.hidden = false;
+      return [`聽聞${c.name}招賢納士，名士${g.name}前來拜訪。`, `趁此機會「登用」，或許能收為己用。`]; } },
+    { kind: 'bandits', title: '山賊作亂', scene: 'night', w: 2, apply: (s, c) => {
+      if (c.troops >= 12000) { c.train = Math.min(100, c.train + 5); return [`${c.name}附近有山賊作亂，守軍出城剿滅，順便練了兵（訓練 +5）。`]; }
+      const lost = Math.min(c.troops, 500 + Math.round(E().rand(s) * 1500)); E().takeUnits(c, E().scaleMix(E().mixOf(c), lost)); c.order = Math.max(0, c.order - 10); c.gold = Math.max(0, c.gold - 100);
+      return [`${c.name}一帶山賊作亂，劫掠村莊（兵 −${lost}、民心 −10、金 −100）。多留些兵就能鎮住他們。`]; } },
+    { kind: 'flood', title: '洪水', scene: 'river', art: 'flood', w: 1, apply: (s, c) => {
+      c.farm = Math.round(c.farm * 0.85); c.defense = Math.round(c.defense * 0.92);
+      return [`連日暴雨，${c.name}一帶河水氾濫，農田與城牆受損（農業 −15%、城防 −8%）。`]; } },
+    { kind: 'caravan', title: '商隊雲集', scene: 'palace', w: 1, apply: (s, c) => {
+      c.commerce = Math.min(E().MAX.commerce || 999, c.commerce + 40); c.gold += 150;
+      return [`西域與江南的商隊聚集在${c.name}，市集熱鬧非凡（商業 +40、金 +150）。`]; } },
+    { kind: 'horses', title: '良馬入城', scene: 'field', w: 1, apply: (s, c) => {
+      E().addUnits(c, { spear: 0, cav: 1500, xbow: 0 }, c.train);
+      return [`北方馬商帶來大批良馬，${c.name}編成騎兵 1500。`]; } },
+  ];
+  function local(s, fired) {
+    const W = TK.TUNING.world, Eg = E();
+    if (Eg.rand(s) >= W.randomChance) return;
+    const mine = s.player ? Eg.citiesOf(s, s.player) : [];
+    const pool = mine.length && Eg.rand(s) < W.playerBias ? mine : Object.values(s.cities).filter((c) => c.owner);
+    if (!pool.length) return;
+    const c = pool[Math.floor(Eg.rand(s) * pool.length)];
+    const opts = LOCAL.filter((x) => !x.ok || x.ok(s, c));
+    let r = Eg.rand(s) * opts.reduce((a, x) => a + x.w, 0), t = opts[0];
+    for (const x of opts) { if ((r -= x.w) <= 0) { t = x; break; } }
+    const msgs = t.apply(s, c);
+    Eg.addLog(s, `【${t.title}】${msgs[0]}`, c.owner === s.player ? 'major' : 'info', [c.owner]);
+    if (c.owner === s.player) fired.push({ id: `rand_${t.kind}`, art: t.art || null, title: t.title, scene: t.scene, local: true, lines: msgs.map((m) => ['', m]) });
+  }
+  // 包圍網：玩家太強時，其餘勢力互結同盟、一起對玩家宣戰
+  function coalition(s, fired) {
+    const W = TK.TUNING.world, Eg = E();
+    if (!s.player || !alive(s, s.player) || !D()) return;
+    const total = Object.keys(s.cities).length, mine = Eg.citiesOf(s, s.player).length;
+    const now = ym(s.year, s.month);
+    if (mine < total * W.coalitionShare || (s.coalitionAt !== undefined && now - s.coalitionAt < W.coalitionCooldown) || Eg.rand(s) >= W.coalitionChance) return;
+    const others = Object.values(s.factions).filter((f) => f.alive && f.id !== s.player);
+    if (others.length < 2) return;
+    s.coalitionAt = now;
+    for (const a of others) {
+      D().setState(s, a.id, s.player, 'war');
+      for (const b of others) if (a.id < b.id) D().setState(s, a.id, b.id, 'alliance');
+    }
+    const names = others.map((f) => f.name).join('、');
+    Eg.addLog(s, `【包圍網】${names}結成同盟，共同對抗${Eg.factionName(s, s.player)}！`, 'major', [s.player]);
+    fired.push({ id: 'rand_coalition', art: 'coalition', title: '包圍網', scene: 'palace', local: true,
+      lines: [['', `${Eg.factionName(s, s.player)}勢力日盛，天下諸侯人人自危。`], ['', `${names}結成同盟，同時向我軍宣戰！`], ['', '同盟期間他們不會互相攻打。穩住前線，或用外交拉攏其中一家。']] });
   }
 
   function findEvent(s, id) {

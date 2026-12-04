@@ -254,6 +254,51 @@ test('被俘的君主：不能登用；斬首後由繼承人接任，釋放則�
   assert.strictEqual(E.capturedRulers(s2, 'cao').length, 0);
 });
 
+test('援軍與委任：被攻的城由鄰城派援軍；委任的城月底自動下內政指令', () => {
+  const s = E.newGame('cao', 41);
+  const mine = E.citiesOf(s, 'cao');
+  // 找兩座相鄰的我方城
+  let a, b;
+  for (const c of mine) { const n = E.neighbors(s, c.id).find((id) => s.cities[id].owner === 'cao'); if (n) { a = c; b = s.cities[n]; break; } }
+  if (!a) { const n = E.neighbors(s, mine[0].id)[0]; a = mine[0]; b = s.cities[n]; b.owner = 'cao'; }
+  b.troops = 30000; b.mix = { spear: 30000, cav: 0, xbow: 0 };
+  const enemyFrom = E.neighbors(s, a.id).find((id) => s.cities[id].owner !== 'cao') || E.neighbors(s, a.id).find((id) => id !== b.id);
+  const before = a.troops;
+  const ctx = E.battleStart(s, { faction: 'dong', from: enemyFrom, generals: [], troops: 1000, train: 50 }, a.id);
+  assert(ctx.aid.length >= 1, '鄰城應派援軍');
+  assert(a.troops > before && b.troops < 30000, '兵力移入被攻的城');
+  // 委任
+  const s2 = E.newGame('cao', 42);
+  const c = E.citiesOf(s2, 'cao')[0];
+  c.delegate = true;
+  TK.AI.delegate(s2, 'cao');
+  assert(E.officers(s2, c.id).some((g) => g.acted), '委任的城本月應有武將行動');
+});
+
+test('挖角與忠誠：低忠誠的鄰城武將較容易說動；成功後加入我方並移到本城；忠誠會隨時間下降', () => {
+  const s = E.newGame('cao', 51);
+  const c = E.citiesOf(s, 'cao').find((x) => E.neighbors(s, x.id).some((n) => s.cities[n].owner && s.cities[n].owner !== 'cao' && E.officers(s, n).some((g) => !g.ruler)));
+  const n = E.neighbors(s, c.id).find((id) => s.cities[id].owner && s.cities[id].owner !== 'cao' && E.officers(s, id).some((g) => !g.ruler));
+  const t = E.officers(s, n).find((g) => !g.ruler);
+  const envoy = E.officers(s, c.id)[0];
+  t.loyalty = 90; const hi = E.poachChance(s, envoy, t);
+  t.loyalty = 30; const lo = E.poachChance(s, envoy, t);
+  assert(lo > hi, '忠誠越低越容易');
+  c.gold = 99999;
+  let joined = false;
+  for (let i = 0; i < 40 && !joined; i++) {
+    envoy.acted = false; t.loyalty = 10;
+    E.exec(s, 'cao', { type: 'poach', city: c.id, general: envoy.id, target: t.id });
+    joined = t.faction === 'cao';
+  }
+  assert(joined && t.city === c.id, '挖角成功後加入並移到本城');
+  // 忠誠自然下降
+  const g = Object.values(s.generals).find((x) => x.faction === 'cao' && x.status === 'active' && !x.ruler);
+  g.loyalty = 100;
+  for (let i = 0; i < 120; i++) E.monthEnd(s);
+  assert(g.loyalty < 100 || g.status !== 'active', '十年內忠誠應有變動');
+});
+
 // ---------- 劇本 ----------
 const withScenario = (id, fn) => {
   const T = globalThis.TK, keep = T.SCENARIO;
