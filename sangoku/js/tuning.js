@@ -77,6 +77,26 @@
       poachBase: 0.08, poachCha: 0.7, poachMax: 0.6, // 挖角成功率＝基礎＋(魅力－對方忠誠)/100×係數，上限
       aiPoach: 0.2,            // 電腦勢力每月嘗試挖角的機率（金夠時）                                        // 電腦俘虜敵方君主時斬首的機率（否則釋放）
     },
+    // ---------- 武將特技（誰有哪個特技寫在 data.js 的 SKILL_OF）----------
+    // atk 進攻戰力倍率、def 守城戰力倍率、duel 單挑武力加值、scheme 計略發動率加值、
+    // fire 火攻機會、ambush 伏兵機會、awe 開戰時敵軍膽寒的兵力比例、charge 騎兵衝鋒加成、volley 弩兵齊射加成、
+    // rush 首回合急襲加成、sturdy 我方損失減少、escape 城破必定突圍、gov 內政效果倍率、recruit 登用挖角加值、
+    // benevolence 君主仁德：全勢力忠誠下降機率倍率
+    skills: {
+      神算: { scheme: 0.2, fire: 0.3, ambush: 0.2 }, 火神: { scheme: 0.1, fire: 0.35 }, 火計: { scheme: 0.08, fire: 0.3 },
+      苦肉: { fire: 0.15, sturdy: 0.1 }, 連環: { scheme: 0.15, fire: 0.15 }, 鷹視: { scheme: 0.12, def: 1.15 },
+      鬼謀: { scheme: 0.18, ambush: 0.15 }, 毒士: { scheme: 0.12, ambush: 0.2 }, 王佐: { gov: 1.5, scheme: 0.05 },
+      謀主: { scheme: 0.12 }, 奇謀: { scheme: 0.1, ambush: 0.15 }, 軍略: { scheme: 0.1, atk: 1.05 }, 智囊: { scheme: 0.12 },
+      剛直: { scheme: 0.1, def: 1.1 }, 監軍: { scheme: 0.08, def: 1.1 }, 鐵膽: { def: 1.15 }, 遠見: { recruit: 0.12, scheme: 0.05 },
+      奸雄: { atk: 1.1, recruit: 0.12 }, 仁德: { benevolence: 0.5, recruit: 0.1 }, 制衡: { def: 1.1, benevolence: 0.7 },
+      小霸王: { atk: 1.25, duel: 5 }, 江東虎: { atk: 1.15, duel: 4 }, 名門: { recruit: 0.1, def: 1.05 },
+      威震: { atk: 1.15, duel: 6, awe: 0.06 }, 咆哮: { atk: 1.1, duel: 8, awe: 0.05 }, 單騎: { duel: 6, escape: 1, atk: 1.05 },
+      飛將: { atk: 1.3, duel: 10 }, 錦馬: { charge: 0.4, duel: 5 }, 虎痴: { duel: 6, def: 1.1 }, 惡來: { duel: 6, def: 1.15 },
+      神射: { volley: 0.4, duel: 3 }, 神速: { atk: 1.1, rush: 0.3 }, 剛烈: { atk: 1.1, duel: 4 }, 遼來: { awe: 0.08, atk: 1.15 },
+      奇襲: { ambush: 0.25, atk: 1.05 }, 白衣: { ambush: 0.25, scheme: 0.05 }, 狂骨: { atk: 1.15 }, 治軍: { sturdy: 0.12, def: 1.05 },
+      鐵壁: { def: 1.3 }, 巧變: { atk: 1.08, def: 1.08, ambush: 0.1 }, 抬櫬: { atk: 1.12, duel: 4 }, 陷陣: { atk: 1.2 },
+      勇將: { atk: 1.08, duel: 4 }, 不屈: { sturdy: 0.2 },
+    },
     // ---------- 世界：隨機事件、包圍網、犒賞 ----------
     world: {
       randomChance: 0.3,       // 每月發生一件地方隨機事件的機率

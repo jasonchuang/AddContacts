@@ -618,6 +618,9 @@ body.mobile .detail .bio-head { flex-wrap: wrap; gap: 0 10px; }
 .gc-name { display: flex; align-items: center; gap: 6px; font-family: Kai, Body; font-size: 20px; line-height: 26px; }
 .gc-name .badge { font-family: Body; font-size: 12px; line-height: 18px; padding: 0 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--dim); }
 .gc-name .badge.ruler { background: var(--red); border-color: var(--red); color: #fff; }
+.gc-name .badge.skill { border-color: #c08a2a; color: #9a6a12; }
+.skill-line { margin: 8px 0; font-size: 15px; line-height: 1.5; color: var(--ink, inherit); }
+.skill-line b { color: #9a6a12; }
 .gc-name .done { margin-left: auto; font-family: Body; font-size: 12px; color: var(--dim); }
 .gstats { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; margin: 3px 0; }
 .gs { display: grid; grid-template-columns: 16px 1fr 26px; align-items: center; gap: 4px; font-size: 13px; line-height: 17px; }

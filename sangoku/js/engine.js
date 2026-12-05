@@ -23,11 +23,12 @@
     for (let n = 0; n < 12 && hpA > 0 && hpD > 0; n++) {
       const who = n % 2 === 0 ? 'a' : 'd';
       const me = who === 'a' ? a : d, foe = who === 'a' ? d : a;
-      const hitP = Math.min(T.duel.hitMax, Math.max(T.duel.hitMin, T.duel.hitBase + (me.war - foe.war) / 60));
+      const mw = me.war + ((skillOf(me) || {}).duel || 0), fw = foe.war + ((skillOf(foe) || {}).duel || 0);
+      const hitP = Math.min(T.duel.hitMax, Math.max(T.duel.hitMin, T.duel.hitBase + (mw - fw) / 60));
       let dmg = 0, crit = false;
       if (rand(s) < hitP) {
-        dmg = Math.max(6, Math.round(14 + (me.war - 60) * 0.45 + rint(s, 0, 10)));
-        if (rand(s) < T.duel.critBase + Math.max(0, me.war - 85) / 50) { dmg = Math.round(dmg * T.duel.critMult); crit = true; }
+        dmg = Math.max(6, Math.round(14 + (mw - 60) * 0.45 + rint(s, 0, 10)));
+        if (rand(s) < T.duel.critBase + Math.max(0, mw - 85) / 50) { dmg = Math.round(dmg * T.duel.critMult); crit = true; }
       }
       if (who === 'a') hpD = Math.max(0, hpD - dmg); else hpA = Math.max(0, hpA - dmg);
       bouts.push({ who, dmg, crit, hpA, hpD });
@@ -81,7 +82,7 @@
     };
     for (const f of sc.factions) s.factions[f.id] = Object.assign({ alive: true }, f);
     for (const c of sc.cities) { s.cities[c.id] = c; mixOf(c); }
-    for (const g of sc.generals) s.generals[g.id] = Object.assign({ acted: false, formerFaction: null }, g);
+    for (const g of sc.generals) s.generals[g.id] = Object.assign({ acted: false, formerFaction: null, skill: (TK.SKILL_OF || {})[g.name] || null }, g);
     for (const [a, b, st, months] of sc.relations || []) {
       if (TK.Diplomacy && s.factions[a] && s.factions[b]) TK.Diplomacy.setState(s, a, b, st, months || (st === 'truce' ? 12 : 0));
     }
@@ -256,7 +257,7 @@
 
   function recruitChance(s, g, target) {
     if (target.ruler) return 0;
-    const bonus = g.faction === s.player ? diff(s).recruit : 0;
+    const bonus = (g.faction === s.player ? diff(s).recruit : 0) + ((skillOf(g) || {}).recruit || 0);
     if (target.status === 'free') return clamp(T.recruit.freeBase + (g.cha / 100) * T.recruit.freeCha + bonus, 0, T.recruit.freeMax);
     if (target.status === 'active') return poachChance(s, g, target);
     if (target.status === 'prisoner') return clamp(T.recruit.prisonerBase + (g.cha / 100) * T.recruit.prisonerCha - (target.loyalty - 50) / 200, 0.02, T.recruit.prisonerMax);
@@ -272,6 +273,8 @@
     if (!s.difficulty) s.difficulty = 'normal';
     if (!s.harvest_mult) s.harvest_mult = 1;
     if (!s.scenario) s.scenario = '190';
+    // 舊存檔沒有特技欄位
+    if (!s.skillsSet) { for (const g of Object.values(s.generals)) if (g.skill === undefined) g.skill = (TK.SKILL_OF || {})[g.name] || null; s.skillsSet = true; }
   }
 
   // 回傳 {ok, msg}
@@ -295,9 +298,10 @@
       if (city[d.key] >= MAX[d.key]) return fail(`${d.label}已達上限`);
       city.gold -= d.cost;
       const st = g[d.stat];
-      const gain = cmd.type === 'order' || cmd.type === 'train'
-        ? Math.round(st / 20 + rint(s, 1, 4))
-        : Math.round(st / 10 + rint(s, 0, 5));
+      const gov = (skillOf(g) || {}).gov || 1;
+      const gain = Math.round((cmd.type === 'order' || cmd.type === 'train'
+        ? st / 20 + rint(s, 1, 4)
+        : st / 10 + rint(s, 0, 5)) * gov);
       city[d.key] = Math.min(MAX[d.key], city[d.key] + gain);
       g.acted = true;
       return ok(`${g.name}於${city.name}${d.label}，${labelOf(d.key)} +${gain}`);
@@ -517,6 +521,43 @@
 
 
   // ---------- 戰鬥 ----------
+  // ---------- 特技 ----------
+  function skillOf(g) { return g && g.skill && T.skills[g.skill] ? T.skills[g.skill] : null; }
+  // 一方出陣武將的特技合計：倍率取最高，機率相加（有上限）
+  function sideSkills(gens) {
+    const out = { atk: 1, def: 1, scheme: 0, fire: 0, ambush: 0, awe: 0, charge: 0, volley: 0, rush: 0, sturdy: 0, who: {} };
+    for (const g of gens) {
+      const k = skillOf(g);
+      if (!k) continue;
+      for (const key of ['atk', 'def', 'awe', 'charge', 'volley', 'rush']) if (k[key] && k[key] > out[key]) { out[key] = k[key]; out.who[key] = g; }
+      for (const key of ['scheme', 'fire', 'ambush', 'sturdy']) if (k[key]) { out[key] = Math.min(key === 'sturdy' ? 0.3 : 0.45, out[key] + k[key]); if (!out.who[key] || k[key] > (skillOf(out.who[key])[key] || 0)) out.who[key] = g; }
+    }
+    return out;
+  }
+  // 特技說明（由數值產生）
+  function skillDesc(name) {
+    const k = T.skills[name];
+    if (!k) return '';
+    const pct = (v) => Math.round(v * 100) + '%';
+    const p = [];
+    if (k.atk) p.push(`進攻戰力 ×${k.atk}`);
+    if (k.def) p.push(`守城戰力 ×${k.def}`);
+    if (k.duel) p.push(`單挑武力 +${k.duel}`);
+    if (k.scheme) p.push(`計略發動率 +${pct(k.scheme)}`);
+    if (k.fire) p.push(`戰鬥中可能找到火攻良機（+${pct(k.fire)}）`);
+    if (k.ambush) p.push(`戰鬥中可能找到伏兵良機（+${pct(k.ambush)}）`);
+    if (k.awe) p.push(`開戰時敵軍膽寒，兵力 −${pct(k.awe)}`);
+    if (k.charge) p.push(`騎兵衝鋒傷害 +${pct(k.charge)}`);
+    if (k.volley) p.push(`弩兵齊射傷害 +${pct(k.volley)}`);
+    if (k.rush) p.push(`首回合急襲傷害 +${pct(k.rush)}`);
+    if (k.sturdy) p.push(`我方損失 −${pct(k.sturdy)}`);
+    if (k.escape) p.push('城破時必定突圍');
+    if (k.gov) p.push(`內政效果 ×${k.gov}`);
+    if (k.recruit) p.push(`登用、挖角成功率 +${pct(k.recruit)}`);
+    if (k.benevolence) p.push(`擔任君主時，全軍忠誠下降機率 ×${k.benevolence}`);
+    return p.join('；');
+  }
+
   function sideStats(gens) {
     if (!gens.length) return Object.assign({}, NEUTRAL);
     const cmdr = gens.slice().sort((a, b) => b.lead - a.lead)[0];
@@ -583,9 +624,13 @@
     let bonusD = mD * aptD * (1 + T.units.xbowWall * fD.xbow);
     bonusA *= powerMult(s, atk.faction);
     bonusD *= powerMult(s, defOwner);
+    // 特技：進攻方用進攻倍率、守方用守城倍率
+    const skA = sideSkills(atk.generals), skD = sideSkills(defGens);
+    bonusA *= skA.atk;
+    bonusD *= skD.def;
     const ctx = {
       city, atk, defOwner, defGens, A, D, aUnits, dUnits, fA, fD,
-      bonusA, bonusD,
+      bonusA, bonusD, skA, skD,
       sturdyA: 1 - T.units.spearSturdy * fA.spear, sturdyD: 1 - T.units.spearSturdy * fD.spear,
       A0: A.troops, D0: D.troops,
       aName: factionName(s, atk.faction), dName: factionName(s, defOwner),
@@ -599,6 +644,16 @@
     ctx.lines.push(`${ctx.aName}（${ctx.aCmd}，${ctx.A0}兵）自${atk.from}進攻${city.name}（${ctx.dName}，${ctx.dCmd}，${ctx.D0}兵）`);
     // frames：給戰鬥畫面逐格播放 {a, d, ev, kind}
     ctx.frames = [{ a: ctx.A0, d: ctx.D0, ev: null }];
+    // 威名：開戰時敵軍膽寒，部分士兵逃散
+    for (const [me, foe, F] of [[skA, D, 'a'], [skD, A, 'd']]) {
+      if (!me.awe) continue;
+      const lost = Math.round(foe.troops * me.awe);
+      foe.troops -= lost;
+      const g = me.who.awe;
+      const ev = `${g.name}威名遠播，${F === 'a' ? '守軍' : '敵軍'}膽寒，${lost} 兵不戰而逃！`;
+      ctx.lines.push(ev);
+      ctx.frames.push({ a: A.troops, d: D.troops, ev, kind: 'skill', skill: g.skill, hero: g.name });
+    }
     const domA = UNIT_KEYS.reduce((b, k) => (fA[k] > fA[b] ? k : b), 'spear');
     const domD = UNIT_KEYS.reduce((b, k) => (fD[k] > fD[b] ? k : b), 'spear');
     if (mA > 1.06) ctx.lines.push(`兵種相剋：${ctx.aName}的${UNITS[domA].name}佔上風`);
@@ -651,21 +706,25 @@
     let lossA = Math.round(powD * T.battle.lossRate * (0.85 + rand(s) * 0.3) * ctx.sturdyA);
     if (round === 1) {
       // 開戰：弩兵齊射、騎兵衝鋒
-      if (fA.xbow >= 0.3) { lossD = Math.round(lossD * (1 + fA.xbow)); ev = `${aName}弩兵齊射！`; kind = 'volley-a'; }
-      if (fD.xbow >= 0.3) { lossA = Math.round(lossA * (1 + fD.xbow)); ev = `城上弩箭如雨！`; kind = 'volley-d'; }
+      const { skA, skD } = ctx;
+      if (fA.xbow >= 0.3) { lossD = Math.round(lossD * (1 + fA.xbow) * (1 + skA.volley)); ev = skA.volley ? `${skA.who.volley.name}箭無虛發，${aName}弩兵齊射！` : `${aName}弩兵齊射！`; kind = 'volley-a'; }
+      if (fD.xbow >= 0.3) { lossA = Math.round(lossA * (1 + fD.xbow) * (1 + skD.volley)); ev = skD.volley ? `${skD.who.volley.name}箭無虛發，城上弩箭如雨！` : `城上弩箭如雨！`; kind = 'volley-d'; }
       if (fA.cav >= 0.3) {
-        if (fD.spear >= 0.4) { lossA = Math.round(lossA * T.units.chargeIntoSpear); ev = '騎兵衝鋒，撞上槍陣！'; kind = 'charge-fail'; }
-        else { lossD = Math.round(lossD * (1 + fA.cav * 0.8)); ev = `${aName}騎兵衝鋒！`; kind = 'charge'; }
+        if (fD.spear >= 0.4 && !skA.charge) { lossA = Math.round(lossA * T.units.chargeIntoSpear); ev = '騎兵衝鋒，撞上槍陣！'; kind = 'charge-fail'; }
+        else { lossD = Math.round(lossD * (1 + fA.cav * 0.8) * (1 + skA.charge)); ev = skA.charge ? `${skA.who.charge.name}一馬當先，騎兵衝破敵陣！` : `${aName}騎兵衝鋒！`; kind = 'charge'; }
       }
+      if (skA.rush) { lossD = Math.round(lossD * (1 + skA.rush)); ev = `${skA.who.rush.name}兵貴神速，急襲得手！`; kind = 'charge'; }
       if (ev) lines.push(ev);
     }
     // 玩家指令
     if (order === 'assault') { lossD = Math.round(lossD * T.orders.assault.dealt); lossA = Math.round(lossA * T.orders.assault.taken); ev = ev || `${aName}全軍突擊！`; kind = kind || 'charge'; }
     else if (order === 'hold') { lossD = Math.round(lossD * T.orders.hold.dealt); lossA = Math.round(lossA * T.orders.hold.taken); ev = ev || `${aName}穩住陣腳`; }
-    let schemeA = A.int >= 75 && rand(s) < (A.int - 60) / 200;
+    lossA = Math.round(lossA * (1 - ctx.skA.sturdy));
+    lossD = Math.round(lossD * (1 - ctx.skD.sturdy));
+    let schemeA = (A.int >= 75 || ctx.skA.scheme > 0) && rand(s) < Math.max(0, (A.int - 60) / 200) + ctx.skA.scheme * 0.5;
     if (order === 'scheme') {
       // 主動用計：成功率依智略（約 20%～80%），失敗會被敵方反制
-      const p = Math.max(T.orders.schemeMin, Math.min(T.orders.schemeMax, (A.int - 40) / 60 - (D.int - 60) / 200));
+      const p = Math.max(T.orders.schemeMin, Math.min(T.orders.schemeMax, (A.int - 40) / 60 - (D.int - 60) / 200 + ctx.skA.scheme));
       schemeA = rand(s) < p;
       if (!schemeA) { lossA = Math.round(lossA * T.orders.schemeFail); ev = `${aName}的計謀被識破了！`; kind = 'scheme-d'; lines.push(`${aName}用計失敗`); }
     }
@@ -674,7 +733,7 @@
       ev = `${aName}施展計略，守軍陷入混亂`; kind = 'scheme-a';
       if (ctx.schemes++ < 2) lines.push(`${aName}施展計略，${city.name}守軍陷入混亂`);
     }
-    if (D.int >= 75 && rand(s) < (D.int - 60) / 200) {
+    if ((D.int >= 75 || ctx.skD.scheme > 0) && rand(s) < Math.max(0, (D.int - 60) / 200) + ctx.skD.scheme * 0.5) {
       lossA = Math.round(lossA * T.orders.passiveScheme);
       ev = `${dName}識破敵計並反擊`; kind = 'scheme-d';
       if (ctx.schemes++ < 2) lines.push(`${dName}識破敵計並反擊`);
@@ -744,7 +803,7 @@
     if (oldOwner) {
       const escapes = neighbors(s, city.id).filter((id) => s.cities[id].owner === oldOwner);
       for (const g of defenders) {
-        if (escapes.length && (g.ruler || rand(s) < 0.5 + g.war / 400)) {
+        if (escapes.length && (g.ruler || (skillOf(g) || {}).escape || rand(s) < 0.5 + g.war / 400)) {
           g.city = pick(s, escapes);
           lines.push(`${g.name}逃往${g.city}`);
         } else {
@@ -770,7 +829,7 @@
   function poachChance(s, g, t) {
     if (t.ruler) return 0;
     const lord = s.factions[t.faction] && s.generals[s.factions[t.faction].ruler];
-    const p = T.recruit.poachBase + (g.cha - t.loyalty) / 100 * T.recruit.poachCha - (lord ? Math.max(0, lord.cha - 70) / 200 : 0);
+    const p = T.recruit.poachBase + (g.cha - t.loyalty) / 100 * T.recruit.poachCha - (lord ? Math.max(0, lord.cha - 70) / 200 : 0) + ((skillOf(g) || {}).recruit || 0);
     return clamp(p, 0, T.recruit.poachMax);
   }
 
@@ -781,7 +840,7 @@
       if (g.status !== 'active' || g.ruler || !g.faction) continue;
       const f = s.factions[g.faction], lord = f && s.generals[f.ruler];
       const amb = (g.lead + g.war + g.int) / 3;
-      const p = L.driftBase + Math.max(0, amb - 60) / 100 * L.driftAmbition - (lord ? (lord.cha - 60) / 100 * L.driftCha : 0);
+      const p = (L.driftBase + Math.max(0, amb - 60) / 100 * L.driftAmbition - (lord ? (lord.cha - 60) / 100 * L.driftCha : 0)) * ((skillOf(lord) || {}).benevolence || 1);
       if (g.loyalty > L.floor && rand(s) < p) g.loyalty = Math.max(L.floor, g.loyalty - rint(s, L.dropMin, L.dropMax));
       if (g.loyalty < L.desertBelow && rand(s) < L.desert && citiesOf(s, g.faction).length > 1) {
         const from = g.faction;
@@ -950,7 +1009,7 @@
 
   TK.Engine = {
     duel,
-    destroyFaction, DIFFICULTY, diff, tradeQuote, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
+    destroyFaction, DIFFICULTY, diff, tradeQuote, skillOf, skillDesc, sideSkills, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
     MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, poachChance, feastCost, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
     maxDraft, recruitChance, powerOf, rand, rint, pick, clamp,

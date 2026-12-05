@@ -839,7 +839,7 @@
     return h('div', { class: 'gcard' + (mine && g.acted ? ' acted' : ''), onclick: () => { SND.ok(); generalDetail(g); } },
       face(g, 'head', 0, 0, 'gc-face'),
       h('div', { class: 'gc-main' },
-        h('div', { class: 'gc-name' }, g.name, h('span', { class: 'badge' + (g.ruler ? ' ruler' : '') }, role), mine && g.acted ? h('span', { class: 'done' }, '已行動') : null),
+        h('div', { class: 'gc-name' }, g.name, h('span', { class: 'badge' + (g.ruler ? ' ruler' : '') }, role), g.skill ? h('span', { class: 'badge skill', title: E.skillDesc(g.skill) }, g.skill) : null, mine && g.acted ? h('span', { class: 'done' }, '已行動') : null),
         h('div', { class: 'gstats' }, stat('lead', '統'), stat('war', '武'), stat('int', '智'), stat('pol', '政'), stat('cha', '魅'), !g.ruler && g.status === 'active' ? stat('loyalty', '忠') : h('div')),
         h('div', { class: 'apt' }, UK.map((k) => h('span', {}, E.UNITS[k].short, h('b', { class: `g-${E.aptitude(g, k)}` }, E.aptitude(g, k)))))));
   }
@@ -917,7 +917,7 @@
   function genSide(r) {
     const g = r.g;
     const apt = UK.map((k) => h('span', { class: `g-${E.aptitude(g, k)}` }, `${E.UNITS[k].short}${E.aptitude(g, k)} `));
-    return h('div', {}, face(g, 'head', 36, 36), h('div', { class: 'desc' }, g.name, h('br'), h('span', { class: 'dim' }, [...new Set([roleOf(g), PT.classLabel(g, PT.traits(g))])].filter(Boolean).join('・')), h('br'), apt));
+    return h('div', {}, face(g, 'head', 36, 36), h('div', { class: 'desc' }, g.name, h('br'), h('span', { class: 'dim' }, [...new Set([roleOf(g), PT.classLabel(g, PT.traits(g))])].filter(Boolean).join('・')), h('br'), apt, g.skill ? h('div', { class: 'skill-line' }, h('b', {}, `特技・${g.skill}`), h('br'), E.skillDesc(g.skill)) : null));
   }
 
   function pickGeneral(c, statKey, title, cb, opts) {
@@ -1213,6 +1213,7 @@
         h('div', {}, `${where}・${PT.classLabel(g, t)}・${g.city || ''}`),
         h('div', { class: 'stats' }, stat('統率', g.lead), stat('武力', g.war), stat('智略', g.int), stat('政務', g.pol), stat('魅力', g.cha), g.status === 'active' && !g.ruler ? stat('忠誠', g.loyalty) : null),
         h('div', { class: 'apt' }, UK.map((k) => h('span', {}, `${E.UNITS[k].name}`, h('b', { class: `g-${E.aptitude(g, k)}` }, E.aptitude(g, k))))),
+        g.skill ? h('div', { class: 'skill-line' }, h('b', {}, `特技・${g.skill}`), '　', E.skillDesc(g.skill)) : null,
         bioBlock(g))), { x: 220, y: 140, width: 760 });
   }
 

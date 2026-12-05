@@ -127,6 +127,14 @@ function generate(T) {
     }
     lines.push('');
   }
+  // 武將特技（誰有哪個特技見 js/data.js 的 SKILL_OF）
+  lines.push('### 武將特技 `skills`', '', '效果鍵：atk 進攻倍率、def 守城倍率、duel 單挑武力、scheme 計略率、fire 火攻機會、ambush 伏兵機會、awe 開戰敵軍膽寒比例、charge 騎兵衝鋒、volley 弩兵齊射、rush 首回合急襲、sturdy 損失減少、escape 城破突圍、gov 內政倍率、recruit 登用挖角、benevolence 君主仁德（忠誠下降機率倍率）。', '');
+  lines.push('| 特技 | 效果 |', '|---|---|');
+  for (const [name, k] of Object.entries(T.skills)) {
+    Object.keys(k).forEach((f) => documented.add(`skills.${name}.${f}`));
+    lines.push(`| ${name} | ${fmt(k)} |`);
+  }
+  lines.push('');
   // 難易度
   lines.push('### 難易度 `difficulty`', '');
   lines.push('| | 玩家收入 | 玩家戰力 | 電腦收入 | 電腦戰力 | 電腦出兵門檻 aiAggro | 登用加成 |', '|---|---|---|---|---|---|---|');

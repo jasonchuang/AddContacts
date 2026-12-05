@@ -128,6 +128,57 @@
 | floor | 25 | 自然下降的下限 |
 | desertBelow / desert | 35 / 0.04 | 忠誠低於此值時，每月有此機率出奔 |
 
+### 武將特技 `skills`
+
+效果鍵：atk 進攻倍率、def 守城倍率、duel 單挑武力、scheme 計略率、fire 火攻機會、ambush 伏兵機會、awe 開戰敵軍膽寒比例、charge 騎兵衝鋒、volley 弩兵齊射、rush 首回合急襲、sturdy 損失減少、escape 城破突圍、gov 內政倍率、recruit 登用挖角、benevolence 君主仁德（忠誠下降機率倍率）。
+
+| 特技 | 效果 |
+|---|---|
+| 神算 | scheme 0.2、fire 0.3、ambush 0.2 |
+| 火神 | scheme 0.1、fire 0.35 |
+| 火計 | scheme 0.08、fire 0.3 |
+| 苦肉 | fire 0.15、sturdy 0.1 |
+| 連環 | scheme 0.15、fire 0.15 |
+| 鷹視 | scheme 0.12、def 1.15 |
+| 鬼謀 | scheme 0.18、ambush 0.15 |
+| 毒士 | scheme 0.12、ambush 0.2 |
+| 王佐 | gov 1.5、scheme 0.05 |
+| 謀主 | scheme 0.12 |
+| 奇謀 | scheme 0.1、ambush 0.15 |
+| 軍略 | scheme 0.1、atk 1.05 |
+| 智囊 | scheme 0.12 |
+| 剛直 | scheme 0.1、def 1.1 |
+| 監軍 | scheme 0.08、def 1.1 |
+| 鐵膽 | def 1.15 |
+| 遠見 | recruit 0.12、scheme 0.05 |
+| 奸雄 | atk 1.1、recruit 0.12 |
+| 仁德 | benevolence 0.5、recruit 0.1 |
+| 制衡 | def 1.1、benevolence 0.7 |
+| 小霸王 | atk 1.25、duel 5 |
+| 江東虎 | atk 1.15、duel 4 |
+| 名門 | recruit 0.1、def 1.05 |
+| 威震 | atk 1.15、duel 6、awe 0.06 |
+| 咆哮 | atk 1.1、duel 8、awe 0.05 |
+| 單騎 | duel 6、escape 1、atk 1.05 |
+| 飛將 | atk 1.3、duel 10 |
+| 錦馬 | charge 0.4、duel 5 |
+| 虎痴 | duel 6、def 1.1 |
+| 惡來 | duel 6、def 1.15 |
+| 神射 | volley 0.4、duel 3 |
+| 神速 | atk 1.1、rush 0.3 |
+| 剛烈 | atk 1.1、duel 4 |
+| 遼來 | awe 0.08、atk 1.15 |
+| 奇襲 | ambush 0.25、atk 1.05 |
+| 白衣 | ambush 0.25、scheme 0.05 |
+| 狂骨 | atk 1.15 |
+| 治軍 | sturdy 0.12、def 1.05 |
+| 鐵壁 | def 1.3 |
+| 巧變 | atk 1.08、def 1.08、ambush 0.1 |
+| 抬櫬 | atk 1.12、duel 4 |
+| 陷陣 | atk 1.2 |
+| 勇將 | atk 1.08、duel 4 |
+| 不屈 | sturdy 0.2 |
+
 ### 難易度 `difficulty`
 
 | | 玩家收入 | 玩家戰力 | 電腦收入 | 電腦戰力 | 電腦出兵門檻 aiAggro | 登用加成 |

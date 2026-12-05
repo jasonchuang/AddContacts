@@ -299,6 +299,26 @@ test('挖角與忠誠：低忠誠的鄰城武將較容易說動；成功後加�
   assert(g.loyalty < 100 || g.status !== 'active', '十年內忠誠應有變動');
 });
 
+test('武將特技：每個特技都有說明；關羽威名讓敵軍開戰即減兵；同一效果取最強者', () => {
+  const T = globalThis.TK;
+  for (const [name, sk] of Object.entries(T.SKILL_OF)) {
+    assert(T.TUNING.skills[sk], `${name} 的特技 ${sk} 未定義`);
+    assert(E.skillDesc(sk).length > 0, `${sk} 沒有說明`);
+  }
+  const s = E.newGame('liu', 3);
+  const guan = Object.values(s.generals).find((g) => g.name === '關羽');
+  assert.strictEqual(guan.skill, '威震');
+  const sk = E.sideSkills([guan]);
+  assert(sk.awe > 0 && sk.who.awe === guan);
+  const target = Object.values(s.cities).find((c) => c.owner && c.owner !== 'liu');
+  const before = target.troops;
+  const ctx = E.battleStart(s, { faction: 'liu', generals: [guan], troops: 5000, units: { spear: 5000, cav: 0, xbow: 0 }, train: 60, from: guan.city }, target.id, {});
+  assert(ctx.frames.some((f) => f.kind === 'skill' && f.hero === '關羽'), '有特技演出');
+  assert(ctx.D.troops < before + ctx.aid.reduce((a, x) => a + x.troops, 0), '敵軍膽寒減兵');
+  const none = E.sideSkills([]);
+  assert.strictEqual(none.atk, 1);
+});
+
 // ---------- 劇本 ----------
 const withScenario = (id, fn) => {
   const T = globalThis.TK, keep = T.SCENARIO;
