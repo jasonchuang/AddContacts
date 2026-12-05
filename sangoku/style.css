@@ -504,6 +504,16 @@ body.mobile .win-foot .act { font-size: 17px; white-space: nowrap; padding: 0 8p
 .battle .orders .obtn b { font-family: Kai, Body; font-size: 21px; font-weight: normal; }
 .battle .orders .obtn small { font-size: 12px; line-height: 16px; color: var(--dim); text-align: center; }
 .battle .orders .obtn:hover { border-color: var(--red); background: #fff1e0; }
+.battle .orders .o-chance { width: 100%; margin-bottom: 8px; flex-direction: row; justify-content: center; gap: 14px; border: 2px solid #d0661c; background: linear-gradient(#fff4e0, #ffe2bd); animation: chance-pulse 1.2s ease-in-out infinite; }
+.battle .orders .o-chance.o-ambush { border-color: #3d7a3d; background: linear-gradient(#f1f8e8, #d9ecc6); }
+.battle .orders .o-chance small { color: #8a4a14; font-size: 13px; }
+.battle .orders .ochance { color: #b5531a; font-weight: bold; }
+@keyframes chance-pulse { 50% { box-shadow: 0 0 0 4px rgba(208, 102, 28, 0.25); } }
+.battlefield.fx-fire::after, .battlefield.fx-ambush::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 5; animation: fx-flash 1.1s ease-out forwards; }
+.battlefield.fx-fire::after { background: radial-gradient(ellipse at 70% 70%, rgba(255, 140, 30, 0.75), rgba(200, 40, 0, 0.35) 55%, transparent 80%); }
+.battlefield.fx-ambush::after { background: linear-gradient(90deg, rgba(20, 50, 20, 0.55), transparent 30%, transparent 70%, rgba(20, 50, 20, 0.55)); }
+@keyframes fx-flash { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .battle .orders .o-chance { animation: none; } }
 .battle .orders .o-assault b { color: #c0392b; } .battle .orders .o-hold b { color: #2f6db0; } .battle .orders .o-scheme b { color: #7b4fb0; }
 .battle .orders .o-duel b { color: #c97a10; } .battle .orders .o-retreat b { color: #5a5a5a; }
 .battle .orders .oauto { margin-top: 8px; width: 100%; height: 34px; border: 0; background: transparent; color: var(--dim); font: inherit; cursor: pointer; text-decoration: underline; }
@@ -819,3 +829,12 @@ body.nomsg:not(.mobile) #map-win, body.nomsg:not(.mobile) #map { height: 722px; 
 .march-layer .mring { position: fixed; width: 60px; height: 60px; border-radius: 50%; border: 4px solid; }
 .march-layer .mplant { position: fixed; width: 26px; height: 34px; }
 body.mobile .march-layer .mclash { font-size: 22px; }
+
+/* 霸業視窗 */
+.hege { padding: 4px 14px 10px; font-size: 15px; line-height: 1.6; }
+.hege-rank b { font-family: Kai, Body; font-size: 24px; color: var(--red); }
+.hege-goals { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; }
+.hege-goals li { white-space: nowrap; }
+.hege-goals li.got { color: #2e7d4a; }
+.hege-goals small { color: var(--dim); }
+body.mobile .hege-goals { grid-template-columns: 1fr; }

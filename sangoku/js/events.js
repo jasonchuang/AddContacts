@@ -186,6 +186,9 @@
 
   function apply(s, e) {
     switch (e.do) {
+      case 'rank': // 爵位（霸業）：只升不降
+        if (s.factions[e.faction]) s.factions[e.faction].rank = Math.max(s.factions[e.faction].rank || 0, e.rank);
+        break;
       case 'coalition_against':
         for (const f of Object.values(s.factions)) if (f.alive && f.id !== e.faction) D().setState(s, f.id, e.faction, 'war');
         break;
@@ -347,7 +350,7 @@
     if (!s.player || !alive(s, s.player) || !D()) return;
     const total = Object.keys(s.cities).length, mine = Eg.citiesOf(s, s.player).length;
     const now = ym(s.year, s.month);
-    if (mine < total * W.coalitionShare || (s.coalitionAt !== undefined && now - s.coalitionAt < W.coalitionCooldown) || Eg.rand(s) >= W.coalitionChance) return;
+    if (mine < total * W.coalitionShare || (s.coalitionAt !== undefined && now - s.coalitionAt < W.coalitionCooldown) || Eg.rand(s) >= W.coalitionChance * (TK.Hegemony && TK.Hegemony.rankOf(s, s.player) >= 3 ? TK.TUNING.hegemony.emperorCoalition : 1)) return;
     const others = Object.values(s.factions).filter((f) => f.alive && f.id !== s.player);
     if (others.length < 2) return;
     s.coalitionAt = now;

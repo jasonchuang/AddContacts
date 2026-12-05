@@ -2,7 +2,7 @@
 'use strict';
 const assert = require('assert');
 const path = require('path');
-for (const f of ['tuning.js', 'data.js', 'scenarios.js', 'engine.js', 'ai.js', 'diplomacy.js', 'events.js', 'bios.js']) require(path.join(__dirname, '..', 'js', f));
+for (const f of ['tuning.js', 'data.js', 'scenarios.js', 'engine.js', 'ai.js', 'diplomacy.js', 'events.js', 'hegemony.js', 'bios.js']) require(path.join(__dirname, '..', 'js', f));
 const { Engine: E } = globalThis.TK;
 
 let passed = 0;
@@ -317,6 +317,87 @@ test('武將特技：每個特技都有說明；關羽威名讓敵軍開戰即�
   assert(ctx.D.troops < before + ctx.aid.reduce((a, x) => a + x.troops, 0), '敵軍膽寒減兵');
   const none = E.sideSkills([]);
   assert.strictEqual(none.atk, 1);
+});
+
+test('戰中良機：沿江秋冬火攻機會較高；玩家下令火攻有良機才生效；成功時重創敵軍並寫入戰報', () => {
+  const T = globalThis.TK.TUNING;
+  const s = E.newGame('cao', 5);
+  const zhou = Object.values(s.generals).find((g) => g.faction === 'cao' && g.status === 'active' && !g.skill);
+  const river = Object.values(s.cities).find((c) => E.terrainOf(c.id) === 'river' && c.owner && c.owner !== 'cao');
+  const plain = Object.values(s.cities).find((c) => E.terrainOf(c.id) === 'plain' && c.owner && c.owner !== 'cao');
+  const mk = (city) => E.battleStart(s, { faction: 'cao', generals: [zhou], troops: 8000, units: { spear: 8000, cav: 0, xbow: 0 }, train: 70, from: zhou.city }, city.id, { interactive: true });
+  s.month = 10;
+  const pr = E.tacticChance(s, mk(river), 'a', 'fire'), pp = E.tacticChance(s, mk(plain), 'a', 'fire');
+  assert(pr > pp && pr <= T.tactics.chanceMax, `沿江 ${pr} 應高於平原 ${pp}`);
+  s.month = 6;
+  assert(E.tacticChance(s, mk(plain), 'a', 'fire') < pp, '夏季多雨較低');
+  // 沒有良機時下令火攻＝一般
+  const ctx = mk(river);
+  ctx.offer = null;
+  E.battleRound(s, ctx, 'fire');
+  assert(!ctx.used.afire, '沒有良機不能火攻');
+  // 有良機：多試幾次應有成功
+  let hit = false;
+  for (let i = 0; i < 20 && !hit; i++) {
+    const c = mk(river);
+    c.offer = 'fire';
+    E.battleRound(s, c, 'fire');
+    assert(c.used.afire);
+    hit = c.frames.some((f) => f.kind === 'fire');
+  }
+  assert(hit, '火攻應能成功');
+});
+
+test('霸業：城數與金足夠才能晉爵；稱王招人忌；遷都移駕；都城陷落忠誠下降；里程碑發獎勵', () => {
+  const T = globalThis.TK, H = T.Hegemony, HT = T.TUNING.hegemony;
+  const s = E.newGame('cao', 9);
+  const cap = H.capitalOf(s, 'cao');
+  assert(cap && cap.owner === 'cao', '有都城');
+  assert(!H.promoteInfo(s, 'cao').ok, '開局城數不夠');
+  // 給足城與金
+  const free = Object.values(s.cities).filter((c) => c.owner !== 'cao').slice(0, HT.rankCities[2]);
+  for (const c of free) c.owner = 'cao';
+  cap.gold = 99999;
+  const other = Object.values(s.factions).find((f) => f.alive && f.id !== 'cao');
+  const before = T.Diplomacy.rel(s, 'cao', other.id).rel;
+  let r = E.exec(s, 'cao', { type: 'promote' });
+  assert(r.ok && H.rankOf(s, 'cao') === 1, r.msg);
+  r = E.exec(s, 'cao', { type: 'promote' });
+  assert(r.ok && H.rankOf(s, 'cao') === 2 && /王/.test(r.msg), r.msg);
+  assert(T.Diplomacy.rel(s, 'cao', other.id).rel < before, '稱王後他國友好度下降');
+  // 遷都
+  const to = E.citiesOf(s, 'cao').find((c) => c !== cap);
+  r = E.exec(s, 'cao', { type: 'capital', city: to.id });
+  assert(r.ok && H.capitalOf(s, 'cao') === to && s.generals[s.factions.cao.ruler].city === to.id, '遷都移駕');
+  assert(!E.exec(s, 'cao', { type: 'capital', city: cap.id }).ok, '一個月只能遷一次');
+  // 都城陷落
+  const g = Object.values(s.generals).find((x) => x.faction === 'cao' && x.status === 'active' && !x.ruler);
+  g.loyalty = 80;
+  to.owner = other.id;
+  H.capitalLost(s, 'cao', to.id, []);
+  assert(g.loyalty === 80 - HT.capitalLoss && H.capitalOf(s, 'cao') !== to, '陷落後忠誠下降並另立都城');
+  // 里程碑
+  const nc = H.capitalOf(s, 'cao'), gold0 = nc.gold;
+  const fired = H.monthTick(s);
+  assert(fired.some((f) => f.id === 'rand_milestone') && nc.gold > gold0, '達成據有城數里程碑');
+  assert(!H.monthTick(s).some((f) => f.id === 'rand_milestone'), '同一里程碑只發一次');
+  assert(H.nextGoal(s, 'cao').length > 0);
+});
+
+test('霸業：後期劇本開局即有爵位；漢中王事件讓劉備稱王', () => {
+  const T = globalThis.TK, keep = T.SCENARIO;
+  try {
+    T.SCENARIO = T.scenarioById('221');
+    const s = E.newGame('liu', 1);
+    assert.strictEqual(T.Hegemony.rankOf(s, 'cao'), 3);
+    assert(/帝/.test(T.Hegemony.rankTitle(s, 'liu')));
+    T.SCENARIO = T.scenarioById('218');
+    const s2 = E.newGame('liu', 1);
+    assert.strictEqual(T.Hegemony.rankOf(s2, 'liu'), 0);
+    s2.year = 219; s2.month = 7; s2.cities['漢中'].owner = 'liu';
+    const fired = T.Events.run(s2);
+    assert(fired.some((f) => f.id === 'hanzhongwang') && T.Hegemony.rankOf(s2, 'liu') === 2, '漢中王後劉備稱王');
+  } finally { T.SCENARIO = keep; }
 });
 
 // ---------- 劇本 ----------

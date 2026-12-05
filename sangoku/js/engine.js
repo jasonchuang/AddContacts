@@ -257,7 +257,7 @@
 
   function recruitChance(s, g, target) {
     if (target.ruler) return 0;
-    const bonus = (g.faction === s.player ? diff(s).recruit : 0) + ((skillOf(g) || {}).recruit || 0);
+    const bonus = (g.faction === s.player ? diff(s).recruit : 0) + ((skillOf(g) || {}).recruit || 0) + (TK.Hegemony ? TK.Hegemony.recruitBonus(s, g.faction) : 0);
     if (target.status === 'free') return clamp(T.recruit.freeBase + (g.cha / 100) * T.recruit.freeCha + bonus, 0, T.recruit.freeMax);
     if (target.status === 'active') return poachChance(s, g, target);
     if (target.status === 'prisoner') return clamp(T.recruit.prisonerBase + (g.cha / 100) * T.recruit.prisonerCha - (target.loyalty - 50) / 200, 0.02, T.recruit.prisonerMax);
@@ -282,6 +282,12 @@
     if (s.over) return fail('遊戲已結束');
     ensure(s);
     if (cmd.type === 'diplo') return TK.Diplomacy.exec(s, fid, cmd);
+    // 霸業：晉爵（在都城）、遷都（遷到 cmd.city）
+    if (cmd.type === 'promote' || cmd.type === 'capital') {
+      if (!TK.Hegemony) return fail('未知指令');
+      const r = cmd.type === 'promote' ? TK.Hegemony.promote(s, fid) : TK.Hegemony.moveCapital(s, fid, cmd.city);
+      return r.ok ? Object.assign({ ok: true }, r) : fail(r.msg);
+    }
     const city = s.cities[cmd.city];
     if (!city || city.owner !== fid) return fail('不是我方城市');
     let g = null;
@@ -579,7 +585,47 @@
     scheme: { label: '計略', desc: '依智略施展計謀，成功時敵軍大亂；失敗會被反制' },
     duel: { label: '單挑', desc: '派最強的武將挑戰敵將（只能在開戰時）' },
     retreat: { label: '撤退', desc: '收兵回城，殿後部隊會有些損失' },
+    fire: { label: '火攻', desc: '趁風縱火，成功時敵軍大損、城防受創；失敗反遭掩殺' },
+    ambush: { label: '伏兵', desc: '佯敗誘敵、伏兵四起，成功時重創敵軍；被識破則我方受損' },
   };
+
+  // ---------- 戰中良機：火攻、伏兵 ----------
+  function terrainOf(cityId) {
+    const t = TK.TERRAIN || {};
+    return (t.river || []).includes(cityId) ? 'river' : (t.mountain || []).includes(cityId) ? 'mountain' : 'plain';
+  }
+  // 每一段出現良機的機率（side：'a' 攻方、'd' 守方）
+  function tacticChance(s, ctx, side, type) {
+    const X = T.tactics, sk = side === 'a' ? ctx.skA : ctx.skD;
+    if (ctx.used[side + type]) return 0;
+    const ter = terrainOf(ctx.city.id);
+    let p = (type === 'fire' ? X.fireBase : X.ambushBase) + sk[type];
+    if (type === 'fire') {
+      if (ter === 'river') p *= X.fireRiver;
+      if ([9, 10, 11, 12, 1, 2].includes(s.month)) p *= X.fireDry;
+      else if ([5, 6, 7].includes(s.month)) p *= X.fireRain;
+    } else if (ter === 'mountain') p *= X.ambushMountain;
+    return Math.min(X.chanceMax, p);
+  }
+  function tacticHit(ctx, side, type) {
+    const X = T.tactics, me = side === 'a' ? ctx.A : ctx.D, foe = side === 'a' ? ctx.D : ctx.A, sk = side === 'a' ? ctx.skA : ctx.skD;
+    return clamp(X.hitBase + (me.int - foe.int) * X.hitInt + (sk[type] ? X.hitSkill : 0), X.hitMin, X.hitMax);
+  }
+  function tacticWho(ctx, side, type) {
+    const sk = side === 'a' ? ctx.skA : ctx.skD;
+    const g = sk.who[type] || (side === 'a' ? ctx.A.commander : ctx.D.commander);
+    return g ? g.name : (side === 'a' ? ctx.aName : '守軍');
+  }
+  // 玩家手動指揮：每段開始前決定有沒有良機；回傳 {type, label, hit, who} 或 null
+  function battleOffer(s, ctx) {
+    ctx.offer = null;
+    if (ctx.result) return null;
+    const types = rand(s) < 0.5 ? ['fire', 'ambush'] : ['ambush', 'fire'];
+    for (const type of types) if (rand(s) < tacticChance(s, ctx, 'a', type)) { ctx.offer = type; break; }
+    if (!ctx.offer) return null;
+    const type = ctx.offer;
+    return { type, label: ORDERS[type].label, hit: tacticHit(ctx, 'a', type), who: tacticWho(ctx, 'a', type) };
+  }
 
   // 援軍：被攻的城由相鄰同勢力城市支援（兵直接移入，戰後留在城中）
   function reinforce(s, city, from) {
@@ -628,6 +674,8 @@
     const skA = sideSkills(atk.generals), skD = sideSkills(defGens);
     bonusA *= skA.atk;
     bonusD *= skD.def;
+    // 霸業：爵位士氣、守都城
+    if (TK.Hegemony) { bonusA *= TK.Hegemony.power(s, atk.faction); bonusD *= TK.Hegemony.power(s, defOwner) * TK.Hegemony.capitalDef(s, city); }
     const ctx = {
       city, atk, defOwner, defGens, A, D, aUnits, dUnits, fA, fD,
       bonusA, bonusD, skA, skD,
@@ -635,7 +683,7 @@
       A0: A.troops, D0: D.troops,
       aName: factionName(s, atk.faction), dName: factionName(s, defOwner),
       parties: [atk.faction, defOwner].filter(Boolean),
-      lines: [], round: 0, result: null, schemes: 0, interactive: !!opts.interactive, dueled: false,
+      lines: [], round: 0, result: null, schemes: 0, interactive: !!opts.interactive, dueled: false, used: {}, offer: null,
     };
     ctx.aCmd = A.commander ? A.commander.name : '';
     ctx.dCmd = D.commander ? D.commander.name : FREE_STATS.name;
@@ -719,6 +767,36 @@
     // 玩家指令
     if (order === 'assault') { lossD = Math.round(lossD * T.orders.assault.dealt); lossA = Math.round(lossA * T.orders.assault.taken); ev = ev || `${aName}全軍突擊！`; kind = kind || 'charge'; }
     else if (order === 'hold') { lossD = Math.round(lossD * T.orders.hold.dealt); lossA = Math.round(lossA * T.orders.hold.taken); ev = ev || `${aName}穩住陣腳`; }
+    // 良機：玩家手動下令火攻／伏兵（須有良機）；電腦與自動戰鬥依機率發動；守方一律自動
+    const X = T.tactics;
+    let tacEv = null;
+    const useTactic = (side, type) => {
+      ctx.used[side + type] = true;
+      const who = tacticWho(ctx, side, type), hit = rand(s) < tacticHit(ctx, side, type);
+      const mine = side === 'a' ? aName : dName;
+      let t;
+      if (hit) {
+        const dealt = type === 'fire' ? X.fireDealt : X.ambushDealt;
+        if (side === 'a') { lossD = Math.round(lossD * dealt); if (type === 'ambush') lossA = Math.round(lossA * X.ambushTaken); }
+        else { lossA = Math.round(lossA * dealt); if (type === 'ambush') lossD = Math.round(lossD * X.ambushTaken); }
+        if (type === 'fire' && side === 'a') city.defense = Math.max(0, city.defense - X.fireWall);
+        t = type === 'fire'
+          ? (side === 'a' ? `${who}趁風縱火，${city.name}城中火光衝天！` : `${who}以火箭焚燒敵營，攻城軍大亂！`)
+          : (side === 'a' ? `${who}佯敗誘敵，伏兵四起！` : `${who}預設伏兵，城外殺聲四起！`);
+      } else {
+        if (side === 'a') lossA = Math.round(lossA * X.failTaken); else lossD = Math.round(lossD * X.failTaken);
+        t = type === 'fire' ? `${mine}的火攻被識破，反遭掩殺` : `${mine}的伏兵被識破，反遭夾擊`;
+      }
+      ev = t; kind = (hit ? type : 'scheme-' + (side === 'a' ? 'd' : 'a'));
+      tacEv = [ev, kind];
+      lines.push(t);
+    };
+    if ((order === 'fire' || order === 'ambush') && ctx.offer === order) useTactic('a', order);
+    else if (!ctx.interactive) {
+      for (const type of ['fire', 'ambush']) if (!ctx.used['a' + type] && rand(s) < tacticChance(s, ctx, 'a', type) / T.battle.phaseRounds) { useTactic('a', type); break; }
+    }
+    for (const type of ['fire', 'ambush']) if (!ctx.used['d' + type] && rand(s) < tacticChance(s, ctx, 'd', type) / T.battle.phaseRounds) { useTactic('d', type); break; }
+    ctx.offer = null;
     lossA = Math.round(lossA * (1 - ctx.skA.sturdy));
     lossD = Math.round(lossD * (1 - ctx.skD.sturdy));
     let schemeA = (A.int >= 75 || ctx.skA.scheme > 0) && rand(s) < Math.max(0, (A.int - 60) / 200) + ctx.skA.scheme * 0.5;
@@ -738,6 +816,7 @@
       ev = `${dName}識破敵計並反擊`; kind = 'scheme-d';
       if (ctx.schemes++ < 2) lines.push(`${dName}識破敵計並反擊`);
     }
+    if (tacEv) [ev, kind] = tacEv;
     A.troops = Math.max(0, A.troops - lossA);
     D.troops = Math.max(0, D.troops - lossD);
     city.defense = Math.max(0, city.defense - rint(s, T.battle.wallWearMin, T.battle.wallWearMax));
@@ -793,7 +872,9 @@
   function conquer(s, city, atk, A, lines, aLeft) {
     const oldOwner = city.owner;
     const defenders = oldOwner ? generalsIn(s, city.id, (g) => g.status === 'active' && g.faction === oldOwner) : [];
+    const wasCapital = !!(oldOwner && TK.Hegemony && TK.Hegemony.isCapital(s, city));
     city.owner = atk.faction;
+    if (wasCapital) TK.Hegemony.capitalLost(s, oldOwner, city.id, lines);
     city.troops = A.troops;
     city.mix = aLeft;
     city.train = atk.train;
@@ -829,7 +910,7 @@
   function poachChance(s, g, t) {
     if (t.ruler) return 0;
     const lord = s.factions[t.faction] && s.generals[s.factions[t.faction].ruler];
-    const p = T.recruit.poachBase + (g.cha - t.loyalty) / 100 * T.recruit.poachCha - (lord ? Math.max(0, lord.cha - 70) / 200 : 0) + ((skillOf(g) || {}).recruit || 0);
+    const p = T.recruit.poachBase + (g.cha - t.loyalty) / 100 * T.recruit.poachCha - (lord ? Math.max(0, lord.cha - 70) / 200 : 0) + ((skillOf(g) || {}).recruit || 0) + (TK.Hegemony ? TK.Hegemony.recruitBonus(s, g.faction) : 0);
     return clamp(p, 0, T.recruit.poachMax);
   }
 
@@ -931,6 +1012,7 @@
     }
     monthEnd(s);
     const fired = TK.Events ? TK.Events.run(s) : [];
+    if (TK.Hegemony) fired.push(...TK.Hegemony.monthTick(s));
     checkEnd(s);
     return fired;
   }
@@ -1009,7 +1091,7 @@
 
   TK.Engine = {
     duel,
-    destroyFaction, DIFFICULTY, diff, tradeQuote, skillOf, skillDesc, sideSkills, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
+    destroyFaction, DIFFICULTY, diff, tradeQuote, skillOf, skillDesc, sideSkills, terrainOf, tacticChance, tacticHit, battleOffer, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
     MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, poachChance, feastCost, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
     maxDraft, recruitChance, powerOf, rand, rint, pick, clamp,

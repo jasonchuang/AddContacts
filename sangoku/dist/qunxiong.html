@@ -515,6 +515,16 @@ body.mobile .win-foot .act { font-size: 17px; white-space: nowrap; padding: 0 8p
 .battle .orders .obtn b { font-family: Kai, Body; font-size: 21px; font-weight: normal; }
 .battle .orders .obtn small { font-size: 12px; line-height: 16px; color: var(--dim); text-align: center; }
 .battle .orders .obtn:hover { border-color: var(--red); background: #fff1e0; }
+.battle .orders .o-chance { width: 100%; margin-bottom: 8px; flex-direction: row; justify-content: center; gap: 14px; border: 2px solid #d0661c; background: linear-gradient(#fff4e0, #ffe2bd); animation: chance-pulse 1.2s ease-in-out infinite; }
+.battle .orders .o-chance.o-ambush { border-color: #3d7a3d; background: linear-gradient(#f1f8e8, #d9ecc6); }
+.battle .orders .o-chance small { color: #8a4a14; font-size: 13px; }
+.battle .orders .ochance { color: #b5531a; font-weight: bold; }
+@keyframes chance-pulse { 50% { box-shadow: 0 0 0 4px rgba(208, 102, 28, 0.25); } }
+.battlefield.fx-fire::after, .battlefield.fx-ambush::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 5; animation: fx-flash 1.1s ease-out forwards; }
+.battlefield.fx-fire::after { background: radial-gradient(ellipse at 70% 70%, rgba(255, 140, 30, 0.75), rgba(200, 40, 0, 0.35) 55%, transparent 80%); }
+.battlefield.fx-ambush::after { background: linear-gradient(90deg, rgba(20, 50, 20, 0.55), transparent 30%, transparent 70%, rgba(20, 50, 20, 0.55)); }
+@keyframes fx-flash { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .battle .orders .o-chance { animation: none; } }
 .battle .orders .o-assault b { color: #c0392b; } .battle .orders .o-hold b { color: #2f6db0; } .battle .orders .o-scheme b { color: #7b4fb0; }
 .battle .orders .o-duel b { color: #c97a10; } .battle .orders .o-retreat b { color: #5a5a5a; }
 .battle .orders .oauto { margin-top: 8px; width: 100%; height: 34px; border: 0; background: transparent; color: var(--dim); font: inherit; cursor: pointer; text-decoration: underline; }
@@ -831,6 +841,15 @@ body.nomsg:not(.mobile) #map-win, body.nomsg:not(.mobile) #map { height: 722px; 
 .march-layer .mplant { position: fixed; width: 26px; height: 34px; }
 body.mobile .march-layer .mclash { font-size: 22px; }
 
+/* 霸業視窗 */
+.hege { padding: 4px 14px 10px; font-size: 15px; line-height: 1.6; }
+.hege-rank b { font-family: Kai, Body; font-size: 24px; color: var(--red); }
+.hege-goals { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; }
+.hege-goals li { white-space: nowrap; }
+.hege-goals li.got { color: #2e7d4a; }
+.hege-goals small { color: var(--dim); }
+body.mobile .hege-goals { grid-template-columns: 1fr; }
+
 </style>
 </head>
 <body>
@@ -955,7 +974,49 @@ body.mobile .march-layer .mclash { font-size: 22px; }
       rulerExecute: 0.4,
       poachCost: 300,          // 挖角：每次花費的金
       poachBase: 0.08, poachCha: 0.7, poachMax: 0.6, // 挖角成功率＝基礎＋(魅力－對方忠誠)/100×係數，上限
-      aiPoach: 0.2,            // 電腦勢力每月嘗試挖角的機率（金夠時）                                        // 電腦俘虜敵方君主時斬首的機率（否則釋放）
+      aiPoach: 0.2,            // 電腦勢力每月嘗試挖角的機率（金夠時）
+    },
+    // ---------- 霸業：爵位、都城、里程碑（js/hegemony.js）----------
+    hegemony: {
+      rankCities: [0, 6, 10, 15], // 晉爵為 群雄／公／王／帝 所需城數
+      rankGold: [0, 2000, 4000, 8000], // 晉爵時都城要花的金
+      rankLoyalty: 6,          // 晉爵時全體武將忠誠上升
+      rankOrder: 5,            // 晉爵時各城民心上升
+      rankPower: 0.03,         // 每一級爵位的戰力加成
+      rankRecruit: 0.03,       // 每一級爵位的登用、挖角成功率加值
+      envyRank: 2,             // 稱王（含）以上招人忌
+      envyRelation: 15,        // 稱王時其他勢力友好度下降（稱帝再多一倍）
+      emperorCoalition: 1.6,   // 玩家稱帝後包圍網機率倍率
+      capitalDef: 1.12,        // 守都城的戰力倍率
+      capitalOrder: 1,         // 都城每月民心上升（天子腳下，治安較好）
+      capitalLoss: 10,         // 都城陷落時全體武將忠誠下降
+      moveCost: 1000,          // 遷都花費（舊都城的金）
+      moveOrder: 10,           // 遷都後舊都城民心下降
+      milestoneCities: [5, 10, 15, 20], // 霸業里程碑：據有城數
+      milestoneGenerals: [10, 20, 30],  // 霸業里程碑：麾下武將數
+      milestoneGold: [800, 1500, 2500, 4000], // 第 1～4 個門檻的獎金（入都城）
+      milestoneLoyalty: 4,     // 達成里程碑時全體武將忠誠上升
+      aiChance: 0.15,          // 電腦達成晉爵條件時每月晉爵的機率
+      aiGoldMult: 1.5,         // 電腦都城的金需有晉爵花費的幾倍才會晉爵
+    },
+    // ---------- 戰中良機：火攻、伏兵 ----------
+    // 每一段（phaseRounds 回合）有機率出現良機；玩家手動指揮時可選擇是否發動，電腦與自動戰鬥遇到就發動
+    tactics: {
+      fireBase: 0.08, ambushBase: 0.08, // 每段出現良機的基本機率（再加上特技的 fire、ambush）
+      fireRiver: 1.8,          // 沿江城市火攻良機倍率
+      fireDry: 1.4,            // 秋冬（九月～二月）天乾物燥，火攻良機倍率
+      fireRain: 0.5,           // 夏季（五～七月）多雨，火攻良機倍率
+      ambushMountain: 1.8,     // 山地城市伏兵良機倍率
+      chanceMax: 0.6,          // 每段良機機率上限
+      hitBase: 0.55,           // 發動成功率基準
+      hitInt: 0.006,           // 我方智略每高於敵方 1 點，成功率增加
+      hitSkill: 0.15,          // 有對應特技的武將主持時，成功率加值
+      hitMin: 0.25, hitMax: 0.92, // 成功率上下限
+      fireDealt: 2.6,          // 火攻成功：該回合對敵傷害倍率
+      fireWall: 40,            // 火攻成功（攻方）：城防再減少
+      ambushDealt: 2.2,        // 伏兵成功：該回合對敵傷害倍率
+      ambushTaken: 0.6,        // 伏兵成功：該回合我方損失倍率
+      failTaken: 1.35,         // 發動失敗：該回合我方損失倍率
     },
     // ---------- 武將特技（誰有哪個特技寫在 data.js 的 SKILL_OF）----------
     // atk 進攻戰力倍率、def 守城戰力倍率、duel 單挑武力加值、scheme 計略發動率加值、
@@ -1192,6 +1253,12 @@ body.mobile .march-layer .mclash { font-size: 22px; }
     '袁紹': { xbow: 'A' }, '華雄': { cav: 'A' }, '董卓': { cav: 'A' }, '徐榮': { cav: 'A' }, '李傕': { cav: 'A' }, '郭汜': { cav: 'A' },
     '紀靈': { spear: 'A' }, '文聘': { xbow: 'A', spear: 'A' }, '蔡瑁': { xbow: 'A' }, '黃祖': { xbow: 'A' },
     '魏延': { spear: 'A', cav: 'A' }, '嚴顏': { xbow: 'A', spear: 'A' }, '張任': { xbow: 'A' }, '周泰': { spear: 'A' },
+  };
+
+  // 城市地形：影響戰場背景與火攻、伏兵良機
+  TK.TERRAIN = {
+    river: ['江陵', '江夏', '柴桑', '建業', '永安', '長沙', '會稽', '襄陽'],
+    mountain: ['漢中', '天水', '武威', '成都', '晉陽'],
   };
 
   // 武將特技（效果數值在 tuning.js 的 skills）
@@ -1491,6 +1558,7 @@ body.mobile .march-layer .mclash { font-size: 22px; }
     {
       id: '219', tag: '關羽 對 曹仁、呂蒙', title: '水淹七軍', year: 219, month: 7,
       desc: '劉備取漢中、稱漢中王；關羽自江陵北伐，圍曹仁於樊城。秋雨連綿，漢水將漲。而江東的呂蒙，正盯著空虛的江陵。',
+      ranks: { cao: 2, liu: 2 }, // 開局爵位：0 群雄、1 公、2 王、3 帝
       factions: [['cao', '曹操軍', '曹操', '曹丕'], ['liu', '劉備軍', '劉備', '劉禪'], ['sun', '孫權軍', '孫權']],
       cities: { 許昌: ['cao', 40000], 陳留: ['cao', 20000], 濮陽: ['cao', 18000], 鄴: ['cao', 45000], 南皮: ['cao', 20000], 平原: ['cao', 16000], 北海: ['cao', 15000],
         北平: ['cao', 18000], 晉陽: ['cao', 16000], 洛陽: ['cao', 25000], 長安: ['cao', 30000], 天水: ['cao', 20000], 武威: ['cao', 15000],
@@ -1559,6 +1627,7 @@ body.mobile .march-layer .mclash { font-size: 22px; }
     {
       id: '221', tag: '劉備 對 陸遜', title: '夷陵之戰', year: 221, month: 7,
       desc: '曹丕篡漢稱帝，劉備在成都即位。為報關羽之仇，劉備不顧群臣勸阻，親率大軍東征孫吳；孫權拜陸遜為大都督迎戰。',
+      ranks: { cao: 3, liu: 3, sun: 2 }, // 開局爵位：0 群雄、1 公、2 王、3 帝
       factions: [['cao', '魏', '曹丕'], ['liu', '蜀漢', '劉備', '劉禪'], ['sun', '吳', '孫權']],
       cities: { 許昌: ['cao', 40000], 陳留: ['cao', 22000], 濮陽: ['cao', 18000], 鄴: ['cao', 45000], 南皮: ['cao', 20000], 平原: ['cao', 16000], 北海: ['cao', 15000],
         北平: ['cao', 18000], 晉陽: ['cao', 16000], 洛陽: ['cao', 35000], 長安: ['cao', 30000], 天水: ['cao', 22000], 武威: ['cao', 15000],
@@ -1756,6 +1825,7 @@ body.mobile .march-layer .mclash { font-size: 22px; }
     {
       id: '218', tag: '劉備 對 夏侯淵・曹操', title: '漢中之戰', year: 218, month: 9,
       desc: '曹操平定張魯後，留夏侯淵、張郃鎮守漢中。法正對劉備說：「漢中是益州的咽喉，此乃天以與我，時不可失。」劉備盡起益州之兵北上，諸葛亮坐鎮成都，足食足兵。',
+      ranks: { cao: 2 }, // 開局爵位：0 群雄、1 公、2 王、3 帝
       factions: [['cao', '曹操軍', '曹操', '曹丕'], ['liu', '劉備軍', '劉備', '劉禪'], ['sun', '孫權軍', '孫權']],
       cities: { 漢中: ['cao', 50000], 長安: ['cao', 55000], 天水: ['cao', 20000], 武威: ['cao', 15000], 洛陽: ['cao', 30000], 許昌: ['cao', 35000], 陳留: ['cao', 20000],
         濮陽: ['cao', 18000], 鄴: ['cao', 45000], 南皮: ['cao', 20000], 平原: ['cao', 16000], 北海: ['cao', 15000], 北平: ['cao', 18000], 晉陽: ['cao', 16000],
@@ -1809,7 +1879,7 @@ body.mobile .march-layer .mclash { font-size: 22px; }
         {
           id: 'hanzhongwang', title: '漢中王', scene: 'palace',
           cond: { from: [219, 6], alive: ['liu'], owns: { liu: ['漢中'] } },
-          effects: [{ do: 'loyalty', faction: 'liu', amount: 10 }, { do: 'gold', faction: 'liu', amount: 2000 }],
+          effects: [{ do: 'loyalty', faction: 'liu', amount: 10 }, { do: 'gold', faction: 'liu', amount: 2000 }, { do: 'rank', faction: 'liu', rank: 2 }],
           lines: [['', '建安二十四年秋，群臣上表，劉備在沔陽設壇場，自立為漢中王。'],
             ['劉備', '封關羽為前將軍，張飛為右將軍，馬超為左將軍，黃忠為後將軍。'],
             ['諸葛亮', '黃忠的名望一向不如關、馬，如今要與他們並列……關將軍恐怕會不高興。'],
@@ -1867,7 +1937,7 @@ body.mobile .march-layer .mclash { font-size: 22px; }
       if (!r || r.faction !== id) throw new Error(`劇本 ${d.title}：${name} 的君主 ${ruler} 不在勢力中`);
       r.ruler = true;
       r.loyalty = 100;
-      return { id, name, ruler, color: COL[id], heirs };
+      return { id, name, ruler, color: COL[id], heirs, rank: (d.ranks && d.ranks[id]) || 0 };
     });
     for (const f of factions) if (!cities.some((c) => c.owner === f.id)) throw new Error(`劇本 ${d.title}：${f.name} 沒有城`);
     return { id: d.id, tag: d.tag, title: d.title, year: d.year, month: d.month, desc: d.desc, aptitude: BASE.aptitude,
@@ -2145,7 +2215,7 @@ body.mobile .march-layer .mclash { font-size: 22px; }
 
   function recruitChance(s, g, target) {
     if (target.ruler) return 0;
-    const bonus = (g.faction === s.player ? diff(s).recruit : 0) + ((skillOf(g) || {}).recruit || 0);
+    const bonus = (g.faction === s.player ? diff(s).recruit : 0) + ((skillOf(g) || {}).recruit || 0) + (TK.Hegemony ? TK.Hegemony.recruitBonus(s, g.faction) : 0);
     if (target.status === 'free') return clamp(T.recruit.freeBase + (g.cha / 100) * T.recruit.freeCha + bonus, 0, T.recruit.freeMax);
     if (target.status === 'active') return poachChance(s, g, target);
     if (target.status === 'prisoner') return clamp(T.recruit.prisonerBase + (g.cha / 100) * T.recruit.prisonerCha - (target.loyalty - 50) / 200, 0.02, T.recruit.prisonerMax);
@@ -2170,6 +2240,12 @@ body.mobile .march-layer .mclash { font-size: 22px; }
     if (s.over) return fail('遊戲已結束');
     ensure(s);
     if (cmd.type === 'diplo') return TK.Diplomacy.exec(s, fid, cmd);
+    // 霸業：晉爵（在都城）、遷都（遷到 cmd.city）
+    if (cmd.type === 'promote' || cmd.type === 'capital') {
+      if (!TK.Hegemony) return fail('未知指令');
+      const r = cmd.type === 'promote' ? TK.Hegemony.promote(s, fid) : TK.Hegemony.moveCapital(s, fid, cmd.city);
+      return r.ok ? Object.assign({ ok: true }, r) : fail(r.msg);
+    }
     const city = s.cities[cmd.city];
     if (!city || city.owner !== fid) return fail('不是我方城市');
     let g = null;
@@ -2467,7 +2543,47 @@ body.mobile .march-layer .mclash { font-size: 22px; }
     scheme: { label: '計略', desc: '依智略施展計謀，成功時敵軍大亂；失敗會被反制' },
     duel: { label: '單挑', desc: '派最強的武將挑戰敵將（只能在開戰時）' },
     retreat: { label: '撤退', desc: '收兵回城，殿後部隊會有些損失' },
+    fire: { label: '火攻', desc: '趁風縱火，成功時敵軍大損、城防受創；失敗反遭掩殺' },
+    ambush: { label: '伏兵', desc: '佯敗誘敵、伏兵四起，成功時重創敵軍；被識破則我方受損' },
   };
+
+  // ---------- 戰中良機：火攻、伏兵 ----------
+  function terrainOf(cityId) {
+    const t = TK.TERRAIN || {};
+    return (t.river || []).includes(cityId) ? 'river' : (t.mountain || []).includes(cityId) ? 'mountain' : 'plain';
+  }
+  // 每一段出現良機的機率（side：'a' 攻方、'd' 守方）
+  function tacticChance(s, ctx, side, type) {
+    const X = T.tactics, sk = side === 'a' ? ctx.skA : ctx.skD;
+    if (ctx.used[side + type]) return 0;
+    const ter = terrainOf(ctx.city.id);
+    let p = (type === 'fire' ? X.fireBase : X.ambushBase) + sk[type];
+    if (type === 'fire') {
+      if (ter === 'river') p *= X.fireRiver;
+      if ([9, 10, 11, 12, 1, 2].includes(s.month)) p *= X.fireDry;
+      else if ([5, 6, 7].includes(s.month)) p *= X.fireRain;
+    } else if (ter === 'mountain') p *= X.ambushMountain;
+    return Math.min(X.chanceMax, p);
+  }
+  function tacticHit(ctx, side, type) {
+    const X = T.tactics, me = side === 'a' ? ctx.A : ctx.D, foe = side === 'a' ? ctx.D : ctx.A, sk = side === 'a' ? ctx.skA : ctx.skD;
+    return clamp(X.hitBase + (me.int - foe.int) * X.hitInt + (sk[type] ? X.hitSkill : 0), X.hitMin, X.hitMax);
+  }
+  function tacticWho(ctx, side, type) {
+    const sk = side === 'a' ? ctx.skA : ctx.skD;
+    const g = sk.who[type] || (side === 'a' ? ctx.A.commander : ctx.D.commander);
+    return g ? g.name : (side === 'a' ? ctx.aName : '守軍');
+  }
+  // 玩家手動指揮：每段開始前決定有沒有良機；回傳 {type, label, hit, who} 或 null
+  function battleOffer(s, ctx) {
+    ctx.offer = null;
+    if (ctx.result) return null;
+    const types = rand(s) < 0.5 ? ['fire', 'ambush'] : ['ambush', 'fire'];
+    for (const type of types) if (rand(s) < tacticChance(s, ctx, 'a', type)) { ctx.offer = type; break; }
+    if (!ctx.offer) return null;
+    const type = ctx.offer;
+    return { type, label: ORDERS[type].label, hit: tacticHit(ctx, 'a', type), who: tacticWho(ctx, 'a', type) };
+  }
 
   // 援軍：被攻的城由相鄰同勢力城市支援（兵直接移入，戰後留在城中）
   function reinforce(s, city, from) {
@@ -2516,6 +2632,8 @@ body.mobile .march-layer .mclash { font-size: 22px; }
     const skA = sideSkills(atk.generals), skD = sideSkills(defGens);
     bonusA *= skA.atk;
     bonusD *= skD.def;
+    // 霸業：爵位士氣、守都城
+    if (TK.Hegemony) { bonusA *= TK.Hegemony.power(s, atk.faction); bonusD *= TK.Hegemony.power(s, defOwner) * TK.Hegemony.capitalDef(s, city); }
     const ctx = {
       city, atk, defOwner, defGens, A, D, aUnits, dUnits, fA, fD,
       bonusA, bonusD, skA, skD,
@@ -2523,7 +2641,7 @@ body.mobile .march-layer .mclash { font-size: 22px; }
       A0: A.troops, D0: D.troops,
       aName: factionName(s, atk.faction), dName: factionName(s, defOwner),
       parties: [atk.faction, defOwner].filter(Boolean),
-      lines: [], round: 0, result: null, schemes: 0, interactive: !!opts.interactive, dueled: false,
+      lines: [], round: 0, result: null, schemes: 0, interactive: !!opts.interactive, dueled: false, used: {}, offer: null,
     };
     ctx.aCmd = A.commander ? A.commander.name : '';
     ctx.dCmd = D.commander ? D.commander.name : FREE_STATS.name;
@@ -2607,6 +2725,36 @@ body.mobile .march-layer .mclash { font-size: 22px; }
     // 玩家指令
     if (order === 'assault') { lossD = Math.round(lossD * T.orders.assault.dealt); lossA = Math.round(lossA * T.orders.assault.taken); ev = ev || `${aName}全軍突擊！`; kind = kind || 'charge'; }
     else if (order === 'hold') { lossD = Math.round(lossD * T.orders.hold.dealt); lossA = Math.round(lossA * T.orders.hold.taken); ev = ev || `${aName}穩住陣腳`; }
+    // 良機：玩家手動下令火攻／伏兵（須有良機）；電腦與自動戰鬥依機率發動；守方一律自動
+    const X = T.tactics;
+    let tacEv = null;
+    const useTactic = (side, type) => {
+      ctx.used[side + type] = true;
+      const who = tacticWho(ctx, side, type), hit = rand(s) < tacticHit(ctx, side, type);
+      const mine = side === 'a' ? aName : dName;
+      let t;
+      if (hit) {
+        const dealt = type === 'fire' ? X.fireDealt : X.ambushDealt;
+        if (side === 'a') { lossD = Math.round(lossD * dealt); if (type === 'ambush') lossA = Math.round(lossA * X.ambushTaken); }
+        else { lossA = Math.round(lossA * dealt); if (type === 'ambush') lossD = Math.round(lossD * X.ambushTaken); }
+        if (type === 'fire' && side === 'a') city.defense = Math.max(0, city.defense - X.fireWall);
+        t = type === 'fire'
+          ? (side === 'a' ? `${who}趁風縱火，${city.name}城中火光衝天！` : `${who}以火箭焚燒敵營，攻城軍大亂！`)
+          : (side === 'a' ? `${who}佯敗誘敵，伏兵四起！` : `${who}預設伏兵，城外殺聲四起！`);
+      } else {
+        if (side === 'a') lossA = Math.round(lossA * X.failTaken); else lossD = Math.round(lossD * X.failTaken);
+        t = type === 'fire' ? `${mine}的火攻被識破，反遭掩殺` : `${mine}的伏兵被識破，反遭夾擊`;
+      }
+      ev = t; kind = (hit ? type : 'scheme-' + (side === 'a' ? 'd' : 'a'));
+      tacEv = [ev, kind];
+      lines.push(t);
+    };
+    if ((order === 'fire' || order === 'ambush') && ctx.offer === order) useTactic('a', order);
+    else if (!ctx.interactive) {
+      for (const type of ['fire', 'ambush']) if (!ctx.used['a' + type] && rand(s) < tacticChance(s, ctx, 'a', type) / T.battle.phaseRounds) { useTactic('a', type); break; }
+    }
+    for (const type of ['fire', 'ambush']) if (!ctx.used['d' + type] && rand(s) < tacticChance(s, ctx, 'd', type) / T.battle.phaseRounds) { useTactic('d', type); break; }
+    ctx.offer = null;
     lossA = Math.round(lossA * (1 - ctx.skA.sturdy));
     lossD = Math.round(lossD * (1 - ctx.skD.sturdy));
     let schemeA = (A.int >= 75 || ctx.skA.scheme > 0) && rand(s) < Math.max(0, (A.int - 60) / 200) + ctx.skA.scheme * 0.5;
@@ -2626,6 +2774,7 @@ body.mobile .march-layer .mclash { font-size: 22px; }
       ev = `${dName}識破敵計並反擊`; kind = 'scheme-d';
       if (ctx.schemes++ < 2) lines.push(`${dName}識破敵計並反擊`);
     }
+    if (tacEv) [ev, kind] = tacEv;
     A.troops = Math.max(0, A.troops - lossA);
     D.troops = Math.max(0, D.troops - lossD);
     city.defense = Math.max(0, city.defense - rint(s, T.battle.wallWearMin, T.battle.wallWearMax));
@@ -2681,7 +2830,9 @@ body.mobile .march-layer .mclash { font-size: 22px; }
   function conquer(s, city, atk, A, lines, aLeft) {
     const oldOwner = city.owner;
     const defenders = oldOwner ? generalsIn(s, city.id, (g) => g.status === 'active' && g.faction === oldOwner) : [];
+    const wasCapital = !!(oldOwner && TK.Hegemony && TK.Hegemony.isCapital(s, city));
     city.owner = atk.faction;
+    if (wasCapital) TK.Hegemony.capitalLost(s, oldOwner, city.id, lines);
     city.troops = A.troops;
     city.mix = aLeft;
     city.train = atk.train;
@@ -2717,7 +2868,7 @@ body.mobile .march-layer .mclash { font-size: 22px; }
   function poachChance(s, g, t) {
     if (t.ruler) return 0;
     const lord = s.factions[t.faction] && s.generals[s.factions[t.faction].ruler];
-    const p = T.recruit.poachBase + (g.cha - t.loyalty) / 100 * T.recruit.poachCha - (lord ? Math.max(0, lord.cha - 70) / 200 : 0) + ((skillOf(g) || {}).recruit || 0);
+    const p = T.recruit.poachBase + (g.cha - t.loyalty) / 100 * T.recruit.poachCha - (lord ? Math.max(0, lord.cha - 70) / 200 : 0) + ((skillOf(g) || {}).recruit || 0) + (TK.Hegemony ? TK.Hegemony.recruitBonus(s, g.faction) : 0);
     return clamp(p, 0, T.recruit.poachMax);
   }
 
@@ -2819,6 +2970,7 @@ body.mobile .march-layer .mclash { font-size: 22px; }
     }
     monthEnd(s);
     const fired = TK.Events ? TK.Events.run(s) : [];
+    if (TK.Hegemony) fired.push(...TK.Hegemony.monthTick(s));
     checkEnd(s);
     return fired;
   }
@@ -2897,7 +3049,7 @@ body.mobile .march-layer .mclash { font-size: 22px; }
 
   TK.Engine = {
     duel,
-    destroyFaction, DIFFICULTY, diff, tradeQuote, skillOf, skillDesc, sideSkills, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
+    destroyFaction, DIFFICULTY, diff, tradeQuote, skillOf, skillDesc, sideSkills, terrainOf, tacticChance, tacticHit, battleOffer, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
     MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, poachChance, feastCost, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
     maxDraft, recruitChance, powerOf, rand, rint, pick, clamp,
@@ -3647,6 +3799,9 @@ body.mobile .march-layer .mclash { font-size: 22px; }
 
   function apply(s, e) {
     switch (e.do) {
+      case 'rank': // 爵位（霸業）：只升不降
+        if (s.factions[e.faction]) s.factions[e.faction].rank = Math.max(s.factions[e.faction].rank || 0, e.rank);
+        break;
       case 'coalition_against':
         for (const f of Object.values(s.factions)) if (f.alive && f.id !== e.faction) D().setState(s, f.id, e.faction, 'war');
         break;
@@ -3808,7 +3963,7 @@ body.mobile .march-layer .mclash { font-size: 22px; }
     if (!s.player || !alive(s, s.player) || !D()) return;
     const total = Object.keys(s.cities).length, mine = Eg.citiesOf(s, s.player).length;
     const now = ym(s.year, s.month);
-    if (mine < total * W.coalitionShare || (s.coalitionAt !== undefined && now - s.coalitionAt < W.coalitionCooldown) || Eg.rand(s) >= W.coalitionChance) return;
+    if (mine < total * W.coalitionShare || (s.coalitionAt !== undefined && now - s.coalitionAt < W.coalitionCooldown) || Eg.rand(s) >= W.coalitionChance * (TK.Hegemony && TK.Hegemony.rankOf(s, s.player) >= 3 ? TK.TUNING.hegemony.emperorCoalition : 1)) return;
     const others = Object.values(s.factions).filter((f) => f.alive && f.id !== s.player);
     if (others.length < 2) return;
     s.coalitionAt = now;
@@ -3838,6 +3993,181 @@ body.mobile .march-layer .mclash { font-size: 22px; }
   }
 
   TK.Events = { EVENTS, run, check, choose, findEvent };
+})(globalThis.TK = globalThis.TK || {});
+
+</script>
+  <script>
+/* js/hegemony.js */
+/* 霸業：爵位（群雄→公→王→帝）、都城與遷都、霸業里程碑
+ * 數值都在 tuning.js 的 hegemony；這個檔案不碰畫面。
+ */
+(function (TK) {
+  'use strict';
+  const T = () => TK.TUNING.hegemony;
+  const E = () => TK.Engine;
+  const D = () => TK.Diplomacy;
+
+  const RANKS = ['群雄', '公', '王', '帝'];
+  // 晉爵時的稱號：「魏公」「魏王」之類，用君主所在都城的名字當國號
+  function rankTitle(s, fid, rank) {
+    const r = rank === undefined ? rankOf(s, fid) : rank;
+    if (!r) return '群雄';
+    const cap = capitalOf(s, fid);
+    return `${cap ? cap.name : ''}${RANKS[r]}`;
+  }
+  function rankOf(s, fid) { return (s.factions[fid] && s.factions[fid].rank) || 0; }
+
+  // 都城：沒有設定（或已失去）時，以君主所在城為都城，再不然取兵最多的城
+  function capitalOf(s, fid) {
+    const f = s.factions[fid];
+    if (!f || !f.alive) return null;
+    let c = f.capital && s.cities[f.capital];
+    if (c && c.owner === fid) return c;
+    const ruler = s.generals[f.ruler];
+    c = ruler && ruler.city && s.cities[ruler.city] && s.cities[ruler.city].owner === fid ? s.cities[ruler.city] : null;
+    if (!c) c = E().citiesOf(s, fid).sort((a, b) => b.troops - a.troops)[0] || null;
+    f.capital = c ? c.id : null;
+    return c;
+  }
+  function isCapital(s, city) { return !!(city && city.owner && capitalOf(s, city.owner) === city); }
+
+  // 戰力倍率：爵位越高士氣越盛；守都城再加成
+  function power(s, fid) { return fid ? 1 + rankOf(s, fid) * T().rankPower : 1; }
+  function capitalDef(s, city) { return isCapital(s, city) ? T().capitalDef : 1; }
+  function recruitBonus(s, fid) { return rankOf(s, fid) * T().rankRecruit; }
+
+  // 晉爵條件：回傳 {ok, why, next, cities, gold}
+  function promoteInfo(s, fid) {
+    const H = T(), r = rankOf(s, fid), next = r + 1;
+    if (next >= RANKS.length) return { ok: false, why: '已經是皇帝了', next: null };
+    const cap = capitalOf(s, fid);
+    const have = E().citiesOf(s, fid).length;
+    const needCities = H.rankCities[next], needGold = H.rankGold[next];
+    const info = { next, name: RANKS[next], needCities, needGold, have, gold: cap ? cap.gold : 0 };
+    if (!cap) return Object.assign(info, { ok: false, why: '沒有都城' });
+    if (have < needCities) return Object.assign(info, { ok: false, why: `需要 ${needCities} 座城（目前 ${have}）` });
+    if (cap.gold < needGold) return Object.assign(info, { ok: false, why: `都城${cap.name}需有金 ${needGold}` });
+    return Object.assign(info, { ok: true, why: '' });
+  }
+
+  function promote(s, fid) {
+    const H = T(), info = promoteInfo(s, fid);
+    if (!info.ok) return { ok: false, msg: info.why };
+    const f = s.factions[fid], cap = capitalOf(s, fid);
+    cap.gold -= info.needGold;
+    f.rank = info.next;
+    // 群臣受封、百姓歡騰
+    for (const g of Object.values(s.generals)) if (g.faction === fid && g.status === 'active' && !g.ruler) g.loyalty = Math.min(100, g.loyalty + H.rankLoyalty);
+    for (const c of E().citiesOf(s, fid)) c.order = Math.min(100, c.order + H.rankOrder);
+    const title = rankTitle(s, fid);
+    const ruler = s.generals[f.ruler];
+    // 稱王稱帝招人忌：其他勢力對他的友好度下降
+    if (info.next >= H.envyRank && D()) {
+      for (const o of Object.values(s.factions)) {
+        if (!o.alive || o.id === fid) continue;
+        const r = D().rel(s, fid, o.id);
+        r.rel = Math.max(-100, r.rel - H.envyRelation * (info.next - H.envyRank + 1));
+      }
+    }
+    E().addLog(s, `【晉爵】${ruler ? ruler.name : f.name}進位為${title}！`, 'major', []);
+    return { ok: true, msg: `${ruler ? ruler.name : f.name}進位為${title}`, rank: info.next, title };
+  }
+
+  // 遷都：都城移到指定的己方城市，君主隨之移駕
+  function moveCapital(s, fid, cityId) {
+    const H = T(), f = s.factions[fid], to = s.cities[cityId], from = capitalOf(s, fid);
+    if (!to || to.owner !== fid) return { ok: false, msg: '只能遷到我方城市' };
+    if (from === to) return { ok: false, msg: '這裡已經是都城' };
+    if (from.gold < H.moveCost) return { ok: false, msg: `遷都需要都城有金 ${H.moveCost}` };
+    if (s.capitalMoved === s.year * 12 + s.month) return { ok: false, msg: '本月已經遷過都了' };
+    from.gold -= H.moveCost;
+    from.order = Math.max(0, from.order - H.moveOrder);
+    f.capital = to.id;
+    s.capitalMoved = s.year * 12 + s.month;
+    const ruler = s.generals[f.ruler];
+    if (ruler && ruler.status === 'active') ruler.city = to.id;
+    E().addLog(s, `【遷都】${f.name}自${from.name}遷都${to.name}`, 'major', []);
+    return { ok: true, msg: `自${from.name}遷都${to.name}`, from: from.id, to: to.id };
+  }
+
+  // 都城陷落：全軍忠誠下降，另立都城；有爵位者威望受損
+  function capitalLost(s, fid, cityId, lines) {
+    const H = T(), f = s.factions[fid];
+    if (!f) return;
+    for (const g of Object.values(s.generals)) if (g.faction === fid && g.status === 'active' && !g.ruler) g.loyalty = Math.max(0, g.loyalty - H.capitalLoss);
+    f.capital = null;
+    const nc = capitalOf(s, fid);
+    const t = `${f.name}的都城${s.cities[cityId].name}陷落，人心浮動${nc ? `，退守${nc.name}` : ''}`;
+    if (lines) lines.push(t);
+    E().addLog(s, `【都城陷落】${t}`, 'major', [fid]);
+  }
+
+  // 霸業里程碑（玩家）：城數與武將數達標時發獎勵
+  function milestones(s) {
+    const H = T(), out = [];
+    H.milestoneCities.forEach((n, i) => out.push({ id: `c${n}`, label: `據有 ${n} 城`, kind: 'cities', n, gold: H.milestoneGold[i] }));
+    H.milestoneGenerals.forEach((n, i) => out.push({ id: `g${n}`, label: `麾下武將 ${n} 人`, kind: 'generals', n, gold: H.milestoneGold[i] }));
+    return out;
+  }
+  function progress(s, fid, m) {
+    if (m.kind === 'cities') return E().citiesOf(s, fid).length;
+    return Object.values(s.generals).filter((g) => g.faction === fid && g.status === 'active').length;
+  }
+
+  // 每月：檢查玩家里程碑、電腦晉爵；回傳要演出的事件（玩家的）
+  function monthTick(s) {
+    const H = T(), fired = [];
+    s.hegemony = s.hegemony || {};
+    for (const f of Object.values(s.factions)) {
+      const cap = f.alive ? capitalOf(s, f.id) : null;
+      if (cap) cap.order = Math.min(100, cap.order + H.capitalOrder);
+    }
+    const fid = s.player;
+    if (fid && s.factions[fid] && s.factions[fid].alive) {
+      const got = [];
+      for (const m of milestones(s)) {
+        if (s.hegemony[m.id] || progress(s, fid, m) < m.n) continue;
+        s.hegemony[m.id] = s.year * 12 + s.month;
+        got.push(m);
+      }
+      if (got.length) {
+        const cap = capitalOf(s, fid);
+        const gold = got.reduce((a, m) => a + m.gold, 0);
+        if (cap) cap.gold += gold;
+        for (const g of Object.values(s.generals)) if (g.faction === fid && g.status === 'active' && !g.ruler) g.loyalty = Math.min(100, g.loyalty + H.milestoneLoyalty);
+        const names = got.map((m) => m.label).join('、');
+        E().addLog(s, `【霸業】達成「${names}」，獲得金 ${gold}`, 'major', [fid]);
+        const nx = nextGoal(s, fid);
+        fired.push({ id: 'rand_milestone', art: 'heroes', title: '霸業', scene: 'palace', local: true,
+          lines: [['', `霸業更進一步：${names}！`], ['', `各地豪族紛紛獻金，都城${cap ? cap.name : ''}入庫金 ${gold}，群臣忠誠上升。`], ['', nx ? `下一個目標：${nx}` : '天下大業，指日可待。']] });
+      }
+    }
+    // 電腦：條件達成且金錢寬裕時晉爵
+    for (const f of Object.values(s.factions)) {
+      if (!f.alive || f.id === s.player) continue;
+      const info = promoteInfo(s, f.id);
+      if (!info.ok || info.gold < info.needGold * H.aiGoldMult || E().rand(s) >= H.aiChance) continue;
+      const r = promote(s, f.id);
+      if (r.ok && fid && info.next >= H.envyRank) {
+        fired.push({ id: 'rand_promote', art: info.next === 3 ? 'emperor' : 'hanzhongwang', title: info.next === 3 ? '僭號稱帝' : '進位稱王', scene: 'palace', local: true,
+          lines: [['', `${r.msg}！`], ['', info.next === 3 ? '天無二日，各路諸侯對他側目而視。' : '天下震動，各路諸侯對他戒心大增。']] });
+      }
+    }
+    return fired;
+  }
+
+  // 下一個目標（給玩家看的提示）
+  function nextGoal(s, fid) {
+    const info = promoteInfo(s, fid);
+    const ms = milestones(s).filter((m) => !(s.hegemony || {})[m.id]).sort((a, b) => (a.n - progress(s, fid, a)) - (b.n - progress(s, fid, b)));
+    const parts = [];
+    if (info.next) parts.push(`晉爵為${info.name}（${info.needCities} 城、都城金 ${info.needGold}）`);
+    if (ms[0]) parts.push(`${ms[0].label}（目前 ${progress(s, fid, ms[0])}）`);
+    return parts.join('；');
+  }
+
+  TK.Hegemony = { RANKS, rankOf, rankTitle, capitalOf, isCapital, power, capitalDef, recruitBonus,
+    promoteInfo, promote, moveCapital, capitalLost, milestones, progress, monthTick, nextGoal };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -4040,6 +4370,8 @@ body.mobile .march-layer .mclash { font-size: 22px; }
 
   // 資源與指令圖示（每個都有自己的配色）
   const ICONS = {
+    // 霸業：玉璽
+    seal: `<svg viewBox="0 0 24 24"><rect x="4" y="13" width="16" height="8" rx="1.2" fill="#e8c34a" stroke="#8b6a14"/><path d="M8 13 C8 8 10 6 12 6 C14 6 16 8 16 13 Z" fill="#3fa36b" stroke="#1f6b40"/><circle cx="12" cy="5" r="2" fill="#c0392b"/><path d="M7.5 17 H16.5 M9 15.5 V19 M15 15.5 V19" stroke="#8b2a1a" stroke-width="1.3" stroke-linecap="round"/></svg>`,
     gold: `<svg viewBox="0 0 24 24"><ellipse cx="12" cy="17" rx="9" ry="4" fill="#b8860b"/><ellipse cx="12" cy="15" rx="9" ry="4" fill="#f2c94c" stroke="#b8860b"/><ellipse cx="12" cy="10" rx="7" ry="3.2" fill="#f7d76b" stroke="#b8860b"/><rect x="10" y="8.6" width="4" height="2.8" fill="#b8860b"/></svg>`,
     food: `<svg viewBox="0 0 24 24"><path d="M5 9 Q12 5 19 9 L20 20 Q12 23 4 20 Z" fill="#c9a26b" stroke="#7a5a2c"/><path d="M6 9 Q12 12 18 9" fill="none" stroke="#7a5a2c"/><path d="M12 9 Q10 3 12 1 Q14 3 12 9" fill="#e9c46a"/><path d="M12 9 Q7 5 6 2 Q10 3 12 9" fill="#f4d58d"/><path d="M12 9 Q17 5 18 2 Q14 3 12 9" fill="#f4d58d"/><text x="12" y="19" font-size="7" text-anchor="middle" fill="#5a3d16" font-weight="700">米</text></svg>`,
     troops: `<svg viewBox="0 0 24 24"><line x1="17" y1="1" x2="17" y2="23" stroke="#7a4a22" stroke-width="1.6"/><path d="M17 0 L19 4 L15 4 Z" fill="#dfe6ea"/><circle cx="10" cy="7" r="3.2" fill="#f1c99a"/><path d="M6.6 6.6 Q10 1 13.4 6.6 Z" fill="#c0392b"/><path d="M6 11 Q10 9.5 14 11 L14.5 20 L5.5 20 Z" fill="#c0392b"/><ellipse cx="5.5" cy="15" rx="3.2" ry="4.5" fill="#7b241c" stroke="#f2c94c"/></svg>`,
@@ -6066,7 +6398,7 @@ function svg(g, color, mode, t) {
   const MENU_ICON = {
     內政: 'domestic', 軍事: 'military', 人事: 'personnel', 外交: 'diplo', 情報: 'info', 系統: 'system', 結束本月: 'endturn',
     開墾: 'farm', 商業: 'commerce', 巡察: 'order', 築城: 'defense', 訓練: 'train',
-    徵兵: 'draft', 出征: 'attack', 移動: 'move', 搜索: 'search', 交易: 'commerce', 送禮: 'reward', 登用: 'recruit', 挖角: 'recruit', 犒賞: 'reward', 賞賜: 'reward', 俘虜: 'prisoner', 任命: 'appoint', 委任: 'city', 軍師: 'info', 太守: 'city',
+    徵兵: 'draft', 出征: 'attack', 移動: 'move', 搜索: 'search', 交易: 'commerce', 送禮: 'reward', 登用: 'recruit', 挖角: 'recruit', 犒賞: 'reward', 賞賜: 'reward', 俘虜: 'prisoner', 任命: 'appoint', 委任: 'city', 霸業: 'seal', 軍師: 'info', 太守: 'city',
   };
   const UNIT_BY_NAME = { 槍兵: 'spear', 騎兵: 'cav', 弩兵: 'xbow' };
   function svgNode(str) {
@@ -6115,7 +6447,7 @@ function svg(g, color, mode, t) {
 
   function menuWin(title, items, onCancel, opts) {
     opts = opts || {};
-    const el = h('div', { class: 'win pop' + (opts.cls ? ' ' + opts.cls : '') }, title ? h('h3', {}, title) : null);
+    const el = h('div', { class: 'win pop' + (opts.cls ? ' ' + opts.cls : '') }, title ? h('h3', {}, title) : null, opts.info || null);
     const win = { el };
     const m = makeMenu(items, (it) => it.act(), opts);
     el.append(m.ul);
@@ -6580,6 +6912,7 @@ function svg(g, color, mode, t) {
         res('city', p.cities, '城數'), res('troops', fmtW(p.troops), '兵力'), res('gold', fmtW(p.gold), '金'), res('food', fmtW(p.food), '糧'), res('general', p.generals, '武將')),
       h('div', { class: 'chips' },
         h('span', { class: 'chip-s' }, E.DIFFICULTY[S.difficulty || 'normal'].label),
+        TK.Hegemony && TK.Hegemony.rankOf(S, S.player) ? h('span', { class: 'chip-s', title: '爵位（指令「霸業」）' }, TK.Hegemony.rankTitle(S, S.player)) : null,
         h('span', { class: 'chip-s', title: '軍師：在「任命」指定' }, `軍師 ${strat ? strat.name : '空缺'}`),
         hov ? h('span', { class: 'chip-s hov' }, `${hov.name}・${E.factionName(S, hov.owner)}・兵${fmtW(hov.troops)}`) : null),
       h('div', { class: 'grow' }),
@@ -6761,9 +7094,12 @@ function svg(g, color, mode, t) {
       items.push({ label: '犒賞', hint: `金${fc}`, off: busy || feasted || c.gold < fc || !c.troops, why: feasted ? '本月已經犒賞過了。' : !c.troops ? '城中沒有士兵。' : '金不足。',
         act: () => run({ type: 'feast', city: c.id }, E.governorOf(S, c) || null, () => '將士們歡聲雷動，士氣大振！') });
       items.push({ label: '賞賜', hint: '金100', off: busy || c.gold < 100 || !hasNonRuler, why: c.gold < 100 ? '金不足。' : '沒有可以賞賜的武將。', act: () => rewardFlow(c) });
-      items.push({ label: '任命', hint: '軍師・太守', off: busy, act: () => appointMenu(c) });
-      items.push({ label: '委任', hint: c.delegate ? '委任中' : '自己管', off: busy, act: () => delegateFlow(c) });
+      items.push({ label: '任命', hint: c.delegate ? '委任中' : '軍師・太守・委任', off: busy, act: () => appointMenu(c) });
       items.push({ label: '俘虜', off: busy || !pris.length, why: '沒有俘虜。', act: () => prisonerFlow(c, pris) });
+    }
+    if (TK.Hegemony && S.player && S.factions[S.player] && S.factions[S.player].alive) {
+      const pi = TK.Hegemony.promoteInfo(S, S.player);
+      items.push({ label: '霸業', hint: pi.ok ? '可晉爵！' : TK.Hegemony.rankTitle(S, S.player), off: !!S.over, act: () => hegemonyFlow(c) });
     }
     items.push({ label: '外交', off: busy || !!S.over, act: diplomacyFlow });
     items.push({ label: '情報', act: () => infoMenu(c) });
@@ -6913,6 +7249,7 @@ function svg(g, color, mode, t) {
     menuWin('任命', [
       { label: '軍師', hint: st ? st.name : '空缺', act: () => pick('strategist') },
       { label: '太守', hint: gov ? gov.name : '空缺', act: () => pick('governor') },
+      { label: '委任', hint: c.delegate ? '委任中' : '自己管', act: () => delegateFlow(c) },
       ...(st ? [{ label: '解除軍師', hint: st.name, act: () => run({ type: 'appoint', role: 'strategist', city: c.id, target: null }) }] : []),
     ], null, { x: 640, y: 300, width: 340 });
   }
@@ -7046,6 +7383,47 @@ function svg(g, color, mode, t) {
       } },
       { label: '全部收回', act: () => { setAll(false, E.citiesOf(S, S.player)); say(null, '所有城市改由主公親自下令。'); } },
     ], null, { x: 620, y: 300, width: 340 });
+  }
+
+  // 霸業：爵位、晉爵、遷都、里程碑
+  function hegemonyFlow(c) {
+    const H = TK.Hegemony, HT = TK.TUNING.hegemony, me = S.player;
+    const rank = H.rankOf(S, me), cap = H.capitalOf(S, me), info = H.promoteInfo(S, me);
+    const ruler = S.generals[S.factions[me].ruler];
+    const pct = (v) => Math.round(v * 100) + '%';
+    const done = S.hegemony || {};
+    const head = h('div', { class: 'hege' },
+      h('div', { class: 'hege-rank' }, h('b', {}, H.rankTitle(S, me)), `　都城：${cap ? cap.name : '－'}`),
+      h('div', { class: 'dim' }, `爵位加成：戰力 +${pct(rank * HT.rankPower)}、登用挖角 +${pct(rank * HT.rankRecruit)}；都城守城 ×${HT.capitalDef}、民心每月 +${HT.capitalOrder}`),
+      h('ul', { class: 'hege-goals' }, ...H.milestones(S).map((m) => {
+        const got = !!done[m.id], n = H.progress(S, me, m);
+        return h('li', { class: got ? 'got' : '' }, got ? '✔ ' : '・', m.label, h('small', {}, got ? '　已達成' : n >= m.n ? `　達成！月底發獎金 ${m.gold}` : `　${n}／${m.n}・獎金 ${m.gold}`));
+      })));
+    const canMove = c && c.owner === me && cap && c !== cap;
+    menuWin('霸業', [
+      { label: info.next ? `晉爵為${info.name}` : '已登帝位', hint: info.next ? `${info.needCities} 城・金${info.needGold}` : '',
+        off: busy || !info.ok, why: info.why || '已經是皇帝了。',
+        act: () => {
+          const r = E.exec(S, me, { type: 'promote' });
+          if (!r.ok) { SND.error(); say(null, r.msg); return; }
+          closeAll(); render();
+          const emperor = r.rank === 3;
+          playEvents([{ id: 'rand_promote', art: emperor ? 'emperor' : 'hanzhongwang', title: emperor ? '登基稱帝' : r.rank === 2 ? '進位稱王' : '受封為公', scene: 'palace', local: true,
+            lines: [['', `${r.msg}！群臣朝賀，百姓歡騰。`],
+              ['', `全體武將忠誠 +${HT.rankLoyalty}、各城民心 +${HT.rankOrder}；戰力與登用成功率提升。`],
+              ...(r.rank >= HT.envyRank ? [['', emperor ? '天無二日——各路諸侯對我軍敵意大增，恐怕會聯手來犯。' : '樹大招風，各路諸侯對我軍戒心大增。']] : [])] }])
+            .then(() => say(ruler, emperor ? '朕當掃平天下，再造太平！' : '天下之事，大有可為。'));
+        } },
+      { label: canMove ? `遷都到${c.name}` : '遷都', hint: `金${HT.moveCost}`, off: busy || !canMove || cap.gold < HT.moveCost,
+        why: !canMove ? '先在地圖上選擇要遷往的我方城市，再按遷都。' : `都城${cap.name}的金不足 ${HT.moveCost}。`,
+        act: () => {
+          const r = E.exec(S, me, { type: 'capital', city: c.id });
+          if (!r.ok) { SND.error(); say(null, r.msg); return; }
+          closeAll(); render();
+          animMarch([{ from: r.from, to: r.to, color: fColor(me), kind: 'move' }]);
+          say(ruler, `${r.msg}。新都城守城較堅、民心安定。`);
+        } },
+    ], null, { x: 520, y: 140, width: 600, info: head });
   }
 
   // 俘虜了敵方君主：當場決定斬首或釋放（不能關押、不能登用）
@@ -7580,8 +7958,6 @@ function svg(g, color, mode, t) {
   }
 
   // 戰場背景依城市地形選擇
-  const BATTLE_RIVER = ['江陵', '江夏', '柴桑', '建業', '永安', '長沙', '會稽', '襄陽'];
-  const BATTLE_MOUNTAIN = ['漢中', '天水', '武威', '成都', '晉陽'];
   function playBattle(r, live) {
     return new Promise((resolve) => {
       closeAll();
@@ -7631,7 +8007,7 @@ function svg(g, color, mode, t) {
       // 戰場插圖（scenes/field_*.jpg、wall*.png；沒有時用 CSS 畫的背景）
       const art = TK.SCENE_FILES || {};
       const cityObj = S.cities[r.city];
-      const terrain = [12, 1, 2].includes(S.month) ? 'snow' : BATTLE_RIVER.includes(r.city) ? 'river' : BATTLE_MOUNTAIN.includes(r.city) ? 'mountain' : 'plain';
+      const terrain = [12, 1, 2].includes(S.month) ? 'snow' : E.terrainOf(r.city);
       const fieldArt = art['field_' + terrain] || art.field_plain;
       const wallArt = cityObj && cityObj.defense < 300 ? (art.wall_damaged || art.wall) : art.wall;
       const wall = h('div', { class: 'bwall' + (wallArt ? ' art' : '') }, wallArt ? h('img', { src: wallArt, alt: '' }) : null,
@@ -7668,7 +8044,7 @@ function svg(g, color, mode, t) {
       const flashEv = (t) => { evEl.textContent = t; evEl.classList.remove('flash'); void evEl.offsetWidth; evEl.classList.add('flash'); };
       let advance = 0;
 
-      let i = 1, done = false, timer = null, awaiting = false;
+      let i = 1, done = false, timer = null, awaiting = false, offer = null;
       // 手動指揮：每一段（最多 4 回合）開始前下指令
       const orderBar = h('div', { class: 'orders hidden' });
       box.insertBefore(orderBar, resultEl);
@@ -7688,8 +8064,16 @@ function svg(g, color, mode, t) {
         awaiting = true;
         const A0 = live.A0, cur = live.A.troops, foe = live.D.troops;
         const opts = ['normal', 'assault', 'hold', 'scheme', ...(live.round === 0 && live.canDuel ? ['duel'] : []), 'retreat'];
+        // 良機：這一段若出現火攻或伏兵的機會，多一個醒目的按鈕（不用就錯過了）
+        offer = E.battleOffer(S, live);
+        const offerBtn = offer ? h('button', {
+          class: 'obtn o-chance o-' + offer.type, title: E.ORDERS[offer.type].desc,
+          onclick: (e) => { e.stopPropagation(); runPhase(offer.type); },
+        }, h('b', {}, `${offer.type === 'fire' ? '🔥' : '⚔'} ${offer.label}（${offer.who}）`), h('small', {}, `良機！成功率約 ${Math.round(offer.hit * 100)}%・按 7`)) : null;
         orderBar.replaceChildren(
-          h('div', { class: 'otitle' }, live.round === 0 ? '開戰！請下令' : `第 ${live.round} 回合　我軍 ${fmt(cur)}（${Math.round(100 * cur / A0)}%）・敵軍 ${fmt(foe)}`),
+          h('div', { class: 'otitle' }, live.round === 0 ? '開戰！請下令' : `第 ${live.round} 回合　我軍 ${fmt(cur)}（${Math.round(100 * cur / A0)}%）・敵軍 ${fmt(foe)}`,
+            offer ? h('span', { class: 'ochance' }, offer.type === 'fire' ? `　${offer.who}察覺風向有利，可以火攻！` : `　${offer.who}發現一處隱蔽山谷，可以設伏！`) : null),
+          offerBtn,
           h('div', { class: 'obtns' }, ...opts.map((k) => h('button', {
             class: 'obtn o-' + k, title: E.ORDERS[k].desc,
             onclick: (e) => { e.stopPropagation(); runPhase(k); },
@@ -7756,7 +8140,10 @@ function svg(g, color, mode, t) {
           say(null, `單挑！${f.ev}`);
           delay = playDuel(duelEl, f, duelTimers) + 300;
         } else {
-          if (/volley/.test(f.kind || '')) {
+          if (f.kind === 'fire' || f.kind === 'ambush') {
+            SND.volley();
+            field.classList.remove('fx-fire', 'fx-ambush'); void field.offsetWidth; field.classList.add('fx-' + f.kind);
+          } else if (/volley/.test(f.kind || '')) {
             SND.volley();
             volley(f.kind === 'volley-d' ? -1 : 1);
           } else if (i % 2) SND.drum(); else SND.clash();
@@ -7768,6 +8155,7 @@ function svg(g, color, mode, t) {
       battleKey = (e) => {
         if (awaiting) {
           const keys = { 1: 'normal', 2: 'assault', 3: 'hold', 4: 'scheme', 5: 'duel', 6: 'retreat' };
+          if (e.key === '7' && offer) { runPhase(offer.type); return true; }
           if (keys[e.key] && (keys[e.key] !== 'duel' || (live.round === 0 && live.canDuel))) { runPhase(keys[e.key]); return true; }
           if (e.key === 'Enter' || e.key === ' ') { runPhase('normal'); return true; }
           return false;

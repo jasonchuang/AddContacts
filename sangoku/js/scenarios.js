@@ -270,6 +270,7 @@
     {
       id: '219', tag: '關羽 對 曹仁、呂蒙', title: '水淹七軍', year: 219, month: 7,
       desc: '劉備取漢中、稱漢中王；關羽自江陵北伐，圍曹仁於樊城。秋雨連綿，漢水將漲。而江東的呂蒙，正盯著空虛的江陵。',
+      ranks: { cao: 2, liu: 2 }, // 開局爵位：0 群雄、1 公、2 王、3 帝
       factions: [['cao', '曹操軍', '曹操', '曹丕'], ['liu', '劉備軍', '劉備', '劉禪'], ['sun', '孫權軍', '孫權']],
       cities: { 許昌: ['cao', 40000], 陳留: ['cao', 20000], 濮陽: ['cao', 18000], 鄴: ['cao', 45000], 南皮: ['cao', 20000], 平原: ['cao', 16000], 北海: ['cao', 15000],
         北平: ['cao', 18000], 晉陽: ['cao', 16000], 洛陽: ['cao', 25000], 長安: ['cao', 30000], 天水: ['cao', 20000], 武威: ['cao', 15000],
@@ -338,6 +339,7 @@
     {
       id: '221', tag: '劉備 對 陸遜', title: '夷陵之戰', year: 221, month: 7,
       desc: '曹丕篡漢稱帝，劉備在成都即位。為報關羽之仇，劉備不顧群臣勸阻，親率大軍東征孫吳；孫權拜陸遜為大都督迎戰。',
+      ranks: { cao: 3, liu: 3, sun: 2 }, // 開局爵位：0 群雄、1 公、2 王、3 帝
       factions: [['cao', '魏', '曹丕'], ['liu', '蜀漢', '劉備', '劉禪'], ['sun', '吳', '孫權']],
       cities: { 許昌: ['cao', 40000], 陳留: ['cao', 22000], 濮陽: ['cao', 18000], 鄴: ['cao', 45000], 南皮: ['cao', 20000], 平原: ['cao', 16000], 北海: ['cao', 15000],
         北平: ['cao', 18000], 晉陽: ['cao', 16000], 洛陽: ['cao', 35000], 長安: ['cao', 30000], 天水: ['cao', 22000], 武威: ['cao', 15000],
@@ -535,6 +537,7 @@
     {
       id: '218', tag: '劉備 對 夏侯淵・曹操', title: '漢中之戰', year: 218, month: 9,
       desc: '曹操平定張魯後，留夏侯淵、張郃鎮守漢中。法正對劉備說：「漢中是益州的咽喉，此乃天以與我，時不可失。」劉備盡起益州之兵北上，諸葛亮坐鎮成都，足食足兵。',
+      ranks: { cao: 2 }, // 開局爵位：0 群雄、1 公、2 王、3 帝
       factions: [['cao', '曹操軍', '曹操', '曹丕'], ['liu', '劉備軍', '劉備', '劉禪'], ['sun', '孫權軍', '孫權']],
       cities: { 漢中: ['cao', 50000], 長安: ['cao', 55000], 天水: ['cao', 20000], 武威: ['cao', 15000], 洛陽: ['cao', 30000], 許昌: ['cao', 35000], 陳留: ['cao', 20000],
         濮陽: ['cao', 18000], 鄴: ['cao', 45000], 南皮: ['cao', 20000], 平原: ['cao', 16000], 北海: ['cao', 15000], 北平: ['cao', 18000], 晉陽: ['cao', 16000],
@@ -588,7 +591,7 @@
         {
           id: 'hanzhongwang', title: '漢中王', scene: 'palace',
           cond: { from: [219, 6], alive: ['liu'], owns: { liu: ['漢中'] } },
-          effects: [{ do: 'loyalty', faction: 'liu', amount: 10 }, { do: 'gold', faction: 'liu', amount: 2000 }],
+          effects: [{ do: 'loyalty', faction: 'liu', amount: 10 }, { do: 'gold', faction: 'liu', amount: 2000 }, { do: 'rank', faction: 'liu', rank: 2 }],
           lines: [['', '建安二十四年秋，群臣上表，劉備在沔陽設壇場，自立為漢中王。'],
             ['劉備', '封關羽為前將軍，張飛為右將軍，馬超為左將軍，黃忠為後將軍。'],
             ['諸葛亮', '黃忠的名望一向不如關、馬，如今要與他們並列……關將軍恐怕會不高興。'],
@@ -646,7 +649,7 @@
       if (!r || r.faction !== id) throw new Error(`劇本 ${d.title}：${name} 的君主 ${ruler} 不在勢力中`);
       r.ruler = true;
       r.loyalty = 100;
-      return { id, name, ruler, color: COL[id], heirs };
+      return { id, name, ruler, color: COL[id], heirs, rank: (d.ranks && d.ranks[id]) || 0 };
     });
     for (const f of factions) if (!cities.some((c) => c.owner === f.id)) throw new Error(`劇本 ${d.title}：${f.name} 沒有城`);
     return { id: d.id, tag: d.tag, title: d.title, year: d.year, month: d.month, desc: d.desc, aptitude: BASE.aptitude,

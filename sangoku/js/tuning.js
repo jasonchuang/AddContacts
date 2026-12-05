@@ -75,7 +75,49 @@
       rulerExecute: 0.4,
       poachCost: 300,          // 挖角：每次花費的金
       poachBase: 0.08, poachCha: 0.7, poachMax: 0.6, // 挖角成功率＝基礎＋(魅力－對方忠誠)/100×係數，上限
-      aiPoach: 0.2,            // 電腦勢力每月嘗試挖角的機率（金夠時）                                        // 電腦俘虜敵方君主時斬首的機率（否則釋放）
+      aiPoach: 0.2,            // 電腦勢力每月嘗試挖角的機率（金夠時）
+    },
+    // ---------- 霸業：爵位、都城、里程碑（js/hegemony.js）----------
+    hegemony: {
+      rankCities: [0, 6, 10, 15], // 晉爵為 群雄／公／王／帝 所需城數
+      rankGold: [0, 2000, 4000, 8000], // 晉爵時都城要花的金
+      rankLoyalty: 6,          // 晉爵時全體武將忠誠上升
+      rankOrder: 5,            // 晉爵時各城民心上升
+      rankPower: 0.03,         // 每一級爵位的戰力加成
+      rankRecruit: 0.03,       // 每一級爵位的登用、挖角成功率加值
+      envyRank: 2,             // 稱王（含）以上招人忌
+      envyRelation: 15,        // 稱王時其他勢力友好度下降（稱帝再多一倍）
+      emperorCoalition: 1.6,   // 玩家稱帝後包圍網機率倍率
+      capitalDef: 1.12,        // 守都城的戰力倍率
+      capitalOrder: 1,         // 都城每月民心上升（天子腳下，治安較好）
+      capitalLoss: 10,         // 都城陷落時全體武將忠誠下降
+      moveCost: 1000,          // 遷都花費（舊都城的金）
+      moveOrder: 10,           // 遷都後舊都城民心下降
+      milestoneCities: [5, 10, 15, 20], // 霸業里程碑：據有城數
+      milestoneGenerals: [10, 20, 30],  // 霸業里程碑：麾下武將數
+      milestoneGold: [800, 1500, 2500, 4000], // 第 1～4 個門檻的獎金（入都城）
+      milestoneLoyalty: 4,     // 達成里程碑時全體武將忠誠上升
+      aiChance: 0.15,          // 電腦達成晉爵條件時每月晉爵的機率
+      aiGoldMult: 1.5,         // 電腦都城的金需有晉爵花費的幾倍才會晉爵
+    },
+    // ---------- 戰中良機：火攻、伏兵 ----------
+    // 每一段（phaseRounds 回合）有機率出現良機；玩家手動指揮時可選擇是否發動，電腦與自動戰鬥遇到就發動
+    tactics: {
+      fireBase: 0.08, ambushBase: 0.08, // 每段出現良機的基本機率（再加上特技的 fire、ambush）
+      fireRiver: 1.8,          // 沿江城市火攻良機倍率
+      fireDry: 1.4,            // 秋冬（九月～二月）天乾物燥，火攻良機倍率
+      fireRain: 0.5,           // 夏季（五～七月）多雨，火攻良機倍率
+      ambushMountain: 1.8,     // 山地城市伏兵良機倍率
+      chanceMax: 0.6,          // 每段良機機率上限
+      hitBase: 0.55,           // 發動成功率基準
+      hitInt: 0.006,           // 我方智略每高於敵方 1 點，成功率增加
+      hitSkill: 0.15,          // 有對應特技的武將主持時，成功率加值
+      hitMin: 0.25, hitMax: 0.92, // 成功率上下限
+      fireDealt: 2.6,          // 火攻成功：該回合對敵傷害倍率
+      fireWall: 40,            // 火攻成功（攻方）：城防再減少
+      ambushDealt: 2.2,        // 伏兵成功：該回合對敵傷害倍率
+      ambushTaken: 0.6,        // 伏兵成功：該回合我方損失倍率
+      failTaken: 1.35,         // 發動失敗：該回合我方損失倍率
     },
     // ---------- 武將特技（誰有哪個特技寫在 data.js 的 SKILL_OF）----------
     // atk 進攻戰力倍率、def 守城戰力倍率、duel 單挑武力加值、scheme 計略發動率加值、

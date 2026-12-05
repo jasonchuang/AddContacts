@@ -75,6 +75,28 @@ const DOCS = [
     [['poachBase', 'poachCha', 'poachMax'], '挖角成功率＝基礎＋(魅力－對方忠誠)/100×係數，對方君主魅力 70 以上再扣；上限'],
     [['aiPoach'], '電腦勢力每月嘗試挖角的機率'],
   ] },
+  { key: 'hegemony', title: '霸業（爵位、都城、里程碑）', rows: [
+    [['rankCities', 'rankGold'], '晉爵為 群雄／公／王／帝 所需城數、都城要花的金'],
+    [['rankLoyalty', 'rankOrder'], '晉爵時全體武將忠誠、各城民心上升'],
+    [['rankPower', 'rankRecruit'], '每一級爵位的戰力加成、登用挖角成功率加值'],
+    [['envyRank', 'envyRelation'], '稱王（含）以上時，其他勢力友好度下降（稱帝再多一倍）'],
+    [['emperorCoalition'], '玩家稱帝後包圍網機率倍率'],
+    [['capitalDef', 'capitalOrder'], '都城：守城戰力倍率、每月民心上升'],
+    [['capitalLoss'], '都城陷落時全體武將忠誠下降'],
+    [['moveCost', 'moveOrder'], '遷都花費（舊都城的金）、舊都城民心下降'],
+    [['milestoneCities', 'milestoneGenerals', 'milestoneGold', 'milestoneLoyalty'], '霸業里程碑：城數、武將數門檻；第 1～4 個門檻的獎金（入都城）；全體忠誠上升'],
+    [['aiChance', 'aiGoldMult'], '電腦達成晉爵條件時每月晉爵的機率；都城金需為花費的幾倍'],
+  ] },
+  { key: 'tactics', title: '戰中良機（火攻、伏兵）', rows: [
+    [['fireBase', 'ambushBase'], '每段（phaseRounds 回合）出現良機的基本機率，再加上特技的 fire、ambush'],
+    [['fireRiver', 'fireDry', 'fireRain'], '火攻良機倍率：沿江城市、秋冬（九月～二月）、夏季多雨（五～七月）'],
+    [['ambushMountain'], '山地城市伏兵良機倍率'],
+    [['chanceMax'], '每段良機機率上限'],
+    [['hitBase', 'hitInt', 'hitSkill', 'hitMin', 'hitMax'], '發動成功率＝基準＋（我方智略－敵方智略）×係數＋（有對應特技時）加值，上下限'],
+    [['fireDealt', 'fireWall'], '火攻成功：該回合對敵傷害倍率；攻方成功時城防再減少'],
+    [['ambushDealt', 'ambushTaken'], '伏兵成功：該回合對敵傷害倍率、我方損失倍率'],
+    [['failTaken'], '發動失敗：該回合我方損失倍率'],
+  ] },
   { key: 'world', title: '世界', rows: [
     [['randomChance'], '每月發生一件地方隨機事件（瘟疫、流民、豪族獻金、名士來訪、山賊、洪水、商隊、良馬）的機率'],
     [['playerBias'], '隨機事件落在玩家城市的機率'],
@@ -94,6 +116,7 @@ const DOCS = [
 
 function get(obj, p) { return p.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj); }
 function fmt(v) {
+  if (Array.isArray(v)) return v.join('／');
   if (v && typeof v === 'object') return Object.entries(v).map(([k, x]) => `${k} ${x}`).join('、');
   return String(v);
 }
@@ -101,8 +124,8 @@ function leaves(obj, prefix) {
   const out = [];
   for (const [k, v] of Object.entries(obj)) {
     const p = prefix ? `${prefix}.${k}` : k;
-    // 適性表（S/A/B/C）當成一個數值
-    if (v && typeof v === 'object' && !('S' in v)) out.push(...leaves(v, p)); else out.push(p);
+    // 適性表（S/A/B/C）與陣列當成一個數值
+    if (v && typeof v === 'object' && !Array.isArray(v) && !('S' in v)) out.push(...leaves(v, p)); else out.push(p);
   }
   return out;
 }

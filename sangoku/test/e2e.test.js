@@ -141,16 +141,19 @@ test('通用頭像：袁術軍的袁術用通用君主、閻象用通用文官�
   await ctx.close();
 });
 
-test('手動戰鬥：出征北海，下令突擊，交給部將打完，出現勝敗印章', async (b, base) => {
+test('手動戰鬥：出征北海，出現火攻良機並發動，交給部將打完，出現勝敗印章', async (b, base) => {
   const { ctx, p } = await open(b, base);
   await newGame(p, '劉備軍');
+  // 讓良機必定出現（只改這一頁的數值）
+  await p.evaluate(() => { TK.TUNING.tactics.fireBase = 1; });
   await ui.cmd(p, '出征');
   await p.click('#layer tr:has-text("北海")');
   await p.click('.win-foot .act.primary');
   await p.click('.win-foot .act.primary >> nth=-1');
   await p.waitForSelector('.orders:not(.hidden)', { timeout: 15000 });
   await shot(p, '04-戰鬥下令');
-  await p.click('.obtn.o-assault');
+  assert(await p.$('.obtn.o-chance.o-fire'), '沒有出現火攻良機按鈕');
+  await p.click('.obtn.o-chance');
   await p.waitForSelector('.orders:not(.hidden), .stamp:not(.hidden)', { timeout: 20000 });
   if (await p.$('.orders:not(.hidden)')) await p.click('.oauto');
   await p.waitForSelector('.stamp:not(.hidden)', { timeout: 20000 });
@@ -277,10 +280,10 @@ test('被俘的君主：只能斬首或釋放（Esc 關不掉），斬首後對�
   await ctx.close();
 });
 
-test('新指令與地圖動畫：委任、挖角、犒賞可用；行軍動畫播放後地圖換上新歸屬', async (b, base) => {
+test('新指令與地圖動畫：委任（在任命裡）、挖角、犒賞、霸業可用；行軍動畫播放後地圖換上新歸屬', async (b, base) => {
   const { ctx, p } = await open(b, base);
   await newGame(p, '曹操軍');
-  for (const label of ['委任', '犒賞', '挖角']) assert(await p.$(`#cmd-win li:has-text("${label}")`), '沒有指令：' + label);
+  for (const label of ['任命', '犒賞', '挖角', '霸業']) assert(await p.$(`#cmd-win li:has-text("${label}")`), '沒有指令：' + label);
   // 犒賞：花金、訓練上升
   const cur = (await p.textContent('#cmd-win h3')).split('・')[0];
   const before = await p.evaluate((id) => { const c = TK.UI.state().cities[id]; c.gold = 5000; c.train = 50; TK.UI.render(); return { train: c.train, gold: c.gold, id: c.id }; }, cur);
@@ -288,7 +291,8 @@ test('新指令與地圖動畫：委任、挖角、犒賞可用；行軍動畫�
   const after = await p.evaluate((id) => { const c = TK.UI.state().cities[id]; return { train: c.train, gold: c.gold }; }, before.id);
   assert(after.gold < before.gold && (after.train > before.train || before.train === 100), '犒賞沒有生效：' + JSON.stringify([before, after]));
   // 委任：切換後城市標示委任中
-  await p.click('#cmd-win li:has-text("委任")');
+  await p.click('#cmd-win li:has-text("任命")');
+  await p.click('.win.pop li:has-text("委任")');
   await p.click('.win.pop li:has-text("委任給太守")');
   assert(await p.evaluate((id) => TK.UI.state().cities[id].delegate, before.id), '委任沒有生效');
   // 行軍動畫：在地圖上出現行軍與插旗元素，結束後移除

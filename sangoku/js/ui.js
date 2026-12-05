@@ -178,7 +178,7 @@
   const MENU_ICON = {
     內政: 'domestic', 軍事: 'military', 人事: 'personnel', 外交: 'diplo', 情報: 'info', 系統: 'system', 結束本月: 'endturn',
     開墾: 'farm', 商業: 'commerce', 巡察: 'order', 築城: 'defense', 訓練: 'train',
-    徵兵: 'draft', 出征: 'attack', 移動: 'move', 搜索: 'search', 交易: 'commerce', 送禮: 'reward', 登用: 'recruit', 挖角: 'recruit', 犒賞: 'reward', 賞賜: 'reward', 俘虜: 'prisoner', 任命: 'appoint', 委任: 'city', 軍師: 'info', 太守: 'city',
+    徵兵: 'draft', 出征: 'attack', 移動: 'move', 搜索: 'search', 交易: 'commerce', 送禮: 'reward', 登用: 'recruit', 挖角: 'recruit', 犒賞: 'reward', 賞賜: 'reward', 俘虜: 'prisoner', 任命: 'appoint', 委任: 'city', 霸業: 'seal', 軍師: 'info', 太守: 'city',
   };
   const UNIT_BY_NAME = { 槍兵: 'spear', 騎兵: 'cav', 弩兵: 'xbow' };
   function svgNode(str) {
@@ -227,7 +227,7 @@
 
   function menuWin(title, items, onCancel, opts) {
     opts = opts || {};
-    const el = h('div', { class: 'win pop' + (opts.cls ? ' ' + opts.cls : '') }, title ? h('h3', {}, title) : null);
+    const el = h('div', { class: 'win pop' + (opts.cls ? ' ' + opts.cls : '') }, title ? h('h3', {}, title) : null, opts.info || null);
     const win = { el };
     const m = makeMenu(items, (it) => it.act(), opts);
     el.append(m.ul);
@@ -692,6 +692,7 @@
         res('city', p.cities, '城數'), res('troops', fmtW(p.troops), '兵力'), res('gold', fmtW(p.gold), '金'), res('food', fmtW(p.food), '糧'), res('general', p.generals, '武將')),
       h('div', { class: 'chips' },
         h('span', { class: 'chip-s' }, E.DIFFICULTY[S.difficulty || 'normal'].label),
+        TK.Hegemony && TK.Hegemony.rankOf(S, S.player) ? h('span', { class: 'chip-s', title: '爵位（指令「霸業」）' }, TK.Hegemony.rankTitle(S, S.player)) : null,
         h('span', { class: 'chip-s', title: '軍師：在「任命」指定' }, `軍師 ${strat ? strat.name : '空缺'}`),
         hov ? h('span', { class: 'chip-s hov' }, `${hov.name}・${E.factionName(S, hov.owner)}・兵${fmtW(hov.troops)}`) : null),
       h('div', { class: 'grow' }),
@@ -873,9 +874,12 @@
       items.push({ label: '犒賞', hint: `金${fc}`, off: busy || feasted || c.gold < fc || !c.troops, why: feasted ? '本月已經犒賞過了。' : !c.troops ? '城中沒有士兵。' : '金不足。',
         act: () => run({ type: 'feast', city: c.id }, E.governorOf(S, c) || null, () => '將士們歡聲雷動，士氣大振！') });
       items.push({ label: '賞賜', hint: '金100', off: busy || c.gold < 100 || !hasNonRuler, why: c.gold < 100 ? '金不足。' : '沒有可以賞賜的武將。', act: () => rewardFlow(c) });
-      items.push({ label: '任命', hint: '軍師・太守', off: busy, act: () => appointMenu(c) });
-      items.push({ label: '委任', hint: c.delegate ? '委任中' : '自己管', off: busy, act: () => delegateFlow(c) });
+      items.push({ label: '任命', hint: c.delegate ? '委任中' : '軍師・太守・委任', off: busy, act: () => appointMenu(c) });
       items.push({ label: '俘虜', off: busy || !pris.length, why: '沒有俘虜。', act: () => prisonerFlow(c, pris) });
+    }
+    if (TK.Hegemony && S.player && S.factions[S.player] && S.factions[S.player].alive) {
+      const pi = TK.Hegemony.promoteInfo(S, S.player);
+      items.push({ label: '霸業', hint: pi.ok ? '可晉爵！' : TK.Hegemony.rankTitle(S, S.player), off: !!S.over, act: () => hegemonyFlow(c) });
     }
     items.push({ label: '外交', off: busy || !!S.over, act: diplomacyFlow });
     items.push({ label: '情報', act: () => infoMenu(c) });
@@ -1025,6 +1029,7 @@
     menuWin('任命', [
       { label: '軍師', hint: st ? st.name : '空缺', act: () => pick('strategist') },
       { label: '太守', hint: gov ? gov.name : '空缺', act: () => pick('governor') },
+      { label: '委任', hint: c.delegate ? '委任中' : '自己管', act: () => delegateFlow(c) },
       ...(st ? [{ label: '解除軍師', hint: st.name, act: () => run({ type: 'appoint', role: 'strategist', city: c.id, target: null }) }] : []),
     ], null, { x: 640, y: 300, width: 340 });
   }
@@ -1158,6 +1163,47 @@
       } },
       { label: '全部收回', act: () => { setAll(false, E.citiesOf(S, S.player)); say(null, '所有城市改由主公親自下令。'); } },
     ], null, { x: 620, y: 300, width: 340 });
+  }
+
+  // 霸業：爵位、晉爵、遷都、里程碑
+  function hegemonyFlow(c) {
+    const H = TK.Hegemony, HT = TK.TUNING.hegemony, me = S.player;
+    const rank = H.rankOf(S, me), cap = H.capitalOf(S, me), info = H.promoteInfo(S, me);
+    const ruler = S.generals[S.factions[me].ruler];
+    const pct = (v) => Math.round(v * 100) + '%';
+    const done = S.hegemony || {};
+    const head = h('div', { class: 'hege' },
+      h('div', { class: 'hege-rank' }, h('b', {}, H.rankTitle(S, me)), `　都城：${cap ? cap.name : '－'}`),
+      h('div', { class: 'dim' }, `爵位加成：戰力 +${pct(rank * HT.rankPower)}、登用挖角 +${pct(rank * HT.rankRecruit)}；都城守城 ×${HT.capitalDef}、民心每月 +${HT.capitalOrder}`),
+      h('ul', { class: 'hege-goals' }, ...H.milestones(S).map((m) => {
+        const got = !!done[m.id], n = H.progress(S, me, m);
+        return h('li', { class: got ? 'got' : '' }, got ? '✔ ' : '・', m.label, h('small', {}, got ? '　已達成' : n >= m.n ? `　達成！月底發獎金 ${m.gold}` : `　${n}／${m.n}・獎金 ${m.gold}`));
+      })));
+    const canMove = c && c.owner === me && cap && c !== cap;
+    menuWin('霸業', [
+      { label: info.next ? `晉爵為${info.name}` : '已登帝位', hint: info.next ? `${info.needCities} 城・金${info.needGold}` : '',
+        off: busy || !info.ok, why: info.why || '已經是皇帝了。',
+        act: () => {
+          const r = E.exec(S, me, { type: 'promote' });
+          if (!r.ok) { SND.error(); say(null, r.msg); return; }
+          closeAll(); render();
+          const emperor = r.rank === 3;
+          playEvents([{ id: 'rand_promote', art: emperor ? 'emperor' : 'hanzhongwang', title: emperor ? '登基稱帝' : r.rank === 2 ? '進位稱王' : '受封為公', scene: 'palace', local: true,
+            lines: [['', `${r.msg}！群臣朝賀，百姓歡騰。`],
+              ['', `全體武將忠誠 +${HT.rankLoyalty}、各城民心 +${HT.rankOrder}；戰力與登用成功率提升。`],
+              ...(r.rank >= HT.envyRank ? [['', emperor ? '天無二日——各路諸侯對我軍敵意大增，恐怕會聯手來犯。' : '樹大招風，各路諸侯對我軍戒心大增。']] : [])] }])
+            .then(() => say(ruler, emperor ? '朕當掃平天下，再造太平！' : '天下之事，大有可為。'));
+        } },
+      { label: canMove ? `遷都到${c.name}` : '遷都', hint: `金${HT.moveCost}`, off: busy || !canMove || cap.gold < HT.moveCost,
+        why: !canMove ? '先在地圖上選擇要遷往的我方城市，再按遷都。' : `都城${cap.name}的金不足 ${HT.moveCost}。`,
+        act: () => {
+          const r = E.exec(S, me, { type: 'capital', city: c.id });
+          if (!r.ok) { SND.error(); say(null, r.msg); return; }
+          closeAll(); render();
+          animMarch([{ from: r.from, to: r.to, color: fColor(me), kind: 'move' }]);
+          say(ruler, `${r.msg}。新都城守城較堅、民心安定。`);
+        } },
+    ], null, { x: 520, y: 140, width: 600, info: head });
   }
 
   // 俘虜了敵方君主：當場決定斬首或釋放（不能關押、不能登用）
@@ -1692,8 +1738,6 @@
   }
 
   // 戰場背景依城市地形選擇
-  const BATTLE_RIVER = ['江陵', '江夏', '柴桑', '建業', '永安', '長沙', '會稽', '襄陽'];
-  const BATTLE_MOUNTAIN = ['漢中', '天水', '武威', '成都', '晉陽'];
   function playBattle(r, live) {
     return new Promise((resolve) => {
       closeAll();
@@ -1743,7 +1787,7 @@
       // 戰場插圖（scenes/field_*.jpg、wall*.png；沒有時用 CSS 畫的背景）
       const art = TK.SCENE_FILES || {};
       const cityObj = S.cities[r.city];
-      const terrain = [12, 1, 2].includes(S.month) ? 'snow' : BATTLE_RIVER.includes(r.city) ? 'river' : BATTLE_MOUNTAIN.includes(r.city) ? 'mountain' : 'plain';
+      const terrain = [12, 1, 2].includes(S.month) ? 'snow' : E.terrainOf(r.city);
       const fieldArt = art['field_' + terrain] || art.field_plain;
       const wallArt = cityObj && cityObj.defense < 300 ? (art.wall_damaged || art.wall) : art.wall;
       const wall = h('div', { class: 'bwall' + (wallArt ? ' art' : '') }, wallArt ? h('img', { src: wallArt, alt: '' }) : null,
@@ -1780,7 +1824,7 @@
       const flashEv = (t) => { evEl.textContent = t; evEl.classList.remove('flash'); void evEl.offsetWidth; evEl.classList.add('flash'); };
       let advance = 0;
 
-      let i = 1, done = false, timer = null, awaiting = false;
+      let i = 1, done = false, timer = null, awaiting = false, offer = null;
       // 手動指揮：每一段（最多 4 回合）開始前下指令
       const orderBar = h('div', { class: 'orders hidden' });
       box.insertBefore(orderBar, resultEl);
@@ -1800,8 +1844,16 @@
         awaiting = true;
         const A0 = live.A0, cur = live.A.troops, foe = live.D.troops;
         const opts = ['normal', 'assault', 'hold', 'scheme', ...(live.round === 0 && live.canDuel ? ['duel'] : []), 'retreat'];
+        // 良機：這一段若出現火攻或伏兵的機會，多一個醒目的按鈕（不用就錯過了）
+        offer = E.battleOffer(S, live);
+        const offerBtn = offer ? h('button', {
+          class: 'obtn o-chance o-' + offer.type, title: E.ORDERS[offer.type].desc,
+          onclick: (e) => { e.stopPropagation(); runPhase(offer.type); },
+        }, h('b', {}, `${offer.type === 'fire' ? '🔥' : '⚔'} ${offer.label}（${offer.who}）`), h('small', {}, `良機！成功率約 ${Math.round(offer.hit * 100)}%・按 7`)) : null;
         orderBar.replaceChildren(
-          h('div', { class: 'otitle' }, live.round === 0 ? '開戰！請下令' : `第 ${live.round} 回合　我軍 ${fmt(cur)}（${Math.round(100 * cur / A0)}%）・敵軍 ${fmt(foe)}`),
+          h('div', { class: 'otitle' }, live.round === 0 ? '開戰！請下令' : `第 ${live.round} 回合　我軍 ${fmt(cur)}（${Math.round(100 * cur / A0)}%）・敵軍 ${fmt(foe)}`,
+            offer ? h('span', { class: 'ochance' }, offer.type === 'fire' ? `　${offer.who}察覺風向有利，可以火攻！` : `　${offer.who}發現一處隱蔽山谷，可以設伏！`) : null),
+          offerBtn,
           h('div', { class: 'obtns' }, ...opts.map((k) => h('button', {
             class: 'obtn o-' + k, title: E.ORDERS[k].desc,
             onclick: (e) => { e.stopPropagation(); runPhase(k); },
@@ -1868,7 +1920,10 @@
           say(null, `單挑！${f.ev}`);
           delay = playDuel(duelEl, f, duelTimers) + 300;
         } else {
-          if (/volley/.test(f.kind || '')) {
+          if (f.kind === 'fire' || f.kind === 'ambush') {
+            SND.volley();
+            field.classList.remove('fx-fire', 'fx-ambush'); void field.offsetWidth; field.classList.add('fx-' + f.kind);
+          } else if (/volley/.test(f.kind || '')) {
             SND.volley();
             volley(f.kind === 'volley-d' ? -1 : 1);
           } else if (i % 2) SND.drum(); else SND.clash();
@@ -1880,6 +1935,7 @@
       battleKey = (e) => {
         if (awaiting) {
           const keys = { 1: 'normal', 2: 'assault', 3: 'hold', 4: 'scheme', 5: 'duel', 6: 'retreat' };
+          if (e.key === '7' && offer) { runPhase(offer.type); return true; }
           if (keys[e.key] && (keys[e.key] !== 'duel' || (live.round === 0 && live.canDuel))) { runPhase(keys[e.key]); return true; }
           if (e.key === 'Enter' || e.key === ' ') { runPhase('normal'); return true; }
           return false;
