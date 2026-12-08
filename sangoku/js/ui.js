@@ -509,7 +509,7 @@
     const list = TK.SCENARIOS || [TK.SCENARIO];
     cardsWin('選擇劇本', '從群雄割據到三國鼎立，選一個時代登場', list.map((sc) => ({
       el: h('div', { class: 'scard' },
-        h('div', { class: 'sc-year' }, h('b', {}, String(sc.year)), '年'),
+        h('div', { class: 'sc-year' }, h('b', {}, String(sc.year)), '年', sc.beginner ? h('span', { class: 'rookie' }, '新手推薦') : null),
         h('div', { class: 'sc-name' }, sc.title),
         h('div', { class: 'sc-tag' }, sc.tag || ''),
         h('div', { class: 'sc-desc' }, sc.desc || ''),
@@ -521,11 +521,14 @@
   // 選擇君主：勢力卡片
   function chooseFaction() {
     const sc = TK.SCENARIO;
+    const troopsOf = (f) => sc.cities.filter((c) => c.owner === f.id).reduce((a, c) => a + c.troops, 0);
+    const diffOf = (troops) => (troops >= 60000 ? 1 : troops >= 40000 ? 2 : troops >= 30000 ? 3 : troops >= 15000 ? 4 : 5);
+    const easiest = Math.min(...sc.factions.map((f) => diffOf(troopsOf(f))));
     const cards = sc.factions.map((f) => {
       const cities = sc.cities.filter((c) => c.owner === f.id);
       const gens = sc.generals.filter((g) => g.faction === f.id).length;
-      const troops = cities.reduce((a, c) => a + c.troops, 0);
-      const diff = troops >= 60000 ? 1 : troops >= 40000 ? 2 : troops >= 30000 ? 3 : troops >= 15000 ? 4 : 5;
+      const troops = troopsOf(f);
+      const diff = diffOf(troops);
       const ruler = Object.assign({ id: f.ruler }, sc.generals.find((g) => g.id === f.ruler));
       const army = Math.max(1, Math.min(4, Math.round(troops / 15000)));
       return {
@@ -535,7 +538,7 @@
             h('div', { class: 'fc-name' }, f.name, h('span', { class: 'seal', style: `background:${f.color}` }, sealChar(f.ruler))),
             h('div', { class: 'dim' }, `君主 ${f.ruler}｜${cities.map((c) => c.name).join('、') || '—'}`),
             h('div', { class: 'dim' }, `武將 ${gens} 名｜兵 ${fmtW(troops)}`),
-            h('div', { class: 'fc-diff' }, '難度 ', h('span', {}, '★'.repeat(diff) + '☆'.repeat(5 - diff)))),
+            h('div', { class: 'fc-diff' }, '難度 ', h('span', {}, '★'.repeat(diff) + '☆'.repeat(5 - diff)), diff === easiest && diff <= 3 ? h('span', { class: 'rookie' }, '新手推薦') : null)),
           h('div', { class: 'fc-army' }, Array.from({ length: army }, () => svgNode(TK.Icons.unit('spear', f.color))))),
         act: () => setupGame(f, ruler),
       };
@@ -1068,6 +1071,18 @@
     return iconCache[key];
   }
 
+  // 出征前的警告：勝算偏低、城被搬空（新手最常見的兩種滅亡方式）
+  function attackWarnings(c, t, n) {
+    const B = TK.TUNING.battle, out = [];
+    const st = E.strategistOf(S, S.player);
+    const odds = TK.AI.estimate(S, c, n, t);
+    if (odds < B.warnOdds) out.push(`${st ? `軍師${st.name}` : '依估計'}：此戰${oddsText(odds)}，恐怕會損兵折將。`);
+    const left = c.troops - n;
+    const foes = E.neighbors(S, c.id).filter((id) => S.cities[id].owner && S.cities[id].owner !== S.player && S.cities[id].id !== t.id);
+    if (foes.length && left < c.troops * B.warnLeft) out.push(`${c.name}只剩 ${left} 兵，鄰近的${foes.map((id) => S.cities[id].name).join('、')}可能趁虛而入。`);
+    return out;
+  }
+
   function attackFlow(c) {
     const targets = E.neighbors(S, c.id).filter((id) => S.cities[id].owner !== S.player).map((id) => S.cities[id]);
     tableWin('出征：選擇目標', [{ label: '城' }, { label: '勢力' }, { label: '兵' }, { label: '槍' }, { label: '騎' }, { label: '弩' }, { label: '城防' }],
@@ -1084,12 +1099,15 @@
               const n = u.spear + u.cav + u.xbow;
               const st = E.strategistOf(S, S.player);
               const est = st ? `\n軍師${st.name}：${oddsText(TK.AI.estimate(S, c, n, t))}` : '\n（任命軍師後可估計勝算）';
-              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}：${verdictOf(u, E.mixOf(t))}（槍剋騎・騎剋弩・弩剋槍）${est}`;
+              const w = attackWarnings(c, t, n);
+              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}：${verdictOf(u, E.mixOf(t))}（槍剋騎・騎剋弩・弩剋槍）${est}${w.length ? '\n⚠ ' + w.join('\n⚠ ') : ''}`;
             },
             (u) => {
               const ids = gens.map((g) => g.id);
-              SND.march();
-              run({ type: 'attack', city: c.id, general: ids[0], generals: ids, target: t.id, units: u, interactive: manualBattle });
+              const go = () => { SND.march(); run({ type: 'attack', city: c.id, general: ids[0], generals: ids, target: t.id, units: u, interactive: manualBattle }); };
+              const w = attackWarnings(c, t, u.spear + u.cav + u.xbow);
+              if (w.length) confirmWin(`${w.join('\n')}\n仍要出陣嗎？`, go, { center: true, width: 520, shade: true });
+              else go();
             },
             {
               validate: (u) => u.spear + u.cav + u.xbow >= 1000 && c.food >= Math.ceil((u.spear + u.cav + u.xbow) / 10),
@@ -1421,7 +1439,8 @@
 
   // 依序演出歷史事件
   // 事件場景：背景插圖＋說話者立繪＋對話框（Enter／點擊前進，Esc 略過）
-  function playScene(ev) {
+  function playScene(ev, opts) {
+    opts = opts || {};
     return new Promise((resolve) => {
       const kind = TK.Scenes ? TK.Scenes.forEvent(ev) : 'palace';
       const prevTrack = TK.Music ? TK.Music.current() : null;
@@ -1432,7 +1451,10 @@
       const root = h('div', { class: 'scene scene-' + kind }, bg, actors.left, actors.right,
         h('div', { class: 'sc-title' }, ev.title),
         h('div', { class: 'sc-box' }, nameEl, textEl, h('div', { class: 'sc-more' }, '▼')),
-        h('div', { class: 'sc-skip' }, 'Enter：下一句　Esc：略過'));
+        h('div', { class: 'sc-skip' },
+          h('span', { class: 'sc-keys' }, 'Enter：下一句　Esc：略過'),
+          h('button', { class: 'sc-btn', onclick: (e) => { e.stopPropagation(); close(); } }, '略過 ▶▶'),
+          opts.more ? h('button', { class: 'sc-btn', onclick: (e) => { e.stopPropagation(); close('all'); } }, `全部略過（還有 ${opts.more} 段）`) : null));
       $('layer').append(root);
       const onStage = { left: null, right: null };
       let lastSide = 'right', i = -1, typingTimer = null, full = '';
@@ -1446,11 +1468,11 @@
         actors[side].classList.remove('enter'); void actors[side].offsetWidth; actors[side].classList.add('enter');
         return side;
       };
-      const close = () => {
+      const close = (how) => {
         clearInterval(typingTimer); battleKey = null; root.remove();
         if (TK.Voice) TK.Voice.stop();
         if (TK.Music) TK.Music.play(prevTrack === 'battle' || !prevTrack ? 'domestic' : prevTrack);
-        resolve();
+        resolve(how === 'all' ? 'all' : 'done');
       };
       const next = () => {
         if (typingTimer) { clearInterval(typingTimer); typingTimer = null; textEl.textContent = full; return; }
@@ -1486,8 +1508,11 @@
   }
 
   async function playEvents(list) {
-    for (const ev of list) {
-      await playScene(ev);
+    let skipRest = false;
+    for (let k = 0; k < list.length; k++) {
+      const ev = list[k];
+      // 「全部略過」後：劇情不播，但抉擇照樣要問
+      if (!skipRest) skipRest = (await playScene(ev, { more: list.length - 1 - k })) === 'all';
       if (S.choices && S.choices.includes(ev.id)) await askChoice(ev);
       else say(null, `【${ev.title}】${ev.lines[ev.lines.length - 1][1]}`);
     }
@@ -1653,7 +1678,29 @@
     if (win) SND.win(); else SND.lose();
     const ruler = S.generals[S.factions[S.player].ruler];
     say(ruler, win ? '天下終於平定了。從今以後，百姓可以安居樂業了。' : '……大勢已去。只恨未能完成大業。');
-    menuWin(win ? '天下統一' : '勢力覆滅', [{ label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }], null, { center: true, width: 440, shade: true });
+    const r = E.report(S);
+    // 最佳紀錄（存在這台瀏覽器）：同劇本、同勢力、統一花的年數越少越好
+    const key = `${S.scenario || '190'}|${S.player}`;
+    let recs = {};
+    try { recs = JSON.parse(store('qunxiong.records') || '{}') || {}; } catch (e) { recs = {}; }
+    const best = recs[key];
+    const isNew = win && !r.partial && (!best || r.months < best.months);
+    if (isNew) { recs[key] = { months: r.months, grade: r.grade, difficulty: S.difficulty }; store('qunxiong.records', JSON.stringify(recs)); }
+    const yy = (m) => `${Math.floor(m / 12)} 年 ${m % 12} 個月`;
+    const cell = (k, v) => h('div', { class: 'rp-cell' }, h('small', {}, k), h('b', {}, v));
+    const sc = (TK.SCENARIOS || []).find((x) => x.id === (S.scenario || '190'));
+    const body = h('div', { class: 'report' },
+      h('div', { class: 'rp-head' },
+        h('div', { class: 'rp-grade g-' + r.grade }, r.grade),
+        h('div', {},
+          h('div', { class: 'rp-title' }, `${E.factionName(S, S.player)}・${sc ? sc.title : ''}`),
+          h('div', { class: 'dim' }, `${E.DIFFICULTY[S.difficulty || 'normal'].label}・${win ? '統一天下' : '勢力覆滅'}・歷時 ${yy(r.months)}${r.partial ? '（舊存檔，從讀檔後開始計）' : ''}`),
+          isNew ? h('div', { class: 'rp-new' }, '★ 新紀錄！') : best ? h('div', { class: 'dim' }, `最佳紀錄：${yy(best.months)}（評價 ${best.grade}）`) : null)),
+      h('div', { class: 'rp-grid' },
+        cell('最多城數', r.peak), cell('勝仗', `${r.battlesWon}（攻 ${r.atkWin}・守 ${r.defWin}）`), cell('敗仗', r.battlesLost),
+        cell('擊破敵兵', fmtW(r.kills)), cell('單挑', `${r.duelWin} 勝 ${r.duelLose} 敗`), cell('登用・挖角', `${r.recruited} 人`),
+        cell('麾下武將', `${r.generals} 人`), cell('爵位', TK.Hegemony ? TK.Hegemony.rankTitle(S, S.player) : '－')));
+    menuWin(win ? '天下統一' : '勢力覆滅', [{ label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }], null, { center: true, width: 620, shade: true, info: body });
     return true;
   }
 

@@ -400,6 +400,45 @@ test('霸業：後期劇本開局即有爵位；漢中王事件讓劉備稱王',
   } finally { T.SCENARIO = keep; }
 });
 
+test('單挑懸念：武力差 5 以內勝率約 50%～65%；差 20 以上 85% 以上', () => {
+  const s = E.newGame('liu', 3);
+  const mk = (war) => ({ name: 'w' + war, war, lead: 50, int: 50, pol: 50, cha: 50, skill: null });
+  const rate = (a, d) => { let w = 0; const N = 2000; for (let i = 0; i < N; i++) if (E.duel(s, mk(a), mk(d)).winner === 'a') w++; return w / N; };
+  const near = rate(95, 90), far = rate(90, 70);
+  assert(near >= 0.5 && near <= 0.68, `差 5：${near}`);
+  assert(far >= 0.85, `差 20：${far}`);
+});
+
+test('開局自動任命軍師；戰績記錄勝敗、單挑、登用；統一越快評價越高、困難加一級', () => {
+  const T = globalThis.TK;
+  const s = E.newGame('liu', 4);
+  for (const f of Object.values(s.factions)) {
+    const hasOfficer = Object.values(s.generals).some((g) => g.faction === f.id && !g.ruler);
+    if (hasOfficer) assert(E.strategistOf(s, f.id), `${f.name} 沒有軍師`);
+  }
+  assert.strictEqual(E.strategistOf(s, 'liu').int, Math.max(...Object.values(s.generals).filter((g) => g.faction === 'liu' && !g.ruler).map((g) => g.int)));
+  // 打一仗：戰績有紀錄
+  const guan = Object.values(s.generals).find((g) => g.name === '關羽');
+  const t = Object.values(s.cities).find((c) => !c.owner && E.neighbors(s, guan.city).includes(c.id)) || Object.values(s.cities).find((c) => c.owner !== 'liu');
+  E.battle(s, { faction: 'liu', generals: [guan], troops: 6000, units: { spear: 6000, cav: 0, xbow: 0 }, train: 70, from: guan.city }, t.id);
+  const r0 = E.report(s);
+  assert.strictEqual(r0.battlesWon + r0.battlesLost, 1);
+  // 評價
+  s.over = { result: 'win' };
+  s.year = s.stats.startYear + 7;
+  assert.strictEqual(E.report(s).grade, 'S');
+  s.year = s.stats.startYear + 15; s.difficulty = 'normal';
+  assert.strictEqual(E.report(s).grade, 'B');
+  s.difficulty = 'hard';
+  assert.strictEqual(E.report(s).grade, 'A');
+  s.over = { result: 'lose' }; s.difficulty = 'normal';
+  assert.strictEqual(E.report(s).grade, 'D');
+  // 舊存檔沒有戰績也不會出錯
+  delete s.stats; s.over = null;
+  E.exec(s, 'liu', { type: 'feast', city: guan.city });
+  assert(E.report(s).partial);
+});
+
 // ---------- 劇本 ----------
 const withScenario = (id, fn) => {
   const T = globalThis.TK, keep = T.SCENARIO;

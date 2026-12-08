@@ -21,6 +21,7 @@ const DOCS = [
     [['routDefender'], '守軍剩不到此比例且少於攻方一半就城破', '城更容易破'],
     [['routAttacker'], '攻方剩不到此比例且少於守方就敗退', '進攻方更早放棄'],
     [['retreatLoss'], '撤退時殿後損失', '撤退代價更高'],
+    [['warnOdds', 'warnLeft'], '出征前提醒：估計勝算比低於此值要再確認；城中所剩兵力低於原本此比例且鄰近有敵城時提醒', '提醒更頻繁'],
     [['phaseRounds'], '手動指揮時，每下一次指令打幾回合', '下指令的次數變少'],
     [['reinforceShare', 'reinforceKeep'], '城池被攻時，相鄰同勢力城市派出援軍的比例（超過留守量的部分）、至少留守兵數', '守城更容易、後方更空虛'],
   ] },
@@ -43,8 +44,9 @@ const DOCS = [
   { key: 'duel', title: '單挑', rows: [
     [['autoChance'], '電腦戰鬥中，雙方猛將（武力 ≥ 70 與 ≥ 50）自動單挑的機率'],
     [['moraleLoss'], '單挑落敗方的兵力損失'],
-    [['hitBase', 'hitMin', 'hitMax'], '命中率＝基礎＋武力差/60，限制在上下限之間'],
-    [['critBase', 'critMult'], '會心一擊機率（武力 85 以上再加）與傷害倍率'],
+    [['hitBase', 'hitDiv', 'hitMin', 'hitMax'], '命中率＝基礎＋武力差/hitDiv，限制在上下限之間'],
+    [['dmgBase', 'dmgWar', 'dmgRand'], '每擊傷害＝基礎＋（武力－60）×係數＋0～亂數'],
+    [['critBase', 'critMult'], '會心一擊機率與傷害倍率'],
   ] },
   { key: 'economy', title: '經濟', rows: [
     [['commerceGold'], '每點商業的月收入（再乘民心；太守依政務加成）'],
@@ -74,6 +76,10 @@ const DOCS = [
     [['poachCost'], '挖角（遊說相鄰敵城的武將）每次花費的金'],
     [['poachBase', 'poachCha', 'poachMax'], '挖角成功率＝基礎＋(魅力－對方忠誠)/100×係數，對方君主魅力 70 以上再扣；上限'],
     [['aiPoach'], '電腦勢力每月嘗試挖角的機率'],
+  ] },
+  { key: 'record', title: '結局評價', rows: [
+    [['gradeYears'], '統一天下花的年數不超過此值：S／A／B／C，超過為 D（困難升一級、容易降一級）'],
+    [['losePeak'], '覆滅時：曾據有此數以上的城評 C，否則 D'],
   ] },
   { key: 'hegemony', title: '霸業（爵位、都城、里程碑）', rows: [
     [['rankCities', 'rankGold'], '晉爵為 群雄／公／王／帝 所需城數、都城要花的金'],

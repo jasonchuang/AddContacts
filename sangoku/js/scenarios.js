@@ -42,6 +42,7 @@
     {
       id: '197', tag: '曹操 對 張繡', title: '宛城之戰', year: 197, month: 1,
       desc: '張繡獻宛城歸降，曹操入城宴飲。賈詡暗中獻策，一場夜襲即將到來。',
+      beginner: true, // 新手推薦（電腦代打以最強勢力試玩，三局全勝）
       factions: [['cao', '曹操軍', '曹操'], ['zhangxiu', '張繡軍', '張繡'], ['lubu', '呂布軍', '呂布'], ['yuanshu', '袁術軍', '袁術'],
         ['yuans', '袁紹軍', '袁紹', '袁尚', '袁譚'], ['gongsun', '公孫瓚軍', '公孫瓚'], ['liu', '劉備軍', '劉備'], ['sun', '孫策軍', '孫策', '孫權'],
         ['liubiao', '劉表軍', '劉表', '蔡瑁'], ['lijue', '李傕軍', '李傕', '郭汜'], ['ma', '馬騰軍', '馬騰', '馬超'], ['liuzhang', '劉璋軍', '劉璋'], ['zhanglu', '張魯軍', '張魯']],
@@ -197,6 +198,7 @@
     {
       id: '208', tag: '孫劉聯軍 對 曹操', title: '赤壁之戰', year: 208, month: 9,
       desc: '曹操平定河北、取得荊州，號稱八十萬大軍順江而下。孫權與劉備聯手，在赤壁迎戰。',
+      beginner: true, // 新手推薦（電腦代打以最強勢力試玩，三局全勝）
       factions: [['cao', '曹操軍', '曹操', '曹丕'], ['sun', '孫權軍', '孫權'], ['liu', '劉備軍', '劉備'], ['ma', '馬騰軍', '馬騰', '馬超'],
         ['liuzhang', '劉璋軍', '劉璋'], ['zhanglu', '張魯軍', '張魯']],
       cities: { 許昌: ['cao', 40000], 陳留: ['cao', 20000], 濮陽: ['cao', 18000], 鄴: ['cao', 45000], 南皮: ['cao', 20000], 平原: ['cao', 15000], 北海: ['cao', 15000],
@@ -652,7 +654,7 @@
       return { id, name, ruler, color: COL[id], heirs, rank: (d.ranks && d.ranks[id]) || 0 };
     });
     for (const f of factions) if (!cities.some((c) => c.owner === f.id)) throw new Error(`劇本 ${d.title}：${f.name} 沒有城`);
-    return { id: d.id, tag: d.tag, title: d.title, year: d.year, month: d.month, desc: d.desc, aptitude: BASE.aptitude,
+    return { id: d.id, tag: d.tag, title: d.title, year: d.year, month: d.month, desc: d.desc, beginner: !!d.beginner, aptitude: BASE.aptitude,
       factions, cities, roads: BASE.roads, generals, relations: d.relations || [], events: (d.events || []).map((e) => Object.assign({ historical: true }, e)) };
   }
 

@@ -141,18 +141,18 @@ test('通用頭像：袁術軍的袁術用通用君主、閻象用通用文官�
   await ctx.close();
 });
 
-test('手動戰鬥：出征北海，出現火攻良機並發動，交給部將打完，出現勝敗印章', async (b, base) => {
+test('手動戰鬥：出征北海，出現良機（火攻或伏兵）並發動，交給部將打完，出現勝敗印章', async (b, base) => {
   const { ctx, p } = await open(b, base);
   await newGame(p, '劉備軍');
   // 讓良機必定出現（只改這一頁的數值）
-  await p.evaluate(() => { TK.TUNING.tactics.fireBase = 1; });
+  await p.evaluate(() => { TK.TUNING.tactics.fireBase = 1; TK.TUNING.tactics.chanceMax = 1; });
   await ui.cmd(p, '出征');
   await p.click('#layer tr:has-text("北海")');
   await p.click('.win-foot .act.primary');
   await p.click('.win-foot .act.primary >> nth=-1');
   await p.waitForSelector('.orders:not(.hidden)', { timeout: 15000 });
   await shot(p, '04-戰鬥下令');
-  assert(await p.$('.obtn.o-chance.o-fire'), '沒有出現火攻良機按鈕');
+  assert(await p.$('.obtn.o-chance'), '沒有出現良機（火攻或伏兵）按鈕');
   await p.click('.obtn.o-chance');
   await p.waitForSelector('.orders:not(.hidden), .stamp:not(.hidden)', { timeout: 20000 });
   if (await p.$('.orders:not(.hidden)')) await p.click('.oauto');
@@ -356,6 +356,52 @@ test('歷史劇本：開局事件以場景演出，可以一路按完並開始�
   assert(!p.errors.length, p.errors.join('\n'));
   await ctx.close();
   return sawScene;
+});
+
+test('新手上手：劇本與勢力有新手推薦；劇情可全部略過；勝算低時出征要確認；統一後顯示戰績', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await p.click('.title-menu li:has-text("新遊戲")');
+  assert((await p.$$('.scard .rookie')).length >= 1, '劇本沒有新手推薦');
+  await p.click('.scard >> nth=0');
+  assert(await p.$('.fcard .rookie'), '勢力沒有新手推薦');
+  await p.click('.fcard:has-text("曹操軍")');
+  await p.click('.seg button:has-text("歷史劇本")');
+  await p.click('.seg button:has-text("中等")');
+  await p.click('.setup-win .start');
+  // 劇情：按「全部略過」或「略過」，幾下就能下指令
+  let clicks = 0;
+  for (let i = 0; i < 30; i++) {
+    if (await p.$('#cmd-win li:has-text("開墾"):not(.off)') && !(await p.$('.scene'))) break;
+    const all = await p.$('.scene .sc-btn:has-text("全部略過")');
+    const one = await p.$('.scene .sc-btn');
+    if (all || one) { if (clicks === 0) await shot(p, '13-略過按鈕'); await (all || one).click(); clicks++; }
+    else await p.keyboard.press('Enter');
+    await p.waitForTimeout(250);
+  }
+  assert(await p.$('#cmd-win li:has-text("開墾"):not(.off)'), '略過後無法下指令');
+  assert(clicks <= 4, `略過按了 ${clicks} 次`);
+  // 開局就有軍師
+  assert(await p.evaluate(() => !!TK.Engine.strategistOf(TK.UI.state(), TK.UI.state().player)), '開局沒有軍師');
+  // 勝算低：出陣前要確認
+  await p.evaluate(() => { const S = TK.UI.state(); for (const c of Object.values(S.cities)) if (c.owner !== S.player) c.troops = 90000; TK.UI.render(); });
+  await ui.cmd(p, '出征');
+  await p.click('#layer tr >> nth=1');
+  await p.click('.win-foot .act.primary');
+  await p.click('.win-foot .act.primary >> nth=-1');
+  await p.waitForSelector('.win.pop h3:has-text("仍要出陣嗎")', { timeout: 5000 });
+  await shot(p, '14-出征警告');
+  await p.click('.win.pop li:has-text("否")');
+  for (let i = 0; i < 4; i++) await p.keyboard.press('Escape');
+  // 統一：戰績畫面
+  await p.evaluate(() => { const S = TK.UI.state(); for (const c of Object.values(S.cities)) c.owner = S.player; TK.UI.render(); });
+  await p.click('#status .endturn');
+  for (let i = 0; i < 150 && !(await p.$('.report')); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(200); }
+  await p.waitForSelector('.report', { timeout: 5000 });
+  const txt = await p.innerText('.report');
+  assert(/最多城數/.test(txt) && /勝仗/.test(txt) && /新紀錄/.test(txt), '戰績內容不對：' + txt);
+  await shot(p, '15-戰績');
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
 });
 
 (async () => {

@@ -24,11 +24,13 @@
       const who = n % 2 === 0 ? 'a' : 'd';
       const me = who === 'a' ? a : d, foe = who === 'a' ? d : a;
       const mw = me.war + ((skillOf(me) || {}).duel || 0), fw = foe.war + ((skillOf(foe) || {}).duel || 0);
-      const hitP = Math.min(T.duel.hitMax, Math.max(T.duel.hitMin, T.duel.hitBase + (mw - fw) / 60));
+      const X = T.duel;
+      const hitP = Math.min(X.hitMax, Math.max(X.hitMin, X.hitBase + (mw - fw) / X.hitDiv));
       let dmg = 0, crit = false;
       if (rand(s) < hitP) {
-        dmg = Math.max(6, Math.round(14 + (mw - 60) * 0.45 + rint(s, 0, 10)));
-        if (rand(s) < T.duel.critBase + Math.max(0, mw - 85) / 50) { dmg = Math.round(dmg * T.duel.critMult); crit = true; }
+        // 傷害：基礎＋武力加成＋亂數（亂數大，武力相近時才有懸念）
+        dmg = Math.max(6, Math.round(X.dmgBase + (mw - 60) * X.dmgWar + rint(s, 0, X.dmgRand)));
+        if (rand(s) < X.critBase) { dmg = Math.round(dmg * X.critMult); crit = true; }
       }
       if (who === 'a') hpD = Math.max(0, hpD - dmg); else hpA = Math.max(0, hpA - dmg);
       bouts.push({ who, dmg, crit, hpA, hpD });
@@ -79,10 +81,17 @@
       harvest_mult: 1,
       pending: [],
       scenario: sc.id || '190',
+      stats: { startYear: sc.year, startMonth: sc.month, peakCities: 0 },
     };
     for (const f of sc.factions) s.factions[f.id] = Object.assign({ alive: true }, f);
     for (const c of sc.cities) { s.cities[c.id] = c; mixOf(c); }
     for (const g of sc.generals) s.generals[g.id] = Object.assign({ acted: false, formerFaction: null, skill: (TK.SKILL_OF || {})[g.name] || null }, g);
+    // 開局各勢力自動任命軍師（智略最高的非君主武將），新手一開始就有勝算估計與獻策
+    for (const f of Object.values(s.factions)) {
+      if (f.strategist) continue;
+      const best = Object.values(s.generals).filter((g) => g.faction === f.id && g.status === 'active' && !g.ruler).sort((a, b) => b.int - a.int)[0];
+      if (best) f.strategist = best.id;
+    }
     for (const [a, b, st, months] of sc.relations || []) {
       if (TK.Diplomacy && s.factions[a] && s.factions[b]) TK.Diplomacy.setState(s, a, b, st, months || (st === 'truce' ? 12 : 0));
     }
@@ -264,6 +273,34 @@
     return 0;
   }
 
+  // ---------- 戰績（只記玩家）----------
+  function stat(s, fid, key, n) {
+    if (!s.player || fid !== s.player) return;
+    if (!s.stats) s.stats = { startYear: s.year, startMonth: s.month, peakCities: 0, partial: true };
+    s.stats[key] = (s.stats[key] || 0) + (n === undefined ? 1 : n);
+  }
+  // 結局報告：經過時間、戰績、評價（統一越快越高；困難加一級、容易減一級）
+  function report(s) {
+    const st = s.stats || {}, R = T.record;
+    const months = Math.max(0, (s.year - (st.startYear || s.year)) * 12 + (s.month - (st.startMonth || s.month)));
+    const years = months / 12;
+    const won = !!(s.over && s.over.result === 'win');
+    const peak = Math.max(st.peakCities || 0, s.player ? citiesOf(s, s.player).length : 0);
+    const GRADES = ['S', 'A', 'B', 'C', 'D'];
+    let g;
+    if (won) { g = R.gradeYears.findIndex((y) => years <= y); if (g < 0) g = R.gradeYears.length; }
+    else g = peak >= R.losePeak ? 3 : 4;
+    g += s.difficulty === 'hard' ? -1 : s.difficulty === 'easy' ? 1 : 0;
+    g = clamp(g, 0, GRADES.length - 1);
+    const n = (k) => st[k] || 0;
+    return {
+      won, months, years, peak, grade: GRADES[g], partial: !!st.partial,
+      battlesWon: n('atkWin') + n('defWin'), battlesLost: n('atkLose') + n('defLose'),
+      atkWin: n('atkWin'), defWin: n('defWin'), duelWin: n('duelWin'), duelLose: n('duelLose'), recruited: n('recruited'), kills: n('kills'),
+      generals: s.player ? Object.values(s.generals).filter((x) => x.faction === s.player && x.status === 'active').length : 0,
+    };
+  }
+
   // 舊存檔補上新欄位
   function ensure(s) {
     if (!s.relations) s.relations = {};
@@ -273,6 +310,8 @@
     if (!s.difficulty) s.difficulty = 'normal';
     if (!s.harvest_mult) s.harvest_mult = 1;
     if (!s.scenario) s.scenario = '190';
+    // 舊存檔沒有戰績：從現在開始記
+    if (!s.stats) s.stats = { startYear: s.year, startMonth: s.month, peakCities: 0, partial: true };
     // 舊存檔沒有特技欄位
     if (!s.skillsSet) { for (const g of Object.values(s.generals)) if (g.skill === undefined) g.skill = (TK.SKILL_OF || {})[g.name] || null; s.skillsSet = true; }
   }
@@ -353,6 +392,7 @@
         if (rand(s) < p) {
           joinFaction(t, fid, rint(s, 60, 80));
           t.acted = true;
+          stat(s, fid, 'recruited');
           return ok(`${t.name}接受了${g.name}的邀請，加入${factionName(s, fid)}！`);
         }
         return ok(`${t.name}拒絕了${g.name}的登用`);
@@ -422,6 +462,7 @@
           joinFaction(t, fid, rint(s, 55, 70));
           t.city = city.id;
           t.acted = true;
+          stat(s, fid, 'recruited');
           addLog(s, `${t.name}被${g.name}說動，離開${factionName(s, from)}投奔${factionName(s, fid)}！`, 'major', [fid, from]);
           return ok(`${t.name}接受了${g.name}的邀請，從${factionName(s, from)}來投！`);
         }
@@ -724,6 +765,8 @@
     // 勝方士氣大振，敗方軍心動搖
     if (d.winner === 'a') D.troops = Math.round(D.troops * (1 - T.duel.moraleLoss));
     else A.troops = Math.round(A.troops * (1 - T.duel.moraleLoss));
+    if (ahero.faction === s.player) stat(s, s.player, d.winner === 'a' ? 'duelWin' : 'duelLose');
+    else if (dhero.faction === s.player) stat(s, s.player, d.winner === 'd' ? 'duelWin' : 'duelLose');
     ctx.frames.push({ a: A.troops, d: D.troops, ev: `${ahero.name} 對 ${dhero.name}，${winner.name}勝！`, kind: 'duel', duel: [ahero.name, dhero.name], winner: d.winner, bouts: d.bouts });
   }
 
@@ -859,6 +902,8 @@
       atk: { faction: atk.faction, name: aName, commander: ctx.aCmd, generals: atk.generals.map((g) => g.name), troops: ctx.A0, units: ctx.aUnits },
       def: { faction: ctx.defOwner, name: ctx.dName, commander: ctx.dCmd, generals: ctx.defGens.map((g) => g.name), troops: ctx.D0, units: ctx.dUnits },
     };
+    if (atk.faction === s.player) { stat(s, s.player, result === 'win' ? 'atkWin' : 'atkLose'); stat(s, s.player, 'kills', ctx.D0 - D.troops); }
+    else if (ctx.defOwner && ctx.defOwner === s.player) { stat(s, s.player, result === 'win' ? 'defLose' : 'defWin'); stat(s, s.player, 'kills', ctx.A0 - A.troops); }
     if (TK.Engine && typeof TK.Engine.onBattle === 'function') TK.Engine.onBattle(res);
     return res;
   }
@@ -1012,12 +1057,14 @@
     }
     monthEnd(s);
     const fired = TK.Events ? TK.Events.run(s) : [];
-    if (TK.Hegemony) fired.push(...TK.Hegemony.monthTick(s));
+    // 已分勝負的那個月不再發霸業里程碑
+    if (TK.Hegemony && !checkEnd(s)) fired.push(...TK.Hegemony.monthTick(s));
     checkEnd(s);
     return fired;
   }
 
   function monthEnd(s) {
+    if (s.player && s.stats) s.stats.peakCities = Math.max(s.stats.peakCities || 0, citiesOf(s, s.player).length);
     for (const fid of Object.keys(s.factions)) aiSettleRulers(s, fid);
     loyaltyTick(s);
     for (const c of Object.values(s.cities)) {
@@ -1091,7 +1138,7 @@
 
   TK.Engine = {
     duel,
-    destroyFaction, DIFFICULTY, diff, tradeQuote, skillOf, skillDesc, sideSkills, terrainOf, tacticChance, tacticHit, battleOffer, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
+    destroyFaction, DIFFICULTY, diff, tradeQuote, stat, report, skillOf, skillDesc, sideSkills, terrainOf, tacticChance, tacticHit, battleOffer, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
     MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, poachChance, feastCost, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
     maxDraft, recruitChance, powerOf, rand, rint, pick, clamp,
