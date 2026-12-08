@@ -850,6 +850,7 @@ body.mobile .march-layer .mclash { font-size: 22px; }
 .hege-goals { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; }
 .hege-goals li { white-space: nowrap; }
 .hege-goals li.got { color: #2e7d4a; }
+.hege-emp { margin-top: 6px; padding: 4px 8px; border-left: 3px solid #c9a227; background: rgba(201,162,39,.1); }
 .hege-goals small { color: var(--dim); }
 body.mobile .hege-goals { grid-template-columns: 1fr; }
 
@@ -1003,6 +1004,23 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
     record: {
       gradeYears: [8, 12, 16, 22], // 統一天下花的年數不超過此值：S／A／B／C，超過為 D（困難升一級、容易降一級）
       losePeak: 10,            // 覆滅時：曾據有此數以上的城評 C，否則 D
+    },
+    // ---------- 漢獻帝（js/emperor.js）----------
+    emperor: {
+      diplo: 0.12,             // 擁天子者：外交（同盟、停戰、勸降）成功率加值
+      recruit: 0.05,           // 擁天子者：登用、挖角成功率加值
+      promoteDiscount: 0.5,    // 擁天子者晉爵為公、王的花費倍率（天子冊封）
+      abdicateEnvy: 1.5,       // 受禪稱帝：其他勢力友好度下降的倍率
+      usurpEnvy: 2.5,          // 天子仍在卻自行稱帝（僭號）：友好度下降的倍率
+      edictCooldown: 6,        // 勅命冷卻月數
+      truceMonths: 12,         // 停戰詔：停戰月數
+      obey: 0.8, obeyRank: 0.15, obeyMin: 0.3, // 停戰詔服從率＝基礎－對方爵位×係數（下限）
+      defyRelation: 15,        // 抗旨：其他勢力對抗旨者友好度下降
+      rebelRelation: 30,       // 討逆詔：其他勢力對逆賊友好度下降
+      welcomeGold: 500,        // 迎奉流離的天子：都城花費的金
+      welcomeLoyalty: 5,       // 迎奉天子：全體武將忠誠上升
+      aiWelcome: 0.3,          // 電腦每月迎奉相鄰流離天子的機率
+      aiEdict: 0.06,           // 擁天子的電腦每月發討逆詔的機率
     },
     // ---------- 霸業：爵位、都城、里程碑（js/hegemony.js）----------
     hegemony: {
@@ -1656,6 +1674,7 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
     },
     {
       id: '221', tag: '劉備 對 陸遜', title: '夷陵之戰', year: 221, month: 7,
+      emperor: null, // 曹丕已篡漢
       desc: '曹丕篡漢稱帝，劉備在成都即位。為報關羽之仇，劉備不顧群臣勸阻，親率大軍東征孫吳；孫權拜陸遜為大都督迎戰。',
       ranks: { cao: 3, liu: 3, sun: 2 }, // 開局爵位：0 群雄、1 公、2 王、3 帝
       factions: [['cao', '魏', '曹丕'], ['liu', '蜀漢', '劉備', '劉禪'], ['sun', '吳', '孫權']],
@@ -1971,6 +1990,8 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
     });
     for (const f of factions) if (!cities.some((c) => c.owner === f.id)) throw new Error(`劇本 ${d.title}：${f.name} 沒有城`);
     return { id: d.id, tag: d.tag, title: d.title, year: d.year, month: d.month, desc: d.desc, beginner: !!d.beginner, aptitude: BASE.aptitude,
+      // 天子所在城：沒寫就在許昌（建安年間）；寫 null 表示漢朝已亡
+      emperor: d.emperor === undefined ? { name: '漢獻帝', city: '許昌' } : d.emperor,
       factions, cities, roads: BASE.roads, generals, relations: d.relations || [], events: (d.events || []).map((e) => Object.assign({ historical: true }, e)) };
   }
 
@@ -1979,6 +2000,7 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
   BASE.desc = '董卓專權，關東諸侯起兵討伐。群雄割據，天下大亂的開端。';
   BASE.relations = BASE.relations || [];
   BASE.events = [];
+  BASE.emperor = { name: '漢獻帝', city: '洛陽' };
   TK.SCENARIOS = [BASE, ...DEFS.map(build)].sort((a, b) => a.year - b.year || a.month - b.month);
   TK.scenarioById = (id) => TK.SCENARIOS.find((s) => s.id === (id || '190')) || BASE;
 })(globalThis.TK = globalThis.TK || {});
@@ -2070,6 +2092,8 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
       pending: [],
       scenario: sc.id || '190',
       stats: { startYear: sc.year, startMonth: sc.month, peakCities: 0 },
+      // 漢獻帝：劇本設定天子所在城（沒有寫就是已禪讓或尚未登場）
+      emperor: sc.emperor ? Object.assign({ edictAt: {} }, sc.emperor) : null,
     };
     for (const f of sc.factions) s.factions[f.id] = Object.assign({ alive: true }, f);
     for (const c of sc.cities) { s.cities[c.id] = c; mixOf(c); }
@@ -2254,7 +2278,7 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
 
   function recruitChance(s, g, target) {
     if (target.ruler) return 0;
-    const bonus = (g.faction === s.player ? diff(s).recruit : 0) + ((skillOf(g) || {}).recruit || 0) + (TK.Hegemony ? TK.Hegemony.recruitBonus(s, g.faction) : 0);
+    const bonus = (g.faction === s.player ? diff(s).recruit : 0) + ((skillOf(g) || {}).recruit || 0) + (TK.Hegemony ? TK.Hegemony.recruitBonus(s, g.faction) : 0) + (TK.Emperor ? TK.Emperor.recruitBonus(s, g.faction) : 0);
     if (target.status === 'free') return clamp(T.recruit.freeBase + (g.cha / 100) * T.recruit.freeCha + bonus, 0, T.recruit.freeMax);
     if (target.status === 'active') return poachChance(s, g, target);
     if (target.status === 'prisoner') return clamp(T.recruit.prisonerBase + (g.cha / 100) * T.recruit.prisonerCha - (target.loyalty - 50) / 200, 0.02, T.recruit.prisonerMax);
@@ -2298,6 +2322,11 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
     if (!s.difficulty) s.difficulty = 'normal';
     if (!s.harvest_mult) s.harvest_mult = 1;
     if (!s.scenario) s.scenario = '190';
+    // 舊存檔沒有天子：依劇本補上（已禪讓的劇本為 null）
+    if (s.emperor === undefined) {
+      const sc = TK.scenarioById ? TK.scenarioById(s.scenario || '190') : null;
+      s.emperor = sc && sc.emperor ? Object.assign({ edictAt: {} }, sc.emperor) : null;
+    }
     // 舊存檔沒有戰績：從現在開始記
     if (!s.stats) s.stats = { startYear: s.year, startMonth: s.month, peakCities: 0, partial: true };
     // 舊存檔沒有特技欄位
@@ -2310,6 +2339,12 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
     ensure(s);
     if (cmd.type === 'diplo') return TK.Diplomacy.exec(s, fid, cmd);
     // 霸業：晉爵（在都城）、遷都（遷到 cmd.city）
+    // 天子：勅命、迎奉
+    if (cmd.type === 'edict' || cmd.type === 'welcome') {
+      if (!TK.Emperor) return fail('未知指令');
+      const r = cmd.type === 'edict' ? TK.Emperor.edict(s, fid, cmd.kind, cmd.target) : TK.Emperor.welcome(s, fid);
+      return r.ok ? Object.assign({ ok: true }, r) : fail(r.msg);
+    }
     if (cmd.type === 'promote' || cmd.type === 'capital') {
       if (!TK.Hegemony) return fail('未知指令');
       const r = cmd.type === 'promote' ? TK.Hegemony.promote(s, fid) : TK.Hegemony.moveCapital(s, fid, cmd.city);
@@ -2908,6 +2943,7 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
     const wasCapital = !!(oldOwner && TK.Hegemony && TK.Hegemony.isCapital(s, city));
     city.owner = atk.faction;
     if (wasCapital) TK.Hegemony.capitalLost(s, oldOwner, city.id, lines);
+    if (TK.Emperor) TK.Emperor.onConquer(s, city.id, atk.faction, lines);
     city.troops = A.troops;
     city.mix = aLeft;
     city.train = atk.train;
@@ -2943,7 +2979,7 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
   function poachChance(s, g, t) {
     if (t.ruler) return 0;
     const lord = s.factions[t.faction] && s.generals[s.factions[t.faction].ruler];
-    const p = T.recruit.poachBase + (g.cha - t.loyalty) / 100 * T.recruit.poachCha - (lord ? Math.max(0, lord.cha - 70) / 200 : 0) + ((skillOf(g) || {}).recruit || 0) + (TK.Hegemony ? TK.Hegemony.recruitBonus(s, g.faction) : 0);
+    const p = T.recruit.poachBase + (g.cha - t.loyalty) / 100 * T.recruit.poachCha - (lord ? Math.max(0, lord.cha - 70) / 200 : 0) + ((skillOf(g) || {}).recruit || 0) + (TK.Hegemony ? TK.Hegemony.recruitBonus(s, g.faction) : 0) + (TK.Emperor ? TK.Emperor.recruitBonus(s, g.faction) : 0);
     return clamp(p, 0, T.recruit.poachMax);
   }
 
@@ -3047,6 +3083,7 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
     const fired = TK.Events ? TK.Events.run(s) : [];
     // 已分勝負的那個月不再發霸業里程碑
     if (TK.Hegemony && !checkEnd(s)) fired.push(...TK.Hegemony.monthTick(s));
+    if (TK.Emperor && !s.over) fired.push(...TK.Emperor.monthTick(s));
     checkEnd(s);
     return fired;
   }
@@ -3562,6 +3599,8 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
       p = Math.min(0.45, (ratio - 3) / 6) + envoy.cha / 400 - 0.05;
       if (r.state === 'alliance') p -= 0.1;
     }
+    // 挾天子以令諸侯
+    if (TK.Emperor && ['alliance', 'truce', 'surrender'].includes(action)) p += TK.Emperor.diploBonus(s, fid);
     return Math.max(0.02, Math.min(0.85, p));
   }
 
@@ -3711,7 +3750,7 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
     {
       id: 'capital_move', title: '遷都長安', historical: true,
       cond: { from: [190, 3], until: [191, 12], alive: ['dong'], owns: { dong: ['洛陽', '長安'] } },
-      effects: [{ do: 'city_scale', city: '洛陽', field: 'commerce', mult: 0.5 }, { do: 'city_scale', city: '洛陽', field: 'pop', mult: 0.6 }, { do: 'city_add', city: '長安', field: 'gold', amount: 1500 }],
+      effects: [{ do: 'city_scale', city: '洛陽', field: 'commerce', mult: 0.5 }, { do: 'city_scale', city: '洛陽', field: 'pop', mult: 0.6 }, { do: 'city_add', city: '長安', field: 'gold', amount: 1500 }, { do: 'emperor_move', city: '長安' }],
       lines: [['李儒', '關東諸侯勢大，洛陽難守。不如遷都長安，依山河之險。'], ['董卓', '好！把洛陽的財寶全運走，百姓也一併遷去！']],
     },
     {
@@ -3745,9 +3784,16 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
       lines: [['周瑜', '伯符，江東之地正待英雄。我願率部相助！'], ['孫策', '有公瑾在，何愁大事不成！']],
     },
     {
+      // 天子東歸：李傕、郭汜內鬨，天子逃出長安回到殘破的洛陽；洛陽無主就流離在外，等諸侯迎奉
+      id: 'emperor_east', title: '天子東歸', art: 'emperor', historical: true,
+      cond: { from: [195, 7], emperor_in: '長安', city_owner_not: { 長安: null } },
+      effects: [{ do: 'emperor_move', city: '洛陽' }],
+      lines: [['', '長安城中，李傕、郭汜為了爭權互相攻殺，連天子都被劫來劫去。'], ['', '天子趁亂東逃，一路缺糧少衣，百官只能採野菜充飢。'], ['', '回到洛陽時，宮室早已燒成廢墟，公卿只能在斷牆殘壁間棲身。'], ['', '──天子在等待，看哪一路諸侯肯來迎奉。']],
+    },
+    {
       id: 'emperor', title: '奉迎天子', historical: true,
-      cond: { from: [196, 1], alive: ['cao'], owns: { cao: ['許昌'] } },
-      effects: [{ do: 'gold', faction: 'cao', amount: 1000 }, { do: 'loyalty', faction: 'cao', amount: 8 }],
+      cond: { from: [196, 1], alive: ['cao'], emperor_near: 'cao' },
+      effects: [{ do: 'emperor_welcome', faction: 'cao' }, { do: 'gold', faction: 'cao', amount: 1000 }, { do: 'loyalty', faction: 'cao', amount: 8 }],
       lines: [['荀彧', '天子流離在外，主公若能迎奉至許昌，便可號令天下。'], ['曹操', '正合我意。即刻派兵迎駕！']],
     },
     {
@@ -3851,6 +3897,11 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
     // 某些事件發生之後才會觸發；某些武將已經死亡
     for (const id of cond.after || []) if (!(s.events_done || {})[id] && (s.events_done || {})[id] !== 0) return false;
     for (const n of cond.general_dead || []) if (!s.generals[n] || s.generals[n].status !== 'dead') return false;
+    // 天子：在某城、由某勢力擁立、流離在某勢力附近
+    const Em = TK.Emperor;
+    if (cond.emperor_in && !(Em && Em.present(s) && s.emperor.city === cond.emperor_in)) return false;
+    if (cond.emperor_holder && !(Em && Em.isHolder(s, cond.emperor_holder))) return false;
+    if (cond.emperor_near && !(Em && Em.welcomeCandidates(s).includes(cond.emperor_near))) return false;
     if (cond.chance && E().rand(s) >= cond.chance) return false;
     return true;
   }
@@ -3876,6 +3927,16 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
 
   function apply(s, e) {
     switch (e.do) {
+      case 'emperor_move': // 天子移駕（禪讓後無效）
+        if (TK.Emperor && TK.Emperor.present(s) && s.cities[e.city]) s.emperor.city = e.city;
+        break;
+      case 'emperor_welcome': { // 迎奉到該勢力的都城（事件版不花金）
+        if (!TK.Emperor || !TK.Emperor.present(s) || !alive(s, e.faction)) break;
+        const cap = TK.Hegemony ? TK.Hegemony.capitalOf(s, e.faction) : null;
+        const to = cap ? cap.id : capital(s, e.faction);
+        if (to) s.emperor.city = to;
+        break;
+      }
       case 'rank': // 爵位（霸業）：只升不降
         if (s.factions[e.faction]) s.factions[e.faction].rank = Math.max(s.factions[e.faction].rank || 0, e.rank);
         break;
@@ -4069,7 +4130,7 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
     return c;
   }
 
-  TK.Events = { EVENTS, run, check, choose, findEvent };
+  TK.Events = { EVENTS, run, check, apply, choose, findEvent };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -4119,8 +4180,12 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
     if (next >= RANKS.length) return { ok: false, why: '已經是皇帝了', next: null };
     const cap = capitalOf(s, fid);
     const have = E().citiesOf(s, fid).length;
-    const needCities = H.rankCities[next], needGold = H.rankGold[next];
-    const info = { next, name: RANKS[next], needCities, needGold, have, gold: cap ? cap.gold : 0 };
+    const needCities = H.rankCities[next];
+    // 擁天子者受冊封，公、王花費打折
+    const needGold = Math.round(H.rankGold[next] * (TK.Emperor ? TK.Emperor.promoteCostMult(s, fid, next) : 1));
+    const kind = TK.Emperor ? TK.Emperor.promoteKind(s, fid, next) : 'normal';
+    const label = next === 3 ? (kind === 'abdicate' ? '受禪稱帝' : kind === 'usurp' ? '僭號稱帝' : '登基稱帝') : `晉爵為${RANKS[next]}`;
+    const info = { next, name: RANKS[next], needCities, needGold, have, gold: cap ? cap.gold : 0, kind, label };
     if (!cap) return Object.assign(info, { ok: false, why: '沒有都城' });
     if (have < needCities) return Object.assign(info, { ok: false, why: `需要 ${needCities} 座城（目前 ${have}）` });
     if (cap.gold < needGold) return Object.assign(info, { ok: false, why: `都城${cap.name}需有金 ${needGold}` });
@@ -4133,6 +4198,8 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
     const f = s.factions[fid], cap = capitalOf(s, fid);
     cap.gold -= info.needGold;
     f.rank = info.next;
+    const envy = TK.Emperor ? TK.Emperor.envyMult(s, fid, info.next) : 1;
+    if (info.kind === 'abdicate') TK.Emperor.abdicate(s, fid);
     // 群臣受封、百姓歡騰
     for (const g of Object.values(s.generals)) if (g.faction === fid && g.status === 'active' && !g.ruler) g.loyalty = Math.min(100, g.loyalty + H.rankLoyalty);
     for (const c of E().citiesOf(s, fid)) c.order = Math.min(100, c.order + H.rankOrder);
@@ -4143,11 +4210,11 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
       for (const o of Object.values(s.factions)) {
         if (!o.alive || o.id === fid) continue;
         const r = D().rel(s, fid, o.id);
-        r.rel = Math.max(-100, r.rel - H.envyRelation * (info.next - H.envyRank + 1));
+        r.rel = Math.max(-100, r.rel - Math.round(H.envyRelation * (info.next - H.envyRank + 1) * envy));
       }
     }
     E().addLog(s, `【晉爵】${ruler ? ruler.name : f.name}進位為${title}！`, 'major', []);
-    return { ok: true, msg: `${ruler ? ruler.name : f.name}進位為${title}`, rank: info.next, title };
+    return { ok: true, msg: `${ruler ? ruler.name : f.name}進位為${title}`, rank: info.next, title, kind: info.kind };
   }
 
   // 遷都：都城移到指定的己方城市，君主隨之移駕
@@ -4245,6 +4312,174 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
 
   TK.Hegemony = { RANKS, rankOf, rankTitle, capitalOf, isCapital, power, capitalDef, recruitBonus,
     promoteInfo, promote, moveCapital, capitalLost, milestones, progress, monthTick, nextGoal };
+})(globalThis.TK = globalThis.TK || {});
+
+</script>
+  <script>
+/* js/emperor.js */
+/* 漢獻帝（天子）：挾天子以令諸侯、勅命、冊封與禪讓、天子流離與迎奉
+ * s.emperor = { name, city, edictAt: {勢力: 年月} }；禪讓後 s.emperor = { name, abdicated: true }。
+ * 天子所在城的城主就是「擁天子者」；城破時天子歸攻下的一方，天子不會死。
+ * 數值都在 tuning.js 的 emperor；這個檔案不碰畫面。
+ */
+(function (TK) {
+  'use strict';
+  const T = () => TK.TUNING.emperor;
+  const E = () => TK.Engine;
+  const D = () => TK.Diplomacy;
+  const ym = (s) => s.year * 12 + s.month;
+
+  // 天子還在位（沒有禪讓、有所在城）
+  function present(s) { return !!(s.emperor && !s.emperor.abdicated && s.emperor.city && s.cities[s.emperor.city]); }
+  function city(s) { return present(s) ? s.cities[s.emperor.city] : null; }
+  function holder(s) { const c = city(s); return c && c.owner && s.factions[c.owner] && s.factions[c.owner].alive ? c.owner : null; }
+  function isHolder(s, fid) { return !!fid && holder(s) === fid; }
+  function title(s) { return s.emperor ? s.emperor.name : ''; }
+
+  // 挾天子以令諸侯
+  function diploBonus(s, fid) { return isHolder(s, fid) ? T().diplo : 0; }
+  function recruitBonus(s, fid) { return isHolder(s, fid) ? T().recruit : 0; }
+
+  // 晉爵：擁天子者受冊封，公、王的花費打折；稱帝則要禪讓（天子在而非擁天子者稱帝＝僭號）
+  function promoteCostMult(s, fid, rank) { return rank <= 2 && isHolder(s, fid) ? T().promoteDiscount : 1; }
+  function promoteKind(s, fid, rank) {
+    if (rank < 3 || !present(s)) return 'normal';
+    return isHolder(s, fid) ? 'abdicate' : 'usurp';
+  }
+  function envyMult(s, fid, rank) {
+    const k = promoteKind(s, fid, rank);
+    return k === 'abdicate' ? T().abdicateEnvy : k === 'usurp' ? T().usurpEnvy : 1;
+  }
+  // 禪讓：天子退位，漢朝結束
+  function abdicate(s, fid) {
+    if (!present(s)) return;
+    const name = s.emperor.name;
+    s.emperor = { name, abdicated: true, to: fid };
+    E().addLog(s, `【禪讓】${name}禪位於${E().factionName(s, fid)}，漢朝四百年天下至此告終。`, 'major', []);
+  }
+
+  // 勅命：停戰詔（命對象與我方停戰）、討逆詔（宣布對象為逆賊）
+  function edictInfo(s, fid) {
+    if (!isHolder(s, fid)) return { ok: false, why: '只有擁立天子的勢力能發勅命' };
+    const last = (s.emperor.edictAt || {})[fid];
+    const wait = last === undefined ? 0 : T().edictCooldown - (ym(s) - last);
+    if (wait > 0) return { ok: false, why: `勅命剛發過，${wait} 個月後才能再發` };
+    return { ok: true, why: '' };
+  }
+  function obeyChance(s, fid, target) {
+    const X = T(), rank = TK.Hegemony ? TK.Hegemony.rankOf(s, target) : 0;
+    return Math.max(X.obeyMin, X.obey - rank * X.obeyRank);
+  }
+  function edict(s, fid, kind, target) {
+    const X = T(), info = edictInfo(s, fid);
+    if (!info.ok) return { ok: false, msg: info.why };
+    const tf = s.factions[target];
+    if (!tf || !tf.alive || target === fid) return { ok: false, msg: '對象不正確' };
+    s.emperor.edictAt = s.emperor.edictAt || {};
+    s.emperor.edictAt[fid] = ym(s);
+    const me = E().factionName(s, fid), name = s.emperor.name;
+    if (kind === 'truce') {
+      if (D().stateOf(s, fid, target) !== 'war') return { ok: false, msg: `${tf.name}並未與我方交戰` };
+      if (E().rand(s) < obeyChance(s, fid, target)) {
+        D().setState(s, fid, target, 'truce', X.truceMonths);
+        E().addLog(s, `【停戰詔】${name}下詔，${tf.name}奉詔與${me}停戰 ${X.truceMonths} 個月`, 'major', [fid, target]);
+        return { ok: true, obeyed: true, msg: `${tf.name}奉詔停戰 ${X.truceMonths} 個月` };
+      }
+      // 抗旨：天下人看在眼裡
+      for (const o of Object.values(s.factions)) if (o.alive && o.id !== target) D().rel(s, o.id, target).rel -= X.defyRelation;
+      E().addLog(s, `【抗旨】${tf.name}拒不奉詔，天下諸侯對其觀感變差`, 'major', [fid, target]);
+      return { ok: true, obeyed: false, msg: `${tf.name}抗旨不遵！各方對其友好度下降` };
+    }
+    if (kind === 'rebel') {
+      for (const o of Object.values(s.factions)) {
+        if (!o.alive || o.id === target) continue;
+        const r = D().rel(s, o.id, target);
+        r.rel = Math.max(-100, r.rel - X.rebelRelation);
+        // 同盟關係因討逆詔破裂
+        if (r.state === 'alliance' && o.id !== fid) D().setState(s, o.id, target, 'neutral');
+      }
+      D().setState(s, fid, target, 'war');
+      E().addLog(s, `【討逆詔】${name}下詔宣布${tf.name}為逆賊，號召天下共討之`, 'major', []);
+      return { ok: true, msg: `${tf.name}被宣布為逆賊，各方友好度大降` };
+    }
+    return { ok: false, msg: '未知的勅命' };
+  }
+
+  // 天子流離：所在城無主時，相鄰勢力可以迎奉（迎到自己的都城）
+  function wandering(s) { const c = city(s); return !!c && !c.owner; }
+  function welcomeCandidates(s) {
+    const c = city(s);
+    if (!c || c.owner) return [];
+    const out = new Set();
+    for (const id of E().neighbors(s, c.id)) { const o = s.cities[id].owner; if (o && s.factions[o].alive) out.add(o); }
+    return [...out];
+  }
+  function canWelcome(s, fid) {
+    if (!welcomeCandidates(s).includes(fid)) return { ok: false, why: '天子不在我方附近' };
+    const cap = TK.Hegemony ? TK.Hegemony.capitalOf(s, fid) : E().citiesOf(s, fid)[0];
+    if (!cap) return { ok: false, why: '沒有都城' };
+    if (cap.gold < T().welcomeGold) return { ok: false, why: `迎奉需要都城有金 ${T().welcomeGold}` };
+    return { ok: true, why: '', cap };
+  }
+  function welcome(s, fid) {
+    const w = canWelcome(s, fid);
+    if (!w.ok) return { ok: false, msg: w.why };
+    const from = s.emperor.city;
+    w.cap.gold -= T().welcomeGold;
+    s.emperor.city = w.cap.id;
+    delete s.emperor.told;
+    for (const g of Object.values(s.generals)) if (g.faction === fid && g.status === 'active' && !g.ruler) g.loyalty = Math.min(100, g.loyalty + T().welcomeLoyalty);
+    E().addLog(s, `【奉迎天子】${E().factionName(s, fid)}自${s.cities[from].name}迎${s.emperor.name}至${w.cap.name}`, 'major', []);
+    return { ok: true, msg: `迎${s.emperor.name}至${w.cap.name}`, from, to: w.cap.id };
+  }
+
+  // 城破時：天子留在城中，自動歸攻下的一方（engine 的 conquer 呼叫）
+  function onConquer(s, cityId, fid, lines) {
+    if (!present(s) || s.emperor.city !== cityId) return;
+    const t = `${E().factionName(s, fid)}得到了${s.emperor.name}`;
+    if (lines) lines.push(t);
+    E().addLog(s, `【天子易主】${t}`, 'major', []);
+  }
+
+  // 每月：電腦迎奉流離的天子；擁天子的電腦偶爾發勅命。回傳給玩家看的演出
+  function monthTick(s) {
+    const X = T(), fired = [];
+    if (!present(s)) return fired;
+    if (wandering(s)) {
+      // 玩家在天子附近：提醒一次可以迎奉
+      if (s.player && welcomeCandidates(s).includes(s.player) && !s.emperor.told) {
+        s.emperor.told = true;
+        fired.push({ id: 'rand_wander', art: 'emperor', title: '天子流離', scene: 'palace', local: true,
+          lines: [['', `${s.emperor.name}流離在${city(s).name}，身邊只剩幾位老臣。`], ['', `主公可到「霸業」迎奉天子至都城（金 ${X.welcomeGold}）——從此挾天子以令諸侯。`]] });
+      }
+      for (const fid of welcomeCandidates(s)) {
+        if (fid === s.player || E().rand(s) >= X.aiWelcome) continue;
+        const r = welcome(s, fid);
+        if (r.ok) {
+          fired.push({ id: 'rand_welcome', art: 'emperor', title: '奉迎天子', scene: 'palace', local: true,
+            lines: [['', `${E().factionName(s, fid)}${r.msg}。`], ['', '從此「挾天子以令諸侯」，天下的名分盡歸其手。']] });
+          break;
+        }
+      }
+    }
+    const h = holder(s);
+    if (h && h !== s.player && edictInfo(s, h).ok && E().rand(s) < X.aiEdict) {
+      // 電腦：宣布最強的非盟友勢力為逆賊
+      const power = (f) => E().citiesOf(s, f).reduce((a, c) => a + c.troops, 0);
+      const foes = Object.values(s.factions).filter((f) => f.alive && f.id !== h && D().stateOf(s, h, f.id) !== 'alliance').sort((a, b) => power(b.id) - power(a.id));
+      if (foes[0] && power(foes[0].id) > power(h) * 0.6) {
+        const r = edict(s, h, 'rebel', foes[0].id);
+        if (r.ok && foes[0].id === s.player) {
+          fired.push({ id: 'rand_edict', art: 'emperor', title: '討逆詔', scene: 'palace', local: true,
+            lines: [['', `${E().factionName(s, h)}挾天子下詔，宣布我軍為逆賊！`], ['', '各路諸侯對我軍的友好度大降，同盟也因此破裂。']] });
+        }
+      }
+    }
+    return fired;
+  }
+
+  TK.Emperor = { present, city, holder, isHolder, title, diploBonus, recruitBonus, promoteCostMult, promoteKind, envyMult, abdicate,
+    edictInfo, obeyChance, edict, wandering, welcomeCandidates, canWelcome, welcome, onConquer, monthTick };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -5583,6 +5818,14 @@ function svg(g, color, mode, t) {
         const sn = TK.surname(ruler);
         ctx.fillStyle = '#f6eedb'; ctx.font = `bold ${Math.round((sn.length > 1 ? 7.5 : 12) * S2)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(sn, sx + 9 * S2, sy + 9.5 * S2);
+      }
+      // 天子所在：左上角的金色「天」字圓章
+      if (state.emperor && !state.emperor.abdicated && state.emperor.city === c.id) {
+        const [ex, ey] = Q(-22, -26);
+        ctx.fillStyle = '#d8b13a'; ctx.beginPath(); ctx.arc(ex, ey, 10 * S2, 0, 7); ctx.fill();
+        ctx.strokeStyle = '#7a5a10'; ctx.lineWidth = 1.5 * S2; ctx.stroke();
+        ctx.fillStyle = '#5a3e08'; ctx.font = `bold ${Math.round(12 * S2)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('天', ex, ey + 0.5 * S2);
       }
       // 名牌
       ctx.font = `bold ${Math.round(15 * S2)}px ${FONT}`;
@@ -7179,7 +7422,8 @@ function svg(g, color, mode, t) {
     }
     if (TK.Hegemony && S.player && S.factions[S.player] && S.factions[S.player].alive) {
       const pi = TK.Hegemony.promoteInfo(S, S.player);
-      items.push({ label: '霸業', hint: pi.ok ? '可晉爵！' : TK.Hegemony.rankTitle(S, S.player), off: !!S.over, act: () => hegemonyFlow(c) });
+      const Em = TK.Emperor, canW = Em && Em.canWelcome(S, S.player).ok;
+      items.push({ label: '霸業', hint: canW ? '可迎天子！' : pi.ok ? '可晉爵！' : TK.Hegemony.rankTitle(S, S.player), off: !!S.over, act: () => hegemonyFlow(c) });
     }
     items.push({ label: '外交', off: busy || !!S.over, act: diplomacyFlow });
     items.push({ label: '情報', act: () => infoMenu(c) });
@@ -7495,20 +7739,27 @@ function svg(g, color, mode, t) {
         return h('li', { class: got ? 'got' : '' }, got ? '✔ ' : '・', m.label, h('small', {}, got ? '　已達成' : n >= m.n ? `　達成！月底發獎金 ${m.gold}` : `　${n}／${m.n}・獎金 ${m.gold}`));
       })));
     const canMove = c && c.owner === me && cap && c !== cap;
+    const empItems = emperorItems(me, ruler);
+    if (empItems.note) head.appendChild(h('div', { class: 'hege-emp' }, empItems.note));
     menuWin('霸業', [
-      { label: info.next ? `晉爵為${info.name}` : '已登帝位', hint: info.next ? `${info.needCities} 城・金${info.needGold}` : '',
+      { label: info.next ? info.label : '已登帝位', hint: info.next ? `${info.needCities} 城・金${info.needGold}` : '',
         off: busy || !info.ok, why: info.why || '已經是皇帝了。',
         act: () => {
           const r = E.exec(S, me, { type: 'promote' });
           if (!r.ok) { SND.error(); say(null, r.msg); return; }
           closeAll(); render();
-          const emperor = r.rank === 3;
-          playEvents([{ id: 'rand_promote', art: emperor ? 'emperor' : 'hanzhongwang', title: emperor ? '登基稱帝' : r.rank === 2 ? '進位稱王' : '受封為公', scene: 'palace', local: true,
-            lines: [['', `${r.msg}！群臣朝賀，百姓歡騰。`],
+          const emperor = r.rank === 3, abd = r.kind === 'abdicate', usurp = r.kind === 'usurp';
+          const ET = TK.TUNING.emperor;
+          playEvents([{ id: 'rand_promote', art: emperor && !abd ? 'emperor' : 'hanzhongwang', title: abd ? '受禪稱帝' : usurp ? '僭號稱帝' : emperor ? '登基稱帝' : r.rank === 2 ? '進位稱王' : '受封為公', scene: 'palace', local: true,
+            lines: [
+              ...(abd ? [['', `${S.emperor.name}登上受禪台，捧著玉璽，親手交給${ruler ? ruler.name : '主公'}。`], ['', '漢朝四百年的天下，就此結束。']] : []),
+              ...(usurp ? [['', `漢天子尚在，主公卻自立為帝——天下人都說這是僭號。（諸侯敵意 ×${ET.usurpEnvy}）`]] : []),
+              ['', `${r.msg}！群臣朝賀，百姓歡騰。`],
               ['', `全體武將忠誠 +${HT.rankLoyalty}、各城民心 +${HT.rankOrder}；戰力與登用成功率提升。`],
               ...(r.rank >= HT.envyRank ? [['', emperor ? '天無二日——各路諸侯對我軍敵意大增，恐怕會聯手來犯。' : '樹大招風，各路諸侯對我軍戒心大增。']] : [])] }])
             .then(() => say(ruler, emperor ? '朕當掃平天下，再造太平！' : '天下之事，大有可為。'));
         } },
+      ...empItems.items,
       { label: canMove ? `遷都到${c.name}` : '遷都', hint: `金${HT.moveCost}`, off: busy || !canMove || cap.gold < HT.moveCost,
         why: !canMove ? '先在地圖上選擇要遷往的我方城市，再按遷都。' : `都城${cap.name}的金不足 ${HT.moveCost}。`,
         act: () => {
@@ -7519,6 +7770,48 @@ function svg(g, color, mode, t) {
           say(ruler, `${r.msg}。新都城守城較堅、民心安定。`);
         } },
     ], null, { x: 520, y: 140, width: 600, info: head });
+  }
+
+  // 霸業視窗的天子部分：說明一行＋勅命（擁天子者）或迎奉（天子流離在附近）
+  function emperorItems(me, ruler) {
+    const Em = TK.Emperor, ET = TK.TUNING.emperor;
+    if (!Em || !Em.present(S)) return { note: S.emperor && S.emperor.abdicated ? `漢朝已亡（${S.emperor.name}已禪位）。` : '', items: [] };
+    const ec = Em.city(S), hd = Em.holder(S), pct = (v) => Math.round(v * 100) + '%';
+    if (Em.wandering(S)) {
+      const w = Em.canWelcome(S, me);
+      return { note: `天子：${S.emperor.name}流離在${ec.name}，等待諸侯迎奉。`, items: [
+        { label: '迎奉天子', hint: `金${ET.welcomeGold}`, off: busy || !w.ok, why: w.why + '。',
+          act: () => {
+            const r = E.exec(S, me, { type: 'welcome' });
+            if (!r.ok) { SND.error(); say(null, r.msg); return; }
+            closeAll(); render();
+            animMarch([{ from: r.from, to: r.to, color: fColor(me), kind: 'move' }]);
+            playEvents([{ id: 'rand_welcome', art: 'emperor', title: '奉迎天子', scene: 'palace', local: true,
+              lines: [['', `${r.msg}。天子的車駕緩緩駛入城門，百姓夾道跪迎。`],
+                ['', `從此挾天子以令諸侯：外交 +${pct(ET.diplo)}、登用挖角 +${pct(ET.recruit)}、晉爵花費 ×${ET.promoteDiscount}，還能發勅命。全體武將忠誠 +${ET.welcomeLoyalty}。`]] }])
+              .then(() => say(ruler, '奉天子以討不臣，天下誰敢不從！'));
+          } }] };
+    }
+    if (hd !== me) return { note: `天子：${S.emperor.name}在${ec.name}，由${E.factionName(S, hd)}擁立。攻下${ec.name}，天子就歸我方。`, items: [] };
+    const ei = Em.edictInfo(S, me);
+    const others = Object.values(S.factions).filter((f) => f.alive && f.id !== me);
+    const pick = (kind) => {
+      const list = others.filter((f) => kind === 'rebel' || TK.Diplomacy.stateOf(S, me, f.id) === 'war');
+      menuWin(kind === 'truce' ? '停戰詔：命誰停戰？' : '討逆詔：宣布誰為逆賊？', list.map((f) => ({
+        label: f.name, hint: kind === 'truce' ? `服從率 ${pct(Em.obeyChance(S, me, f.id))}` : TK.Diplomacy.STATE_LABEL[TK.Diplomacy.stateOf(S, me, f.id)],
+        act: () => {
+          const r = E.exec(S, me, { type: 'edict', kind, target: f.id });
+          if (!r.ok) { SND.error(); say(null, r.msg); return; }
+          closeAll(); render();
+          playEvents([{ id: 'rand_edict', art: 'emperor', title: kind === 'truce' ? '停戰詔' : '討逆詔', scene: 'palace', local: true,
+            lines: [['', `${S.emperor.name}在殿上頒下詔書，使者快馬奔向${f.name}。`], ['', r.msg + '。']] }]);
+        } })), null, { x: 560, y: 180, width: 360 });
+    };
+    const anyWar = others.some((f) => TK.Diplomacy.stateOf(S, me, f.id) === 'war');
+    return { note: `天子：${S.emperor.name}在我方的${ec.name}（挾天子以令諸侯：外交 +${pct(ET.diplo)}、登用 +${pct(ET.recruit)}、公王花費 ×${ET.promoteDiscount}）。`, items: [
+      { label: '停戰詔', hint: `停戰${ET.truceMonths}月`, off: busy || !ei.ok || !anyWar, why: !ei.ok ? ei.why + '。' : '目前沒有交戰的勢力。', act: () => pick('truce') },
+      { label: '討逆詔', hint: '天下共討', off: busy || !ei.ok, why: ei.why + '。', act: () => pick('rebel') },
+    ] };
   }
 
   // 俘虜了敵方君主：當場決定斬首或釋放（不能關押、不能登用）

@@ -81,6 +81,16 @@ const DOCS = [
     [['gradeYears'], '統一天下花的年數不超過此值：S／A／B／C，超過為 D（困難升一級、容易降一級）'],
     [['losePeak'], '覆滅時：曾據有此數以上的城評 C，否則 D'],
   ] },
+  { key: 'emperor', title: '漢獻帝（天子）', rows: [
+    [['diplo', 'recruit'], '擁天子者（天子所在城的城主）：外交成功率加值、登用挖角成功率加值'],
+    [['promoteDiscount'], '擁天子者晉爵為公、王的花費倍率（天子冊封）'],
+    [['abdicateEnvy', 'usurpEnvy'], '稱帝時其他勢力友好度下降的倍率：受禪（擁天子者稱帝，天子退位）、僭號（天子仍在卻自行稱帝）'],
+    [['edictCooldown', 'truceMonths'], '勅命冷卻月數；停戰詔的停戰月數'],
+    [['obey', 'obeyRank', 'obeyMin'], '停戰詔服從率＝基礎－對方爵位×係數，下限'],
+    [['defyRelation', 'rebelRelation'], '抗旨、被宣布為逆賊時，其他勢力對其友好度下降'],
+    [['welcomeGold', 'welcomeLoyalty'], '迎奉流離的天子：都城花費的金、全體武將忠誠上升'],
+    [['aiWelcome', 'aiEdict'], '電腦每月迎奉相鄰流離天子的機率；擁天子的電腦每月發討逆詔的機率'],
+  ] },
   { key: 'hegemony', title: '霸業（爵位、都城、里程碑）', rows: [
     [['rankCities', 'rankGold'], '晉爵為 群雄／公／王／帝 所需城數、都城要花的金'],
     [['rankLoyalty', 'rankOrder'], '晉爵時全體武將忠誠、各城民心上升'],

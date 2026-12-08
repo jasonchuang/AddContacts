@@ -2,7 +2,7 @@
 'use strict';
 const assert = require('assert');
 const path = require('path');
-for (const f of ['tuning.js', 'data.js', 'scenarios.js', 'engine.js', 'ai.js', 'diplomacy.js', 'events.js', 'hegemony.js', 'bios.js']) require(path.join(__dirname, '..', 'js', f));
+for (const f of ['tuning.js', 'data.js', 'scenarios.js', 'engine.js', 'ai.js', 'diplomacy.js', 'events.js', 'hegemony.js', 'emperor.js', 'bios.js']) require(path.join(__dirname, '..', 'js', f));
 const { Engine: E } = globalThis.TK;
 
 let passed = 0;
@@ -400,6 +400,65 @@ test('霸業：後期劇本開局即有爵位；漢中王事件讓劉備稱王',
   } finally { T.SCENARIO = keep; }
 });
 
+test('漢獻帝：挾天子加成、勅命、城破歸攻下者、東歸流離與迎奉、受禪與僭號', () => {
+  const T = globalThis.TK, Em = T.Emperor, X = T.TUNING.emperor, H = T.Hegemony;
+  // 190：天子在洛陽，董卓擁立；遷都長安事件帶走天子
+  let s = E.newGame('cao', 3);
+  assert(Em.present(s) && s.emperor.city === '洛陽' && Em.holder(s) === 'dong', '190 開局天子在洛陽');
+  assert(Em.recruitBonus(s, 'dong') === X.recruit && Em.recruitBonus(s, 'cao') === 0, '擁天子者登用加成');
+  assert(Em.diploBonus(s, 'dong') === X.diplo && Em.diploBonus(s, 'cao') === 0, '外交加成');
+  // 城破：天子歸攻下的一方
+  s.cities['洛陽'].owner = 'cao';
+  Em.onConquer(s, '洛陽', 'cao', []);
+  assert(Em.holder(s) === 'cao', '城破天子歸攻下者');
+  // 勅命：停戰詔、冷卻、討逆詔
+  const foe = Object.values(s.factions).find((f) => f.alive && f.id !== 'cao' && f.id !== 'dong');
+  T.Diplomacy.setState(s, 'cao', foe.id, 'war');
+  s.seed = 1;
+  let r = E.exec(s, 'cao', { type: 'edict', kind: 'truce', target: foe.id });
+  assert(r.ok, r.msg);
+  assert(r.obeyed ? T.Diplomacy.stateOf(s, 'cao', foe.id) === 'truce' : true, '奉詔則停戰');
+  assert(!E.exec(s, 'cao', { type: 'edict', kind: 'rebel', target: foe.id }).ok, '勅命有冷卻');
+  s.emperor.edictAt.cao -= X.edictCooldown;
+  const third = Object.values(s.factions).find((f) => f.alive && !['cao', 'dong', foe.id].includes(f.id));
+  const b = T.Diplomacy.rel(s, third.id, 'dong').rel;
+  r = E.exec(s, 'cao', { type: 'edict', kind: 'rebel', target: 'dong' });
+  assert(r.ok && T.Diplomacy.rel(s, third.id, 'dong').rel < b && T.Diplomacy.stateOf(s, 'cao', 'dong') === 'war', '討逆詔');
+  assert(!E.exec(s, 'liu', { type: 'edict', kind: 'rebel', target: 'dong' }).ok, '不擁天子不能發勅命');
+  // 晉爵打折；稱帝：擁天子者受禪、他人僭號
+  assert(H.promoteInfo(s, 'cao').needGold === Math.round(T.TUNING.hegemony.rankGold[1] * X.promoteDiscount), '冊封打折');
+  assert(Em.promoteKind(s, 'cao', 3) === 'abdicate' && Em.promoteKind(s, 'liu', 3) === 'usurp', '受禪與僭號');
+  s.factions.cao.rank = 2;
+  for (const c of Object.values(s.cities).slice(0, T.TUNING.hegemony.rankCities[3])) c.owner = 'cao';
+  H.capitalOf(s, 'cao').gold = 99999;
+  r = E.exec(s, 'cao', { type: 'promote' });
+  assert(r.ok && r.kind === 'abdicate' && !Em.present(s) && s.emperor.abdicated, '受禪後漢朝結束');
+  // 天子東歸：長安 → 洛陽；洛陽無主則流離，相鄰勢力可迎奉
+  s = E.newGame('cao', 5);
+  s.emperor.city = '長安';
+  s.cities['洛陽'].owner = null;
+  s.year = 195; s.month = 7;
+  const ev = T.Events.EVENTS.find((e) => e.id === 'emperor_east');
+  assert(T.Events.check(s, ev.cond), '東歸條件');
+  for (const e of ev.effects) T.Events.apply(s, e);
+  assert(Em.wandering(s) && s.emperor.city === '洛陽', '天子流離洛陽');
+  const near = Em.welcomeCandidates(s);
+  assert(near.length > 0, '有相鄰勢力可迎奉');
+  const w = near[0], cap = H.capitalOf(s, w);
+  cap.gold = X.welcomeGold;
+  r = E.exec(s, w, { type: 'welcome' });
+  assert(r.ok && Em.holder(s) === w && s.emperor.city === cap.id && cap.gold === 0, '迎奉到都城');
+  // 221 漢朝已亡；許昌劇本天子在曹操手上
+  const keep = T.SCENARIO;
+  try {
+    T.SCENARIO = T.scenarioById('221');
+    assert(!Em.present(E.newGame('liu', 1)), '221 無天子');
+    T.SCENARIO = T.scenarioById('208');
+    const s3 = E.newGame('liu', 1);
+    assert(Em.holder(s3) === 'cao' && s3.emperor.city === '許昌', '208 天子在許昌');
+  } finally { T.SCENARIO = keep; }
+});
+
 test('單挑懸念：武力差 5 以內勝率約 50%～65%；差 20 以上 85% 以上', () => {
   const s = E.newGame('liu', 3);
   const mk = (war) => ({ name: 'w' + war, war, lead: 50, int: 50, pol: 50, cha: 50, skill: null });
@@ -787,8 +846,8 @@ test('事件背景：每個劇本事件（含抉擇後的演出）都有對應�
   require('../js/scenes.js');
   require('../scenes/manifest.js');
   const missing = [];
-  const check = (id) => {
-    const f = TK.Scenes.fileFor({ id });
+  const check = (id, art) => {
+    const f = TK.Scenes.fileFor({ id, art });
     if (!f || !fs.existsSync(path.join(__dirname, '..', f))) missing.push(id);
   };
   for (const sc of TK.SCENARIOS) {
@@ -797,7 +856,7 @@ test('事件背景：每個劇本事件（含抉擇後的演出）都有對應�
       (ev.choices || []).forEach((c, i) => { if (c.lines) check(`${ev.id}_${i}`); });
     }
   }
-  for (const ev of TK.Events.EVENTS || []) check(ev.id);
+  for (const ev of TK.Events.EVENTS || []) check(ev.id, ev.art); // 還沒畫的新事件可先借用 art 指定的圖
   assert(!missing.length, '沒有背景圖的事件：' + missing.join('、'));
 });
 

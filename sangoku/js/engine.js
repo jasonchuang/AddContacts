@@ -82,6 +82,8 @@
       pending: [],
       scenario: sc.id || '190',
       stats: { startYear: sc.year, startMonth: sc.month, peakCities: 0 },
+      // 漢獻帝：劇本設定天子所在城（沒有寫就是已禪讓或尚未登場）
+      emperor: sc.emperor ? Object.assign({ edictAt: {} }, sc.emperor) : null,
     };
     for (const f of sc.factions) s.factions[f.id] = Object.assign({ alive: true }, f);
     for (const c of sc.cities) { s.cities[c.id] = c; mixOf(c); }
@@ -266,7 +268,7 @@
 
   function recruitChance(s, g, target) {
     if (target.ruler) return 0;
-    const bonus = (g.faction === s.player ? diff(s).recruit : 0) + ((skillOf(g) || {}).recruit || 0) + (TK.Hegemony ? TK.Hegemony.recruitBonus(s, g.faction) : 0);
+    const bonus = (g.faction === s.player ? diff(s).recruit : 0) + ((skillOf(g) || {}).recruit || 0) + (TK.Hegemony ? TK.Hegemony.recruitBonus(s, g.faction) : 0) + (TK.Emperor ? TK.Emperor.recruitBonus(s, g.faction) : 0);
     if (target.status === 'free') return clamp(T.recruit.freeBase + (g.cha / 100) * T.recruit.freeCha + bonus, 0, T.recruit.freeMax);
     if (target.status === 'active') return poachChance(s, g, target);
     if (target.status === 'prisoner') return clamp(T.recruit.prisonerBase + (g.cha / 100) * T.recruit.prisonerCha - (target.loyalty - 50) / 200, 0.02, T.recruit.prisonerMax);
@@ -310,6 +312,11 @@
     if (!s.difficulty) s.difficulty = 'normal';
     if (!s.harvest_mult) s.harvest_mult = 1;
     if (!s.scenario) s.scenario = '190';
+    // 舊存檔沒有天子：依劇本補上（已禪讓的劇本為 null）
+    if (s.emperor === undefined) {
+      const sc = TK.scenarioById ? TK.scenarioById(s.scenario || '190') : null;
+      s.emperor = sc && sc.emperor ? Object.assign({ edictAt: {} }, sc.emperor) : null;
+    }
     // 舊存檔沒有戰績：從現在開始記
     if (!s.stats) s.stats = { startYear: s.year, startMonth: s.month, peakCities: 0, partial: true };
     // 舊存檔沒有特技欄位
@@ -322,6 +329,12 @@
     ensure(s);
     if (cmd.type === 'diplo') return TK.Diplomacy.exec(s, fid, cmd);
     // 霸業：晉爵（在都城）、遷都（遷到 cmd.city）
+    // 天子：勅命、迎奉
+    if (cmd.type === 'edict' || cmd.type === 'welcome') {
+      if (!TK.Emperor) return fail('未知指令');
+      const r = cmd.type === 'edict' ? TK.Emperor.edict(s, fid, cmd.kind, cmd.target) : TK.Emperor.welcome(s, fid);
+      return r.ok ? Object.assign({ ok: true }, r) : fail(r.msg);
+    }
     if (cmd.type === 'promote' || cmd.type === 'capital') {
       if (!TK.Hegemony) return fail('未知指令');
       const r = cmd.type === 'promote' ? TK.Hegemony.promote(s, fid) : TK.Hegemony.moveCapital(s, fid, cmd.city);
@@ -920,6 +933,7 @@
     const wasCapital = !!(oldOwner && TK.Hegemony && TK.Hegemony.isCapital(s, city));
     city.owner = atk.faction;
     if (wasCapital) TK.Hegemony.capitalLost(s, oldOwner, city.id, lines);
+    if (TK.Emperor) TK.Emperor.onConquer(s, city.id, atk.faction, lines);
     city.troops = A.troops;
     city.mix = aLeft;
     city.train = atk.train;
@@ -955,7 +969,7 @@
   function poachChance(s, g, t) {
     if (t.ruler) return 0;
     const lord = s.factions[t.faction] && s.generals[s.factions[t.faction].ruler];
-    const p = T.recruit.poachBase + (g.cha - t.loyalty) / 100 * T.recruit.poachCha - (lord ? Math.max(0, lord.cha - 70) / 200 : 0) + ((skillOf(g) || {}).recruit || 0) + (TK.Hegemony ? TK.Hegemony.recruitBonus(s, g.faction) : 0);
+    const p = T.recruit.poachBase + (g.cha - t.loyalty) / 100 * T.recruit.poachCha - (lord ? Math.max(0, lord.cha - 70) / 200 : 0) + ((skillOf(g) || {}).recruit || 0) + (TK.Hegemony ? TK.Hegemony.recruitBonus(s, g.faction) : 0) + (TK.Emperor ? TK.Emperor.recruitBonus(s, g.faction) : 0);
     return clamp(p, 0, T.recruit.poachMax);
   }
 
@@ -1059,6 +1073,7 @@
     const fired = TK.Events ? TK.Events.run(s) : [];
     // 已分勝負的那個月不再發霸業里程碑
     if (TK.Hegemony && !checkEnd(s)) fired.push(...TK.Hegemony.monthTick(s));
+    if (TK.Emperor && !s.over) fired.push(...TK.Emperor.monthTick(s));
     checkEnd(s);
     return fired;
   }

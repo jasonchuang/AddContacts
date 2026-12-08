@@ -42,8 +42,12 @@
     if (next >= RANKS.length) return { ok: false, why: '已經是皇帝了', next: null };
     const cap = capitalOf(s, fid);
     const have = E().citiesOf(s, fid).length;
-    const needCities = H.rankCities[next], needGold = H.rankGold[next];
-    const info = { next, name: RANKS[next], needCities, needGold, have, gold: cap ? cap.gold : 0 };
+    const needCities = H.rankCities[next];
+    // 擁天子者受冊封，公、王花費打折
+    const needGold = Math.round(H.rankGold[next] * (TK.Emperor ? TK.Emperor.promoteCostMult(s, fid, next) : 1));
+    const kind = TK.Emperor ? TK.Emperor.promoteKind(s, fid, next) : 'normal';
+    const label = next === 3 ? (kind === 'abdicate' ? '受禪稱帝' : kind === 'usurp' ? '僭號稱帝' : '登基稱帝') : `晉爵為${RANKS[next]}`;
+    const info = { next, name: RANKS[next], needCities, needGold, have, gold: cap ? cap.gold : 0, kind, label };
     if (!cap) return Object.assign(info, { ok: false, why: '沒有都城' });
     if (have < needCities) return Object.assign(info, { ok: false, why: `需要 ${needCities} 座城（目前 ${have}）` });
     if (cap.gold < needGold) return Object.assign(info, { ok: false, why: `都城${cap.name}需有金 ${needGold}` });
@@ -56,6 +60,8 @@
     const f = s.factions[fid], cap = capitalOf(s, fid);
     cap.gold -= info.needGold;
     f.rank = info.next;
+    const envy = TK.Emperor ? TK.Emperor.envyMult(s, fid, info.next) : 1;
+    if (info.kind === 'abdicate') TK.Emperor.abdicate(s, fid);
     // 群臣受封、百姓歡騰
     for (const g of Object.values(s.generals)) if (g.faction === fid && g.status === 'active' && !g.ruler) g.loyalty = Math.min(100, g.loyalty + H.rankLoyalty);
     for (const c of E().citiesOf(s, fid)) c.order = Math.min(100, c.order + H.rankOrder);
@@ -66,11 +72,11 @@
       for (const o of Object.values(s.factions)) {
         if (!o.alive || o.id === fid) continue;
         const r = D().rel(s, fid, o.id);
-        r.rel = Math.max(-100, r.rel - H.envyRelation * (info.next - H.envyRank + 1));
+        r.rel = Math.max(-100, r.rel - Math.round(H.envyRelation * (info.next - H.envyRank + 1) * envy));
       }
     }
     E().addLog(s, `【晉爵】${ruler ? ruler.name : f.name}進位為${title}！`, 'major', []);
-    return { ok: true, msg: `${ruler ? ruler.name : f.name}進位為${title}`, rank: info.next, title };
+    return { ok: true, msg: `${ruler ? ruler.name : f.name}進位為${title}`, rank: info.next, title, kind: info.kind };
   }
 
   // 遷都：都城移到指定的己方城市，君主隨之移駕

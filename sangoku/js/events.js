@@ -21,7 +21,7 @@
     {
       id: 'capital_move', title: '遷都長安', historical: true,
       cond: { from: [190, 3], until: [191, 12], alive: ['dong'], owns: { dong: ['洛陽', '長安'] } },
-      effects: [{ do: 'city_scale', city: '洛陽', field: 'commerce', mult: 0.5 }, { do: 'city_scale', city: '洛陽', field: 'pop', mult: 0.6 }, { do: 'city_add', city: '長安', field: 'gold', amount: 1500 }],
+      effects: [{ do: 'city_scale', city: '洛陽', field: 'commerce', mult: 0.5 }, { do: 'city_scale', city: '洛陽', field: 'pop', mult: 0.6 }, { do: 'city_add', city: '長安', field: 'gold', amount: 1500 }, { do: 'emperor_move', city: '長安' }],
       lines: [['李儒', '關東諸侯勢大，洛陽難守。不如遷都長安，依山河之險。'], ['董卓', '好！把洛陽的財寶全運走，百姓也一併遷去！']],
     },
     {
@@ -55,9 +55,16 @@
       lines: [['周瑜', '伯符，江東之地正待英雄。我願率部相助！'], ['孫策', '有公瑾在，何愁大事不成！']],
     },
     {
+      // 天子東歸：李傕、郭汜內鬨，天子逃出長安回到殘破的洛陽；洛陽無主就流離在外，等諸侯迎奉
+      id: 'emperor_east', title: '天子東歸', art: 'emperor', historical: true,
+      cond: { from: [195, 7], emperor_in: '長安', city_owner_not: { 長安: null } },
+      effects: [{ do: 'emperor_move', city: '洛陽' }],
+      lines: [['', '長安城中，李傕、郭汜為了爭權互相攻殺，連天子都被劫來劫去。'], ['', '天子趁亂東逃，一路缺糧少衣，百官只能採野菜充飢。'], ['', '回到洛陽時，宮室早已燒成廢墟，公卿只能在斷牆殘壁間棲身。'], ['', '──天子在等待，看哪一路諸侯肯來迎奉。']],
+    },
+    {
       id: 'emperor', title: '奉迎天子', historical: true,
-      cond: { from: [196, 1], alive: ['cao'], owns: { cao: ['許昌'] } },
-      effects: [{ do: 'gold', faction: 'cao', amount: 1000 }, { do: 'loyalty', faction: 'cao', amount: 8 }],
+      cond: { from: [196, 1], alive: ['cao'], emperor_near: 'cao' },
+      effects: [{ do: 'emperor_welcome', faction: 'cao' }, { do: 'gold', faction: 'cao', amount: 1000 }, { do: 'loyalty', faction: 'cao', amount: 8 }],
       lines: [['荀彧', '天子流離在外，主公若能迎奉至許昌，便可號令天下。'], ['曹操', '正合我意。即刻派兵迎駕！']],
     },
     {
@@ -161,6 +168,11 @@
     // 某些事件發生之後才會觸發；某些武將已經死亡
     for (const id of cond.after || []) if (!(s.events_done || {})[id] && (s.events_done || {})[id] !== 0) return false;
     for (const n of cond.general_dead || []) if (!s.generals[n] || s.generals[n].status !== 'dead') return false;
+    // 天子：在某城、由某勢力擁立、流離在某勢力附近
+    const Em = TK.Emperor;
+    if (cond.emperor_in && !(Em && Em.present(s) && s.emperor.city === cond.emperor_in)) return false;
+    if (cond.emperor_holder && !(Em && Em.isHolder(s, cond.emperor_holder))) return false;
+    if (cond.emperor_near && !(Em && Em.welcomeCandidates(s).includes(cond.emperor_near))) return false;
     if (cond.chance && E().rand(s) >= cond.chance) return false;
     return true;
   }
@@ -186,6 +198,16 @@
 
   function apply(s, e) {
     switch (e.do) {
+      case 'emperor_move': // 天子移駕（禪讓後無效）
+        if (TK.Emperor && TK.Emperor.present(s) && s.cities[e.city]) s.emperor.city = e.city;
+        break;
+      case 'emperor_welcome': { // 迎奉到該勢力的都城（事件版不花金）
+        if (!TK.Emperor || !TK.Emperor.present(s) || !alive(s, e.faction)) break;
+        const cap = TK.Hegemony ? TK.Hegemony.capitalOf(s, e.faction) : null;
+        const to = cap ? cap.id : capital(s, e.faction);
+        if (to) s.emperor.city = to;
+        break;
+      }
       case 'rank': // 爵位（霸業）：只升不降
         if (s.factions[e.faction]) s.factions[e.faction].rank = Math.max(s.factions[e.faction].rank || 0, e.rank);
         break;
@@ -379,5 +401,5 @@
     return c;
   }
 
-  TK.Events = { EVENTS, run, check, choose, findEvent };
+  TK.Events = { EVENTS, run, check, apply, choose, findEvent };
 })(globalThis.TK = globalThis.TK || {});

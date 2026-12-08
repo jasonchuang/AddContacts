@@ -308,6 +308,27 @@ test('新指令與地圖動畫：委任（在任命裡）、挖角、犒賞、�
   await ctx.close();
 });
 
+test('漢獻帝：地圖上天子所在城有標記；擁天子時霸業有停戰詔、討逆詔，發詔後播演出', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await newGame(p, '曹操軍');
+  // 把天子放到曹操目前所在的城（玩家擁天子）
+  const cur = (await p.textContent('#cmd-win h3')).split('・')[0];
+  await p.evaluate((id) => { const S = TK.UI.state(); S.emperor.city = id; TK.UI.render(); }, cur);
+  await p.click('#cmd-win li:has-text("霸業")');
+  await p.waitForSelector('.hege-emp');
+  assert(/我方/.test(await p.textContent('.hege-emp')), '要說明天子在我方');
+  for (const label of ['停戰詔', '討逆詔']) assert(await p.$(`.win.pop li:has-text("${label}")`), '沒有勅命：' + label);
+  await shot(p, '16-天子勅命');
+  await p.click('.win.pop li:has-text("討逆詔")');
+  await p.waitForSelector('.win.pop li:has-text("董卓")');
+  await p.click('.win.pop li:has-text("董卓")');
+  await p.waitForSelector('.scene');
+  const st = await p.evaluate(() => TK.Diplomacy.stateOf(TK.UI.state(), 'cao', 'dong'));
+  assert(st === 'war', '討逆後應與對方交戰');
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
 test('結束本月：月份前進、自動存檔、武將行動次數重置', async (b, base) => {
   const { ctx, p } = await open(b, base);
   await newGame(p, '曹操軍');

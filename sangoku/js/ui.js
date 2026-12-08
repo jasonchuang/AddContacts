@@ -882,7 +882,8 @@
     }
     if (TK.Hegemony && S.player && S.factions[S.player] && S.factions[S.player].alive) {
       const pi = TK.Hegemony.promoteInfo(S, S.player);
-      items.push({ label: '霸業', hint: pi.ok ? '可晉爵！' : TK.Hegemony.rankTitle(S, S.player), off: !!S.over, act: () => hegemonyFlow(c) });
+      const Em = TK.Emperor, canW = Em && Em.canWelcome(S, S.player).ok;
+      items.push({ label: '霸業', hint: canW ? '可迎天子！' : pi.ok ? '可晉爵！' : TK.Hegemony.rankTitle(S, S.player), off: !!S.over, act: () => hegemonyFlow(c) });
     }
     items.push({ label: '外交', off: busy || !!S.over, act: diplomacyFlow });
     items.push({ label: '情報', act: () => infoMenu(c) });
@@ -1198,20 +1199,27 @@
         return h('li', { class: got ? 'got' : '' }, got ? '✔ ' : '・', m.label, h('small', {}, got ? '　已達成' : n >= m.n ? `　達成！月底發獎金 ${m.gold}` : `　${n}／${m.n}・獎金 ${m.gold}`));
       })));
     const canMove = c && c.owner === me && cap && c !== cap;
+    const empItems = emperorItems(me, ruler);
+    if (empItems.note) head.appendChild(h('div', { class: 'hege-emp' }, empItems.note));
     menuWin('霸業', [
-      { label: info.next ? `晉爵為${info.name}` : '已登帝位', hint: info.next ? `${info.needCities} 城・金${info.needGold}` : '',
+      { label: info.next ? info.label : '已登帝位', hint: info.next ? `${info.needCities} 城・金${info.needGold}` : '',
         off: busy || !info.ok, why: info.why || '已經是皇帝了。',
         act: () => {
           const r = E.exec(S, me, { type: 'promote' });
           if (!r.ok) { SND.error(); say(null, r.msg); return; }
           closeAll(); render();
-          const emperor = r.rank === 3;
-          playEvents([{ id: 'rand_promote', art: emperor ? 'emperor' : 'hanzhongwang', title: emperor ? '登基稱帝' : r.rank === 2 ? '進位稱王' : '受封為公', scene: 'palace', local: true,
-            lines: [['', `${r.msg}！群臣朝賀，百姓歡騰。`],
+          const emperor = r.rank === 3, abd = r.kind === 'abdicate', usurp = r.kind === 'usurp';
+          const ET = TK.TUNING.emperor;
+          playEvents([{ id: 'rand_promote', art: emperor && !abd ? 'emperor' : 'hanzhongwang', title: abd ? '受禪稱帝' : usurp ? '僭號稱帝' : emperor ? '登基稱帝' : r.rank === 2 ? '進位稱王' : '受封為公', scene: 'palace', local: true,
+            lines: [
+              ...(abd ? [['', `${S.emperor.name}登上受禪台，捧著玉璽，親手交給${ruler ? ruler.name : '主公'}。`], ['', '漢朝四百年的天下，就此結束。']] : []),
+              ...(usurp ? [['', `漢天子尚在，主公卻自立為帝——天下人都說這是僭號。（諸侯敵意 ×${ET.usurpEnvy}）`]] : []),
+              ['', `${r.msg}！群臣朝賀，百姓歡騰。`],
               ['', `全體武將忠誠 +${HT.rankLoyalty}、各城民心 +${HT.rankOrder}；戰力與登用成功率提升。`],
               ...(r.rank >= HT.envyRank ? [['', emperor ? '天無二日——各路諸侯對我軍敵意大增，恐怕會聯手來犯。' : '樹大招風，各路諸侯對我軍戒心大增。']] : [])] }])
             .then(() => say(ruler, emperor ? '朕當掃平天下，再造太平！' : '天下之事，大有可為。'));
         } },
+      ...empItems.items,
       { label: canMove ? `遷都到${c.name}` : '遷都', hint: `金${HT.moveCost}`, off: busy || !canMove || cap.gold < HT.moveCost,
         why: !canMove ? '先在地圖上選擇要遷往的我方城市，再按遷都。' : `都城${cap.name}的金不足 ${HT.moveCost}。`,
         act: () => {
@@ -1222,6 +1230,48 @@
           say(ruler, `${r.msg}。新都城守城較堅、民心安定。`);
         } },
     ], null, { x: 520, y: 140, width: 600, info: head });
+  }
+
+  // 霸業視窗的天子部分：說明一行＋勅命（擁天子者）或迎奉（天子流離在附近）
+  function emperorItems(me, ruler) {
+    const Em = TK.Emperor, ET = TK.TUNING.emperor;
+    if (!Em || !Em.present(S)) return { note: S.emperor && S.emperor.abdicated ? `漢朝已亡（${S.emperor.name}已禪位）。` : '', items: [] };
+    const ec = Em.city(S), hd = Em.holder(S), pct = (v) => Math.round(v * 100) + '%';
+    if (Em.wandering(S)) {
+      const w = Em.canWelcome(S, me);
+      return { note: `天子：${S.emperor.name}流離在${ec.name}，等待諸侯迎奉。`, items: [
+        { label: '迎奉天子', hint: `金${ET.welcomeGold}`, off: busy || !w.ok, why: w.why + '。',
+          act: () => {
+            const r = E.exec(S, me, { type: 'welcome' });
+            if (!r.ok) { SND.error(); say(null, r.msg); return; }
+            closeAll(); render();
+            animMarch([{ from: r.from, to: r.to, color: fColor(me), kind: 'move' }]);
+            playEvents([{ id: 'rand_welcome', art: 'emperor', title: '奉迎天子', scene: 'palace', local: true,
+              lines: [['', `${r.msg}。天子的車駕緩緩駛入城門，百姓夾道跪迎。`],
+                ['', `從此挾天子以令諸侯：外交 +${pct(ET.diplo)}、登用挖角 +${pct(ET.recruit)}、晉爵花費 ×${ET.promoteDiscount}，還能發勅命。全體武將忠誠 +${ET.welcomeLoyalty}。`]] }])
+              .then(() => say(ruler, '奉天子以討不臣，天下誰敢不從！'));
+          } }] };
+    }
+    if (hd !== me) return { note: `天子：${S.emperor.name}在${ec.name}，由${E.factionName(S, hd)}擁立。攻下${ec.name}，天子就歸我方。`, items: [] };
+    const ei = Em.edictInfo(S, me);
+    const others = Object.values(S.factions).filter((f) => f.alive && f.id !== me);
+    const pick = (kind) => {
+      const list = others.filter((f) => kind === 'rebel' || TK.Diplomacy.stateOf(S, me, f.id) === 'war');
+      menuWin(kind === 'truce' ? '停戰詔：命誰停戰？' : '討逆詔：宣布誰為逆賊？', list.map((f) => ({
+        label: f.name, hint: kind === 'truce' ? `服從率 ${pct(Em.obeyChance(S, me, f.id))}` : TK.Diplomacy.STATE_LABEL[TK.Diplomacy.stateOf(S, me, f.id)],
+        act: () => {
+          const r = E.exec(S, me, { type: 'edict', kind, target: f.id });
+          if (!r.ok) { SND.error(); say(null, r.msg); return; }
+          closeAll(); render();
+          playEvents([{ id: 'rand_edict', art: 'emperor', title: kind === 'truce' ? '停戰詔' : '討逆詔', scene: 'palace', local: true,
+            lines: [['', `${S.emperor.name}在殿上頒下詔書，使者快馬奔向${f.name}。`], ['', r.msg + '。']] }]);
+        } })), null, { x: 560, y: 180, width: 360 });
+    };
+    const anyWar = others.some((f) => TK.Diplomacy.stateOf(S, me, f.id) === 'war');
+    return { note: `天子：${S.emperor.name}在我方的${ec.name}（挾天子以令諸侯：外交 +${pct(ET.diplo)}、登用 +${pct(ET.recruit)}、公王花費 ×${ET.promoteDiscount}）。`, items: [
+      { label: '停戰詔', hint: `停戰${ET.truceMonths}月`, off: busy || !ei.ok || !anyWar, why: !ei.ok ? ei.why + '。' : '目前沒有交戰的勢力。', act: () => pick('truce') },
+      { label: '討逆詔', hint: '天下共討', off: busy || !ei.ok, why: ei.why + '。', act: () => pick('rebel') },
+    ] };
   }
 
   // 俘虜了敵方君主：當場決定斬首或釋放（不能關押、不能登用）

@@ -402,6 +402,14 @@
       "file": "baidi.png",
       "scene_zh": "白帝城永安宮，立於三峽懸崖上，江霧黃昏",
       "prompt": "Baidi city and the Yong'an palace on top of a cliff above the Three Gorges of the Yangtze, river mist at dusk, somber and solemn. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "emperor_east",
+      "title": "天子東歸",
+      "scenario": "190",
+      "file": "emperor_east.png",
+      "scene_zh": "殘破的洛陽宮殿廢墟，斷牆焦木，遠處一輛簡陋的天子車駕",
+      "prompt": "The burned ruins of an ancient Han dynasty palace in Luoyang: collapsed walls, charred wooden pillars, weeds growing between broken stone steps, a lone modest imperial carriage with a faded yellow canopy waiting in the distance, grey autumn sky with crows. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
     }
   ]
 }

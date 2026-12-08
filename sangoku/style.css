@@ -839,6 +839,7 @@ body.mobile .march-layer .mclash { font-size: 22px; }
 .hege-goals { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; }
 .hege-goals li { white-space: nowrap; }
 .hege-goals li.got { color: #2e7d4a; }
+.hege-emp { margin-top: 6px; padding: 4px 8px; border-left: 3px solid #c9a227; background: rgba(201,162,39,.1); }
 .hege-goals small { color: var(--dim); }
 body.mobile .hege-goals { grid-template-columns: 1fr; }
 

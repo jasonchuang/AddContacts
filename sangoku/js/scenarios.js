@@ -340,6 +340,7 @@
     },
     {
       id: '221', tag: '劉備 對 陸遜', title: '夷陵之戰', year: 221, month: 7,
+      emperor: null, // 曹丕已篡漢
       desc: '曹丕篡漢稱帝，劉備在成都即位。為報關羽之仇，劉備不顧群臣勸阻，親率大軍東征孫吳；孫權拜陸遜為大都督迎戰。',
       ranks: { cao: 3, liu: 3, sun: 2 }, // 開局爵位：0 群雄、1 公、2 王、3 帝
       factions: [['cao', '魏', '曹丕'], ['liu', '蜀漢', '劉備', '劉禪'], ['sun', '吳', '孫權']],
@@ -655,6 +656,8 @@
     });
     for (const f of factions) if (!cities.some((c) => c.owner === f.id)) throw new Error(`劇本 ${d.title}：${f.name} 沒有城`);
     return { id: d.id, tag: d.tag, title: d.title, year: d.year, month: d.month, desc: d.desc, beginner: !!d.beginner, aptitude: BASE.aptitude,
+      // 天子所在城：沒寫就在許昌（建安年間）；寫 null 表示漢朝已亡
+      emperor: d.emperor === undefined ? { name: '漢獻帝', city: '許昌' } : d.emperor,
       factions, cities, roads: BASE.roads, generals, relations: d.relations || [], events: (d.events || []).map((e) => Object.assign({ historical: true }, e)) };
   }
 
@@ -663,6 +666,7 @@
   BASE.desc = '董卓專權，關東諸侯起兵討伐。群雄割據，天下大亂的開端。';
   BASE.relations = BASE.relations || [];
   BASE.events = [];
+  BASE.emperor = { name: '漢獻帝', city: '洛陽' };
   TK.SCENARIOS = [BASE, ...DEFS.map(build)].sort((a, b) => a.year - b.year || a.month - b.month);
   TK.scenarioById = (id) => TK.SCENARIOS.find((s) => s.id === (id || '190')) || BASE;
 })(globalThis.TK = globalThis.TK || {});

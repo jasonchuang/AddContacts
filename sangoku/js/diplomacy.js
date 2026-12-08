@@ -83,6 +83,8 @@
       p = Math.min(0.45, (ratio - 3) / 6) + envoy.cha / 400 - 0.05;
       if (r.state === 'alliance') p -= 0.1;
     }
+    // 挾天子以令諸侯
+    if (TK.Emperor && ['alliance', 'truce', 'surrender'].includes(action)) p += TK.Emperor.diploBonus(s, fid);
     return Math.max(0.02, Math.min(0.85, p));
   }
 

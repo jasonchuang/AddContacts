@@ -241,6 +241,14 @@
         ctx.fillStyle = '#f6eedb'; ctx.font = `bold ${Math.round((sn.length > 1 ? 7.5 : 12) * S2)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(sn, sx + 9 * S2, sy + 9.5 * S2);
       }
+      // 天子所在：左上角的金色「天」字圓章
+      if (state.emperor && !state.emperor.abdicated && state.emperor.city === c.id) {
+        const [ex, ey] = Q(-22, -26);
+        ctx.fillStyle = '#d8b13a'; ctx.beginPath(); ctx.arc(ex, ey, 10 * S2, 0, 7); ctx.fill();
+        ctx.strokeStyle = '#7a5a10'; ctx.lineWidth = 1.5 * S2; ctx.stroke();
+        ctx.fillStyle = '#5a3e08'; ctx.font = `bold ${Math.round(12 * S2)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('天', ex, ey + 0.5 * S2);
+      }
       // 名牌
       ctx.font = `bold ${Math.round(15 * S2)}px ${FONT}`;
       const w = ctx.measureText(c.name).width + 14 * S2;
