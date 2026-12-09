@@ -65,9 +65,9 @@ async function openGeneral(p, name) {
 // 主畫面的操作（改版面時只要改這幾個函式）
 const ui = {
   // 標題 → 第一個劇本 → 勢力卡片 → 模式與難易度 → 出陣
-  async setup(p, faction, mode) {
+  async setup(p, faction, mode, scenario) {
     await p.click('.title-menu li:has-text("新遊戲")');
-    await p.click('.scard >> nth=0');
+    await p.click(scenario ? `.scard:has-text("${scenario}")` : '.scard >> nth=0');
     await p.click(`.fcard:has-text("${faction}")`);
     await p.click(`.seg button:has-text("${mode}")`);
     await p.click('.seg button:has-text("中等")');
@@ -380,6 +380,35 @@ test('歷史劇本：開局事件以場景演出，可以一路按完並開始�
   assert(!p.errors.length, p.errors.join('\n'));
   await ctx.close();
   return sawScene;
+});
+
+test('呂布奪兗州：可選 194 劇本扮演曹操；俘虜呂布時演出白門樓並抉擇，斬首後張遼歸順', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await ui.setup(p, '曹操軍', '歷史劇本', '呂布奪兗州');
+  for (let i = 0; i < 200; i++) {
+    if (await p.$('#cmd-win li:has-text("開墾"):not(.off)') && !(await p.$('.scene'))) break;
+    await p.keyboard.press('Enter');
+    await p.waitForTimeout(120);
+  }
+  assert(await p.evaluate(() => TK.UI.state().scenario === '194'), '沒有開 194 劇本');
+  // 曹操攻下濮陽，俘虜呂布、陳宮、張遼
+  await p.evaluate(() => {
+    const S = TK.UI.state();
+    S.cities['濮陽'].owner = 'cao';
+    for (const n of ['呂布', '陳宮', '張遼']) Object.assign(S.generals[n], { status: 'prisoner', city: '濮陽', formerFaction: 'lubu' });
+    window.__done = false;
+    TK.UI.rulerCaptiveFlow(() => { window.__done = true; });
+  });
+  await p.waitForSelector('.scene');
+  await shot(p, '17-白門樓');
+  for (let i = 0; i < 30 && !(await p.$('.win.choice')); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(150); }
+  assert(await p.$('.win.choice li:has-text("斬呂布")'), '沒有白門樓抉擇');
+  await p.click('.win.choice li:has-text("斬呂布")');
+  for (let i = 0; i < 40 && !(await p.evaluate(() => window.__done)); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(150); }
+  const r = await p.evaluate(() => { const S = TK.UI.state(); return { lubu: S.generals['呂布'].status, zl: S.generals['張遼'].faction, done: window.__done }; });
+  assert(r.done && r.lubu === 'dead' && r.zl === 'cao', JSON.stringify(r));
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
 });
 
 test('新手上手：劇本與勢力有新手推薦；劇情可全部略過；勝算低時出征要確認；統一後顯示戰績', async (b, base) => {

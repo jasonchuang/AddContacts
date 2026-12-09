@@ -410,6 +410,142 @@
       "file": "emperor_east.png",
       "scene_zh": "殘破的洛陽宮殿廢墟，斷牆焦木，遠處一輛簡陋的天子車駕",
       "prompt": "The burned ruins of an ancient Han dynasty palace in Luoyang: collapsed walls, charred wooden pillars, weeds growing between broken stone steps, a lone modest imperial carriage with a faded yellow canopy waiting in the distance, grey autumn sky with crows. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "sanying",
+      "title": "三英戰呂布",
+      "scenario": "190",
+      "file": "sanying.png",
+      "scene_zh": "虎牢關前的關隘與戰場，塵土飛揚，關樓高聳",
+      "prompt": "A massive fortified mountain pass gate (Hulao Pass) with tall watchtowers and banners, a dusty battlefield plain in front with swirling dust clouds and scattered broken spears, dramatic afternoon sun breaking through clouds. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "baimen",
+      "title": "白門樓",
+      "scenario": "194",
+      "file": "baimen.png",
+      "scene_zh": "下邳城的白門樓，城下大水，陰天",
+      "prompt": "A tall white-painted gate tower of an ancient walled city (Xiapi) rising above flooded surroundings, ropes hanging from the parapet, overcast grey sky, sorrowful and tense mood. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "puyang",
+      "title": "濮陽之戰",
+      "scenario": "194",
+      "file": "puyang.png",
+      "scene_zh": "夜裡燃燒的城門，火光沖天",
+      "prompt": "An ancient city gate at night engulfed in roaring flames, burning wooden beams falling, sparks and smoke rising into the dark sky, chaotic glow reflecting on the stone road. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "sanrang",
+      "title": "三讓徐州",
+      "scenario": "194",
+      "file": "sanrang.png",
+      "scene_zh": "徐州官府的廳堂，病榻旁的燭火",
+      "prompt": "A dim Han dynasty government hall with an empty sickbed behind thin curtains, a flickering candle, an official seal box on a low table, solemn quiet atmosphere. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "shenting",
+      "title": "神亭酣戰",
+      "scenario": "194",
+      "file": "shenting.png",
+      "scene_zh": "江南山嶺上的小廟與松林，晨霧",
+      "prompt": "A small hilltop shrine among pine trees on a ridge in southern China (Shenting ridge), morning mist rolling over green hills, trampled grass suggesting a recent fight. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "lubu_flees",
+      "title": "呂布投劉備",
+      "scenario": "194",
+      "file": "lubu_flees.png",
+      "scene_zh": "小城城門外，殘兵敗將的營火",
+      "prompt": "Outside a modest walled town at dusk, a few tattered banners and dying campfires of a defeated army, muddy road leading to the gate, weary atmosphere. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "yuanmen",
+      "title": "轅門射戟",
+      "scenario": "194",
+      "file": "yuanmen.png",
+      "scene_zh": "軍營轅門外豎立的一枝方天畫戟，遠方營帳",
+      "prompt": "A military camp gate made of crossed wooden poles, far in the distance a single long halberd planted upright in the ground, open field between, tents and banners of two armies on both sides, clear bright sky. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "xiapi_seize",
+      "title": "呂布奪下邳",
+      "scenario": "194",
+      "file": "xiapi_seize.png",
+      "scene_zh": "夜襲中的城池，城頭火把凌亂",
+      "prompt": "A walled city at night under surprise attack, scattered torches on the walls, a gate left half open, overturned wine jars near the guardhouse, blue moonlight and orange torchlight. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "guojia",
+      "title": "郭嘉來投",
+      "scenario": "194",
+      "file": "guojia.png",
+      "scene_zh": "曹營書房，竹簡與地圖",
+      "prompt": "A Han dynasty study room with bamboo scrolls, a large map of the central plains spread on a table, warm lamplight, brush and ink stone, open window to a courtyard. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "birou",
+      "title": "髀肉之嘆",
+      "scenario": "201",
+      "file": "birou.png",
+      "scene_zh": "荊州宴席，酒席已散，窗外落日",
+      "prompt": "A quiet banquet hall in Jingzhou after a feast, half-empty wine cups on low tables, a sunset glowing through lattice windows, melancholy mood. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "tanxi",
+      "title": "躍馬檀溪",
+      "scenario": "201",
+      "file": "tanxi.png",
+      "scene_zh": "湍急寬闊的山溪，兩岸峭壁",
+      "prompt": "A wide rushing mountain stream (Tan Creek) between steep muddy banks, splashing water and rocks, dramatic spray, forest on the far bank, stormy light. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "xushu",
+      "title": "單福來投",
+      "scenario": "201",
+      "file": "xushu.png",
+      "scene_zh": "新野的街市，布衣行人",
+      "prompt": "A small town market street in Xinye, simple wooden shops, a dusty road, a lone traveler figure in a plain robe far in the distance, peaceful afternoon. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "xushu_leaves",
+      "title": "走馬薦諸葛",
+      "scenario": "201",
+      "file": "xushu_leaves.png",
+      "scene_zh": "送別的長亭與官道，柳樹",
+      "prompt": "A roadside farewell pavilion beside a long road stretching into the distance, weeping willows, falling leaves, a lone horse far away on the road, wistful autumn mood. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "visit1",
+      "title": "一顧茅廬",
+      "scenario": "201",
+      "file": "visit1.png",
+      "scene_zh": "隆中山谷的草廬，竹林與小溪",
+      "prompt": "A thatched cottage in a quiet valley (Longzhong) surrounded by bamboo groves and pine trees, a small clear stream and wooden bridge, gentle green hills, tranquil spring air. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "visit2",
+      "title": "二顧茅廬",
+      "scenario": "201",
+      "file": "visit2.png",
+      "scene_zh": "大雪中的草廬與山路",
+      "prompt": "The same thatched cottage in a valley covered in heavy snow, a snowy mountain path with deep footprints leading to the gate, falling snowflakes, cold blue light. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "visit3",
+      "title": "三顧茅廬",
+      "scenario": "201",
+      "file": "visit3.png",
+      "scene_zh": "春日的草廬，桃花與石階",
+      "prompt": "A thatched cottage in early spring with blossoming peach trees, stone steps leading up to the door, warm soft sunlight, bamboo swaying, serene and hopeful mood. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "bowang",
+      "title": "火燒博望坡",
+      "scenario": "201",
+      "file": "bowang.png",
+      "scene_zh": "狹窄山道兩旁蘆葦起火",
+      "prompt": "A narrow valley road lined with tall dry reeds and trees bursting into flames on both sides, strong wind blowing fire and smoke across the path, evening sky glowing red. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
     }
   ]
 }

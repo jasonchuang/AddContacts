@@ -218,6 +218,8 @@ test('歷史事件：三顧茅廬、君主繼承', () => {
   s.year = 196;
   s.cities['宛'].owner = 'liu';
   EV.run(s);
+  assert(s.choices.includes('three_visits'), '玩家扮演劉備：三顧茅廬要抉擇');
+  EV.choose(s, 'three_visits', 0);
   assert.strictEqual(s.generals['諸葛亮'].faction, 'liu');
   assert.strictEqual(s.cities[s.generals['諸葛亮'].city].owner, 'liu');
   E.rulerDies(s, 'sun');
@@ -508,7 +510,7 @@ const jump = (s, y, m) => { s.year = y; s.month = m; };
 
 test('劇本：六個劇本都能開局，每個勢力都有君主與城，AI 跑三年不出錯', () => {
   const T = globalThis.TK;
-  assert.deepStrictEqual(T.SCENARIOS.map((x) => x.id), ['190', '197', '200', '200b', '208', '211', '218', '219', '221']);
+  assert.deepStrictEqual(T.SCENARIOS.map((x) => x.id), ['190', '194', '197', '200', '200b', '201', '208', '211', '218', '219', '221']);
   for (const sc of T.SCENARIOS) {
     withScenario(sc.id, () => {
       const s = E.newGame(null, 7);
@@ -755,6 +757,101 @@ test('烏巢之戰：袁紹（電腦）斥責許攸 → 曹操（玩家）抉擇
   });
 });
 
+test('呂布奪兗州：濮陽之戰 → 三讓徐州 → 呂布投劉備 → 轅門射戟 → 奪下邳 → 白門樓（斬或收）', () => {
+  const EV = globalThis.TK.Events;
+  withScenario('194', () => {
+    const s = E.newGame('cao', 194);
+    assert(globalThis.TK.Emperor.holder(s) === 'lijue', '天子在長安的李傕手上');
+    jump(s, 194, 6);
+    EV.run(s);
+    assert(s.choices.includes('puyang'), '濮陽之戰由曹操（玩家）抉擇');
+    const t0 = s.cities['許昌'].troops;
+    EV.choose(s, 'puyang', 0);
+    assert(s.cities['許昌'].troops < t0, '中計損兵');
+    // 三讓徐州：電腦劉備照史實接受，陶謙併入劉備
+    jump(s, 194, 11);
+    EV.run(s);
+    assert.strictEqual(s.cities['下邳'].owner, 'liu', '劉備得徐州');
+    assert(!s.factions.tao.alive && s.generals['糜竺'].faction === 'liu');
+    // 呂布失兗州 → 投劉備 → 轅門射戟 → 奪下邳
+    s.cities['陳留'].owner = 'cao';
+    jump(s, 195, 3);
+    EV.run(s);
+    assert.strictEqual(globalThis.TK.Diplomacy.stateOf(s, 'lubu', 'liu'), 'alliance', '呂布投劉備');
+    jump(s, 196, 3);
+    EV.run(s);
+    assert(s.events_done.yuanmen !== undefined, '轅門射戟');
+    jump(s, 196, 6);
+    EV.run(s);
+    assert.strictEqual(s.cities['下邳'].owner, 'lubu', '張飛醉酒，呂布奪下邳');
+    // 白門樓：玩家（曹操）攻下下邳俘虜呂布
+    for (const n of ['呂布', '陳宮', '張遼']) Object.assign(s.generals[n], { status: 'prisoner', city: '下邳', formerFaction: 'lubu' });
+    s.cities['下邳'].owner = 'cao';
+    const lubu = s.generals['呂布'];
+    const ev = EV.captive(s, lubu);
+    assert(ev && ev.id === 'baimen' && s.choices.includes('baimen'), '俘虜呂布演出白門樓');
+    assert(!EV.captive(s, lubu), '只演一次');
+    EV.choose(s, 'baimen', 0);
+    assert.strictEqual(lubu.status, 'dead');
+    assert.strictEqual(s.generals['陳宮'].status, 'dead');
+    assert.strictEqual(s.generals['張遼'].faction, 'cao', '張遼歸順');
+  });
+  withScenario('194', () => {
+    // 改寫歷史：收呂布為將，呂布軍由他人接任或滅亡
+    const s = E.newGame('cao', 195);
+    const lubu = s.generals['呂布'];
+    Object.assign(lubu, { status: 'prisoner', city: '濮陽', formerFaction: 'lubu' });
+    s.cities['濮陽'].owner = 'cao';
+    EV.captive(s, lubu);
+    EV.choose(s, 'baimen', 1);
+    assert(lubu.status === 'active' && lubu.faction === 'cao' && !lubu.ruler && lubu.loyalty === 40, '呂布歸順，忠誠很低');
+    assert(s.factions.lubu.ruler !== '呂布', '呂布軍另立新主');
+    // 玩家扮演陶謙時，三讓徐州不會把玩家吞掉
+    const s2 = E.newGame('tao', 196);
+    jump(s2, 194, 11);
+    EV.run(s2);
+    assert(s2.factions.tao.alive && s2.events_done.sanrang === undefined);
+  });
+});
+
+test('三顧茅廬（201）：髀肉之嘆 → 檀溪 → 單福來投 → 走馬薦諸葛 → 一顧、二顧（隔月）→ 三顧抉擇', () => {
+  const EV = globalThis.TK.Events;
+  withScenario('201', () => {
+    const s = E.newGame('liu', 201);
+    assert(globalThis.TK.Emperor.holder(s) === 'cao');
+    jump(s, 202, 9);
+    EV.run(s);
+    for (const id of ['birou', 'tanxi', 'xushu']) assert(s.events_done[id] !== undefined, id);
+    assert.strictEqual(s.generals['徐庶'].faction, 'liu');
+    jump(s, 203, 3);
+    EV.run(s);
+    assert(s.choices.includes('xushu_leaves'));
+    EV.choose(s, 'xushu_leaves', 0);
+    assert.strictEqual(s.generals['徐庶'].faction, 'cao', '徐庶去許都');
+    jump(s, 203, 4);
+    EV.run(s);
+    assert(s.events_done.visit1 !== undefined && s.events_done.visit2 === undefined, '一顧');
+    jump(s, 203, 5);
+    EV.run(s);
+    assert(s.events_done.visit2 === undefined, '二顧要隔兩個月');
+    jump(s, 203, 6);
+    EV.run(s);
+    assert(s.events_done.visit2 !== undefined, '二顧');
+    jump(s, 203, 8);
+    EV.run(s);
+    assert(s.choices.includes('visit3'), '三顧由玩家抉擇');
+    EV.choose(s, 'visit3', 1);
+    assert.strictEqual(s.generals['諸葛亮'].status, 'free', '叫醒他就不出山');
+  });
+  withScenario('201', () => {
+    // 電腦劉備照史實：諸葛亮出山，之後火燒博望坡
+    const s = E.newGame('cao', 202);
+    for (const [y, m] of [[202, 9], [203, 3], [203, 4], [203, 6], [203, 8], [203, 9]]) { jump(s, y, m); EV.run(s); }
+    assert.strictEqual(s.generals['諸葛亮'].faction, 'liu');
+    assert(s.events_done.bowang !== undefined, '博望坡');
+  });
+});
+
 test('潼關之戰：割鬚棄袍 → 許褚鬥馬超 → 離間韓遂（同盟破裂）→ 渭南大捷', () => {
   const D = globalThis.TK.Diplomacy, EV = globalThis.TK.Events;
   withScenario('211', () => {
@@ -852,8 +949,8 @@ test('事件背景：每個劇本事件（含抉擇後的演出）都有對應�
   };
   for (const sc of TK.SCENARIOS) {
     for (const ev of sc.events || []) {
-      check(ev.id);
-      (ev.choices || []).forEach((c, i) => { if (c.lines) check(`${ev.id}_${i}`); });
+      check(ev.id, ev.art);
+      (ev.choices || []).forEach((c, i) => { if (c.lines) check(`${ev.id}_${i}`, ev.art); });
     }
   }
   for (const ev of TK.Events.EVENTS || []) check(ev.id, ev.art); // 還沒畫的新事件可先借用 art 指定的圖

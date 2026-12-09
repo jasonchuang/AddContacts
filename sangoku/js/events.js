@@ -13,6 +13,16 @@
       lines: [['曹操', '董卓廢立天子、焚掠百姓，天下共憤。各路諸侯，願同舉義兵！'], ['袁紹', '我袁家四世三公，願為盟主，號令諸軍討賊。'], ['', '十八路諸侯會盟於酸棗。董卓派大將華雄出關迎戰，聯軍接連折損數員大將。'], ['關羽', '小將願往，斬華雄之頭，獻於帳下！'], ['袁術', '一個弓手也敢在這裡亂說？給我打出去！'], ['曹操', '公路息怒。此人既出大言，必有勇略。……來，先飲一杯熱酒再上馬。'], ['關羽', '酒且斟下，某去便來。'], ['', '帳外鼓聲大振，喊聲大舉，如天摧地塌。不一會兒，鸞鈴響處，關羽提著華雄的首級擲於地上——那杯酒還是溫的。']],
     },
     {
+      id: 'sanying', title: '三英戰呂布', art: 'coalition', historical: true,
+      cond: { from: [190, 2], until: [190, 8], alive: ['dong', 'liu'], after: ['coalition'], general_faction: { 呂布: 'dong', 劉備: 'liu', 關羽: 'liu', 張飛: 'liu' } },
+      effects: [{ do: 'loyalty', faction: 'liu', amount: 5 }, { do: 'troops_scale', city: '洛陽', mult: 0.92 }, { do: 'gold', faction: 'liu', amount: 300 }],
+      lines: [['', '虎牢關前，呂布頭戴紫金冠，身披百花袍，騎赤兔馬，手持方天畫戟，連敗聯軍數將，無人敢擋。'], ['', '人中呂布，馬中赤兔——各路諸侯看得面面相覷。'],
+        ['張飛', '三姓家奴休走！燕人張飛在此！'], ['', '張飛挺丈八蛇矛迎上，兩人連鬥五十餘合，不分勝負。'],
+        ['關羽', '三弟，我來助你！'], ['', '關羽舞青龍偃月刀夾攻，三匹馬丁字兒廝殺，又戰了三十合，仍然拿不下呂布。'],
+        ['劉備', '二位賢弟，為兄來也！'], ['', '劉備掣雙股劍加入，三人圍住呂布，轉燈兒般廝殺。八路諸侯都看得呆了。'],
+        ['呂布', '（虛刺劉備一戟，撥馬便走）……今日就到此為止！'], ['', '呂布退入關內。劉關張三兄弟從此名震天下。']],
+    },
+    {
       id: 'oath', title: '桃園之誓', historical: true,
       cond: { from: [190, 1], until: [190, 3], alive: ['liu'], general_faction: { 關羽: 'liu', 張飛: 'liu' } },
       effects: [{ do: 'loyalty_of', generals: ['關羽', '張飛'], value: 100 }, { do: 'loyalty', faction: 'liu', amount: 5 }],
@@ -49,27 +59,27 @@
       lines: [['糜竺', '陶使君臨終前再三囑咐，徐州非劉玄德不能保全。'], ['劉備', '既然百姓相託，劉備只能勉力承擔。']],
     },
     {
-      id: 'sun_ce', title: '孫策渡江', historical: true,
+      id: 'sun_ce', title: '孫策渡江', historical: true, also: ['194'],
       cond: { from: [195, 1], alive: ['sun'], general_faction: { 孫策: 'sun' }, general_free: ['周瑜'] },
       effects: [{ do: 'join', general: '周瑜', faction: 'sun' }, { do: 'gold', faction: 'sun', amount: 500 }],
       lines: [['周瑜', '伯符，江東之地正待英雄。我願率部相助！'], ['孫策', '有公瑾在，何愁大事不成！']],
     },
     {
       // 天子東歸：李傕、郭汜內鬨，天子逃出長安回到殘破的洛陽；洛陽無主就流離在外，等諸侯迎奉
-      id: 'emperor_east', title: '天子東歸', art: 'emperor', historical: true,
+      id: 'emperor_east', title: '天子東歸', art: 'emperor', historical: true, also: ['194'],
       cond: { from: [195, 7], emperor_in: '長安', city_owner_not: { 長安: null } },
       effects: [{ do: 'emperor_move', city: '洛陽' }],
       lines: [['', '長安城中，李傕、郭汜為了爭權互相攻殺，連天子都被劫來劫去。'], ['', '天子趁亂東逃，一路缺糧少衣，百官只能採野菜充飢。'], ['', '回到洛陽時，宮室早已燒成廢墟，公卿只能在斷牆殘壁間棲身。'], ['', '──天子在等待，看哪一路諸侯肯來迎奉。']],
     },
     {
-      id: 'emperor', title: '奉迎天子', historical: true,
+      id: 'emperor', title: '奉迎天子', historical: true, also: ['194'],
       cond: { from: [196, 1], alive: ['cao'], emperor_near: 'cao' },
       effects: [{ do: 'emperor_welcome', faction: 'cao' }, { do: 'gold', faction: 'cao', amount: 1000 }, { do: 'loyalty', faction: 'cao', amount: 8 }],
       lines: [['荀彧', '天子流離在外，主公若能迎奉至許昌，便可號令天下。'], ['曹操', '正合我意。即刻派兵迎駕！']],
     },
     {
-      id: 'heroes', title: '煮酒論英雄', historical: true,
-      cond: { from: [197, 1], until: [199, 12], alive: ['cao', 'liu'], adjacent_factions: ['cao', 'liu'], chance: 0.4 },
+      id: 'heroes', title: '煮酒論英雄', historical: true, also: ['194', '197'],
+      cond: { from: [196, 6], until: [199, 12], alive: ['cao', 'liu'], general_faction: { 曹操: 'cao', 劉備: 'liu' }, not_state: ['cao', 'liu', 'war'], chance: 0.2 },
       effects: [{ do: 'relation', a: 'cao', b: 'liu', state: 'truce', months: 6 }, { do: 'gold', faction: 'liu', amount: 300 }],
       lines: [['曹操', '（指著青梅煮的酒）玄德，你遊歷四方，當世英雄是誰？'], ['劉備', '淮南袁術，兵糧足備，可為英雄？'], ['曹操', '冢中枯骨，我早晚擒之。'], ['劉備', '河北袁紹，四世三公？'], ['曹操', '色厲膽薄，好謀無斷，幹大事而惜身，見小利而忘命，不是英雄。'], ['曹操', '今天下英雄，唯使君與操耳。'], ['', '劉備大吃一驚，手中的筷子掉在地上。這時正好天上打雷。'], ['劉備', '（拾起筷子）聖人說「迅雷風烈必變」，一聲雷竟嚇成這樣……']],
     },
@@ -88,8 +98,17 @@
     {
       id: 'three_visits', title: '三顧茅廬', historical: true,
       cond: { from: [195, 1], alive: ['liu'], general_free: ['諸葛亮'], near: ['liu', '襄陽'] },
-      effects: [{ do: 'join', general: '諸葛亮', faction: 'liu' }],
-      lines: [['徐庶', '諸葛孔明，臥龍也。將軍可願見他？此人只可親自去見，不可召他前來。'], ['', '劉備冒著風雪，三次來到隆中草廬。前兩次都沒見到，第三次諸葛亮在午睡，劉備就站在階下等候。'], ['諸葛亮', '（醒來）……將軍久等了。'], ['劉備', '漢室傾頹，奸臣竊命。我不自量力，想伸張大義於天下，然而智術短淺，至今一事無成。請先生指教。'], ['諸葛亮', '曹操擁百萬之眾，挾天子以令諸侯，不可與爭鋒；孫權據有江東已歷三世，可以為援而不可圖。'], ['諸葛亮', '荊州用武之國，益州天府之土。將軍若跨有荊、益，保其巖阻，西和諸戎，南撫夷越，外結孫權，內修政理——則霸業可成，漢室可興。'], ['劉備', '善！……孤之有孔明，猶魚之有水也。']],
+      chooser: 'liu', aiChoice: 0,
+      lines: [['徐庶', '諸葛孔明，臥龍也。將軍可願見他？此人只可親自去見，不可召他前來。'], ['', '劉備冒著風雪，兩次來到隆中草廬，都沒見到人。'],
+        ['', '第三次去時，童子說：「先生在堂上午睡，還沒醒。」'], ['張飛', '這村夫好大的架子！我去屋後放一把火，看他起不起來！']],
+      choices: [
+        { label: '站在階下靜候（史實）', desc: '諸葛亮出山，獻隆中對',
+          effects: [{ do: 'join', general: '諸葛亮', faction: 'liu' }, { do: 'loyalty_of', generals: ['諸葛亮'], value: 100 }],
+          lines: [['', '劉備拱手站在階下，等了一個多時辰。'], ['諸葛亮', '（醒來）……將軍久等了。'], ['劉備', '漢室傾頹，奸臣竊命。我不自量力，想伸張大義於天下，然而智術短淺，至今一事無成。請先生指教。'], ['諸葛亮', '曹操擁百萬之眾，挾天子以令諸侯，不可與爭鋒；孫權據有江東已歷三世，可以為援而不可圖。'], ['諸葛亮', '荊州用武之國，益州天府之土。將軍若跨有荊、益，保其巖阻，西和諸戎，南撫夷越，外結孫權，內修政理——則霸業可成，漢室可興。'], ['劉備', '善！……孤之有孔明，猶魚之有水也。']] },
+        { label: '讓張飛去叫醒他', desc: '諸葛亮婉拒出山（之後仍可自行登用，但很難）',
+          effects: [],
+          lines: [['張飛', '（衝進堂內大喊）先生！我家哥哥都等半天了！'], ['諸葛亮', '（慢慢坐起）……山野之人，不堪大任。將軍請回吧。'], ['', '臥龍閉門謝客，再也不見劉備。']] },
+      ],
     },
     {
       id: 'zilong', title: '子龍來投', historical: true,
@@ -98,22 +117,42 @@
       lines: [['趙雲', '常山趙子龍，久仰劉使君仁德，特來投效！'], ['劉備', '得子龍相助，如虎添翼！']],
     },
     {
-      id: 'taishi', title: '太史慈歸吳', historical: true,
+      id: 'taishi', title: '太史慈歸吳', historical: true, also: ['194'],
       cond: { from: [194, 1], alive: ['sun'], general_free: ['太史慈'], general_faction: { 孫策: 'sun' }, chance: 0.3 },
       effects: [{ do: 'join', general: '太史慈', faction: 'sun' }],
       lines: [['孫策', '你我一場惡戰不分勝負，正是英雄相惜。可願助我？'], ['太史慈', '大丈夫生於亂世，當立不世之功。願隨將軍！']],
     },
     {
-      id: 'liubiao_dies', title: '劉表病逝', historical: true,
+      id: 'liubiao_dies', title: '劉表病逝', historical: true, also: ['201'],
       cond: { from: [207, 1], alive: ['liubiao'], general_faction: { 劉表: 'liubiao' }, chance: 0.15 },
       effects: [{ do: 'ruler_dies', faction: 'liubiao' }],
       lines: [['蒯越', '主公病重不起……荊州今後該何去何從？']],
     },
     {
-      id: 'alliance', title: '孫劉同盟', historical: true,
+      id: 'alliance', title: '孫劉同盟', historical: true, also: ['201'],
       cond: { from: [205, 1], alive: ['cao', 'sun', 'liu'], cities_at_least: { cao: 9 } },
       effects: [{ do: 'relation', a: 'sun', b: 'liu', state: 'alliance' }],
       lines: [['魯肅', '北方強敵壓境，孫劉兩家唯有聯手，方能自保。'], ['諸葛亮', '正是。兩家同心，必能以少勝多。']],
+    },
+    {
+      // 白門樓：玩家俘虜了呂布時演出並讓玩家抉擇（由 captive() 觸發，不在每月檢查中）
+      id: 'baimen', title: '白門樓', art: 'xuzhou', historical: true, captive: '呂布', chooser: 'player',
+      lines: [['', '城破了。呂布登上白門樓，見四面圍得水洩不通，只好讓左右把自己綁了下樓投降。'],
+        ['呂布', '綁得太緊了，鬆一點吧！'], ['', '「縛虎不得不急。」'],
+        ['呂布', '明公所憂慮的不過是我呂布。如今我已經降服了——讓我帶騎兵、明公帶步兵，天下不足平定！'],
+        ['', '陳宮也被押了上來，昂首不跪。'],
+        ['陳宮', '只恨此人不聽我的話，否則今日未必被擒。……我請就刑，以明軍法。老母妻兒，就託付給明公了。'],
+        ['', '有人在旁低聲說：「明公不見丁建陽、董太師之事乎？」——呂布先後殺了兩位義父。']],
+      choices: [
+        { label: '斬呂布（史實）', desc: '呂布、陳宮就刑；張遼歸順',
+          effects: [{ do: 'captive_ruler', general: '呂布', execute: true }, { do: 'captive_die', general: '陳宮' }, { do: 'captive_join', general: '張遼' }, { do: 'captive_join', general: '高順' }],
+          lines: [['呂布', '大耳兒！最是無信之人！'], ['', '呂布被縊殺於白門樓下。陳宮自己走向刑場，頭也不回，眾人無不落淚。'],
+            ['張遼', '（被押上來）……要殺便殺！'], ['', '有人求情：「文遠忠義，可惜了。」張遼的綁繩被親手解開，從此成為一代名將。']] },
+        { label: '收呂布為將（改寫歷史）', desc: '呂布忠誠很低，隨時可能反叛；陳宮仍不肯降',
+          effects: [{ do: 'captive_ruler', general: '呂布', execute: false, loyalty: 40 }, { do: 'captive_free', general: '陳宮' }, { do: 'captive_join', general: '張遼' }, { do: 'captive_join', general: '高順' }],
+          lines: [['', '主公親手解開了呂布的綁繩。'], ['呂布', '……明公大度！布願效犬馬之勞！'],
+            ['陳宮', '（冷笑）養虎為患，明公好自為之。'], ['', '陳宮拂袖而去。張遼、高順也隨呂布一同歸順。'], ['', '只是，這頭猛虎能留多久呢？']] },
+      ],
     },
     {
       id: 'locusts', title: '蝗災', historical: false, repeat: true, cooldown: 24,
@@ -168,11 +207,17 @@
     // 某些事件發生之後才會觸發；某些武將已經死亡
     for (const id of cond.after || []) if (!(s.events_done || {})[id] && (s.events_done || {})[id] !== 0) return false;
     for (const n of cond.general_dead || []) if (!s.generals[n] || s.generals[n].status !== 'dead') return false;
+    // 某事件發生後至少隔 n 個月（三顧茅廬的三次拜訪）
+    for (const [id, n] of Object.entries(cond.after_gap || {})) { const d = (s.events_done || {})[id]; if (d === undefined || now - d < n) return false; }
     // 天子：在某城、由某勢力擁立、流離在某勢力附近
     const Em = TK.Emperor;
     if (cond.emperor_in && !(Em && Em.present(s) && s.emperor.city === cond.emperor_in)) return false;
     if (cond.emperor_holder && !(Em && Em.isHolder(s, cond.emperor_holder))) return false;
     if (cond.emperor_near && !(Em && Em.welcomeCandidates(s).includes(cond.emperor_near))) return false;
+    // 玩家不是某勢力（避免事件直接吞掉玩家）；兩家不是某種關係；某勢力城數不超過
+    if ((cond.player_not || []).includes(s.player)) return false;
+    if (cond.not_state && D().stateOf(s, cond.not_state[0], cond.not_state[1]) === cond.not_state[2]) return false;
+    for (const [f, n] of Object.entries(cond.cities_at_most || {})) if (E().citiesOf(s, f).length > n) return false;
     if (cond.chance && E().rand(s) >= cond.chance) return false;
     return true;
   }
@@ -198,6 +243,24 @@
 
   function apply(s, e) {
     switch (e.do) {
+      case 'captive_ruler': { // 被俘的君主：斬首，或收為部將（原勢力由繼承人接任）
+        const t = s.generals[e.general];
+        if (!t || t.status !== 'prisoner') break;
+        if (e.execute) { E().settleRuler(s, t, true); break; }
+        const city = t.city, fid = t.formerFaction, f = s.factions[fid], to = s.cities[city] && s.cities[city].owner;
+        if (!to) break;
+        if (f && f.alive && f.ruler === t.name) E().rulerDies(s, fid, `${t.name}投降了。`);
+        Object.assign(t, { faction: to, status: 'active', hidden: false, loyalty: e.loyalty || 50, formerFaction: null, ruler: false, city });
+        break;
+      }
+      case 'captive_die': { const g = s.generals[e.general]; if (g && g.status === 'prisoner') Object.assign(g, { status: 'dead', city: null }); break; }
+      case 'captive_free': { const g = s.generals[e.general]; if (g && g.status === 'prisoner') Object.assign(g, { status: 'free', faction: null, hidden: false }); break; }
+      case 'captive_join': { // 一同被俘的部將歸順俘虜他的勢力
+        const g = s.generals[e.general];
+        if (!g || g.status !== 'prisoner' || !s.cities[g.city] || !s.cities[g.city].owner) break;
+        Object.assign(g, { faction: s.cities[g.city].owner, status: 'active', hidden: false, loyalty: 80, formerFaction: null });
+        break;
+      }
       case 'emperor_move': // 天子移駕（禪讓後無效）
         if (TK.Emperor && TK.Emperor.present(s) && s.cities[e.city]) s.emperor.city = e.city;
         break;
@@ -304,7 +367,8 @@
     const own = TK.scenarioById ? TK.scenarioById(sid).events || [] : [];
     for (const ev of EVENTS.concat(own)) {
       if (ev.historical && !historical) continue;
-      if (ev.historical && sid !== '190' && !own.includes(ev)) continue;
+      if (ev.historical && sid !== '190' && !own.includes(ev) && !(ev.also || []).includes(sid)) continue;
+      if (ev.captive) continue;
       const last = s.events_done[ev.id];
       if (last !== undefined && (!ev.repeat || now - last < (ev.cooldown || 12))) continue;
       if (!check(s, ev.cond)) continue;
@@ -391,6 +455,19 @@
     return EVENTS.concat(own).find((e) => e.id === id) || null;
   }
   // 套用抉擇；回傳所選的選項（含要演出的台詞）
+  // 玩家俘虜了名將君主（例如呂布）：有專屬演出就回傳事件並排入抉擇
+  function captive(s, t) {
+    if ((s.mode || 'historical') !== 'historical' || !t) return null;
+    s.events_done = s.events_done || {};
+    const ev = EVENTS.find((e) => e.captive === t.name && s.events_done[e.id] === undefined);
+    if (!ev) return null;
+    s.events_done[ev.id] = ym(s.year, s.month);
+    s.choices = s.choices || [];
+    s.choices.push(ev.id);
+    E().addLog(s, `【${ev.title}】${ev.lines[0][1]}`, 'major', []);
+    return ev;
+  }
+
   function choose(s, id, idx, auto) {
     const ev = findEvent(s, id);
     if (!ev || !ev.choices || !ev.choices[idx]) return null;
@@ -401,5 +478,5 @@
     return c;
   }
 
-  TK.Events = { EVENTS, run, check, apply, choose, findEvent };
+  TK.Events = { EVENTS, run, check, apply, choose, captive, findEvent };
 })(globalThis.TK = globalThis.TK || {});

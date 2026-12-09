@@ -1278,6 +1278,9 @@
   function rulerCaptiveFlow(done) {
     const t = E.capturedRulers(S, S.player)[0];
     if (!t) { done(); return; }
+    // 名場面（例如白門樓）：演出後由抉擇決定去留
+    const special = TK.Events.captive && TK.Events.captive(S, t);
+    if (special) { playEvents([special]).then(() => { render(); rulerCaptiveFlow(done); }); return; }
     const f = S.factions[t.formerFaction];
     const heirNote = f && f.alive ? `斬首後，${f.name}將由繼承人接任；釋放則${t.name}回到本國。` : '';
     const decide = (exec) => {
@@ -1576,7 +1579,7 @@
         act: async () => {
           closeAll();
           const picked = TK.Events.choose(S, ev.id, i);
-          if (picked) await playScene({ id: ev.id + '_' + i, title: ev.title, scene: picked.scene || ev.scene, lines: picked.lines });
+          if (picked) await playScene({ id: ev.id + '_' + i, art: ev.art, title: ev.title, scene: picked.scene || ev.scene, lines: picked.lines });
           render();
           checkOver();
           resolve();
