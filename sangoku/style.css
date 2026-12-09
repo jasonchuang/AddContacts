@@ -858,3 +858,39 @@ body.mobile .hege-goals { grid-template-columns: 1fr; }
 .rp-cell small { color: var(--dim); font-size: 12px; }
 .rp-cell b { font-size: 16px; font-weight: normal; }
 body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
+
+/* ---------- 計略動畫（#16） ---------- */
+.sfx { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
+.sfx i { position: absolute; font-style: normal; animation-fill-mode: both; }
+.sfx .flame { width: calc(26px * var(--s, 1)); height: calc(40px * var(--s, 1)); margin: -20px 0 0 -13px; border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+  background: radial-gradient(ellipse at 50% 75%, #fff3b0 0%, #ffc23a 28%, #f0651a 60%, rgba(190, 30, 0, 0) 75%);
+  filter: drop-shadow(0 0 6px rgba(255, 120, 20, .8)); transform-origin: 50% 90%; animation: sfx-flame 1.4s ease-out both; }
+@keyframes sfx-flame { 0% { transform: scale(0, 0); opacity: 0; } 18% { transform: scale(1, 1.15); opacity: 1; }
+  40% { transform: scale(.9, 1.3) skewX(-6deg); } 60% { transform: scale(1.05, 1.1) skewX(5deg); opacity: 1; } 100% { transform: scale(.6, 1.6) translateY(-14px); opacity: 0; } }
+.sfx .ember { width: 5px; height: 5px; border-radius: 50%; background: #ffd36b; box-shadow: 0 0 6px #ff8a1a; animation: sfx-ember 1.2s ease-out both; }
+@keyframes sfx-ember { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(12px, -90px); } }
+.sfx .smoke { width: 80px; height: 80px; margin: -40px 0 0 -40px; border-radius: 50%; background: radial-gradient(circle, rgba(70, 66, 60, .85), rgba(90, 85, 78, .4) 45%, rgba(120, 115, 105, 0) 70%); animation: sfx-smoke 1.5s ease-out both; }
+@keyframes sfx-smoke { 0% { opacity: 0; transform: scale(.3); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(2.2) translateY(-30px); } }
+.sfx .ambusher { width: 52px; height: 52px; margin-left: -26px; filter: drop-shadow(0 0 4px rgba(255, 255, 255, .8)); animation: sfx-ambush-top 1.4s cubic-bezier(.2, .8, .3, 1) both; }
+.sfx .ambusher.from-bottom { animation-name: sfx-ambush-bottom; }
+.sfx .ambusher svg { width: 100%; height: 100%; }
+@keyframes sfx-ambush-top { 0% { transform: translateY(-140px); opacity: 0; } 15% { opacity: 1; } 45% { transform: translateY(70px); } 85% { transform: translateY(80px); opacity: 1; } 100% { transform: translateY(84px); opacity: 0; } }
+@keyframes sfx-ambush-bottom { 0% { transform: translateY(140px); opacity: 0; } 15% { opacity: 1; } 45% { transform: translateY(-70px); } 85% { transform: translateY(-80px); opacity: 1; } 100% { transform: translateY(-84px); opacity: 0; } }
+.sfx .abanner { width: 22px; height: 34px; margin-left: -11px; background: var(--c); color: #fbf3df; font: bold 15px/34px serif; text-align: center; border: 1px solid rgba(255, 255, 255, .7);
+  animation: sfx-banner 1.3s ease-out both; }
+@keyframes sfx-banner { 0% { transform: scaleY(0); opacity: 0; } 20% { transform: scaleY(1.1); opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+.sfx .qmark { margin-left: -10px; color: #ffe86a; font: bold 38px/1 serif; text-shadow: 0 0 4px #3b2a10, 0 0 8px rgba(0, 0, 0, .6); animation: sfx-q 1.6s ease-out both; }
+@keyframes sfx-q { 0% { opacity: 0; transform: translateY(10px) scale(.4) rotate(0); } 25% { opacity: 1; transform: translateY(-6px) scale(1.15) rotate(-15deg); }
+  55% { transform: translateY(-10px) scale(1) rotate(15deg); } 100% { opacity: 0; transform: translateY(-30px) rotate(-10deg); } }
+.units.confused { animation: sfx-wobble .35s ease-in-out 4; }
+@keyframes sfx-wobble { 0%, 100% { translate: 0 0; } 25% { translate: -6px 0; } 75% { translate: 6px 0; } }
+.sfx-stamp { position: absolute; top: 18%; padding: 4px 14px; font: bold 46px/1.1 "Noto Serif TC", serif; letter-spacing: 6px; color: #fff4d6;
+  background: rgba(150, 50, 15, .85); border: 3px double #f5e2b0; border-radius: 6px; box-shadow: 0 4px 16px rgba(0, 0, 0, .45);
+  animation: sfx-stamp 1.5s ease-out both; }
+.sfx-stamp.r { right: 12%; } .sfx-stamp.l { left: 12%; }
+.sfx-stamp.bad { background: rgba(40, 40, 50, .85); color: #ffd0c0; }
+@keyframes sfx-stamp { 0% { opacity: 0; transform: scale(2.4) rotate(-8deg); } 18% { opacity: 1; transform: scale(1) rotate(-4deg); } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(1.05) rotate(-4deg); } }
+body.mobile .sfx-stamp { font-size: 28px; letter-spacing: 3px; top: 10%; }
+body.mobile .sfx .ambusher { width: 30px; height: 30px; margin-left: -15px; }
+body.mobile .sfx .qmark { font-size: 24px; }
+body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * var(--s, 1)); margin: -13px 0 0 -8px; }

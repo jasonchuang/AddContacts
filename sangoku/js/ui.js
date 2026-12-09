@@ -1918,6 +1918,60 @@
           setTimeout(() => ar.remove(), 1000);
         }
       };
+      // 計略動畫：火攻火焰蔓延、伏兵從上下殺出、混亂冒問號、識破則煙散並蓋上印。回傳演出毫秒數
+      const schemeFx = (f) => {
+        let t = null, side = null, fail = false;
+        if (f.tac) { t = f.tac.type; side = f.tac.side; fail = !f.tac.hit; }
+        else if (f.kind === 'scheme-a') { t = 'confuse'; side = 'a'; }
+        else if (f.kind === 'scheme-d') { t = 'confuse'; side = 'd'; fail = /識破|被識破/.test(f.ev || ''); }
+        else return 0;
+        try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return 0; } catch (e) { /* 舊瀏覽器 */ }
+        // 對象：用計一方的敵軍；失敗時煙落在用計一方自己身上
+        const userRight = side === 'd';
+        const onRight = fail && f.tac ? userRight : !userRight;
+        const userCol = userRight ? dCol : aCol;
+        const target = onRight ? UD : UA;
+        const lay = h('div', { class: 'sfx' + (onRight ? ' on-r' : ' on-l') });
+        const rnd = (a, b) => a + Math.random() * (b - a);
+        const put = (cls, x, y, delay, extra) => {
+          const el = h('i', { class: cls, style: `left:${x}%;top:${y}%;animation-delay:${delay}s;${extra || ''}` });
+          lay.append(el); return el;
+        };
+        const x0 = onRight ? 52 : 6, x1 = onRight ? 94 : 48;
+        let word;
+        if (fail && f.tac) {
+          // 計略被識破：火種／伏兵化成煙散去
+          word = '識破';
+          for (let k = 0; k < 10; k++) put('smoke', rnd(x0, x1), rnd(35, 75), rnd(0, 0.4));
+        } else if (t === 'fire') {
+          word = '火計';
+          // 火焰由近而遠蔓延：越往敵陣深處越晚點燃
+          for (let k = 0; k < 22; k++) {
+            const x = rnd(x0, x1), depth = onRight ? (x - x0) / (x1 - x0) : (x1 - x) / (x1 - x0);
+            put('flame', x, rnd(40, 82), depth * 0.5 + rnd(0, 0.15), `--s:${rnd(0.7, 1.4).toFixed(2)}`);
+          }
+          for (let k = 0; k < 14; k++) put('ember', rnd(x0, x1), rnd(50, 85), rnd(0.2, 0.9));
+        } else if (t === 'ambush') {
+          word = '伏兵';
+          // 伏兵從戰場上下兩側殺向敵陣
+          for (let k = 0; k < 12; k++) {
+            const top = k % 2 === 0;
+            const el = put('ambusher ' + (top ? 'from-top' : 'from-bottom'), rnd(x0 + 3, x1 - 3), top ? 4 : 66, rnd(0, 0.3));
+            el.append(svgNode(TK.Icons.unit(k % 3 ? 'spear' : 'cav', userCol, { flip: userRight })));
+          }
+          for (let k = 0; k < 3; k++) put('abanner', x0 + (x1 - x0) * (k + 0.5) / 3, k % 2 ? 6 : 70, 0.15 * k, `--c:${userCol}`).textContent = '伏';
+        } else {
+          word = fail ? '識破' : '混亂';
+          // 敵兵頭上冒出問號與暈眩的星星，陣形左右搖晃
+          for (let k = 0; k < 14; k++) put('qmark', rnd(x0, x1), rnd(30, 60), rnd(0, 0.5)).textContent = k % 3 ? '?' : '✦';
+          target.wrap.classList.remove('confused'); void target.wrap.offsetWidth; target.wrap.classList.add('confused');
+        }
+        const stamp = h('div', { class: 'sfx-stamp' + (word === '識破' ? ' bad' : '') + (onRight ? ' r' : ' l') }, word);
+        lay.append(stamp);
+        fx.append(lay);
+        setTimeout(() => { lay.remove(); target.wrap.classList.remove('confused'); }, 1700);
+        return 1500;
+      };
       const flashEv = (t) => { evEl.textContent = t; evEl.classList.remove('flash'); void evEl.offsetWidth; evEl.classList.add('flash'); };
       let advance = 0;
 
@@ -2017,14 +2071,16 @@
           say(null, `單挑！${f.ev}`);
           delay = playDuel(duelEl, f, duelTimers) + 300;
         } else {
+          const sfx = schemeFx(f);
           if (f.kind === 'fire' || f.kind === 'ambush') {
             SND.volley();
             field.classList.remove('fx-fire', 'fx-ambush'); void field.offsetWidth; field.classList.add('fx-' + f.kind);
-          } else if (/volley/.test(f.kind || '')) {
+          } else if (sfx) SND.drum();
+          else if (/volley/.test(f.kind || '')) {
             SND.volley();
             volley(f.kind === 'volley-d' ? -1 : 1);
           } else if (i % 2) SND.drum(); else SND.clash();
-          if (f.ev) { say(null, f.ev); flashEv(f.ev); delay = 950; }
+          if (f.ev) { say(null, f.ev); flashEv(f.ev); delay = Math.max(950, sfx); }
         }
         i++;
         timer = setTimeout(step, delay);

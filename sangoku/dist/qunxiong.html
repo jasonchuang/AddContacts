@@ -870,6 +870,42 @@ body.mobile .hege-goals { grid-template-columns: 1fr; }
 .rp-cell b { font-size: 16px; font-weight: normal; }
 body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
 
+/* ---------- 計略動畫（#16） ---------- */
+.sfx { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
+.sfx i { position: absolute; font-style: normal; animation-fill-mode: both; }
+.sfx .flame { width: calc(26px * var(--s, 1)); height: calc(40px * var(--s, 1)); margin: -20px 0 0 -13px; border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+  background: radial-gradient(ellipse at 50% 75%, #fff3b0 0%, #ffc23a 28%, #f0651a 60%, rgba(190, 30, 0, 0) 75%);
+  filter: drop-shadow(0 0 6px rgba(255, 120, 20, .8)); transform-origin: 50% 90%; animation: sfx-flame 1.4s ease-out both; }
+@keyframes sfx-flame { 0% { transform: scale(0, 0); opacity: 0; } 18% { transform: scale(1, 1.15); opacity: 1; }
+  40% { transform: scale(.9, 1.3) skewX(-6deg); } 60% { transform: scale(1.05, 1.1) skewX(5deg); opacity: 1; } 100% { transform: scale(.6, 1.6) translateY(-14px); opacity: 0; } }
+.sfx .ember { width: 5px; height: 5px; border-radius: 50%; background: #ffd36b; box-shadow: 0 0 6px #ff8a1a; animation: sfx-ember 1.2s ease-out both; }
+@keyframes sfx-ember { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(12px, -90px); } }
+.sfx .smoke { width: 80px; height: 80px; margin: -40px 0 0 -40px; border-radius: 50%; background: radial-gradient(circle, rgba(70, 66, 60, .85), rgba(90, 85, 78, .4) 45%, rgba(120, 115, 105, 0) 70%); animation: sfx-smoke 1.5s ease-out both; }
+@keyframes sfx-smoke { 0% { opacity: 0; transform: scale(.3); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(2.2) translateY(-30px); } }
+.sfx .ambusher { width: 52px; height: 52px; margin-left: -26px; filter: drop-shadow(0 0 4px rgba(255, 255, 255, .8)); animation: sfx-ambush-top 1.4s cubic-bezier(.2, .8, .3, 1) both; }
+.sfx .ambusher.from-bottom { animation-name: sfx-ambush-bottom; }
+.sfx .ambusher svg { width: 100%; height: 100%; }
+@keyframes sfx-ambush-top { 0% { transform: translateY(-140px); opacity: 0; } 15% { opacity: 1; } 45% { transform: translateY(70px); } 85% { transform: translateY(80px); opacity: 1; } 100% { transform: translateY(84px); opacity: 0; } }
+@keyframes sfx-ambush-bottom { 0% { transform: translateY(140px); opacity: 0; } 15% { opacity: 1; } 45% { transform: translateY(-70px); } 85% { transform: translateY(-80px); opacity: 1; } 100% { transform: translateY(-84px); opacity: 0; } }
+.sfx .abanner { width: 22px; height: 34px; margin-left: -11px; background: var(--c); color: #fbf3df; font: bold 15px/34px serif; text-align: center; border: 1px solid rgba(255, 255, 255, .7);
+  animation: sfx-banner 1.3s ease-out both; }
+@keyframes sfx-banner { 0% { transform: scaleY(0); opacity: 0; } 20% { transform: scaleY(1.1); opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+.sfx .qmark { margin-left: -10px; color: #ffe86a; font: bold 38px/1 serif; text-shadow: 0 0 4px #3b2a10, 0 0 8px rgba(0, 0, 0, .6); animation: sfx-q 1.6s ease-out both; }
+@keyframes sfx-q { 0% { opacity: 0; transform: translateY(10px) scale(.4) rotate(0); } 25% { opacity: 1; transform: translateY(-6px) scale(1.15) rotate(-15deg); }
+  55% { transform: translateY(-10px) scale(1) rotate(15deg); } 100% { opacity: 0; transform: translateY(-30px) rotate(-10deg); } }
+.units.confused { animation: sfx-wobble .35s ease-in-out 4; }
+@keyframes sfx-wobble { 0%, 100% { translate: 0 0; } 25% { translate: -6px 0; } 75% { translate: 6px 0; } }
+.sfx-stamp { position: absolute; top: 18%; padding: 4px 14px; font: bold 46px/1.1 "Noto Serif TC", serif; letter-spacing: 6px; color: #fff4d6;
+  background: rgba(150, 50, 15, .85); border: 3px double #f5e2b0; border-radius: 6px; box-shadow: 0 4px 16px rgba(0, 0, 0, .45);
+  animation: sfx-stamp 1.5s ease-out both; }
+.sfx-stamp.r { right: 12%; } .sfx-stamp.l { left: 12%; }
+.sfx-stamp.bad { background: rgba(40, 40, 50, .85); color: #ffd0c0; }
+@keyframes sfx-stamp { 0% { opacity: 0; transform: scale(2.4) rotate(-8deg); } 18% { opacity: 1; transform: scale(1) rotate(-4deg); } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(1.05) rotate(-4deg); } }
+body.mobile .sfx-stamp { font-size: 28px; letter-spacing: 3px; top: 10%; }
+body.mobile .sfx .ambusher { width: 30px; height: 30px; margin-left: -15px; }
+body.mobile .sfx .qmark { font-size: 24px; }
+body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * var(--s, 1)); margin: -13px 0 0 -8px; }
+
 </style>
 </head>
 <body>
@@ -2854,7 +2890,7 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
         t = type === 'fire' ? `${mine}的火攻被識破，反遭掩殺` : `${mine}的伏兵被識破，反遭夾擊`;
       }
       ev = t; kind = (hit ? type : 'scheme-' + (side === 'a' ? 'd' : 'a'));
-      tacEv = [ev, kind];
+      tacEv = [ev, kind, { type, side, hit }];
       lines.push(t);
     };
     if ((order === 'fire' || order === 'ambush') && ctx.offer === order) useTactic('a', order);
@@ -2882,11 +2918,13 @@ body.mobile .rp-grid { grid-template-columns: repeat(2, 1fr); }
       ev = `${dName}識破敵計並反擊`; kind = 'scheme-d';
       if (ctx.schemes++ < 2) lines.push(`${dName}識破敵計並反擊`);
     }
-    if (tacEv) [ev, kind] = tacEv;
+    let tac = null;
+    if (tacEv) [ev, kind, tac] = tacEv;
     A.troops = Math.max(0, A.troops - lossA);
     D.troops = Math.max(0, D.troops - lossD);
     city.defense = Math.max(0, city.defense - rint(s, T.battle.wallWearMin, T.battle.wallWearMax));
-    ctx.frames.push({ a: A.troops, d: D.troops, ev, kind });
+    // tac：良機的類型、哪一方、成敗（畫面依此播放計略動畫）
+    ctx.frames.push(tac ? { a: A.troops, d: D.troops, ev, kind, tac } : { a: A.troops, d: D.troops, ev, kind });
 
     if (D.troops <= 0) ctx.result = 'win';
     else if (A.troops <= 0) ctx.result = 'lose';
@@ -8458,6 +8496,60 @@ function svg(g, color, mode, t) {
           setTimeout(() => ar.remove(), 1000);
         }
       };
+      // 計略動畫：火攻火焰蔓延、伏兵從上下殺出、混亂冒問號、識破則煙散並蓋上印。回傳演出毫秒數
+      const schemeFx = (f) => {
+        let t = null, side = null, fail = false;
+        if (f.tac) { t = f.tac.type; side = f.tac.side; fail = !f.tac.hit; }
+        else if (f.kind === 'scheme-a') { t = 'confuse'; side = 'a'; }
+        else if (f.kind === 'scheme-d') { t = 'confuse'; side = 'd'; fail = /識破|被識破/.test(f.ev || ''); }
+        else return 0;
+        try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return 0; } catch (e) { /* 舊瀏覽器 */ }
+        // 對象：用計一方的敵軍；失敗時煙落在用計一方自己身上
+        const userRight = side === 'd';
+        const onRight = fail && f.tac ? userRight : !userRight;
+        const userCol = userRight ? dCol : aCol;
+        const target = onRight ? UD : UA;
+        const lay = h('div', { class: 'sfx' + (onRight ? ' on-r' : ' on-l') });
+        const rnd = (a, b) => a + Math.random() * (b - a);
+        const put = (cls, x, y, delay, extra) => {
+          const el = h('i', { class: cls, style: `left:${x}%;top:${y}%;animation-delay:${delay}s;${extra || ''}` });
+          lay.append(el); return el;
+        };
+        const x0 = onRight ? 52 : 6, x1 = onRight ? 94 : 48;
+        let word;
+        if (fail && f.tac) {
+          // 計略被識破：火種／伏兵化成煙散去
+          word = '識破';
+          for (let k = 0; k < 10; k++) put('smoke', rnd(x0, x1), rnd(35, 75), rnd(0, 0.4));
+        } else if (t === 'fire') {
+          word = '火計';
+          // 火焰由近而遠蔓延：越往敵陣深處越晚點燃
+          for (let k = 0; k < 22; k++) {
+            const x = rnd(x0, x1), depth = onRight ? (x - x0) / (x1 - x0) : (x1 - x) / (x1 - x0);
+            put('flame', x, rnd(40, 82), depth * 0.5 + rnd(0, 0.15), `--s:${rnd(0.7, 1.4).toFixed(2)}`);
+          }
+          for (let k = 0; k < 14; k++) put('ember', rnd(x0, x1), rnd(50, 85), rnd(0.2, 0.9));
+        } else if (t === 'ambush') {
+          word = '伏兵';
+          // 伏兵從戰場上下兩側殺向敵陣
+          for (let k = 0; k < 12; k++) {
+            const top = k % 2 === 0;
+            const el = put('ambusher ' + (top ? 'from-top' : 'from-bottom'), rnd(x0 + 3, x1 - 3), top ? 4 : 66, rnd(0, 0.3));
+            el.append(svgNode(TK.Icons.unit(k % 3 ? 'spear' : 'cav', userCol, { flip: userRight })));
+          }
+          for (let k = 0; k < 3; k++) put('abanner', x0 + (x1 - x0) * (k + 0.5) / 3, k % 2 ? 6 : 70, 0.15 * k, `--c:${userCol}`).textContent = '伏';
+        } else {
+          word = fail ? '識破' : '混亂';
+          // 敵兵頭上冒出問號與暈眩的星星，陣形左右搖晃
+          for (let k = 0; k < 14; k++) put('qmark', rnd(x0, x1), rnd(30, 60), rnd(0, 0.5)).textContent = k % 3 ? '?' : '✦';
+          target.wrap.classList.remove('confused'); void target.wrap.offsetWidth; target.wrap.classList.add('confused');
+        }
+        const stamp = h('div', { class: 'sfx-stamp' + (word === '識破' ? ' bad' : '') + (onRight ? ' r' : ' l') }, word);
+        lay.append(stamp);
+        fx.append(lay);
+        setTimeout(() => { lay.remove(); target.wrap.classList.remove('confused'); }, 1700);
+        return 1500;
+      };
       const flashEv = (t) => { evEl.textContent = t; evEl.classList.remove('flash'); void evEl.offsetWidth; evEl.classList.add('flash'); };
       let advance = 0;
 
@@ -8557,14 +8649,16 @@ function svg(g, color, mode, t) {
           say(null, `單挑！${f.ev}`);
           delay = playDuel(duelEl, f, duelTimers) + 300;
         } else {
+          const sfx = schemeFx(f);
           if (f.kind === 'fire' || f.kind === 'ambush') {
             SND.volley();
             field.classList.remove('fx-fire', 'fx-ambush'); void field.offsetWidth; field.classList.add('fx-' + f.kind);
-          } else if (/volley/.test(f.kind || '')) {
+          } else if (sfx) SND.drum();
+          else if (/volley/.test(f.kind || '')) {
             SND.volley();
             volley(f.kind === 'volley-d' ? -1 : 1);
           } else if (i % 2) SND.drum(); else SND.clash();
-          if (f.ev) { say(null, f.ev); flashEv(f.ev); delay = 950; }
+          if (f.ev) { say(null, f.ev); flashEv(f.ev); delay = Math.max(950, sfx); }
         }
         i++;
         timer = setTimeout(step, delay);

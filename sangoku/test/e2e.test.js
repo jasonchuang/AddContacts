@@ -141,7 +141,7 @@ test('通用頭像：袁術軍的袁術用通用君主、閻象用通用文官�
   await ctx.close();
 });
 
-test('手動戰鬥：出征北海，出現良機（火攻或伏兵）並發動，交給部將打完，出現勝敗印章', async (b, base) => {
+test('手動戰鬥：出征北海，出現良機（火攻或伏兵）並發動、播放計略動畫，交給部將打完，出現勝敗印章', async (b, base) => {
   const { ctx, p } = await open(b, base);
   await newGame(p, '劉備軍');
   // 讓良機必定出現（只改這一頁的數值）
@@ -154,6 +154,9 @@ test('手動戰鬥：出征北海，出現良機（火攻或伏兵）並發動�
   await shot(p, '04-戰鬥下令');
   assert(await p.$('.obtn.o-chance'), '沒有出現良機（火攻或伏兵）按鈕');
   await p.click('.obtn.o-chance');
+  // 計略動畫：火計／伏兵／識破的印與粒子
+  await p.waitForSelector('.sfx .sfx-stamp', { state: 'attached', timeout: 8000 });
+  await shot(p, '04b-計略動畫');
   await p.waitForSelector('.orders:not(.hidden), .stamp:not(.hidden)', { timeout: 20000 });
   if (await p.$('.orders:not(.hidden)')) await p.click('.oauto');
   await p.waitForSelector('.stamp:not(.hidden)', { timeout: 20000 });

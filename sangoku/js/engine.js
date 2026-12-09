@@ -844,7 +844,7 @@
         t = type === 'fire' ? `${mine}的火攻被識破，反遭掩殺` : `${mine}的伏兵被識破，反遭夾擊`;
       }
       ev = t; kind = (hit ? type : 'scheme-' + (side === 'a' ? 'd' : 'a'));
-      tacEv = [ev, kind];
+      tacEv = [ev, kind, { type, side, hit }];
       lines.push(t);
     };
     if ((order === 'fire' || order === 'ambush') && ctx.offer === order) useTactic('a', order);
@@ -872,11 +872,13 @@
       ev = `${dName}識破敵計並反擊`; kind = 'scheme-d';
       if (ctx.schemes++ < 2) lines.push(`${dName}識破敵計並反擊`);
     }
-    if (tacEv) [ev, kind] = tacEv;
+    let tac = null;
+    if (tacEv) [ev, kind, tac] = tacEv;
     A.troops = Math.max(0, A.troops - lossA);
     D.troops = Math.max(0, D.troops - lossD);
     city.defense = Math.max(0, city.defense - rint(s, T.battle.wallWearMin, T.battle.wallWearMax));
-    ctx.frames.push({ a: A.troops, d: D.troops, ev, kind });
+    // tac：良機的類型、哪一方、成敗（畫面依此播放計略動畫）
+    ctx.frames.push(tac ? { a: A.troops, d: D.troops, ev, kind, tac } : { a: A.troops, d: D.troops, ev, kind });
 
     if (D.troops <= 0) ctx.result = 'win';
     else if (A.troops <= 0) ctx.result = 'lose';
