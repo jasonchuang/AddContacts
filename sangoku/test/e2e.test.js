@@ -67,7 +67,7 @@ const ui = {
   // 標題 → 第一個劇本 → 勢力卡片 → 模式與難易度 → 出陣
   async setup(p, faction, mode, scenario) {
     await p.click('.title-menu li:has-text("新遊戲")');
-    await p.click(scenario ? `.scard:has-text("${scenario}")` : '.scard >> nth=0');
+    await p.click(`.scard:has-text("${scenario || '群雄割據'}")`);
     await p.click(`.fcard:has-text("${faction}")`);
     await p.click(`.seg button:has-text("${mode}")`);
     await p.click('.seg button:has-text("中等")');

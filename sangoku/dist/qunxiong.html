@@ -1396,6 +1396,17 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
     // 194 呂布奪兗州
     張邈: [58, 50, 64, 66, 72], 陶謙: [52, 40, 60, 66, 68], 曹豹: [54, 58, 30, 30, 30], 魏續: [60, 68, 30, 28, 34], 宋憲: [62, 68, 32, 28, 36],
     侯成: [60, 66, 34, 30, 40], 劉繇: [48, 40, 62, 66, 62], 張濟: [72, 74, 52, 46, 56],
+    // 184 黃巾之亂
+    何進: [46, 42, 30, 48, 62], 皇甫嵩: [88, 72, 76, 62, 78], 朱儁: [82, 70, 66, 60, 70], 盧植: [80, 60, 82, 78, 84], 王允: [40, 30, 78, 82, 70],
+    丁原: [72, 70, 40, 40, 52], 張角: [76, 40, 86, 60, 96], 張寶: [70, 60, 72, 40, 66], 張梁: [72, 68, 50, 36, 60], 波才: [66, 64, 40, 30, 42],
+    張曼成: [66, 62, 42, 30, 46], 管亥: [62, 76, 30, 20, 36], 程遠志: [58, 66, 20, 20, 30], 鄧茂: [50, 60, 20, 20, 26], 裴元紹: [48, 62, 20, 18, 30],
+    何儀: [50, 60, 24, 20, 30], 黃邵: [50, 58, 24, 20, 28], 祖茂: [62, 66, 40, 40, 50],
+    // 235 星落五丈原
+    曹叡: [70, 50, 84, 86, 80], 曹芳: [30, 20, 40, 40, 50], 劉曄: [40, 30, 90, 72, 60], 夏侯霸: [76, 80, 50, 40, 56], 鄧艾: [92, 80, 90, 80, 70],
+    司馬師: [84, 70, 86, 82, 74], 司馬昭: [82, 66, 84, 80, 74], 王凌: [74, 66, 66, 62, 60], 毋丘儉: [78, 72, 68, 62, 64], 鍾會: [78, 64, 92, 80, 70],
+    曹爽: [56, 50, 40, 46, 58], 蔣琬: [60, 40, 84, 90, 82], 費禕: [62, 40, 86, 88, 82], 董允: [30, 20, 74, 84, 74], 姜維: [90, 86, 90, 70, 80],
+    吳懿: [76, 72, 60, 52, 60], 鄧芝: [70, 60, 78, 80, 74], 張翼: [74, 74, 60, 50, 56], 顧雍: [30, 20, 80, 92, 80], 孫登: [40, 30, 70, 76, 86],
+    諸葛恪: [72, 60, 88, 76, 66], 全琮: [74, 70, 60, 60, 60], 呂岱: [78, 70, 66, 70, 66], 公孫淵: [62, 64, 50, 46, 40], 卑衍: [56, 60, 30, 30, 30], 楊祚: [54, 56, 30, 30, 30],
   };
   const STATS = {};
   for (const g of BASE.generals) STATS[g.name] = [g.lead, g.war, g.int, g.pol, g.cha];
@@ -1403,7 +1414,7 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
 
   const COL = { cao: '#3a6ee8', liu: '#2fb84a', sun: '#e8382c', yuans: '#e8c020', yuanshu: '#f08a1e', liubiao: '#1cc0c8',
     ma: '#b0703a', gongsun: '#e858b0', liuzhang: '#8a8f3a', zhanglu: '#7a6ad0', lubu: '#9a48e0', zhangxiu: '#5aa08a', lijue: '#6a5a8a', hansui: '#7a9a3a',
-    tao: '#c27a8e', liuyao: '#4a86b0' };
+    tao: '#c27a8e', liuyao: '#4a86b0', han: '#9c2f4f', huangjin: '#c9a227', dong: '#8a5cc8' };
 
   /* 劇本定義：
    *  factions: [id, 名稱, 君主, 繼承人...]
@@ -1413,6 +1424,151 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
    *  relations: [[甲, 乙, 狀態, 月數]]
    *  events:   本劇本專屬的歷史事件（只在歷史劇本模式發生） */
   const DEFS = [
+    {
+      id: '184', tag: '黃巾 對 漢朝', title: '黃巾之亂', year: 184, month: 2,
+      desc: '「蒼天已死，黃天當立；歲在甲子，天下大吉。」太平道張角聚眾數十萬，頭裹黃巾同時起事。朝廷命何進為大將軍，各地豪傑也紛紛起兵——亂世，從這裡開始。',
+      factions: [['han', '漢朝', '何進', '袁紹'], ['huangjin', '黃巾軍', '張角', '張寶', '張梁'], ['cao', '曹操軍', '曹操'], ['liu', '劉備軍', '劉備'],
+        ['sun', '孫堅軍', '孫堅', '孫策'], ['dong', '董卓軍', '董卓'], ['ma', '馬騰軍', '馬騰']],
+      cities: { 洛陽: ['han', 45000, { gold: 4000 }], 長安: ['han', 25000], 晉陽: ['han', 16000], 襄陽: ['han', 16000],
+        鄴: ['huangjin', 40000], 南皮: ['huangjin', 20000], 平原: ['huangjin', 16000], 北海: ['huangjin', 14000], 許昌: ['huangjin', 28000], 宛: ['huangjin', 20000], 汝南: ['huangjin', 16000],
+        陳留: ['cao', 15000, { defense: 600 }], 北平: ['liu', 9000, { defense: 500 }], 下邳: ['sun', 11000], 天水: ['dong', 20000], 武威: ['ma', 15000] },
+      people: {
+        han: { 洛陽: '何進 袁紹 袁術 王允 盧植 朱儁', 長安: '皇甫嵩', 晉陽: '丁原 呂布 張遼', 襄陽: '劉表 蒯良 蒯越' },
+        huangjin: { 鄴: '張角 張寶 張梁', 南皮: '程遠志 鄧茂', 北海: '管亥 裴元紹 周倉', 許昌: '波才 何儀', 宛: '張曼成 廖化', 汝南: '黃邵' },
+        cao: { 陳留: '曹操 夏侯惇 夏侯淵 曹仁 曹洪 樂進 李典' },
+        liu: { 北平: '劉備 關羽 張飛 簡雍' },
+        sun: { 下邳: '孫堅 孫策 程普 黃蓋 韓當 祖茂' },
+        dong: { 天水: '董卓 李傕 郭汜 華雄 李儒 牛輔 徐榮' },
+        ma: { 武威: '馬騰 韓遂 龐德' },
+      },
+      free: { 鄴: '趙雲 田豐 沮授', 許昌: '荀彧 荀攸 郭嘉 典韋 程昱', 汝南: '許褚', 襄陽: '黃忠 文聘', 江夏: '甘寧', 壽春: '周瑜', 北平: '公孫瓚 田楷', 南皮: '顏良 文醜' },
+      emperor: { name: '漢靈帝', city: '洛陽' },
+      difficulty: { huangjin: 4 }, // 兵多將弱，又被天下共討
+      ranks: { han: 2 },
+      relations: [['han', 'cao', 'alliance'], ['han', 'liu', 'alliance'], ['han', 'sun', 'alliance'], ['han', 'dong', 'alliance']],
+      events: [
+        {
+          id: 'huangjin_rise', title: '蒼天已死', art: 'locusts',
+          cond: { from: [184, 2], alive: ['huangjin'] },
+          effects: [{ do: 'coalition_against', faction: 'huangjin' }],
+          lines: [['張角', '蒼天已死，黃天當立！歲在甲子，天下大吉！'], ['', '三十六方信徒頭裹黃巾，同一天起事，燒官府、殺長吏，旬日之間天下響應，京師震動。'],
+            ['何進', '傳令天下州郡：各自招募義兵，討伐黃巾賊！'], ['', '一紙詔書，讓各地豪傑有了起兵的名分——曹操、孫堅、劉備，都從這裡踏上了亂世。']],
+        },
+        {
+          id: 'oath', title: '桃園之誓',
+          cond: { from: [184, 2], alive: ['liu'], general_faction: { 關羽: 'liu', 張飛: 'liu' } },
+          effects: [{ do: 'loyalty_of', generals: ['關羽', '張飛'], value: 100 }, { do: 'loyalty', faction: 'liu', amount: 5 }],
+          lines: [['', '涿郡城門貼出了招募義兵的榜文。一個織蓆販履的漢子看了，長嘆一聲。'], ['張飛', '大丈夫不與國家出力，何故長嘆？'],
+            ['', '三人在酒店相遇，一見如故。張飛莊後有一座桃園，花開正盛。'],
+            ['劉備', '念劉備、關羽、張飛，雖然異姓，既結為兄弟，則同心協力，救困扶危；上報國家，下安黎庶。'], ['關羽', '不求同年同月同日生——'], ['張飛', '只願同年同月同日死！']],
+        },
+        {
+          id: 'changshe', title: '長社火攻', scene: 'fire', art: 'chibi_fire',
+          cond: { from: [184, 5], alive: ['han', 'huangjin'], owns: { huangjin: ['許昌'] }, general_faction: { 皇甫嵩: 'han' } },
+          effects: [{ do: 'troops_scale', city: '許昌', mult: 0.55 }, { do: 'loyalty', faction: 'huangjin', amount: -10 }],
+          lines: [['', '黃巾大將波才圍皇甫嵩於長社。漢軍兵少，軍中震恐。'], ['皇甫嵩', '兵有奇變，不在眾寡。賊人依草結營，容易起火——今夜正好颳大風！'],
+            ['', '皇甫嵩令士兵每人手持火把登城，城外精兵銜枚而出，縱火大呼，城上舉火呼應。'], ['', '黃巾軍驚亂奔走，正遇上趕來的騎都尉曹操，三面夾擊，斬首數萬級。']],
+        },
+        {
+          id: 'zhangjiao_dies', title: '張角病死', art: 'locusts',
+          cond: { from: [184, 10], alive: ['huangjin'], general_faction: { 張角: 'huangjin' } },
+          effects: [{ do: 'ruler_dies', faction: 'huangjin' }, { do: 'loyalty', faction: 'huangjin', amount: -15 }],
+          lines: [['', '廣宗城中，大賢良師張角病倒了。'], ['張角', '黃天……黃天……'], ['', '張角病死。張寶、張梁繼續率眾抵抗，但黃巾軍從此失去了主心骨。']],
+        },
+        {
+          id: 'lingdi_dies', title: '靈帝駕崩', art: 'emperor',
+          cond: { from: [189, 4], emperor_in: '洛陽' },
+          effects: [{ do: 'emperor_name', name: '漢少帝' }],
+          lines: [['', '中平六年四月，漢靈帝駕崩於南宮。皇子劉辯即位，何太后臨朝。'], ['', '大將軍何進與宦官十常侍之間的仇恨，終於到了要攤牌的時候。']],
+        },
+        {
+          id: 'shichangshi', title: '十常侍之亂', art: 'capital_move',
+          cond: { from: [189, 8], alive: ['han'], general_faction: { 何進: 'han' }, owns: { han: ['洛陽'] } },
+          effects: [{ do: 'die', general: '何進' }],
+          lines: [['袁紹', '大將軍，宦官禍國已久，請召四方猛將進京，以兵威脅迫太后誅殺他們！'], ['陳琳', '這是鼓洪爐燎毛髮。大將軍手握重兵，何必召外兵？'],
+            ['', '何進不聽，召董卓等人進京。消息走漏，何進入宮時被十常侍埋伏斬殺。'], ['袁紹', '（帶兵殺入宮中）凡是沒長鬍子的，一律斬殺！'], ['', '洛陽大亂，宦官挾持少帝出逃北邙山。']],
+        },
+        {
+          id: 'dong_enters', title: '董卓進京', art: 'capital_move',
+          cond: { from: [189, 9], alive: ['dong'], after: ['shichangshi'], city_owner_not: { 洛陽: 'dong' } },
+          effects: [{ do: 'seize', city: '洛陽', faction: 'dong' }, { do: 'emperor_name', name: '漢獻帝' }, { do: 'join', general: '呂布', faction: 'dong', force: true }, { do: 'join', general: '張遼', faction: 'dong', force: true }, { do: 'die', general: '丁原' }],
+          lines: [['', '董卓率西涼兵趕到，在北邙山下迎回少帝，趁亂進駐洛陽。'], ['李肅', '溫侯，這匹赤兔馬日行千里，董公特命我送給你。'],
+            ['', '呂布殺了義父丁原，率并州兵投靠董卓。'], ['董卓', '天子闇弱，不足以奉宗廟。我要廢少帝，立陳留王！'], ['', '陳留王劉協即位，是為漢獻帝。董卓自為相國，劍履上殿，專擅朝政。']],
+        },
+      ],
+    },
+    {
+      id: '235', tag: '魏蜀吳・後三國', title: '星落五丈原', year: 235, month: 1,
+      desc: '諸葛亮病逝五丈原，蜀漢由蔣琬、費禕主政，姜維繼承北伐遺志。魏國曹叡大興宮室，司馬懿的威望日盛；遼東的公孫淵蠢蠢欲動。',
+      ranks: { cao: 3, liu: 3, sun: 3 },
+      emperor: null,
+      factions: [['cao', '魏', '曹叡', '曹芳'], ['liu', '蜀漢', '劉禪'], ['sun', '吳', '孫權', '孫登'], ['gongsun', '燕', '公孫淵']],
+      cities: { 洛陽: ['cao', 45000], 許昌: ['cao', 30000], 長安: ['cao', 45000], 天水: ['cao', 25000], 武威: ['cao', 15000], 陳留: ['cao', 20000], 濮陽: ['cao', 18000],
+        鄴: ['cao', 30000], 南皮: ['cao', 20000], 平原: ['cao', 16000], 北海: ['cao', 15000], 下邳: ['cao', 18000], 壽春: ['cao', 35000], 汝南: ['cao', 18000],
+        宛: ['cao', 20000], 襄陽: ['cao', 30000], 晉陽: ['cao', 15000],
+        成都: ['liu', 50000], 漢中: ['liu', 40000], 永安: ['liu', 20000],
+        建業: ['sun', 45000], 會稽: ['sun', 20000], 柴桑: ['sun', 25000], 江夏: ['sun', 25000], 江陵: ['sun', 30000], 長沙: ['sun', 20000],
+        北平: ['gongsun', 28000] },
+      people: {
+        cao: { 洛陽: '曹叡 曹芳 陳群 劉曄 曹爽 鍾會', 長安: '司馬懿 郭淮 夏侯霸 鄧艾 司馬師 司馬昭', 壽春: '滿寵 王凌', 南皮: '毋丘儉' },
+        liu: { 成都: '劉禪 蔣琬 費禕 董允', 漢中: '姜維 王平 馬岱 吳懿 廖化', 永安: '鄧芝 張翼' },
+        sun: { 建業: '孫權 孫登 諸葛瑾 步騭 顧雍 諸葛恪', 江陵: '陸遜 朱然 全琮', 會稽: '丁奉', 長沙: '呂岱' },
+        gongsun: { 北平: '公孫淵 卑衍 楊祚' },
+      },
+      relations: [['cao', 'liu', 'war'], ['cao', 'sun', 'war'], ['liu', 'sun', 'alliance']],
+      events: [
+        {
+          id: 'jiangwei', title: '姜維繼志', art: 'dingjun',
+          cond: { from: [235, 3], alive: ['liu'], general_faction: { 姜維: 'liu' } },
+          effects: [{ do: 'loyalty', faction: 'liu', amount: 8 }, { do: 'loyalty_of', generals: ['姜維'], value: 100 }],
+          lines: [['', '五丈原的秋風裡，丞相的將星墜落了。'], ['姜維', '丞相臨終前，把畢生所學的兵法都傳給了我……'],
+            ['蔣琬', '伯約，丞相把北伐的遺志交給了你，國中的政務就交給我和文偉。'], ['姜維', '維雖不才，必當繼承丞相遺志，興復漢室，還於舊都！']],
+        },
+        {
+          id: 'caorui_palace', title: '大興宮室', art: 'capital_move',
+          cond: { from: [235, 6], alive: ['cao'], general_faction: { 曹叡: 'cao' } },
+          effects: [{ do: 'city_scale', city: '洛陽', field: 'commerce', mult: 0.85 }, { do: 'loyalty', faction: 'cao', amount: -5 }],
+          lines: [['', '曹叡在洛陽大興土木，修建昭陽殿、太極殿，又築總章觀，高十餘丈。公卿都要背土搬石。'],
+            ['陳群', '陛下，蜀、吳未平，百姓疲弊，應當節省民力啊。'], ['曹叡', '（笑而不答）……王業與宮室，本來就該並建。']],
+        },
+        {
+          id: 'yanwang', title: '公孫淵稱王', art: 'hanzhongwang',
+          cond: { from: [237, 7], alive: ['gongsun', 'cao'], general_faction: { 公孫淵: 'gongsun' } },
+          effects: [{ do: 'rank', faction: 'gongsun', rank: 2 }, { do: 'relation', a: 'gongsun', b: 'cao', state: 'war' }],
+          lines: [['', '公孫淵擊退了魏將毋丘儉，自立為燕王，改元紹漢，設置百官。'], ['公孫淵', '遼東遠在天邊，曹叡又能奈我何？'], ['', '他還派使者聯絡鮮卑，騷擾魏國北方。']],
+        },
+        {
+          id: 'liaodong', title: '司馬懿征遼東', scene: 'field', art: 'yuan_retreat',
+          cond: { from: [238, 1], alive: ['gongsun', 'cao'], after: ['yanwang'], general_faction: { 司馬懿: 'cao' } },
+          effects: [{ do: 'troops_scale', city: '北平', mult: 0.55 }, { do: 'troops', city: '南皮', unit: 'cav', amount: 10000 }],
+          lines: [['曹叡', '遼東四千里，往返要多久？'], ['司馬懿', '去一百日，攻一百日，回一百日，休息六十日。一年足矣。'],
+            ['', '司馬懿率四萬大軍北征。正值大雨，遼水暴漲，諸將請求移營，司馬懿下令「敢言徙者斬」。'], ['', '雨停之後，魏軍築土山、挖地道，晝夜攻城。襄平城中糧盡，人相食。']],
+        },
+        {
+          id: 'caorui_dies', title: '曹叡託孤', art: 'caocao_dies',
+          cond: { from: [239, 1], alive: ['cao'], general_faction: { 曹叡: 'cao' } },
+          effects: [{ do: 'ruler_dies', faction: 'cao' }],
+          lines: [['', '曹叡病重，急召司馬懿入宮。'], ['曹叡', '（握著司馬懿的手，指著八歲的曹芳）死乃可忍，我忍死等你，就是為了把後事託付給你和曹爽……'],
+            ['司馬懿', '陛下不見先帝託付臣給陛下嗎？'], ['', '曹叡駕崩，年僅三十六歲。曹芳即位，曹爽與司馬懿共同輔政。']],
+        },
+        {
+          id: 'gaopingling', title: '高平陵之變', art: 'capital_move',
+          cond: { from: [249, 1], alive: ['cao'], general_faction: { 司馬懿: 'cao', 曹爽: 'cao' } },
+          chooser: 'cao', aiChoice: 0,
+          lines: [['', '曹爽專權十年，把司馬懿架空為太傅。司馬懿稱病不出。'], ['李勝', '（探病回來）太傅病得連粥都喝不下，不足為慮了。'],
+            ['', '正月，曹爽兄弟陪著少帝曹芳出城，到高平陵祭拜先帝。']],
+          choices: [
+            { label: '曹爽出城謁陵（史實）', desc: '司馬懿趁機政變，曹爽一族被誅，司馬氏掌權',
+              effects: [{ do: 'die', general: '曹爽' }, { do: 'loyalty_of', generals: ['司馬懿', '司馬師', '司馬昭'], value: 100 }, { do: 'loyalty', faction: 'cao', amount: -10 }],
+              lines: [['司馬懿', '（披甲上馬）關閉洛陽城門！占據武庫！'], ['桓範', '大將軍挾天子到許昌，號令天下兵馬，誰敢不從？'],
+                ['曹爽', '……我交出兵權，仍可做個富家翁。'], ['', '曹爽投降，不久以謀反罪被誅三族。從此魏國大權落入司馬氏手中。']] },
+            { label: '曹爽留守洛陽', desc: '司馬懿失去機會，帶著兒子們離開朝廷',
+              effects: [{ do: 'leave', general: '司馬懿' }, { do: 'leave', general: '司馬師' }, { do: 'leave', general: '司馬昭' }],
+              lines: [['曹爽', '太傅雖然病了，還是小心為上。我留在城中。'], ['司馬懿', '（長嘆）……時機已失。'], ['', '司馬父子辭官歸隱，魏國朝政暫時安穩，卻也失去了最善戰的統帥。']] },
+          ],
+        },
+      ],
+    },
     {
       id: '194', tag: '呂布 對 曹操', title: '呂布奪兗州', year: 194, month: 5,
       desc: '曹操為報父仇東征徐州，陳宮、張邈趁虛迎呂布入兗州，曹操只剩許昌一地。飛將呂布能否在中原站穩腳跟？徐州的陶謙病重，劉備就在一旁。',
@@ -2270,7 +2426,7 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
       return { id, name, ruler, color: COL[id], heirs, rank: (d.ranks && d.ranks[id]) || 0 };
     });
     for (const f of factions) if (!cities.some((c) => c.owner === f.id)) throw new Error(`劇本 ${d.title}：${f.name} 沒有城`);
-    return { id: d.id, tag: d.tag, title: d.title, year: d.year, month: d.month, desc: d.desc, beginner: !!d.beginner, aptitude: BASE.aptitude,
+    return { id: d.id, tag: d.tag, title: d.title, year: d.year, month: d.month, desc: d.desc, beginner: !!d.beginner, aptitude: BASE.aptitude, difficulty: d.difficulty || null,
       // 天子所在城：沒寫就在許昌（建安年間）；寫 null 表示漢朝已亡
       emperor: d.emperor === undefined ? { name: '漢獻帝', city: '許昌' } : d.emperor,
       factions, cities, roads: BASE.roads, generals, relations: d.relations || [], events: (d.events || []).map((e) => Object.assign({ historical: true }, e)) };
@@ -4273,6 +4429,9 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
         Object.assign(g, { faction: s.cities[g.city].owner, status: 'active', hidden: false, loyalty: 80, formerFaction: null });
         break;
       }
+      case 'emperor_name': // 天子換人（靈帝駕崩、少帝被廢）
+        if (TK.Emperor && TK.Emperor.present(s)) s.emperor.name = e.name;
+        break;
       case 'emperor_move': // 天子移駕（禪讓後無效）
         if (TK.Emperor && TK.Emperor.present(s) && s.cities[e.city]) s.emperor.city = e.city;
         break;
@@ -7423,12 +7582,14 @@ function svg(g, color, mode, t) {
     const sc = TK.SCENARIO;
     const troopsOf = (f) => sc.cities.filter((c) => c.owner === f.id).reduce((a, c) => a + c.troops, 0);
     const diffOf = (troops) => (troops >= 60000 ? 1 : troops >= 40000 ? 2 : troops >= 30000 ? 3 : troops >= 15000 ? 4 : 5);
-    const easiest = Math.min(...sc.factions.map((f) => diffOf(troopsOf(f))));
+    // 劇本可指定難度（例如黃巾軍兵多，但開局就被天下共討）
+    const diffFor = (f) => (sc.difficulty || {})[f.id] || diffOf(troopsOf(f));
+    const easiest = Math.min(...sc.factions.map(diffFor));
     const cards = sc.factions.map((f) => {
       const cities = sc.cities.filter((c) => c.owner === f.id);
       const gens = sc.generals.filter((g) => g.faction === f.id).length;
       const troops = troopsOf(f);
-      const diff = diffOf(troops);
+      const diff = diffFor(f);
       const ruler = Object.assign({ id: f.ruler }, sc.generals.find((g) => g.id === f.ruler));
       const army = Math.max(1, Math.min(4, Math.round(troops / 15000)));
       return {

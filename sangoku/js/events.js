@@ -261,6 +261,9 @@
         Object.assign(g, { faction: s.cities[g.city].owner, status: 'active', hidden: false, loyalty: 80, formerFaction: null });
         break;
       }
+      case 'emperor_name': // 天子換人（靈帝駕崩、少帝被廢）
+        if (TK.Emperor && TK.Emperor.present(s)) s.emperor.name = e.name;
+        break;
       case 'emperor_move': // 天子移駕（禪讓後無效）
         if (TK.Emperor && TK.Emperor.present(s) && s.cities[e.city]) s.emperor.city = e.city;
         break;

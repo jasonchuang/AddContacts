@@ -510,7 +510,7 @@ const jump = (s, y, m) => { s.year = y; s.month = m; };
 
 test('劇本：六個劇本都能開局，每個勢力都有君主與城，AI 跑三年不出錯', () => {
   const T = globalThis.TK;
-  assert.deepStrictEqual(T.SCENARIOS.map((x) => x.id), ['190', '194', '197', '200', '200b', '201', '208', '211', '218', '219', '221']);
+  assert.deepStrictEqual(T.SCENARIOS.map((x) => x.id), ['184', '190', '194', '197', '200', '200b', '201', '208', '211', '218', '219', '221', '235']);
   for (const sc of T.SCENARIOS) {
     withScenario(sc.id, () => {
       const s = E.newGame(null, 7);
@@ -849,6 +849,43 @@ test('三顧茅廬（201）：髀肉之嘆 → 檀溪 → 單福來投 → 走�
     for (const [y, m] of [[202, 9], [203, 3], [203, 4], [203, 6], [203, 8], [203, 9]]) { jump(s, y, m); EV.run(s); }
     assert.strictEqual(s.generals['諸葛亮'].faction, 'liu');
     assert(s.events_done.bowang !== undefined, '博望坡');
+  });
+});
+
+test('黃巾之亂（184）：蒼天已死 → 長社火攻 → 張角病死 → 靈帝駕崩 → 十常侍之亂 → 董卓進京（天子易主）', () => {
+  const EV = globalThis.TK.Events, Em = globalThis.TK.Emperor;
+  withScenario('184', () => {
+    const s = E.newGame('cao', 184);
+    assert(Em.holder(s) === 'han' && s.emperor.name === '漢靈帝', '靈帝在洛陽，漢朝擁立');
+    EV.run(s);
+    assert.strictEqual(globalThis.TK.Diplomacy.stateOf(s, 'cao', 'huangjin'), 'war', '天下共討黃巾');
+    const t0 = s.cities['許昌'].troops;
+    jump(s, 184, 5); EV.run(s);
+    assert(s.cities['許昌'].troops < t0 * 0.6, '長社火攻');
+    jump(s, 184, 10); EV.run(s);
+    assert.strictEqual(s.factions.huangjin.ruler, '張寶', '張角病死，張寶接任');
+    jump(s, 189, 4); EV.run(s);
+    assert.strictEqual(s.emperor.name, '漢少帝');
+    jump(s, 189, 8); EV.run(s);
+    assert.strictEqual(s.factions.han.ruler, '袁紹', '何進被殺，袁紹接掌');
+    jump(s, 189, 9); EV.run(s);
+    assert(Em.holder(s) === 'dong' && s.emperor.name === '漢獻帝', '董卓進京，廢立天子');
+    assert.strictEqual(s.generals['呂布'].faction, 'dong', '呂布殺丁原投董卓');
+  });
+});
+
+test('星落五丈原（235）：姜維繼志 → 公孫淵稱王 → 司馬懿征遼東 → 曹叡託孤 → 高平陵之變（抉擇）', () => {
+  const EV = globalThis.TK.Events;
+  withScenario('235', () => {
+    const s = E.newGame('cao', 235);
+    assert(!globalThis.TK.Emperor.present(s), '漢朝已亡');
+    for (const [y, m] of [[235, 3], [235, 6], [237, 7], [238, 1], [239, 1]]) { jump(s, y, m); EV.run(s); }
+    assert(s.events_done.jiangwei !== undefined && s.factions.gongsun.rank === 2, '姜維繼志、燕王');
+    assert.strictEqual(s.factions.cao.ruler, '曹芳', '曹叡託孤，曹芳即位');
+    jump(s, 249, 1); EV.run(s);
+    assert(s.choices.includes('gaopingling'), '玩家扮演魏國：高平陵之變要抉擇');
+    EV.choose(s, 'gaopingling', 0);
+    assert.strictEqual(s.generals['曹爽'].status, 'dead');
   });
 });
 

@@ -523,12 +523,14 @@
     const sc = TK.SCENARIO;
     const troopsOf = (f) => sc.cities.filter((c) => c.owner === f.id).reduce((a, c) => a + c.troops, 0);
     const diffOf = (troops) => (troops >= 60000 ? 1 : troops >= 40000 ? 2 : troops >= 30000 ? 3 : troops >= 15000 ? 4 : 5);
-    const easiest = Math.min(...sc.factions.map((f) => diffOf(troopsOf(f))));
+    // 劇本可指定難度（例如黃巾軍兵多，但開局就被天下共討）
+    const diffFor = (f) => (sc.difficulty || {})[f.id] || diffOf(troopsOf(f));
+    const easiest = Math.min(...sc.factions.map(diffFor));
     const cards = sc.factions.map((f) => {
       const cities = sc.cities.filter((c) => c.owner === f.id);
       const gens = sc.generals.filter((g) => g.faction === f.id).length;
       const troops = troopsOf(f);
-      const diff = diffOf(troops);
+      const diff = diffFor(f);
       const ruler = Object.assign({ id: f.ruler }, sc.generals.find((g) => g.id === f.ruler));
       const army = Math.max(1, Math.min(4, Math.round(troops / 15000)));
       return {
