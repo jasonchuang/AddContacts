@@ -411,6 +411,34 @@ test('呂布奪兗州：可選 194 劇本扮演曹操；俘虜呂布時演出白
   await ctx.close();
 });
 
+test('高平陵之變：可選 248 劇本扮演司馬氏；249 年正月由玩家抉擇發動政變，奪下洛陽與天子', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await ui.setup(p, '司馬氏', '歷史劇本', '高平陵之變');
+  for (let i = 0; i < 200; i++) {
+    if (await p.$('#cmd-win li:has-text("開墾"):not(.off)') && !(await p.$('.scene'))) break;
+    await p.keyboard.press('Enter');
+    await p.waitForTimeout(120);
+  }
+  assert(await p.evaluate(() => TK.UI.state().scenario === '248'), '沒有開 248 劇本');
+  // 直接跳到李勝探病之後、政變前夕
+  await p.evaluate(() => {
+    const S = TK.UI.state();
+    Object.assign(S, { year: 248, month: 12 });
+    S.events_done.caoshuang = S.events_done.caoshuang || 0;
+    S.events_done.lisheng = 0; S.event_choice = { lisheng: 0 };
+  });
+  await p.click('#status .endturn');
+  for (let i = 0; i < 60 && !(await p.$('.win.choice')); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(150); }
+  assert(await p.$('.win.choice li:has-text("發動政變")'), '沒有高平陵之變抉擇');
+  await shot(p, '18-高平陵之變');
+  await p.click('.win.choice li:has-text("發動政變")');
+  for (let i = 0; i < 40 && (await p.$('.scene')); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(150); }
+  const r = await p.evaluate(() => { const S = TK.UI.state(); return { ly: S.cities['洛陽'].owner, holder: TK.Emperor.holder(S) }; });
+  assert(r.ly === 'sima' && r.holder === 'sima', JSON.stringify(r));
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
 test('新手上手：劇本與勢力有新手推薦；劇情可全部略過；勝算低時出征要確認；統一後顯示戰績', async (b, base) => {
   const { ctx, p } = await open(b, base);
   await p.click('.title-menu li:has-text("新遊戲")');

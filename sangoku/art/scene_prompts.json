@@ -698,6 +698,54 @@
       "file": "shiting.png",
       "scene_zh": "江淮丘陵間的伏擊戰場，倒下的旗幟",
       "prompt": "A hilly forested valley between rivers (Shiting) after an ambush, abandoned wagons and fallen banners along the road, smoke rising, late afternoon light. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "caoshuang",
+      "title": "曹爽專權",
+      "scenario": "248",
+      "file": "caoshuang.png",
+      "scene_zh": "洛陽宮中空蕩的朝堂，御座旁多了一張大將軍的席位",
+      "prompt": "An empty imperial audience hall in Luoyang: a small throne on a high dais with a second large ornate seat placed boldly beside it, piles of memorials on a desk, red pillars, cold afternoon light. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "lisheng",
+      "title": "李勝探病",
+      "scenario": "248",
+      "file": "lisheng.png",
+      "scene_zh": "昏暗的病房，打翻的粥碗與垂下的帷幔",
+      "prompt": "A dim sickroom in an old mansion: a rumpled sickbed behind half-drawn curtains, a spilled bowl of porridge on the floor, medicine jars, a single candle, a slightly open door with winter light. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "huanfan",
+      "title": "桓範之計",
+      "scenario": "248",
+      "file": "huanfan.png",
+      "scene_zh": "洛水浮橋旁的冬日營寨，地上一把被丟下的佩刀",
+      "prompt": "A winter camp beside a pontoon bridge over the Luo River, tents and banners drooping, a discarded sword lying on the frozen ground in the foreground, distant walls of Luoyang under gray sky. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "xiahouba",
+      "title": "夏侯霸奔蜀",
+      "scenario": "248",
+      "file": "xiahouba.png",
+      "scene_zh": "陰平小道陡峭的山谷，雲霧中的棧道",
+      "prompt": "Steep misty mountain gorges with a narrow cliffside plank road, a fallen horse saddle by the path, the trail winding south toward distant green valleys. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "wangling",
+      "title": "王淩之叛",
+      "scenario": "248",
+      "file": "wangling.png",
+      "scene_zh": "淮南的河岸，沿潁水而下的大批戰船",
+      "prompt": "A wide river on the Huainan plain with a large fleet of warships with sails arriving, a small riverside fortress city with its gate open in surrender, gray overcast sky. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "sima_dies",
+      "title": "司馬懿病逝",
+      "scenario": "248",
+      "file": "sima_dies.png",
+      "scene_zh": "夜裡的寢室，一盞孤燈與空著的病榻",
+      "prompt": "A solemn bedchamber at night: an empty deathbed with a folded official robe and a jade tablet laid on it, a single flickering lamp, faint ghostly mist in the shadows. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
     }
   ]
 }

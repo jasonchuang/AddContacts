@@ -16,6 +16,9 @@
   function holder(s) { const c = city(s); return c && c.owner && s.factions[c.owner] && s.factions[c.owner].alive ? c.owner : null; }
   function isHolder(s, fid) { return !!fid && holder(s) === fid; }
   function title(s) { return s.emperor ? s.emperor.name : ''; }
+  // 天子的朝代（預設漢；248 劇本是魏帝曹芳）
+  function dynasty(s) { return (s.emperor && s.emperor.dynasty) || '漢'; }
+  function endText(s) { return dynasty(s) === '漢' ? '漢朝四百年的天下' : `${dynasty(s)}朝的天下`; }
 
   // 挾天子以令諸侯
   function diploBonus(s, fid) { return isHolder(s, fid) ? T().diplo : 0; }
@@ -35,8 +38,8 @@
   function abdicate(s, fid) {
     if (!present(s)) return;
     const name = s.emperor.name;
-    s.emperor = { name, abdicated: true, to: fid };
-    E().addLog(s, `【禪讓】${name}禪位於${E().factionName(s, fid)}，漢朝四百年天下至此告終。`, 'major', []);
+    s.emperor = { name, abdicated: true, to: fid, dynasty: s.emperor.dynasty };
+    E().addLog(s, `【禪讓】${name}禪位於${E().factionName(s, fid)}，${endText(s)}至此告終。`, 'major', []);
   }
 
   // 勅命：停戰詔（命對象與我方停戰）、討逆詔（宣布對象為逆賊）
@@ -159,6 +162,6 @@
     return fired;
   }
 
-  TK.Emperor = { present, city, holder, isHolder, title, diploBonus, recruitBonus, promoteCostMult, promoteKind, envyMult, abdicate,
+  TK.Emperor = { dynasty, endText, present, city, holder, isHolder, title, diploBonus, recruitBonus, promoteCostMult, promoteKind, envyMult, abdicate,
     edictInfo, obeyChance, edict, wandering, welcomeCandidates, canWelcome, welcome, onConquer, monthTick };
 })(globalThis.TK = globalThis.TK || {});

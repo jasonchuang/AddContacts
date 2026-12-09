@@ -1214,8 +1214,8 @@
           const ET = TK.TUNING.emperor;
           playEvents([{ id: 'rand_promote', art: emperor && !abd ? 'emperor' : 'hanzhongwang', title: abd ? '受禪稱帝' : usurp ? '僭號稱帝' : emperor ? '登基稱帝' : r.rank === 2 ? '進位稱王' : '受封為公', scene: 'palace', local: true,
             lines: [
-              ...(abd ? [['', `${S.emperor.name}登上受禪台，捧著玉璽，親手交給${ruler ? ruler.name : '主公'}。`], ['', '漢朝四百年的天下，就此結束。']] : []),
-              ...(usurp ? [['', `漢天子尚在，主公卻自立為帝——天下人都說這是僭號。（諸侯敵意 ×${ET.usurpEnvy}）`]] : []),
+              ...(abd ? [['', `${S.emperor.name}登上受禪台，捧著玉璽，親手交給${ruler ? ruler.name : '主公'}。`], ['', `${TK.Emperor.endText(S)}，就此結束。`]] : []),
+              ...(usurp ? [['', `${TK.Emperor.dynasty(S)}天子尚在，主公卻自立為帝——天下人都說這是僭號。（諸侯敵意 ×${ET.usurpEnvy}）`]] : []),
               ['', `${r.msg}！群臣朝賀，百姓歡騰。`],
               ['', `全體武將忠誠 +${HT.rankLoyalty}、各城民心 +${HT.rankOrder}；戰力與登用成功率提升。`],
               ...(r.rank >= HT.envyRank ? [['', emperor ? '天無二日——各路諸侯對我軍敵意大增，恐怕會聯手來犯。' : '樹大招風，各路諸侯對我軍戒心大增。']] : [])] }])
@@ -1237,7 +1237,7 @@
   // 霸業視窗的天子部分：說明一行＋勅命（擁天子者）或迎奉（天子流離在附近）
   function emperorItems(me, ruler) {
     const Em = TK.Emperor, ET = TK.TUNING.emperor;
-    if (!Em || !Em.present(S)) return { note: S.emperor && S.emperor.abdicated ? `漢朝已亡（${S.emperor.name}已禪位）。` : '', items: [] };
+    if (!Em || !Em.present(S)) return { note: S.emperor && S.emperor.abdicated ? `${TK.Emperor.endText(S).slice(0, 2)}已亡（${S.emperor.name}已禪位）。` : '', items: [] };
     const ec = Em.city(S), hd = Em.holder(S), pct = (v) => Math.round(v * 100) + '%';
     if (Em.wandering(S)) {
       const w = Em.canWelcome(S, me);

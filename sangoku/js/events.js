@@ -218,6 +218,8 @@
     if ((cond.player_not || []).includes(s.player)) return false;
     if (cond.not_state && D().stateOf(s, cond.not_state[0], cond.not_state[1]) === cond.not_state[2]) return false;
     for (const [f, n] of Object.entries(cond.cities_at_most || {})) if (E().citiesOf(s, f).length > n) return false;
+    // 某個抉擇事件選了第幾個選項（choose 會記在 s.event_choice）
+    for (const [id, i] of Object.entries(cond.chose || {})) if ((s.event_choice || {})[id] !== i) return false;
     if (cond.chance && E().rand(s) >= cond.chance) return false;
     return true;
   }
@@ -338,6 +340,20 @@
         else Object.assign(g, { status: 'dead', city: null, ruler: false });
         break;
       }
+      case 'turn': { // 城池連同城中守將一起改投（政變後各地歸附）
+        const c = s.cities[e.city], old = c.owner;
+        if (!alive(s, e.faction) || !old || old === e.faction) break;
+        for (const g of Object.values(s.generals)) {
+          if (g.city === c.id && g.faction === old && g.status === 'active' && !g.ruler) Object.assign(g, { faction: e.faction, loyalty: Math.min(g.loyalty, 75) });
+        }
+        // 君主在城中就退往本國其他城
+        const back = E().citiesOf(s, old).find((x) => x.id !== c.id);
+        for (const g of Object.values(s.generals)) if (g.city === c.id && g.faction === old && g.status === 'active' && back) g.city = back.id;
+        c.owner = e.faction;
+        if (!back) E().destroyFaction(s, old);
+        break;
+      }
+      case 'rename': if (s.factions[e.faction]) s.factions[e.faction].name = e.name; break;
       case 'absorb': if (alive(s, e.faction) && alive(s, e.into)) D().absorb(s, e.into, e.faction); break;
       case 'seize': {
         // 城池易主：原守將退往本國其他城
@@ -476,6 +492,8 @@
     if (!ev || !ev.choices || !ev.choices[idx]) return null;
     if (!auto) s.choices = (s.choices || []).filter((x) => x !== id);
     const c = ev.choices[idx];
+    s.event_choice = s.event_choice || {};
+    s.event_choice[id] = idx;
     for (const e of c.effects || []) apply(s, e);
     E().addLog(s, `【${ev.title}】${c.label}：${c.lines[c.lines.length - 1][1]}`, 'major', []);
     return c;

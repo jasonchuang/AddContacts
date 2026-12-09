@@ -1439,7 +1439,10 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
     // 235 星落五丈原
     曹叡: [70, 50, 84, 86, 80], 曹芳: [30, 20, 40, 40, 50], 劉曄: [40, 30, 90, 72, 60], 夏侯霸: [76, 80, 50, 40, 56], 鄧艾: [92, 80, 90, 80, 70],
     司馬師: [84, 70, 86, 82, 74], 司馬昭: [82, 66, 84, 80, 74], 王凌: [74, 66, 66, 62, 60], 毋丘儉: [78, 72, 68, 62, 64], 鍾會: [78, 64, 92, 80, 70],
-    曹爽: [56, 50, 40, 46, 58], 蔣琬: [60, 40, 84, 90, 82], 費禕: [62, 40, 86, 88, 82], 董允: [30, 20, 74, 84, 74], 姜維: [90, 86, 90, 70, 80],
+    曹爽: [56, 50, 40, 46, 58], 曹羲: [50, 40, 62, 60, 56], 曹訓: [48, 52, 40, 36, 44], 何晏: [20, 18, 78, 66, 64], 鄧颺: [24, 22, 66, 60, 46],
+    丁謐: [26, 24, 72, 64, 40], 李勝: [40, 36, 62, 62, 50], 桓範: [52, 40, 84, 78, 58], 夏侯玄: [70, 60, 82, 80, 86], 蔣濟: [66, 44, 84, 80, 70],
+    高柔: [30, 22, 72, 84, 66], 司馬孚: [50, 40, 76, 82, 78], 王基: [80, 66, 78, 74, 66], 王昶: [78, 62, 74, 76, 64], 諸葛誕: [76, 66, 70, 68, 76],
+    陳泰: [80, 68, 80, 72, 70], 文欽: [76, 84, 42, 30, 44], 孫和: [32, 30, 68, 66, 70], 孫峻: [56, 60, 62, 40, 36], 張嶷: [80, 78, 70, 60, 68], 蔣琬: [60, 40, 84, 90, 82], 費禕: [62, 40, 86, 88, 82], 董允: [30, 20, 74, 84, 74], 姜維: [90, 86, 90, 70, 80],
     吳懿: [76, 72, 60, 52, 60], 鄧芝: [70, 60, 78, 80, 74], 張翼: [74, 74, 60, 50, 56], 顧雍: [30, 20, 80, 92, 80], 孫登: [40, 30, 70, 76, 86],
     諸葛恪: [72, 60, 88, 76, 66], 全琮: [74, 70, 60, 60, 60], 呂岱: [78, 70, 66, 70, 66], 公孫淵: [62, 64, 50, 46, 40], 卑衍: [56, 60, 30, 30, 30], 楊祚: [54, 56, 30, 30, 30],
   };
@@ -1449,7 +1452,7 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
 
   const COL = { cao: '#3a6ee8', liu: '#2fb84a', sun: '#e8382c', yuans: '#e8c020', yuanshu: '#f08a1e', liubiao: '#1cc0c8',
     ma: '#b0703a', gongsun: '#e858b0', liuzhang: '#8a8f3a', zhanglu: '#7a6ad0', lubu: '#9a48e0', zhangxiu: '#5aa08a', lijue: '#6a5a8a', hansui: '#7a9a3a',
-    tao: '#c27a8e', liuyao: '#4a86b0', han: '#9c2f4f', huangjin: '#c9a227', dong: '#8a5cc8' };
+    tao: '#c27a8e', liuyao: '#4a86b0', han: '#9c2f4f', huangjin: '#c9a227', dong: '#8a5cc8', sima: '#6a4cb0' };
 
   /* 劇本定義：
    *  factions: [id, 名稱, 君主, 繼承人...]
@@ -1720,6 +1723,119 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
               effects: [{ do: 'leave', general: '司馬懿' }, { do: 'leave', general: '司馬師' }, { do: 'leave', general: '司馬昭' }],
               lines: [['曹爽', '太傅雖然病了，還是小心為上。我留在城中。'], ['司馬懿', '（長嘆）……時機已失。'], ['', '司馬父子辭官歸隱，魏國朝政暫時安穩，卻也失去了最善戰的統帥。']] },
           ],
+        },
+      ],
+    },
+    {
+      id: '248', tag: '司馬懿 對 曹爽', title: '高平陵之變', year: 248, month: 9,
+      desc: '曹叡死後，大將軍曹爽與太傅司馬懿共同輔佐少帝曹芳。曹爽重用何晏、鄧颺，獨攬朝政；司馬懿稱病不出，暗中等待時機。一場決定魏國命運的政變，即將在洛陽爆發。',
+      ranks: { cao: 2, sima: 1, liu: 3, sun: 3 },
+      emperor: { name: '曹芳', city: '洛陽', dynasty: '魏' },
+      factions: [['cao', '魏', '曹爽', '曹羲', '曹訓'], ['sima', '司馬氏', '司馬懿', '司馬師', '司馬昭'], ['liu', '蜀漢', '劉禪'], ['sun', '吳', '孫權', '孫和']],
+      cities: { 洛陽: ['cao', 42000], 許昌: ['cao', 24000], 長安: ['cao', 34000], 天水: ['cao', 22000], 武威: ['cao', 12000], 陳留: ['cao', 16000],
+        濮陽: ['cao', 15000], 下邳: ['cao', 16000], 壽春: ['cao', 30000], 汝南: ['cao', 16000], 宛: ['cao', 18000], 新野: ['cao', 7000],
+        襄陽: ['cao', 26000], 北平: ['cao', 20000], 北海: ['cao', 12000],
+        晉陽: ['sima', 26000, { defense: 700 }], 鄴: ['sima', 32000], 南皮: ['sima', 18000], 平原: ['sima', 14000],
+        成都: ['liu', 45000], 漢中: ['liu', 38000], 永安: ['liu', 16000],
+        建業: ['sun', 42000], 會稽: ['sun', 18000], 柴桑: ['sun', 22000], 江夏: ['sun', 22000], 江陵: ['sun', 28000], 長沙: ['sun', 18000] },
+      people: {
+        cao: { 洛陽: '曹爽 曹羲 曹訓 何晏 鄧颺 丁謐 李勝 桓範', 長安: '夏侯玄 郭淮 陳泰', 天水: '夏侯霸', 壽春: '王凌 諸葛誕 文欽', 北平: '毋丘儉', 襄陽: '王昶 王基' },
+        sima: { 晉陽: '司馬懿 司馬師 司馬昭 司馬孚 蔣濟 高柔', 鄴: '鄧艾 鍾會' },
+        liu: { 成都: '劉禪 費禕', 漢中: '姜維 王平 廖化 張嶷', 永安: '鄧芝 張翼' },
+        sun: { 建業: '孫權 孫和 諸葛恪 孫峻', 江陵: '朱然', 會稽: '丁奉', 長沙: '呂岱', 柴桑: '全琮' },
+      },
+      loyalty: { 郭淮: 70, 陳泰: 70, 王昶: 70, 王基: 70, 毋丘儉: 75, 諸葛誕: 75 },
+      relations: [['cao', 'sima', 'truce', 30], ['cao', 'liu', 'war'], ['cao', 'sun', 'war'], ['liu', 'sun', 'alliance'], ['sima', 'liu', 'truce', 12]],
+      events: [
+        {
+          id: 'caoshuang', title: '曹爽專權', art: 'capital_move',
+          cond: { from: [248, 9], alive: ['cao', 'sima'], general_faction: { 曹爽: 'cao', 司馬懿: 'sima' } },
+          effects: [{ do: 'loyalty', faction: 'cao', amount: -3 }, { do: 'loyalty_of', generals: ['司馬師', '司馬昭'], value: 100 }],
+          lines: [['', '曹叡臨終時，把八歲的曹芳託付給大將軍曹爽與太傅司馬懿。'], ['何晏', '大將軍，太傅名望太高，不如尊他為太傅——位高而無兵權。'],
+            ['曹爽', '好！尚書台的奏事，以後先送到我這裡。'], ['', '曹爽把弟弟們安插進禁軍，何晏、鄧颺、丁謐把持朝政，洛陽人稱「臺中三狗」。'],
+            ['司馬懿', '（閉門謝客）……我老了，病了。'], ['司馬師', '（暗中蓄養死士三千，散在民間）父親，我們在等什麼？'], ['司馬懿', '等他自己出城的那一天。']],
+        },
+        {
+          id: 'lisheng', title: '李勝探病', art: 'heroes',
+          cond: { from: [248, 11], after: ['caoshuang'], alive: ['cao', 'sima'], general_faction: { 曹爽: 'cao', 司馬懿: 'sima', 李勝: 'cao' } },
+          chooser: 'cao', aiChoice: 0,
+          lines: [['曹爽', '李勝要去荊州上任，順便去向太傅辭行——看看那老頭子是真病還是假病。'],
+            ['', '司馬懿由兩個婢女扶著出來，衣服從手中滑落；指著嘴說渴，婢女端粥來，粥流滿了胸前。'],
+            ['李勝', '太傅，我這次是回本州（荊州）。'], ['司馬懿', '……并州？并州靠近胡人，要好好防備啊。'], ['李勝', '是荊州，不是并州。'],
+            ['司馬懿', '（喘著氣）我年老神昏，聽不懂你的話……我死之後，兩個兒子就託付給你了。'], ['', '李勝回去向曹爽報告。']],
+          choices: [
+            { label: '太傅已不足慮（史實）', desc: '曹爽放下戒心——司馬懿在等的就是這個',
+              effects: [{ do: 'loyalty', faction: 'cao', amount: 3 }],
+              lines: [['李勝', '太傅只剩一口氣，形神已離，不足為慮了。'], ['曹爽', '（大笑）好！從此高枕無憂。'], ['', '同一天晚上，司馬懿從病榻上坐了起來。']] },
+            { label: '這是裝病，多加提防', desc: '不會有政變，但兩家撕破臉，直接開戰',
+              effects: [{ do: 'troops', city: '洛陽', unit: 'cav', amount: 8000 }, { do: 'relation', a: 'cao', b: 'sima', state: 'war' }],
+              lines: [['桓範', '粥流滿胸、并州荊州都聽錯——裝得太像了，反而可疑。'], ['曹爽', '……傳令禁軍日夜守城，撤了太傅的儀衛！'],
+                ['司馬懿', '（擲下藥碗）被看穿了。師兒、昭兒，回晉陽，起兵！']] },
+          ],
+        },
+        {
+          id: 'gaopingling', title: '高平陵之變', art: 'capital_move',
+          cond: { from: [249, 1], chose: { lisheng: 0 }, alive: ['cao', 'sima'], owns: { cao: ['洛陽'] }, general_faction: { 曹爽: 'cao', 司馬懿: 'sima' } },
+          chooser: 'sima', aiChoice: 0,
+          lines: [['', '嘉平元年正月，曹爽兄弟陪著少帝曹芳出城，到高平陵祭拜先帝。洛陽城中空虛。'],
+            ['司馬師', '父親，三千死士已在司馬門外集結。'], ['蔣濟', '太傅若要動手，老臣願隨太傅出城，屯兵洛水浮橋。']],
+          choices: [
+            { label: '發動政變（史實）', desc: '關閉城門、占據武庫，奪下洛陽——兩家正式決裂',
+              effects: [{ do: 'seize', city: '洛陽', faction: 'sima' }, { do: 'relocate', general: '司馬懿', city: '洛陽' }, { do: 'relocate', general: '司馬師', city: '洛陽' },
+                { do: 'relocate', general: '蔣濟', city: '洛陽' }, { do: 'relation', a: 'cao', b: 'sima', state: 'war' }],
+              lines: [['司馬懿', '（披甲上馬）關閉洛陽各城門！占據武庫！'], ['司馬師', '（率兵屯司馬門，部署嚴整）'], ['司馬懿', '……這孩子，果然可以。'],
+                ['', '司馬懿上奏郭太后，列舉曹爽的罪狀，請罷免曹爽兄弟的兵權。消息傳到高平陵，曹爽驚慌失措。']] },
+            { label: '繼續隱忍', desc: '不冒險，司馬氏與曹爽維持表面和平',
+              effects: [{ do: 'loyalty', faction: 'sima', amount: -5 }],
+              lines: [['司馬懿', '……還不是時候。'], ['司馬師', '父親！錯過今日，還要等多久？'], ['', '曹爽一行平安回城，對此毫不知情。']] },
+          ],
+        },
+        {
+          id: 'huanfan', title: '桓範之計', art: 'yuan_retreat',
+          cond: { chose: { gaopingling: 0 }, alive: ['cao', 'sima'], general_faction: { 曹爽: 'cao' } },
+          chooser: 'cao', aiChoice: 0,
+          lines: [['', '大司農桓範騙開洛陽城門，奔到曹爽營中。'], ['司馬懿', '（得知後）智囊往矣！'], ['蔣濟', '劣馬戀棧豆，曹爽一定用不上他的計策。'],
+            ['桓範', '大將軍挾天子到許昌，號令四方兵馬，誰敢不從？大司農的印就在我身上，糧草也不用愁！'],
+            ['', '司馬懿派人傳話：只要交出兵權，絕不加害，並指洛水為誓。']],
+          choices: [
+            { label: '交出兵權（史實）', desc: '曹爽一黨被誅，各城連同守將歸附司馬氏；曹氏殘部由繼任者領導',
+              effects: [...['曹羲', '曹訓', '何晏', '鄧颺', '丁謐', '李勝', '桓範'].map((n) => ({ do: 'die', general: n })),
+                ...['許昌', '陳留', '濮陽', '宛', '新野', '汝南', '下邳', '北海', '北平', '襄陽', '武威'].map((c) => ({ do: 'turn', city: c, faction: 'sima' })),
+                { do: 'die', general: '曹爽' }, { do: 'rename', faction: 'cao', name: '曹氏舊部' }],
+              lines: [['曹爽', '（擲刀於地）太傅不過是要奪我的權。我交出兵權，回家還能做個富家翁。'],
+                ['桓範', '（痛哭）曹子丹（曹真）一世英雄，怎麼生出你們這群豬牛兄弟！我今天也要被你們連累滅族了！'],
+                ['', '幾天後，曹爽、曹羲、何晏、鄧颺、丁謐、李勝、桓範被以謀反罪誅殺三族。洛水之誓，言猶在耳。'],
+                ['', '各地州郡紛紛歸附太傅。只有關西與淮南，還有不服司馬氏的人。']] },
+            { label: '挾天子奔許昌（桓範之計）', desc: '帶著曹芳退守許昌，以天子之名討伐司馬懿——魏國內戰',
+              effects: [{ do: 'relocate', general: '曹爽', city: '許昌' }, { do: 'relocate', general: '曹羲', city: '許昌' }, { do: 'relocate', general: '桓範', city: '許昌' },
+                { do: 'emperor_move', city: '許昌' }, { do: 'troops', city: '許昌', unit: 'cav', amount: 10000 }, { do: 'loyalty', faction: 'cao', amount: 5 }],
+              lines: [['曹爽', '（拔劍）好！我有天子在手，司馬懿就是逆賊！'], ['桓範', '連夜南下，天明就到許昌！'],
+                ['', '曹爽奉著曹芳退入許昌，發詔書討伐司馬懿。'], ['司馬懿', '（望著南方）……那個蠢材，竟然聽了。']] },
+          ],
+        },
+        {
+          id: 'xiahouba', title: '夏侯霸奔蜀', art: 'dingjun',
+          cond: { chose: { huanfan: 0 }, after_gap: { huanfan: 2 }, alive: ['liu'], general_faction: { 夏侯霸: 'cao' } },
+          effects: [{ do: 'join', general: '夏侯霸', faction: 'liu', force: true }, { do: 'relocate', general: '夏侯霸', city: '漢中' }, { do: 'loyalty_of', generals: ['夏侯霸'], value: 90 }],
+          lines: [['夏侯霸', '曹爽一死，司馬氏下一個要殺的就是我們夏侯家……'], ['', '夏侯霸翻越陰平小道，在山谷中迷路斷糧，殺馬步行，終於投奔蜀漢。'],
+            ['劉禪', '（指著自己的兒子）你父親是在亂軍中遇害的，不是我先父殺的。這孩子也是夏侯家的外甥啊。'],
+            ['姜維', '仲權，魏國如今由司馬氏掌權，他們會不會對外用兵？'], ['夏侯霸', '有一個叫鍾會的年輕人，將來必是吳、蜀的大患。']],
+        },
+        {
+          id: 'wangling', title: '王淩之叛', art: 'yuan_retreat',
+          cond: { from: [251, 1], player_not: ['cao'], alive: ['cao', 'sima'], owns: { cao: ['壽春'] }, general_faction: { 王凌: 'cao', 司馬懿: 'sima' } },
+          effects: [{ do: 'turn', city: '壽春', faction: 'sima' }, { do: 'die', general: '王凌' }],
+          lines: [['王凌', '少帝闇弱，受制於司馬氏。我要迎立楚王曹彪，在許昌另立朝廷！'],
+            ['', '司馬懿得到密報，親率大軍沿潁水南下，九天就到了淮南。王淩措手不及，自縛出迎。'],
+            ['王凌', '太傅只要寫一封短信召我，我難道敢不來嗎？何必親自帶兵？'], ['司馬懿', '因為你不是一封短信就肯來的人。'],
+            ['', '王淩在押往洛陽的路上，經過賈逵廟，大呼：「賈梁道！我王淩才是忠於魏國的人啊！」當夜飲藥而死。']],
+        },
+        {
+          id: 'sima_dies', title: '司馬懿病逝', art: 'caocao_dies',
+          cond: { from: [251, 8], alive: ['sima'], general_faction: { 司馬懿: 'sima' } },
+          effects: [{ do: 'die', general: '司馬懿' }],
+          lines: [['', '這年夏天，司馬懿病倒了。夜裡，他夢見賈逵、王淩站在床前。'], ['司馬懿', '師兒、昭兒……我一生謹慎，事魏四代，你們要好自為之。'],
+            ['', '司馬懿病逝，年七十三。長子司馬師繼承父業。從此，曹家的天下一步一步走向司馬氏。']],
         },
       ],
     },
@@ -4550,6 +4666,8 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
     if ((cond.player_not || []).includes(s.player)) return false;
     if (cond.not_state && D().stateOf(s, cond.not_state[0], cond.not_state[1]) === cond.not_state[2]) return false;
     for (const [f, n] of Object.entries(cond.cities_at_most || {})) if (E().citiesOf(s, f).length > n) return false;
+    // 某個抉擇事件選了第幾個選項（choose 會記在 s.event_choice）
+    for (const [id, i] of Object.entries(cond.chose || {})) if ((s.event_choice || {})[id] !== i) return false;
     if (cond.chance && E().rand(s) >= cond.chance) return false;
     return true;
   }
@@ -4670,6 +4788,20 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
         else Object.assign(g, { status: 'dead', city: null, ruler: false });
         break;
       }
+      case 'turn': { // 城池連同城中守將一起改投（政變後各地歸附）
+        const c = s.cities[e.city], old = c.owner;
+        if (!alive(s, e.faction) || !old || old === e.faction) break;
+        for (const g of Object.values(s.generals)) {
+          if (g.city === c.id && g.faction === old && g.status === 'active' && !g.ruler) Object.assign(g, { faction: e.faction, loyalty: Math.min(g.loyalty, 75) });
+        }
+        // 君主在城中就退往本國其他城
+        const back = E().citiesOf(s, old).find((x) => x.id !== c.id);
+        for (const g of Object.values(s.generals)) if (g.city === c.id && g.faction === old && g.status === 'active' && back) g.city = back.id;
+        c.owner = e.faction;
+        if (!back) E().destroyFaction(s, old);
+        break;
+      }
+      case 'rename': if (s.factions[e.faction]) s.factions[e.faction].name = e.name; break;
       case 'absorb': if (alive(s, e.faction) && alive(s, e.into)) D().absorb(s, e.into, e.faction); break;
       case 'seize': {
         // 城池易主：原守將退往本國其他城
@@ -4808,6 +4940,8 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
     if (!ev || !ev.choices || !ev.choices[idx]) return null;
     if (!auto) s.choices = (s.choices || []).filter((x) => x !== id);
     const c = ev.choices[idx];
+    s.event_choice = s.event_choice || {};
+    s.event_choice[id] = idx;
     for (const e of c.effects || []) apply(s, e);
     E().addLog(s, `【${ev.title}】${c.label}：${c.lines[c.lines.length - 1][1]}`, 'major', []);
     return c;
@@ -5018,6 +5152,9 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
   function holder(s) { const c = city(s); return c && c.owner && s.factions[c.owner] && s.factions[c.owner].alive ? c.owner : null; }
   function isHolder(s, fid) { return !!fid && holder(s) === fid; }
   function title(s) { return s.emperor ? s.emperor.name : ''; }
+  // 天子的朝代（預設漢；248 劇本是魏帝曹芳）
+  function dynasty(s) { return (s.emperor && s.emperor.dynasty) || '漢'; }
+  function endText(s) { return dynasty(s) === '漢' ? '漢朝四百年的天下' : `${dynasty(s)}朝的天下`; }
 
   // 挾天子以令諸侯
   function diploBonus(s, fid) { return isHolder(s, fid) ? T().diplo : 0; }
@@ -5037,8 +5174,8 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
   function abdicate(s, fid) {
     if (!present(s)) return;
     const name = s.emperor.name;
-    s.emperor = { name, abdicated: true, to: fid };
-    E().addLog(s, `【禪讓】${name}禪位於${E().factionName(s, fid)}，漢朝四百年天下至此告終。`, 'major', []);
+    s.emperor = { name, abdicated: true, to: fid, dynasty: s.emperor.dynasty };
+    E().addLog(s, `【禪讓】${name}禪位於${E().factionName(s, fid)}，${endText(s)}至此告終。`, 'major', []);
   }
 
   // 勅命：停戰詔（命對象與我方停戰）、討逆詔（宣布對象為逆賊）
@@ -5161,7 +5298,7 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
     return fired;
   }
 
-  TK.Emperor = { present, city, holder, isHolder, title, diploBonus, recruitBonus, promoteCostMult, promoteKind, envyMult, abdicate,
+  TK.Emperor = { dynasty, endText, present, city, holder, isHolder, title, diploBonus, recruitBonus, promoteCostMult, promoteKind, envyMult, abdicate,
     edictInfo, obeyChance, edict, wandering, welcomeCandidates, canWelcome, welcome, onConquer, monthTick };
 })(globalThis.TK = globalThis.TK || {});
 
@@ -8437,8 +8574,8 @@ function svg(g, color, mode, t) {
           const ET = TK.TUNING.emperor;
           playEvents([{ id: 'rand_promote', art: emperor && !abd ? 'emperor' : 'hanzhongwang', title: abd ? '受禪稱帝' : usurp ? '僭號稱帝' : emperor ? '登基稱帝' : r.rank === 2 ? '進位稱王' : '受封為公', scene: 'palace', local: true,
             lines: [
-              ...(abd ? [['', `${S.emperor.name}登上受禪台，捧著玉璽，親手交給${ruler ? ruler.name : '主公'}。`], ['', '漢朝四百年的天下，就此結束。']] : []),
-              ...(usurp ? [['', `漢天子尚在，主公卻自立為帝——天下人都說這是僭號。（諸侯敵意 ×${ET.usurpEnvy}）`]] : []),
+              ...(abd ? [['', `${S.emperor.name}登上受禪台，捧著玉璽，親手交給${ruler ? ruler.name : '主公'}。`], ['', `${TK.Emperor.endText(S)}，就此結束。`]] : []),
+              ...(usurp ? [['', `${TK.Emperor.dynasty(S)}天子尚在，主公卻自立為帝——天下人都說這是僭號。（諸侯敵意 ×${ET.usurpEnvy}）`]] : []),
               ['', `${r.msg}！群臣朝賀，百姓歡騰。`],
               ['', `全體武將忠誠 +${HT.rankLoyalty}、各城民心 +${HT.rankOrder}；戰力與登用成功率提升。`],
               ...(r.rank >= HT.envyRank ? [['', emperor ? '天無二日——各路諸侯對我軍敵意大增，恐怕會聯手來犯。' : '樹大招風，各路諸侯對我軍戒心大增。']] : [])] }])
@@ -8460,7 +8597,7 @@ function svg(g, color, mode, t) {
   // 霸業視窗的天子部分：說明一行＋勅命（擁天子者）或迎奉（天子流離在附近）
   function emperorItems(me, ruler) {
     const Em = TK.Emperor, ET = TK.TUNING.emperor;
-    if (!Em || !Em.present(S)) return { note: S.emperor && S.emperor.abdicated ? `漢朝已亡（${S.emperor.name}已禪位）。` : '', items: [] };
+    if (!Em || !Em.present(S)) return { note: S.emperor && S.emperor.abdicated ? `${TK.Emperor.endText(S).slice(0, 2)}已亡（${S.emperor.name}已禪位）。` : '', items: [] };
     const ec = Em.city(S), hd = Em.holder(S), pct = (v) => Math.round(v * 100) + '%';
     if (Em.wandering(S)) {
       const w = Em.canWelcome(S, me);
@@ -9382,6 +9519,6 @@ function svg(g, color, mode, t) {
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
-<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/12/9 12:18</div>
+<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/12/9 16:02</div>
 </body>
 </html>
