@@ -952,21 +952,26 @@ test('高平陵之變（248）：曹爽專權 → 李勝探病 → 政變 → �
     EV.choose(s, 'gaopingling', 0);
     assert.strictEqual(s.cities['洛陽'].owner, 'sima', '奪下洛陽');
     assert(Em.isHolder(s, 'sima'), '天子落入司馬氏手中');
-    assert.strictEqual(D.stateOf(s, 'cao', 'sima'), 'war');
+    assert.strictEqual(D.stateOf(s, 'cao', 'sima'), 'truce', '洛水對峙，曹爽不會馬上反攻');
     jump(s, 249, 2); EV.run(s);
     assert.strictEqual(s.event_choice.huanfan, 0, '電腦曹爽交出兵權');
     assert.strictEqual(s.generals['曹爽'].status, 'dead');
     assert.strictEqual(s.generals['何晏'].status, 'dead');
     assert.strictEqual(s.cities['許昌'].owner, 'sima');
     assert.strictEqual(s.generals['王昶'].faction, 'sima', '襄陽守將連城歸附');
+    assert.strictEqual(s.cities['長安'].owner, 'sima', '郭淮奉詔，長安歸附');
+    assert.strictEqual(s.generals['夏侯玄'].city, '天水', '夏侯玄退到天水');
+    assert.strictEqual(D.stateOf(s, 'cao', 'sima'), 'truce', '殘部表面服從');
     assert(s.factions.cao.alive && s.factions.cao.name === '曹氏舊部', '曹氏殘部仍在');
     jump(s, 249, 4); EV.run(s);
     assert.strictEqual(s.generals['夏侯霸'].faction, 'liu', '夏侯霸奔蜀');
     jump(s, 251, 1); EV.run(s);
     assert.strictEqual(s.cities['壽春'].owner, 'sima', '王淩之叛平定');
     assert.strictEqual(s.generals['王凌'].status, 'dead');
+    assert.strictEqual(D.stateOf(s, 'cao', 'sima'), 'war', '王淩起兵後開戰');
     jump(s, 251, 8); EV.run(s);
     assert.strictEqual(s.factions.sima.ruler, '司馬師', '司馬師繼承父業');
+    assert.strictEqual(s.factions.sima.name, '司馬氏', '家族名不會改成「司馬師軍」');
     // 擁天子稱帝：魏朝告終
     Em.abdicate(s, 'sima');
     assert(s.log.some((l) => (l.text || l.msg || String(l)).includes('魏朝的天下')), '禪讓文字是魏朝');
@@ -984,6 +989,7 @@ test('高平陵之變（248）：曹爽專權 → 李勝探病 → 政變 → �
     assert.strictEqual(s.emperor.city, '許昌');
     assert(Em.isHolder(s, 'cao'), '曹爽仍擁天子');
     assert.strictEqual(s.generals['曹爽'].city, '許昌');
+    assert.strictEqual(D.stateOf(s, 'cao', 'sima'), 'war', '魏國內戰');
   });
   withScenario('248', () => {
     // 玩家扮演曹爽：識破裝病，不會政變，直接開戰
