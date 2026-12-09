@@ -642,6 +642,62 @@
       "file": "gaopingling.png",
       "scene_zh": "清晨關閉的洛陽城門與武庫",
       "prompt": "The massive gates of Luoyang closing at dawn, armored guards as distant silhouettes on the walls, an armory building nearby, cold winter morning mist, tense atmosphere. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "chushibiao",
+      "title": "出師表",
+      "scenario": "228",
+      "file": "chushibiao.png",
+      "scene_zh": "成都宮殿，案上攤開的奏表與燭光",
+      "prompt": "A solemn Shu-Han palace hall in Chengdu at dawn, a long memorial scroll unrolled on a lacquered desk with brush and ink, candles burning low, banners of a departing army visible through the open doors. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "xincheng",
+      "title": "新城之戰",
+      "scenario": "228",
+      "file": "xincheng.png",
+      "scene_zh": "山間小城被急行軍包圍，晨霧",
+      "prompt": "A small walled mountain town (Xincheng) surrounded by a fast-arriving army camp at dawn, mist in the valleys, siege ladders being raised, tense quiet before an assault. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "jiangwei_join",
+      "title": "天水麒麟兒",
+      "scenario": "228",
+      "file": "jiangwei_join.png",
+      "scene_zh": "隴右高原上的天水城，秋草",
+      "prompt": "A frontier walled city (Tianshui) on the high loess plateau of Longyou, golden autumn grass, wide sky, distant mountains, a lone gate standing open. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "jieting",
+      "title": "街亭之戰",
+      "scenario": "228",
+      "file": "jieting.png",
+      "scene_zh": "孤山上的營寨，山下乾涸的河道",
+      "prompt": "A lonely hill with an army camp on its summit, a dry riverbed and the only water source at the foot of the hill cut off, dusty plain, harsh midday sun. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "kongcheng",
+      "title": "空城計",
+      "scenario": "228",
+      "file": "kongcheng.png",
+      "scene_zh": "城門大開的小城，城樓上的琴與香爐",
+      "prompt": "A small city with its gates wide open and empty streets swept clean, on top of the gate tower a guqin zither and an incense burner on a low table, calm evening light. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "masu",
+      "title": "揮淚斬馬謖",
+      "scenario": "228",
+      "file": "masu.png",
+      "scene_zh": "軍營中的刑場，風中的白幡",
+      "prompt": "A military camp courtyard prepared for an execution, white banners fluttering in the wind, a lone wooden platform, grey overcast sky, sorrowful mood. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "shiting",
+      "title": "石亭之戰",
+      "scenario": "228",
+      "file": "shiting.png",
+      "scene_zh": "江淮丘陵間的伏擊戰場，倒下的旗幟",
+      "prompt": "A hilly forested valley between rivers (Shiting) after an ambush, abandoned wagons and fallen banners along the road, smoke rising, late afternoon light. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
     }
   ]
 }

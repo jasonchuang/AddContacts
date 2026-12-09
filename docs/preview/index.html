@@ -520,10 +520,12 @@ body.mobile .win-foot .act { font-size: 17px; white-space: nowrap; padding: 0 8p
 .battle .orders .obtn:hover { border-color: var(--red); background: #fff1e0; }
 .battle .orders .o-chance { width: 100%; margin-bottom: 8px; flex-direction: row; justify-content: center; gap: 14px; border: 2px solid #d0661c; background: linear-gradient(#fff4e0, #ffe2bd); animation: chance-pulse 1.2s ease-in-out infinite; }
 .battle .orders .o-chance.o-ambush { border-color: #3d7a3d; background: linear-gradient(#f1f8e8, #d9ecc6); }
+.battle .orders .o-chance.o-flood { border-color: #2a6aa8; background: linear-gradient(#e8f3fc, #c9e2f6); }
 .battle .orders .o-chance small { color: #8a4a14; font-size: 13px; }
 .battle .orders .ochance { color: #b5531a; font-weight: bold; }
 @keyframes chance-pulse { 50% { box-shadow: 0 0 0 4px rgba(208, 102, 28, 0.25); } }
-.battlefield.fx-fire::after, .battlefield.fx-ambush::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 5; animation: fx-flash 1.1s ease-out forwards; }
+.battlefield.fx-flood::after { background: linear-gradient(180deg, transparent 30%, rgba(40, 110, 170, 0.45) 70%, rgba(20, 70, 130, 0.6)); }
+.battlefield.fx-fire::after, .battlefield.fx-ambush::after, .battlefield.fx-flood::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 5; animation: fx-flash 1.1s ease-out forwards; }
 .battlefield.fx-fire::after { background: radial-gradient(ellipse at 70% 70%, rgba(255, 140, 30, 0.75), rgba(200, 40, 0, 0.35) 55%, transparent 80%); }
 .battlefield.fx-ambush::after { background: linear-gradient(90deg, rgba(20, 50, 20, 0.55), transparent 30%, transparent 70%, rgba(20, 50, 20, 0.55)); }
 @keyframes fx-flash { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
@@ -906,6 +908,28 @@ body.mobile .sfx .ambusher { width: 30px; height: 30px; margin-left: -15px; }
 body.mobile .sfx .qmark { font-size: 24px; }
 body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * var(--s, 1)); margin: -13px 0 0 -8px; }
 
+/* 水攻（#17）：浪頭推進、水面上升、浪花，敵陣下沉搖晃 */
+.sfx .wave, .sfx .waterbody { width: 52%; height: 70%; animation-duration: 1.5s; animation-timing-function: cubic-bezier(.3, .7, .4, 1); }
+.sfx .wave { background: linear-gradient(90deg, rgba(230, 245, 255, 0), rgba(230, 245, 255, .9) 45%, rgba(120, 180, 225, .8) 60%, rgba(60, 130, 190, 0) 100%);
+  border-radius: 40% 40% 0 0; filter: blur(1px); animation-name: sfx-wave; }
+.sfx .wave.from-r { animation-name: sfx-wave-r; }
+@keyframes sfx-wave { 0% { opacity: 0; transform: translateX(-60%) scaleY(.4); } 20% { opacity: 1; } 70% { opacity: .9; transform: translateX(10%) scaleY(1); } 100% { opacity: 0; transform: translateX(30%) scaleY(.8); } }
+@keyframes sfx-wave-r { 0% { opacity: 0; transform: translateX(60%) scaleY(.4); } 20% { opacity: 1; } 70% { opacity: .9; transform: translateX(-10%) scaleY(1); } 100% { opacity: 0; transform: translateX(-30%) scaleY(.8); } }
+.sfx .waterbody { top: auto !important; bottom: 0; height: 0; overflow: visible; background: linear-gradient(180deg, rgba(150, 205, 240, .7), rgba(40, 100, 160, .82));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  animation-name: sfx-water; animation-duration: 1.6s; }
+/* 水面的波浪：一排白色浪花左右湧動 */
+.sfx .waterbody::before { content: ''; position: absolute; left: 0; right: 0; top: -9px; height: 18px;
+  background: radial-gradient(ellipse 14px 9px at 50% 100%, rgba(235, 248, 255, .95) 60%, transparent 64%) 0 0 / 26px 18px repeat-x;
+  animation: sfx-crest .5s linear infinite; }
+@keyframes sfx-crest { to { background-position: 26px 0; } }
+@keyframes sfx-water { 0% { height: 0; opacity: .9; } 45% { height: 58%; } 75% { height: 52%; opacity: .9; } 100% { height: 40%; opacity: 0; } }
+.sfx .splash { width: 8px; height: 14px; margin-left: -4px; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; background: rgba(225, 242, 255, .95); box-shadow: 0 0 4px rgba(255, 255, 255, .9); animation: sfx-splash .8s ease-out both; }
+@keyframes sfx-splash { 0% { opacity: 0; transform: translateY(0) scale(.5); } 30% { opacity: 1; transform: translateY(-26px) scale(1); } 100% { opacity: 0; transform: translateY(6px) scale(.6); } }
+.units.flooded { animation: sfx-sink 1.5s ease-in-out both; }
+@keyframes sfx-sink { 0%, 100% { translate: 0 0; } 30% { translate: 0 10px; rotate: -1.5deg; } 60% { translate: 0 14px; rotate: 1.5deg; } }
+.sfx-stamp.water { background: rgba(30, 90, 150, .88); }
+
 </style>
 </head>
 <body>
@@ -1089,6 +1113,11 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
       fireDry: 1.4,            // 秋冬（九月～二月）天乾物燥，火攻良機倍率
       fireRain: 0.5,           // 夏季（五～七月）多雨，火攻良機倍率
       ambushMountain: 1.8,     // 山地城市伏兵良機倍率
+      floodBase: 0.06,         // 水攻良機基本機率（再加上特技的 flood）
+      floodRiver: 2.2,         // 沿江城市水攻良機倍率
+      floodPlain: 0.35,        // 不沿江的城市水攻良機倍率（只能引河灌城，機會少）
+      floodRain: 1.8,          // 雨季（六～九月）江河暴漲，水攻良機倍率
+      floodDry: 0.3,           // 冬季（十一～二月）水枯，水攻良機倍率
       chanceMax: 0.6,          // 每段良機機率上限
       hitBase: 0.55,           // 發動成功率基準
       hitInt: 0.006,           // 我方智略每高於敵方 1 點，成功率增加
@@ -1098,6 +1127,8 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
       fireWall: 40,            // 火攻成功（攻方）：城防再減少
       ambushDealt: 2.2,        // 伏兵成功：該回合對敵傷害倍率
       ambushTaken: 0.6,        // 伏兵成功：該回合我方損失倍率
+      floodDealt: 2.8,         // 水攻成功：該回合對敵傷害倍率
+      floodWall: 80,           // 水攻成功（攻方）：城防再減少（大水泡壞城牆）
       failTaken: 1.35,         // 發動失敗：該回合我方損失倍率
     },
     // ---------- 武將特技（誰有哪個特技寫在 data.js 的 SKILL_OF）----------
@@ -1111,9 +1142,9 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
       鬼謀: { scheme: 0.18, ambush: 0.15 }, 毒士: { scheme: 0.12, ambush: 0.2 }, 王佐: { gov: 1.5, scheme: 0.05 },
       謀主: { scheme: 0.12 }, 奇謀: { scheme: 0.1, ambush: 0.15 }, 軍略: { scheme: 0.1, atk: 1.05 }, 智囊: { scheme: 0.12 },
       剛直: { scheme: 0.1, def: 1.1 }, 監軍: { scheme: 0.08, def: 1.1 }, 鐵膽: { def: 1.15 }, 遠見: { recruit: 0.12, scheme: 0.05 },
-      奸雄: { atk: 1.1, recruit: 0.12 }, 仁德: { benevolence: 0.5, recruit: 0.1 }, 制衡: { def: 1.1, benevolence: 0.7 },
+      奸雄: { atk: 1.1, recruit: 0.12, flood: 0.1 }, 仁德: { benevolence: 0.5, recruit: 0.1 }, 制衡: { def: 1.1, benevolence: 0.7 },
       小霸王: { atk: 1.25, duel: 5 }, 江東虎: { atk: 1.15, duel: 4 }, 名門: { recruit: 0.1, def: 1.05 },
-      威震: { atk: 1.15, duel: 6, awe: 0.06 }, 咆哮: { atk: 1.1, duel: 8, awe: 0.05 }, 單騎: { duel: 6, escape: 1, atk: 1.05 },
+      威震: { atk: 1.15, duel: 6, awe: 0.06, flood: 0.25 }, 咆哮: { atk: 1.1, duel: 8, awe: 0.05 }, 單騎: { duel: 6, escape: 1, atk: 1.05 },
       飛將: { atk: 1.3, duel: 10 }, 錦馬: { charge: 0.4, duel: 5 }, 虎痴: { duel: 6, def: 1.1 }, 惡來: { duel: 6, def: 1.15 },
       神射: { volley: 0.4, duel: 3 }, 神速: { atk: 1.1, rush: 0.3 }, 剛烈: { atk: 1.1, duel: 4 }, 遼來: { awe: 0.08, atk: 1.15 },
       奇襲: { ambush: 0.25, atk: 1.05 }, 白衣: { ambush: 0.25, scheme: 0.05 }, 狂骨: { atk: 1.15 }, 治軍: { sturdy: 0.12, def: 1.05 },
@@ -1195,7 +1226,8 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
     c('汝南', 665, 495, 'yuanshu', 15000, 700, 10000, 300000, 520, 400, 380, 60),
     c('壽春', 775, 485, 'yuanshu', 20000, 1300, 14000, 380000, 560, 560, 480, 60),
     c('下邳', 835, 385, null, 9000, 700, 8000, 300000, 480, 460, 420, 60),
-    c('宛', 530, 445, null, 7000, 600, 8000, 300000, 520, 420, 380, 60),
+    c('宛', 522, 440, null, 7000, 600, 8000, 300000, 520, 420, 380, 60),
+    c('新野', 588, 494, null, 4000, 400, 6000, 150000, 420, 300, 280, 65), // 荊州北門：宛與襄陽之間的小城
     c('襄陽', 515, 540, 'liubiao', 20000, 1300, 16000, 400000, 620, 580, 600, 80),
     c('江陵', 430, 615, 'liubiao', 12000, 900, 12000, 300000, 600, 440, 480, 75),
     c('江夏', 605, 570, null, 8000, 600, 8000, 220000, 440, 380, 420, 60),
@@ -1211,7 +1243,7 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
     ['濮陽', '下邳'], ['陳留', '洛陽'], ['陳留', '許昌'], ['洛陽', '長安'], ['洛陽', '宛'],
     ['長安', '天水'], ['長安', '漢中'], ['天水', '武威'], ['天水', '漢中'], ['漢中', '成都'],
     ['成都', '永安'], ['永安', '江陵'], ['許昌', '汝南'], ['許昌', '宛'], ['汝南', '壽春'], ['汝南', '江夏'],
-    ['壽春', '下邳'], ['壽春', '建業'], ['宛', '襄陽'], ['襄陽', '江陵'], ['襄陽', '江夏'],
+    ['壽春', '下邳'], ['壽春', '建業'], ['宛', '新野'], ['新野', '襄陽'], ['襄陽', '江陵'], ['襄陽', '江夏'],
     ['江陵', '長沙'], ['江夏', '長沙'], ['江夏', '柴桑'], ['長沙', '柴桑'], ['柴桑', '建業'],
     ['建業', '會稽'],
   ];
@@ -1401,6 +1433,9 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
     丁原: [72, 70, 40, 40, 52], 張角: [76, 40, 86, 60, 96], 張寶: [70, 60, 72, 40, 66], 張梁: [72, 68, 50, 36, 60], 波才: [66, 64, 40, 30, 42],
     張曼成: [66, 62, 42, 30, 46], 管亥: [62, 76, 30, 20, 36], 程遠志: [58, 66, 20, 20, 30], 鄧茂: [50, 60, 20, 20, 26], 裴元紹: [48, 62, 20, 18, 30],
     何儀: [50, 60, 24, 20, 30], 黃邵: [50, 58, 24, 20, 28], 祖茂: [62, 66, 40, 40, 50],
+    // 228 出師表
+    馬謖: [66, 56, 84, 72, 64], 楊儀: [30, 20, 76, 82, 40], 夏侯楙: [40, 40, 32, 40, 40], 王雙: [66, 82, 30, 20, 40],
+    周魴: [62, 50, 84, 72, 62], 賈逵: [72, 60, 70, 76, 64], 高翔: [66, 66, 40, 40, 50], 孟達: [72, 70, 62, 56, 40],
     // 235 星落五丈原
     曹叡: [70, 50, 84, 86, 80], 曹芳: [30, 20, 40, 40, 50], 劉曄: [40, 30, 90, 72, 60], 夏侯霸: [76, 80, 50, 40, 56], 鄧艾: [92, 80, 90, 80, 70],
     司馬師: [84, 70, 86, 82, 74], 司馬昭: [82, 66, 84, 80, 74], 王凌: [74, 66, 66, 62, 60], 毋丘儉: [78, 72, 68, 62, 64], 鍾會: [78, 64, 92, 80, 70],
@@ -1425,11 +1460,119 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
    *  events:   本劇本專屬的歷史事件（只在歷史劇本模式發生） */
   const DEFS = [
     {
+      id: '228', tag: '諸葛亮 對 司馬懿', title: '出師表', year: 228, month: 1,
+      desc: '南中已定，兵甲已足。諸葛亮上〈出師表〉，率軍出祁山第一次北伐，隴右三郡望風而降。魏國急召張郃迎戰，而在新城，降將孟達正暗中準備倒戈……',
+      ranks: { cao: 3, liu: 3, sun: 2 },
+      emperor: null,
+      factions: [['liu', '蜀漢', '劉禪'], ['cao', '魏', '曹叡'], ['sun', '吳', '孫權', '孫登']],
+      cities: { 新野: ['cao', 8000], 成都: ['liu', 45000], 漢中: ['liu', 60000, { food: 60000 }], 永安: ['liu', 18000],
+        洛陽: ['cao', 45000], 長安: ['cao', 40000], 天水: ['cao', 15000], 武威: ['cao', 12000], 宛: ['cao', 30000], 襄陽: ['cao', 18000], 許昌: ['cao', 30000],
+        陳留: ['cao', 20000], 濮陽: ['cao', 16000], 鄴: ['cao', 30000], 南皮: ['cao', 20000], 平原: ['cao', 15000], 北海: ['cao', 14000], 北平: ['cao', 20000],
+        晉陽: ['cao', 14000], 下邳: ['cao', 16000], 壽春: ['cao', 35000], 汝南: ['cao', 18000],
+        建業: ['sun', 40000], 會稽: ['sun', 18000], 柴桑: ['sun', 25000], 江夏: ['sun', 22000], 江陵: ['sun', 30000], 長沙: ['sun', 18000] },
+      people: {
+        liu: { 漢中: '諸葛亮 趙雲 魏延 王平 馬謖 馬岱 吳懿 楊儀 高翔 鄧芝 關興 張苞', 成都: '劉禪 蔣琬 費禕 李嚴', 永安: '廖化' },
+        cao: { 洛陽: '曹叡 陳群 劉曄 張郃', 長安: '曹真 夏侯楙 王雙 郭淮', 天水: '姜維', 宛: '司馬懿 司馬師 司馬昭', 襄陽: '孟達', 壽春: '曹休 滿寵 賈逵' },
+        sun: { 建業: '孫權 孫登 諸葛瑾 張昭 顧雍 步騭', 柴桑: '陸遜 周魴 朱然 全琮', 會稽: '丁奉', 長沙: '呂岱' },
+      },
+      loyalty: { 孟達: 35, 姜維: 60 },
+      relations: [['cao', 'liu', 'war'], ['cao', 'sun', 'war'], ['liu', 'sun', 'alliance']],
+      events: [
+        {
+          id: 'chushibiao', title: '出師表', art: 'baidi',
+          cond: { from: [228, 1], alive: ['liu'], general_faction: { 諸葛亮: 'liu' } },
+          effects: [{ do: 'loyalty', faction: 'liu', amount: 8 }, { do: 'relation', a: 'liu', b: 'cao', state: 'war' }],
+          lines: [['諸葛亮', '先帝創業未半，而中道崩殂。今天下三分，益州疲弊，此誠危急存亡之秋也。'],
+            ['諸葛亮', '臣本布衣，躬耕於南陽，苟全性命於亂世，不求聞達於諸侯。先帝不以臣卑鄙，猥自枉屈，三顧臣於草廬之中……'],
+            ['諸葛亮', '今南方已定，兵甲已足，當獎率三軍，北定中原，庶竭駑鈍，攘除姦凶，興復漢室，還於舊都。'],
+            ['諸葛亮', '臣不勝受恩感激。今當遠離，臨表涕零，不知所言。'], ['劉禪', '相父……一路保重。']],
+        },
+        {
+          id: 'xincheng', title: '新城之戰', art: 'luoyi',
+          cond: { from: [228, 1], alive: ['cao', 'liu'], general_faction: { 孟達: 'cao', 司馬懿: 'cao' }, owns: { cao: ['襄陽'] } },
+          chooser: 'cao', aiChoice: 0,
+          lines: [['', '新城太守孟達本是蜀將，降魏後頗受曹丕寵信。曹丕一死，他心中不安，暗中與諸葛亮書信往來，準備反正。'],
+            ['', '消息傳到宛城，司馬懿的部下說：「孟達與吳蜀勾結，應該先上表朝廷，觀望一下再說。」'],
+            ['孟達', '（寫信給諸葛亮）宛城離洛陽八百里，離我一千二百里。司馬懿要上表等天子批准，往返要一個月，我早就把城修好了。']],
+          choices: [
+            { label: '先斬後奏，八日急行（史實）', desc: '司馬懿倍道兼行，攻破新城，孟達被斬',
+              effects: [{ do: 'die', general: '孟達' }, { do: 'troops_scale', city: '襄陽', mult: 0.7 }, { do: 'loyalty_of', generals: ['司馬懿'], value: 100 }],
+              lines: [['司馬懿', '孟達無信義，此時正在猶豫。趁他還沒決定，馬上出兵！'], ['', '司馬懿一邊寫信安撫孟達，一邊率軍日夜兼程，八天就趕到新城城下。'],
+                ['孟達', '（大驚）我起事才八天，兵就到了城下，怎麼這麼快！'], ['', '十六天後，孟達的外甥打開城門投降。孟達被斬，首級傳送洛陽。'], ['', '諸葛亮北伐的一路內應，就此斷絕。']] },
+            { label: '上表朝廷，等待旨意', desc: '錯過時機：孟達獻城歸蜀',
+              effects: [{ do: 'seize', city: '襄陽', faction: 'liu' }, { do: 'join', general: '孟達', faction: 'liu', force: true }],
+              lines: [['司馬懿', '……還是照規矩上表，等陛下旨意吧。'], ['', '一個月後，聖旨還沒到，孟達已經修好城池，打出了蜀漢的旗號。'], ['孟達', '丞相，新城歸漢了！']] },
+          ],
+        },
+        {
+          id: 'jiangwei_join', title: '天水麒麟兒', art: 'dingjun',
+          cond: { from: [228, 2], alive: ['liu', 'cao'], general_faction: { 姜維: 'cao', 諸葛亮: 'liu' }, owns: { cao: ['天水'], liu: ['漢中'] } },
+          effects: [{ do: 'seize', city: '天水', faction: 'liu' }, { do: 'join', general: '姜維', faction: 'liu', force: true }, { do: 'loyalty_of', generals: ['姜維'], value: 95 }, { do: 'troops', city: '天水', unit: 'spear', amount: 8000 }],
+          lines: [['', '諸葛亮出祁山，南安、天水、安定三郡叛魏響應，關中震動。'], ['', '天水太守懷疑部將姜維有二心，丟下他逃走了。姜維進退無路，只得投降諸葛亮。'],
+            ['諸葛亮', '（寫信給蔣琬）姜伯約忠勤時事，思慮精密……其人涼州上士也。'], ['諸葛亮', '我一直想找一個人傳授平生所學，今天終於找到了。'], ['姜維', '維願追隨丞相左右！']],
+        },
+        {
+          id: 'jieting', title: '街亭之戰', art: 'dingjun', scene: 'field',
+          cond: { from: [228, 3], alive: ['liu', 'cao'], general_faction: { 馬謖: 'liu', 張郃: 'cao', 諸葛亮: 'liu' }, owns: { liu: ['天水'] } },
+          chooser: 'liu', aiChoice: 0,
+          lines: [['', '魏明帝命張郃率五萬步騎西進。街亭是隴右的咽喉，一旦失守，北伐大軍的後路就斷了。'],
+            ['諸葛亮', '誰願去守街亭？'], ['馬謖', '末將自幼熟讀兵書，難道連一個街亭都守不住？願立軍令狀！'],
+            ['魏延', '丞相，此地非同小可，還是讓老將去吧。']],
+          choices: [
+            { label: '派馬謖守街亭（史實）', desc: '馬謖捨水上山，被張郃斷水，大敗；隴右三郡得而復失',
+              effects: [{ do: 'seize', city: '天水', faction: 'cao' }, { do: 'troops_scale', city: '漢中', mult: 0.8 }],
+              lines: [['王平', '參軍，山上沒有水源，魏軍一斷水道，我們就不戰自亂了！'], ['馬謖', '居高臨下，勢如破竹。兵法說「置之死地而後生」，你懂什麼！'],
+                ['', '張郃一到，就截斷了山上的水源，蜀軍飢渴難耐，一攻即潰。只有王平帶著一千人擊鼓自守，張郃疑有伏兵，不敢逼近。'],
+                ['', '街亭失守。諸葛亮只得拔西縣千餘家，退回漢中。']] },
+            { label: '派王平、魏延守街亭', desc: '當道紮營，擋住張郃；隴右得以保全',
+              effects: [{ do: 'troops_scale', city: '長安', mult: 0.85 }, { do: 'loyalty', faction: 'liu', amount: 5 }],
+              lines: [['諸葛亮', '幼常才器過人，但言過其實。這次讓子均和文長去。'], ['王平', '當道下寨，依水立營，任他張郃有多少兵也攻不上來！'],
+                ['', '張郃連攻十餘日不下，糧草不繼，只得退兵。隴右三郡，盡歸蜀漢。']] },
+          ],
+        },
+        {
+          id: 'kongcheng', title: '空城計', art: 'kongying', scene: 'night',
+          cond: { alive: ['liu', 'cao'], after: ['jieting'], owns: { cao: ['天水'] }, general_faction: { 諸葛亮: 'liu', 司馬懿: 'cao' } },
+          effects: [{ do: 'loyalty', faction: 'liu', amount: 5 }],
+          lines: [['', '街亭失守，司馬懿率十五萬大軍殺到西城。諸葛亮身邊只有兩千五百名老弱，大將都已派了出去。'],
+            ['諸葛亮', '把旌旗都藏起來，四門大開，每門派二十個士兵扮成百姓灑掃街道。有人敢妄動高聲，立斬！'],
+            ['', '諸葛亮披上鶴氅、戴上綸巾，帶著兩個琴童，在城樓上焚香撫琴。'],
+            ['司馬懿', '（勒馬遠望，笑容漸收）……亮平生謹慎，不曾弄險。如今大開城門，必有埋伏。退兵！'],
+            ['司馬昭', '父親，這莫非是諸葛亮沒有兵，故意弄這個樣子？'], ['司馬懿', '你懂什麼？快退！'],
+            ['諸葛亮', '（撫掌而笑）……我若是司馬懿，必定不會退。']],
+        },
+        {
+          id: 'masu', title: '揮淚斬馬謖', art: 'kongying',
+          cond: { alive: ['liu'], after: ['jieting'], owns: { cao: ['天水'] }, general_faction: { 馬謖: 'liu', 諸葛亮: 'liu' } },
+          chooser: 'liu', aiChoice: 0,
+          lines: [['', '回到漢中，諸葛亮下令把馬謖下獄。'], ['馬謖', '丞相待我如子，我待丞相如父。願丞相念及昔日之情，照顧我的家人，我死而無恨。'],
+            ['蔣琬', '昔日楚殺得臣，晉文公喜形於色。天下未定而戮智謀之士，豈不可惜？']],
+          choices: [
+            { label: '揮淚斬之（史實）', desc: '軍紀嚴明，全軍忠誠上升；諸葛亮自貶三級',
+              effects: [{ do: 'die', general: '馬謖' }, { do: 'loyalty', faction: 'liu', amount: 8 }],
+              lines: [['諸葛亮', '孫武之所以能制勝天下，就是因為用法嚴明。如今四海分裂，若廢法令，何以討賊？'],
+                ['', '馬謖被斬，十萬將士無不垂淚。諸葛亮親自祭奠，撫養他的遺孤如同己出，並上表自貶三級。']] },
+            { label: '赦免馬謖', desc: '保住人才，但軍心不服（全軍忠誠下降）',
+              effects: [{ do: 'loyalty', faction: 'liu', amount: -10 }, { do: 'loyalty_of', generals: ['馬謖'], value: 100 }],
+              lines: [['諸葛亮', '……幼常，戴罪立功吧。'], ['魏延', '（在帳外冷笑）原來軍令狀是寫著玩的。'], ['', '將士們私下議論紛紛，北伐的軍令從此難以服眾。']] },
+          ],
+        },
+        {
+          id: 'shiting', title: '石亭之戰', art: 'lianying',
+          cond: { from: [228, 8], alive: ['sun', 'cao'], general_faction: { 周魴: 'sun', 曹休: 'cao', 陸遜: 'sun' } },
+          effects: [{ do: 'troops_scale', city: '壽春', mult: 0.65 }, { do: 'gold', faction: 'sun', amount: 800 }],
+          lines: [['', '吳國鄱陽太守周魴假意投降，寫了七封信給魏大司馬曹休，請他率兵來接應。'], ['', '魏國使者來查問，周魴在郡府門前剪下頭髮謝罪——曹休終於深信不疑。'],
+            ['曹休', '連頭髮都剪了，還能有假？率十萬大軍南下，接應周魴！'], ['陸遜', '曹休中計了。朱然、全琮左右埋伏，我居中迎擊！'],
+            ['', '石亭一戰，魏軍大敗，死傷萬餘，車乘輜重盡失。曹休羞憤成疾，不久背上生瘡而死。']],
+        },
+      ],
+    },
+    {
       id: '184', tag: '黃巾 對 漢朝', title: '黃巾之亂', year: 184, month: 2,
       desc: '「蒼天已死，黃天當立；歲在甲子，天下大吉。」太平道張角聚眾數十萬，頭裹黃巾同時起事。朝廷命何進為大將軍，各地豪傑也紛紛起兵——亂世，從這裡開始。',
       factions: [['han', '漢朝', '何進', '袁紹'], ['huangjin', '黃巾軍', '張角', '張寶', '張梁'], ['cao', '曹操軍', '曹操'], ['liu', '劉備軍', '劉備'],
         ['sun', '孫堅軍', '孫堅', '孫策'], ['dong', '董卓軍', '董卓'], ['ma', '馬騰軍', '馬騰']],
-      cities: { 洛陽: ['han', 45000, { gold: 4000 }], 長安: ['han', 25000], 晉陽: ['han', 16000], 襄陽: ['han', 16000],
+      cities: { 新野: ['huangjin', 6000], 洛陽: ['han', 45000, { gold: 4000 }], 長安: ['han', 25000], 晉陽: ['han', 16000], 襄陽: ['han', 16000],
         鄴: ['huangjin', 40000], 南皮: ['huangjin', 20000], 平原: ['huangjin', 16000], 北海: ['huangjin', 14000], 許昌: ['huangjin', 28000], 宛: ['huangjin', 20000], 汝南: ['huangjin', 16000],
         陳留: ['cao', 15000, { defense: 600 }], 北平: ['liu', 9000, { defense: 500 }], 下邳: ['sun', 11000], 天水: ['dong', 20000], 武威: ['ma', 15000] },
       people: {
@@ -1503,7 +1646,7 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
       ranks: { cao: 3, liu: 3, sun: 3 },
       emperor: null,
       factions: [['cao', '魏', '曹叡', '曹芳'], ['liu', '蜀漢', '劉禪'], ['sun', '吳', '孫權', '孫登'], ['gongsun', '燕', '公孫淵']],
-      cities: { 洛陽: ['cao', 45000], 許昌: ['cao', 30000], 長安: ['cao', 45000], 天水: ['cao', 25000], 武威: ['cao', 15000], 陳留: ['cao', 20000], 濮陽: ['cao', 18000],
+      cities: { 新野: ['cao', 8000], 洛陽: ['cao', 45000], 許昌: ['cao', 30000], 長安: ['cao', 45000], 天水: ['cao', 25000], 武威: ['cao', 15000], 陳留: ['cao', 20000], 濮陽: ['cao', 18000],
         鄴: ['cao', 30000], 南皮: ['cao', 20000], 平原: ['cao', 16000], 北海: ['cao', 15000], 下邳: ['cao', 18000], 壽春: ['cao', 35000], 汝南: ['cao', 18000],
         宛: ['cao', 20000], 襄陽: ['cao', 30000], 晉陽: ['cao', 15000],
         成都: ['liu', 50000], 漢中: ['liu', 40000], 永安: ['liu', 20000],
@@ -1538,11 +1681,22 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
           lines: [['', '公孫淵擊退了魏將毋丘儉，自立為燕王，改元紹漢，設置百官。'], ['公孫淵', '遼東遠在天邊，曹叡又能奈我何？'], ['', '他還派使者聯絡鮮卑，騷擾魏國北方。']],
         },
         {
-          id: 'liaodong', title: '司馬懿征遼東', scene: 'field', art: 'yuan_retreat',
+          id: 'liaodong', title: '遼東之戰', scene: 'field', art: 'yuan_retreat',
           cond: { from: [238, 1], alive: ['gongsun', 'cao'], after: ['yanwang'], general_faction: { 司馬懿: 'cao' } },
-          effects: [{ do: 'troops_scale', city: '北平', mult: 0.55 }, { do: 'troops', city: '南皮', unit: 'cav', amount: 10000 }],
+          chooser: 'cao', aiChoice: 0,
           lines: [['曹叡', '遼東四千里，往返要多久？'], ['司馬懿', '去一百日，攻一百日，回一百日，休息六十日。一年足矣。'],
-            ['', '司馬懿率四萬大軍北征。正值大雨，遼水暴漲，諸將請求移營，司馬懿下令「敢言徙者斬」。'], ['', '雨停之後，魏軍築土山、挖地道，晝夜攻城。襄平城中糧盡，人相食。']],
+            ['', '司馬懿率四萬大軍北征，圍住襄平。正值秋雨連綿，遼水暴漲，平地水深數尺，軍中人心惶惶。'],
+            ['', '諸將請求移營到高處；城中的燕軍趁著大雨出城砍柴放牧，若無其事。']],
+          choices: [
+            { label: '敢言徙者斬（史實）', desc: '冒雨圍城、按兵不動，雨停後一舉攻破襄平',
+              effects: [{ do: 'troops_scale', city: '北平', mult: 0.4 }, { do: 'loyalty_of', generals: ['司馬懿'], value: 100 }],
+              lines: [['司馬懿', '敢說移營的，斬！'], ['陳珪', '（司馬懿的部下）當年攻上庸，八路並進、晝夜不停；如今遠道而來卻按兵不動，這是為什麼？'],
+                ['司馬懿', '孟達兵少糧多，所以要快；如今賊眾我寡、賊飢我飽，又逢大雨，應當等他糧盡。現在趕他走，他就跑了。'],
+                ['', '雨一停，魏軍築土山、挖地道，晝夜攻城。襄平城中糧盡，人相食。公孫淵突圍時被斬於梁水之上。']] },
+            { label: '移營高處避雨', desc: '保住士兵，但燕軍趁機補充糧草，圍城失敗',
+              effects: [{ do: 'troops_scale', city: '北平', mult: 0.85 }, { do: 'troops', city: '北平', unit: 'spear', amount: 5000 }],
+              lines: [['司馬懿', '……大水難測，先移營吧。'], ['公孫淵', '（城頭上大笑）魏軍退了！快運糧進城！'], ['', '雨季過後，襄平城中糧草充足，魏軍只得無功而返。']] },
+          ],
         },
         {
           id: 'caorui_dies', title: '曹叡託孤', art: 'caocao_dies',
@@ -1576,7 +1730,7 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
         ['sun', '孫策軍', '孫策', '孫權'], ['liuyao', '劉繇軍', '劉繇'], ['yuans', '袁紹軍', '袁紹', '袁尚', '袁譚'], ['gongsun', '公孫瓚軍', '公孫瓚'],
         ['liubiao', '劉表軍', '劉表', '蔡瑁'], ['lijue', '李傕軍', '李傕', '郭汜'], ['zhangxiu', '張濟軍', '張濟', '張繡'], ['ma', '馬騰軍', '馬騰', '馬超'],
         ['liuzhang', '劉璋軍', '劉璋'], ['zhanglu', '張魯軍', '張魯']],
-      cities: { 濮陽: ['lubu', 32000], 陳留: ['lubu', 16000], 許昌: ['cao', 40000, { food: 30000 }], 下邳: ['tao', 24000], 北海: ['liu', 9000],
+      cities: { 新野: ['liubiao', 6000], 濮陽: ['lubu', 32000], 陳留: ['lubu', 16000], 許昌: ['cao', 40000, { food: 30000 }], 下邳: ['tao', 24000], 北海: ['liu', 9000],
         壽春: ['yuanshu', 32000], 汝南: ['yuanshu', 15000], 柴桑: ['sun', 8000], 建業: ['liuyao', 18000],
         鄴: ['yuans', 42000], 南皮: ['yuans', 24000], 平原: ['yuans', 14000], 晉陽: ['yuans', 12000], 北平: ['gongsun', 26000],
         襄陽: ['liubiao', 30000], 江陵: ['liubiao', 15000], 江夏: ['liubiao', 12000], 長沙: ['liubiao', 10000], 長安: ['lijue', 30000], 宛: ['zhangxiu', 15000],
@@ -1700,7 +1854,7 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
       factions: [['cao', '曹操軍', '曹操'], ['zhangxiu', '張繡軍', '張繡'], ['lubu', '呂布軍', '呂布'], ['yuanshu', '袁術軍', '袁術'],
         ['yuans', '袁紹軍', '袁紹', '袁尚', '袁譚'], ['gongsun', '公孫瓚軍', '公孫瓚'], ['liu', '劉備軍', '劉備'], ['sun', '孫策軍', '孫策', '孫權'],
         ['liubiao', '劉表軍', '劉表', '蔡瑁'], ['lijue', '李傕軍', '李傕', '郭汜'], ['ma', '馬騰軍', '馬騰', '馬超'], ['liuzhang', '劉璋軍', '劉璋'], ['zhanglu', '張魯軍', '張魯']],
-      cities: { 許昌: ['cao', 30000], 陳留: ['cao', 18000], 濮陽: ['cao', 15000], 宛: ['zhangxiu', 16000], 下邳: ['lubu', 24000], 北海: ['liu', 14000],
+      cities: { 新野: ['liubiao', 6000], 許昌: ['cao', 30000], 陳留: ['cao', 18000], 濮陽: ['cao', 15000], 宛: ['zhangxiu', 16000], 下邳: ['lubu', 24000], 北海: ['liu', 14000],
         壽春: ['yuanshu', 30000], 汝南: ['yuanshu', 16000], 鄴: ['yuans', 40000], 南皮: ['yuans', 25000], 平原: ['yuans', 16000], 晉陽: ['yuans', 12000],
         北平: ['gongsun', 22000], 建業: ['sun', 22000], 會稽: ['sun', 12000], 襄陽: ['liubiao', 28000], 江陵: ['liubiao', 16000], 江夏: ['liubiao', 12000],
         長沙: ['liubiao', 10000], 長安: ['lijue', 25000], 天水: ['ma', 18000], 武威: ['ma', 12000], 成都: ['liuzhang', 28000], 永安: ['liuzhang', 10000], 漢中: ['zhanglu', 15000] },
@@ -1766,7 +1920,7 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
       desc: '袁紹統一河北，率十萬大軍南下；曹操據官渡以寡敵眾。身在曹營的關羽，心仍向著兄長。',
       factions: [['cao', '曹操軍', '曹操', '曹丕'], ['yuans', '袁紹軍', '袁紹', '袁尚', '袁譚'], ['liu', '劉備軍', '劉備'], ['sun', '孫策軍', '孫策', '孫權'],
         ['liubiao', '劉表軍', '劉表', '蔡瑁'], ['ma', '馬騰軍', '馬騰', '馬超'], ['liuzhang', '劉璋軍', '劉璋'], ['zhanglu', '張魯軍', '張魯']],
-      cities: { 許昌: ['cao', 35000], 陳留: ['cao', 25000], 濮陽: ['cao', 20000], 下邳: ['cao', 14000], 宛: ['cao', 12000], 洛陽: ['cao', 14000], 長安: ['cao', 12000],
+      cities: { 新野: ['liubiao', 7000], 許昌: ['cao', 35000], 陳留: ['cao', 25000], 濮陽: ['cao', 20000], 下邳: ['cao', 14000], 宛: ['cao', 12000], 洛陽: ['cao', 14000], 長安: ['cao', 12000],
         鄴: ['yuans', 60000], 南皮: ['yuans', 30000], 平原: ['yuans', 22000], 北海: ['yuans', 15000], 北平: ['yuans', 20000], 晉陽: ['yuans', 15000],
         汝南: ['liu', 16000], 建業: ['sun', 28000], 會稽: ['sun', 14000], 柴桑: ['sun', 15000],
         襄陽: ['liubiao', 30000], 江陵: ['liubiao', 18000], 江夏: ['liubiao', 15000], 長沙: ['liubiao', 12000],
@@ -1851,18 +2005,18 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
     },
     {
       id: '201', tag: '劉備 寄身荊州', title: '三顧茅廬', year: 201, month: 10,
-      desc: '官渡之戰後，劉備在汝南又被曹操擊敗，只好投奔荊州的劉表，屯駐北境的新野（地圖上的宛）。英雄蹉跎，髀肉復生——直到他聽說隆中有一條臥龍。',
+      desc: '官渡之戰後，劉備在汝南又被曹操擊敗，只好投奔荊州的劉表，屯駐荊州北門的小城新野。英雄蹉跎，髀肉復生——直到他聽說隆中有一條臥龍。',
       factions: [['liu', '劉備軍', '劉備'], ['cao', '曹操軍', '曹操', '曹丕'], ['yuans', '袁紹軍', '袁紹', '袁尚', '袁譚'], ['sun', '孫權軍', '孫權'],
         ['liubiao', '劉表軍', '劉表', '劉琦'], ['ma', '馬騰軍', '馬騰', '馬超'], ['liuzhang', '劉璋軍', '劉璋'], ['zhanglu', '張魯軍', '張魯']],
-      cities: { 宛: ['liu', 14000, { gold: 1200, food: 20000 }],
+      cities: { 新野: ['liu', 14000, { gold: 1200, food: 20000 }], 宛: ['cao', 18000],
         許昌: ['cao', 40000], 陳留: ['cao', 25000], 濮陽: ['cao', 25000], 下邳: ['cao', 15000], 汝南: ['cao', 16000], 壽春: ['cao', 14000], 洛陽: ['cao', 15000], 長安: ['cao', 12000],
         鄴: ['yuans', 40000], 南皮: ['yuans', 22000], 平原: ['yuans', 18000], 北海: ['yuans', 12000], 北平: ['yuans', 18000], 晉陽: ['yuans', 12000],
         建業: ['sun', 30000], 會稽: ['sun', 15000], 柴桑: ['sun', 18000],
         襄陽: ['liubiao', 32000], 江陵: ['liubiao', 18000], 江夏: ['liubiao', 15000], 長沙: ['liubiao', 12000],
         天水: ['ma', 20000], 武威: ['ma', 15000], 成都: ['liuzhang', 30000], 永安: ['liuzhang', 10000], 漢中: ['zhanglu', 16000] },
       people: {
-        liu: { 宛: '劉備 關羽 張飛 趙雲 簡雍 孫乾 糜竺' },
-        cao: { 許昌: '曹操 曹丕 荀彧 荀攸 郭嘉 程昱 賈詡 許褚 許攸', 陳留: '夏侯惇 于禁 李典', 濮陽: '張遼 徐晃 樂進 張郃 高覽', 下邳: '臧霸 陳登', 汝南: '曹仁 滿寵', 壽春: '張繡', 洛陽: '夏侯淵', 長安: '曹洪' },
+        liu: { 新野: '劉備 關羽 張飛 趙雲 簡雍 孫乾 糜竺' },
+        cao: { 許昌: '曹操 曹丕 荀彧 荀攸 郭嘉 程昱 賈詡 許褚 許攸', 陳留: '夏侯惇 于禁 李典', 濮陽: '張遼 徐晃 樂進 張郃 高覽', 下邳: '臧霸 陳登', 汝南: '滿寵', 宛: '曹仁', 壽春: '張繡', 洛陽: '夏侯淵', 長安: '曹洪' },
         yuans: { 鄴: '袁紹 審配 逢紀 袁尚', 平原: '袁譚 郭圖', 北平: '袁熙' },
         sun: { 建業: '孫權 周瑜 張昭 張紘 程普 黃蓋 韓當 魯肅', 柴桑: '太史慈 呂蒙 周泰', 會稽: '蔣欽 凌統' },
         liubiao: { 襄陽: '劉表 蔡瑁 蒯良 蒯越 張允 文聘 劉琦', 江夏: '黃祖 甘寧', 長沙: '黃忠' },
@@ -1949,8 +2103,8 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
         },
         {
           id: 'bowang', title: '火燒博望坡', scene: 'fire', art: 'chibi_fire',
-          cond: { from: [203, 1], alive: ['liu', 'cao'], general_faction: { 諸葛亮: 'liu', 夏侯惇: 'cao' }, owns: { liu: ['宛'] } },
-          effects: [{ do: 'troops_scale', city: '許昌', mult: 0.85 }, { do: 'loyalty', faction: 'liu', amount: 8 }],
+          cond: { from: [203, 1], alive: ['liu', 'cao'], general_faction: { 諸葛亮: 'liu', 夏侯惇: 'cao' }, owns: { liu: ['新野'] } },
+          effects: [{ do: 'troops_scale', city: '宛', mult: 0.6 }, { do: 'loyalty', faction: 'liu', amount: 8 }],
           lines: [['', '曹操派夏侯惇率十萬大軍南下，直撲新野。'], ['張飛', '何不讓「水」去迎敵？'],
             ['諸葛亮', '（取出劍印）雲長在博望坡左邊的豫山埋伏，看見南面火起就殺出；翼德在右邊的安林；子龍為前部，只許敗不許勝。'],
             ['夏侯惇', '（追到博望坡，見趙雲兵少，大笑）徐庶把諸葛亮誇得像天人，今日一見，用這樣的兵馬做前部，就像驅犬羊與虎豹相鬥！'],
@@ -1972,7 +2126,7 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
       beginner: true, // 新手推薦（電腦代打以最強勢力試玩，三局全勝）
       factions: [['cao', '曹操軍', '曹操', '曹丕'], ['sun', '孫權軍', '孫權'], ['liu', '劉備軍', '劉備'], ['ma', '馬騰軍', '馬騰', '馬超'],
         ['liuzhang', '劉璋軍', '劉璋'], ['zhanglu', '張魯軍', '張魯']],
-      cities: { 許昌: ['cao', 40000], 陳留: ['cao', 20000], 濮陽: ['cao', 18000], 鄴: ['cao', 45000], 南皮: ['cao', 20000], 平原: ['cao', 15000], 北海: ['cao', 15000],
+      cities: { 新野: ['cao', 8000], 許昌: ['cao', 40000], 陳留: ['cao', 20000], 濮陽: ['cao', 18000], 鄴: ['cao', 45000], 南皮: ['cao', 20000], 平原: ['cao', 15000], 北海: ['cao', 15000],
         北平: ['cao', 18000], 晉陽: ['cao', 15000], 洛陽: ['cao', 20000], 下邳: ['cao', 16000], 壽春: ['cao', 18000], 汝南: ['cao', 15000], 宛: ['cao', 18000],
         襄陽: ['cao', 25000], 江陵: ['cao', 70000],
         建業: ['sun', 25000], 會稽: ['sun', 15000], 柴桑: ['sun', 40000], 江夏: ['liu', 28000],
@@ -2045,7 +2199,7 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
       desc: '劉備取漢中、稱漢中王；關羽自江陵北伐，圍曹仁於樊城。秋雨連綿，漢水將漲。而江東的呂蒙，正盯著空虛的江陵。',
       ranks: { cao: 2, liu: 2 }, // 開局爵位：0 群雄、1 公、2 王、3 帝
       factions: [['cao', '曹操軍', '曹操', '曹丕'], ['liu', '劉備軍', '劉備', '劉禪'], ['sun', '孫權軍', '孫權']],
-      cities: { 許昌: ['cao', 40000], 陳留: ['cao', 20000], 濮陽: ['cao', 18000], 鄴: ['cao', 45000], 南皮: ['cao', 20000], 平原: ['cao', 16000], 北海: ['cao', 15000],
+      cities: { 新野: ['cao', 10000], 許昌: ['cao', 40000], 陳留: ['cao', 20000], 濮陽: ['cao', 18000], 鄴: ['cao', 45000], 南皮: ['cao', 20000], 平原: ['cao', 16000], 北海: ['cao', 15000],
         北平: ['cao', 18000], 晉陽: ['cao', 16000], 洛陽: ['cao', 25000], 長安: ['cao', 30000], 天水: ['cao', 20000], 武威: ['cao', 15000],
         下邳: ['cao', 16000], 壽春: ['cao', 30000], 汝南: ['cao', 18000], 宛: ['cao', 25000], 襄陽: ['cao', 30000],
         成都: ['liu', 30000], 永安: ['liu', 10000], 漢中: ['liu', 30000], 江陵: ['liu', 40000],
@@ -2115,7 +2269,7 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
       desc: '曹丕篡漢稱帝，劉備在成都即位。為報關羽之仇，劉備不顧群臣勸阻，親率大軍東征孫吳；孫權拜陸遜為大都督迎戰。',
       ranks: { cao: 3, liu: 3, sun: 2 }, // 開局爵位：0 群雄、1 公、2 王、3 帝
       factions: [['cao', '魏', '曹丕'], ['liu', '蜀漢', '劉備', '劉禪'], ['sun', '吳', '孫權']],
-      cities: { 許昌: ['cao', 40000], 陳留: ['cao', 22000], 濮陽: ['cao', 18000], 鄴: ['cao', 45000], 南皮: ['cao', 20000], 平原: ['cao', 16000], 北海: ['cao', 15000],
+      cities: { 新野: ['cao', 8000], 許昌: ['cao', 40000], 陳留: ['cao', 22000], 濮陽: ['cao', 18000], 鄴: ['cao', 45000], 南皮: ['cao', 20000], 平原: ['cao', 16000], 北海: ['cao', 15000],
         北平: ['cao', 18000], 晉陽: ['cao', 16000], 洛陽: ['cao', 35000], 長安: ['cao', 30000], 天水: ['cao', 22000], 武威: ['cao', 15000],
         下邳: ['cao', 16000], 壽春: ['cao', 30000], 汝南: ['cao', 18000], 宛: ['cao', 22000], 襄陽: ['cao', 30000],
         成都: ['liu', 70000], 永安: ['liu', 24000], 漢中: ['liu', 30000],
@@ -2168,7 +2322,7 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
       desc: '官渡相持已數月，曹軍糧草將盡，連曹操都寫信給荀彧想要退兵。袁紹的謀士許攸獻計不被採納、家人又遭審配拘捕——一場決定天下大勢的夜襲，就在眼前。',
       factions: [['cao', '曹操軍', '曹操', '曹丕'], ['yuans', '袁紹軍', '袁紹', '袁尚', '袁譚'], ['liu', '劉備軍', '劉備'], ['sun', '孫權軍', '孫權'],
         ['liubiao', '劉表軍', '劉表', '蔡瑁'], ['ma', '馬騰軍', '馬騰', '馬超'], ['liuzhang', '劉璋軍', '劉璋'], ['zhanglu', '張魯軍', '張魯']],
-      cities: { 許昌: ['cao', 15000], 陳留: ['cao', 38000, { food: 3000 }], 下邳: ['cao', 12000], 宛: ['cao', 12000], 洛陽: ['cao', 12000], 長安: ['cao', 10000],
+      cities: { 新野: ['liubiao', 7000], 許昌: ['cao', 15000], 陳留: ['cao', 38000, { food: 3000 }], 下邳: ['cao', 12000], 宛: ['cao', 12000], 洛陽: ['cao', 12000], 長安: ['cao', 10000],
         濮陽: ['yuans', 85000, { food: 120000, gold: 3000 }], 鄴: ['yuans', 30000], 南皮: ['yuans', 20000], 平原: ['yuans', 18000], 北海: ['yuans', 12000],
         北平: ['yuans', 18000], 晉陽: ['yuans', 12000], 汝南: ['liu', 14000], 建業: ['sun', 28000], 會稽: ['sun', 14000], 柴桑: ['sun', 15000],
         襄陽: ['liubiao', 30000], 江陵: ['liubiao', 18000], 江夏: ['liubiao', 15000], 長沙: ['liubiao', 12000],
@@ -2251,7 +2405,7 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
       desc: '曹操派兵討伐漢中張魯，途經關中。馬超、韓遂以為曹軍是衝著自己來的，聯合關西十路兵馬起兵，據守潼關。曹操親率大軍西征。',
       factions: [['cao', '曹操軍', '曹操', '曹丕'], ['ma', '馬超軍', '馬超', '馬岱'], ['hansui', '韓遂軍', '韓遂'], ['liu', '劉備軍', '劉備'],
         ['sun', '孫權軍', '孫權'], ['liuzhang', '劉璋軍', '劉璋'], ['zhanglu', '張魯軍', '張魯']],
-      cities: { 洛陽: ['cao', 60000], 許昌: ['cao', 30000], 陳留: ['cao', 20000], 濮陽: ['cao', 18000], 鄴: ['cao', 40000], 南皮: ['cao', 18000], 平原: ['cao', 15000],
+      cities: { 新野: ['cao', 8000], 洛陽: ['cao', 60000], 許昌: ['cao', 30000], 陳留: ['cao', 20000], 濮陽: ['cao', 18000], 鄴: ['cao', 40000], 南皮: ['cao', 18000], 平原: ['cao', 15000],
         北海: ['cao', 15000], 北平: ['cao', 18000], 晉陽: ['cao', 15000], 下邳: ['cao', 16000], 壽春: ['cao', 30000], 汝南: ['cao', 15000], 宛: ['cao', 18000], 襄陽: ['cao', 30000],
         長安: ['ma', 60000], 武威: ['ma', 15000], 天水: ['hansui', 35000],
         江陵: ['liu', 40000], 長沙: ['liu', 15000], 建業: ['sun', 30000], 柴桑: ['sun', 25000], 江夏: ['sun', 20000], 會稽: ['sun', 15000],
@@ -2313,7 +2467,7 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
       desc: '曹操平定張魯後，留夏侯淵、張郃鎮守漢中。法正對劉備說：「漢中是益州的咽喉，此乃天以與我，時不可失。」劉備盡起益州之兵北上，諸葛亮坐鎮成都，足食足兵。',
       ranks: { cao: 2 }, // 開局爵位：0 群雄、1 公、2 王、3 帝
       factions: [['cao', '曹操軍', '曹操', '曹丕'], ['liu', '劉備軍', '劉備', '劉禪'], ['sun', '孫權軍', '孫權']],
-      cities: { 漢中: ['cao', 50000], 長安: ['cao', 55000], 天水: ['cao', 20000], 武威: ['cao', 15000], 洛陽: ['cao', 30000], 許昌: ['cao', 35000], 陳留: ['cao', 20000],
+      cities: { 新野: ['cao', 8000], 漢中: ['cao', 50000], 長安: ['cao', 55000], 天水: ['cao', 20000], 武威: ['cao', 15000], 洛陽: ['cao', 30000], 許昌: ['cao', 35000], 陳留: ['cao', 20000],
         濮陽: ['cao', 18000], 鄴: ['cao', 45000], 南皮: ['cao', 20000], 平原: ['cao', 16000], 北海: ['cao', 15000], 北平: ['cao', 18000], 晉陽: ['cao', 16000],
         下邳: ['cao', 16000], 壽春: ['cao', 30000], 汝南: ['cao', 18000], 宛: ['cao', 22000], 襄陽: ['cao', 30000],
         成都: ['liu', 70000], 永安: ['liu', 24000], 江陵: ['liu', 40000],
@@ -3032,12 +3186,12 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
   function skillOf(g) { return g && g.skill && T.skills[g.skill] ? T.skills[g.skill] : null; }
   // 一方出陣武將的特技合計：倍率取最高，機率相加（有上限）
   function sideSkills(gens) {
-    const out = { atk: 1, def: 1, scheme: 0, fire: 0, ambush: 0, awe: 0, charge: 0, volley: 0, rush: 0, sturdy: 0, who: {} };
+    const out = { atk: 1, def: 1, scheme: 0, fire: 0, ambush: 0, flood: 0, awe: 0, charge: 0, volley: 0, rush: 0, sturdy: 0, who: {} };
     for (const g of gens) {
       const k = skillOf(g);
       if (!k) continue;
       for (const key of ['atk', 'def', 'awe', 'charge', 'volley', 'rush']) if (k[key] && k[key] > out[key]) { out[key] = k[key]; out.who[key] = g; }
-      for (const key of ['scheme', 'fire', 'ambush', 'sturdy']) if (k[key]) { out[key] = Math.min(key === 'sturdy' ? 0.3 : 0.45, out[key] + k[key]); if (!out.who[key] || k[key] > (skillOf(out.who[key])[key] || 0)) out.who[key] = g; }
+      for (const key of ['scheme', 'fire', 'ambush', 'flood', 'sturdy']) if (k[key]) { out[key] = Math.min(key === 'sturdy' ? 0.3 : 0.45, out[key] + k[key]); if (!out.who[key] || k[key] > (skillOf(out.who[key])[key] || 0)) out.who[key] = g; }
     }
     return out;
   }
@@ -3053,6 +3207,7 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
     if (k.scheme) p.push(`計略發動率 +${pct(k.scheme)}`);
     if (k.fire) p.push(`戰鬥中可能找到火攻良機（+${pct(k.fire)}）`);
     if (k.ambush) p.push(`戰鬥中可能找到伏兵良機（+${pct(k.ambush)}）`);
+    if (k.flood) p.push(`戰鬥中可能找到水攻良機（+${pct(k.flood)}）`);
     if (k.awe) p.push(`開戰時敵軍膽寒，兵力 −${pct(k.awe)}`);
     if (k.charge) p.push(`騎兵衝鋒傷害 +${pct(k.charge)}`);
     if (k.volley) p.push(`弩兵齊射傷害 +${pct(k.volley)}`);
@@ -3088,6 +3243,7 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
     retreat: { label: '撤退', desc: '收兵回城，殿後部隊會有些損失' },
     fire: { label: '火攻', desc: '趁風縱火，成功時敵軍大損、城防受創；失敗反遭掩殺' },
     ambush: { label: '伏兵', desc: '佯敗誘敵、伏兵四起，成功時重創敵軍；被識破則我方受損' },
+    flood: { label: '水攻', desc: '決堤引水灌敵，成功時敵軍大損、城牆泡壞；失敗則白費工夫、反遭襲擊' },
   };
 
   // ---------- 戰中良機：火攻、伏兵 ----------
@@ -3100,8 +3256,12 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
     const X = T.tactics, sk = side === 'a' ? ctx.skA : ctx.skD;
     if (ctx.used[side + type]) return 0;
     const ter = terrainOf(ctx.city.id);
-    let p = (type === 'fire' ? X.fireBase : X.ambushBase) + sk[type];
-    if (type === 'fire') {
+    let p = (type === 'fire' ? X.fireBase : type === 'flood' ? X.floodBase : X.ambushBase) + sk[type];
+    if (type === 'flood') {
+      p *= ter === 'river' ? X.floodRiver : X.floodPlain;
+      if ([6, 7, 8, 9].includes(s.month)) p *= X.floodRain;
+      else if ([11, 12, 1, 2].includes(s.month)) p *= X.floodDry;
+    } else if (type === 'fire') {
       if (ter === 'river') p *= X.fireRiver;
       if ([9, 10, 11, 12, 1, 2].includes(s.month)) p *= X.fireDry;
       else if ([5, 6, 7].includes(s.month)) p *= X.fireRain;
@@ -3117,11 +3277,12 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
     const g = sk.who[type] || (side === 'a' ? ctx.A.commander : ctx.D.commander);
     return g ? g.name : (side === 'a' ? ctx.aName : '守軍');
   }
+  const TACTICS = ['fire', 'ambush', 'flood'];
   // 玩家手動指揮：每段開始前決定有沒有良機；回傳 {type, label, hit, who} 或 null
   function battleOffer(s, ctx) {
     ctx.offer = null;
     if (ctx.result) return null;
-    const types = rand(s) < 0.5 ? ['fire', 'ambush'] : ['ambush', 'fire'];
+    const types = TACTICS.slice().sort(() => rand(s) - 0.5);
     for (const type of types) if (rand(s) < tacticChance(s, ctx, 'a', type)) { ctx.offer = type; break; }
     if (!ctx.offer) return null;
     const type = ctx.offer;
@@ -3279,26 +3440,29 @@ body.mobile .sfx .flame { width: calc(16px * var(--s, 1)); height: calc(26px * v
       const mine = side === 'a' ? aName : dName;
       let t;
       if (hit) {
-        const dealt = type === 'fire' ? X.fireDealt : X.ambushDealt;
+        const dealt = type === 'fire' ? X.fireDealt : type === 'flood' ? X.floodDealt : X.ambushDealt;
         if (side === 'a') { lossD = Math.round(lossD * dealt); if (type === 'ambush') lossA = Math.round(lossA * X.ambushTaken); }
         else { lossA = Math.round(lossA * dealt); if (type === 'ambush') lossD = Math.round(lossD * X.ambushTaken); }
         if (type === 'fire' && side === 'a') city.defense = Math.max(0, city.defense - X.fireWall);
-        t = type === 'fire'
+        if (type === 'flood' && side === 'a') city.defense = Math.max(0, city.defense - X.floodWall);
+        t = type === 'flood'
+          ? (side === 'a' ? `${who}掘開堤防，大水灌入${city.name}，城中一片汪洋！` : `${who}決堤放水，攻城軍營寨盡沒水中！`)
+          : type === 'fire'
           ? (side === 'a' ? `${who}趁風縱火，${city.name}城中火光衝天！` : `${who}以火箭焚燒敵營，攻城軍大亂！`)
           : (side === 'a' ? `${who}佯敗誘敵，伏兵四起！` : `${who}預設伏兵，城外殺聲四起！`);
       } else {
         if (side === 'a') lossA = Math.round(lossA * X.failTaken); else lossD = Math.round(lossD * X.failTaken);
-        t = type === 'fire' ? `${mine}的火攻被識破，反遭掩殺` : `${mine}的伏兵被識破，反遭夾擊`;
+        t = type === 'fire' ? `${mine}的火攻被識破，反遭掩殺` : type === 'flood' ? `${mine}的水攻被識破，堤防被搶先填塞` : `${mine}的伏兵被識破，反遭夾擊`;
       }
       ev = t; kind = (hit ? type : 'scheme-' + (side === 'a' ? 'd' : 'a'));
       tacEv = [ev, kind, { type, side, hit }];
       lines.push(t);
     };
-    if ((order === 'fire' || order === 'ambush') && ctx.offer === order) useTactic('a', order);
+    if (TACTICS.includes(order) && ctx.offer === order) useTactic('a', order);
     else if (!ctx.interactive) {
-      for (const type of ['fire', 'ambush']) if (!ctx.used['a' + type] && rand(s) < tacticChance(s, ctx, 'a', type) / T.battle.phaseRounds) { useTactic('a', type); break; }
+      for (const type of TACTICS) if (!ctx.used['a' + type] && rand(s) < tacticChance(s, ctx, 'a', type) / T.battle.phaseRounds) { useTactic('a', type); break; }
     }
-    for (const type of ['fire', 'ambush']) if (!ctx.used['d' + type] && rand(s) < tacticChance(s, ctx, 'd', type) / T.battle.phaseRounds) { useTactic('d', type); break; }
+    for (const type of TACTICS) if (!ctx.used['d' + type] && rand(s) < tacticChance(s, ctx, 'd', type) / T.battle.phaseRounds) { useTactic('d', type); break; }
     ctx.offer = null;
     lossA = Math.round(lossA * (1 - ctx.skA.sturdy));
     lossD = Math.round(lossD * (1 - ctx.skD.sturdy));
@@ -9015,6 +9179,13 @@ function svg(g, color, mode, t) {
             put('flame', x, rnd(40, 82), depth * 0.5 + rnd(0, 0.15), `--s:${rnd(0.7, 1.4).toFixed(2)}`);
           }
           for (let k = 0; k < 14; k++) put('ember', rnd(x0, x1), rnd(50, 85), rnd(0.2, 0.9));
+        } else if (t === 'flood') {
+          word = '水計';
+          // 大水從遠處湧來漫過敵陣：一道浪頭推進，水面上升，浪花飛濺
+          put('wave' + (onRight ? ' from-r' : ' from-l'), onRight ? x0 - 4 : x0, 30, 0);
+          put('waterbody' + (onRight ? ' from-r' : ' from-l'), onRight ? x0 - 4 : x0, 30, 0.25);
+          for (let k = 0; k < 16; k++) put('splash', rnd(x0, x1), rnd(42, 80), rnd(0.3, 0.9));
+          target.wrap.classList.remove('flooded'); void target.wrap.offsetWidth; target.wrap.classList.add('flooded');
         } else if (t === 'ambush') {
           word = '伏兵';
           // 伏兵從戰場上下兩側殺向敵陣
@@ -9030,10 +9201,10 @@ function svg(g, color, mode, t) {
           for (let k = 0; k < 14; k++) put('qmark', rnd(x0, x1), rnd(30, 60), rnd(0, 0.5)).textContent = k % 3 ? '?' : '✦';
           target.wrap.classList.remove('confused'); void target.wrap.offsetWidth; target.wrap.classList.add('confused');
         }
-        const stamp = h('div', { class: 'sfx-stamp' + (word === '識破' ? ' bad' : '') + (onRight ? ' r' : ' l') }, word);
+        const stamp = h('div', { class: 'sfx-stamp' + (word === '識破' ? ' bad' : word === '水計' ? ' water' : '') + (onRight ? ' r' : ' l') }, word);
         lay.append(stamp);
         fx.append(lay);
-        setTimeout(() => { lay.remove(); target.wrap.classList.remove('confused'); }, 1700);
+        setTimeout(() => { lay.remove(); target.wrap.classList.remove('confused', 'flooded'); }, 1700);
         return 1500;
       };
       const flashEv = (t) => { evEl.textContent = t; evEl.classList.remove('flash'); void evEl.offsetWidth; evEl.classList.add('flash'); };
@@ -9064,10 +9235,10 @@ function svg(g, color, mode, t) {
         const offerBtn = offer ? h('button', {
           class: 'obtn o-chance o-' + offer.type, title: E.ORDERS[offer.type].desc,
           onclick: (e) => { e.stopPropagation(); runPhase(offer.type); },
-        }, h('b', {}, `${offer.type === 'fire' ? '🔥' : '⚔'} ${offer.label}（${offer.who}）`), h('small', {}, `良機！成功率約 ${Math.round(offer.hit * 100)}%・按 7`)) : null;
+        }, h('b', {}, `${{ fire: '🔥', flood: '🌊' }[offer.type] || '⚔'} ${offer.label}（${offer.who}）`), h('small', {}, `良機！成功率約 ${Math.round(offer.hit * 100)}%・按 7`)) : null;
         orderBar.replaceChildren(
           h('div', { class: 'otitle' }, live.round === 0 ? '開戰！請下令' : `第 ${live.round} 回合　我軍 ${fmt(cur)}（${Math.round(100 * cur / A0)}%）・敵軍 ${fmt(foe)}`,
-            offer ? h('span', { class: 'ochance' }, offer.type === 'fire' ? `　${offer.who}察覺風向有利，可以火攻！` : `　${offer.who}發現一處隱蔽山谷，可以設伏！`) : null),
+            offer ? h('span', { class: 'ochance' }, { fire: `　${offer.who}察覺風向有利，可以火攻！`, flood: `　${offer.who}見江水暴漲、敵軍屯於低地，可以決堤水攻！` }[offer.type] || `　${offer.who}發現一處隱蔽山谷，可以設伏！`) : null),
           offerBtn,
           h('div', { class: 'obtns' }, ...opts.map((k) => h('button', {
             class: 'obtn o-' + k, title: E.ORDERS[k].desc,
@@ -9136,9 +9307,9 @@ function svg(g, color, mode, t) {
           delay = playDuel(duelEl, f, duelTimers) + 300;
         } else {
           const sfx = schemeFx(f);
-          if (f.kind === 'fire' || f.kind === 'ambush') {
+          if (f.kind === 'fire' || f.kind === 'ambush' || f.kind === 'flood') {
             SND.volley();
-            field.classList.remove('fx-fire', 'fx-ambush'); void field.offsetWidth; field.classList.add('fx-' + f.kind);
+            field.classList.remove('fx-fire', 'fx-ambush', 'fx-flood'); void field.offsetWidth; field.classList.add('fx-' + f.kind);
           } else if (sfx) SND.drum();
           else if (/volley/.test(f.kind || '')) {
             SND.volley();
@@ -9211,6 +9382,6 @@ function svg(g, color, mode, t) {
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
-<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/12/9 08:55</div>
+<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/12/9 12:18</div>
 </body>
 </html>

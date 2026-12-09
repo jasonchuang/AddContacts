@@ -103,8 +103,10 @@ const DOCS = [
     [['milestoneCities', 'milestoneGenerals', 'milestoneGold', 'milestoneLoyalty'], '霸業里程碑：城數、武將數門檻；第 1～4 個門檻的獎金（入都城）；全體忠誠上升'],
     [['aiChance', 'aiGoldMult'], '電腦達成晉爵條件時每月晉爵的機率；都城金需為花費的幾倍'],
   ] },
-  { key: 'tactics', title: '戰中良機（火攻、伏兵）', rows: [
-    [['fireBase', 'ambushBase'], '每段（phaseRounds 回合）出現良機的基本機率，再加上特技的 fire、ambush'],
+  { key: 'tactics', title: '戰中良機（火攻、伏兵、水攻）', rows: [
+    [['fireBase', 'ambushBase', 'floodBase'], '每段（phaseRounds 回合）出現良機的基本機率，再加上特技的 fire、ambush、flood'],
+    [['floodRiver', 'floodPlain', 'floodRain', 'floodDry'], '水攻良機倍率：沿江城市、不沿江城市、雨季（六～九月）、冬季（十一～二月）'],
+    [['floodDealt', 'floodWall'], '水攻成功：該回合對敵傷害倍率；攻方成功時城防再減少'],
     [['fireRiver', 'fireDry', 'fireRain'], '火攻良機倍率：沿江城市、秋冬（九月～二月）、夏季多雨（五～七月）'],
     [['ambushMountain'], '山地城市伏兵良機倍率'],
     [['chanceMax'], '每段良機機率上限'],

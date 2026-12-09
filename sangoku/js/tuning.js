@@ -134,6 +134,11 @@
       fireDry: 1.4,            // 秋冬（九月～二月）天乾物燥，火攻良機倍率
       fireRain: 0.5,           // 夏季（五～七月）多雨，火攻良機倍率
       ambushMountain: 1.8,     // 山地城市伏兵良機倍率
+      floodBase: 0.06,         // 水攻良機基本機率（再加上特技的 flood）
+      floodRiver: 2.2,         // 沿江城市水攻良機倍率
+      floodPlain: 0.35,        // 不沿江的城市水攻良機倍率（只能引河灌城，機會少）
+      floodRain: 1.8,          // 雨季（六～九月）江河暴漲，水攻良機倍率
+      floodDry: 0.3,           // 冬季（十一～二月）水枯，水攻良機倍率
       chanceMax: 0.6,          // 每段良機機率上限
       hitBase: 0.55,           // 發動成功率基準
       hitInt: 0.006,           // 我方智略每高於敵方 1 點，成功率增加
@@ -143,6 +148,8 @@
       fireWall: 40,            // 火攻成功（攻方）：城防再減少
       ambushDealt: 2.2,        // 伏兵成功：該回合對敵傷害倍率
       ambushTaken: 0.6,        // 伏兵成功：該回合我方損失倍率
+      floodDealt: 2.8,         // 水攻成功：該回合對敵傷害倍率
+      floodWall: 80,           // 水攻成功（攻方）：城防再減少（大水泡壞城牆）
       failTaken: 1.35,         // 發動失敗：該回合我方損失倍率
     },
     // ---------- 武將特技（誰有哪個特技寫在 data.js 的 SKILL_OF）----------
@@ -156,9 +163,9 @@
       鬼謀: { scheme: 0.18, ambush: 0.15 }, 毒士: { scheme: 0.12, ambush: 0.2 }, 王佐: { gov: 1.5, scheme: 0.05 },
       謀主: { scheme: 0.12 }, 奇謀: { scheme: 0.1, ambush: 0.15 }, 軍略: { scheme: 0.1, atk: 1.05 }, 智囊: { scheme: 0.12 },
       剛直: { scheme: 0.1, def: 1.1 }, 監軍: { scheme: 0.08, def: 1.1 }, 鐵膽: { def: 1.15 }, 遠見: { recruit: 0.12, scheme: 0.05 },
-      奸雄: { atk: 1.1, recruit: 0.12 }, 仁德: { benevolence: 0.5, recruit: 0.1 }, 制衡: { def: 1.1, benevolence: 0.7 },
+      奸雄: { atk: 1.1, recruit: 0.12, flood: 0.1 }, 仁德: { benevolence: 0.5, recruit: 0.1 }, 制衡: { def: 1.1, benevolence: 0.7 },
       小霸王: { atk: 1.25, duel: 5 }, 江東虎: { atk: 1.15, duel: 4 }, 名門: { recruit: 0.1, def: 1.05 },
-      威震: { atk: 1.15, duel: 6, awe: 0.06 }, 咆哮: { atk: 1.1, duel: 8, awe: 0.05 }, 單騎: { duel: 6, escape: 1, atk: 1.05 },
+      威震: { atk: 1.15, duel: 6, awe: 0.06, flood: 0.25 }, 咆哮: { atk: 1.1, duel: 8, awe: 0.05 }, 單騎: { duel: 6, escape: 1, atk: 1.05 },
       飛將: { atk: 1.3, duel: 10 }, 錦馬: { charge: 0.4, duel: 5 }, 虎痴: { duel: 6, def: 1.1 }, 惡來: { duel: 6, def: 1.15 },
       神射: { volley: 0.4, duel: 3 }, 神速: { atk: 1.1, rush: 0.3 }, 剛烈: { atk: 1.1, duel: 4 }, 遼來: { awe: 0.08, atk: 1.15 },
       奇襲: { ambush: 0.25, atk: 1.05 }, 白衣: { ambush: 0.25, scheme: 0.05 }, 狂骨: { atk: 1.15 }, 治軍: { sturdy: 0.12, def: 1.05 },

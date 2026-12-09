@@ -216,7 +216,7 @@ test('歷史事件：三顧茅廬、君主繼承', () => {
   const EV = globalThis.TK.Events;
   const s = E.newGame('liu', 24);
   s.year = 196;
-  s.cities['宛'].owner = 'liu';
+  s.cities['新野'].owner = 'liu';
   EV.run(s);
   assert(s.choices.includes('three_visits'), '玩家扮演劉備：三顧茅廬要抉擇');
   EV.choose(s, 'three_visits', 0);
@@ -333,6 +333,17 @@ test('戰中良機：沿江秋冬火攻機會較高；玩家下令火攻有良�
   assert(pr > pp && pr <= T.tactics.chanceMax, `沿江 ${pr} 應高於平原 ${pp}`);
   s.month = 6;
   assert(E.tacticChance(s, mk(plain), 'a', 'fire') < pp, '夏季多雨較低');
+  // 水攻：沿江雨季最高、冬季很低、不沿江更低；關羽（威震）機會大增
+  s.month = 8;
+  const fr = E.tacticChance(s, mk(river), 'a', 'flood'), fp = E.tacticChance(s, mk(plain), 'a', 'flood');
+  assert(fr > fp * 3, `沿江 ${fr} 應遠高於平原 ${fp}`);
+  s.month = 1;
+  assert(E.tacticChance(s, mk(river), 'a', 'flood') < fr / 3, '冬季水枯');
+  s.month = 8;
+  const guan = s.generals['關羽'];
+  const withGuan = E.battleStart(s, { faction: 'cao', generals: [guan], troops: 8000, units: { spear: 8000, cav: 0, xbow: 0 }, train: 70, from: zhou.city }, river.id, { interactive: true });
+  assert(E.tacticChance(s, withGuan, 'a', 'flood') > fr, '關羽水攻機會較高');
+  assert(/水攻/.test(E.skillDesc('威震')));
   // 沒有良機時下令火攻＝一般
   const ctx = mk(river);
   ctx.offer = null;
@@ -510,7 +521,7 @@ const jump = (s, y, m) => { s.year = y; s.month = m; };
 
 test('劇本：六個劇本都能開局，每個勢力都有君主與城，AI 跑三年不出錯', () => {
   const T = globalThis.TK;
-  assert.deepStrictEqual(T.SCENARIOS.map((x) => x.id), ['184', '190', '194', '197', '200', '200b', '201', '208', '211', '218', '219', '221', '235']);
+  assert.deepStrictEqual(T.SCENARIOS.map((x) => x.id), ['184', '190', '194', '197', '200', '200b', '201', '208', '211', '218', '219', '221', '228', '235']);
   for (const sc of T.SCENARIOS) {
     withScenario(sc.id, () => {
       const s = E.newGame(null, 7);
@@ -874,12 +885,47 @@ test('黃巾之亂（184）：蒼天已死 → 長社火攻 → 張角病死 →
   });
 });
 
+test('出師表（228）：新城之戰（抉擇）→ 姜維歸降 → 街亭（抉擇）→ 空城計 → 揮淚斬馬謖（抉擇）→ 石亭之戰', () => {
+  const EV = globalThis.TK.Events;
+  withScenario('228', () => {
+    const s = E.newGame('liu', 228);
+    EV.run(s);
+    assert(s.events_done.chushibiao !== undefined, '出師表');
+    assert.strictEqual(s.generals['孟達'].status, 'dead', '電腦司馬懿八日破新城');
+    jump(s, 228, 2); EV.run(s);
+    assert(s.cities['天水'].owner === 'liu' && s.generals['姜維'].faction === 'liu', '天水歸降、姜維投蜀');
+    jump(s, 228, 3); EV.run(s);
+    assert(s.choices.includes('jieting'), '街亭由玩家抉擇');
+    EV.choose(s, 'jieting', 0);
+    assert.strictEqual(s.cities['天水'].owner, 'cao', '街亭失守');
+    jump(s, 228, 4); EV.run(s);
+    assert(s.events_done.kongcheng !== undefined, '空城計');
+    assert(s.choices.includes('masu'));
+    EV.choose(s, 'masu', 0);
+    assert.strictEqual(s.generals['馬謖'].status, 'dead');
+    jump(s, 228, 8); EV.run(s);
+    assert(s.events_done.shiting !== undefined, '石亭之戰');
+  });
+  withScenario('228', () => {
+    // 魏國玩家遲疑：孟達獻城歸蜀
+    const s = E.newGame('cao', 229);
+    EV.run(s);
+    EV.choose(s, 'xincheng', 1);
+    assert.strictEqual(s.cities['襄陽'].owner, 'liu', '孟達獻城');
+  });
+});
+
 test('星落五丈原（235）：姜維繼志 → 公孫淵稱王 → 司馬懿征遼東 → 曹叡託孤 → 高平陵之變（抉擇）', () => {
   const EV = globalThis.TK.Events;
   withScenario('235', () => {
     const s = E.newGame('cao', 235);
     assert(!globalThis.TK.Emperor.present(s), '漢朝已亡');
-    for (const [y, m] of [[235, 3], [235, 6], [237, 7], [238, 1], [239, 1]]) { jump(s, y, m); EV.run(s); }
+    for (const [y, m] of [[235, 3], [235, 6], [237, 7], [238, 1]]) { jump(s, y, m); EV.run(s); }
+    assert(s.choices.includes('liaodong'), '遼東之戰由魏國玩家抉擇');
+    const bp = s.cities['北平'].troops;
+    EV.choose(s, 'liaodong', 0);
+    assert(s.cities['北平'].troops < bp * 0.5, '冒雨圍城，攻破襄平');
+    jump(s, 239, 1); EV.run(s);
     assert(s.events_done.jiangwei !== undefined && s.factions.gongsun.rank === 2, '姜維繼志、燕王');
     assert.strictEqual(s.factions.cao.ruler, '曹芳', '曹叡託孤，曹芳即位');
     jump(s, 249, 1); EV.run(s);

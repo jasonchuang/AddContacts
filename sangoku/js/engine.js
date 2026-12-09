@@ -585,12 +585,12 @@
   function skillOf(g) { return g && g.skill && T.skills[g.skill] ? T.skills[g.skill] : null; }
   // 一方出陣武將的特技合計：倍率取最高，機率相加（有上限）
   function sideSkills(gens) {
-    const out = { atk: 1, def: 1, scheme: 0, fire: 0, ambush: 0, awe: 0, charge: 0, volley: 0, rush: 0, sturdy: 0, who: {} };
+    const out = { atk: 1, def: 1, scheme: 0, fire: 0, ambush: 0, flood: 0, awe: 0, charge: 0, volley: 0, rush: 0, sturdy: 0, who: {} };
     for (const g of gens) {
       const k = skillOf(g);
       if (!k) continue;
       for (const key of ['atk', 'def', 'awe', 'charge', 'volley', 'rush']) if (k[key] && k[key] > out[key]) { out[key] = k[key]; out.who[key] = g; }
-      for (const key of ['scheme', 'fire', 'ambush', 'sturdy']) if (k[key]) { out[key] = Math.min(key === 'sturdy' ? 0.3 : 0.45, out[key] + k[key]); if (!out.who[key] || k[key] > (skillOf(out.who[key])[key] || 0)) out.who[key] = g; }
+      for (const key of ['scheme', 'fire', 'ambush', 'flood', 'sturdy']) if (k[key]) { out[key] = Math.min(key === 'sturdy' ? 0.3 : 0.45, out[key] + k[key]); if (!out.who[key] || k[key] > (skillOf(out.who[key])[key] || 0)) out.who[key] = g; }
     }
     return out;
   }
@@ -606,6 +606,7 @@
     if (k.scheme) p.push(`計略發動率 +${pct(k.scheme)}`);
     if (k.fire) p.push(`戰鬥中可能找到火攻良機（+${pct(k.fire)}）`);
     if (k.ambush) p.push(`戰鬥中可能找到伏兵良機（+${pct(k.ambush)}）`);
+    if (k.flood) p.push(`戰鬥中可能找到水攻良機（+${pct(k.flood)}）`);
     if (k.awe) p.push(`開戰時敵軍膽寒，兵力 −${pct(k.awe)}`);
     if (k.charge) p.push(`騎兵衝鋒傷害 +${pct(k.charge)}`);
     if (k.volley) p.push(`弩兵齊射傷害 +${pct(k.volley)}`);
@@ -641,6 +642,7 @@
     retreat: { label: '撤退', desc: '收兵回城，殿後部隊會有些損失' },
     fire: { label: '火攻', desc: '趁風縱火，成功時敵軍大損、城防受創；失敗反遭掩殺' },
     ambush: { label: '伏兵', desc: '佯敗誘敵、伏兵四起，成功時重創敵軍；被識破則我方受損' },
+    flood: { label: '水攻', desc: '決堤引水灌敵，成功時敵軍大損、城牆泡壞；失敗則白費工夫、反遭襲擊' },
   };
 
   // ---------- 戰中良機：火攻、伏兵 ----------
@@ -653,8 +655,12 @@
     const X = T.tactics, sk = side === 'a' ? ctx.skA : ctx.skD;
     if (ctx.used[side + type]) return 0;
     const ter = terrainOf(ctx.city.id);
-    let p = (type === 'fire' ? X.fireBase : X.ambushBase) + sk[type];
-    if (type === 'fire') {
+    let p = (type === 'fire' ? X.fireBase : type === 'flood' ? X.floodBase : X.ambushBase) + sk[type];
+    if (type === 'flood') {
+      p *= ter === 'river' ? X.floodRiver : X.floodPlain;
+      if ([6, 7, 8, 9].includes(s.month)) p *= X.floodRain;
+      else if ([11, 12, 1, 2].includes(s.month)) p *= X.floodDry;
+    } else if (type === 'fire') {
       if (ter === 'river') p *= X.fireRiver;
       if ([9, 10, 11, 12, 1, 2].includes(s.month)) p *= X.fireDry;
       else if ([5, 6, 7].includes(s.month)) p *= X.fireRain;
@@ -670,11 +676,12 @@
     const g = sk.who[type] || (side === 'a' ? ctx.A.commander : ctx.D.commander);
     return g ? g.name : (side === 'a' ? ctx.aName : '守軍');
   }
+  const TACTICS = ['fire', 'ambush', 'flood'];
   // 玩家手動指揮：每段開始前決定有沒有良機；回傳 {type, label, hit, who} 或 null
   function battleOffer(s, ctx) {
     ctx.offer = null;
     if (ctx.result) return null;
-    const types = rand(s) < 0.5 ? ['fire', 'ambush'] : ['ambush', 'fire'];
+    const types = TACTICS.slice().sort(() => rand(s) - 0.5);
     for (const type of types) if (rand(s) < tacticChance(s, ctx, 'a', type)) { ctx.offer = type; break; }
     if (!ctx.offer) return null;
     const type = ctx.offer;
@@ -832,26 +839,29 @@
       const mine = side === 'a' ? aName : dName;
       let t;
       if (hit) {
-        const dealt = type === 'fire' ? X.fireDealt : X.ambushDealt;
+        const dealt = type === 'fire' ? X.fireDealt : type === 'flood' ? X.floodDealt : X.ambushDealt;
         if (side === 'a') { lossD = Math.round(lossD * dealt); if (type === 'ambush') lossA = Math.round(lossA * X.ambushTaken); }
         else { lossA = Math.round(lossA * dealt); if (type === 'ambush') lossD = Math.round(lossD * X.ambushTaken); }
         if (type === 'fire' && side === 'a') city.defense = Math.max(0, city.defense - X.fireWall);
-        t = type === 'fire'
+        if (type === 'flood' && side === 'a') city.defense = Math.max(0, city.defense - X.floodWall);
+        t = type === 'flood'
+          ? (side === 'a' ? `${who}掘開堤防，大水灌入${city.name}，城中一片汪洋！` : `${who}決堤放水，攻城軍營寨盡沒水中！`)
+          : type === 'fire'
           ? (side === 'a' ? `${who}趁風縱火，${city.name}城中火光衝天！` : `${who}以火箭焚燒敵營，攻城軍大亂！`)
           : (side === 'a' ? `${who}佯敗誘敵，伏兵四起！` : `${who}預設伏兵，城外殺聲四起！`);
       } else {
         if (side === 'a') lossA = Math.round(lossA * X.failTaken); else lossD = Math.round(lossD * X.failTaken);
-        t = type === 'fire' ? `${mine}的火攻被識破，反遭掩殺` : `${mine}的伏兵被識破，反遭夾擊`;
+        t = type === 'fire' ? `${mine}的火攻被識破，反遭掩殺` : type === 'flood' ? `${mine}的水攻被識破，堤防被搶先填塞` : `${mine}的伏兵被識破，反遭夾擊`;
       }
       ev = t; kind = (hit ? type : 'scheme-' + (side === 'a' ? 'd' : 'a'));
       tacEv = [ev, kind, { type, side, hit }];
       lines.push(t);
     };
-    if ((order === 'fire' || order === 'ambush') && ctx.offer === order) useTactic('a', order);
+    if (TACTICS.includes(order) && ctx.offer === order) useTactic('a', order);
     else if (!ctx.interactive) {
-      for (const type of ['fire', 'ambush']) if (!ctx.used['a' + type] && rand(s) < tacticChance(s, ctx, 'a', type) / T.battle.phaseRounds) { useTactic('a', type); break; }
+      for (const type of TACTICS) if (!ctx.used['a' + type] && rand(s) < tacticChance(s, ctx, 'a', type) / T.battle.phaseRounds) { useTactic('a', type); break; }
     }
-    for (const type of ['fire', 'ambush']) if (!ctx.used['d' + type] && rand(s) < tacticChance(s, ctx, 'd', type) / T.battle.phaseRounds) { useTactic('d', type); break; }
+    for (const type of TACTICS) if (!ctx.used['d' + type] && rand(s) < tacticChance(s, ctx, 'd', type) / T.battle.phaseRounds) { useTactic('d', type); break; }
     ctx.offer = null;
     lossA = Math.round(lossA * (1 - ctx.skA.sturdy));
     lossD = Math.round(lossD * (1 - ctx.skD.sturdy));

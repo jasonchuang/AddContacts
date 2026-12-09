@@ -1956,6 +1956,13 @@
             put('flame', x, rnd(40, 82), depth * 0.5 + rnd(0, 0.15), `--s:${rnd(0.7, 1.4).toFixed(2)}`);
           }
           for (let k = 0; k < 14; k++) put('ember', rnd(x0, x1), rnd(50, 85), rnd(0.2, 0.9));
+        } else if (t === 'flood') {
+          word = '水計';
+          // 大水從遠處湧來漫過敵陣：一道浪頭推進，水面上升，浪花飛濺
+          put('wave' + (onRight ? ' from-r' : ' from-l'), onRight ? x0 - 4 : x0, 30, 0);
+          put('waterbody' + (onRight ? ' from-r' : ' from-l'), onRight ? x0 - 4 : x0, 30, 0.25);
+          for (let k = 0; k < 16; k++) put('splash', rnd(x0, x1), rnd(42, 80), rnd(0.3, 0.9));
+          target.wrap.classList.remove('flooded'); void target.wrap.offsetWidth; target.wrap.classList.add('flooded');
         } else if (t === 'ambush') {
           word = '伏兵';
           // 伏兵從戰場上下兩側殺向敵陣
@@ -1971,10 +1978,10 @@
           for (let k = 0; k < 14; k++) put('qmark', rnd(x0, x1), rnd(30, 60), rnd(0, 0.5)).textContent = k % 3 ? '?' : '✦';
           target.wrap.classList.remove('confused'); void target.wrap.offsetWidth; target.wrap.classList.add('confused');
         }
-        const stamp = h('div', { class: 'sfx-stamp' + (word === '識破' ? ' bad' : '') + (onRight ? ' r' : ' l') }, word);
+        const stamp = h('div', { class: 'sfx-stamp' + (word === '識破' ? ' bad' : word === '水計' ? ' water' : '') + (onRight ? ' r' : ' l') }, word);
         lay.append(stamp);
         fx.append(lay);
-        setTimeout(() => { lay.remove(); target.wrap.classList.remove('confused'); }, 1700);
+        setTimeout(() => { lay.remove(); target.wrap.classList.remove('confused', 'flooded'); }, 1700);
         return 1500;
       };
       const flashEv = (t) => { evEl.textContent = t; evEl.classList.remove('flash'); void evEl.offsetWidth; evEl.classList.add('flash'); };
@@ -2005,10 +2012,10 @@
         const offerBtn = offer ? h('button', {
           class: 'obtn o-chance o-' + offer.type, title: E.ORDERS[offer.type].desc,
           onclick: (e) => { e.stopPropagation(); runPhase(offer.type); },
-        }, h('b', {}, `${offer.type === 'fire' ? '🔥' : '⚔'} ${offer.label}（${offer.who}）`), h('small', {}, `良機！成功率約 ${Math.round(offer.hit * 100)}%・按 7`)) : null;
+        }, h('b', {}, `${{ fire: '🔥', flood: '🌊' }[offer.type] || '⚔'} ${offer.label}（${offer.who}）`), h('small', {}, `良機！成功率約 ${Math.round(offer.hit * 100)}%・按 7`)) : null;
         orderBar.replaceChildren(
           h('div', { class: 'otitle' }, live.round === 0 ? '開戰！請下令' : `第 ${live.round} 回合　我軍 ${fmt(cur)}（${Math.round(100 * cur / A0)}%）・敵軍 ${fmt(foe)}`,
-            offer ? h('span', { class: 'ochance' }, offer.type === 'fire' ? `　${offer.who}察覺風向有利，可以火攻！` : `　${offer.who}發現一處隱蔽山谷，可以設伏！`) : null),
+            offer ? h('span', { class: 'ochance' }, { fire: `　${offer.who}察覺風向有利，可以火攻！`, flood: `　${offer.who}見江水暴漲、敵軍屯於低地，可以決堤水攻！` }[offer.type] || `　${offer.who}發現一處隱蔽山谷，可以設伏！`) : null),
           offerBtn,
           h('div', { class: 'obtns' }, ...opts.map((k) => h('button', {
             class: 'obtn o-' + k, title: E.ORDERS[k].desc,
@@ -2077,9 +2084,9 @@
           delay = playDuel(duelEl, f, duelTimers) + 300;
         } else {
           const sfx = schemeFx(f);
-          if (f.kind === 'fire' || f.kind === 'ambush') {
+          if (f.kind === 'fire' || f.kind === 'ambush' || f.kind === 'flood') {
             SND.volley();
-            field.classList.remove('fx-fire', 'fx-ambush'); void field.offsetWidth; field.classList.add('fx-' + f.kind);
+            field.classList.remove('fx-fire', 'fx-ambush', 'fx-flood'); void field.offsetWidth; field.classList.add('fx-' + f.kind);
           } else if (sfx) SND.drum();
           else if (/volley/.test(f.kind || '')) {
             SND.volley();
