@@ -2046,8 +2046,11 @@ body.nomsg:not(.mobile) #map-win, body.nomsg:not(.mobile) #map { height: 722px; 
     heir.ruler = true;
     heir.loyalty = 100;
     f.ruler = heir.name;
-    f.name = `${heir.name}軍`;
-    addLog(s, `${heir.name}繼承大業，勢力改稱${f.name}。`, 'major', [fid]);
+    // 「某某軍」跟著新君主改名；漢、西楚這類國號保留
+    if (/軍$/.test(f.name)) {
+      f.name = `${heir.name}軍`;
+      addLog(s, `${heir.name}繼承大業，勢力改稱${f.name}。`, 'major', [fid]);
+    } else addLog(s, `${heir.name}繼承大業，成為${f.name}之主。`, 'major', [fid]);
   }
 
   function destroyFaction(s, fid) {
@@ -6524,6 +6527,6 @@ function svg(g, color, mode, t) {
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
-<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/11/30 15:45</div>
+<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/12/11 15:19</div>
 </body>
 </html>

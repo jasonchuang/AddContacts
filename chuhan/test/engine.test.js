@@ -248,4 +248,14 @@ test('SPEC.md 的數值表與 tuning.js 一致，且每個數值都有說明', (
   assert(!r.changed, 'SPEC.md 數值表過期，請執行 node sangoku/tools/spec_tables.js');
 });
 
+test('君主去世：國號（漢、西楚）保留，只有「某某軍」跟著繼任者改名', () => {
+  const s = E.newGame('han', 7);
+  const f = s.factions.chu, old = f.name;
+  E.rulerDies(s, 'chu');
+  if (f.alive) assert.strictEqual(f.name, old, '西楚不應改成「某某軍」');
+  f.name = '測試軍';
+  const live = Object.values(s.factions).find((x) => x.alive && x === f);
+  if (live) { E.rulerDies(s, 'chu'); if (f.alive) assert(/軍$/.test(f.name) && f.name !== '測試軍', '某某軍要跟著改名'); }
+});
+
 console.log(`\n${passed} tests passed`);
