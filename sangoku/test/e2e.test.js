@@ -207,6 +207,19 @@ test('操作一致（#20）：「全」連按兩次仍是全數；點下層視�
   await ctx.close();
 });
 
+test('其他勢力的劇情（#20）：與我軍無關的事件只留摘要，有關的、天下共討、天子動向照常演出', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await newGame(p, '劉備軍');
+  const r = await p.evaluate(() => {
+    const f = (id) => TK.UI.concernsPlayer(TK.Events.findEvent(TK.UI.state(), id));
+    return { coalition: f('coalition'), oath: f('oath'), sanying: f('sanying'), capital: f('capital_move'), seal: f('seal'), sunce: f('sun_ce') };
+  });
+  assert(r.coalition && r.oath && r.sanying && r.capital, '有關的事件被當成無關：' + JSON.stringify(r));
+  assert(!r.seal && !r.sunce, '無關的事件（傳國玉璽、孫策渡江）應只留摘要：' + JSON.stringify(r));
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
 test('手機版：主畫面與武將詳細畫面沒有超出螢幕寬度', async (b, base) => {
   const { ctx, p } = await open(b, base, true);
   await newGame(p, '劉備軍');

@@ -80,6 +80,10 @@ const DOCS = [
     [['poachBase', 'poachCha', 'poachMax'], '挖角成功率＝基礎＋(魅力－對方忠誠)/100×係數，對方君主魅力 70 以上再扣；上限'],
     [['aiPoach'], '電腦勢力每月嘗試挖角的機率'],
   ] },
+  { key: 'surrender', title: '勸降', rows: [
+    [['sizePenalty'], '對方每多一座城（第二座起），勸降成功率減少'],
+    [['recentPenalty', 'recentMonths'], '近期（月數）內每勸降成功一次，下次勸降成功率減少（諸侯警惕）'],
+  ] },
   { key: 'underdog', title: '弱勢翻盤', rows: [
     [['maxCities'], '玩家只剩此數以下的城時視為弱勢'],
     [['chance', 'cooldown'], '弱勢時每月有在野名將慕名來投的機率；兩次來投至少間隔的月數'],

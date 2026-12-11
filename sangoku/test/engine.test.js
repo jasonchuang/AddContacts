@@ -1037,6 +1037,25 @@ test('弱勢開局（#21）：周瑜在袁術帳下也會來投孫策、魯肅�
   });
 });
 
+test('勸降（#21）：對方城越多越難；一年內勸降成功越多次越難；算出來是負的就不能勸降', () => {
+  const D = globalThis.TK.Diplomacy;
+  const s = E.newGame('cao', 21);
+  const envoy = s.generals['曹操'];
+  // 讓曹操實力遠超對方
+  for (const c of E.citiesOf(s, 'cao')) c.troops = 300000;
+  const small = Object.keys(s.factions).find((f) => f !== 'cao' && E.citiesOf(s, f).length === 1);
+  const big = Object.keys(s.factions).filter((f) => f !== 'cao').sort((a, b) => E.citiesOf(s, b).length - E.citiesOf(s, a).length)[0];
+  for (const c of E.citiesOf(s, big)) c.troops = 1000;
+  for (const c of E.citiesOf(s, small)) c.troops = 1000;
+  const ps = D.chance(s, 'cao', small, 'surrender', envoy), pb = D.chance(s, 'cao', big, 'surrender', envoy);
+  assert(ps > 0 && pb < ps, `城多的勢力應較難勸降：小 ${ps} 大 ${pb}`);
+  s.surrenders = { cao: [s.year * 12 + s.month, s.year * 12 + s.month] };
+  const after = D.chance(s, 'cao', small, 'surrender', envoy);
+  assert(after < ps, '近期連續勸降後，諸侯警惕');
+  s.surrenders = { cao: Array(10).fill(s.year * 12 + s.month) };
+  assert.strictEqual(D.chance(s, 'cao', small, 'surrender', envoy), 0, '算出來是負的就不能勸降（沒有保底）');
+});
+
 test('潼關之戰：割鬚棄袍 → 許褚鬥馬超 → 離間韓遂（同盟破裂）→ 渭南大捷', () => {
   const D = globalThis.TK.Diplomacy, EV = globalThis.TK.Events;
   withScenario('211', () => {

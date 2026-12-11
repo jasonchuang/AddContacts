@@ -82,9 +82,14 @@
       if (ratio < 3) return 0;
       p = Math.min(0.45, (ratio - 3) / 6) + envoy.cha / 400 - 0.05;
       if (r.state === 'alliance') p -= 0.1;
+      // 城越多越不肯降；近一年勸降成功越多，諸侯越警惕（#21）
+      const SU = TK.TUNING.surrender, now = s.year * 12 + s.month;
+      p -= Math.max(0, E().citiesOf(s, target).length - 1) * SU.sizePenalty;
+      p -= ((s.surrenders || {})[fid] || []).filter((t) => now - t < SU.recentMonths).length * SU.recentPenalty;
     }
     // 挾天子以令諸侯
     if (TK.Emperor && ['alliance', 'truce', 'surrender'].includes(action)) p += TK.Emperor.diploBonus(s, fid);
+    if (action === 'surrender' && p <= 0) return 0; // 勸降沒有保底機率
     return Math.max(0.02, Math.min(0.85, p));
   }
 
@@ -150,7 +155,11 @@
     }
     if (cmd.action === 'alliance') setState(s, fid, target, 'alliance');
     else if (cmd.action === 'truce') setState(s, fid, target, 'truce', 12);
-    else if (cmd.action === 'surrender') absorb(s, fid, target);
+    else if (cmd.action === 'surrender') {
+      absorb(s, fid, target);
+      s.surrenders = s.surrenders || {};
+      (s.surrenders[fid] = s.surrenders[fid] || []).push(s.year * 12 + s.month);
+    }
     const msg = `${g.name}出使${tname}，${a.label}成功！`;
     E().addLog(s, msg, 'major', [fid, target]);
     return { ok: true, msg, success: true };

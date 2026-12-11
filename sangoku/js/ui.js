@@ -1438,6 +1438,7 @@
       { label: `音效：${SND.isMuted() ? '關' : '開'}`, act: () => { SND.toggle(); popWin(); } },
       { label: `音樂：${TK.Music && TK.Music.isOn() ? '開' : '關'}`, act: () => { if (TK.Music) TK.Music.toggle(); popWin(); systemMenu(); } },
       ...(TK.Voice && TK.Voice.available() ? [{ label: `事件語音：${TK.Voice.isOn() ? '開' : '關'}`, act: () => { TK.Voice.toggle(); popWin(); systemMenu(); } }] : []),
+      { label: `其他勢力的劇情：${evFull() ? '完整演出' : '只看摘要'}`, hint: '與我軍無關的歷史事件', act: () => { store(EVFULL_KEY, evFull() ? '0' : '1'); popWin(); systemMenu(); } },
       { label: '聲音診斷', hint: '沒有聲音時用', act: soundCheck },
       { label: '回到標題', act: () => confirmWin('回到標題畫面？（每月會自動存檔）', showTitle) },
     ], null, SUB);
@@ -1609,8 +1610,39 @@
     });
   }
 
+  // 事件和玩家有沒有關係（#20）：條件或效果裡提到的勢力有玩家、由玩家抉擇、或畫面自己產生的事件。
+  // 完全沒提到任何勢力的（例如天下大旱）算有關。
+  function concernsPlayer(ev) {
+    if (ev.local || ev.captive || (S.choices || []).includes(ev.id) || ev.chooser === S.player) return true;
+    // 天下共討、天子的動向影響所有勢力
+    if ((ev.effects || []).some((e) => /^(coalition|emperor)/.test(e.do))) return true;
+    const fs = new Set();
+    const c = ev.cond || {};
+    for (const f of c.alive || []) fs.add(f);
+    for (const f of Object.values(c.general_faction || {})) fs.add(f);
+    for (const f of Object.keys(c.owns || {})) fs.add(f);
+    for (const f of Object.values(c.general_among || {}).flat()) if (f) fs.add(f);
+    for (const e of ev.effects || []) for (const k of ['faction', 'a', 'b', 'into']) if (e[k]) fs.add(e[k]);
+    for (const ch of ev.choices || []) for (const e of ch.effects || []) for (const k of ['faction', 'a', 'b', 'into']) if (e[k]) fs.add(e[k]);
+    // 效果裡的城或武將屬於玩家也算
+    for (const e of ev.effects || []) {
+      if (e.city && S.cities[e.city] && S.cities[e.city].owner === S.player) return true;
+      if (e.general && S.generals[e.general] && S.generals[e.general].faction === S.player) return true;
+    }
+    return !fs.size || fs.has(S.player);
+  }
+  const EVFULL_KEY = 'qunxiong.evfull';
+  const evFull = () => store(EVFULL_KEY) === '1';
   async function playEvents(list) {
     let skipRest = false;
+    // 和玩家無關的事件只在訊息框留一行摘要（系統選單可改成完整演出）
+    if (!evFull()) {
+      const others = list.filter((ev) => !concernsPlayer(ev));
+      if (others.length) {
+        list = list.filter((ev) => !others.includes(ev));
+        say(null, `天下大事：${others.map((ev) => `【${ev.title}】${ev.lines[ev.lines.length - 1][1]}`).join('　')}`);
+      }
+    }
     for (let k = 0; k < list.length; k++) {
       const ev = list[k];
       // 「全部略過」後：劇情不播，但抉擇照樣要問
@@ -2201,7 +2233,7 @@
 
   bind();
   // 供自動測試直接播放戰鬥畫面
-  TK.UI = { playBattle, rulerCaptiveFlow, animMarch, ghostState, render: () => render(), state: () => S };
+  TK.UI = { concernsPlayer: (ev) => concernsPlayer(ev), playBattle, rulerCaptiveFlow, animMarch, ghostState, render: () => render(), state: () => S };
   const start = () => showTitle();
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('24px Kai'), document.fonts.load('16px Body')]).then(start, start);
   else start();

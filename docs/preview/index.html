@@ -1078,6 +1078,12 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
       poachBase: 0.08, poachCha: 0.7, poachMax: 0.6, // 挖角成功率＝基礎＋(魅力－對方忠誠)/100×係數，上限
       aiPoach: 0.2,            // 電腦勢力每月嘗試挖角的機率（金夠時）
     },
+    // ---------- 勸降（#21）----------
+    surrender: {
+      sizePenalty: 0.05,       // 對方每多一座城（第二座起），勸降成功率減少
+      recentPenalty: 0.12,     // 一年內每勸降成功一次，下次勸降成功率減少（諸侯警惕）
+      recentMonths: 12,        // 「近期」的長度（月）
+    },
     // ---------- 弱勢翻盤（#21）----------
     underdog: {
       maxCities: 2,            // 玩家只剩這麼多城以下時視為弱勢
@@ -4431,9 +4437,14 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
       if (ratio < 3) return 0;
       p = Math.min(0.45, (ratio - 3) / 6) + envoy.cha / 400 - 0.05;
       if (r.state === 'alliance') p -= 0.1;
+      // 城越多越不肯降；近一年勸降成功越多，諸侯越警惕（#21）
+      const SU = TK.TUNING.surrender, now = s.year * 12 + s.month;
+      p -= Math.max(0, E().citiesOf(s, target).length - 1) * SU.sizePenalty;
+      p -= ((s.surrenders || {})[fid] || []).filter((t) => now - t < SU.recentMonths).length * SU.recentPenalty;
     }
     // 挾天子以令諸侯
     if (TK.Emperor && ['alliance', 'truce', 'surrender'].includes(action)) p += TK.Emperor.diploBonus(s, fid);
+    if (action === 'surrender' && p <= 0) return 0; // 勸降沒有保底機率
     return Math.max(0.02, Math.min(0.85, p));
   }
 
@@ -4499,7 +4510,11 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
     }
     if (cmd.action === 'alliance') setState(s, fid, target, 'alliance');
     else if (cmd.action === 'truce') setState(s, fid, target, 'truce', 12);
-    else if (cmd.action === 'surrender') absorb(s, fid, target);
+    else if (cmd.action === 'surrender') {
+      absorb(s, fid, target);
+      s.surrenders = s.surrenders || {};
+      (s.surrenders[fid] = s.surrenders[fid] || []).push(s.year * 12 + s.month);
+    }
     const msg = `${g.name}出使${tname}，${a.label}成功！`;
     E().addLog(s, msg, 'major', [fid, target]);
     return { ok: true, msg, success: true };
@@ -8934,6 +8949,7 @@ function svg(g, color, mode, t) {
       { label: `音效：${SND.isMuted() ? '關' : '開'}`, act: () => { SND.toggle(); popWin(); } },
       { label: `音樂：${TK.Music && TK.Music.isOn() ? '開' : '關'}`, act: () => { if (TK.Music) TK.Music.toggle(); popWin(); systemMenu(); } },
       ...(TK.Voice && TK.Voice.available() ? [{ label: `事件語音：${TK.Voice.isOn() ? '開' : '關'}`, act: () => { TK.Voice.toggle(); popWin(); systemMenu(); } }] : []),
+      { label: `其他勢力的劇情：${evFull() ? '完整演出' : '只看摘要'}`, hint: '與我軍無關的歷史事件', act: () => { store(EVFULL_KEY, evFull() ? '0' : '1'); popWin(); systemMenu(); } },
       { label: '聲音診斷', hint: '沒有聲音時用', act: soundCheck },
       { label: '回到標題', act: () => confirmWin('回到標題畫面？（每月會自動存檔）', showTitle) },
     ], null, SUB);
@@ -9105,8 +9121,39 @@ function svg(g, color, mode, t) {
     });
   }
 
+  // 事件和玩家有沒有關係（#20）：條件或效果裡提到的勢力有玩家、由玩家抉擇、或畫面自己產生的事件。
+  // 完全沒提到任何勢力的（例如天下大旱）算有關。
+  function concernsPlayer(ev) {
+    if (ev.local || ev.captive || (S.choices || []).includes(ev.id) || ev.chooser === S.player) return true;
+    // 天下共討、天子的動向影響所有勢力
+    if ((ev.effects || []).some((e) => /^(coalition|emperor)/.test(e.do))) return true;
+    const fs = new Set();
+    const c = ev.cond || {};
+    for (const f of c.alive || []) fs.add(f);
+    for (const f of Object.values(c.general_faction || {})) fs.add(f);
+    for (const f of Object.keys(c.owns || {})) fs.add(f);
+    for (const f of Object.values(c.general_among || {}).flat()) if (f) fs.add(f);
+    for (const e of ev.effects || []) for (const k of ['faction', 'a', 'b', 'into']) if (e[k]) fs.add(e[k]);
+    for (const ch of ev.choices || []) for (const e of ch.effects || []) for (const k of ['faction', 'a', 'b', 'into']) if (e[k]) fs.add(e[k]);
+    // 效果裡的城或武將屬於玩家也算
+    for (const e of ev.effects || []) {
+      if (e.city && S.cities[e.city] && S.cities[e.city].owner === S.player) return true;
+      if (e.general && S.generals[e.general] && S.generals[e.general].faction === S.player) return true;
+    }
+    return !fs.size || fs.has(S.player);
+  }
+  const EVFULL_KEY = 'qunxiong.evfull';
+  const evFull = () => store(EVFULL_KEY) === '1';
   async function playEvents(list) {
     let skipRest = false;
+    // 和玩家無關的事件只在訊息框留一行摘要（系統選單可改成完整演出）
+    if (!evFull()) {
+      const others = list.filter((ev) => !concernsPlayer(ev));
+      if (others.length) {
+        list = list.filter((ev) => !others.includes(ev));
+        say(null, `天下大事：${others.map((ev) => `【${ev.title}】${ev.lines[ev.lines.length - 1][1]}`).join('　')}`);
+      }
+    }
     for (let k = 0; k < list.length; k++) {
       const ev = list[k];
       // 「全部略過」後：劇情不播，但抉擇照樣要問
@@ -9697,13 +9744,13 @@ function svg(g, color, mode, t) {
 
   bind();
   // 供自動測試直接播放戰鬥畫面
-  TK.UI = { playBattle, rulerCaptiveFlow, animMarch, ghostState, render: () => render(), state: () => S };
+  TK.UI = { concernsPlayer: (ev) => concernsPlayer(ev), playBattle, rulerCaptiveFlow, animMarch, ghostState, render: () => render(), state: () => S };
   const start = () => showTitle();
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('24px Kai'), document.fonts.load('16px Body')]).then(start, start);
   else start();
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
-<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/12/11 17:23</div>
+<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/12/11 17:28</div>
 </body>
 </html>
