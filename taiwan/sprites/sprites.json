@@ -1,0 +1,30 @@
+{
+  "inf": {
+    "height": 50,
+    "facing": "right",
+    "poses": {
+      "idle": "inf_idle.png",
+      "attack": "inf_attack.png",
+      "fall": "inf_fall.png"
+    },
+    "masks": {
+      "idle": "inf_idle_mask.png",
+      "attack": "inf_attack_mask.png",
+      "fall": "inf_fall_mask.png"
+    }
+  },
+  "tank": {
+    "height": 50,
+    "facing": "right",
+    "poses": {
+      "idle": "tank_idle.png",
+      "attack": "tank_attack.png",
+      "fall": "tank_fall.png"
+    },
+    "masks": {
+      "idle": "tank_idle_mask.png",
+      "attack": "tank_attack_mask.png",
+      "fall": "tank_fall_mask.png"
+    }
+  }
+}

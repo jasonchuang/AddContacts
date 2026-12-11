@@ -1,0 +1,398 @@
+{
+  "source_commit": "",
+  "style": "清代至日治初期的手繪動畫背景，16:10 橫幅，匯入尺寸 1280×800。下三分之一留給對話，兩側留給角色，不加可讀文字、姓名或浮水印。",
+  "events": [
+    {
+      "id": "luermen",
+      "title": "鹿耳門",
+      "scenario": "1661 鄭成功攻台",
+      "scene": "river",
+      "file": "luermen.png",
+      "prompt": "清晨漲潮的狹窄水道，數十艘中式帆船魚貫駛入平靜的內海，遠處沙洲上有紅磚城堡。"
+    },
+    {
+      "id": "beixianwei",
+      "title": "北線尾之戰",
+      "scenario": "1661 鄭成功攻台",
+      "scene": "river",
+      "file": "beixianwei.png",
+      "prompt": "海邊的長條沙洲，硝煙瀰漫，遠方海面上一艘西式大帆船冒出火光。"
+    },
+    {
+      "id": "qianjie",
+      "title": "遷界令",
+      "scenario": "1661 鄭成功攻台",
+      "scene": "palace",
+      "file": "qianjie.png",
+      "prompt": "清初官署的議事廳，案上攤著海防地圖，窗外是灰濛濛的海岸。"
+    },
+    {
+      "id": "caeuw",
+      "title": "巴達維亞援軍",
+      "scenario": "1661 鄭成功攻台",
+      "scene": "river",
+      "file": "caeuw.png",
+      "prompt": "外海駛來一列西式帆船，桅杆上掛著公司旗，紅磚城堡在岸邊。"
+    },
+    {
+      "id": "caeuw_flees",
+      "title": "卡烏離去",
+      "scenario": "1661 鄭成功攻台",
+      "scene": "river",
+      "file": "caeuw_flees.png",
+      "prompt": "黃昏時離港遠去的西式帆船剪影，岸邊城堡靜默。"
+    },
+    {
+      "id": "zeelandia",
+      "title": "熱蘭遮城",
+      "scenario": "1661 鄭成功攻台",
+      "scene": "palace",
+      "file": "zeelandia.png",
+      "prompt": "被圍的紅磚稜堡內院，水井、木桶與疲憊的守軍，城外有砲煙。"
+    },
+    {
+      "id": "tuntian",
+      "title": "寓兵於農",
+      "scenario": "1661 鄭成功攻台",
+      "scene": "camp",
+      "file": "tuntian.png",
+      "prompt": "台南平原上新開墾的田地，士兵在田埂間耕作，遠方有營寨與竹林。"
+    },
+    {
+      "id": "chenggong_dies",
+      "title": "鄭成功病逝",
+      "scenario": "1661 鄭成功攻台",
+      "scene": "palace",
+      "file": "chenggong_dies.png",
+      "prompt": "簡樸的府邸內室，燭光、書案與掛著的戰袍，窗外是南方夜色。"
+    },
+    {
+      "id": "shilang_navy",
+      "title": "福建水師提督",
+      "scenario": "1661 鄭成功攻台",
+      "scene": "camp",
+      "file": "shilang_navy.png",
+      "prompt": "閩南港灣裡整齊列隊的戰船，桅杆林立，岸上有水師營寨。"
+    },
+    {
+      "id": "zhengtai",
+      "title": "鄭泰之死",
+      "scenario": "1661 鄭成功攻台",
+      "scene": "night",
+      "file": "zhengtai.png",
+      "prompt": "夜裡的牢房外廊，石牆與一盞油燈。"
+    },
+    {
+      "id": "qing_dutch",
+      "title": "清荷聯軍",
+      "scenario": "1661 鄭成功攻台",
+      "scene": "river",
+      "file": "qing_dutch.png",
+      "prompt": "海面上中式戰船與西式帆船並排航行，遠處是島嶼。"
+    },
+    {
+      "id": "kongmiao",
+      "title": "全台首學",
+      "scenario": "1661 鄭成功攻台",
+      "scene": "palace",
+      "file": "kongmiao.png",
+      "prompt": "紅牆燕尾脊的孔廟大成殿與庭院，晴朗的午後。"
+    },
+    {
+      "id": "sanfan",
+      "title": "三藩之亂",
+      "scenario": "1661 鄭成功攻台",
+      "scene": "camp",
+      "file": "sanfan.png",
+      "prompt": "閩南城外的軍營，旌旗招展，士兵整隊待發。"
+    },
+    {
+      "id": "zhu_yigui",
+      "title": "朱一貴事件",
+      "scenario": "1661 鄭成功攻台",
+      "scene": "camp",
+      "file": "zhu_yigui.png",
+      "prompt": "清代台灣鄉間的竹圍村落與田野，遠處有人聚集。"
+    },
+    {
+      "id": "wu_sha",
+      "title": "吳沙入墾",
+      "scenario": "1661 鄭成功攻台",
+      "scene": "camp",
+      "file": "wu_sha.png",
+      "prompt": "翻過山嶺後俯瞰的平原與海岸，開墾者揹著農具前行。"
+    },
+    {
+      "id": "dai_chaochun",
+      "title": "戴潮春事件",
+      "scenario": "1661 鄭成功攻台",
+      "scene": "night",
+      "file": "dai_chaochun.png",
+      "prompt": "清代彰化縣城的夜，城門與燈籠，遠方火光。"
+    },
+    {
+      "id": "mudan",
+      "title": "牡丹社事件",
+      "scenario": "1661 鄭成功攻台",
+      "scene": "camp",
+      "file": "mudan.png",
+      "prompt": "恆春半島的山海與海灘，遠方有登陸的小船。"
+    },
+    {
+      "id": "sino_french",
+      "title": "清法戰爭",
+      "scenario": "1661 鄭成功攻台",
+      "scene": "river",
+      "file": "sino_french.png",
+      "prompt": "淡水河口的砲台與海面上的西式鐵甲艦。"
+    },
+    {
+      "id": "province",
+      "title": "台灣建省",
+      "scenario": "1661 鄭成功攻台",
+      "scene": "palace",
+      "file": "province.png",
+      "prompt": "清末台北的新式衙署，石砌城門與電報桿。"
+    },
+    {
+      "id": "jiaobanian",
+      "title": "噍吧哖事件",
+      "scenario": "1661 鄭成功攻台",
+      "scene": "night",
+      "file": "jiaobanian.png",
+      "prompt": "台南山區的夜，竹林與小廟，遠處有燈火。"
+    },
+    {
+      "id": "wushe",
+      "title": "霧社事件",
+      "scenario": "1661 鄭成功攻台",
+      "scene": "night",
+      "file": "wushe.png",
+      "prompt": "中部山區的霧氣與山林，部落的竹屋屋頂。"
+    },
+    {
+      "id": "zhuanzheng",
+      "title": "專征之權",
+      "scenario": "1683 澎湖海戰",
+      "scene": "palace",
+      "file": "zhuanzheng.png",
+      "prompt": "清初宮廷的書房，奏摺與海圖鋪在案上。"
+    },
+    {
+      "id": "set_sail",
+      "title": "施琅出海",
+      "scenario": "1683 澎湖海戰",
+      "scene": "river",
+      "file": "set_sail.png",
+      "prompt": "夏日港口，數百艘帆船揚帆出海，海面泛著陽光。"
+    },
+    {
+      "id": "penghu_falls",
+      "title": "澎湖陷落",
+      "scenario": "1683 澎湖海戰",
+      "scene": "river",
+      "file": "penghu_falls.png",
+      "prompt": "澎湖海面的海戰餘燼，燃燒的帆船與黑煙。"
+    },
+    {
+      "id": "jiangqing",
+      "title": "東寧降清",
+      "scenario": "1683 澎湖海戰",
+      "scene": "palace",
+      "file": "jiangqing.png",
+      "prompt": "台南府邸的大廳，冷清的座椅與垂下的帷幕。"
+    },
+    {
+      "id": "qiliu",
+      "title": "台灣棄留之爭",
+      "scenario": "1683 澎湖海戰",
+      "scene": "palace",
+      "file": "qiliu.png",
+      "prompt": "京城宮殿的議事廳，地圖上標著一座海島。"
+    },
+    {
+      "id": "shuntian",
+      "title": "大里杙起事",
+      "scenario": "1786 林爽文事件",
+      "scene": "night",
+      "file": "shuntian.png",
+      "prompt": "夜裡的台灣中部村莊，竹圍與燃起的火把。"
+    },
+    {
+      "id": "reinforce",
+      "title": "黃仕簡渡海",
+      "scenario": "1786 林爽文事件",
+      "scene": "river",
+      "file": "reinforce.png",
+      "prompt": "清代港口登陸的官兵與帆船，碼頭上堆放著軍需。"
+    },
+    {
+      "id": "yimin",
+      "title": "竹塹義民",
+      "scenario": "1786 林爽文事件",
+      "scene": "camp",
+      "file": "yimin.png",
+      "prompt": "竹塹城外的田野，鄉勇拿著農具與旗幟集合。"
+    },
+    {
+      "id": "zhuluo_siege",
+      "title": "諸羅之圍",
+      "scenario": "1786 林爽文事件",
+      "scene": "night",
+      "file": "zhuluo_siege.png",
+      "prompt": "被圍困的小縣城夜景，城牆上的守兵與遠方營火。"
+    },
+    {
+      "id": "breakout",
+      "title": "突圍之詔",
+      "scenario": "1786 林爽文事件",
+      "scene": "palace",
+      "file": "breakout.png",
+      "prompt": "清宮書房，桌上放著一份奏摺與硃筆。"
+    },
+    {
+      "id": "fukang",
+      "title": "福康安渡海",
+      "scenario": "1786 林爽文事件",
+      "scene": "river",
+      "file": "fukang.png",
+      "prompt": "鹿港海岸，大批官兵從帆船登陸，旌旗林立。"
+    },
+    {
+      "id": "jiayi",
+      "title": "嘉義",
+      "scenario": "1786 林爽文事件",
+      "scene": "palace",
+      "file": "jiayi.png",
+      "prompt": "解圍後的縣城城門，晨光照在城牆上。"
+    },
+    {
+      "id": "xishe",
+      "title": "莊錫舍歸降",
+      "scenario": "1786 林爽文事件",
+      "scene": "camp",
+      "file": "xishe.png",
+      "prompt": "南部田野上的營寨，一隊人馬走向官軍營門。"
+    },
+    {
+      "id": "chai_executed",
+      "title": "柴大紀之死",
+      "scenario": "1786 林爽文事件",
+      "scene": "night",
+      "file": "chai_executed.png",
+      "prompt": "夜裡的京城刑部衙門外，石獅與燈籠。"
+    },
+    {
+      "id": "minzhuguo",
+      "title": "台灣民主國",
+      "scenario": "1895 乙未戰爭",
+      "scene": "palace",
+      "file": "minzhuguo.png",
+      "prompt": "清末台北的巡撫衙門，廳堂中央掛著一面藍底虎旗。"
+    },
+    {
+      "id": "aodi",
+      "title": "澳底登陸",
+      "scenario": "1895 乙未戰爭",
+      "scene": "river",
+      "file": "aodi.png",
+      "prompt": "東北角的海灘與岬角，外海停著軍艦，小艇正在靠岸。"
+    },
+    {
+      "id": "tang_flees",
+      "title": "唐景崧內渡",
+      "scenario": "1895 乙未戰爭",
+      "scene": "night",
+      "file": "tang_flees.png",
+      "prompt": "夜裡的淡水河口碼頭，一艘外國商船的燈火。"
+    },
+    {
+      "id": "yiyong",
+      "title": "新竹義勇",
+      "scenario": "1895 乙未戰爭",
+      "scene": "camp",
+      "file": "yiyong.png",
+      "prompt": "客家庄的夯土合院與稻田，鄉勇在禾埕集合。"
+    },
+    {
+      "id": "jiang_dies",
+      "title": "姜紹祖殉難",
+      "scenario": "1895 乙未戰爭",
+      "scene": "night",
+      "file": "jiang_dies.png",
+      "prompt": "夜裡的簡陋牢房，鐵窗外一彎月光。"
+    },
+    {
+      "id": "baguashan",
+      "title": "八卦山之役",
+      "scenario": "1895 乙未戰爭",
+      "scene": "camp",
+      "file": "baguashan.png",
+      "prompt": "彰化八卦山的山坡與城牆，硝煙瀰漫。"
+    },
+    {
+      "id": "nogi",
+      "title": "乃木登陸",
+      "scenario": "1895 乙未戰爭",
+      "scene": "river",
+      "file": "nogi.png",
+      "prompt": "南部海岸的登陸點，運兵船與小艇，海浪拍岸。"
+    },
+    {
+      "id": "yongfu",
+      "title": "劉永福內渡",
+      "scenario": "1895 乙未戰爭",
+      "scene": "night",
+      "file": "yongfu.png",
+      "prompt": "夜裡的安平港，一艘英國商船停泊，岸上的城堡輪廓。"
+    },
+    {
+      "id": "xuxiang",
+      "title": "徐驤戰死",
+      "scenario": "1895 乙未戰爭",
+      "scene": "camp",
+      "file": "xuxiang.png",
+      "prompt": "曾文溪畔的河岸與竹林，戰後的寂靜。"
+    },
+    {
+      "id": "nengjiu",
+      "title": "能久親王病逝",
+      "scenario": "1895 乙未戰爭",
+      "scene": "palace",
+      "file": "nengjiu.png",
+      "prompt": "台南的日式軍營病房，蚊帳與油燈。"
+    },
+    {
+      "id": "luhaodong",
+      "title": "同一年的乙未",
+      "scenario": "1895 乙未戰爭",
+      "scene": "night",
+      "file": "luhaodong.png",
+      "prompt": "清末廣州的夜，騎樓街道與一扇半掩的門。"
+    },
+    {
+      "id": "liao_tianding",
+      "title": "義賊廖添丁",
+      "scenario": "1895 乙未戰爭",
+      "scene": "night",
+      "file": "liao_tianding.png",
+      "prompt": "日治初期台北的夜，屋瓦與巷弄，月光下有人影掠過屋頂。"
+    },
+    {
+      "id": "liao_dies",
+      "title": "廖添丁之死",
+      "scenario": "1895 乙未戰爭",
+      "scene": "night",
+      "file": "liao_dies.png",
+      "prompt": "八里的山林，晨霧中的小路。"
+    },
+    {
+      "id": "koxinga_west",
+      "title": "國姓爺西望",
+      "scenario": "選用模組",
+      "scene": "camp",
+      "file": "koxinga_west.png",
+      "prompt": "架空劇情，台南海岸的營寨，眺望西方海峽的旌旗與戰船。"
+    }
+  ]
+}
