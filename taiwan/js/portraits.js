@@ -428,6 +428,9 @@
   }
   function art(g, mode) {
     const files = TK.PORTRAIT_FILES || {};
+    // 外觀標示 drawn 的人物沒有合適的通用頭像，改用程式繪製（除非有專屬插畫）
+    const lk = TK.WORLD && TK.WORLD.looks && TK.WORLD.looks[g.name];
+    if (lk && lk.drawn) return (mode === 'head' && files[g.name + '_head']) || files[g.name] || null;
     const pick = (name) => (mode === 'head' && files[name + '_head']) || files[name] || null;
     return pick(g.name) || pick('_通用' + genericKind(g));
   }

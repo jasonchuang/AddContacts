@@ -40,7 +40,7 @@ test('被俘的君主：不能登用；斬首後由繼承人接任，釋放則�
 });
 
 test('劇本：四個劇本都能開局，每個勢力有首領與城，AI 跑五年不出錯', () => {
-  assert.deepStrictEqual(TK.SCENARIOS.map((x) => x.id), ['1661', '1683', '1786', '1895']);
+  assert.deepStrictEqual(TK.SCENARIOS.map((x) => x.id), ['1661', '1683', '1786', '1874', '1895', '1930']);
   for (const sc of TK.SCENARIOS) {
     TK.SCENARIO = sc;
     const s = E.newGame(null, 7);
@@ -219,7 +219,54 @@ test('1895：玩家民主國可以選擇死戰到底', () => {
   assert(s.factions.minzhu.alive);
 });
 
-test('地方事件：牡丹社事件只在 1874 年 5～7 月發生，每個劇本都有霧社事件', () => {
+test('1874 牡丹社事件：石門之役、沈葆楨來台、瘴癘、北京專約後日軍撤兵、開山撫番', () => {
+  TK.SCENARIO = TK.scenarioById('1874');
+  const s = E.newGame(null, 5);
+  assert(!s.events_done || s.events_done.mudan === undefined);
+  at(s, 1874, 5);
+  assert.strictEqual(s.generals['阿祿古'].status, 'dead');
+  assert.strictEqual(s.factions.paiwan.ruler, '朱雷');
+  at(s, 1874, 6);
+  assert(s.events_done.shen_arrives !== undefined);
+  s.cities['恆春'].owner = 'japan';
+  at(s, 1874, 8);
+  assert(s.events_done.malaria !== undefined);
+  at(s, 1874, 10);
+  assert(!s.factions.japan.alive, '電腦日本依史實撤兵');
+  assert.strictEqual(s.cities['恆春'].owner, 'qing');
+  assert.strictEqual(s.generals['西鄉從道'].status, 'free');
+  at(s, 1875, 1);
+  assert.strictEqual(D.stateOf(s, 'qing', 'paiwan'), 'war');
+  assert(!s.events_done.mudan, '牡丹社的地方事件不在這個劇本重複出現');
+});
+
+test('1930 霧社事件：起事、軍警動員、味方蕃、莫那魯道的抉擇', () => {
+  TK.SCENARIO = TK.scenarioById('1930');
+  const s = E.newGame(null, 5);
+  assert(s.cities['艋舺'].locked && s.cities['艋舺'].owner === 'japan');
+  at(s, 1930, 10);
+  assert(s.events_done.wushe_rise !== undefined);
+  s.cities['埔里'].owner = 'seediq';
+  at(s, 1930, 11);
+  assert.strictEqual(s.generals['鐵木瓦力斯'].faction, 'japan');
+  assert.strictEqual(s.generals['巴索莫那'].status, 'dead');
+  at(s, 1930, 12);
+  assert.strictEqual(s.generals['莫那魯道'].status, 'dead');
+  // 玩家可以選擇繼續抵抗
+  const p = E.newGame('seediq', 5);
+  at(p, 1930, 10); p.cities['埔里'].owner = 'seediq'; at(p, 1930, 11); p.cities['埔里'].owner = 'seediq'; at(p, 1930, 12);
+  assert(p.choices.includes('mona_end'));
+  EV.choose(p, 'mona_end', 1);
+  assert.strictEqual(p.generals['莫那魯道'].status, 'active');
+});
+
+test('荷蘭人用紅髮的程式肖像，原住民頭目戴頭帶', () => {
+  const lk = TK.WORLD.looks;
+  assert(lk['揆一'].drawn && lk['揆一'].hair === 'red');
+  assert(lk['莫那魯道'].drawn && lk['莫那魯道'].hat === 'headband');
+});
+
+test('地方事件：牡丹社事件只在 1874 年 5～7 月發生，其他劇本都有霧社事件', () => {
   TK.SCENARIO = TK.scenarioById('1786');
   const s = E.newGame('qing', 5);
   s.year = 1874; s.month = 5;
@@ -227,7 +274,7 @@ test('地方事件：牡丹社事件只在 1874 年 5～7 月發生，每個劇�
   TK.SCENARIO = TK.scenarioById('1895');
   const s2 = E.newGame('minzhu', 5);
   assert(!EV.run(s2).some((e) => e.id === 'mudan'));
-  assert(TK.SCENARIOS.every((sc) => sc.events.some((e) => e.id === 'wushe')));
+  assert(TK.SCENARIOS.filter((sc) => sc.id !== '1930').every((sc) => sc.events.some((e) => e.id === 'wushe')));
 });
 
 test('自訂劇本：匯出再匯入可以開局；格式錯誤會用中文說明；範例劇本可以玩', () => {

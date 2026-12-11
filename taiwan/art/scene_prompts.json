@@ -393,6 +393,158 @@
       "scene": "camp",
       "file": "koxinga_west.png",
       "prompt": "架空劇情，台南海岸的營寨，眺望西方海峽的旌旗與戰船。"
+    },
+    {
+      "id": "sheliao",
+      "title": "社寮登陸",
+      "scenario": "1874 牡丹社事件",
+      "scene": "camp",
+      "file": "sheliao.png",
+      "prompt": "清晨的海灣，數艘十九世紀蒸汽軍艦停泊外海，小艇正靠岸，沙灘上有營帳。"
+    },
+    {
+      "id": "shimen",
+      "title": "石門之役",
+      "scenario": "1874 牡丹社事件",
+      "scene": "field",
+      "file": "shimen.png",
+      "prompt": "恆春半島山區的狹窄隘口，兩側陡峭岩壁，溪流穿過，硝煙瀰漫。"
+    },
+    {
+      "id": "three_roads",
+      "title": "三路進兵",
+      "scenario": "1874 牡丹社事件",
+      "scene": "fire",
+      "file": "three_roads.png",
+      "prompt": "南部山區的部落家屋被焚燒，濃煙升上山谷，遠處是層疊的山稜。"
+    },
+    {
+      "id": "shen_arrives",
+      "title": "沈葆楨來台",
+      "scenario": "1874 牡丹社事件",
+      "scene": "palace",
+      "file": "shen_arrives.png",
+      "prompt": "清末府城官署的大堂，案上攤著台灣南部地圖與奏摺，窗外是熱帶樹木。"
+    },
+    {
+      "id": "malaria",
+      "title": "瘴癘",
+      "scenario": "1874 牡丹社事件",
+      "scene": "rain",
+      "file": "malaria.png",
+      "prompt": "雨季的海邊軍營，帳篷濕透，病床排列，霧氣籠罩。"
+    },
+    {
+      "id": "beijing_treaty",
+      "title": "北京專約",
+      "scenario": "1874 牡丹社事件",
+      "scene": "palace",
+      "file": "beijing_treaty.png",
+      "prompt": "清末北京的外交衙門會議廳，長桌與兩份條約文書。"
+    },
+    {
+      "id": "kaishan",
+      "title": "開山撫番",
+      "scenario": "1874 牡丹社事件",
+      "scene": "field",
+      "file": "kaishan.png",
+      "prompt": "沿著海岸斷崖開鑿的山路，工人與兵丁在峭壁上鋪路，下方是太平洋。"
+    },
+    {
+      "id": "hengchun_city",
+      "title": "恆春築城",
+      "scenario": "1874 牡丹社事件",
+      "scene": "castle",
+      "file": "hengchun_city.png",
+      "prompt": "新築的磚石城牆與城門，背景是恆春的山與海。"
+    },
+    {
+      "id": "shitou",
+      "title": "獅頭社之役",
+      "scenario": "1874 牡丹社事件",
+      "scene": "rain",
+      "file": "shitou.png",
+      "prompt": "雨中的南部山林，泥濘小徑與竹林，遠處有營寨。"
+    },
+    {
+      "id": "eternal_fort",
+      "title": "億載金城",
+      "scenario": "1874 牡丹社事件",
+      "scene": "castle",
+      "file": "eternal_fort.png",
+      "prompt": "安平海邊的西式稜堡砲台，紅磚城門與護城河，晴天。"
+    },
+    {
+      "id": "wushe_rise",
+      "title": "霧社起事",
+      "scenario": "1930 霧社事件",
+      "scene": "night",
+      "file": "wushe_rise.png",
+      "prompt": "秋天清晨的中部山區小鎮，雲霧繚繞，學校操場上空無一人，遠處有升起的煙。"
+    },
+    {
+      "id": "mobilize",
+      "title": "軍警動員",
+      "scenario": "1930 霧社事件",
+      "scene": "camp",
+      "file": "mobilize.png",
+      "prompt": "1930 年代的山腳營區，軍用卡車、山砲與整隊的士兵。"
+    },
+    {
+      "id": "weifang",
+      "title": "味方蕃",
+      "scenario": "1930 霧社事件",
+      "scene": "camp",
+      "file": "weifang.png",
+      "prompt": "山區部落的木造屋舍與篝火，夜色中的山稜線。"
+    },
+    {
+      "id": "mountain_war",
+      "title": "山林之戰",
+      "scenario": "1930 霧社事件",
+      "scene": "rain",
+      "file": "mountain_war.png",
+      "prompt": "雨霧中的深山斷崖與原始森林，遠方天空有雙翼飛機的剪影。"
+    },
+    {
+      "id": "basso_dies",
+      "title": "巴索・莫那之死",
+      "scenario": "1930 霧社事件",
+      "scene": "night",
+      "file": "basso_dies.png",
+      "prompt": "夜裡的深山溪谷，月光照在岩石上，寂靜。"
+    },
+    {
+      "id": "mona_end",
+      "title": "馬赫坡岩窟",
+      "scenario": "1930 霧社事件",
+      "scene": "night",
+      "file": "mona_end.png",
+      "prompt": "山中的岩窟入口，藤蔓垂掛，晨霧瀰漫。"
+    },
+    {
+      "id": "tado_end",
+      "title": "達多・莫那",
+      "scenario": "1930 霧社事件",
+      "scene": "night",
+      "file": "tado_end.png",
+      "prompt": "深山的大樹林，樹枝間透出微光，地上落葉。"
+    },
+    {
+      "id": "second_wushe",
+      "title": "第二次霧社事件",
+      "scenario": "1930 霧社事件",
+      "scene": "night",
+      "file": "second_wushe.png",
+      "prompt": "夜裡的簡陋收容所木屋，屋外是漆黑的山林。"
+    },
+    {
+      "id": "kawanakajima",
+      "title": "遷居川中島",
+      "scenario": "1930 霧社事件",
+      "scene": "field",
+      "file": "kawanakajima.png",
+      "prompt": "溪畔的河階台地，新建的簡樸村落與稻田，遠方山巒。"
     }
   ]
 }

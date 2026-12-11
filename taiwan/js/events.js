@@ -131,6 +131,24 @@
         if (g && g.status === 'active' && !g.ruler) Object.assign(g, { faction: null, status: 'free', hidden: true, loyalty: 0, city: e.city });
         break;
       }
+      case 'withdraw': {
+        // 撤兵離台：城交給 to 勢力（或成為無主），人物離開戰場，勢力退出（不算滅亡）
+        const f = s.factions[e.faction];
+        if (!f || !f.alive) break;
+        const to = e.to && alive(s, e.to) ? e.to : null;
+        for (const c of Object.values(s.cities)) {
+          if (c.owner !== e.faction) continue;
+          c.owner = to;
+          c.mix = Object.assign(E().emptyUnits(), { inf: e.garrison || 2000 });
+          c.troops = E().unitsTotal(c.mix);
+        }
+        for (const g of Object.values(s.generals)) {
+          if (g.faction === e.faction && g.status === 'active') Object.assign(g, { faction: null, status: 'free', hidden: true, ruler: false, loyalty: 0, city: e.city || g.city });
+        }
+        f.alive = false;
+        E().addLog(s, `${f.name}撤出了台灣。`, 'major', [e.faction]);
+        break;
+      }
       case 'leave': {
         const g = s.generals[e.general];
         if (g && g.status === 'active' && !g.ruler) Object.assign(g, { faction: null, status: 'free', hidden: false });

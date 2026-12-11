@@ -10,7 +10,8 @@ const SKIN = {
 };
 const HAIR = {
   black: ['#2a2838', '#4a5070', '#151320'], brown: ['#5a3a28', '#8a6040', '#3a2418'],
-  grey: ['#8a8c96', '#b8bac4', '#5a5c66'], white: ['#e8e8ee', '#ffffff', '#b8b8c4'],
+red: ['#b8482a', '#e8865a', '#7a2a16'],
+    grey: ['#8a8c96', '#b8bac4', '#5a5c66'], white: ['#e8e8ee', '#ffffff', '#b8b8c4'],
 };
 
 function hex(c) { const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
@@ -210,6 +211,13 @@ function svg(g, color, mode, t) {
       p.push(`<path d="M134,84 Q158,92 162,120 M138,88 Q164,90 172,108" stroke="${INK}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M134,84 Q158,92 162,120 M138,88 Q164,90 172,108" stroke="${band}" stroke-width="5" fill="none" stroke-linecap="round"/>`);
       break;
     }
+    case 'brim':
+      // 寬邊帽（十七世紀歐洲樣式）
+      p.push(fringe(hair, hairHi, hairS));
+      p.push(`<path d="M34,70 Q100,40 166,70 Q150,82 100,76 Q50,82 34,70 Z" fill="#2b2b33" ${O}/>`);
+      p.push(`<path d="M68,66 Q66,26 100,24 Q134,26 132,66 Q100,58 68,66 Z" fill="#33333d" ${O}/><path d="M70,58 Q100,50 130,58" stroke="#a8323a" stroke-width="5" fill="none"/>`);
+      p.push(`<path d="M128,50 Q160,20 176,44 Q156,40 134,58 Z" fill="#f2efe8" ${o}/>`);
+      break;
     case 'bald':
       p.push(`<path d="M66,98 Q64,60 100,56 Q136,60 134,98" fill="${skin}" ${O}/><path d="M68,100 L132,100" stroke="${skin}" stroke-width="6"/><path d="M80,66 Q92,58 106,62" stroke="#ffffff" stroke-width="5" fill="none" opacity=".5" stroke-linecap="round"/><circle cx="100" cy="50" r="9" fill="${hair}" ${o}/>`);
       break;

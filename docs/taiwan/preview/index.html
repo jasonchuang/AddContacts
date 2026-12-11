@@ -860,7 +860,7 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
             <div class="title-seal">台<br>灣</div>
             <div class="title-logo">風雲</div>
           </div>
-          <div class="title-sub">鄭成功・施琅・林爽文・乙未之役</div>
+          <div class="title-sub">鄭成功・施琅・林爽文・牡丹社・乙未・霧社</div>
           <div id="title-menu"></div>
         </div>
         <div class="title-foot">滑鼠點選，或用方向鍵與 Enter</div>
@@ -1050,6 +1050,13 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
     林維源: [30, 20, 70, 86, 70], 黎景嵩: [56, 50, 64, 66, 54], 廖添丁: [40, 82, 70, 30, 86],
     樺山資紀: [80, 62, 76, 70, 66], 北白川宮能久: [80, 60, 62, 56, 78], 乃木希典: [84, 74, 70, 56, 78], 川村景明: [80, 72, 64, 54, 60],
     山根信成: [74, 70, 60, 50, 58], 比志島義輝: [70, 64, 58, 50, 52],
+    // ---------- 1874 牡丹社事件 ----------
+    阿祿古: [62, 80, 58, 40, 80], 朱雷: [56, 70, 60, 46, 70],
+    西鄉從道: [74, 60, 66, 70, 74], 谷干城: [76, 62, 70, 62, 64], 佐久間左馬太: [78, 72, 56, 50, 56], 赤松則良: [64, 46, 68, 60, 50],
+    沈葆楨: [70, 40, 86, 90, 80], 潘霨: [50, 36, 70, 74, 60], 唐定奎: [76, 70, 56, 46, 58], 羅大春: [74, 68, 60, 56, 62],
+    // ---------- 1930 霧社事件 ----------
+    莫那魯道: [80, 88, 70, 46, 92], 達多莫那: [66, 84, 50, 36, 70], 巴索莫那: [62, 80, 48, 34, 66],
+    石塚英藏: [50, 30, 66, 70, 46], 鎌田彌彥: [78, 60, 66, 52, 54], 水越幸一: [40, 30, 62, 66, 44], 鐵木瓦力斯: [60, 78, 50, 36, 64],
   };
 
   // 兵種適性：inf 刀牌兵、tank 鳥銃兵、art 砲兵、navy 水師（S／A／B／C；未列出的依能力推得）
@@ -1060,6 +1067,8 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
     林爽文: { inf: 'A' }, 莊大田: { inf: 'A' }, 柴大紀: { inf: 'A', art: 'A' }, 福康安: { tank: 'A', inf: 'A' }, 海蘭察: { tank: 'S', inf: 'A' },
     劉永福: { inf: 'S', tank: 'A' }, 吳湯興: { inf: 'A' }, 徐驤: { inf: 'A' }, 林朝棟: { tank: 'A' },
     樺山資紀: { navy: 'S', tank: 'A' }, 北白川宮能久: { tank: 'A' }, 乃木希典: { tank: 'S', art: 'A' }, 川村景明: { tank: 'A' }, 廖添丁: { inf: 'A' },
+    阿祿古: { inf: 'S' }, 朱雷: { inf: 'A' }, 佐久間左馬太: { tank: 'A' }, 赤松則良: { navy: 'A' }, 唐定奎: { tank: 'A', inf: 'A' }, 羅大春: { inf: 'A' },
+    莫那魯道: { inf: 'S' }, 達多莫那: { inf: 'S' }, 巴索莫那: { inf: 'A' }, 鎌田彌彥: { tank: 'A', art: 'A' }, 鐵木瓦力斯: { inf: 'A' },
   };
 
   // 稱號（詳細畫面的「」）
@@ -1068,7 +1077,16 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
     揆一: { title: '福爾摩沙長官' }, 林爽文: { title: '盟主大元帥' }, 福康安: { title: '平台統帥' }, 柴大紀: { title: '諸羅死守' },
     劉永福: { title: '黑旗將軍' }, 丘逢甲: { title: '倉海君' }, 吳湯興: { title: '義軍統領' }, 廖添丁: { title: '義賊' },
     唐景崧: { title: '民主國總統' }, 朱術桂: { title: '寧靖王' }, 海蘭察: { title: '巴圖魯' },
+    沈葆楨: { title: '欽差大臣' }, 莫那魯道: { title: '馬赫坡頭目' }, 阿祿古: { title: '牡丹社頭目' },
   };
+  // 外觀：drawn 表示不用通用頭像，改用程式繪製的肖像（荷蘭人紅髮、原住民頭目的頭帶）
+  const RED = { drawn: true, hair: 'red', skin: 'fair', eyeColor: '#2e86c1', hat: 'brim', weapon: 'sword' };
+  const TRIBE = (band) => ({ drawn: true, skin: 'tan', hat: 'headband', band, weapon: 'sword', robe: false });
+  for (const n of ['揆一', '描難實叮', '拔鬼仔', '卡烏']) looks[n] = Object.assign({}, RED, looks[n]);
+  looks.描難實叮.beard = 'mustache'; looks.拔鬼仔.beard = 'full'; looks.揆一.beard = 'goatee'; looks.卡烏.beard = 'short';
+  for (const n of ['阿祿古', '朱雷']) looks[n] = Object.assign(TRIBE('#1f1f1f'), looks[n], { beard: 'none' });
+  for (const n of ['莫那魯道', '達多莫那', '巴索莫那', '鐵木瓦力斯']) looks[n] = Object.assign(TRIBE('#b3262e'), looks[n], { beard: 'none' });
+  looks.莫那魯道.eyes = 'fierce';
 
   TK.WORLD = { cities, roads, SEA, STATS, aptitude, looks };
 })(globalThis.TK = globalThis.TK || {});
@@ -1084,7 +1102,7 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
   const W = TK.WORLD;
 
   const COL = { zheng: '#2f8a57', voc: '#e07b24', qing: '#c8a200', dongning: '#2f8a57', lin: '#8e44ad', zhuang: '#c0392b',
-    minzhu: '#2e6fd8', japan: '#b0303a' };
+    minzhu: '#2e6fd8', japan: '#b0303a', paiwan: '#7a5230', seediq: '#8e2c48' };
 
   // 兵種組成：依比例產生（城市的第三個欄位，例如荷蘭軍以鳥銃與砲為主）
   const mix = (n, r) => {
@@ -1546,6 +1564,209 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
         },
       ],
     },
+    // ==================== 1874 牡丹社事件 ====================
+    {
+      id: '1874', title: '牡丹社事件', year: 1874, month: 5, tag: '日軍出兵・沈葆楨來台',
+      desc: '1871 年，一艘琉球船在颱風中漂到恆春半島，上岸的船民有五十多人在牡丹社一帶遇害。三年後，日本以此為由，派西鄉從道率三千六百人在瑯嶠的社寮登陸，準備攻打牡丹社、高士佛社等排灣族部落。清廷急派船政大臣沈葆楨來台籌防。這個劇本只在台灣南部進行：恆春是日軍登陸的瑯嶠平原，卑南代表南部山區的部落。',
+      factions: [['paiwan', '瑯嶠諸社', '阿祿古', '朱雷'], ['japan', '日本', '西鄉從道', '谷干城'], ['qing', '清廷', '沈葆楨']],
+      cities: {
+        恆春: ['japan', 5000, mix(5000, { tank: 0.6, art: 0.15, navy: 0.15 })],
+        卑南: ['paiwan', 4500, { defense: 300, farm: 120, commerce: 60 }],
+        台南: ['qing', 8000, mix(8000, { tank: 0.3, art: 0.15 })], 打狗: ['qing', 4000, mix(4000, { navy: 0.3 })], 諸羅: ['qing', 4000],
+        花蓮: ['qing', 2000, LOCK],
+        // 其餘各地屬於清朝，但不在這場衝突的範圍內
+        澎湖: ['qing', 2000, LOCK], 鹿港: ['qing', 2000, LOCK], 彰化: ['qing', 2000, LOCK], 埔里: ['qing', 2000, LOCK], 新竹: ['qing', 2000, LOCK],
+        艋舺: ['qing', 2000, LOCK], 淡水: ['qing', 2000, LOCK], 雞籠: ['qing', 2000, LOCK], 噶瑪蘭: ['qing', 2000, LOCK],
+        福州: ['qing', 2000, LOCK], 泉州: ['qing', 2000, LOCK], 漳州: ['qing', 2000, LOCK], 廈門: ['qing', 2000, LOCK], 金門: ['qing', 2000, LOCK], 銅山: ['qing', 2000, LOCK],
+      },
+      people: {
+        paiwan: { 卑南: '阿祿古 朱雷' },
+        japan: { 恆春: '西鄉從道 谷干城 佐久間左馬太 赤松則良 樺山資紀' },
+        qing: { 台南: '沈葆楨 潘霨', 打狗: '唐定奎', 諸羅: '羅大春' },
+      },
+      free: {},
+      strategists: { japan: '谷干城', qing: '潘霨' },
+      relations: [['paiwan', 'japan', 'war']],
+      skipLocal: ['mudan'],
+      events: [
+        {
+          id: 'sheliao', title: '社寮登陸', scene: 'river',
+          cond: { from: [1874, 5] },
+          effects: [],
+          lines: [['', '1874 年 5 月，日本軍艦載著三千多名士兵，在瑯嶠灣的社寮登陸，紮下營寨。'],
+            ['西鄉從道', '這次出兵，是為了討伐殺害琉球漂民的部落。'],
+            ['阿祿古', '外人帶著槍來到我們的山下……族人們，守住石門。']],
+        },
+        {
+          id: 'shimen', title: '石門之役', scene: 'field',
+          cond: { from: [1874, 5], alive: ['paiwan', 'japan'], general_faction: { 阿祿古: 'paiwan' } },
+          effects: [{ do: 'die', general: '阿祿古' }, { do: 'troops_scale', city: '卑南', mult: 0.8 }],
+          lines: [['', '5 月 22 日，日軍攻打通往牡丹社的隘口「石門」。牡丹社的勇士憑著險峻的地勢抵抗。'],
+            ['', '日軍攀上兩側山壁居高射擊，牡丹社頭目阿祿古父子在這一戰中陣亡。'],
+            ['朱雷', '頭目走了，但部落還在。我們退進深山，他們追不上。']],
+        },
+        {
+          id: 'three_roads', title: '三路進兵', scene: 'fire',
+          cond: { from: [1874, 6], alive: ['paiwan', 'japan'] },
+          effects: [{ do: 'troops_scale', city: '卑南', mult: 0.85 }, { do: 'city_add', city: '卑南', field: 'order', amount: -15 }],
+          lines: [['', '6 月，日軍兵分三路深入山區，焚燒牡丹社、高士佛社、女仍社的家屋。'],
+            ['', '部落的族人避入深山。到了 7 月，部分部落與日軍議和。']],
+        },
+        {
+          id: 'shen_arrives', title: '沈葆楨來台', scene: 'palace',
+          cond: { from: [1874, 6], alive: ['qing'] },
+          effects: [{ do: 'troops', city: '台南', unit: 'tank', amount: 5000, faction: 'qing' }, { do: 'troops', city: '台南', unit: 'art', amount: 1000, faction: 'qing' },
+            { do: 'loyalty', faction: 'qing', amount: 8 }],
+          lines: [['', '清廷任命船政大臣沈葆楨為欽差大臣，帶著福建水師與洋槍隊來台。'],
+            ['沈葆楨', '日本人藉口討番，其實是試探我們對台灣有沒有決心。先把兵備好，再跟他們講道理。'],
+            ['潘霨', '我去日營跟西鄉談。'], ['', '淮軍名將唐定奎的部隊也從大陸渡海而來，駐紮在鳳山一帶。']],
+        },
+        {
+          id: 'malaria', title: '瘴癘', scene: 'rain',
+          cond: { from: [1874, 8], alive: ['japan'], owns: { japan: ['恆春'] } },
+          effects: [{ do: 'troops_scale', city: '恆春', mult: 0.6 }, { do: 'loyalty', faction: 'japan', amount: -10 }],
+          lines: [['', '夏秋之際，瘧疾在日軍營中蔓延。'],
+            ['', '這次出兵，日軍戰死的只有十多人，病死的卻超過五百人。'], ['谷干城', '再拖下去，不用打仗，我們也要撐不住了。']],
+        },
+        {
+          id: 'beijing_treaty', title: '北京專約', scene: 'palace',
+          cond: { from: [1874, 10], alive: ['japan', 'qing'], owns: { japan: ['恆春'] } },
+          effects: [], chooser: 'japan', aiChoice: 0,
+          lines: [['', '日本派大久保利通到北京談判。英國公使從中斡旋，雙方在 10 月 31 日簽下《北京專約》。'],
+            ['', '清廷付給日本五十萬兩，換取日軍撤出台灣；條約中也寫下「日本國此次所辦，原為保民義舉」。']],
+          choices: [
+            { label: '撤兵', desc: '依照史實：12 月日軍撤出台灣，恆春交給清廷',
+              effects: [{ do: 'withdraw', faction: 'japan', to: 'qing', garrison: 2500, city: '澎湖' }, { do: 'relocate', general: '唐定奎', city: '恆春' }],
+              lines: [['西鄉從道', '……撤兵吧。'], ['', '12 月，日軍撤離台灣。這件事讓清廷開始重視台灣，也為日本日後併吞琉球埋下伏筆。']] },
+            { label: '拒絕撤兵', desc: '繼續留在台灣；清廷視為開戰，軍中的疫病也還沒有平息',
+              effects: [{ do: 'relation', a: 'japan', b: 'qing', state: 'war' }, { do: 'troops_scale', city: '恆春', mult: 0.8 }],
+              lines: [['西鄉從道', '既然來了，就不能空手回去。'], ['沈葆楨', '那就只好兵戎相見了。']] },
+          ],
+        },
+        {
+          id: 'kaishan', title: '開山撫番', scene: 'field',
+          cond: { from: [1875, 1], alive: ['qing'] },
+          effects: [{ do: 'relation', a: 'qing', b: 'paiwan', state: 'war' }, { do: 'relocate', general: '唐定奎', city: '恆春' }, { do: 'troops', city: '恆春', unit: 'tank', amount: 4000, faction: 'qing' }],
+          lines: [['沈葆楨', '台灣後山不能再放著不管。北、中、南三路開路，把前山和後山連起來。'],
+            ['羅大春', '北路從蘇澳開到花蓮港，交給我。'], ['', '「開山撫番」從此展開。開路之外，官兵也與沿途的部落多次衝突。']],
+        },
+        {
+          id: 'hengchun_city', title: '恆春築城', scene: 'castle',
+          cond: { from: [1875, 3], owns: { qing: ['恆春'] } },
+          effects: [{ do: 'city_add', city: '恆春', field: 'defense', amount: 400 }],
+          lines: [['', '清廷在瑯嶠設恆春縣，築起磚石城牆。四座城門至今仍然留在恆春。']],
+        },
+        {
+          id: 'shitou', title: '獅頭社之役', scene: 'rain',
+          cond: { from: [1875, 4], alive: ['qing', 'paiwan'] },
+          effects: [{ do: 'troops_scale', city: '台南', mult: 0.85 }, { do: 'troops_scale', city: '卑南', mult: 0.6 }],
+          lines: [['', '1875 年，唐定奎率淮軍進攻內獅頭社、外獅頭社，雙方在山林中纏鬥了兩個多月。'],
+            ['唐定奎', '番社不難打，難的是這裡的瘴氣。'], ['', '淮軍病死的人數，遠多於戰死的人數。']],
+        },
+        {
+          id: 'eternal_fort', title: '億載金城', scene: 'castle',
+          cond: { from: [1876, 9], owns: { qing: ['台南'] } },
+          effects: [{ do: 'city_add', city: '台南', field: 'defense', amount: 400 }],
+          lines: [['', '沈葆楨請法國工程師設計的西式砲台在安平完工，城門上題著「億載金城」。']],
+        },
+      ],
+    },
+    // ==================== 1930 霧社事件 ====================
+    {
+      id: '1930', title: '霧社事件', year: 1930, month: 10, tag: '賽德克族抗日',
+      desc: '日本統治台灣已經三十五年。中部山區的霧社，賽德克族人長年被派去搬運木材、修築道路，工資被剋扣，族人的傳統也被禁止。馬赫坡社的頭目莫那・魯道，暗中聯絡了附近六個部落。這個劇本只在台灣中部進行，埔里代表霧社山區。',
+      factions: [['seediq', '賽德克', '莫那魯道', '達多莫那', '巴索莫那'], ['japan', '台灣總督府', '石塚英藏', '鎌田彌彥']],
+      cities: {
+        埔里: ['seediq', 5000, { defense: 1500 }],
+        彰化: ['japan', 4000, mix(4000, JAPAN)], 鹿港: ['japan', 3000, mix(3000, JAPAN)], 諸羅: ['japan', 3000, mix(3000, JAPAN)],
+        新竹: ['japan', 4000, mix(4000, JAPAN)], 花蓮: ['japan', 3000, mix(3000, JAPAN)],
+        台南: ['japan', 3000, LOCK], 打狗: ['japan', 2000, LOCK], 恆春: ['japan', 2000, LOCK], 卑南: ['japan', 2000, LOCK], 澎湖: ['japan', 2000, LOCK],
+        艋舺: ['japan', 3000, LOCK], 淡水: ['japan', 2000, LOCK], 雞籠: ['japan', 2000, LOCK], 噶瑪蘭: ['japan', 2000, LOCK],
+        // 對岸是中華民國，不在範圍內
+        福州: [null, 4000, LOCK], 泉州: [null, 4000, LOCK], 漳州: [null, 4000, LOCK], 廈門: [null, 4000, LOCK], 金門: [null, 2000, LOCK], 銅山: [null, 2000, LOCK],
+      },
+      people: {
+        seediq: { 埔里: '莫那魯道 達多莫那 巴索莫那' },
+        japan: { 艋舺: '石塚英藏 水越幸一', 彰化: '鎌田彌彥' },
+      },
+      free: { 彰化: '鐵木瓦力斯' },
+      strategists: { japan: '水越幸一' },
+      relations: [['seediq', 'japan', 'war']],
+      skipLocal: ['wushe'],
+      events: [
+        {
+          id: 'wushe_rise', title: '霧社起事', scene: 'night',
+          cond: { from: [1930, 10] },
+          effects: [{ do: 'loyalty', faction: 'seediq', amount: 10 }, { do: 'city_add', city: '埔里', field: 'order', amount: 20 }],
+          lines: [['', '1930 年 10 月 27 日清晨，霧社公學校正在舉行聯合運動會。'],
+            ['莫那魯道', '祖靈在看著我們。今天，我們要以賽德克的方式活下去。'],
+            ['', '六個部落三百多名族人同時出擊，襲擊運動會會場與各地的駐在所，奪取槍枝彈藥。'],
+            ['達多莫那', '父親，駐在所都拿下了。他們很快就會帶著大軍來。'], ['莫那魯道', '那就退進山裡，讓他們來。']],
+        },
+        {
+          id: 'mobilize', title: '軍警動員', scene: 'camp',
+          cond: { from: [1930, 11], alive: ['seediq', 'japan'] },
+          effects: [{ do: 'troops', city: '彰化', unit: 'tank', amount: 5000, faction: 'japan' }, { do: 'troops', city: '彰化', unit: 'art', amount: 1500, faction: 'japan' }],
+          lines: [['石塚英藏', '立刻調派軍隊與警察，鎮壓霧社。'], ['鎌田彌彥', '台灣守備隊出動。山砲、機槍、飛機，全部帶上。'],
+            ['', '總督府動員了兩千多名軍警，另外還有大批的民夫。']],
+        },
+        {
+          id: 'weifang', title: '味方蕃', scene: 'camp',
+          cond: { from: [1930, 11], alive: ['japan'], general_free: ['鐵木瓦力斯'] },
+          effects: [{ do: 'join', general: '鐵木瓦力斯', faction: 'japan', force: true }, { do: 'troops', city: '彰化', unit: 'inf', amount: 1000, faction: 'japan' }],
+          lines: [['', '總督府利用部落之間的舊怨，動員與馬赫坡社有宿仇的道澤群等部落參戰，稱為「味方蕃」。'],
+            ['鐵木瓦力斯', '……這是我們和馬赫坡之間的事。']],
+        },
+        {
+          id: 'mountain_war', title: '山林之戰', scene: 'rain',
+          cond: { from: [1930, 11], alive: ['seediq', 'japan'], after: ['mobilize'] },
+          effects: [{ do: 'troops_scale', city: '埔里', mult: 0.7 }, { do: 'troops_scale', city: '彰化', mult: 0.9 }],
+          lines: [['', '族人熟悉山林，在斷崖與密林之間伏擊，日軍死傷不少。'],
+            ['', '總督府改用飛機轟炸、山砲轟擊，並投下毒氣彈。'], ['巴索莫那', '……他們連山都要燒掉嗎。']],
+        },
+        {
+          id: 'basso_dies', title: '巴索・莫那之死', scene: 'night',
+          cond: { from: [1930, 11], alive: ['seediq'], after: ['mountain_war'], general_faction: { 巴索莫那: 'seediq' } },
+          effects: [{ do: 'die', general: '巴索莫那' }],
+          lines: [['', '莫那・魯道的次子巴索・莫那在戰鬥中重傷，不願被俘，在山中結束了自己的生命。']],
+        },
+        {
+          id: 'mona_end', title: '馬赫坡岩窟', scene: 'night',
+          cond: { from: [1930, 12], alive: ['seediq', 'japan'], general_faction: { 莫那魯道: 'seediq' } },
+          effects: [], chooser: 'seediq', aiChoice: 0,
+          lines: [['', '12 月，各部落的抵抗漸漸撐不下去，許多婦女為了不拖累戰士，在樹林裡自縊。'],
+            ['莫那魯道', '我們已經盡力了。']],
+          choices: [
+            { label: '依照史實', desc: '莫那・魯道獨自走進深山，不讓敵人找到他的遺體；長子達多・莫那接續抵抗',
+              effects: [{ do: 'die', general: '莫那魯道' }],
+              lines: [['莫那魯道', '把我的屍骨藏好，不要讓他們找到。'],
+                ['', '莫那・魯道在馬赫坡的岩窟附近結束了自己的生命。他的遺骸四年後才被發現，直到 1973 年才回到霧社安葬。']] },
+            { label: '繼續抵抗', desc: '帶著剩下的族人退入更深的山裡',
+              effects: [{ do: 'loyalty', faction: 'seediq', amount: 10 }, { do: 'troops', city: '埔里', unit: 'inf', amount: 800, faction: 'seediq' }],
+              lines: [['莫那魯道', '只要還有一個賽德克人站著，就還沒有結束。']] },
+          ],
+        },
+        {
+          id: 'tado_end', title: '達多・莫那', scene: 'night',
+          cond: { from: [1930, 12], alive: ['seediq'], after: ['mona_end'], chose: { mona_end: 0 }, general_faction: { 達多莫那: 'seediq' } },
+          effects: [{ do: 'die', general: '達多莫那' }],
+          lines: [['達多莫那', '（和族人喝下最後一杯酒）我們在祖靈的家見。'], ['', '12 月 8 日前後，達多・莫那與最後的族人在山中自盡。霧社事件的抵抗到此結束。']],
+        },
+        {
+          id: 'second_wushe', title: '第二次霧社事件', scene: 'night',
+          cond: { from: [1931, 4], alive: ['japan'] },
+          effects: [],
+          lines: [['', '1931 年 4 月，倖存的族人被集中在「保護蕃收容所」。道澤群在警方的默許下夜襲收容所，又有兩百多人遇害。']],
+        },
+        {
+          id: 'kawanakajima', title: '遷居川中島', scene: 'field',
+          cond: { from: [1931, 5], alive: ['japan'] },
+          effects: [],
+          lines: [['', '最後倖存的兩百九十八人被強制遷到北港溪畔的「川中島」，也就是今天仁愛鄉的清流部落。'],
+            ['', '霧社事件後，總督府調整了對原住民的政策。如今，霧社有紀念碑與莫那・魯道的雕像，紀念這段歷史。']],
+        },
+      ],
+    },
   ];
 
   /* 地方事件：每個劇本都會加入，依日期觸發（from／until 限定在當月前後，晚開局的劇本不會補發）。
@@ -1651,10 +1872,10 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
     });
     for (const f of factions) if (!cities.some((c) => c.owner === f.id)) throw new Error(`劇本 ${d.title}：${f.name} 沒有城`);
     return { id: d.id, tag: d.tag, title: d.title, year: d.year, month: d.month, desc: d.desc, aptitude: W.aptitude,
-      factions, cities, roads: W.roads, generals, relations: d.relations || [], events: (d.events || []).concat(LOCAL).map((e) => Object.assign({ historical: true }, e)) };
+      factions, cities, roads: W.roads, generals, relations: d.relations || [], events: (d.events || []).concat(LOCAL.filter((e) => !(d.skipLocal || []).includes(e.id))).map((e) => Object.assign({ historical: true }, e)) };
   }
 
-  TK.SCENARIOS = DEFS.map(build);
+  TK.SCENARIOS = DEFS.slice().sort((a, b) => a.year - b.year).map(build);
   TK.SCENARIO = TK.SCENARIOS[0];
   TK.scenarioById = (id) => TK.SCENARIOS.find((s) => s.id === id) || TK.SCENARIOS[0];
 })(globalThis.TK = globalThis.TK || {});
@@ -3206,6 +3427,24 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
         if (g && g.status === 'active' && !g.ruler) Object.assign(g, { faction: null, status: 'free', hidden: true, loyalty: 0, city: e.city });
         break;
       }
+      case 'withdraw': {
+        // 撤兵離台：城交給 to 勢力（或成為無主），人物離開戰場，勢力退出（不算滅亡）
+        const f = s.factions[e.faction];
+        if (!f || !f.alive) break;
+        const to = e.to && alive(s, e.to) ? e.to : null;
+        for (const c of Object.values(s.cities)) {
+          if (c.owner !== e.faction) continue;
+          c.owner = to;
+          c.mix = Object.assign(E().emptyUnits(), { inf: e.garrison || 2000 });
+          c.troops = E().unitsTotal(c.mix);
+        }
+        for (const g of Object.values(s.generals)) {
+          if (g.faction === e.faction && g.status === 'active') Object.assign(g, { faction: null, status: 'free', hidden: true, ruler: false, loyalty: 0, city: e.city || g.city });
+        }
+        f.alive = false;
+        E().addLog(s, `${f.name}撤出了台灣。`, 'major', [e.faction]);
+        break;
+      }
       case 'leave': {
         const g = s.generals[e.general];
         if (g && g.status === 'active' && !g.ruler) Object.assign(g, { faction: null, status: 'free', hidden: false });
@@ -3398,6 +3637,44 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
     廖添丁: { zi: '', home: '台灣台中清水', life: '1883－1909',
       bio: '日治初期活躍於台北一帶的竊賊，屢次逃過警察追捕。民間流傳他劫富濟貧、專偷日本人，被稱為「義賊」，故事後來被編成戲曲、小說與電影。1909 年在八里被昔日同伴擊殺。',
       tale: '相傳他能飛簷走壁，八里的漢民祠至今仍有人祭拜。' },
+    // ---------- 1874 牡丹社事件 ----------
+    阿祿古: { zi: '', home: '瑯嶠牡丹社', life: '？－1874',
+      bio: '排灣族牡丹社的頭目。1874 年日軍在社寮登陸後，率族人在通往部落的隘口石門抵抗，與兒子一同陣亡。' },
+    朱雷: { zi: '', home: '瑯嶠', life: '',
+      bio: '瑯嶠一帶排灣族部落的頭目之一。牡丹社事件期間，部落之間對日軍與清廷的態度並不一致，有的抵抗、有的議和。本作以他代表事件後仍在山中的部落。' },
+    西鄉從道: { zi: '', home: '日本鹿兒島', life: '1843－1902',
+      bio: '西鄉隆盛的弟弟。1874 年以「台灣蕃地事務都督」的身分率軍出兵台灣南部。後來長期擔任海軍大臣，是日本海軍的重要推手。' },
+    谷干城: { zi: '', home: '日本土佐', life: '1837－1911',
+      bio: '1874 年出兵台灣時任參軍，協助西鄉從道指揮。1877 年西南戰爭中死守熊本城而聞名。' },
+    佐久間左馬太: { zi: '', home: '日本長州', life: '1844－1915',
+      bio: '1874 年指揮石門之役。三十多年後出任第五任台灣總督，推行「五年理蕃計畫」，以武力深入山區。' },
+    赤松則良: { zi: '', home: '日本江戶', life: '1841－1920',
+      bio: '早年留學荷蘭學習造船。1874 年負責出兵台灣的海軍運輸，後來成為海軍中將。' },
+    沈葆楨: { zi: '幼丹', home: '福建侯官', life: '1820－1879',
+      bio: '林則徐的女婿，主持福州船政局。1874 年以欽差大臣身分來台籌防，事後推動「開山撫番」、修建億載金城、奏請設立台北府，並為鄭成功建延平郡王祠。',
+      tale: '他在延平郡王祠留下對聯：「開萬古得未曾有之奇，洪荒留此山川，作遺民世界。」' },
+    潘霨: { zi: '', home: '江蘇吳縣', life: '1816－1894',
+      bio: '福建布政使，隨沈葆楨來台，親赴日軍營中與西鄉從道交涉。' },
+    唐定奎: { zi: '', home: '安徽合肥', life: '',
+      bio: '淮軍將領。牡丹社事件時率淮軍渡台駐防鳳山，1875 年率軍進攻獅頭社，軍中因瘴癘病死者眾多。' },
+    羅大春: { zi: '', home: '貴州施秉', life: '1833－1890',
+      bio: '福建陸路提督。「開山撫番」時負責北路，開闢從蘇澳到花蓮港的道路。' },
+    // ---------- 1930 霧社事件 ----------
+    莫那魯道: { zi: '', home: '霧社馬赫坡社', life: '1880－1930',
+      bio: '賽德克族馬赫坡社的頭目。年輕時曾被帶往日本參觀。1930 年 10 月 27 日聯合六個部落起事，失敗後在山中自盡。遺骸多年後才被尋獲，1973 年歸葬霧社。',
+      tale: '他的故事後來被拍成電影，霧社山胞抗日起義紀念碑前立有他的雕像。' },
+    達多莫那: { zi: '', home: '霧社馬赫坡社', life: '？－1930',
+      bio: '莫那・魯道的長子，霧社事件的主要參與者之一。父親死後繼續在山中抵抗，最後與族人一同自盡。' },
+    巴索莫那: { zi: '', home: '霧社馬赫坡社', life: '？－1930',
+      bio: '莫那・魯道的次子。霧社事件中負傷，不願被俘而自盡。' },
+    鐵木瓦力斯: { zi: '', home: '霧社道澤群', life: '？－1930',
+      bio: '賽德克族道澤群的頭目。道澤群與馬赫坡社素有舊怨，霧社事件中他率族人協助日方作戰，在山中遭伏擊身亡。' },
+    石塚英藏: { zi: '', home: '日本福島', life: '1866－1942',
+      bio: '第十三任台灣總督。霧社事件發生時在任，事後引咎辭職。' },
+    鎌田彌彥: { zi: '', home: '日本', life: '',
+      bio: '台灣守備隊司令官，霧社事件時指揮軍隊進入山區鎮壓。' },
+    水越幸一: { zi: '', home: '日本', life: '',
+      bio: '霧社事件時的台中州知事，霧社屬於他的轄區。' },
   };
 })(globalThis.TK = globalThis.TK || {});
 
@@ -3735,7 +4012,8 @@ const SKIN = {
 };
 const HAIR = {
   black: ['#2a2838', '#4a5070', '#151320'], brown: ['#5a3a28', '#8a6040', '#3a2418'],
-  grey: ['#8a8c96', '#b8bac4', '#5a5c66'], white: ['#e8e8ee', '#ffffff', '#b8b8c4'],
+red: ['#b8482a', '#e8865a', '#7a2a16'],
+    grey: ['#8a8c96', '#b8bac4', '#5a5c66'], white: ['#e8e8ee', '#ffffff', '#b8b8c4'],
 };
 
 function hex(c) { const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
@@ -3935,6 +4213,13 @@ function svg(g, color, mode, t) {
       p.push(`<path d="M134,84 Q158,92 162,120 M138,88 Q164,90 172,108" stroke="${INK}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M134,84 Q158,92 162,120 M138,88 Q164,90 172,108" stroke="${band}" stroke-width="5" fill="none" stroke-linecap="round"/>`);
       break;
     }
+    case 'brim':
+      // 寬邊帽（十七世紀歐洲樣式）
+      p.push(fringe(hair, hairHi, hairS));
+      p.push(`<path d="M34,70 Q100,40 166,70 Q150,82 100,76 Q50,82 34,70 Z" fill="#2b2b33" ${O}/>`);
+      p.push(`<path d="M68,66 Q66,26 100,24 Q134,26 132,66 Q100,58 68,66 Z" fill="#33333d" ${O}/><path d="M70,58 Q100,50 130,58" stroke="#a8323a" stroke-width="5" fill="none"/>`);
+      p.push(`<path d="M128,50 Q160,20 176,44 Q156,40 134,58 Z" fill="#f2efe8" ${o}/>`);
+      break;
     case 'bald':
       p.push(`<path d="M66,98 Q64,60 100,56 Q136,60 134,98" fill="${skin}" ${O}/><path d="M68,100 L132,100" stroke="${skin}" stroke-width="6"/><path d="M80,66 Q92,58 106,62" stroke="#ffffff" stroke-width="5" fill="none" opacity=".5" stroke-linecap="round"/><circle cx="100" cy="50" r="9" fill="${hair}" ${o}/>`);
       break;
@@ -4554,6 +4839,9 @@ function svg(g, color, mode, t) {
   }
   function art(g, mode) {
     const files = TK.PORTRAIT_FILES || {};
+    // 外觀標示 drawn 的人物沒有合適的通用頭像，改用程式繪製（除非有專屬插畫）
+    const lk = TK.WORLD && TK.WORLD.looks && TK.WORLD.looks[g.name];
+    if (lk && lk.drawn) return (mode === 'head' && files[g.name + '_head']) || files[g.name] || null;
     const pick = (name) => (mode === 'head' && files[name + '_head']) || files[name] || null;
     return pick(g.name) || pick('_通用' + genericKind(g));
   }
@@ -7447,6 +7735,6 @@ function svg(g, color, mode, t) {
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
-<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/12/11 20:37</div>
+<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/12/11 20:49</div>
 </body>
 </html>
