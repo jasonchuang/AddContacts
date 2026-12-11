@@ -591,7 +591,7 @@
           face(ruler, 'head', 0, 0, 'fc-face'),
           h('div', { class: 'fc-main' },
             h('div', { class: 'fc-name' }, f.name, h('span', { class: 'seal', style: `background:${f.color}` }, sealChar(f.ruler))),
-            h('div', { class: 'dim' }, `君主 ${f.ruler}｜${cities.map((c) => c.name).join('、') || '—'}`),
+            h('div', { class: 'dim' }, `君主 ${f.ruler}｜${cities.slice(0, 8).map((c) => c.name).join('、') || '—'}${cities.length > 8 ? ` 等 ${cities.length} 城` : ''}`),
             h('div', { class: 'dim' }, `武將 ${gens} 名｜兵 ${fmtW(troops)}`),
             h('div', { class: 'fc-diff' }, '難度 ', h('span', {}, '★'.repeat(diff) + '☆'.repeat(5 - diff)))),
           h('div', { class: 'fc-army' }, Array.from({ length: army }, () => svgNode(TK.Icons.unit('inf', f.color))))),

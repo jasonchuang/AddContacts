@@ -3,6 +3,126 @@
   "style": "民初手繪動畫背景，16:10 橫幅，匯入尺寸 1280×800。下三分之一留給對話，兩側留給角色，不加可讀文字、姓名或浮水印。",
   "events": [
     {
+      "id": "wuchang",
+      "title": "武昌起義",
+      "scenario": "1911 辛亥革命",
+      "scene": "night",
+      "file": "wuchang.png",
+      "prompt": "武昌城夜色，城牆上火光與槍煙，遠處督署方向起火，長江邊停著小火輪。"
+    },
+    {
+      "id": "hunan_shaanxi",
+      "title": "湖南陝西響應",
+      "scenario": "1911 辛亥革命",
+      "scene": "camp",
+      "file": "hunan_shaanxi.png",
+      "prompt": "秋日的長沙城門，新軍臂纏白布列隊入城，城樓上降下的旗杆空著。"
+    },
+    {
+      "id": "yuan_recalled",
+      "title": "起用袁世凱",
+      "scenario": "1911 辛亥革命",
+      "scene": "palace",
+      "file": "yuan_recalled.png",
+      "prompt": "清末宮廷的議事廳，屏風、宮燈與奏摺堆疊的長案，窗外秋陰。"
+    },
+    {
+      "id": "wu_luzhen",
+      "title": "吳祿貞遇刺",
+      "scenario": "1911 辛亥革命",
+      "scene": "night",
+      "file": "wu_luzhen.png",
+      "prompt": "華北小站的鐵路月台夜景，昏黃煤氣燈下一間辦公室的窗戶虛掩。"
+    },
+    {
+      "id": "provinces_rise",
+      "title": "各省獨立",
+      "scenario": "1911 辛亥革命",
+      "scene": "camp",
+      "file": "provinces_rise.png",
+      "prompt": "江南城市的碼頭與街道，商家掛出白旗，新軍沿街行進。"
+    },
+    {
+      "id": "jiao_dies",
+      "title": "焦陳遇害",
+      "scenario": "1911 辛亥革命",
+      "scene": "night",
+      "file": "jiao_dies.png",
+      "prompt": "長沙都督府門前的夜晚，石獅與燈籠，地上散落的告示。"
+    },
+    {
+      "id": "nanjing",
+      "title": "光復南京",
+      "scenario": "1911 辛亥革命",
+      "scene": "camp",
+      "file": "nanjing.png",
+      "prompt": "冬日紫金山下的城牆，砲煙散去，聯軍沿城門魚貫而入。"
+    },
+    {
+      "id": "sichuan",
+      "title": "四川保路",
+      "scenario": "1911 辛亥革命",
+      "scene": "night",
+      "file": "sichuan.png",
+      "prompt": "成都街頭的雨夜，鐵路股票傳單被雨打濕，遠處督署燈火。"
+    },
+    {
+      "id": "yuan_premier",
+      "title": "攝政王退位",
+      "scenario": "1911 辛亥革命",
+      "scene": "palace",
+      "file": "yuan_premier.png",
+      "prompt": "王府的書房，卸下的朝珠與官帽放在案上，窗外冬雪。"
+    },
+    {
+      "id": "provisional",
+      "title": "臨時大總統",
+      "scenario": "1911 辛亥革命",
+      "scene": "palace",
+      "file": "provisional.png",
+      "prompt": "南京總統府西式大廳，冬日陽光照進高窗，長桌與座椅。"
+    },
+    {
+      "id": "luhaodong",
+      "title": "青天白日",
+      "scenario": "1911 辛亥革命",
+      "scene": "palace",
+      "file": "luhaodong.png",
+      "prompt": "靜室中攤開的一面藍底白日旗幟，旁邊是舊照片與燭光。"
+    },
+    {
+      "id": "liangbi",
+      "title": "良弼遇刺",
+      "scenario": "1911 辛亥革命",
+      "scene": "night",
+      "file": "liangbi.png",
+      "prompt": "北京胡同深夜，宅門前的石階與燈籠，硝煙未散。"
+    },
+    {
+      "id": "abdication",
+      "title": "清帝退位",
+      "scenario": "1911 辛亥革命",
+      "scene": "palace",
+      "file": "abdication.png",
+      "prompt": "紫禁城宮殿內殿，空的龍椅、黃緞與冬日冷光。"
+    },
+    {
+      "id": "song_jiaoren",
+      "title": "宋教仁遇刺",
+      "scenario": "1911 辛亥革命",
+      "scene": "night",
+      "file": "song_jiaoren.png",
+      "prompt": "上海火車站月台夜景，蒸汽與燈光，送行的人群散開。"
+    },
+    {
+      "id": "second_revolution",
+      "title": "二次革命",
+      "scenario": "1911 辛亥革命",
+      "scene": "camp",
+      "file": "second_revolution.png",
+      "prompt": "江西湖口江岸砲台，夏日江面上的軍艦與炮口。"
+    },
+    {
       "id": "hongxian",
       "title": "洪憲帝制",
       "scenario": "1915 護國戰爭",

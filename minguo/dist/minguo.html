@@ -982,7 +982,7 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
 </script>
   <script>
 /* js/data.js */
-/* 《民國 群雄並起》（1916～1928）：地圖、人物、兵種適性。
+/* 《民國 群雄並起》（1911～1928）：地圖、人物、兵種適性。
  * 人物、地名與事件取自公開史料；能力值、兵力與對話皆為本作自行設定，不代表對任何人物的評價。
  * 座標沿用與《三國 逐鹿中原》相同的地圖畫布（黃河、長江位置一致），南方各省略為壓縮。 */
 (function (TK) {
@@ -1103,6 +1103,14 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
     鄧錫侯: [72, 64, 62, 60, 62], 田頌堯: [64, 60, 52, 52, 50], 李家鈺: [68, 68, 50, 48, 54],
     // 西北馬家
     馬麒: [66, 64, 58, 60, 58], 馬鴻逵: [68, 68, 52, 54, 52], 馬步芳: [72, 74, 58, 56, 50],
+    // ---------- 辛亥革命（1911） ----------
+    // 清廷
+    載灃: [44, 30, 54, 58, 60], 奕劻: [30, 20, 62, 60, 40], 良弼: [72, 64, 72, 62, 66], 載濤: [56, 52, 50, 50, 52],
+    鐵良: [62, 52, 66, 66, 52], 蔭昌: [62, 50, 58, 56, 48], 吳祿貞: [82, 72, 80, 64, 78], 張人駿: [40, 30, 60, 68, 50],
+    趙爾巽: [52, 40, 70, 76, 62], 趙爾豐: [74, 70, 60, 60, 40], 端方: [40, 30, 72, 74, 62],
+    // 革命黨
+    宋教仁: [42, 30, 92, 88, 84], 陳其美: [68, 64, 76, 64, 74], 焦達峰: [64, 64, 60, 50, 68], 陳作新: [62, 66, 52, 46, 58],
+    張鳳翽: [72, 64, 62, 60, 62], 蔣翊武: [62, 56, 66, 58, 66], 孫武: [56, 50, 70, 60, 62], 吳兆麟: [74, 66, 68, 56, 62],
   };
 
   // 兵種適性：inf 步兵、tank 坦克、art 砲兵、air 空軍、navy 海軍（S／A／B／C；未列出的依能力推得）
@@ -1125,7 +1133,7 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
     蔣介石: { title: '黃埔校長' }, 白崇禧: { title: '小諸葛' }, 李宗仁: { title: '桂系首領' }, 孫傳芳: { title: '五省聯帥' },
     蔡鍔: { title: '護國將軍' }, 唐繼堯: { title: '滇系首領' }, 張宗昌: { title: '狗肉將軍' }, 徐樹錚: { title: '小扇子' },
     郭松齡: { title: '奉軍名將' }, 葉挺: { title: '北伐名將' }, 袁世凱: { title: '北洋之父' }, 王士珍: { title: '北洋之龍' },
-    梁啟超: { title: '飲冰室主人' }, 黃興: { title: '開國元勳' }, 薛岳: { title: '老虎仔' }, 吉鴻昌: { title: '西北猛將' },
+    梁啟超: { title: '飲冰室主人' }, 黃興: { title: '開國元勳' }, 宋教仁: { title: '憲政先驅' }, 載灃: { title: '攝政王' }, 薛岳: { title: '老虎仔' }, 吉鴻昌: { title: '西北猛將' },
   };
 
   TK.WORLD = { cities, roads, STATS, aptitude, looks };
@@ -1134,7 +1142,7 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
 </script>
   <script>
 /* js/scenarios.js */
-/* 《民國 群雄並起》的劇本（1915～1928）。
+/* 《民國 群雄並起》的劇本（1911～1928）。
  * 人物、地名與事件取自公開史料；能力值、兵力與對話皆為本作自行設定。
  * 語氣以史實為本、保持中性，不美化或醜化任何人物。 */
 (function (TK) {
@@ -1142,7 +1150,7 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
   const W = TK.WORLD;
 
   const COL = { duan: '#2e6fd8', zhi: '#2fa84a', feng: '#d4a017', jin: '#8a6a3a', kmt: '#c0392b', gui: '#16a085',
-    dian: '#8e44ad', chuan: '#d35400', qian: '#7f8c8d', ma: '#b0703a', guomin: '#5a7a9a', sun: '#e67ea8', xun: '#4a4a4a' };
+    dian: '#8e44ad', chuan: '#d35400', qian: '#7f8c8d', ma: '#b0703a', guomin: '#5a7a9a', sun: '#e67ea8', xun: '#4a4a4a', qing: '#c8a200' };
 
   /* 劇本定義：
    *  factions: [id, 名稱, 首領, 繼承人...]
@@ -1151,6 +1159,186 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
    *  relations: [[甲, 乙, 狀態, 月數]]
    *  events:   歷史事件（只在歷史劇本模式發生） */
   const DEFS = [
+    {
+      id: '1911', title: '辛亥革命', year: 1911, month: 10, tag: '武昌起義・推翻滿清',
+      desc: '1911 年 10 月 10 日夜，武昌新軍工程營首先發難，一夜之間佔領督署，湖廣總督瑞澂棄城而逃。革命黨人推舉黎元洪為都督，成立湖北軍政府。清廷急調北洋軍南下；各省的革命黨人也在等待時機。',
+      factions: [['qing', '清廷', '載灃', '奕劻'], ['kmt', '湖北軍政府', '黎元洪', '黃興']],
+      cities: { 北京: ['qing', 40000], 保定: ['qing', 35000], 天津: ['qing', 18000], 鄭州: ['qing', 22000], 瀋陽: ['qing', 25000], 南京: ['qing', 22000],
+        濟南: ['qing', 15000], 徐州: ['qing', 12000], 合肥: ['qing', 10000], 洛陽: ['qing', 10000], 張家口: ['qing', 8000], 承德: ['qing', 8000],
+        大同: ['qing', 8000], 蘭州: ['qing', 12000], 宜昌: ['qing', 8000], 延安: ['qing', 6000], 包頭: ['qing', 6000],
+        長沙: ['qing', 12000], 西安: ['qing', 12000], 太原: ['qing', 12000], 昆明: ['qing', 12000], 南昌: ['qing', 10000], 上海: ['qing', 10000],
+        杭州: ['qing', 10000], 貴陽: ['qing', 8000], 廣州: ['qing', 15000], 福州: ['qing', 8000], 南寧: ['qing', 12000], 桂林: ['qing', 10000],
+        成都: ['qing', 15000], 重慶: ['qing', 12000],
+        武漢: ['kmt', 15000] },
+      people: {
+        qing: { 北京: '載灃 奕劻 良弼 載濤', 保定: '馮國璋 段祺瑞 吳祿貞 王士珍', 鄭州: '蔭昌 段芝貴 王占元', 天津: '張懷芝 曹錕',
+          瀋陽: '趙爾巽 張作霖', 南京: '張勳 張人駿 鐵良', 成都: '趙爾豐', 重慶: '端方', 合肥: '倪嗣沖', 蘭州: '馬福祥' },
+        kmt: { 武漢: '黎元洪 黃興 宋教仁 蔣翊武 孫武 吳兆麟' },
+      },
+      free: { 鄭州: '袁世凱', 上海: '孫中山 陳其美', 長沙: '焦達峰 陳作新 譚延闓', 西安: '張鳳翽', 太原: '閻錫山', 昆明: '蔡鍔 唐繼堯',
+        南昌: '李烈鈞', 杭州: '蔣介石', 廣州: '胡漢民 陳炯明 廖仲愷', 福州: '許崇智', 南寧: '陸榮廷', 北京: '汪精衛', 天津: '梁啟超' },
+      loyalty: { 吳祿貞: 40, 陸榮廷: 60 },
+      strategists: { qing: '良弼', kmt: '宋教仁' },
+      relations: [['qing', 'kmt', 'war']],
+      events: [
+        {
+          id: 'wuchang', title: '武昌起義', scene: 'night',
+          cond: { from: [1911, 10] },
+          effects: [{ do: 'loyalty', faction: 'kmt', amount: 10 }],
+          lines: [['', '10 月 9 日，孫武在漢口租界試製炸彈時意外爆炸，起義的名冊落入清軍手中，搜捕隨即展開。'],
+            ['吳兆麟', '名冊上有我們每一個人的名字，等下去只有死路一條。今夜就動手！'],
+            ['', '10 月 10 日晚，武昌新軍工程第八營首先發難，各營相繼響應，連夜攻打湖廣總督署。'],
+            ['', '天亮時，龍旗已從武昌城頭降下。總督瑞澂坐船逃走。'],
+            ['黎元洪', '（被推舉為都督）……事已至此，只能跟大家一起幹了。'],
+            ['黃興', '半年前在廣州，七十二位同志倒在黃花崗。林覺民寫給妻子的信，我到現在還記得。這一次，一定要成功。']],
+        },
+        {
+          id: 'hunan_shaanxi', title: '湖南陝西響應', scene: 'camp',
+          cond: { from: [1911, 10], alive: ['kmt'], after: ['wuchang'] },
+          effects: [{ do: 'seize', city: '長沙', faction: 'kmt' }, { do: 'seize', city: '西安', faction: 'kmt' },
+            { do: 'join', general: '焦達峰', faction: 'kmt', force: true }, { do: 'join', general: '陳作新', faction: 'kmt', force: true },
+            { do: 'join', general: '張鳳翽', faction: 'kmt', force: true }],
+          lines: [['', '10 月 22 日，長沙與西安同一天起義。'], ['焦達峰', '湖南光復！我們立刻派兵援鄂。'],
+            ['張鳳翽', '秦隴復漢軍佔領西安。西北的路，清軍走不通了。']],
+        },
+        {
+          id: 'yuan_recalled', title: '起用袁世凱', scene: 'palace',
+          cond: { from: [1911, 11], alive: ['qing'], general_free: ['袁世凱'] },
+          effects: [],
+          chooser: 'qing', aiChoice: 0,
+          lines: [['奕劻', '蔭昌指揮不動北洋軍。這些兵是袁世凱一手練出來的，非他不可。'],
+            ['載灃', '當年罷他的官，是因為他權勢太大。現在請他回來，等於把兵權交還給他……'],
+            ['良弼', '袁世凱這個人，靠不住。']],
+          choices: [
+            { label: '起用袁世凱', desc: '依照史實：袁世凱出任內閣總理大臣，北洋軍聽他號令',
+              effects: [{ do: 'join', general: '袁世凱', faction: 'qing', force: true }, { do: 'loyalty_of', generals: ['馮國璋', '段祺瑞', '王士珍', '曹錕'], value: 85 }],
+              lines: [['袁世凱', '（在彰德「養病」三年後）……臣足疾未癒，不過國事要緊，只好勉力一行。'], ['', '北洋軍的將領們立刻精神一振。']] },
+            { label: '不用袁世凱', desc: '由皇族親自指揮，但北洋將領人心浮動',
+              effects: [{ do: 'loyalty_of', generals: ['馮國璋', '段祺瑞', '王士珍', '曹錕'], value: 50 }],
+              lines: [['載灃', '朝廷自有棟樑，不必求他。'], ['', '北洋將領們面面相覷。前線的仗，打得更慢了。']] },
+          ],
+        },
+        {
+          id: 'wu_luzhen', title: '吳祿貞遇刺', scene: 'night',
+          cond: { from: [1911, 11], alive: ['qing'], general_faction: { 吳祿貞: 'qing' } },
+          effects: [{ do: 'die', general: '吳祿貞' }],
+          lines: [['吳祿貞', '（在石家莊）我扣下南下的軍火，再聯合山西，就能直搗北京。'],
+            ['', '11 月 7 日凌晨，第六鎮統制吳祿貞在車站的辦公室裡被刺身亡，年僅三十一歲。'],
+            ['', '一支可能從背後打進北京的兵，就這樣散了。']],
+        },
+        {
+          id: 'provinces_rise', title: '各省獨立', scene: 'camp',
+          cond: { from: [1911, 11], alive: ['kmt'], after: ['hunan_shaanxi'] },
+          effects: [
+            { do: 'seize', city: '太原', faction: 'kmt' }, { do: 'seize', city: '昆明', faction: 'kmt' }, { do: 'seize', city: '南昌', faction: 'kmt' },
+            { do: 'seize', city: '上海', faction: 'kmt' }, { do: 'seize', city: '杭州', faction: 'kmt' }, { do: 'seize', city: '貴陽', faction: 'kmt' },
+            { do: 'seize', city: '廣州', faction: 'kmt' }, { do: 'seize', city: '福州', faction: 'kmt' }, { do: 'seize', city: '南寧', faction: 'kmt' },
+            { do: 'seize', city: '桂林', faction: 'kmt' },
+            { do: 'join', general: '閻錫山', faction: 'kmt', force: true }, { do: 'join', general: '蔡鍔', faction: 'kmt', force: true },
+            { do: 'join', general: '唐繼堯', faction: 'kmt', force: true }, { do: 'join', general: '李烈鈞', faction: 'kmt', force: true },
+            { do: 'join', general: '陳其美', faction: 'kmt', force: true }, { do: 'join', general: '蔣介石', faction: 'kmt', force: true },
+            { do: 'join', general: '胡漢民', faction: 'kmt', force: true }, { do: 'join', general: '陳炯明', faction: 'kmt', force: true },
+            { do: 'join', general: '許崇智', faction: 'kmt', force: true }, { do: 'join', general: '陸榮廷', faction: 'kmt', force: true }],
+          lines: [['', '一個月之內，山西、雲南、江西、上海、浙江、貴州、廣東、福建、廣西相繼宣布獨立。'],
+            ['陳其美', '上海光復！製造局的槍砲，全歸革命軍。'], ['蔡鍔', '昆明重九起義，雲南響應武昌。'],
+            ['', '杭州的敢死隊裡，有一個剛從日本回來的年輕軍官，名叫蔣志清，後來改名蔣介石。'],
+            ['', '大清十八行省，轉眼已失去大半。']],
+        },
+        {
+          id: 'jiao_dies', title: '焦陳遇害', scene: 'night',
+          cond: { from: [1911, 11], alive: ['kmt'], general_faction: { 焦達峰: 'kmt' } },
+          effects: [{ do: 'die', general: '焦達峰' }, { do: 'die', general: '陳作新' }, { do: 'join', general: '譚延闓', faction: 'kmt', force: true }],
+          lines: [['', '長沙光復才九天，立憲派與舊軍官不滿會黨出身的焦達峰，策動兵變。'],
+            ['', '10 月 31 日，正副都督焦達峰、陳作新先後被殺。立憲派的譚延闓繼任湖南都督。']],
+        },
+        {
+          id: 'nanjing', title: '光復南京', scene: 'camp',
+          cond: { from: [1911, 12], alive: ['kmt', 'qing'], owns: { qing: ['南京'], kmt: ['上海'] } },
+          effects: [{ do: 'seize', city: '南京', faction: 'kmt' }],
+          lines: [['', '江浙聯軍會攻南京，激戰天堡城。'], ['張勳', '（率辮子軍突圍北走）南京守不住了，退往徐州！'],
+            ['', '12 月 2 日，聯軍進入南京。長江以南，盡歸革命軍。']],
+        },
+        {
+          id: 'sichuan', title: '四川保路', scene: 'night',
+          cond: { from: [1911, 12], alive: ['kmt'] },
+          effects: [{ do: 'die', general: '端方' }, { do: 'die', general: '趙爾豐' }, { do: 'seize', city: '重慶', faction: 'kmt' }, { do: 'seize', city: '成都', faction: 'kmt' }],
+          lines: [['', '朝廷把川漢鐵路收歸國有，四川紳民的股本血本無歸，保路同志會遍地而起。'],
+            ['', '端方奉命率湖北新軍入川鎮壓，走到資州，部下譁變，端方被殺。'],
+            ['', '重慶、成都相繼獨立。曾經下令開槍鎮壓請願群眾的趙爾豐，12 月被處死。'],
+            ['', '保路運動拖住了湖北的新軍，武昌才得以起事。']],
+        },
+        {
+          id: 'yuan_premier', title: '攝政王退位', scene: 'palace',
+          cond: { from: [1911, 12], alive: ['qing'], general_faction: { 袁世凱: 'qing' } },
+          effects: [{ do: 'set_ruler', faction: 'qing', general: '袁世凱' }],
+          lines: [['載灃', '（辭去攝政王）從今天起，我回家抱孩子去了。'],
+            ['', '軍政大權落入內閣總理大臣袁世凱手中。他一手對革命軍用兵，一手派人南下議和。']],
+        },
+        {
+          id: 'provisional', title: '臨時大總統', scene: 'palace',
+          cond: { from: [1912, 1], alive: ['kmt'] },
+          effects: [{ do: 'join', general: '孫中山', faction: 'kmt', force: true }, { do: 'set_ruler', faction: 'kmt', general: '孫中山' },
+            { do: 'relocate', general: '孫中山', city: '南京' }, { do: 'rename', faction: 'kmt', name: '南京臨時政府' }, { do: 'loyalty', faction: 'kmt', amount: 8 }],
+          lines: [['', '武昌起義時，孫中山人在美國。他取道歐洲回國，12 月 25 日抵達上海。'],
+            ['孫中山', '我身上沒有帶錢回來，帶回來的只有革命的精神。'],
+            ['', '1912 年 1 月 1 日，孫中山在南京宣誓就任中華民國臨時大總統，改用陽曆。'],
+            ['黎元洪', '（任副總統）……當初我是被拉出來的，沒想到走到了這一步。']],
+        },
+        {
+          id: 'luhaodong', title: '青天白日', scene: 'palace',
+          cond: { from: [1912, 1], alive: ['kmt'], after: ['provisional'], general_faction: { 孫中山: 'kmt' } },
+          effects: [{ do: 'loyalty', faction: 'kmt', amount: 5 }],
+          lines: [['孫中山', '十七年前，乙未年，我們在廣州起義，那是興中會的第一次。'],
+            ['孫中山', '事機洩漏，皓東本來已經脫身了，卻又折回去，要燒掉黨人的名冊。'],
+            ['', '陸皓東被捕，受盡酷刑，始終不肯供出同志，在 1895 年 11 月就義，年僅二十七歲。'],
+            ['孫中山', '他是為共和革命犧牲的第一人。那面青天白日旗，就是他設計的。'],
+            ['黃興', '十七年了。皓東兄，你看見了嗎？']],
+        },
+        {
+          id: 'liangbi', title: '良弼遇刺', scene: 'night',
+          cond: { from: [1912, 1], alive: ['qing'], general_faction: { 良弼: 'qing' } },
+          effects: [{ do: 'die', general: '良弼' }, { do: 'loyalty', faction: 'qing', amount: -8 }],
+          lines: [['良弼', '寧可戰死，也不能讓祖宗的江山斷送在我們手裡。'],
+            ['', '1 月 26 日，同盟會員彭家珍假扮軍官，在良弼的宅門前投擲炸彈，兩人同歸於盡。'],
+            ['', '主戰的皇族們從此噤若寒蟬。']],
+        },
+        {
+          id: 'abdication', title: '清帝退位', scene: 'palace',
+          cond: { from: [1912, 2], alive: ['qing', 'kmt'], general_faction: { 袁世凱: 'qing' } },
+          effects: [],
+          chooser: 'qing', aiChoice: 0,
+          lines: [['', '段祺瑞領銜，北洋將領四十餘人聯名通電，要求朝廷「立定共和政體」。'],
+            ['袁世凱', '南方答應，只要皇上退位，臨時大總統就讓給我。'],
+            ['', '隆裕太后抱著六歲的宣統皇帝溥儀，坐在養心殿裡。']],
+          choices: [
+            { label: '頒布退位詔書', desc: '依照史實：清朝結束，袁世凱接任臨時大總統，南北停戰',
+              effects: [{ do: 'set_ruler', faction: 'qing', general: '袁世凱' }, { do: 'rename', faction: 'qing', name: '北洋政府' },
+                { do: 'rename', faction: 'kmt', name: '國民黨' }, { do: 'relation', a: 'qing', b: 'kmt', state: 'truce', months: 16 },
+                { do: 'leave', general: '載灃' }, { do: 'leave', general: '奕劻' }, { do: 'leave', general: '載濤' }, { do: 'leave', general: '鐵良' }],
+              lines: [['', '1912 年 2 月 12 日，隆裕太后頒布退位詔書。延續兩百六十八年的清朝，兩千多年的帝制，到此結束。'],
+                ['孫中山', '（辭去臨時大總統）我答應過的事，一定做到。'], ['', '袁世凱在北京就任臨時大總統。南北暫時休兵。']] },
+            { label: '拒絕退位', desc: '朝廷決心死戰到底，但北洋將領已不願再打',
+              effects: [{ do: 'loyalty', faction: 'qing', amount: -15 }, { do: 'loyalty_of', generals: ['段祺瑞', '馮國璋'], value: 40 }],
+              lines: [['隆裕太后', '祖宗的江山，不能就這樣交出去。'], ['段祺瑞', '……'], ['', '前線的北洋軍按兵不動，戰事陷入僵局。']] },
+          ],
+        },
+        {
+          id: 'song_jiaoren', title: '宋教仁遇刺', scene: 'night',
+          cond: { from: [1913, 3], chose: { abdication: 0 }, general_faction: { 宋教仁: 'kmt' } },
+          effects: [{ do: 'die', general: '宋教仁' }, { do: 'loyalty', faction: 'kmt', amount: 5 }],
+          lines: [['宋教仁', '國民黨在國會選舉大勝。照約法組成責任內閣，總統也得受國會約束。'],
+            ['', '1913 年 3 月 20 日晚，宋教仁在上海火車站準備北上，被刺客近距離開槍擊中，兩天後去世，年僅三十一歲。'],
+            ['', '追查下去，線索指向北京的國務總理秘書。']],
+        },
+        {
+          id: 'second_revolution', title: '二次革命', scene: 'camp',
+          cond: { from: [1913, 7], alive: ['qing', 'kmt'], chose: { abdication: 0 } },
+          effects: [{ do: 'relation', a: 'qing', b: 'kmt', state: 'war' }, { do: 'rename', faction: 'kmt', name: '討袁軍' }],
+          lines: [['孫中山', '法律解決不了，只有再起兵。'], ['李烈鈞', '江西湖口宣布獨立，討伐袁世凱！'],
+            ['黃興', '我去南京。'], ['', '南北再度開戰。']],
+        },
+      ],
+    },
     {
       id: '1915', title: '護國戰爭', year: 1915, month: 12, tag: '洪憲帝制・雲南起義',
       desc: '袁世凱解散國會、修改約法，最後接受「推戴」，準備在 1916 年改元洪憲、登基稱帝。遠在昆明的蔡鍔、唐繼堯決定起兵護國；各省督軍則在觀望。',
@@ -3091,6 +3279,8 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
     // 某些事件發生之後才會觸發；某些武將已經死亡
     for (const id of cond.after || []) if (!(s.events_done || {})[id] && (s.events_done || {})[id] !== 0) return false;
     for (const n of cond.general_dead || []) if (!s.generals[n] || s.generals[n].status !== 'dead') return false;
+    // 某個抉擇事件選了指定的選項
+    for (const [id, idx] of Object.entries(cond.chose || {})) if ((s.event_choice || {})[id] !== idx) return false;
     if (cond.chance && E().rand(s) >= cond.chance) return false;
     return true;
   }
@@ -3177,6 +3367,16 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
         else Object.assign(g, { status: 'dead', city: null, ruler: false });
         break;
       }
+      case 'set_ruler': {
+        // 換首領：原首領留下來當一般武將
+        const f = s.factions[e.faction], g = s.generals[e.general];
+        if (!f || !f.alive || !g || g.status !== 'active' || g.faction !== e.faction || g.ruler) break;
+        const old = s.generals[f.ruler];
+        if (old) { old.ruler = false; old.loyalty = 90; }
+        Object.assign(g, { ruler: true, loyalty: 100 });
+        f.ruler = g.name;
+        break;
+      }
       case 'rename': if (alive(s, e.faction)) s.factions[e.faction].name = e.name; break;
       case 'absorb': if (alive(s, e.faction) && alive(s, e.into)) D().absorb(s, e.into, e.faction); break;
       case 'seize': {
@@ -3237,6 +3437,8 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
     if (!ev || !ev.choices || !ev.choices[idx]) return null;
     if (!auto) s.choices = (s.choices || []).filter((x) => x !== id);
     const c = ev.choices[idx];
+    s.event_choice = s.event_choice || {};
+    s.event_choice[id] = idx;
     for (const e of c.effects || []) apply(s, e);
     E().addLog(s, `【${ev.title}】${c.label}：${c.lines[c.lines.length - 1][1]}`, 'major', []);
     return c;
@@ -3422,6 +3624,46 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
       bio: '清末將領，民國後仍與部下保留辮子，所部稱為「辮子軍」。1917 年以調停府院之爭為名率兵入京，擁戴溥儀復辟，只維持了十二天便失敗，逃入荷蘭使館。' },
     黎元洪: { zi: '宋卿', home: '湖北黃陂', life: '1864－1928',
       bio: '武昌起義後被推為湖北軍政府都督，兩度出任大總統。1917 年府院之爭時罷免段祺瑞，又召張勳入京調停，結果引發復辟。' },
+    // ---------- 辛亥革命 ----------
+    載灃: { zi: '伯涵', home: '北京', life: '1883－1951',
+      bio: '醇親王，宣統皇帝溥儀的生父。1908 年起以攝政王監國，組成以皇族為主的內閣，失去立憲派人心。武昌起義後被迫起用袁世凱，1911 年 12 月辭去攝政王。' },
+    奕劻: { zi: '', home: '北京', life: '1838－1917',
+      bio: '慶親王，清末長期主持軍機處與外務。1911 年任「皇族內閣」總理大臣，武昌起義後力主起用袁世凱。' },
+    良弼: { zi: '賚臣', home: '北京', life: '1877－1912',
+      bio: '宗室出身，留學日本學習軍事，是清廷少壯派的軍事人才。辛亥年反對議和與退位，組織宗社黨，1912 年 1 月被同盟會員彭家珍以炸彈刺殺。' },
+    載濤: { zi: '', home: '北京', life: '1887－1970',
+      bio: '載灃之弟，清末任軍諮大臣，掌管禁衛軍。民國以後長居北京，晚年以善於相馬著稱。' },
+    鐵良: { zi: '寶臣', home: '北京', life: '1863－1938',
+      bio: '滿洲正白旗人，清末練兵處要員，曾任陸軍部尚書。辛亥年任江寧將軍，與張勳固守南京，城破後北走。' },
+    蔭昌: { zi: '午樓', home: '北京', life: '1859－1928',
+      bio: '清末陸軍大臣。武昌起義後奉命率北洋軍南下，但北洋將領只聽袁世凱調遣，不久被召回。' },
+    吳祿貞: { zi: '綬卿', home: '湖北雲夢', life: '1880－1911',
+      bio: '留學日本陸軍士官學校，暗中與革命黨往來。辛亥年任第六鎮統制，計畫聯合山西革命軍進攻北京，1911 年 11 月 7 日在石家莊遇刺身亡。' },
+    張人駿: { zi: '千里', home: '直隸豐潤', life: '1846－1927',
+      bio: '清末兩江總督。辛亥年與張勳、鐵良固守南京，江浙聯軍攻下南京後逃往上海。' },
+    趙爾巽: { zi: '次珊', home: '奉天鐵嶺', life: '1844－1927',
+      bio: '清末東三省總督，辛亥年在奉天倚重張作霖穩住局面。民國後主持編纂《清史稿》。' },
+    趙爾豐: { zi: '季和', home: '奉天鐵嶺', life: '1845－1911',
+      bio: '趙爾巽之弟，長年經營川邊。1911 年署理四川總督，下令鎮壓保路請願群眾，釀成成都血案，四川獨立後被處死。' },
+    端方: { zi: '午橋', home: '北京', life: '1861－1911',
+      bio: '滿洲正白旗人，清末開明派大臣，熱心收藏金石。1911 年督辦川漢鐵路，率湖北新軍入川鎮壓保路運動，行至資州時部下譁變，被殺。' },
+    宋教仁: { zi: '遯初', home: '湖南桃源', life: '1882－1913',
+      bio: '同盟會骨幹，主張責任內閣與議會政治。1912 年把同盟會改組為國民黨，在第一次國會選舉中大勝。1913 年 3 月在上海火車站遇刺身亡。' },
+    陳其美: { zi: '英士', home: '浙江吳興', life: '1878－1916',
+      bio: '同盟會在長江下游的領袖。1911 年 11 月領導上海起義，任滬軍都督，並策應攻克南京。二次革命失敗後繼續反袁，1916 年在上海遇刺。' },
+    焦達峰: { zi: '', home: '湖南瀏陽', life: '1887－1911',
+      bio: '共進會領袖，聯絡湖南會黨與新軍。1911 年 10 月 22 日領導長沙起義，被推為湖南都督，九天後在兵變中被殺。' },
+    陳作新: { zi: '', home: '湖南瀏陽', life: '1870－1911',
+      bio: '新軍排長出身，與焦達峰同時發動長沙起義，任湖南副都督，與焦達峰同日遇害。' },
+    張鳳翽: { zi: '翔初', home: '陝西咸寧', life: '1881－1958',
+      bio: '留學日本陸軍士官學校。1911 年 10 月 22 日率新軍在西安起義，任秦隴復漢軍大統領，後任陝西都督。' },
+    蔣翊武: { zi: '', home: '湖南澧縣', life: '1885－1913',
+      bio: '湖北革命團體文學社的社長，武昌起義的總指揮。二次革命失敗後被捕，在桂林就義。' },
+    孫武: { zi: '堯卿', home: '湖北夏口', life: '1880－1939',
+      bio: '共進會的領袖之一，與文學社合作籌備武昌起義。10 月 9 日在漢口試製炸彈時意外爆炸，迫使起義提前發動。' },
+    吳兆麟: { zi: '畏三', home: '湖北鄂城', life: '1882－1942',
+      bio: '武昌新軍工程第八營的隊官。起義當夜被推為臨時總指揮，率眾攻下湖廣總督署。' },
+
     // ---------- 擴充人物 ----------
     蔡鍔: { zi: '松坡', home: '湖南邵陽', life: '1882－1916',
       bio: '梁啟超的學生，日本陸軍士官學校畢業。辛亥年在昆明發動重九起義，出任雲南都督。袁世凱稱帝時，他設法離開北京，回到雲南與唐繼堯起兵護國，親率第一軍入川，以少擊眾。帝制取消後喉疾惡化，東渡日本就醫，1916 年 11 月病逝福岡，年僅三十四歲。',
@@ -6292,7 +6534,7 @@ function svg(g, color, mode, t) {
           face(ruler, 'head', 0, 0, 'fc-face'),
           h('div', { class: 'fc-main' },
             h('div', { class: 'fc-name' }, f.name, h('span', { class: 'seal', style: `background:${f.color}` }, sealChar(f.ruler))),
-            h('div', { class: 'dim' }, `君主 ${f.ruler}｜${cities.map((c) => c.name).join('、') || '—'}`),
+            h('div', { class: 'dim' }, `君主 ${f.ruler}｜${cities.slice(0, 8).map((c) => c.name).join('、') || '—'}${cities.length > 8 ? ` 等 ${cities.length} 城` : ''}`),
             h('div', { class: 'dim' }, `武將 ${gens} 名｜兵 ${fmtW(troops)}`),
             h('div', { class: 'fc-diff' }, '難度 ', h('span', {}, '★'.repeat(diff) + '☆'.repeat(5 - diff)))),
           h('div', { class: 'fc-army' }, Array.from({ length: army }, () => svgNode(TK.Icons.unit('inf', f.color))))),

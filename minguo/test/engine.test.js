@@ -39,8 +39,8 @@ test('被俘的君主：不能登用；斬首後由繼承人接任，釋放則�
   assert.strictEqual(E.capturedRulers(s2, a).length, 0, '月底一定會被處置');
 });
 
-test('劇本：六個劇本都能開局，每個勢力有首領與城，AI 跑五年不出錯', () => {
-  assert.deepStrictEqual(TK.SCENARIOS.map((x) => x.id), ['1915', '1917', '1920', '1924', '1926', '1928']);
+test('劇本：七個劇本都能開局，每個勢力有首領與城，AI 跑五年不出錯', () => {
+  assert.deepStrictEqual(TK.SCENARIOS.map((x) => x.id), ['1911', '1915', '1917', '1920', '1924', '1926', '1928']);
   for (const sc of TK.SCENARIOS) {
     TK.SCENARIO = sc;
     const s = E.newGame(null, 7);
@@ -108,6 +108,56 @@ test('護國戰爭：洪憲帝制、雲南起義、廣西響應，袁世凱病�
   assert.strictEqual(s.generals['蔡鍔'].status, 'dead');
   assert.strictEqual(s.generals['黃興'].status, 'dead');
   assert.strictEqual(D.stateOf(s, 'gui', 'dian'), 'alliance');
+});
+
+test('辛亥革命：各省獨立、孫中山就任、清帝退位改為北洋政府，宋教仁遇刺後二次革命', () => {
+  TK.SCENARIO = TK.scenarioById('1911');
+  const s = E.newGame('kmt', 5);
+  const at = (y, m) => { s.year = y; s.month = m; return EV.run(s); };
+  at(1911, 10);
+  assert.strictEqual(s.cities['長沙'].owner, 'kmt');
+  assert.strictEqual(s.generals['焦達峰'].faction, 'kmt');
+  at(1911, 11);
+  assert.strictEqual(s.generals['袁世凱'].faction, 'qing', '電腦清廷依史實起用袁世凱');
+  assert.strictEqual(s.generals['吳祿貞'].status, 'dead');
+  for (const c of ['太原', '昆明', '上海', '廣州', '南寧']) assert.strictEqual(s.cities[c].owner, 'kmt', c);
+  assert.strictEqual(s.generals['蔡鍔'].faction, 'kmt');
+  assert.strictEqual(s.generals['焦達峰'].status, 'dead');
+  assert.strictEqual(s.generals['譚延闓'].faction, 'kmt');
+  at(1911, 12);
+  assert.strictEqual(s.cities['南京'].owner, 'kmt');
+  assert.strictEqual(s.cities['成都'].owner, 'kmt');
+  assert.strictEqual(s.factions.qing.ruler, '袁世凱');
+  assert(!s.generals['載灃'].ruler && s.generals['載灃'].status === 'active');
+  at(1912, 1);
+  assert.strictEqual(s.factions.kmt.ruler, '孫中山');
+  assert.strictEqual(s.factions.kmt.name, '南京臨時政府');
+  assert(s.events_done.luhaodong !== undefined, '陸皓東的回憶');
+  assert.strictEqual(s.generals['良弼'].status, 'dead');
+  at(1912, 2);
+  assert.strictEqual(s.factions.qing.name, '北洋政府');
+  assert.strictEqual(D.stateOf(s, 'qing', 'kmt'), 'truce');
+  assert.strictEqual(s.generals['載灃'].status, 'free');
+  at(1913, 3);
+  assert.strictEqual(s.generals['宋教仁'].status, 'dead');
+  at(1913, 7);
+  assert.strictEqual(D.stateOf(s, 'qing', 'kmt'), 'war');
+  assert.strictEqual(s.factions.kmt.name, '討袁軍');
+});
+
+test('辛亥革命：玩家清廷不用袁世凱，北洋將領人心浮動，退位事件不會發生', () => {
+  TK.SCENARIO = TK.scenarioById('1911');
+  const s = E.newGame('qing', 5);
+  const at = (y, m) => { s.year = y; s.month = m; return EV.run(s); };
+  at(1911, 10); at(1911, 11);
+  assert(s.choices.includes('yuan_recalled'));
+  EV.choose(s, 'yuan_recalled', 1);
+  assert.strictEqual(s.generals['袁世凱'].status, 'free');
+  assert.strictEqual(s.generals['段祺瑞'].loyalty, 50);
+  at(1911, 12); at(1912, 1); at(1912, 2);
+  assert.strictEqual(s.factions.qing.ruler, '載灃');
+  assert(s.events_done.abdication === undefined);
+  assert.strictEqual(s.factions.qing.name, '清廷');
 });
 
 test('地方事件：五四運動只在 1919 年 5～6 月發生，晚開局的劇本不會補發', () => {

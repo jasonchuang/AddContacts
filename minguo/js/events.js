@@ -60,6 +60,8 @@
     // 某些事件發生之後才會觸發；某些武將已經死亡
     for (const id of cond.after || []) if (!(s.events_done || {})[id] && (s.events_done || {})[id] !== 0) return false;
     for (const n of cond.general_dead || []) if (!s.generals[n] || s.generals[n].status !== 'dead') return false;
+    // 某個抉擇事件選了指定的選項
+    for (const [id, idx] of Object.entries(cond.chose || {})) if ((s.event_choice || {})[id] !== idx) return false;
     if (cond.chance && E().rand(s) >= cond.chance) return false;
     return true;
   }
@@ -146,6 +148,16 @@
         else Object.assign(g, { status: 'dead', city: null, ruler: false });
         break;
       }
+      case 'set_ruler': {
+        // 換首領：原首領留下來當一般武將
+        const f = s.factions[e.faction], g = s.generals[e.general];
+        if (!f || !f.alive || !g || g.status !== 'active' || g.faction !== e.faction || g.ruler) break;
+        const old = s.generals[f.ruler];
+        if (old) { old.ruler = false; old.loyalty = 90; }
+        Object.assign(g, { ruler: true, loyalty: 100 });
+        f.ruler = g.name;
+        break;
+      }
       case 'rename': if (alive(s, e.faction)) s.factions[e.faction].name = e.name; break;
       case 'absorb': if (alive(s, e.faction) && alive(s, e.into)) D().absorb(s, e.into, e.faction); break;
       case 'seize': {
@@ -206,6 +218,8 @@
     if (!ev || !ev.choices || !ev.choices[idx]) return null;
     if (!auto) s.choices = (s.choices || []).filter((x) => x !== id);
     const c = ev.choices[idx];
+    s.event_choice = s.event_choice || {};
+    s.event_choice[id] = idx;
     for (const e of c.effects || []) apply(s, e);
     E().addLog(s, `【${ev.title}】${c.label}：${c.lines[c.lines.length - 1][1]}`, 'major', []);
     return c;
