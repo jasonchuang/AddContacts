@@ -154,6 +154,11 @@ test('手動戰鬥：出征北海，出現良機（火攻或伏兵）並發動�
   await shot(p, '04-戰鬥下令');
   assert(await p.$('.obtn.o-chance'), '沒有出現良機（火攻或伏兵）按鈕');
   await p.click('.obtn.o-chance');
+  // 點戰場不會快轉（#20）：演出中點一下，結果印章不應馬上出現
+  await p.click('.battlefield', { timeout: 2000 }).catch(() => {});
+  await p.waitForTimeout(150);
+  assert(!(await p.$('.stamp:not(.hidden)')), '點戰場就快轉到結果了');
+  assert(await p.$('.win.battle .btn-ff'), '沒有快轉按鈕');
   // 計略動畫：火計／伏兵／識破的印與粒子
   await p.waitForSelector('.sfx .sfx-stamp', { state: 'attached', timeout: 8000 });
   await shot(p, '04b-計略動畫');
@@ -161,6 +166,36 @@ test('手動戰鬥：出征北海，出現良機（火攻或伏兵）並發動�
   if (await p.$('.orders:not(.hidden)')) await p.click('.oauto');
   await p.waitForSelector('.stamp:not(.hidden)', { timeout: 20000 });
   await shot(p, '05-戰鬥結果');
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
+test('操作一致（#20）：「全」連按兩次仍是全數；點下層視窗只會回到那一層；不能執行的指令會說原因', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await newGame(p, '劉備軍');
+  await ui.cmd(p, '出征');
+  await p.click('#layer tr:has-text("北海")');
+  await p.click('.win-foot .act.primary');
+  await p.waitForSelector('.alloc .row');
+  const allBtn = '.alloc .row >> nth=0 >> .btn:has-text("全")';
+  await p.click(allBtn); await p.click(allBtn);
+  const v = await p.evaluate(() => { const r = document.querySelector('.alloc .row'); return [r.querySelector('.val').textContent, r.querySelector('.have').textContent.replace(/[^0-9,萬.]/g, '')]; });
+  assert(v[0] === v[1], `「全」按兩次後不是全數：${v}`);
+  await p.click('.alloc .row >> nth=0 >> .btn:has-text("零")');
+  assert((await p.$eval('.alloc .row .val', (e) => e.textContent)) === '0', '「零」沒有歸零');
+  // 視窗疊了好幾層：點最下層的視窗，上層關掉，不會出征
+  const depth = await p.evaluate(() => document.querySelectorAll('#layer > .win.pop').length);
+  assert(depth >= 2, '出征流程應該疊了兩層以上的視窗');
+  await p.click('#layer > .win.pop >> nth=0', { position: { x: 8, y: 8 } });
+  const after = await p.evaluate(() => document.querySelectorAll('#layer > .win.pop').length);
+  assert(after === 1, `點下層後應只剩一層，實際 ${after}`);
+  await p.keyboard.press('Escape');
+  // 把武將都設為已行動，按「開墾」要說原因
+  await p.evaluate(() => { const S = TK.UI.state(); for (const g of Object.values(S.generals)) if (g.faction === S.player) g.acted = true; TK.UI.render(); });
+  await p.click('#cmd-win li:has-text("開墾")');
+  await p.waitForTimeout(300);
+  const mt = await p.$eval('#toast.show', (e) => e.textContent).catch(() => '(無)');
+  assert(/已行動|稍候/.test(mt), '不能執行時沒有說原因：' + mt);
   assert(!p.errors.length, p.errors.join('\n'));
   await ctx.close();
 });
@@ -243,6 +278,8 @@ test('外交提議：不用先點下方訊息，接受／拒絕視窗會直接�
   for (let i = 0; i < 80 && !found; i++) {
     if (await p.$('.win.pop:has-text("派使者前來")')) { found = true; break; }
     // 畫面可能在點之前就自己關掉了，點不到就略過
+    // 戰場本身點了不會快轉，要按「快轉」；打完後點畫面關閉
+    if (await p.$('.win.battle .btn-ff')) await p.click('.win.battle .btn-ff', { timeout: 1000 }).catch(() => {});
     if (await p.$('.win.battle')) await p.click('.win.battle', { timeout: 1000 }).catch(() => {});
     if (await p.$('.scene')) await p.click('.scene', { timeout: 1000 }).catch(() => {});
     await p.waitForTimeout(250);

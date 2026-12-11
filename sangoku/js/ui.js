@@ -85,6 +85,16 @@
   let typing = false;
   let waitResolve = null;
   let currentMsg = null;
+  // 立即提示（不排在訊息佇列後面）：不能執行的原因等，幾秒後淡出（#20）
+  let toastTimer = null;
+  function toast(text) {
+    let el = document.getElementById('toast');
+    if (!el) { el = h('div', { id: 'toast', role: 'status' }); document.body.append(el); }
+    el.textContent = text;
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
   function say(speaker, text, opts) {
     opts = opts || {};
     return new Promise((resolve) => {
@@ -173,6 +183,16 @@
     if (w.shade) w.shade.remove();
   }
   function closeAll() { while (stack.length) popWin(); }
+  // 視窗疊加時點到下層：先關掉上層、回到那一層，不直接執行點到的項目（#20）
+  document.addEventListener('click', (e) => {
+    if (stack.length < 2 || !e.target.closest) return;
+    const w = e.target.closest('.win');
+    const k = stack.findIndex((x) => x.el === w);
+    if (k < 0 || k === stack.length - 1) return;
+    e.stopPropagation(); e.preventDefault();
+    while (stack.length > k + 1) popWin();
+    SND.cancel();
+  }, true);
 
   // 選單圖示：依項目名稱自動配上彩色圖示（也可在項目上指定 icon / unit）
   const MENU_ICON = {
@@ -201,13 +221,19 @@
     m.render = () => {
       ul.replaceChildren(...items.map((it, i) => h('li', {
         class: (i === m.index ? 'sel ' : '') + (it.off ? 'off' : ''),
-        onmouseenter: () => { if (m.index !== i) { m.index = i; m.render(); } },
+        // 只有真的滑鼠移入才重畫；觸控時重畫會把點到的元素換掉，造成要點兩次（#20）
+        onpointerenter: (e) => { if (e.pointerType === 'mouse' && m.index !== i) { m.index = i; m.render(); } },
         onclick: () => { m.index = i; m.choose(); },
       }, menuIcon(it), h('span', { class: 'lbl' }, it.label), it.hint ? h('span', { class: 'hint' }, it.hint) : null)));
     };
     m.choose = () => {
       const it = items[m.index];
-      if (!it || it.off) { SND.error(); if (it && it.why) say(null, it.why); return; }
+      if (!it || it.off) {
+        SND.error();
+        // 不能執行時一定要說原因（#20）：處理中、遊戲結束，或項目自己的說明
+        if (it) toast(busy ? '正在演出或處理中，請稍候（或按 Enter 看完訊息）。' : S && S.over ? '遊戲已經結束了。' : it.why || '這個指令現在不能用。');
+        return;
+      }
       SND.ok();
       onChoose(it, m.index);
     };
@@ -287,7 +313,7 @@
       }, c.label, sort.col === ci ? h('span', { class: 'sarrow' }, sort.dir > 0 ? '▲' : '▼') : null)));
       const trs = rows.map((r, i) => h('tr', {
         class: (i === win.index ? 'sel ' : '') + (r.off ? 'off' : ''),
-        onmouseenter: () => { if (win.index !== i) { win.index = i; render(); } },
+        onpointerenter: (e) => { if (e.pointerType === 'mouse' && win.index !== i) { win.index = i; render(); } },
         onclick: () => { win.index = i; choose(); },
       }, r.cells.map((v, ci) => h('td', { class: (cols[ci].hl ? 'hl ' : '') + (opts.multi && ci === 0 && win.marks.has(i) ? 'mark' : '') },
         opts.multi && ci === 0 ? [win.marks.has(i) ? '●' : '○', v] : v))));
@@ -384,10 +410,12 @@
     const render = () => {
       box.replaceChildren(...rows.map((r, i) => h('div', {
         class: 'row' + (i === win.index ? ' sel' : ''),
-        onmouseenter: () => { if (win.index !== i) { win.index = i; render(); } },
+        onpointerenter: (e) => { if (e.pointerType === 'mouse' && win.index !== i) { win.index = i; render(); } },
       }, r.icon ? h('img', { src: r.icon }) : h('span', {}, ''), h('span', {}, r.label),
       h('span', {}, h('span', { class: 'btn', onclick: () => adj(i, -(r.step || 500)) }, '◀'), ' ', h('span', { class: 'btn', onclick: () => adj(i, r.step || 500) }, '▶'), ' ',
-        h('span', { class: 'btn', onclick: () => { vals[i] = vals[i] === r.max ? 0 : r.max; SND.cursor(); render(); } }, '全'), h('span', { class: 'have' }, ` /${fmt(r.max)}`)),
+        // 「全」一定設為最大值（重複按不會歸零）；歸零用「零」
+        h('span', { class: 'btn', onclick: () => { vals[i] = r.max; SND.cursor(); render(); } }, '全'), ' ',
+        h('span', { class: 'btn', onclick: () => { vals[i] = 0; SND.cursor(); render(); } }, '零'), h('span', { class: 'have' }, ` /${fmt(r.max)}`)),
       h('span', { class: 'val' }, fmt(vals[i])))));
       okBtn.classList.toggle('sel', win.index === rows.length);
       infoEl.textContent = info ? info(values()) : '';
@@ -1896,10 +1924,11 @@
         h('span', { class: 'bflag', style: `background:${r.def.faction ? dCol : '#8a7a5c'}` }, r.def.faction ? TK.surname(S.factions[r.def.faction].ruler) : '守'));
       const field = h('div', { class: 'battlefield' + (fieldArt ? ' art' : '') + (wallArt ? ' walled' : ''), style: fieldArt ? `background-image:url("${fieldArt}")` : '' }, h('div', { class: 'bsky' }), wall, UA.wrap, UD.wrap, fx);
       const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${r.city || ''}攻防戰`), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl, duelEl,
-        h('div', { class: 'info', style: 'text-align:right' }, '點一下或 Enter：略過'));
+        h('div', { class: 'info bskip' }, h('span', { class: 'dim' }, 'Esc：快轉　'),
+          h('button', { class: 'btn-ff', onclick: (e) => { e.stopPropagation(); if (!done && !awaiting) finish(); } }, '快轉 ▶▶')));
       const shade = h('div', { class: 'shade' });
       $('layer').append(shade, box);
-      box.addEventListener('click', () => { if (!done && !awaiting) finish(); });
+      // 點戰場不會快轉（容易誤觸）；快轉只能按「快轉」或 Esc
 
       const apply = (f) => {
         const setSide = (U, cur, init, ui) => {
@@ -2105,8 +2134,8 @@
           if (e.key === 'Enter' || e.key === ' ') { runPhase('normal'); return true; }
           return false;
         }
-        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { finish(); return true; }
-        return false;
+        if (e.key === 'Escape') { finish(); return true; }
+        return e.key === 'Enter' || e.key === ' '; // 演出中按 Enter 不快轉，以免連按誤觸
       };
       apply(r.frames[0]);
       say(null, r.lines[0]);
