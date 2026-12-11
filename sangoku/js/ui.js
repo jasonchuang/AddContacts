@@ -1077,7 +1077,12 @@
           if (max < 100) { SND.error(); say(g, '金錢或人口不足，無法徵兵。'); return; }
           numberWin(`徵募${E.UNITS[k].name}`, {
             min: 100, max, value: Math.min(3000, max), step: 100, pos: { x: 420, y: 240 },
-            info: (v) => `花費 金${Math.ceil(v * E.UNITS[k].cost / 1000)}　民心 -${Math.ceil(v / 2000)}\n${E.UNITS[k].desc}`,
+            // 預覽人口與兵力上限的變化（#20）：徵來的兵從人口扣，上限跟著人口縮小
+            info: (v) => {
+              const capNow = E.troopCap(c), capAfter = E.troopCap({ pop: c.pop - v });
+              return `花費 金${Math.ceil(v * E.UNITS[k].cost / 1000)}　民心 -${Math.ceil(v / 2000)}\n`
+                + `人口 ${fmtW(c.pop)} → ${fmtW(c.pop - v)}　兵力 ${fmtW(c.troops)} → ${fmtW(c.troops + v)}（上限 ${fmtW(capNow)} → ${fmtW(capAfter)}）\n${E.UNITS[k].desc}`;
+            },
           }, (v) => run({ type: 'draft', city: c.id, general: g.id, unit: k, amount: v }, g, () => `已徵募${E.UNITS[k].name} ${v} 人，即日起開始操練。`));
         },
       })), null, { x: 400, y: 220, width: 560 });
@@ -1103,21 +1108,30 @@
   }
 
   // 出征前的警告：勝算偏低、城被搬空（新手最常見的兩種滅亡方式）
-  function attackWarnings(c, t, n) {
+  function attackWarnings(c, t, n, gens) {
     const B = TK.TUNING.battle, out = [];
     const st = E.strategistOf(S, S.player);
-    const odds = TK.AI.estimate(S, c, n, t);
-    if (odds < B.warnOdds) out.push(`${st ? `軍師${st.name}` : '依估計'}：此戰${oddsText(odds)}，恐怕會損兵折將。`);
-    const left = c.troops - n;
-    const foes = E.neighbors(S, c.id).filter((id) => S.cities[id].owner && S.cities[id].owner !== S.player && S.cities[id].id !== t.id);
-    if (foes.length && left < c.troops * B.warnLeft) out.push(`${c.name}只剩 ${left} 兵，鄰近的${foes.map((id) => S.cities[id].name).join('、')}可能趁虛而入。`);
+    const odds = TK.AI.estimateFull(S, c, n, t, gens).r;
+    if (odds < B.warnOdds) out.push(`${st ? `軍師${st.name}` : '依估計'}：此戰${oddsText(odds)}（已算進援軍），恐怕會損兵折將。`);
+    const risk = afterRisk(c, t, n);
+    if (risk.level === '高') out.push(`戰後${c.name}只剩 ${fmt(risk.left)} 兵，鄰近的${risk.foes.join('、')}最多有 ${fmtW(risk.threat)} 兵，可能趁虛而入。`);
     return out;
+  }
+  // 戰後空虛風險（#20）：留守兵力對比鄰近可進攻我方的敵城最大兵力（不含這次的目標）
+  function afterRisk(c, t, n) {
+    const left = c.troops - n;
+    const foes = E.neighbors(S, c.id).map((id) => S.cities[id])
+      .filter((x) => x.owner && x.owner !== S.player && x.id !== t.id && TK.Diplomacy.canAttack(S, x.owner, S.player));
+    const threat = foes.reduce((a, x) => Math.max(a, x.troops), 0);
+    const level = !foes.length ? '無' : left < threat * 0.6 ? '高' : left < threat ? '中' : '低';
+    return { left, threat, level, foes: foes.map((x) => x.name) };
   }
 
   function attackFlow(c) {
     const targets = E.neighbors(S, c.id).filter((id) => S.cities[id].owner !== S.player).map((id) => S.cities[id]);
-    tableWin('出征：選擇目標', [{ label: '城' }, { label: '勢力' }, { label: '兵' }, { label: '槍' }, { label: '騎' }, { label: '弩' }, { label: '城防' }],
-      targets.map((t) => { const m = E.mixOf(t); return { t, cells: [t.name, E.factionName(S, t.owner), fmtW(t.troops), fmtW(m.spear), fmtW(m.cav), fmtW(m.xbow), t.defense] }; }),
+    tableWin('出征：選擇目標', [{ label: '城' }, { label: '勢力' }, { label: '兵' }, { label: '含援軍', hl: true }, { label: '槍' }, { label: '騎' }, { label: '弩' }, { label: '城防' }],
+      targets.map((t) => { const m = E.mixOf(t); const aid = E.reinforcePlan(S, t, c.id).reduce((a, x) => a + x.troops, 0);
+        return { t, cells: [t.name, E.factionName(S, t.owner), fmtW(t.troops), aid ? `${fmtW(t.troops + aid)}` : '—', fmtW(m.spear), fmtW(m.cav), fmtW(m.xbow), t.defense] }; }),
       (row) => {
         const t = row.t;
         const list = E.officers(S, c.id).filter((g) => !g.acted).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
@@ -1129,14 +1143,18 @@
             (u) => {
               const n = u.spear + u.cav + u.xbow;
               const st = E.strategistOf(S, S.player);
-              const est = st ? `\n軍師${st.name}：${oddsText(TK.AI.estimate(S, c, n, t))}` : '\n（任命軍師後可估計勝算）';
-              const w = attackWarnings(c, t, n);
-              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}：${verdictOf(u, E.mixOf(t))}（槍剋騎・騎剋弩・弩剋槍）${est}${w.length ? '\n⚠ ' + w.join('\n⚠ ') : ''}`;
+              const ef = TK.AI.estimateFull(S, c, n, t, gens);
+              const sug = ef.suggest ? `建議出兵 ${fmtW(ef.suggest)} 以上` : '本城全軍出動也難有八成勝算';
+              const est = st ? `\n軍師${st.name}：${oddsText(ef.r)}（${sug}）` : '\n（任命軍師後可估計勝算與建議兵力）';
+              const risk = afterRisk(c, t, n);
+              const rk = risk.level === '無' ? `戰後留守 ${fmtW(risk.left)}` : `戰後留守 ${fmtW(risk.left)}・空虛風險：${risk.level}（鄰敵最多 ${fmtW(risk.threat)}）`;
+              const w = attackWarnings(c, t, n, gens);
+              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}${ef.aid ? `＋援軍約 ${fmtW(ef.aid)}＝${fmtW(ef.total)}` : '（無援軍）'}：${verdictOf(u, E.mixOf(t))}（槍剋騎・騎剋弩・弩剋槍）${est}\n${rk}${w.length ? '\n⚠ ' + w.join('\n⚠ ') : ''}`;
             },
             (u) => {
               const ids = gens.map((g) => g.id);
               const go = () => { SND.march(); run({ type: 'attack', city: c.id, general: ids[0], generals: ids, target: t.id, units: u, interactive: manualBattle }); };
-              const w = attackWarnings(c, t, u.spear + u.cav + u.xbow);
+              const w = attackWarnings(c, t, u.spear + u.cav + u.xbow, gens);
               if (w.length) confirmWin(`${w.join('\n')}\n仍要出陣嗎？`, go, { center: true, width: 520, shade: true });
               else go();
             },
@@ -1667,7 +1685,7 @@
       for (const n of E.neighbors(S, c.id)) {
         const t = S.cities[n];
         if (t.owner === S.player || (t.owner && !TK.Diplomacy.canAttack(S, S.player, t.owner))) continue;
-        const r = TK.AI.estimate(S, c, c.troops * 0.85, t);
+        const r = TK.AI.estimateFull(S, c, c.troops * 0.85, t).r;
         if (!best || r > best.r) best = { r, from: c, t };
       }
     }
@@ -1682,7 +1700,8 @@
     return out;
   }
   function oddsText(r) {
-    return r >= 1.6 ? '勝算極大' : r >= 1.25 ? '約有七成勝算' : r >= 1.05 ? '勝負五五波' : r >= 0.85 ? '勝算偏低' : '幾無勝算';
+    // 文字對應實測勝率（AI.estimateFull，算進援軍與特技；以 4850 場模擬校準）
+    return r >= 1.6 ? '勝算極大' : r >= 1.25 ? '約有八、九成勝算' : r >= 1.05 ? '約有六成勝算' : r >= 0.85 ? '勝算偏低（約三成）' : '幾無勝算';
   }
 
   function tips() {

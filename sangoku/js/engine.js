@@ -689,7 +689,8 @@
   }
 
   // 援軍：被攻的城由相鄰同勢力城市支援（兵直接移入，戰後留在城中）
-  function reinforce(s, city, from) {
+  // 援軍預估（不搬兵）：出征面板與軍師勝算也用這個，和實際開戰時的援軍一致（#20）
+  function reinforcePlan(s, city, from) {
     const out = [];
     if (!city.owner) return out;
     for (const id of neighbors(s, city.id)) {
@@ -697,6 +698,14 @@
       if (n.owner !== city.owner || id === from) continue;
       const send = Math.floor(Math.max(0, n.troops - T.battle.reinforceKeep) * T.battle.reinforceShare / 100) * 100;
       if (send < 1000) continue;
+      out.push({ from: n.id, troops: send });
+    }
+    return out;
+  }
+  function reinforce(s, city, from) {
+    const out = [];
+    for (const { from: id, troops: send } of reinforcePlan(s, city, from)) {
+      const n = s.cities[id];
       const u = scaleMix(mixOf(n), send);
       takeUnits(n, u);
       addUnits(city, u, n.train);
@@ -1169,7 +1178,7 @@
   TK.Engine = {
     duel,
     destroyFaction, DIFFICULTY, diff, tradeQuote, stat, report, skillOf, skillDesc, sideSkills, terrainOf, tacticChance, tacticHit, battleOffer, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
-    MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, poachChance, feastCost, ensure,
+    MAX, DEV, newGame, reinforcePlan, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, poachChance, feastCost, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
     maxDraft, recruitChance, powerOf, rand, rint, pick, clamp,
     UNITS, UNIT_KEYS, BEATS, APT_MULT, matchup, aptitude, mixOf, scaleMix, unitsTotal, mixName, fractions, addUnits, takeUnits,

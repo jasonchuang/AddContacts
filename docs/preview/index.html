@@ -3426,7 +3426,8 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
   }
 
   // 援軍：被攻的城由相鄰同勢力城市支援（兵直接移入，戰後留在城中）
-  function reinforce(s, city, from) {
+  // 援軍預估（不搬兵）：出征面板與軍師勝算也用這個，和實際開戰時的援軍一致（#20）
+  function reinforcePlan(s, city, from) {
     const out = [];
     if (!city.owner) return out;
     for (const id of neighbors(s, city.id)) {
@@ -3434,6 +3435,14 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
       if (n.owner !== city.owner || id === from) continue;
       const send = Math.floor(Math.max(0, n.troops - T.battle.reinforceKeep) * T.battle.reinforceShare / 100) * 100;
       if (send < 1000) continue;
+      out.push({ from: n.id, troops: send });
+    }
+    return out;
+  }
+  function reinforce(s, city, from) {
+    const out = [];
+    for (const { from: id, troops: send } of reinforcePlan(s, city, from)) {
+      const n = s.cities[id];
       const u = scaleMix(mixOf(n), send);
       takeUnits(n, u);
       addUnits(city, u, n.train);
@@ -3906,7 +3915,7 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
   TK.Engine = {
     duel,
     destroyFaction, DIFFICULTY, diff, tradeQuote, stat, report, skillOf, skillDesc, sideSkills, terrainOf, tacticChance, tacticHit, battleOffer, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
-    MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, poachChance, feastCost, ensure,
+    MAX, DEV, newGame, reinforcePlan, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, poachChance, feastCost, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
     maxDraft, recruitChance, powerOf, rand, rint, pick, clamp,
     UNITS, UNIT_KEYS, BEATS, APT_MULT, matchup, aptitude, mixOf, scaleMix, unitsTotal, mixName, fractions, addUnits, takeUnits,
@@ -4010,6 +4019,24 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
   // 估計從某城派 troops 兵攻打 target 的勝算比（>1 代表佔優）
   function estimate(s, from, troops, target) {
     return atkPow(s, from, troops) / defPow(s, target);
+  }
+  // 玩家用的完整估計（#20）：算進援軍、實際出征的武將、雙方特技與良機。
+  // 回傳 { r: 勝算比, def: 守軍, aid: 援軍預估, total, suggest: 約八成以上勝算（r≥1.25）所需兵數（做不到為 null） }
+  function estimateFull(s, from, troops, target, gens) {
+    const Eng = E();
+    const aid = Eng.reinforcePlan(s, target, from.id).reduce((a, x) => a + x.troops, 0);
+    const total = target.troops + aid;
+    const g = gens && gens.length ? gens : Eng.officers(s, from.id);
+    const lead = g.length ? Math.max.apply(null, g.map((x) => x.lead)) : 45;
+    const war = g.length ? Math.max.apply(null, g.map((x) => x.war)) : 45;
+    const skA = Eng.sideSkills(g), skD = Eng.sideSkills(target.owner ? Eng.officers(s, target.id) : []);
+    // 良機（火攻、伏兵）約略折算成戰力
+    const chance = 1 + 0.25 * Math.min(0.45, skA.fire + skA.ambush + skA.scheme);
+    const per = (0.6 * lead + 0.4 * war) / 100 * (0.7 + from.train / 100 * 0.6) * skA.atk * chance;
+    const dp = defPow(s, Object.assign({}, target, { troops: total })) * skD.def;
+    const r = troops * per / Math.max(1, dp);
+    const need = Math.ceil(1.25 * dp / Math.max(0.01, per) / 100) * 100;
+    return { r, def: target.troops, aid, total, suggest: need <= from.troops ? Math.max(1000, need) : null };
   }
 
   function run(s, fid) {
@@ -4250,7 +4277,7 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
     }
   }
 
-  TK.AI = { run, delegate, threatTo, defenseValue, estimate, appointOfficials };
+  TK.AI = { estimateFull, run, delegate, threatTo, defenseValue, estimate, appointOfficials };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -8460,7 +8487,12 @@ function svg(g, color, mode, t) {
           if (max < 100) { SND.error(); say(g, '金錢或人口不足，無法徵兵。'); return; }
           numberWin(`徵募${E.UNITS[k].name}`, {
             min: 100, max, value: Math.min(3000, max), step: 100, pos: { x: 420, y: 240 },
-            info: (v) => `花費 金${Math.ceil(v * E.UNITS[k].cost / 1000)}　民心 -${Math.ceil(v / 2000)}\n${E.UNITS[k].desc}`,
+            // 預覽人口與兵力上限的變化（#20）：徵來的兵從人口扣，上限跟著人口縮小
+            info: (v) => {
+              const capNow = E.troopCap(c), capAfter = E.troopCap({ pop: c.pop - v });
+              return `花費 金${Math.ceil(v * E.UNITS[k].cost / 1000)}　民心 -${Math.ceil(v / 2000)}\n`
+                + `人口 ${fmtW(c.pop)} → ${fmtW(c.pop - v)}　兵力 ${fmtW(c.troops)} → ${fmtW(c.troops + v)}（上限 ${fmtW(capNow)} → ${fmtW(capAfter)}）\n${E.UNITS[k].desc}`;
+            },
           }, (v) => run({ type: 'draft', city: c.id, general: g.id, unit: k, amount: v }, g, () => `已徵募${E.UNITS[k].name} ${v} 人，即日起開始操練。`));
         },
       })), null, { x: 400, y: 220, width: 560 });
@@ -8486,21 +8518,30 @@ function svg(g, color, mode, t) {
   }
 
   // 出征前的警告：勝算偏低、城被搬空（新手最常見的兩種滅亡方式）
-  function attackWarnings(c, t, n) {
+  function attackWarnings(c, t, n, gens) {
     const B = TK.TUNING.battle, out = [];
     const st = E.strategistOf(S, S.player);
-    const odds = TK.AI.estimate(S, c, n, t);
-    if (odds < B.warnOdds) out.push(`${st ? `軍師${st.name}` : '依估計'}：此戰${oddsText(odds)}，恐怕會損兵折將。`);
-    const left = c.troops - n;
-    const foes = E.neighbors(S, c.id).filter((id) => S.cities[id].owner && S.cities[id].owner !== S.player && S.cities[id].id !== t.id);
-    if (foes.length && left < c.troops * B.warnLeft) out.push(`${c.name}只剩 ${left} 兵，鄰近的${foes.map((id) => S.cities[id].name).join('、')}可能趁虛而入。`);
+    const odds = TK.AI.estimateFull(S, c, n, t, gens).r;
+    if (odds < B.warnOdds) out.push(`${st ? `軍師${st.name}` : '依估計'}：此戰${oddsText(odds)}（已算進援軍），恐怕會損兵折將。`);
+    const risk = afterRisk(c, t, n);
+    if (risk.level === '高') out.push(`戰後${c.name}只剩 ${fmt(risk.left)} 兵，鄰近的${risk.foes.join('、')}最多有 ${fmtW(risk.threat)} 兵，可能趁虛而入。`);
     return out;
+  }
+  // 戰後空虛風險（#20）：留守兵力對比鄰近可進攻我方的敵城最大兵力（不含這次的目標）
+  function afterRisk(c, t, n) {
+    const left = c.troops - n;
+    const foes = E.neighbors(S, c.id).map((id) => S.cities[id])
+      .filter((x) => x.owner && x.owner !== S.player && x.id !== t.id && TK.Diplomacy.canAttack(S, x.owner, S.player));
+    const threat = foes.reduce((a, x) => Math.max(a, x.troops), 0);
+    const level = !foes.length ? '無' : left < threat * 0.6 ? '高' : left < threat ? '中' : '低';
+    return { left, threat, level, foes: foes.map((x) => x.name) };
   }
 
   function attackFlow(c) {
     const targets = E.neighbors(S, c.id).filter((id) => S.cities[id].owner !== S.player).map((id) => S.cities[id]);
-    tableWin('出征：選擇目標', [{ label: '城' }, { label: '勢力' }, { label: '兵' }, { label: '槍' }, { label: '騎' }, { label: '弩' }, { label: '城防' }],
-      targets.map((t) => { const m = E.mixOf(t); return { t, cells: [t.name, E.factionName(S, t.owner), fmtW(t.troops), fmtW(m.spear), fmtW(m.cav), fmtW(m.xbow), t.defense] }; }),
+    tableWin('出征：選擇目標', [{ label: '城' }, { label: '勢力' }, { label: '兵' }, { label: '含援軍', hl: true }, { label: '槍' }, { label: '騎' }, { label: '弩' }, { label: '城防' }],
+      targets.map((t) => { const m = E.mixOf(t); const aid = E.reinforcePlan(S, t, c.id).reduce((a, x) => a + x.troops, 0);
+        return { t, cells: [t.name, E.factionName(S, t.owner), fmtW(t.troops), aid ? `${fmtW(t.troops + aid)}` : '—', fmtW(m.spear), fmtW(m.cav), fmtW(m.xbow), t.defense] }; }),
       (row) => {
         const t = row.t;
         const list = E.officers(S, c.id).filter((g) => !g.acted).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
@@ -8512,14 +8553,18 @@ function svg(g, color, mode, t) {
             (u) => {
               const n = u.spear + u.cav + u.xbow;
               const st = E.strategistOf(S, S.player);
-              const est = st ? `\n軍師${st.name}：${oddsText(TK.AI.estimate(S, c, n, t))}` : '\n（任命軍師後可估計勝算）';
-              const w = attackWarnings(c, t, n);
-              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}：${verdictOf(u, E.mixOf(t))}（槍剋騎・騎剋弩・弩剋槍）${est}${w.length ? '\n⚠ ' + w.join('\n⚠ ') : ''}`;
+              const ef = TK.AI.estimateFull(S, c, n, t, gens);
+              const sug = ef.suggest ? `建議出兵 ${fmtW(ef.suggest)} 以上` : '本城全軍出動也難有八成勝算';
+              const est = st ? `\n軍師${st.name}：${oddsText(ef.r)}（${sug}）` : '\n（任命軍師後可估計勝算與建議兵力）';
+              const risk = afterRisk(c, t, n);
+              const rk = risk.level === '無' ? `戰後留守 ${fmtW(risk.left)}` : `戰後留守 ${fmtW(risk.left)}・空虛風險：${risk.level}（鄰敵最多 ${fmtW(risk.threat)}）`;
+              const w = attackWarnings(c, t, n, gens);
+              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}${ef.aid ? `＋援軍約 ${fmtW(ef.aid)}＝${fmtW(ef.total)}` : '（無援軍）'}：${verdictOf(u, E.mixOf(t))}（槍剋騎・騎剋弩・弩剋槍）${est}\n${rk}${w.length ? '\n⚠ ' + w.join('\n⚠ ') : ''}`;
             },
             (u) => {
               const ids = gens.map((g) => g.id);
               const go = () => { SND.march(); run({ type: 'attack', city: c.id, general: ids[0], generals: ids, target: t.id, units: u, interactive: manualBattle }); };
-              const w = attackWarnings(c, t, u.spear + u.cav + u.xbow);
+              const w = attackWarnings(c, t, u.spear + u.cav + u.xbow, gens);
               if (w.length) confirmWin(`${w.join('\n')}\n仍要出陣嗎？`, go, { center: true, width: 520, shade: true });
               else go();
             },
@@ -9050,7 +9095,7 @@ function svg(g, color, mode, t) {
       for (const n of E.neighbors(S, c.id)) {
         const t = S.cities[n];
         if (t.owner === S.player || (t.owner && !TK.Diplomacy.canAttack(S, S.player, t.owner))) continue;
-        const r = TK.AI.estimate(S, c, c.troops * 0.85, t);
+        const r = TK.AI.estimateFull(S, c, c.troops * 0.85, t).r;
         if (!best || r > best.r) best = { r, from: c, t };
       }
     }
@@ -9065,7 +9110,8 @@ function svg(g, color, mode, t) {
     return out;
   }
   function oddsText(r) {
-    return r >= 1.6 ? '勝算極大' : r >= 1.25 ? '約有七成勝算' : r >= 1.05 ? '勝負五五波' : r >= 0.85 ? '勝算偏低' : '幾無勝算';
+    // 文字對應實測勝率（AI.estimateFull，算進援軍與特技；以 4850 場模擬校準）
+    return r >= 1.6 ? '勝算極大' : r >= 1.25 ? '約有八、九成勝算' : r >= 1.05 ? '約有六成勝算' : r >= 0.85 ? '勝算偏低（約三成）' : '幾無勝算';
   }
 
   function tips() {
@@ -9571,6 +9617,6 @@ function svg(g, color, mode, t) {
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
-<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/12/11 17:11</div>
+<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/12/11 17:15</div>
 </body>
 </html>

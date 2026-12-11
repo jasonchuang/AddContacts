@@ -150,6 +150,9 @@ test('手動戰鬥：出征北海，出現良機（火攻或伏兵）並發動�
   await p.click('#layer tr:has-text("北海")');
   await p.click('.win-foot .act.primary');
   await p.click('.win-foot .act.primary >> nth=-1');
+  // 勝算偏低或戰後空虛時會再確認一次
+  await p.waitForTimeout(300);
+  if (await p.$('.win.pop li:has-text("是")')) await p.click('.win.pop li:has-text("是")');
   await p.waitForSelector('.orders:not(.hidden)', { timeout: 15000 });
   await shot(p, '04-戰鬥下令');
   assert(await p.$('.obtn.o-chance'), '沒有出現良機（火攻或伏兵）按鈕');
@@ -177,6 +180,10 @@ test('操作一致（#20）：「全」連按兩次仍是全數；點下層視�
   await p.click('#layer tr:has-text("北海")');
   await p.click('.win-foot .act.primary');
   await p.waitForSelector('.alloc .row');
+  // 出征面板（#20）：守軍含援軍預估、建議兵力、戰後留守
+  const info = await p.$eval('.win.pop:has(.alloc) .info', (e) => e.textContent);
+  assert(/援軍/.test(info) && /戰後留守/.test(info), '出征面板沒有援軍或戰後留守資訊：' + info);
+  await shot(p, '19-出征面板');
   const allBtn = '.alloc .row >> nth=0 >> .btn:has-text("全")';
   await p.click(allBtn); await p.click(allBtn);
   const v = await p.evaluate(() => { const r = document.querySelector('.alloc .row'); return [r.querySelector('.val').textContent, r.querySelector('.have').textContent.replace(/[^0-9,萬.]/g, '')]; });

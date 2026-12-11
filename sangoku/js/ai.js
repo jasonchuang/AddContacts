@@ -93,6 +93,24 @@
   function estimate(s, from, troops, target) {
     return atkPow(s, from, troops) / defPow(s, target);
   }
+  // 玩家用的完整估計（#20）：算進援軍、實際出征的武將、雙方特技與良機。
+  // 回傳 { r: 勝算比, def: 守軍, aid: 援軍預估, total, suggest: 約八成以上勝算（r≥1.25）所需兵數（做不到為 null） }
+  function estimateFull(s, from, troops, target, gens) {
+    const Eng = E();
+    const aid = Eng.reinforcePlan(s, target, from.id).reduce((a, x) => a + x.troops, 0);
+    const total = target.troops + aid;
+    const g = gens && gens.length ? gens : Eng.officers(s, from.id);
+    const lead = g.length ? Math.max.apply(null, g.map((x) => x.lead)) : 45;
+    const war = g.length ? Math.max.apply(null, g.map((x) => x.war)) : 45;
+    const skA = Eng.sideSkills(g), skD = Eng.sideSkills(target.owner ? Eng.officers(s, target.id) : []);
+    // 良機（火攻、伏兵）約略折算成戰力
+    const chance = 1 + 0.25 * Math.min(0.45, skA.fire + skA.ambush + skA.scheme);
+    const per = (0.6 * lead + 0.4 * war) / 100 * (0.7 + from.train / 100 * 0.6) * skA.atk * chance;
+    const dp = defPow(s, Object.assign({}, target, { troops: total })) * skD.def;
+    const r = troops * per / Math.max(1, dp);
+    const need = Math.ceil(1.25 * dp / Math.max(0.01, per) / 100) * 100;
+    return { r, def: target.troops, aid, total, suggest: need <= from.troops ? Math.max(1000, need) : null };
+  }
 
   function run(s, fid) {
     const Eng = E();
@@ -332,5 +350,5 @@
     }
   }
 
-  TK.AI = { run, delegate, threatTo, defenseValue, estimate, appointOfficials };
+  TK.AI = { estimateFull, run, delegate, threatTo, defenseValue, estimate, appointOfficials };
 })(globalThis.TK = globalThis.TK || {});
