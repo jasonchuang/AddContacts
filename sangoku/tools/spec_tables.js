@@ -73,9 +73,17 @@ const DOCS = [
     [['freeBase', 'freeCha', 'freeMax'], '在野武將：成功率＝基礎＋魅力/100×係數，上限'],
     [['prisonerBase', 'prisonerCha', 'prisonerMax'], '俘虜（再扣忠誠）'],
     [['rulerExecute'], '電腦俘虜敵方君主時斬首的機率（否則釋放回國）；被俘君主不能關押或登用'],
-    [['poachCost'], '挖角（遊說相鄰敵城的武將）每次花費的金'],
+    [['poachCost'], '挖角（遊說相鄰敵城的武將）每次花費的金（六城勢力的價格）'],
+    [['poachScaleMin', 'poachScalePer', 'poachScaleMax'], '挖角費用倍率＝城數×每城，夾在最小與最大之間（弱小勢力較便宜）'],
+    [['poachGoodwill', 'poachGoodwillMax'], '挖角失敗累積好感：每次失敗，對同一武將下次成功率加此值，最多加到上限'],
+    [['hintChance'], '搜索沒找到人時，打聽到兩城內在野名將下落的機率'],
     [['poachBase', 'poachCha', 'poachMax'], '挖角成功率＝基礎＋(魅力－對方忠誠)/100×係數，對方君主魅力 70 以上再扣；上限'],
     [['aiPoach'], '電腦勢力每月嘗試挖角的機率'],
+  ] },
+  { key: 'underdog', title: '弱勢翻盤', rows: [
+    [['maxCities'], '玩家只剩此數以下的城時視為弱勢'],
+    [['chance', 'cooldown'], '弱勢時每月有在野名將慕名來投的機率；兩次來投至少間隔的月數'],
+    [['loyalty'], '慕名來投武將的忠誠'],
   ] },
   { key: 'record', title: '結局評價', rows: [
     [['gradeYears'], '統一天下花的年數不超過此值：S／A／B／C，超過為 D（困難升一級、容易降一級）'],

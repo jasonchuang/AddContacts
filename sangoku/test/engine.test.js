@@ -1003,6 +1003,40 @@ test('高平陵之變（248）：曹爽專權 → 李勝探病 → 政變 → �
   });
 });
 
+test('弱勢開局（#21）：周瑜在袁術帳下也會來投孫策、魯肅隨後；挖角依城數定價且失敗累積好感；搜索給線索；弱勢時名將慕名來投', () => {
+  const EV = globalThis.TK.Events, T = globalThis.TK.TUNING, R = T.recruit;
+  withScenario('194', () => {
+    const s = E.newGame('sun', 194);
+    Object.assign(s.generals['周瑜'], { status: 'active', faction: 'yuanshu', city: '壽春' });
+    jump(s, 195, 1); EV.run(s);
+    assert.strictEqual(s.generals['周瑜'].faction, 'sun', '周瑜離開袁術投孫策');
+    Object.assign(s.generals['魯肅'], { status: 'active', faction: 'yuanshu', city: '壽春' });
+    jump(s, 196, 6); EV.run(s);
+    assert.strictEqual(s.generals['魯肅'].faction, 'sun', '魯肅隨周瑜來投');
+    // 挖角費用：孫策一城便宜，大勢力貴
+    assert(E.poachCost(s, 'sun') < R.poachCost, '弱小勢力挖角較便宜');
+    assert(E.poachCost(s, 'yuans') >= R.poachCost * R.poachScaleMin);
+    // 好感累積
+    const envoy = s.generals['周瑜'], t = Object.values(s.generals).find((g) => g.faction === 'liubiao' && !g.ruler && g.status === 'active');
+    t.loyalty = 90;
+    const p0 = E.poachChance(s, envoy, t);
+    t.goodwill = { sun: 3 };
+    assert(E.poachChance(s, envoy, t) > p0, '失敗累積好感，成功率提高');
+    // 搜索線索：兩城內的在野名將
+    const free = Object.values(s.generals).find((g) => g.status === 'free');
+    const near = E.neighbors(s, free.city)[0];
+    assert(E.freeHint(s, near).includes(free.name) || E.freeHint(s, near).length > 0, '搜索時打聽到附近在野名將');
+    // 弱勢翻盤：只剩一城時名將慕名來投
+    const save = T.underdog.chance; T.underdog.chance = 1;
+    for (const c of E.citiesOf(s, 'sun').slice(1)) c.owner = 'liubiao';
+    const before = Object.values(s.generals).filter((g) => g.faction === 'sun' && g.status === 'active').length;
+    const ev = E.underdogTick(s);
+    T.underdog.chance = save;
+    assert(ev.length === 1 && Object.values(s.generals).filter((g) => g.faction === 'sun' && g.status === 'active').length === before + 1, '慕名來投');
+    assert.strictEqual(E.underdogTick(s).length, 0, '冷卻中不會連續來投');
+  });
+});
+
 test('潼關之戰：割鬚棄袍 → 許褚鬥馬超 → 離間韓遂（同盟破裂）→ 渭南大捷', () => {
   const D = globalThis.TK.Diplomacy, EV = globalThis.TK.Events;
   withScenario('211', () => {

@@ -901,7 +901,7 @@
       items.push({ label: '交易', hint: '買賣軍糧', off: busy || !idle || c.commerce < TK.TUNING.trade.minCommerce, why: !idle ? why : `商業需達 ${TK.TUNING.trade.minCommerce} 才能交易。`, act: () => tradeFlow(c) });
       items.push({ label: '登用', off: busy || !idle || !cand.length, why: cand.length ? why : '城中沒有可登用的人才，先搜索看看吧。', act: () => recruitFlow(c, cand) });
       const poachable = adj.filter((id) => S.cities[id].owner && S.cities[id].owner !== S.player).flatMap((id) => E.officers(S, id).filter((g) => !g.ruler));
-      const pc = TK.TUNING.recruit.poachCost;
+      const pc = E.poachCost(S, S.player);
       items.push({ label: '挖角', hint: `金${pc}`, off: busy || !idle || !poachable.length || c.gold < pc, why: !idle ? why : !poachable.length ? '相鄰的敵城沒有可以遊說的武將。' : '金不足。', act: () => poachFlow(c, poachable) });
       const fc = E.feastCost(c), feasted = c.feasted === S.year * 12 + S.month;
       items.push({ label: '犒賞', hint: `金${fc}`, off: busy || feasted || c.gold < fc || !c.troops, why: feasted ? '本月已經犒賞過了。' : !c.troops ? '城中沒有士兵。' : '金不足。',
@@ -1200,11 +1200,12 @@
   // 挖角：遊說相鄰敵城的武將來投（忠誠越低越容易）
   function poachFlow(c, list) {
     list = list.slice().sort((a, b) => a.loyalty - b.loyalty);
-    tableWin(`挖角：選擇對象（金 ${TK.TUNING.recruit.poachCost}）`, genCols(null, ['所屬']), genRows(list, { extra: (g) => [`${E.factionName(S, g.faction)}・${S.cities[g.city].name}`] }), (r) => {
+    tableWin(`挖角：選擇對象（金 ${E.poachCost(S, S.player)}）`, genCols(null, ['所屬']), genRows(list, { extra: (g) => [`${E.factionName(S, g.faction)}・${S.cities[g.city].name}`] }), (r) => {
       const t = r.g;
       pickGeneral(c, 'cha', `挖角${t.name}：派遣說客`, (g) => run({ type: 'poach', city: c.id, general: g.id, target: t.id }, g,
-        (n, res) => (res.msg.includes('來投') ? `${t.name}被說動了，已經往我軍這邊來了！` : `${t.name}不為所動……忠誠還很高吧。`)), {
-        info: (row) => `成功率約 ${Math.round(E.poachChance(S, row.g, t) * 100)}%（說客魅力對上對方忠誠）`,
+        (n, res) => (res.msg.includes('來投') ? `${t.name}被說動了，已經往我軍這邊來了！` : `${t.name}這次沒答應，不過對我軍多了幾分好感。下次再試試。`)), {
+        info: (row) => { const gw = (t.goodwill || {})[S.player] || 0;
+          return `成功率約 ${Math.round(E.poachChance(S, row.g, t) * 100)}%（說客魅力對上對方忠誠${gw ? `；已遊說 ${gw} 次，好感加成` : '；失敗也會累積好感'}）`; },
       });
     }, { side: genSide, width: 900, x: 180 });
   }

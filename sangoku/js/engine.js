@@ -387,12 +387,14 @@
           f.hidden = false;
           return ok(`${g.name}在${city.name}發現了人才「${f.name}」！`);
         }
+        // 沒找到人：可能打聽到兩城內在野名將的下落（#21）
+        const hint = rand(s) < T.recruit.hintChance ? freeHint(s, city.id) : '';
         if (rand(s) < 0.4) {
           const gold = rint(s, 30, 120);
           city.gold += gold;
-          return ok(`${g.name}在${city.name}搜索，得到金 ${gold}`);
+          return ok(`${g.name}在${city.name}搜索，得到金 ${gold}${hint}`);
         }
-        return ok(`${g.name}在${city.name}搜索，一無所獲`);
+        return ok(`${g.name}在${city.name}搜索，${hint ? '沒找到人才' : '一無所獲'}${hint}`);
       }
       case 'recruit': {
         const t = s.generals[cmd.target];
@@ -466,12 +468,14 @@
         const t = s.generals[cmd.target];
         if (!t || t.status !== 'active' || !t.faction || t.faction === fid || t.ruler) return fail('找不到挖角對象');
         if (!neighbors(s, city.id).includes(t.city)) return fail('只能挖角相鄰城市的武將');
-        if (city.gold < T.recruit.poachCost) return fail('金不足');
-        city.gold -= T.recruit.poachCost;
+        const cost = poachCost(s, fid);
+        if (city.gold < cost) return fail('金不足');
+        city.gold -= cost;
         g.acted = true;
         const p = poachChance(s, g, t);
         const from = t.faction;
         if (rand(s) < p) {
+          if (t.goodwill) delete t.goodwill[fid];
           joinFaction(t, fid, rint(s, 55, 70));
           t.city = city.id;
           t.acted = true;
@@ -480,8 +484,11 @@
           return ok(`${t.name}接受了${g.name}的邀請，從${factionName(s, from)}來投！`);
         }
         t.loyalty = Math.min(100, t.loyalty + 2);
+        // 失敗也累積好感：下次成功率提高（#21）
+        t.goodwill = t.goodwill || {};
+        t.goodwill[fid] = (t.goodwill[fid] || 0) + 1;
         if (from === s.player) addLog(s, `${factionName(s, fid)}的${g.name}私下遊說${t.name}，被拒絕了。`, 'warn', [from]);
-        return ok(`${t.name}拒絕了${g.name}的遊說（花費金 ${T.recruit.poachCost}）`);
+        return ok(`${t.name}拒絕了${g.name}的遊說，但對我方多了幾分好感（花費金 ${cost}）`);
       }
       case 'reward': {
         const t = s.generals[cmd.target];
@@ -987,11 +994,57 @@
   function feastCost(c) { return Math.max(200, Math.ceil(c.troops / T.world.feastPer)); }
 
   // 挖角成功率：說客魅力對上對方忠誠；對方君主魅力越高越難
+  // 挖角費用：依勢力城數縮放，弱小勢力較便宜（#21）
+  function poachCost(s, fid) {
+    const R = T.recruit, n = citiesOf(s, fid).length;
+    return Math.round(R.poachCost * clamp(n * R.poachScalePer, R.poachScaleMin, R.poachScaleMax) / 10) * 10;
+  }
+  // 兩城內在野名將的下落（搜索失敗時的線索）
+  function freeHint(s, cityId) {
+    const seen = new Set([cityId]);
+    let ring = [cityId];
+    const near = [];
+    for (let d = 0; d < 2; d++) {
+      const next = [];
+      for (const id of ring) for (const n of neighbors(s, id)) if (!seen.has(n)) { seen.add(n); next.push(n); near.push(n); }
+      ring = next;
+    }
+    const cand = Object.values(s.generals).filter((x) => x.status === 'free' && near.includes(x.city))
+      .sort((a, b) => (b.lead + b.war + b.int + b.pol) - (a.lead + a.war + a.int + a.pol));
+    const f = cand[0];
+    if (!f) return '';
+    const c = s.cities[f.city];
+    return `。聽說${f.name}${f.hidden ? '隱居' : '流落'}在${c.name}${c.owner ? `（${factionName(s, c.owner)}境內）` : ''}`;
+  }
+  // 弱勢翻盤：玩家只剩少數城時，在野名將偶爾慕名來投（#21）
+  function underdogTick(s) {
+    const U = T.underdog, fid = s.player;
+    if (!fid || !s.factions[fid] || !s.factions[fid].alive) return [];
+    const mine = citiesOf(s, fid);
+    if (!mine.length || mine.length > U.maxCities) return [];
+    const now = s.year * 12 + s.month;
+    if (s.underdogAt && now - s.underdogAt < U.cooldown) return [];
+    if (rand(s) >= U.chance) return [];
+    const f = Object.values(s.generals).filter((x) => x.status === 'free' && !x.ruler)
+      .sort((a, b) => (b.lead + b.war + b.int + b.pol) - (a.lead + a.war + a.int + a.pol))[0];
+    if (!f) return [];
+    const cap = s.cities[(s.generals[s.factions[fid].ruler] || {}).city];
+    const dest = cap && cap.owner === fid ? cap : mine[0];
+    const was = s.cities[f.city] ? s.cities[f.city].name : '各地';
+    joinFaction(f, fid, U.loyalty);
+    Object.assign(f, { city: dest.id, hidden: false });
+    s.underdogAt = now;
+    addLog(s, `${f.name}從${was}慕名來投${factionName(s, fid)}！`, 'major', [fid]);
+    return [{ id: 'rand_underdog', art: 'heroes', title: '慕名來投', scene: 'palace', local: true,
+      lines: [['', `${f.name}聽說${factionName(s, fid)}以寡敵眾、仍不屈服，從${was}前來投奔。`], [f.name, '願效犬馬之勞，與主公共度難關！'], ['', `${f.name}加入了我軍，駐守${dest.name}。`]] }];
+  }
+
   function poachChance(s, g, t) {
     if (t.ruler) return 0;
     const lord = s.factions[t.faction] && s.generals[s.factions[t.faction].ruler];
     const p = T.recruit.poachBase + (g.cha - t.loyalty) / 100 * T.recruit.poachCha - (lord ? Math.max(0, lord.cha - 70) / 200 : 0) + ((skillOf(g) || {}).recruit || 0) + (TK.Hegemony ? TK.Hegemony.recruitBonus(s, g.faction) : 0) + (TK.Emperor ? TK.Emperor.recruitBonus(s, g.faction) : 0);
-    return clamp(p, 0, T.recruit.poachMax);
+    const gw = Math.min(T.recruit.poachGoodwillMax, ((t.goodwill || {})[g.faction] || 0) * T.recruit.poachGoodwill);
+    return clamp(p + gw, 0, T.recruit.poachMax);
   }
 
   // 忠誠：野心大的武將忠誠會慢慢下降（君主魅力高則較穩）；太低時可能出奔
@@ -1098,6 +1151,7 @@
     // 已分勝負的那個月不再發霸業里程碑
     if (TK.Hegemony && !checkEnd(s)) fired.push(...TK.Hegemony.monthTick(s));
     if (TK.Emperor && !s.over) fired.push(...TK.Emperor.monthTick(s));
+    if (!s.over) fired.push(...underdogTick(s));
     checkEnd(s);
     return fired;
   }
@@ -1178,7 +1232,7 @@
   TK.Engine = {
     duel,
     destroyFaction, DIFFICULTY, diff, tradeQuote, stat, report, skillOf, skillDesc, sideSkills, terrainOf, tacticChance, tacticHit, battleOffer, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
-    MAX, DEV, newGame, reinforcePlan, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, poachChance, feastCost, ensure,
+    MAX, DEV, newGame, reinforcePlan, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, poachChance, poachCost, freeHint, underdogTick, feastCost, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
     maxDraft, recruitChance, powerOf, rand, rint, pick, clamp,
     UNITS, UNIT_KEYS, BEATS, APT_MULT, matchup, aptitude, mixOf, scaleMix, unitsTotal, mixName, fractions, addUnits, takeUnits,

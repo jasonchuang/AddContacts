@@ -77,9 +77,19 @@
       freeBase: 0.15, freeCha: 0.55, freeMax: 0.85,         // 在野武將：基礎＋魅力/100×係數
       prisonerBase: 0.05, prisonerCha: 0.45, prisonerMax: 0.6, // 俘虜
       rulerExecute: 0.4,
-      poachCost: 300,          // 挖角：每次花費的金
+      poachCost: 300,          // 挖角：每次花費的金（六城勢力的價格；依城數縮放）
+      poachScaleMin: 0.5, poachScalePer: 0.08, poachScaleMax: 1.5, // 挖角費用倍率＝城數×每城（在最小與最大之間），弱小勢力較便宜
+      poachGoodwill: 0.05, poachGoodwillMax: 0.25, // 挖角失敗累積好感：每次失敗下次成功率 +此值，最多加到上限
+      hintChance: 0.6,         // 搜索沒找到人時，打聽到附近（兩城內）在野名將下落的機率
       poachBase: 0.08, poachCha: 0.7, poachMax: 0.6, // 挖角成功率＝基礎＋(魅力－對方忠誠)/100×係數，上限
       aiPoach: 0.2,            // 電腦勢力每月嘗試挖角的機率（金夠時）
+    },
+    // ---------- 弱勢翻盤（#21）----------
+    underdog: {
+      maxCities: 2,            // 玩家只剩這麼多城以下時視為弱勢
+      chance: 0.12,            // 弱勢時每月有在野名將慕名來投的機率
+      cooldown: 8,             // 兩次來投至少間隔的月數
+      loyalty: 75,             // 來投武將的忠誠
     },
     // ---------- 結局評價 ----------
     record: {

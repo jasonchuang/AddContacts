@@ -60,9 +60,17 @@
     },
     {
       id: 'sun_ce', title: '孫策渡江', historical: true, also: ['194'],
-      cond: { from: [195, 1], alive: ['sun'], general_faction: { 孫策: 'sun' }, general_free: ['周瑜'] },
-      effects: [{ do: 'join', general: '周瑜', faction: 'sun' }, { do: 'gold', faction: 'sun', amount: 500 }],
-      lines: [['周瑜', '伯符，江東之地正待英雄。我願率部相助！'], ['孫策', '有公瑾在，何愁大事不成！']],
+      // 周瑜在野或仍在袁術帳下都會來投（史實：周瑜辭別袁術，帶兵渡江投孫策）。#21
+      cond: { from: [195, 1], alive: ['sun'], general_faction: { 孫策: 'sun' }, general_among: { 周瑜: [null, 'yuanshu'] } },
+      effects: [{ do: 'join', general: '周瑜', faction: 'sun', force: true }, { do: 'gold', faction: 'sun', amount: 500 }, { do: 'troops_capital', faction: 'sun', unit: 'spear', amount: 3000 }],
+      lines: [['', '周瑜辭別袁術，帶著兵馬與船隻、糧草渡過長江，在歷陽與孫策會合。'], ['周瑜', '伯符，江東之地正待英雄。我願率部相助！'], ['孫策', '有公瑾在，何愁大事不成！']],
+    },
+    {
+      id: 'lusu_joins', title: '指囷相贈', art: 'sun_ce', historical: true, also: ['194'],
+      cond: { from: [196, 6], alive: ['sun'], general_faction: { 周瑜: 'sun' }, general_among: { 魯肅: [null, 'yuanshu'] } },
+      effects: [{ do: 'join', general: '魯肅', faction: 'sun', force: true }, { do: 'gold', faction: 'sun', amount: 400 }],
+      lines: [['', '當年周瑜缺糧時去向魯肅借，魯肅指著家中兩座糧倉，把其中一座整整三千斛都送給了他。'],
+        ['周瑜', '子敬，袁公路不足成事。江東的孫家禮賢下士，跟我走吧！'], ['魯肅', '……好。我早就看出袁術必敗。'], ['', '魯肅帶著家人投奔江東，孫家又得一位奇才。']],
     },
     {
       // 天子東歸：李傕、郭汜內鬨，天子逃出長安回到殘破的洛陽；洛陽無主就流離在外，等諸侯迎奉
@@ -195,6 +203,13 @@
     for (const n of cond.general_free || []) {
       const g = s.generals[n];
       if (!g || g.status !== 'free') return false;
+    }
+    // 武將在野（null）或在這幾個勢力麾下（非君主）：例如周瑜在野或仍在袁術帳下
+    for (const [n, fs] of Object.entries(cond.general_among || {})) {
+      const g = s.generals[n];
+      if (!g || g.ruler) return false;
+      const ok = (g.status === 'free' && fs.includes(null)) || (g.status === 'active' && fs.includes(g.faction));
+      if (!ok) return false;
     }
     for (const [n, f] of Object.entries(cond.general_elsewhere || {})) {
       const g = s.generals[n];
@@ -351,6 +366,13 @@
         for (const g of Object.values(s.generals)) if (g.city === c.id && g.faction === old && g.status === 'active' && back) g.city = back.id;
         c.owner = e.faction;
         if (!back) E().destroyFaction(s, old);
+        break;
+      }
+      case 'troops_capital': { // 兵力加到勢力的都城（隨武將來投的部曲）
+        const cap = alive(s, e.faction) && capital(s, e.faction);
+        if (!cap) break;
+        const c = s.cities[cap], m = E().mixOf(c);
+        m[e.unit] += e.amount; c.troops += e.amount;
         break;
       }
       case 'rename': if (s.factions[e.faction]) s.factions[e.faction].name = e.name; break;

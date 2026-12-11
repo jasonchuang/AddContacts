@@ -746,6 +746,14 @@
       "file": "sima_dies.png",
       "scene_zh": "夜裡的寢室，一盞孤燈與空著的病榻",
       "prompt": "A solemn bedchamber at night: an empty deathbed with a folded official robe and a jade tablet laid on it, a single flickering lamp, faint ghostly mist in the shadows. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "lusu_joins",
+      "title": "指囷相贈",
+      "scenario": "190",
+      "file": "lusu_joins.png",
+      "scene_zh": "江南莊園裡兩座高大的圓形糧倉，其中一座門已打開",
+      "prompt": "A wealthy country estate in Jiangnan: two tall round granaries with thatched roofs, one granary door wide open with sacks of grain stacked outside, ox carts waiting, willow trees and rice fields, golden afternoon light. Anime background art for a historical strategy game, cel-shaded with painterly detail, ancient Han dynasty China (around 200 AD), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
     }
   ]
 }

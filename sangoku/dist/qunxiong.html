@@ -1071,9 +1071,19 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
       freeBase: 0.15, freeCha: 0.55, freeMax: 0.85,         // 在野武將：基礎＋魅力/100×係數
       prisonerBase: 0.05, prisonerCha: 0.45, prisonerMax: 0.6, // 俘虜
       rulerExecute: 0.4,
-      poachCost: 300,          // 挖角：每次花費的金
+      poachCost: 300,          // 挖角：每次花費的金（六城勢力的價格；依城數縮放）
+      poachScaleMin: 0.5, poachScalePer: 0.08, poachScaleMax: 1.5, // 挖角費用倍率＝城數×每城（在最小與最大之間），弱小勢力較便宜
+      poachGoodwill: 0.05, poachGoodwillMax: 0.25, // 挖角失敗累積好感：每次失敗下次成功率 +此值，最多加到上限
+      hintChance: 0.6,         // 搜索沒找到人時，打聽到附近（兩城內）在野名將下落的機率
       poachBase: 0.08, poachCha: 0.7, poachMax: 0.6, // 挖角成功率＝基礎＋(魅力－對方忠誠)/100×係數，上限
       aiPoach: 0.2,            // 電腦勢力每月嘗試挖角的機率（金夠時）
+    },
+    // ---------- 弱勢翻盤（#21）----------
+    underdog: {
+      maxCities: 2,            // 玩家只剩這麼多城以下時視為弱勢
+      chance: 0.12,            // 弱勢時每月有在野名將慕名來投的機率
+      cooldown: 8,             // 兩次來投至少間隔的月數
+      loyalty: 75,             // 來投武將的忠誠
     },
     // ---------- 結局評價 ----------
     record: {
@@ -3124,12 +3134,14 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
           f.hidden = false;
           return ok(`${g.name}在${city.name}發現了人才「${f.name}」！`);
         }
+        // 沒找到人：可能打聽到兩城內在野名將的下落（#21）
+        const hint = rand(s) < T.recruit.hintChance ? freeHint(s, city.id) : '';
         if (rand(s) < 0.4) {
           const gold = rint(s, 30, 120);
           city.gold += gold;
-          return ok(`${g.name}在${city.name}搜索，得到金 ${gold}`);
+          return ok(`${g.name}在${city.name}搜索，得到金 ${gold}${hint}`);
         }
-        return ok(`${g.name}在${city.name}搜索，一無所獲`);
+        return ok(`${g.name}在${city.name}搜索，${hint ? '沒找到人才' : '一無所獲'}${hint}`);
       }
       case 'recruit': {
         const t = s.generals[cmd.target];
@@ -3203,12 +3215,14 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
         const t = s.generals[cmd.target];
         if (!t || t.status !== 'active' || !t.faction || t.faction === fid || t.ruler) return fail('找不到挖角對象');
         if (!neighbors(s, city.id).includes(t.city)) return fail('只能挖角相鄰城市的武將');
-        if (city.gold < T.recruit.poachCost) return fail('金不足');
-        city.gold -= T.recruit.poachCost;
+        const cost = poachCost(s, fid);
+        if (city.gold < cost) return fail('金不足');
+        city.gold -= cost;
         g.acted = true;
         const p = poachChance(s, g, t);
         const from = t.faction;
         if (rand(s) < p) {
+          if (t.goodwill) delete t.goodwill[fid];
           joinFaction(t, fid, rint(s, 55, 70));
           t.city = city.id;
           t.acted = true;
@@ -3217,8 +3231,11 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
           return ok(`${t.name}接受了${g.name}的邀請，從${factionName(s, from)}來投！`);
         }
         t.loyalty = Math.min(100, t.loyalty + 2);
+        // 失敗也累積好感：下次成功率提高（#21）
+        t.goodwill = t.goodwill || {};
+        t.goodwill[fid] = (t.goodwill[fid] || 0) + 1;
         if (from === s.player) addLog(s, `${factionName(s, fid)}的${g.name}私下遊說${t.name}，被拒絕了。`, 'warn', [from]);
-        return ok(`${t.name}拒絕了${g.name}的遊說（花費金 ${T.recruit.poachCost}）`);
+        return ok(`${t.name}拒絕了${g.name}的遊說，但對我方多了幾分好感（花費金 ${cost}）`);
       }
       case 'reward': {
         const t = s.generals[cmd.target];
@@ -3426,7 +3443,8 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
   }
 
   // 援軍：被攻的城由相鄰同勢力城市支援（兵直接移入，戰後留在城中）
-  function reinforce(s, city, from) {
+  // 援軍預估（不搬兵）：出征面板與軍師勝算也用這個，和實際開戰時的援軍一致（#20）
+  function reinforcePlan(s, city, from) {
     const out = [];
     if (!city.owner) return out;
     for (const id of neighbors(s, city.id)) {
@@ -3434,6 +3452,14 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
       if (n.owner !== city.owner || id === from) continue;
       const send = Math.floor(Math.max(0, n.troops - T.battle.reinforceKeep) * T.battle.reinforceShare / 100) * 100;
       if (send < 1000) continue;
+      out.push({ from: n.id, troops: send });
+    }
+    return out;
+  }
+  function reinforce(s, city, from) {
+    const out = [];
+    for (const { from: id, troops: send } of reinforcePlan(s, city, from)) {
+      const n = s.cities[id];
       const u = scaleMix(mixOf(n), send);
       takeUnits(n, u);
       addUnits(city, u, n.train);
@@ -3715,11 +3741,57 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
   function feastCost(c) { return Math.max(200, Math.ceil(c.troops / T.world.feastPer)); }
 
   // 挖角成功率：說客魅力對上對方忠誠；對方君主魅力越高越難
+  // 挖角費用：依勢力城數縮放，弱小勢力較便宜（#21）
+  function poachCost(s, fid) {
+    const R = T.recruit, n = citiesOf(s, fid).length;
+    return Math.round(R.poachCost * clamp(n * R.poachScalePer, R.poachScaleMin, R.poachScaleMax) / 10) * 10;
+  }
+  // 兩城內在野名將的下落（搜索失敗時的線索）
+  function freeHint(s, cityId) {
+    const seen = new Set([cityId]);
+    let ring = [cityId];
+    const near = [];
+    for (let d = 0; d < 2; d++) {
+      const next = [];
+      for (const id of ring) for (const n of neighbors(s, id)) if (!seen.has(n)) { seen.add(n); next.push(n); near.push(n); }
+      ring = next;
+    }
+    const cand = Object.values(s.generals).filter((x) => x.status === 'free' && near.includes(x.city))
+      .sort((a, b) => (b.lead + b.war + b.int + b.pol) - (a.lead + a.war + a.int + a.pol));
+    const f = cand[0];
+    if (!f) return '';
+    const c = s.cities[f.city];
+    return `。聽說${f.name}${f.hidden ? '隱居' : '流落'}在${c.name}${c.owner ? `（${factionName(s, c.owner)}境內）` : ''}`;
+  }
+  // 弱勢翻盤：玩家只剩少數城時，在野名將偶爾慕名來投（#21）
+  function underdogTick(s) {
+    const U = T.underdog, fid = s.player;
+    if (!fid || !s.factions[fid] || !s.factions[fid].alive) return [];
+    const mine = citiesOf(s, fid);
+    if (!mine.length || mine.length > U.maxCities) return [];
+    const now = s.year * 12 + s.month;
+    if (s.underdogAt && now - s.underdogAt < U.cooldown) return [];
+    if (rand(s) >= U.chance) return [];
+    const f = Object.values(s.generals).filter((x) => x.status === 'free' && !x.ruler)
+      .sort((a, b) => (b.lead + b.war + b.int + b.pol) - (a.lead + a.war + a.int + a.pol))[0];
+    if (!f) return [];
+    const cap = s.cities[(s.generals[s.factions[fid].ruler] || {}).city];
+    const dest = cap && cap.owner === fid ? cap : mine[0];
+    const was = s.cities[f.city] ? s.cities[f.city].name : '各地';
+    joinFaction(f, fid, U.loyalty);
+    Object.assign(f, { city: dest.id, hidden: false });
+    s.underdogAt = now;
+    addLog(s, `${f.name}從${was}慕名來投${factionName(s, fid)}！`, 'major', [fid]);
+    return [{ id: 'rand_underdog', art: 'heroes', title: '慕名來投', scene: 'palace', local: true,
+      lines: [['', `${f.name}聽說${factionName(s, fid)}以寡敵眾、仍不屈服，從${was}前來投奔。`], [f.name, '願效犬馬之勞，與主公共度難關！'], ['', `${f.name}加入了我軍，駐守${dest.name}。`]] }];
+  }
+
   function poachChance(s, g, t) {
     if (t.ruler) return 0;
     const lord = s.factions[t.faction] && s.generals[s.factions[t.faction].ruler];
     const p = T.recruit.poachBase + (g.cha - t.loyalty) / 100 * T.recruit.poachCha - (lord ? Math.max(0, lord.cha - 70) / 200 : 0) + ((skillOf(g) || {}).recruit || 0) + (TK.Hegemony ? TK.Hegemony.recruitBonus(s, g.faction) : 0) + (TK.Emperor ? TK.Emperor.recruitBonus(s, g.faction) : 0);
-    return clamp(p, 0, T.recruit.poachMax);
+    const gw = Math.min(T.recruit.poachGoodwillMax, ((t.goodwill || {})[g.faction] || 0) * T.recruit.poachGoodwill);
+    return clamp(p + gw, 0, T.recruit.poachMax);
   }
 
   // 忠誠：野心大的武將忠誠會慢慢下降（君主魅力高則較穩）；太低時可能出奔
@@ -3826,6 +3898,7 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
     // 已分勝負的那個月不再發霸業里程碑
     if (TK.Hegemony && !checkEnd(s)) fired.push(...TK.Hegemony.monthTick(s));
     if (TK.Emperor && !s.over) fired.push(...TK.Emperor.monthTick(s));
+    if (!s.over) fired.push(...underdogTick(s));
     checkEnd(s);
     return fired;
   }
@@ -3906,7 +3979,7 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
   TK.Engine = {
     duel,
     destroyFaction, DIFFICULTY, diff, tradeQuote, stat, report, skillOf, skillDesc, sideSkills, terrainOf, tacticChance, tacticHit, battleOffer, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
-    MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, poachChance, feastCost, ensure,
+    MAX, DEV, newGame, reinforcePlan, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, poachChance, poachCost, freeHint, underdogTick, feastCost, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
     maxDraft, recruitChance, powerOf, rand, rint, pick, clamp,
     UNITS, UNIT_KEYS, BEATS, APT_MULT, matchup, aptitude, mixOf, scaleMix, unitsTotal, mixName, fractions, addUnits, takeUnits,
@@ -4011,6 +4084,24 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
   function estimate(s, from, troops, target) {
     return atkPow(s, from, troops) / defPow(s, target);
   }
+  // 玩家用的完整估計（#20）：算進援軍、實際出征的武將、雙方特技與良機。
+  // 回傳 { r: 勝算比, def: 守軍, aid: 援軍預估, total, suggest: 約八成以上勝算（r≥1.25）所需兵數（做不到為 null） }
+  function estimateFull(s, from, troops, target, gens) {
+    const Eng = E();
+    const aid = Eng.reinforcePlan(s, target, from.id).reduce((a, x) => a + x.troops, 0);
+    const total = target.troops + aid;
+    const g = gens && gens.length ? gens : Eng.officers(s, from.id);
+    const lead = g.length ? Math.max.apply(null, g.map((x) => x.lead)) : 45;
+    const war = g.length ? Math.max.apply(null, g.map((x) => x.war)) : 45;
+    const skA = Eng.sideSkills(g), skD = Eng.sideSkills(target.owner ? Eng.officers(s, target.id) : []);
+    // 良機（火攻、伏兵）約略折算成戰力
+    const chance = 1 + 0.25 * Math.min(0.45, skA.fire + skA.ambush + skA.scheme);
+    const per = (0.6 * lead + 0.4 * war) / 100 * (0.7 + from.train / 100 * 0.6) * skA.atk * chance;
+    const dp = defPow(s, Object.assign({}, target, { troops: total })) * skD.def;
+    const r = troops * per / Math.max(1, dp);
+    const need = Math.ceil(1.25 * dp / Math.max(0.01, per) / 100) * 100;
+    return { r, def: target.troops, aid, total, suggest: need <= from.troops ? Math.max(1000, need) : null };
+  }
 
   function run(s, fid) {
     const Eng = E();
@@ -4100,7 +4191,7 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
     if (Eng.rand(s) >= TK.TUNING.recruit.aiPoach) return;
     let best = null;
     for (const c of Eng.citiesOf(s, fid)) {
-      if (c.gold < TK.TUNING.recruit.poachCost + 500) continue;
+      if (c.gold < Eng.poachCost(s, fid) + 500) continue;
       const envoy = idle(s, c.id, fid).sort((a, b) => b.cha - a.cha)[0];
       if (!envoy) continue;
       for (const n of Eng.neighbors(s, c.id)) {
@@ -4250,7 +4341,7 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
     }
   }
 
-  TK.AI = { run, delegate, threatTo, defenseValue, estimate, appointOfficials };
+  TK.AI = { estimateFull, run, delegate, threatTo, defenseValue, estimate, appointOfficials };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -4531,9 +4622,17 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
     },
     {
       id: 'sun_ce', title: '孫策渡江', historical: true, also: ['194'],
-      cond: { from: [195, 1], alive: ['sun'], general_faction: { 孫策: 'sun' }, general_free: ['周瑜'] },
-      effects: [{ do: 'join', general: '周瑜', faction: 'sun' }, { do: 'gold', faction: 'sun', amount: 500 }],
-      lines: [['周瑜', '伯符，江東之地正待英雄。我願率部相助！'], ['孫策', '有公瑾在，何愁大事不成！']],
+      // 周瑜在野或仍在袁術帳下都會來投（史實：周瑜辭別袁術，帶兵渡江投孫策）。#21
+      cond: { from: [195, 1], alive: ['sun'], general_faction: { 孫策: 'sun' }, general_among: { 周瑜: [null, 'yuanshu'] } },
+      effects: [{ do: 'join', general: '周瑜', faction: 'sun', force: true }, { do: 'gold', faction: 'sun', amount: 500 }, { do: 'troops_capital', faction: 'sun', unit: 'spear', amount: 3000 }],
+      lines: [['', '周瑜辭別袁術，帶著兵馬與船隻、糧草渡過長江，在歷陽與孫策會合。'], ['周瑜', '伯符，江東之地正待英雄。我願率部相助！'], ['孫策', '有公瑾在，何愁大事不成！']],
+    },
+    {
+      id: 'lusu_joins', title: '指囷相贈', art: 'sun_ce', historical: true, also: ['194'],
+      cond: { from: [196, 6], alive: ['sun'], general_faction: { 周瑜: 'sun' }, general_among: { 魯肅: [null, 'yuanshu'] } },
+      effects: [{ do: 'join', general: '魯肅', faction: 'sun', force: true }, { do: 'gold', faction: 'sun', amount: 400 }],
+      lines: [['', '當年周瑜缺糧時去向魯肅借，魯肅指著家中兩座糧倉，把其中一座整整三千斛都送給了他。'],
+        ['周瑜', '子敬，袁公路不足成事。江東的孫家禮賢下士，跟我走吧！'], ['魯肅', '……好。我早就看出袁術必敗。'], ['', '魯肅帶著家人投奔江東，孫家又得一位奇才。']],
     },
     {
       // 天子東歸：李傕、郭汜內鬨，天子逃出長安回到殘破的洛陽；洛陽無主就流離在外，等諸侯迎奉
@@ -4666,6 +4765,13 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
     for (const n of cond.general_free || []) {
       const g = s.generals[n];
       if (!g || g.status !== 'free') return false;
+    }
+    // 武將在野（null）或在這幾個勢力麾下（非君主）：例如周瑜在野或仍在袁術帳下
+    for (const [n, fs] of Object.entries(cond.general_among || {})) {
+      const g = s.generals[n];
+      if (!g || g.ruler) return false;
+      const ok = (g.status === 'free' && fs.includes(null)) || (g.status === 'active' && fs.includes(g.faction));
+      if (!ok) return false;
     }
     for (const [n, f] of Object.entries(cond.general_elsewhere || {})) {
       const g = s.generals[n];
@@ -4822,6 +4928,13 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
         for (const g of Object.values(s.generals)) if (g.city === c.id && g.faction === old && g.status === 'active' && back) g.city = back.id;
         c.owner = e.faction;
         if (!back) E().destroyFaction(s, old);
+        break;
+      }
+      case 'troops_capital': { // 兵力加到勢力的都城（隨武將來投的部曲）
+        const cap = alive(s, e.faction) && capital(s, e.faction);
+        if (!cap) break;
+        const c = s.cities[cap], m = E().mixOf(c);
+        m[e.unit] += e.amount; c.troops += e.amount;
         break;
       }
       case 'rename': if (s.factions[e.faction]) s.factions[e.faction].name = e.name; break;
@@ -8284,7 +8397,7 @@ function svg(g, color, mode, t) {
       items.push({ label: '交易', hint: '買賣軍糧', off: busy || !idle || c.commerce < TK.TUNING.trade.minCommerce, why: !idle ? why : `商業需達 ${TK.TUNING.trade.minCommerce} 才能交易。`, act: () => tradeFlow(c) });
       items.push({ label: '登用', off: busy || !idle || !cand.length, why: cand.length ? why : '城中沒有可登用的人才，先搜索看看吧。', act: () => recruitFlow(c, cand) });
       const poachable = adj.filter((id) => S.cities[id].owner && S.cities[id].owner !== S.player).flatMap((id) => E.officers(S, id).filter((g) => !g.ruler));
-      const pc = TK.TUNING.recruit.poachCost;
+      const pc = E.poachCost(S, S.player);
       items.push({ label: '挖角', hint: `金${pc}`, off: busy || !idle || !poachable.length || c.gold < pc, why: !idle ? why : !poachable.length ? '相鄰的敵城沒有可以遊說的武將。' : '金不足。', act: () => poachFlow(c, poachable) });
       const fc = E.feastCost(c), feasted = c.feasted === S.year * 12 + S.month;
       items.push({ label: '犒賞', hint: `金${fc}`, off: busy || feasted || c.gold < fc || !c.troops, why: feasted ? '本月已經犒賞過了。' : !c.troops ? '城中沒有士兵。' : '金不足。',
@@ -8460,7 +8573,12 @@ function svg(g, color, mode, t) {
           if (max < 100) { SND.error(); say(g, '金錢或人口不足，無法徵兵。'); return; }
           numberWin(`徵募${E.UNITS[k].name}`, {
             min: 100, max, value: Math.min(3000, max), step: 100, pos: { x: 420, y: 240 },
-            info: (v) => `花費 金${Math.ceil(v * E.UNITS[k].cost / 1000)}　民心 -${Math.ceil(v / 2000)}\n${E.UNITS[k].desc}`,
+            // 預覽人口與兵力上限的變化（#20）：徵來的兵從人口扣，上限跟著人口縮小
+            info: (v) => {
+              const capNow = E.troopCap(c), capAfter = E.troopCap({ pop: c.pop - v });
+              return `花費 金${Math.ceil(v * E.UNITS[k].cost / 1000)}　民心 -${Math.ceil(v / 2000)}\n`
+                + `人口 ${fmtW(c.pop)} → ${fmtW(c.pop - v)}　兵力 ${fmtW(c.troops)} → ${fmtW(c.troops + v)}（上限 ${fmtW(capNow)} → ${fmtW(capAfter)}）\n${E.UNITS[k].desc}`;
+            },
           }, (v) => run({ type: 'draft', city: c.id, general: g.id, unit: k, amount: v }, g, () => `已徵募${E.UNITS[k].name} ${v} 人，即日起開始操練。`));
         },
       })), null, { x: 400, y: 220, width: 560 });
@@ -8486,21 +8604,30 @@ function svg(g, color, mode, t) {
   }
 
   // 出征前的警告：勝算偏低、城被搬空（新手最常見的兩種滅亡方式）
-  function attackWarnings(c, t, n) {
+  function attackWarnings(c, t, n, gens) {
     const B = TK.TUNING.battle, out = [];
     const st = E.strategistOf(S, S.player);
-    const odds = TK.AI.estimate(S, c, n, t);
-    if (odds < B.warnOdds) out.push(`${st ? `軍師${st.name}` : '依估計'}：此戰${oddsText(odds)}，恐怕會損兵折將。`);
-    const left = c.troops - n;
-    const foes = E.neighbors(S, c.id).filter((id) => S.cities[id].owner && S.cities[id].owner !== S.player && S.cities[id].id !== t.id);
-    if (foes.length && left < c.troops * B.warnLeft) out.push(`${c.name}只剩 ${left} 兵，鄰近的${foes.map((id) => S.cities[id].name).join('、')}可能趁虛而入。`);
+    const odds = TK.AI.estimateFull(S, c, n, t, gens).r;
+    if (odds < B.warnOdds) out.push(`${st ? `軍師${st.name}` : '依估計'}：此戰${oddsText(odds)}（已算進援軍），恐怕會損兵折將。`);
+    const risk = afterRisk(c, t, n);
+    if (risk.level === '高') out.push(`戰後${c.name}只剩 ${fmt(risk.left)} 兵，鄰近的${risk.foes.join('、')}最多有 ${fmtW(risk.threat)} 兵，可能趁虛而入。`);
     return out;
+  }
+  // 戰後空虛風險（#20）：留守兵力對比鄰近可進攻我方的敵城最大兵力（不含這次的目標）
+  function afterRisk(c, t, n) {
+    const left = c.troops - n;
+    const foes = E.neighbors(S, c.id).map((id) => S.cities[id])
+      .filter((x) => x.owner && x.owner !== S.player && x.id !== t.id && TK.Diplomacy.canAttack(S, x.owner, S.player));
+    const threat = foes.reduce((a, x) => Math.max(a, x.troops), 0);
+    const level = !foes.length ? '無' : left < threat * 0.6 ? '高' : left < threat ? '中' : '低';
+    return { left, threat, level, foes: foes.map((x) => x.name) };
   }
 
   function attackFlow(c) {
     const targets = E.neighbors(S, c.id).filter((id) => S.cities[id].owner !== S.player).map((id) => S.cities[id]);
-    tableWin('出征：選擇目標', [{ label: '城' }, { label: '勢力' }, { label: '兵' }, { label: '槍' }, { label: '騎' }, { label: '弩' }, { label: '城防' }],
-      targets.map((t) => { const m = E.mixOf(t); return { t, cells: [t.name, E.factionName(S, t.owner), fmtW(t.troops), fmtW(m.spear), fmtW(m.cav), fmtW(m.xbow), t.defense] }; }),
+    tableWin('出征：選擇目標', [{ label: '城' }, { label: '勢力' }, { label: '兵' }, { label: '含援軍', hl: true }, { label: '槍' }, { label: '騎' }, { label: '弩' }, { label: '城防' }],
+      targets.map((t) => { const m = E.mixOf(t); const aid = E.reinforcePlan(S, t, c.id).reduce((a, x) => a + x.troops, 0);
+        return { t, cells: [t.name, E.factionName(S, t.owner), fmtW(t.troops), aid ? `${fmtW(t.troops + aid)}` : '—', fmtW(m.spear), fmtW(m.cav), fmtW(m.xbow), t.defense] }; }),
       (row) => {
         const t = row.t;
         const list = E.officers(S, c.id).filter((g) => !g.acted).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
@@ -8512,14 +8639,18 @@ function svg(g, color, mode, t) {
             (u) => {
               const n = u.spear + u.cav + u.xbow;
               const st = E.strategistOf(S, S.player);
-              const est = st ? `\n軍師${st.name}：${oddsText(TK.AI.estimate(S, c, n, t))}` : '\n（任命軍師後可估計勝算）';
-              const w = attackWarnings(c, t, n);
-              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}：${verdictOf(u, E.mixOf(t))}（槍剋騎・騎剋弩・弩剋槍）${est}${w.length ? '\n⚠ ' + w.join('\n⚠ ') : ''}`;
+              const ef = TK.AI.estimateFull(S, c, n, t, gens);
+              const sug = ef.suggest ? `建議出兵 ${fmtW(ef.suggest)} 以上` : '本城全軍出動也難有八成勝算';
+              const est = st ? `\n軍師${st.name}：${oddsText(ef.r)}（${sug}）` : '\n（任命軍師後可估計勝算與建議兵力）';
+              const risk = afterRisk(c, t, n);
+              const rk = risk.level === '無' ? `戰後留守 ${fmtW(risk.left)}` : `戰後留守 ${fmtW(risk.left)}・空虛風險：${risk.level}（鄰敵最多 ${fmtW(risk.threat)}）`;
+              const w = attackWarnings(c, t, n, gens);
+              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}${ef.aid ? `＋援軍約 ${fmtW(ef.aid)}＝${fmtW(ef.total)}` : '（無援軍）'}：${verdictOf(u, E.mixOf(t))}（槍剋騎・騎剋弩・弩剋槍）${est}\n${rk}${w.length ? '\n⚠ ' + w.join('\n⚠ ') : ''}`;
             },
             (u) => {
               const ids = gens.map((g) => g.id);
               const go = () => { SND.march(); run({ type: 'attack', city: c.id, general: ids[0], generals: ids, target: t.id, units: u, interactive: manualBattle }); };
-              const w = attackWarnings(c, t, u.spear + u.cav + u.xbow);
+              const w = attackWarnings(c, t, u.spear + u.cav + u.xbow, gens);
               if (w.length) confirmWin(`${w.join('\n')}\n仍要出陣嗎？`, go, { center: true, width: 520, shade: true });
               else go();
             },
@@ -8565,11 +8696,12 @@ function svg(g, color, mode, t) {
   // 挖角：遊說相鄰敵城的武將來投（忠誠越低越容易）
   function poachFlow(c, list) {
     list = list.slice().sort((a, b) => a.loyalty - b.loyalty);
-    tableWin(`挖角：選擇對象（金 ${TK.TUNING.recruit.poachCost}）`, genCols(null, ['所屬']), genRows(list, { extra: (g) => [`${E.factionName(S, g.faction)}・${S.cities[g.city].name}`] }), (r) => {
+    tableWin(`挖角：選擇對象（金 ${E.poachCost(S, S.player)}）`, genCols(null, ['所屬']), genRows(list, { extra: (g) => [`${E.factionName(S, g.faction)}・${S.cities[g.city].name}`] }), (r) => {
       const t = r.g;
       pickGeneral(c, 'cha', `挖角${t.name}：派遣說客`, (g) => run({ type: 'poach', city: c.id, general: g.id, target: t.id }, g,
-        (n, res) => (res.msg.includes('來投') ? `${t.name}被說動了，已經往我軍這邊來了！` : `${t.name}不為所動……忠誠還很高吧。`)), {
-        info: (row) => `成功率約 ${Math.round(E.poachChance(S, row.g, t) * 100)}%（說客魅力對上對方忠誠）`,
+        (n, res) => (res.msg.includes('來投') ? `${t.name}被說動了，已經往我軍這邊來了！` : `${t.name}這次沒答應，不過對我軍多了幾分好感。下次再試試。`)), {
+        info: (row) => { const gw = (t.goodwill || {})[S.player] || 0;
+          return `成功率約 ${Math.round(E.poachChance(S, row.g, t) * 100)}%（說客魅力對上對方忠誠${gw ? `；已遊說 ${gw} 次，好感加成` : '；失敗也會累積好感'}）`; },
       });
     }, { side: genSide, width: 900, x: 180 });
   }
@@ -9050,7 +9182,7 @@ function svg(g, color, mode, t) {
       for (const n of E.neighbors(S, c.id)) {
         const t = S.cities[n];
         if (t.owner === S.player || (t.owner && !TK.Diplomacy.canAttack(S, S.player, t.owner))) continue;
-        const r = TK.AI.estimate(S, c, c.troops * 0.85, t);
+        const r = TK.AI.estimateFull(S, c, c.troops * 0.85, t).r;
         if (!best || r > best.r) best = { r, from: c, t };
       }
     }
@@ -9065,7 +9197,8 @@ function svg(g, color, mode, t) {
     return out;
   }
   function oddsText(r) {
-    return r >= 1.6 ? '勝算極大' : r >= 1.25 ? '約有七成勝算' : r >= 1.05 ? '勝負五五波' : r >= 0.85 ? '勝算偏低' : '幾無勝算';
+    // 文字對應實測勝率（AI.estimateFull，算進援軍與特技；以 4850 場模擬校準）
+    return r >= 1.6 ? '勝算極大' : r >= 1.25 ? '約有八、九成勝算' : r >= 1.05 ? '約有六成勝算' : r >= 0.85 ? '勝算偏低（約三成）' : '幾無勝算';
   }
 
   function tips() {

@@ -200,7 +200,7 @@
     if (Eng.rand(s) >= TK.TUNING.recruit.aiPoach) return;
     let best = null;
     for (const c of Eng.citiesOf(s, fid)) {
-      if (c.gold < TK.TUNING.recruit.poachCost + 500) continue;
+      if (c.gold < Eng.poachCost(s, fid) + 500) continue;
       const envoy = idle(s, c.id, fid).sort((a, b) => b.cha - a.cha)[0];
       if (!envoy) continue;
       for (const n of Eng.neighbors(s, c.id)) {
