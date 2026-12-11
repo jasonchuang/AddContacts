@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>歷史策略遊戲</title>
+<meta name="description" content="三國、楚漢、戰國、民國、抗戰：原創回合制歷史策略網頁遊戲總覽。">
+<style>
+  /* 遊戲總覽：與各遊戲標題畫面相同的宣紙與朱紅色調 */
+  :root {
+    --paper: #f3ead8; --paper2: #e9dcc2; --ink: #2a221a; --ink2: #6b5d4c;
+    --red: #a8322a; --red2: #8a2620; --line: #cdbb98; --card: #fbf6ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #1d1914; --paper2: #26201a; --ink: #efe5d2; --ink2: #b3a48c;
+      --red: #d2554a; --red2: #e06a5f; --line: #4a3f31; --card: #2a241d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink);
+    background: var(--paper) radial-gradient(ellipse at top, var(--paper2), var(--paper) 70%);
+    font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  }
+  header { text-align: center; padding: 40px 16px 8px; }
+  h1 { margin: 0; font-size: clamp(30px, 6vw, 48px); letter-spacing: .3em; padding-left: .3em; }
+  header p { margin: 10px 0 0; color: var(--ink2); }
+  main {
+    max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px;
+    display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
+  .game {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    display: flex; flex-direction: column; box-shadow: 0 2px 10px rgba(0,0,0,.08);
+  }
+  .cover {
+    height: 150px; background-size: cover; background-position: center; position: relative;
+  }
+  .cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgba(0,0,0,.65)); }
+  .cover h2 {
+    position: absolute; left: 16px; bottom: 10px; margin: 0; z-index: 1; color: #fff;
+    font-size: 26px; letter-spacing: .12em; text-shadow: 0 2px 6px rgba(0,0,0,.6);
+  }
+  .era { position: absolute; right: 12px; top: 10px; z-index: 1; background: var(--red); color: #fff; font-size: 13px; padding: 3px 10px; border-radius: 999px; }
+  .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .desc { margin: 0; color: var(--ink2); line-height: 1.6; font-size: 15px; }
+  .scen { display: flex; flex-wrap: wrap; gap: 6px; }
+  .scen span { font-size: 13px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; color: var(--ink2); }
+  .save { font-size: 14px; color: var(--ink2); min-height: 1.4em; }
+  .save b { color: var(--red); font-weight: normal; }
+  .acts { display: flex; gap: 10px; margin-top: auto; }
+  .acts a {
+    flex: 1; text-align: center; text-decoration: none; padding: 10px 0; border-radius: 8px; font-size: 16px;
+    border: 1px solid var(--red); color: var(--red);
+  }
+  .acts a.play { background: var(--red); color: #fff; }
+  .acts a:hover { filter: brightness(1.08); }
+  footer { text-align: center; color: var(--ink2); font-size: 13px; padding: 0 16px 32px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>歷史策略</h1>
+  <p>原創回合制策略遊戲。選一個時代開始，自動存檔各自保存。</p>
+</header>
+<main id="list"></main>
+<footer>「預覽版」是開發中的最新內容，可能還在調整。</footer>
+<script>
+  // 每套遊戲：路徑、自動存檔鍵、封面、時代、劇本
+  const GAMES = [
+    { id: 'sanguo', name: '三國 逐鹿中原', path: '../', key: 'qunxiong.auto.v1', cover: '../scenes/chibi_fire.jpg', era: '184–249',
+      desc: '黃巾之亂到高平陵之變。曹操、劉備、孫權、司馬懿，群雄割據、三分天下。',
+      scen: ['黃巾之亂', '群雄割據', '呂布奪兗州', '宛城之戰', '官渡之戰', '赤壁之戰', '出師表', '高平陵之變'] },
+    { id: 'chuhan', name: '楚漢相爭', path: '../chuhan/', key: 'chuhan.auto.v1', cover: '../chuhan/scenes/field_river.jpg', era: '前206–前202',
+      desc: '鴻門宴之後，漢王劉邦與西楚霸王項羽爭奪天下，韓信北伐、垓下決戰。',
+      scen: ['漢王之國', '韓信北伐', '垓下之戰'] },
+    { id: 'zhanguo', name: '戰國 七雄爭霸', path: '../zhanguo/', key: 'zhanguo.auto.v1', cover: '../zhanguo/scenes/field_plain.jpg', era: '前260–前224',
+      desc: '長平之戰後，秦與六國的最後角力。合縱連橫，名將輩出。',
+      scen: ['長平之戰', '信陵君合縱', '李牧守趙', '王翦滅楚'] },
+    { id: 'minguo', name: '民國 群雄並起', path: '../minguo/', key: 'minguo.auto.v1', cover: '../minguo/scenes/field_mountain.jpg', era: '1915–1928',
+      desc: '袁世凱稱帝之後，北洋各系與南方政府分合爭戰，直到北伐統一。',
+      scen: ['護國戰爭', '府院之爭', '直皖戰爭', '直奉大戰', '國民革命軍北伐', '東北易幟'] },
+    { id: 'kangzhan', name: '烽火 十四年', path: '../kangzhan/', key: 'kangzhan.auto.v1', cover: '../kangzhan/scenes/field_snow.jpg', era: '1931–1945',
+      desc: '從九一八事變到抗戰勝利，十四年的烽火與堅持。',
+      scen: ['九一八事變', '長城抗戰', '西安事變', '七七事變', '台兒莊與武漢', '相持階段'] },
+  ];
+  // 讀自動存檔（同一網域，各遊戲的存檔都讀得到）
+  function saveInfo(key) {
+    try {
+      const d = JSON.parse(localStorage.getItem(key) || 'null');
+      if (!d || !d.factions || !d.player) return '';
+      const y = d.year < 0 ? `前${-d.year}` : d.year;
+      return `${y}年${d.month}月・${d.factions[d.player].name}`;
+    } catch (e) { return ''; }
+  }
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  document.getElementById('list').innerHTML = GAMES.map((g) => {
+    const sv = saveInfo(g.key);
+    return `<article class="game">
+      <div class="cover" style="background-image:url('${g.cover}')"><span class="era">${esc(g.era)}</span><h2>${esc(g.name)}</h2></div>
+      <div class="body">
+        <p class="desc">${esc(g.desc)}</p>
+        <div class="scen">${g.scen.map((x) => `<span>${esc(x)}</span>`).join('')}</div>
+        <div class="save">${sv ? `自動存檔：<b>${esc(sv)}</b>` : '還沒有存檔'}</div>
+        <div class="acts"><a class="play" href="${g.path}">${sv ? '繼續' : '開始'}遊戲</a><a href="${g.path}preview/">預覽版</a></div>
+      </div>
+    </article>`;
+  }).join('');
+</script>
+</body>
+</html>
