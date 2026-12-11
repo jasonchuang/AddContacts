@@ -161,7 +161,66 @@
     // 某些事件發生之後才會觸發；某些武將已經死亡
     for (const id of cond.after || []) if (!(s.events_done || {})[id] && (s.events_done || {})[id] !== 0) return false;
     for (const n of cond.general_dead || []) if (!s.generals[n] || s.generals[n].status !== 'dead') return false;
+    // 某個抉擇事件選了第幾個選項（choose 會記在 s.event_choice）
+    for (const [id, i] of Object.entries(cond.chose || {})) if ((s.event_choice || {})[id] !== i) return false;
+    // 只在這些勢力由電腦控制時發生（例如勢力併入他國）
+    for (const f of cond.ai || []) if (f === s.player) return false;
+    // 尚未起兵的勢力
+    for (const f of cond.dormant || []) if (!s.factions[f] || !s.factions[f].dormant) return false;
     if (cond.chance && E().rand(s) >= cond.chance) return false;
+    return true;
+  }
+
+  // 起兵：沉睡的勢力在指定城池舉事（from 是被反抗的一方，例如秦）。
+  // 玩家的城不會被奪走；若起兵地全是玩家的，起兵失敗，預備武將轉為在野。
+  function rise(s, fid) {
+    const f = s.factions[fid];
+    if (!f || !f.dormant || !f.rise) return false;
+    f.dormant = false;
+    const spec = f.rise;
+    const took = [];
+    for (const [cid, troops] of Object.entries(spec.cities)) {
+      const c = s.cities[cid];
+      // 不奪玩家的城（除非玩家就是被反抗的一方）
+      if (c.owner && c.owner === s.player && s.player !== spec.from) continue;
+      const old = c.owner;
+      c.owner = fid;
+      c.troops = troops;
+      c.mix = null;
+      E().mixOf(c);
+      c.gold = Math.max(c.gold, 600);
+      c.food = Math.max(c.food, troops);
+      c.train = Math.max(c.train, 45);
+      took.push(cid);
+      if (old) {
+        // 原守將退往本國其他城；無處可退就流落在野
+        const back = E().citiesOf(s, old)[0];
+        for (const g of Object.values(s.generals)) {
+          if (g.city === cid && g.faction === old && g.status === 'active') {
+            if (back) g.city = back.id; else Object.assign(g, { status: 'free', faction: null, hidden: false });
+          }
+        }
+        if (!back) E().destroyFaction(s, old);
+      }
+    }
+    const reserve = Object.values(s.generals).filter((g) => g.status === 'reserve' && g.reserveOf === fid);
+    if (!took.length) {
+      for (const g of reserve) Object.assign(g, { status: 'free', hidden: false, ruler: false, reserveOf: null });
+      E().addLog(s, `${f.name}起兵失敗。`, 'major', [fid]);
+      return false;
+    }
+    f.alive = true;
+    for (const g of reserve) {
+      Object.assign(g, { status: 'active', faction: fid, reserveOf: null, city: took.includes(g.city) ? g.city : took[0] });
+    }
+    for (const o of spec.war || [spec.from]) if (o && s.factions[o] && s.factions[o].alive && D()) D().setState(s, fid, o, 'war');
+    // 同樣反抗 from 的義軍之間，起兵後先休戰一年
+    if (spec.from && D()) {
+      for (const o of Object.values(s.factions)) {
+        if (o.alive && o.id !== fid && o.id !== spec.from && o.rise && o.rise.from === spec.from) D().setState(s, fid, o.id, 'truce', 12);
+      }
+    }
+    E().addLog(s, `${f.name}在${took.join('、')}起兵！`, 'major', [fid]);
     return true;
   }
 
@@ -248,20 +307,34 @@
         else Object.assign(g, { status: 'dead', city: null, ruler: false });
         break;
       }
+      case 'rise': rise(s, e.faction); break;
+      case 'rename': if (s.factions[e.faction]) s.factions[e.faction].name = e.name; break;
+      case 'set_ruler': {
+        // 改立君主（原君主若還在，降為一般武將）
+        const f = s.factions[e.faction], g = s.generals[e.general];
+        if (!f || !f.alive || !g || g.status !== 'active' || g.faction !== e.faction) break;
+        const old = s.generals[f.ruler];
+        if (old) old.ruler = false;
+        g.ruler = true;
+        g.loyalty = 100;
+        f.ruler = g.name;
+        break;
+      }
       case 'absorb': if (alive(s, e.faction) && alive(s, e.into)) D().absorb(s, e.into, e.faction); break;
       case 'seize': {
         // 城池易主：原守將退往本國其他城
         const c = s.cities[e.city], old = c.owner;
         if (!alive(s, e.faction) || old === e.faction) break;
+        const back = old ? E().citiesOf(s, old).find((x) => x.id !== c.id) : null;
+        // 事件不會讓勢力直接滅亡：對方只剩這座城就不奪
+        if (old && !back) break;
         c.owner = e.faction;
         if (old) {
-          const back = E().citiesOf(s, old).find((x) => x.id !== c.id);
           for (const g of Object.values(s.generals)) {
             if (g.city === c.id && g.faction === old && g.status === 'active') {
-              if (back) g.city = back.id; else Object.assign(g, { status: 'free', faction: null });
+              g.city = back.id;
             }
           }
-          if (!back) E().destroyFaction(s, old);
         }
         break;
       }
@@ -307,10 +380,12 @@
     if (!ev || !ev.choices || !ev.choices[idx]) return null;
     if (!auto) s.choices = (s.choices || []).filter((x) => x !== id);
     const c = ev.choices[idx];
+    s.event_choice = s.event_choice || {};
+    s.event_choice[id] = idx;
     for (const e of c.effects || []) apply(s, e);
     E().addLog(s, `【${ev.title}】${c.label}：${c.lines[c.lines.length - 1][1]}`, 'major', []);
     return c;
   }
 
-  TK.Events = { EVENTS, run, check, choose, findEvent };
+  TK.Events = { EVENTS, run, check, apply, choose, findEvent, rise };
 })(globalThis.TK = globalThis.TK || {});

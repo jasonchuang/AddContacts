@@ -114,6 +114,94 @@
       "file": "xin_doubt.png",
       "scene_zh": "齊王宮中，燈下獨坐的空位",
       "prompt": "A quiet chamber in the palace of Qi at night: an empty seat beside a lamp, a sword and a royal seal on the table, a window showing the moon, an atmosphere of hesitation. Anime background art for a historical strategy game, cel-shaded with painterly detail, late Qin / early Han dynasty China (around 206 BC), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "shaqiu",
+      "title": "沙丘之變",
+      "scenario": "-210 沙丘之變",
+      "file": "shaqiu.png",
+      "scene_zh": "沙丘行宮的深夜，病榻、燭火、密談的人影",
+      "prompt": "A dim imperial travel palace at night in Shaqiu: an empty sickbed behind black silk curtains, a single guttering candle, a sealed bamboo edict and a jade seal on a low table, two long shadows of whispering figures on the wall. Anime background art for a historical strategy game, cel-shaded with painterly detail, late Qin / early Han dynasty China (around 206 BC), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "dazexiang",
+      "title": "大澤鄉起義",
+      "scenario": "-210 沙丘之變",
+      "file": "dazexiang.png",
+      "scene_zh": "大雨中的荒野營地，竹竿挑起的旗",
+      "prompt": "A rain-soaked marshland camp at Dazexiang: muddy road washed out, crude bamboo poles raised as flags against a storm sky, sharpened wooden staves, ragged conscripts silhouetted, lightning in the distance. Anime background art for a historical strategy game, cel-shaded with painterly detail, late Qin / early Han dynasty China (around 206 BC), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "lishan",
+      "title": "驪山刑徒",
+      "scenario": "-210 沙丘之變",
+      "file": "lishan.png",
+      "scene_zh": "驪山陵墓工地，刑徒領取兵器",
+      "prompt": "The vast construction site of an imperial mausoleum at Mount Li: earthen ramps, stacked bronze weapons being handed out, rows of convict laborers turned soldiers in black Qin armor, dusty evening light. Anime background art for a historical strategy game, cel-shaded with painterly detail, late Qin / early Han dynasty China (around 206 BC), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "peigong",
+      "title": "沛縣起兵",
+      "scenario": "-210 沙丘之變",
+      "file": "peigong.png",
+      "scene_zh": "小縣城城門，城頭射上的帛書",
+      "prompt": "A small walled county town gate at dusk in Pei: an arrow with a silk letter stuck in the wooden gate tower, torches on the wall, townsfolk gathering, red banners beginning to rise. Anime background art for a historical strategy game, cel-shaded with painterly detail, late Qin / early Han dynasty China (around 206 BC), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "kuaiji",
+      "title": "會稽起兵",
+      "scenario": "-210 沙丘之變",
+      "file": "kuaiji.png",
+      "scene_zh": "郡守府大堂，翻倒的案几",
+      "prompt": "The hall of a commandery governor's mansion in Kuaiji: an overturned desk, scattered bamboo slips, a sword resting on the floor, guards kneeling, morning light through lattice windows, river city outside. Anime background art for a historical strategy game, cel-shaded with painterly detail, late Qin / early Han dynasty China (around 206 BC), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "polu",
+      "title": "破釜沉舟",
+      "scenario": "-207 鉅鹿之戰",
+      "file": "polu.png",
+      "scene_zh": "河岸邊被鑿沉的船、打破的炊鍋",
+      "prompt": "A riverbank at dawn: wooden boats deliberately sunk in the river, smashed bronze cooking cauldrons on the shore, burning tents, an army of Chu soldiers in indigo marching north toward a besieged city on the horizon. Anime background art for a historical strategy game, cel-shaded with painterly detail, late Qin / early Han dynasty China (around 206 BC), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "zhilu",
+      "title": "指鹿為馬",
+      "scenario": "-207 鉅鹿之戰",
+      "file": "zhilu.png",
+      "scene_zh": "秦宮大殿中央一頭鹿",
+      "prompt": "A cavernous black-lacquered Qin palace hall: a single deer standing on the polished floor between rows of officials bowing low, the empty throne raised above, cold heavy atmosphere. Anime background art for a historical strategy game, cel-shaded with painterly detail, late Qin / early Han dynasty China (around 206 BC), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "ziying",
+      "title": "子嬰出降",
+      "scenario": "-207 鉅鹿之戰",
+      "file": "ziying.png",
+      "scene_zh": "軹道旁白馬素車、捧著的玉璽",
+      "prompt": "A roadside near Xianyang: a plain white horse-drawn carriage, a jade imperial seal and tallies placed on a white cloth, a red-bannered army waiting in the distance, overcast sky. Anime background art for a historical strategy game, cel-shaded with painterly detail, late Qin / early Han dynasty China (around 206 BC), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "yuefa",
+      "title": "約法三章",
+      "scenario": "-207 鉅鹿之戰",
+      "file": "yuefa.png",
+      "scene_zh": "咸陽城外，百姓送來牛羊酒食",
+      "prompt": "Outside the gates of Xianyang: villagers bringing oxen, sheep and jars of wine to a red-bannered army camp, sealed palace storehouses behind, warm hopeful light. Anime background art for a historical strategy game, cel-shaded with painterly detail, late Qin / early Han dynasty China (around 206 BC), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "fenfeng",
+      "title": "分封諸侯",
+      "scenario": "-207 鉅鹿之戰",
+      "file": "fenfeng.png",
+      "scene_zh": "被燒毀的棧道",
+      "prompt": "A burning plank road clinging to the cliffs of the Qinling mountains: smoke rising from the wooden walkway, deep gorges, a long column of red-bannered troops disappearing into the mountains. Anime background art for a historical strategy game, cel-shaded with painterly detail, late Qin / early Han dynasty China (around 206 BC), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "xin_flee",
+      "title": "韓信歸漢",
+      "scenario": "-207 鉅鹿之戰",
+      "file": "xin_flee.png",
+      "scene_zh": "月下溪邊，騎馬追趕的身影",
+      "prompt": "A moonlit mountain stream valley: a lone rider galloping along the bank under a full moon, a second horse far ahead, pine trees and mist. Anime background art for a historical strategy game, cel-shaded with painterly detail, late Qin / early Han dynasty China (around 206 BC), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Landscape 3:2, 1536x1024."
     }
   ]
 }

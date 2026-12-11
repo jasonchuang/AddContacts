@@ -10,6 +10,7 @@ const use = (id) => { TK.SCENARIO = TK.scenarioById(id); };
 const jump = (s, y, m) => { s.year = y; s.month = m; };
 
 test('被俘的君主：不能登用；斬首後由繼承人接任，釋放則回到本國；月底一定會被處置', () => {
+  use('-206');
   const s = E.newGame(null, 31);
   const fids = Object.keys(s.factions).filter((id) => { const f = s.factions[id]; return f.alive && !f.npc && !f.dormant && f.side !== 'axis' && E.citiesOf(s, id).length; });
   const [a, b] = fids;
@@ -40,17 +41,80 @@ test('被俘的君主：不能登用；斬首後由繼承人接任，釋放則�
 });
 
 test('劇本：兩個劇本都能開局，每個勢力有君主與城，AI 跑五年不出錯', () => {
-  assert.deepStrictEqual(TK.SCENARIOS.map((x) => x.id), ['-206', '-205', '-202']);
+  assert.deepStrictEqual(TK.SCENARIOS.map((x) => x.id), ['-210', '-207', '-206', '-205', '-202']);
   for (const sc of TK.SCENARIOS) {
     TK.SCENARIO = sc;
     const s = E.newGame(null, 7);
     for (const f of Object.values(s.factions)) {
+      if (f.dormant) { assert(s.generals[f.ruler].status === 'reserve', `${f.name} 未起兵`); continue; }
       assert(E.citiesOf(s, f.id).length > 0, `${sc.title} ${f.name}`);
       assert(s.generals[f.ruler].ruler);
     }
     for (let i = 0; i < 60 && !s.over; i++) E.endTurn(s);
     for (const c of Object.values(s.cities)) assert(Number.isFinite(c.troops) && c.troops >= 0);
   }
+});
+
+test('沙丘之變：始皇駕崩改立胡亥；各路義軍依史實時間起兵，義軍彼此休戰；選未起兵的勢力開局即起兵', () => {
+  use('-210');
+  const s = E.newGame(null, 11);
+  assert(!s.factions.han.alive && s.factions.han.dormant && s.generals.劉邦.status === 'reserve');
+  assert(Object.values(s.cities).every((c) => c.owner === 'qin'));
+  const seen = {};
+  for (let i = 0; i < 20 && !s.over; i++) {
+    for (const ev of E.endTurn(s)) seen[ev.id] = `${s.year}/${s.month}`;
+    if (s.year === -209 && s.month === 10) {
+      for (const f of ['zhangchu', 'han', 'chu', 'zhao', 'qi', 'yan']) assert(!s.factions[f].dormant, `${f} 應已起兵`);
+      assert.strictEqual(s.generals.劉邦.faction, 'han');
+      assert(['truce', 'alliance'].includes(TK.Diplomacy.stateOf(s, 'han', 'chu')), '義軍休戰');
+      assert.strictEqual(TK.Diplomacy.stateOf(s, 'han', 'qin'), 'war');
+    }
+  }
+  assert(seen.shaqiu && seen.dazexiang && seen.peigong && seen.kuaiji, JSON.stringify(seen));
+  assert.strictEqual(s.factions.qin.ruler, '胡亥');
+  assert.strictEqual(s.generals.扶蘇.status, 'dead');
+  // 玩家選沛公：開局即在沛起兵
+  const p = E.newGame('han', 3);
+  assert(p.factions.han.alive && !p.factions.han.dormant && p.cities.沛.owner === 'han' && !p.over);
+  assert.strictEqual(p.generals.樊噲.city, '沛');
+  E.endTurn(p);
+  assert(!p.over);
+  // 秦由玩家操作時，沙丘之變可選迎立扶蘇
+  const q = E.newGame('qin', 3);
+  TK.Events.run(q);
+  assert.deepStrictEqual(q.choices, ['shaqiu']);
+  TK.Events.choose(q, 'shaqiu', 1);
+  assert.strictEqual(q.factions.qin.ruler, '扶蘇');
+  assert.strictEqual(q.generals.趙高.status, 'dead');
+  assert.strictEqual(q.generals.蒙恬.status, 'active');
+});
+
+test('鉅鹿之戰：破釜沉舟、章邯降楚；沛公入咸陽後鴻門宴（玩家扮演楚可選誅殺沛公）；放走則分封、改稱漢', () => {
+  use('-207');
+  const s = E.newGame('han', 5);
+  for (let i = 0; i < 3; i++) E.endTurn(s);
+  assert.strictEqual(s.generals.王離.status, 'dead');
+  assert(s.events_done.polu !== undefined);
+  // 沛公入咸陽 → 鴻門宴（電腦楚照史實放走）→ 分封
+  Object.assign(s, { year: -207, month: 10 });
+  s.cities.咸陽.owner = 'han';
+  TK.Events.run(s);
+  assert(s.events_done.hongmen !== undefined);
+  assert.strictEqual(s.cities.咸陽.owner, 'chu');
+  assert.strictEqual(s.generals.劉邦.status, 'active');
+  E.endTurn(s);
+  assert.strictEqual(s.factions.han.name, '漢');
+  assert.strictEqual(s.factions.chu.name, '西楚');
+  // 玩家扮演楚：可以在宴上除掉劉邦
+  const c = E.newGame('chu', 5);
+  Object.assign(c, { year: -207, month: 10 });
+  c.cities.咸陽.owner = 'han';
+  TK.Events.run(c);
+  assert(c.choices.includes('hongmen'));
+  TK.Events.choose(c, 'hongmen', 1);
+  assert.strictEqual(c.generals.劉邦.status, 'dead');
+  assert(c.factions.han.alive && c.factions.han.ruler !== '劉邦');
+  assert.strictEqual(TK.Diplomacy.stateOf(c, 'han', 'chu'), 'war');
 });
 
 test('年份：西元前以「前」顯示，跨年遞減', () => {

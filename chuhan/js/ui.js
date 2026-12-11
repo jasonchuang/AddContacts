@@ -493,9 +493,10 @@
   function chooseFaction() {
     const sc = TK.SCENARIO;
     const cards = sc.factions.map((f) => {
-      const cities = sc.cities.filter((c) => c.owner === f.id);
-      const gens = sc.generals.filter((g) => g.faction === f.id).length;
-      const troops = cities.reduce((a, c) => a + c.troops, 0);
+      // 尚未起兵的勢力：顯示起兵地與起兵時兵力（選了就開局起兵）
+      const cities = f.dormant ? Object.keys(f.rise.cities).map((id) => sc.cities.find((c) => c.id === id)) : sc.cities.filter((c) => c.owner === f.id);
+      const gens = sc.generals.filter((g) => g.faction === f.id || g.reserveOf === f.id).length;
+      const troops = f.dormant ? Object.values(f.rise.cities).reduce((a, n) => a + n, 0) : cities.reduce((a, c) => a + c.troops, 0);
       const diff = troops >= 60000 ? 1 : troops >= 40000 ? 2 : troops >= 30000 ? 3 : troops >= 15000 ? 4 : 5;
       const ruler = Object.assign({ id: f.ruler }, sc.generals.find((g) => g.id === f.ruler));
       const army = Math.max(1, Math.min(4, Math.round(troops / 15000)));
@@ -504,7 +505,8 @@
           face(ruler, 'head', 0, 0, 'fc-face'),
           h('div', { class: 'fc-main' },
             h('div', { class: 'fc-name' }, f.name, h('span', { class: 'seal', style: `background:${f.color}` }, sealChar(f.ruler))),
-            h('div', { class: 'dim' }, `君主 ${f.ruler}｜${cities.map((c) => c.name).join('、') || '—'}`),
+            h('div', { class: 'dim' }, `君主 ${f.ruler}｜${f.dormant ? '起兵地 ' : ''}${cities.length > 6 ? `${cities.slice(0, 5).map((c) => c.name).join('、')}…等 ${cities.length} 城` : cities.map((c) => c.name).join('、') || '—'}`),
+            f.dormant && f.rise.when ? h('div', { class: 'dim' }, `史實 ${E.yearText(f.rise.when[0])}年${f.rise.when[1]}月起兵；選擇此勢力則開局即起兵`) : null,
             h('div', { class: 'dim' }, `武將 ${gens} 名｜兵 ${fmtW(troops)}`),
             h('div', { class: 'fc-diff' }, '難度 ', h('span', {}, '★'.repeat(diff) + '☆'.repeat(5 - diff)))),
           h('div', { class: 'fc-army' }, Array.from({ length: army }, () => svgNode(TK.Icons.unit('spear', f.color))))),

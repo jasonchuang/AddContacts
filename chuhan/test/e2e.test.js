@@ -64,10 +64,10 @@ async function openGeneral(p, name) {
 }
 // 主畫面的操作（改版面時只要改這幾個函式）
 const ui = {
-  // 標題 → 第一個劇本 → 勢力卡片 → 模式與難易度 → 出陣
-  async setup(p, faction, mode) {
+  // 標題 → 劇本（預設漢王之國）→ 勢力卡片 → 模式與難易度 → 出陣
+  async setup(p, faction, mode, scenario) {
     await p.click('.title-menu li:has-text("新遊戲")');
-    await p.click('.scard >> nth=0');
+    await p.click(`.scard:has-text("${scenario || '漢王之國'}")`);
     await p.click(`.fcard:has-text("${faction}")`);
     await p.click(`.seg button:has-text("${mode}")`);
     await p.click('.seg button:has-text("中等")');
@@ -101,7 +101,7 @@ function assert(c, msg) { if (!c) throw new Error(msg); }
 
 // ---------- 測試 ----------
 const tests = [];
-const test = (name, fn) => tests.push({ name, fn });
+const test = (name, fn) => { if (!process.env.ONLY || name.includes(process.env.ONLY)) tests.push({ name, fn }); };
 
 test('開新局：標題畫面不下載頭像，開局後可以下指令，沒有 JS 錯誤', async (b, base) => {
   const { ctx, p } = await open(b, base);
@@ -321,6 +321,40 @@ test('歷史劇本：開局事件以場景演出，可以一路按完並開始�
   assert(!p.errors.length, p.errors.join('\n'));
   await ctx.close();
   return sawScene;
+});
+
+test('沙丘之變：未起兵的沛公顯示起兵地；選了開局即在沛起兵；沙丘之變以場景演出', async (b, base) => {
+  for (const mobile of [false, true]) {
+    const { ctx, p } = await open(b, base, mobile);
+    await p.click('.title-menu li:has-text("新遊戲")');
+    await p.click('.scard:has-text("沙丘之變")');
+    const card = await p.textContent('.fcard:has-text("沛公")');
+    assert(card.includes('起兵地') && card.includes('沛'), `沛公卡片：${card}`);
+    await shot(p, mobile ? '10-沙丘之變勢力-手機' : '10-沙丘之變勢力');
+    await p.click('.fcard:has-text("沛公")');
+    await p.click('.seg button:has-text("歷史劇本")');
+    await p.click('.seg button:has-text("中等")');
+    await p.click('.setup-win .start');
+    let sawScene = false;
+    for (let i = 0; i < 200; i++) {
+      if (await p.$('.scene')) sawScene = true;
+      if (await p.$('#cmd-win li:has-text("開墾"):not(.off)') && !(await p.$('.scene'))) break;
+      await p.keyboard.press('Enter');
+      await p.waitForTimeout(120);
+    }
+    const s = await ui.state(p);
+    assert(sawScene, '沙丘之變沒有演出');
+    assert(s.cities.沛.owner === 'han', `沛屬於 ${s.cities.沛.owner}`);
+    assert(s.factions.han.alive && !s.over);
+    assert(s.generals.劉邦.city === '沛', `劉邦在 ${s.generals.劉邦.city}`);
+    if (mobile) {
+      const w = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      assert(w <= 1, `手機版橫向超出 ${w}px`);
+    }
+    await shot(p, mobile ? '11-沛縣起兵-手機' : '11-沛縣起兵');
+    assert(!p.errors.length, p.errors.join('\n'));
+    await ctx.close();
+  }
 });
 
 (async () => {

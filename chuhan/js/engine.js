@@ -79,13 +79,15 @@
       pending: [],
       scenario: sc.id || '190',
     };
-    for (const f of sc.factions) s.factions[f.id] = Object.assign({ alive: true }, f);
+    for (const f of sc.factions) s.factions[f.id] = Object.assign({ alive: !f.dormant }, f);
     for (const c of sc.cities) { s.cities[c.id] = c; mixOf(c); }
     for (const g of sc.generals) s.generals[g.id] = Object.assign({ acted: false, formerFaction: null }, g);
     for (const [a, b, st, months] of sc.relations || []) {
       if (TK.Diplomacy && s.factions[a] && s.factions[b]) TK.Diplomacy.setState(s, a, b, st, months || (st === 'truce' ? 12 : 0));
     }
     addLog(s, `${yearText(s.year)}年，${sc.title}。${sc.desc}`, 'sys');
+    // 玩家選了尚未起兵的勢力：開局就舉事
+    if (s.factions[playerFaction] && s.factions[playerFaction].dormant && TK.Events) TK.Events.rise(s, playerFaction);
     return s;
   }
 
@@ -937,14 +939,16 @@
   function checkEnd(s) {
     if (s.over) return s.over;
     const alive = Object.values(s.factions).filter((f) => f.alive);
-    if (s.player && s.factions[s.player] && !s.factions[s.player].alive) {
+    // 還有勢力沒起兵，或玩家勢力尚未起兵，都不算分出勝負
+    const waiting = Object.values(s.factions).some((f) => f.dormant);
+    if (s.player && s.factions[s.player] && !s.factions[s.player].alive && !s.factions[s.player].dormant) {
       s.over = { result: 'lose' };
       addLog(s, '我軍覆滅……', 'major', [s.player]);
-    } else if (s.player && Object.values(s.cities).every((c) => c.owner === s.player)) {
+    } else if (s.player && !waiting && Object.values(s.cities).every((c) => c.owner === s.player)) {
       s.over = { result: 'win' };
       addLog(s, `${s.factions[s.player].name}統一天下！`, 'major', [s.player]);
     } else if (!s.player || !s.factions[s.player]) {
-      if (alive.length === 1 && Object.values(s.cities).every((c) => c.owner === alive[0].id)) {
+      if (!waiting && alive.length === 1 && Object.values(s.cities).every((c) => c.owner === alive[0].id)) {
         s.over = { result: 'unified', faction: alive[0].id };
       }
     }

@@ -21,7 +21,9 @@
 
   // 姓氏（印章、旗號用）：複姓取兩字，其餘取第一個字
   const COMPOUND = ['夏侯', '諸葛', '司馬', '太史', '公孫', '皇甫', '令狐', '歐陽', '上官', '淳于', '東方', '慕容', '尉遲'];
-  TK.surname = (n) => (!n ? '' : COMPOUND.find((x) => n.startsWith(x)) || n.slice(0, 1));
+  // 秦王室與楚懷王：旗號用國名（胡亥、子嬰的「姓」並不是胡、子）
+  const SEAL = { 秦始皇: '秦', 胡亥: '秦', 子嬰: '秦', 扶蘇: '秦', 熊心: '楚' };
+  TK.surname = (n) => (!n ? '' : SEAL[n] || COMPOUND.find((x) => n.startsWith(x)) || n.slice(0, 1));
 
   function rgba(hex, a) {
     const n = parseInt(hex.slice(1), 16);
