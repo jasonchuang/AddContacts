@@ -146,10 +146,10 @@ fs.mkdirSync(siteScenes, { recursive: true });
 for (const rel of Object.values(sceneFiles)) fs.copyFileSync(path.join(root, rel), path.join(site, rel));
 let web = bundle('url');
 if (!release) {
-  // 預覽版：左下角標示，避免跟正式版搞混
+  // 預覽版：畫面上方標示 6 秒後淡出，避免跟正式版搞混又不擋住對話與城名
   const stamp = new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false }).replace(/:\d\d$/, '');
   web = web.replace('<title>', '<title>【預覽】')
-    .replace('</body>', `<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 ${stamp}</div>\n</body>`);
+    .replace('</body>', `<style>@keyframes pvfade{to{opacity:0;visibility:hidden}}</style><div style="position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:9999;padding:1px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:11px;opacity:.85;pointer-events:none;animation:pvfade .8s 6s forwards">預覽版 ${stamp}</div>\n</body>`);
 }
 fs.writeFileSync(path.join(site, 'index.html'), web);
 fs.writeFileSync(path.join(docs, '.nojekyll'), '');

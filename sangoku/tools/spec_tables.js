@@ -31,7 +31,7 @@ const DOCS = [
     [['schemeSuccess'], '主動計略成功時對敵傷害倍率'],
     [['schemeFail'], '主動計略失敗時我方損失倍率'],
     [['schemeMin', 'schemeMax'], '主動計略成功率上下限（智略越高越容易成功）'],
-    [['passiveScheme'], '智略 75 以上自動用計，或守方識破反擊時的倍率'],
+    [['passiveScheme'], '智略 75 以上自動用計（攻方，或守方智將主動設計）時的倍率'],
   ] },
   { key: 'units', title: '兵種', rows: [
     [['counter', 'countered'], '兵種相剋（槍剋騎、騎剋弩、弩剋槍）：剋制方、被剋方'],

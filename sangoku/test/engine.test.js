@@ -649,6 +649,8 @@ test('官職：任命軍師與太守、君主不能當軍師、太守增加收�
   assert(E.exec(s, 'liu', { type: 'appoint', role: 'strategist', city: '平原', target: '簡雍' }).ok);
   assert.strictEqual(E.strategistOf(s, 'liu').name, '簡雍');
   const c = s.cities['平原'];
+  assert.strictEqual(E.governorOf(s, c).name, '劉備', '開局君主所在城由君主兼任太守（#27）');
+  c.governor = null;
   const base = E.goldIncome(c, s);
   assert(E.exec(s, 'liu', { type: 'appoint', role: 'governor', city: '平原', target: '簡雍' }).ok);
   assert(E.goldIncome(c, s) > base, '太守應增加收入');
@@ -656,6 +658,29 @@ test('官職：任命軍師與太守、君主不能當軍師、太守增加收�
   s.generals['簡雍'].status = 'dead';
   assert.strictEqual(E.strategistOf(s, 'liu'), null);
   assert.strictEqual(E.governorOf(s, c), null);
+});
+
+test('霸業：開局就已達成的里程碑不再跳出（#27）', () => {
+  TK.SCENARIO = TK.scenarioById('197');
+  const s = E.newGame('cao', 5);
+  const n = Object.values(s.generals).filter((g) => g.faction === 'cao' && g.status === 'active').length;
+  assert(n >= 10 && s.hegemony.g10, '開局已有 10 人以上，g10 應先標記');
+  E.endTurn(s);
+  const fired = TK.Hegemony.monthTick(s);
+  assert(!fired.some((e) => /麾下武將 10/.test(JSON.stringify(e))));
+  TK.SCENARIO = TK.scenarioById('190');
+});
+
+test('事件順序：劇本自己的事件先於通用事件；煮酒論英雄要曹劉相鄰（#27）', () => {
+  TK.SCENARIO = TK.scenarioById('197');
+  const s = E.newGame('cao', 5);
+  s.month = 2;
+  s.events_done = {};
+  const fired = TK.Events.run(s);
+  assert(fired.length && fired[0].id === 'wancheng', fired.map((e) => e.id).join(','));
+  const heroes = TK.Events.EVENTS.find((e) => e.id === 'heroes');
+  assert.deepStrictEqual(heroes.cond.adjacent_factions, ['cao', 'liu']);
+  TK.SCENARIO = TK.scenarioById('190');
 });
 
 test('官職：電腦勢力自動任命軍師與太守', () => {

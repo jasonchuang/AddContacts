@@ -593,7 +593,7 @@
         zhanglu: { 漢中: '張魯 閻圃 張衛 楊松' },
       },
       free: { 襄陽: '諸葛亮 徐庶', 江陵: '龐統 魏延', 江夏: '甘寧', 柴桑: '魯肅' },
-      relations: [['cao', 'zhangxiu', 'truce', 3], ['yuanshu', 'lubu', 'war'], ['yuanshu', 'sun', 'war'], ['yuans', 'gongsun', 'war'], ['liu', 'lubu', 'truce', 12], ['liu', 'yuans', 'truce', 12]],
+      relations: [['cao', 'zhangxiu', 'truce', 3], ['cao', 'yuans', 'truce', 24], ['yuanshu', 'lubu', 'war'], ['yuanshu', 'sun', 'war'], ['yuans', 'gongsun', 'war'], ['liu', 'lubu', 'truce', 12], ['liu', 'yuans', 'truce', 12]],
       events: [
         {
           id: 'wancheng', title: '宛城之變',

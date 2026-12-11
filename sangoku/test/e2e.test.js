@@ -542,6 +542,55 @@ test('新手上手：劇本與勢力有新手推薦；劇情可全部略過；�
   await ctx.close();
 });
 
+test('試玩回報（#27）：197 曹操攻宛，單挑後仍可下令、兵種數合計等於總兵數、戰後有「繼續」按鈕、沒有橫向捲軸', async (b, base) => {
+  for (const mobile of [false, true]) {
+    const { ctx, p } = await open(b, base, mobile);
+    await ui.setup(p, '曹操軍', '歷史劇本', '宛城之戰');
+    for (let i = 0; i < 80; i++) {
+      if (await p.$('#cmd-win li:has-text("開墾"):not(.off)') && !(await p.$('.scene'))) break;
+      await p.keyboard.press('Enter');
+      await p.waitForTimeout(150);
+    }
+    // 直接從許昌出征宛：曹操＋許褚（單挑一定能選）
+    await p.evaluate(() => { const S = TK.UI.state(); S.relations = {}; TK.Diplomacy.setState(S, 'cao', 'zhangxiu', 'war'); TK.UI.render(); });
+    p.evaluate(() => { TK.UI.testBattle('許昌', '宛', ['曹操', '許褚'], 15600); });
+    await p.waitForSelector('.orders:not(.hidden)', { timeout: 15000 });
+    // 兵種數合計＝總兵數
+    const sums = await p.evaluate(() => [...document.querySelectorAll('.win.battle .side')].map((sd) => {
+      const n = (t) => { const m = t.replace(/,/g, '').match(/([\d.]+)(萬)?/); return m ? Math.round(parseFloat(m[1]) * (m[2] ? 10000 : 1)) : 0; };
+      const parts = [...sd.querySelectorAll('.mixline .chip')].reduce((a, c) => a + n(c.textContent), 0);
+      return [parts, n(sd.querySelector('.troops').textContent)];
+    }));
+    for (const [parts, tot] of sums) assert(Math.abs(parts - tot) <= 200 + tot * 0.01, `兵種合計 ${parts} 與總兵數 ${tot} 不符`);
+    assert(await p.$('.obtn.o-duel'), '沒有單挑按鈕');
+    await p.click('.obtn.o-duel');
+    await p.waitForSelector('.duel:not(.hidden)', { timeout: 5000 });
+    await shot(p, mobile ? '20m-單挑' : '20-單挑');
+    // 單挑標題不被血條擋住
+    const capOk = await p.evaluate(() => {
+      const cap = document.querySelector('.duel .dcap').getBoundingClientRect();
+      return [...document.querySelectorAll('.duel .dhp')].every((hp) => { const r = hp.getBoundingClientRect(); return r.right <= cap.left || r.left >= cap.right || r.bottom <= cap.top || r.top >= cap.bottom; });
+    });
+    assert(capOk, '一騎討標題被血條擋住');
+    await p.waitForSelector('.orders:not(.hidden), .stamp:not(.hidden)', { timeout: 30000 });
+    const after = await p.evaluate(() => ({ orders: !!document.querySelector('.orders:not(.hidden)'), result: !!document.querySelector('.stamp:not(.hidden)'), troops: TK.UI.state() && 1 }));
+    assert(after.orders || after.result, '單挑後沒有回到下令或結果');
+    if (after.orders) await p.click('.oauto');
+    await p.waitForSelector('.stamp:not(.hidden)', { timeout: 20000 });
+    await p.waitForTimeout(700); // 等印章的放大動畫結束
+    const scrollX = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1
+      || [...document.querySelectorAll('.win.battle')].some((w) => w.scrollWidth > w.clientWidth + 1 && getComputedStyle(w).overflowX !== 'hidden'));
+    assert(!scrollX, '戰鬥畫面出現橫向捲軸');
+    await shot(p, mobile ? '21m-戰後' : '21-戰後');
+    const btn = await p.$('.win.battle .btn-ff');
+    assert(btn && /繼續/.test(await btn.innerText()), '戰鬥結束後沒有「繼續」按鈕');
+    await btn.click();
+    await p.waitForSelector('.win.battle', { state: 'detached', timeout: 3000 });
+    assert(!p.errors.length, p.errors.join('\n'));
+    await ctx.close();
+  }
+});
+
 (async () => {
   const srv = await serve();
   const base = `http://localhost:${srv.address().port}`;

@@ -87,7 +87,7 @@
     },
     {
       id: 'heroes', title: '煮酒論英雄', historical: true, also: ['194', '197'],
-      cond: { from: [196, 6], until: [199, 12], alive: ['cao', 'liu'], general_faction: { 曹操: 'cao', 劉備: 'liu' }, not_state: ['cao', 'liu', 'war'], chance: 0.2 },
+      cond: { from: [196, 6], until: [199, 12], alive: ['cao', 'liu'], general_faction: { 曹操: 'cao', 劉備: 'liu' }, not_state: ['cao', 'liu', 'war'], adjacent_factions: ['cao', 'liu'], chance: 0.2 },
       effects: [{ do: 'relation', a: 'cao', b: 'liu', state: 'truce', months: 6 }, { do: 'gold', faction: 'liu', amount: 300 }],
       lines: [['曹操', '（指著青梅煮的酒）玄德，你遊歷四方，當世英雄是誰？'], ['劉備', '淮南袁術，兵糧足備，可為英雄？'], ['曹操', '冢中枯骨，我早晚擒之。'], ['劉備', '河北袁紹，四世三公？'], ['曹操', '色厲膽薄，好謀無斷，幹大事而惜身，見小利而忘命，不是英雄。'], ['曹操', '今天下英雄，唯使君與操耳。'], ['', '劉備大吃一驚，手中的筷子掉在地上。這時正好天上打雷。'], ['劉備', '（拾起筷子）聖人說「迅雷風烈必變」，一聲雷竟嚇成這樣……']],
     },
@@ -406,7 +406,8 @@
     // 190 劇本的歷史事件只在 190 劇本發生；其他劇本有各自的事件
     const sid = s.scenario || '190';
     const own = TK.scenarioById ? TK.scenarioById(sid).events || [] : [];
-    for (const ev of EVENTS.concat(own)) {
+    // 劇本自己的事件先播（例如宛城之變），通用事件在後
+    for (const ev of own.concat(EVENTS)) {
       if (ev.historical && !historical) continue;
       if (ev.historical && sid !== '190' && !own.includes(ev) && !(ev.also || []).includes(sid)) continue;
       if (ev.captive) continue;

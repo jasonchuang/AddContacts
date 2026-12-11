@@ -94,8 +94,20 @@
       const best = Object.values(s.generals).filter((g) => g.faction === f.id && g.status === 'active' && !g.ruler).sort((a, b) => b.int - a.int)[0];
       if (best) f.strategist = best.id;
     }
+    // 開局各城自動任命太守：君主在城就由君主兼任，否則用政務最高的武將（玩家之後可在「任命」更換）
+    for (const c of Object.values(s.cities)) {
+      if (!c.owner || c.governor) continue;
+      const here = Object.values(s.generals).filter((g) => g.faction === c.owner && g.status === 'active' && g.city === c.id);
+      const best = here.find((g) => g.ruler) || here.sort((x, y) => y.pol - x.pol)[0];
+      if (best) c.governor = best.id;
+    }
     for (const [a, b, st, months] of sc.relations || []) {
       if (TK.Diplomacy && s.factions[a] && s.factions[b]) TK.Diplomacy.setState(s, a, b, st, months || (st === 'truce' ? 12 : 0));
+    }
+    // 霸業里程碑：開局就已達成的不再發獎勵（避免武將減少後才跳出「麾下武將 10 人」）
+    if (TK.Hegemony && playerFaction && s.factions[playerFaction]) {
+      s.hegemony = s.hegemony || {};
+      for (const m of TK.Hegemony.milestones(s)) if (TK.Hegemony.progress(s, playerFaction, m) >= m.n) s.hegemony[m.id] = -1;
     }
     addLog(s, sc.id && sc.id !== '190' ? `${s.year}年，${sc.title}。${sc.desc}` : `${s.year}年，天下大亂，群雄並起。`, 'sys');
     return s;
@@ -895,8 +907,9 @@
     }
     if ((D.int >= 75 || ctx.skD.scheme > 0) && rand(s) < Math.max(0, (D.int - 60) / 200) + ctx.skD.scheme * 0.5) {
       lossA = Math.round(lossA * T.orders.passiveScheme);
-      ev = `${dName}識破敵計並反擊`; kind = 'scheme-d';
-      if (ctx.schemes++ < 2) lines.push(`${dName}識破敵計並反擊`);
+      // 守方智將主動設計（不是識破攻方的計略，攻方沒用計時也可能發生）
+      ev = `${dName}${ctx.dCmd ? `的${ctx.dCmd}` : ''}設下計謀，攻城軍陷入混亂`; kind = 'scheme-d';
+      if (ctx.schemes++ < 2) lines.push(ev);
     }
     let tac = null;
     if (tacEv) [ev, kind, tac] = tacEv;

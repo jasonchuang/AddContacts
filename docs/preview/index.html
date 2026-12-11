@@ -250,7 +250,7 @@ table.grid tr.sel td.hl { color: var(--hi); }
 @keyframes bannerIn { 0% { opacity: 0; transform: scale(.9) } 15% { opacity: 1; transform: none } 80% { opacity: 1 } 100% { opacity: 0 } }
 
 /* ---------- 戰鬥 ---------- */
-.battle { left: 40px; top: 40px; width: 1200px; height: 640px; z-index: 10; }
+.battle { left: 40px; top: 40px; width: 1200px; height: 640px; z-index: 10; overflow-x: hidden; }
 .battle .top { display: grid; grid-template-columns: 1fr 140px 1fr; align-items: center; }
 .battle .side { display: flex; gap: 14px; align-items: center; }
 .battle .side.right { flex-direction: row-reverse; text-align: right; }
@@ -446,7 +446,7 @@ body.mobile .alloc .row .btn { padding: 4px 8px; }
 body.mobile #banner .m { font-size: 48px; line-height: 56px; }
 
 /* 戰鬥 */
-body.mobile .battle { position: fixed !important; inset: 0 !important; width: auto !important; height: auto !important; border-radius: 0; padding: 8px; overflow: auto; }
+body.mobile .battle { position: fixed !important; inset: 0 !important; width: auto !important; height: auto !important; border-radius: 0; padding: 8px; overflow-x: hidden; overflow-y: auto; }
 body.mobile .battle .btitle { font-size: 22px; }
 body.mobile .battle .top { grid-template-columns: 1fr 36px 1fr; }
 body.mobile .battle .side { gap: 6px; align-items: flex-start; }
@@ -511,14 +511,16 @@ body.mobile .win-foot .act { font-size: 17px; white-space: nowrap; padding: 0 8p
 #city-win .mixrow { display: flex; gap: 12px; }
 
 /* ---------- 戰鬥指令列 ---------- */
-.battle .orders { position: absolute; left: 20px; right: 20px; bottom: 16px; z-index: 6; padding: 12px 14px; border-radius: 10px; background: rgba(248,241,223,.97); border: 2px solid var(--red); box-shadow: 0 8px 26px rgba(0,0,0,.3); animation: pop .25s ease-out both; }
+.battle .orders { position: absolute; left: 20px; right: 20px; bottom: 16px; z-index: 6; box-sizing: border-box; max-width: calc(100% - 40px); padding: 12px 14px; border-radius: 10px; background: rgba(248,241,223,.97); border: 2px solid var(--red); box-shadow: 0 8px 26px rgba(0,0,0,.3); animation: orders-in .25s ease-out both; }
+/* 下令列從下方滑入（不用放大的 pop，放大時會撐出橫向捲軸） */
+@keyframes orders-in { from { transform: translateY(16px); opacity: 0 } to { transform: none; opacity: 1 } }
 .battle .orders .otitle { font-family: Kai, Body; font-size: 22px; color: var(--red); margin-bottom: 8px; }
-.battle .orders .obtns { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-.battle .orders .obtn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; border: 1px solid var(--line); border-radius: 8px; background: #fbf6ea; cursor: pointer; font: inherit; color: var(--ink); }
+.battle .orders .obtns { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.battle .orders .obtn { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; overflow-wrap: anywhere; padding: 8px 6px; border: 1px solid var(--line); border-radius: 8px; background: #fbf6ea; cursor: pointer; font: inherit; color: var(--ink); }
 .battle .orders .obtn b { font-family: Kai, Body; font-size: 21px; font-weight: normal; }
 .battle .orders .obtn small { font-size: 12px; line-height: 16px; color: var(--dim); text-align: center; }
 .battle .orders .obtn:hover { border-color: var(--red); background: #fff1e0; }
-.battle .orders .o-chance { width: 100%; margin-bottom: 8px; flex-direction: row; justify-content: center; gap: 14px; border: 2px solid #d0661c; background: linear-gradient(#fff4e0, #ffe2bd); animation: chance-pulse 1.2s ease-in-out infinite; }
+.battle .orders .o-chance { width: 100%; box-sizing: border-box; flex-wrap: wrap; margin-bottom: 8px; flex-direction: row; justify-content: center; gap: 14px; border: 2px solid #d0661c; background: linear-gradient(#fff4e0, #ffe2bd); animation: chance-pulse 1.2s ease-in-out infinite; }
 .battle .orders .o-chance.o-ambush { border-color: #3d7a3d; background: linear-gradient(#f1f8e8, #d9ecc6); }
 .battle .orders .o-chance.o-flood { border-color: #2a6aa8; background: linear-gradient(#e8f3fc, #c9e2f6); }
 .battle .orders .o-chance small { color: #8a4a14; font-size: 13px; }
@@ -533,9 +535,9 @@ body.mobile .win-foot .act { font-size: 17px; white-space: nowrap; padding: 0 8p
 .battle .orders .o-assault b { color: #c0392b; } .battle .orders .o-hold b { color: #2f6db0; } .battle .orders .o-scheme b { color: #7b4fb0; }
 .battle .orders .o-duel b { color: #c97a10; } .battle .orders .o-retreat b { color: #5a5a5a; }
 .battle .orders .oauto { margin-top: 8px; width: 100%; height: 34px; border: 0; background: transparent; color: var(--dim); font: inherit; cursor: pointer; text-decoration: underline; }
-body.mobile .battle .orders { left: 6px; right: 6px; bottom: 6px; padding: 8px; position: fixed; }
+body.mobile .battle .orders { left: 6px; right: 6px; bottom: 6px; padding: 8px; position: fixed; max-width: calc(100vw - 12px); }
 body.mobile .battle .orders .otitle { font-size: 16px; }
-body.mobile .battle .orders .obtns { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+body.mobile .battle .orders .obtns { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 body.mobile .battle .orders .obtn b { font-size: 18px; }
 body.mobile .battle .orders .obtn small { font-size: 10px; line-height: 13px; }
 
@@ -746,7 +748,7 @@ body.mobile .battlefield.walled .units.right { right: 92px; }
 .battle .duel .dbody.mounted .u.pose img.flip { transform: scaleX(-1); }
 .battle .duel .arena { padding: 0 14% 18px; }
 body.mobile .battle .duel .dtop { padding: 8px 6px 0; gap: 4px; flex-wrap: wrap; }
-body.mobile .battle .duel .dtop .dcap { order: -1; width: 100%; text-align: center; margin: 0; }
+body.mobile .battle .duel .dtop .dcap { order: -1; width: 100%; text-align: center; margin: 0; line-height: 44px; height: 44px; flex: 0 0 100%; }
 body.mobile .battle .duel .dcard { width: calc(50% - 4px); padding: 6px; gap: 6px; }
 body.mobile .battle .duel .dcard.right { padding: 6px; }
 body.mobile .battle .duel .dhead { width: 44px; height: 44px; }
@@ -1019,7 +1021,7 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
       schemeSuccess: 1.9,      // 主動計略成功時對敵傷害倍率
       schemeFail: 1.2,         // 主動計略失敗時我方損失倍率
       schemeMin: 0.15, schemeMax: 0.85, // 主動計略成功率上下限
-      passiveScheme: 1.5,      // 智略 75 以上自動用計（或識破反擊）時的倍率
+      passiveScheme: 1.5,      // 智略 75 以上自動用計（攻方，或守方智將設計）時的倍率
     },
     units: {
       counter: 1.3, countered: 0.8, // 兵種相剋：剋制方、被剋方
@@ -2026,7 +2028,7 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
         zhanglu: { 漢中: '張魯 閻圃 張衛 楊松' },
       },
       free: { 襄陽: '諸葛亮 徐庶', 江陵: '龐統 魏延', 江夏: '甘寧', 柴桑: '魯肅' },
-      relations: [['cao', 'zhangxiu', 'truce', 3], ['yuanshu', 'lubu', 'war'], ['yuanshu', 'sun', 'war'], ['yuans', 'gongsun', 'war'], ['liu', 'lubu', 'truce', 12], ['liu', 'yuans', 'truce', 12]],
+      relations: [['cao', 'zhangxiu', 'truce', 3], ['cao', 'yuans', 'truce', 24], ['yuanshu', 'lubu', 'war'], ['yuanshu', 'sun', 'war'], ['yuans', 'gongsun', 'war'], ['liu', 'lubu', 'truce', 12], ['liu', 'yuans', 'truce', 12]],
       events: [
         {
           id: 'wancheng', title: '宛城之變',
@@ -2847,8 +2849,20 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
       const best = Object.values(s.generals).filter((g) => g.faction === f.id && g.status === 'active' && !g.ruler).sort((a, b) => b.int - a.int)[0];
       if (best) f.strategist = best.id;
     }
+    // 開局各城自動任命太守：君主在城就由君主兼任，否則用政務最高的武將（玩家之後可在「任命」更換）
+    for (const c of Object.values(s.cities)) {
+      if (!c.owner || c.governor) continue;
+      const here = Object.values(s.generals).filter((g) => g.faction === c.owner && g.status === 'active' && g.city === c.id);
+      const best = here.find((g) => g.ruler) || here.sort((x, y) => y.pol - x.pol)[0];
+      if (best) c.governor = best.id;
+    }
     for (const [a, b, st, months] of sc.relations || []) {
       if (TK.Diplomacy && s.factions[a] && s.factions[b]) TK.Diplomacy.setState(s, a, b, st, months || (st === 'truce' ? 12 : 0));
+    }
+    // 霸業里程碑：開局就已達成的不再發獎勵（避免武將減少後才跳出「麾下武將 10 人」）
+    if (TK.Hegemony && playerFaction && s.factions[playerFaction]) {
+      s.hegemony = s.hegemony || {};
+      for (const m of TK.Hegemony.milestones(s)) if (TK.Hegemony.progress(s, playerFaction, m) >= m.n) s.hegemony[m.id] = -1;
     }
     addLog(s, sc.id && sc.id !== '190' ? `${s.year}年，${sc.title}。${sc.desc}` : `${s.year}年，天下大亂，群雄並起。`, 'sys');
     return s;
@@ -3648,8 +3662,9 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
     }
     if ((D.int >= 75 || ctx.skD.scheme > 0) && rand(s) < Math.max(0, (D.int - 60) / 200) + ctx.skD.scheme * 0.5) {
       lossA = Math.round(lossA * T.orders.passiveScheme);
-      ev = `${dName}識破敵計並反擊`; kind = 'scheme-d';
-      if (ctx.schemes++ < 2) lines.push(`${dName}識破敵計並反擊`);
+      // 守方智將主動設計（不是識破攻方的計略，攻方沒用計時也可能發生）
+      ev = `${dName}${ctx.dCmd ? `的${ctx.dCmd}` : ''}設下計謀，攻城軍陷入混亂`; kind = 'scheme-d';
+      if (ctx.schemes++ < 2) lines.push(ev);
     }
     let tac = null;
     if (tacEv) [ev, kind, tac] = tacEv;
@@ -4664,7 +4679,7 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
     },
     {
       id: 'heroes', title: '煮酒論英雄', historical: true, also: ['194', '197'],
-      cond: { from: [196, 6], until: [199, 12], alive: ['cao', 'liu'], general_faction: { 曹操: 'cao', 劉備: 'liu' }, not_state: ['cao', 'liu', 'war'], chance: 0.2 },
+      cond: { from: [196, 6], until: [199, 12], alive: ['cao', 'liu'], general_faction: { 曹操: 'cao', 劉備: 'liu' }, not_state: ['cao', 'liu', 'war'], adjacent_factions: ['cao', 'liu'], chance: 0.2 },
       effects: [{ do: 'relation', a: 'cao', b: 'liu', state: 'truce', months: 6 }, { do: 'gold', faction: 'liu', amount: 300 }],
       lines: [['曹操', '（指著青梅煮的酒）玄德，你遊歷四方，當世英雄是誰？'], ['劉備', '淮南袁術，兵糧足備，可為英雄？'], ['曹操', '冢中枯骨，我早晚擒之。'], ['劉備', '河北袁紹，四世三公？'], ['曹操', '色厲膽薄，好謀無斷，幹大事而惜身，見小利而忘命，不是英雄。'], ['曹操', '今天下英雄，唯使君與操耳。'], ['', '劉備大吃一驚，手中的筷子掉在地上。這時正好天上打雷。'], ['劉備', '（拾起筷子）聖人說「迅雷風烈必變」，一聲雷竟嚇成這樣……']],
     },
@@ -4983,7 +4998,8 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
     // 190 劇本的歷史事件只在 190 劇本發生；其他劇本有各自的事件
     const sid = s.scenario || '190';
     const own = TK.scenarioById ? TK.scenarioById(sid).events || [] : [];
-    for (const ev of EVENTS.concat(own)) {
+    // 劇本自己的事件先播（例如宛城之變），通用事件在後
+    for (const ev of own.concat(EVENTS)) {
       if (ev.historical && !historical) continue;
       if (ev.historical && sid !== '190' && !own.includes(ev) && !(ev.also || []).includes(sid)) continue;
       if (ev.captive) continue;
@@ -7732,8 +7748,8 @@ function svg(g, color, mode, t) {
     m.render = () => {
       ul.replaceChildren(...items.map((it, i) => h('li', {
         class: (i === m.index ? 'sel ' : '') + (it.off ? 'off' : ''),
-        // 只有真的滑鼠移入才重畫；觸控時重畫會把點到的元素換掉，造成要點兩次（#20）
-        onpointerenter: (e) => { if (e.pointerType === 'mouse' && m.index !== i) { m.index = i; m.render(); } },
+        // 滑鼠移入只換醒目標示、不重畫：重畫會把正要點的元素換掉，造成要點兩次（#20 #27）
+        onpointerenter: (e) => { if (e.pointerType === 'mouse' && m.index !== i) { m.index = i; [...ul.children].forEach((li, k) => li.classList.toggle('sel', k === i)); } },
         onclick: () => { m.index = i; m.choose(); },
       }, menuIcon(it), h('span', { class: 'lbl' }, it.label), it.hint ? h('span', { class: 'hint' }, it.hint) : null)));
     };
@@ -7779,7 +7795,8 @@ function svg(g, color, mode, t) {
   // 表格選擇；multi 時可勾選多列
   function tableWin(title, cols, rows, onPick, opts) {
     opts = opts || {};
-    const el = h('div', { class: 'win pop' }, h('h3', {}, title));
+    const el = h('div', { class: 'win pop' }, h('h3', {}, title),
+      opts.multi ? h('div', { class: 'dim multi-hint' }, `點一下勾選或取消（●）${opts.max ? `，最多 ${opts.max} 名` : ''}；選好後按下方「決定」。`) : null);
     const win = { el, index: Math.max(0, rows.findIndex((r) => !r.off)), marks: new Set(opts.marks || []) };
     const side = opts.side ? h('div', { class: 'side-card' }) : null;
     const table = h('table', { class: 'grid' });
@@ -7824,7 +7841,7 @@ function svg(g, color, mode, t) {
       }, c.label, sort.col === ci ? h('span', { class: 'sarrow' }, sort.dir > 0 ? '▲' : '▼') : null)));
       const trs = rows.map((r, i) => h('tr', {
         class: (i === win.index ? 'sel ' : '') + (r.off ? 'off' : ''),
-        onpointerenter: (e) => { if (e.pointerType === 'mouse' && win.index !== i) { win.index = i; render(); } },
+        onpointerenter: (e) => { if (e.pointerType === 'mouse' && win.index !== i) { win.index = i; hover(); } },
         onclick: () => { win.index = i; choose(); },
       }, r.cells.map((v, ci) => h('td', { class: (cols[ci].hl ? 'hl ' : '') + (opts.multi && ci === 0 && win.marks.has(i) ? 'mark' : '') },
         opts.multi && ci === 0 ? [win.marks.has(i) ? '●' : '○', v] : v))));
@@ -7836,6 +7853,12 @@ function svg(g, color, mode, t) {
       table.replaceChildren(head, ...trs);
       const selTr = table.querySelectorAll('tr')[win.index + 1];
       if (selTr && selTr.scrollIntoView) selTr.scrollIntoView({ block: 'nearest' });
+      if (side && rows[win.index]) side.replaceChildren(opts.side(rows[win.index]));
+      if (info) info.textContent = rows[win.index] ? opts.info(rows[win.index], win) : '';
+    };
+    // 滑鼠移入：只換醒目標示與側欄，不重建表格、不捲動（否則點擊會落空，要點兩次）
+    const hover = () => {
+      table.querySelectorAll('tr').forEach((tr, k) => { if (k) tr.classList.toggle('sel', k - 1 === win.index); });
       if (side && rows[win.index]) side.replaceChildren(opts.side(rows[win.index]));
       if (info) info.textContent = rows[win.index] ? opts.info(rows[win.index], win) : '';
     };
@@ -7921,7 +7944,7 @@ function svg(g, color, mode, t) {
     const render = () => {
       box.replaceChildren(...rows.map((r, i) => h('div', {
         class: 'row' + (i === win.index ? ' sel' : ''),
-        onpointerenter: (e) => { if (e.pointerType === 'mouse' && win.index !== i) { win.index = i; render(); } },
+        onpointerenter: (e) => { if (e.pointerType === 'mouse' && win.index !== i) { win.index = i; hover(); } },
       }, r.icon ? h('img', { src: r.icon }) : h('span', {}, ''), h('span', {}, r.label),
       h('span', {}, h('span', { class: 'btn', onclick: () => adj(i, -(r.step || 500)) }, '◀'), ' ', h('span', { class: 'btn', onclick: () => adj(i, r.step || 500) }, '▶'), ' ',
         // 「全」一定設為最大值（重複按不會歸零）；歸零用「零」
@@ -8171,19 +8194,22 @@ function svg(g, color, mode, t) {
     const ruler = S.generals[S.factions[fid].ruler];
     busy = true;
     renderCmd(); // 開場對話與事件播放時，指令先鎖住
+    holdStatus = true;
     const opening = TK.Events ? TK.Events.run(S) : [];
     banner().then(async () => {
       // 開場對話不擋住操作（不必先點掉訊息才能下指令）
       say(ruler, '天下大亂，正是英雄用武之時。諸位，隨我平定四方！', { wait: true });
       const adv = advisor();
-      if (adv && adv !== ruler) say(adv, '主公，請在地圖上點選城市，再按右下的指令按鈕；武將卡片可以點開看詳細資料。', { wait: true });
+      if (adv && adv !== ruler) say(adv, `主公，請在地圖上點選城市，再按${document.body.classList.contains('mobile') ? '地圖下方' : '右下'}的指令按鈕；武將卡片可以點開看詳細資料。`, { wait: true });
       await playEvents(opening);
       busy = false;
+      holdStatus = false;
       render();
     });
   }
 
   function enterGame() {
+    holdStatus = false;
     closeAll();
     if (TK.Music) TK.Music.play('domestic');
     $('title').classList.add('hidden');
@@ -8220,7 +8246,10 @@ function svg(g, color, mode, t) {
   $('msg-win').append(h('button', { class: 'msg-hide', title: '隱藏訊息框（M）', onclick: (e) => { e.stopPropagation(); toggleMsg(); } }, '×'));
   $('map-win').append(h('button', { class: 'msg-show', title: '顯示訊息框（M）', onclick: (e) => { e.stopPropagation(); toggleMsg(); } }, '訊息 ▴'));
 
+  // 換月結算後、劇情與戰鬥演出完之前，頂部數字維持演出前的樣子（避免先看到結果）
+  let holdStatus = false;
   function renderStatus() {
+    if (holdStatus && $('status').childElementCount) return;
     const f = S.factions[S.player];
     const p = E.powerOf(S, S.player);
     const hov = hovered && S.cities[hovered];
@@ -8503,14 +8532,9 @@ function svg(g, color, mode, t) {
     if (cmd.type === 'move') animMarch([{ from: cmd.city, to: cmd.dest, color: fColor(S.player), kind: 'move' }]);
     if (r.live) {
       const ctx = r.live;
-      const view = {
-        city: ctx.city.id, frames: ctx.frames, lines: ctx.lines, result: null, summary: '',
-        atk: { faction: ctx.atk.faction, name: ctx.aName, commander: ctx.aCmd, generals: ctx.atk.generals.map((g) => g.name), troops: ctx.A0, units: ctx.aUnits },
-        def: { faction: ctx.defOwner, name: ctx.dName, commander: ctx.dCmd, generals: ctx.defGens.map((g) => g.name), troops: ctx.D0, units: ctx.dUnits },
-      };
       busy = true;
       animMarch([{ from: ctx.atk.from, to: ctx.city.id, color: fColor(S.player), won: false }])
-        .then(() => playBattle(view, ctx))
+        .then(() => playLive(ctx))
         .then(() => (S.cities[ctx.city.id].owner === S.player ? (renderMap(ghostState({ [ctx.city.id]: view.def.faction })), animCapture(ctx.city.id, fColor(S.player))) : null))
         .then(() => { busy = false; render(); rulerCaptiveFlow(checkOver); });
       return r;
@@ -9077,7 +9101,8 @@ function svg(g, color, mode, t) {
         if (onStage.right === name) return 'right';
         const side = !onStage.left ? 'left' : !onStage.right ? 'right' : (lastSide === 'left' ? 'right' : 'left');
         onStage[side] = name;
-        const g = S.generals[name];
+        // 不在這個劇本名單裡的人物（例如袁術稱帝的閻象），到其他劇本找他的資料來畫頭像
+        const g = S.generals[name] || (TK.SCENARIOS || []).reduce((f, sc) => f || (sc.generals || []).find((x) => x.name === name), null);
         actors[side].replaceChildren(g ? face(g, 'full', 0, 0, 'sc-face') : h('div', { class: 'sc-noface' }, name.slice(0, 1)));
         actors[side].classList.remove('enter'); void actors[side].offsetWidth; actors[side].classList.add('enter');
         return side;
@@ -9293,6 +9318,7 @@ function svg(g, color, mode, t) {
     for (const [id, c] of Object.entries(S.cities)) owners0[id] = c.owner;
     E.onBattle = (r) => { all.push(r); if (r.atk.faction === S.player || r.def.faction === S.player) battles.push(r); };
     let fired = [];
+    holdStatus = true;
     try { fired = E.endTurn(S) || []; } finally { E.onBattle = null; }
     // 地圖上演出本月各勢力的行軍與攻城（同一座城只演一次，最多 8 場）
     const seen = new Set();
@@ -9312,6 +9338,7 @@ function svg(g, color, mode, t) {
     await playEvents(fired);
     if (!S.over) await proposals();
     busy = false;
+    holdStatus = false;
     render();
     if (checkOver()) return;
     const adv = advisor();
@@ -9431,6 +9458,15 @@ function svg(g, color, mode, t) {
   }
 
   // 戰場背景依城市地形選擇
+  // 玩家手動指揮的戰鬥：把 battleStart 的 ctx 包成戰鬥畫面要的資料
+  function playLive(ctx) {
+    const view = {
+      city: ctx.city.id, frames: ctx.frames, lines: ctx.lines, result: null, summary: '',
+      atk: { faction: ctx.atk.faction, name: ctx.aName, commander: ctx.aCmd, generals: ctx.atk.generals.map((g) => g.name), troops: ctx.A0, units: ctx.aUnits },
+      def: { faction: ctx.defOwner, name: ctx.dName, commander: ctx.dCmd, generals: ctx.defGens.map((g) => g.name), troops: ctx.D0, units: ctx.dUnits },
+    };
+    return playBattle(view, ctx);
+  }
   function playBattle(r, live) {
     return new Promise((resolve) => {
       closeAll();
@@ -9440,11 +9476,18 @@ function svg(g, color, mode, t) {
         const g = S.generals[info.commander];
         const num = h('div', { class: 'troops' }, fmt(info.troops));
         const bar = h('div', { style: `width:100%;background:${right ? dCol : aCol}` });
-        const mix = h('div', { class: 'mixline' }, ...UK.filter((k) => (info.units || {})[k] > 0).map((k) =>
-          h('span', { class: 'chip' }, svgNode(TK.Icons.unit(k, right ? dCol : aCol)), fmtW(info.units[k]))));
+        // 兵種數：開戰時依總兵數換算，戰鬥中隨損失一起減少（三項合計＝總兵數）
+        const kinds = UK.filter((k) => (info.units || {})[k] > 0);
+        const cnt = {};
+        const mix = h('div', { class: 'mixline' }, ...kinds.map((k) => {
+          cnt[k] = h('span', {});
+          return h('span', { class: 'chip' }, svgNode(TK.Icons.unit(k, right ? dCol : aCol)), cnt[k]);
+        }));
+        const setMix = (cur) => { const m = E.scaleMix(info.units || { spear: cur }, cur); for (const k of kinds) cnt[k].textContent = fmtW(m[k]); };
+        setMix(info.troops);
         const el = h('div', { class: 'side' + (right ? ' right' : '') }, g ? face(g, 'head', 36, 36) : h('div', { class: 'face guard', style: `--c:${dCol}` }, '守'),
           h('div', { style: 'flex:1' }, h('div', { class: 'hi' }, `${info.name}${right ? '（守）' : '（攻）'}`), h('div', { class: 'dim' }, info.generals.length ? info.generals.join('・') : '守軍'), mix, num, h('div', { class: 'hp' }, bar)));
-        return { el, num, bar };
+        return { el, num, bar, setMix };
       };
       const A = side(r.atk, false), D = side(r.def, true);
       const resultEl = h('div', { class: 'stamp hidden' });
@@ -9480,15 +9523,17 @@ function svg(g, color, mode, t) {
       // 戰場插圖（scenes/field_*.jpg、wall*.png；沒有時用 CSS 畫的背景）
       const art = TK.SCENE_FILES || {};
       const cityObj = S.cities[r.city];
-      const terrain = [12, 1, 2].includes(S.month) ? 'snow' : E.terrainOf(r.city);
+      const terrain = [11, 12].includes(S.month) ? 'snow' : E.terrainOf(r.city);
       const fieldArt = art['field_' + terrain] || art.field_plain;
       const wallArt = cityObj && cityObj.defense < 300 ? (art.wall_damaged || art.wall) : art.wall;
       const wall = h('div', { class: 'bwall' + (wallArt ? ' art' : '') }, wallArt ? h('img', { src: wallArt, alt: '' }) : null,
         h('span', { class: 'bflag', style: `background:${r.def.faction ? dCol : '#8a7a5c'}` }, r.def.faction ? TK.surname(S.factions[r.def.faction].ruler) : '守'));
       const field = h('div', { class: 'battlefield' + (fieldArt ? ' art' : '') + (wallArt ? ' walled' : ''), style: fieldArt ? `background-image:url("${fieldArt}")` : '' }, h('div', { class: 'bsky' }), wall, UA.wrap, UD.wrap, fx);
+      // 快轉鈕：演出中按下直接打完；打完後變成「繼續」，按下回到地圖（手機沒有 Esc，一定要有按鈕）
+      const ffBtn = h('button', { class: 'btn-ff', onclick: (e) => { e.stopPropagation(); if (done) close(); else finish(); } }, '快轉 ▶▶');
+      const ffHint = h('span', { class: 'dim' }, 'Esc：快轉　');
       const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${r.city || ''}攻防戰`), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl, duelEl,
-        h('div', { class: 'info bskip' }, h('span', { class: 'dim' }, 'Esc：快轉　'),
-          h('button', { class: 'btn-ff', onclick: (e) => { e.stopPropagation(); if (!done && !awaiting) finish(); } }, '快轉 ▶▶')));
+        h('div', { class: 'info bskip' }, ffHint, ffBtn));
       const shade = h('div', { class: 'shade' });
       $('layer').append(shade, box);
       // 點戰場不會快轉（容易誤觸）；快轉只能按「快轉」或 Esc
@@ -9502,6 +9547,7 @@ function svg(g, color, mode, t) {
             u.classList.toggle('fallen', fall);
           });
           ui.num.textContent = fmt(cur);
+          ui.setMix(cur);
           ui.bar.style.width = `${init ? Math.max(0, 100 * cur / init) : 0}%`;
         };
         setSide(UA, f.a, r.atk.troops, A);
@@ -9588,7 +9634,9 @@ function svg(g, color, mode, t) {
         awaiting = false;
         orderBar.classList.add('hidden');
         SND.ok();
-        for (let k = 0; k < TK.TUNING.battle.phaseRounds && !live.result; k++) {
+        // 單挑只打單挑與第一回合，之後再請玩家下令（不會一路自動打完）
+        const rounds = order === 'duel' ? 1 : TK.TUNING.battle.phaseRounds;
+        for (let k = 0; k < rounds && !live.result; k++) {
           const o = k === 0 ? order : (order === 'assault' || order === 'hold' ? order : 'normal');
           E.battleRound(S, live, o);
           if (o === 'retreat') break;
@@ -9616,7 +9664,10 @@ function svg(g, color, mode, t) {
           h('button', { class: 'oauto', onclick: (e) => { e.stopPropagation(); finish(); } }, '交給部將（自動打完）'));
         orderBar.classList.remove('hidden');
       };
+      let closed = false;
       const close = () => {
+        if (closed) return;
+        closed = true;
         clearTimeout(timer);
         battleKey = null;
         if (TK.Music) TK.Music.play('domestic');
@@ -9646,6 +9697,9 @@ function svg(g, color, mode, t) {
         if (good) SND.win(); else SND.lose();
         const extra = r.lines.filter((l) => /被俘|逃往|獲救/.test(l)).slice(0, 3).join('　');
         say(null, r.summary + (extra ? `\n${extra}` : ''));
+        ffBtn.textContent = '繼續 ▶';
+        ffBtn.classList.add('primary');
+        ffHint.textContent = '';
         battleKey = (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { close(); return true; } return false; };
         setTimeout(() => box.addEventListener('click', close), 200);
       };
@@ -9744,13 +9798,19 @@ function svg(g, color, mode, t) {
 
   bind();
   // 供自動測試直接播放戰鬥畫面
-  TK.UI = { concernsPlayer: (ev) => concernsPlayer(ev), playBattle, rulerCaptiveFlow, animMarch, ghostState, render: () => render(), state: () => S };
+  // 測試用：從 from 城派指定武將與兵力手動進攻 to 城
+  function testBattle(from, to, names, troops) {
+    const c = S.cities[from];
+    const atk = { faction: S.player, from, generals: names.map((n) => S.generals[n]), troops, train: c.train, units: E.scaleMix(E.mixOf(c), troops) };
+    return playLive(E.battleStart(S, atk, to, { interactive: true }));
+  }
+  TK.UI = { concernsPlayer: (ev) => concernsPlayer(ev), playBattle, testBattle, rulerCaptiveFlow, animMarch, ghostState, render: () => render(), state: () => S };
   const start = () => showTitle();
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('24px Kai'), document.fonts.load('16px Body')]).then(start, start);
   else start();
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
-<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/12/11 17:28</div>
+<style>@keyframes pvfade{to{opacity:0;visibility:hidden}}</style><div style="position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:9999;padding:1px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:11px;opacity:.85;pointer-events:none;animation:pvfade .8s 6s forwards">預覽版 2026/12/11 21:18</div>
 </body>
 </html>

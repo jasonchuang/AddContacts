@@ -25,7 +25,7 @@
       schemeSuccess: 1.9,      // 主動計略成功時對敵傷害倍率
       schemeFail: 1.2,         // 主動計略失敗時我方損失倍率
       schemeMin: 0.15, schemeMax: 0.85, // 主動計略成功率上下限
-      passiveScheme: 1.5,      // 智略 75 以上自動用計（或識破反擊）時的倍率
+      passiveScheme: 1.5,      // 智略 75 以上自動用計（攻方，或守方智將設計）時的倍率
     },
     units: {
       counter: 1.3, countered: 0.8, // 兵種相剋：剋制方、被剋方

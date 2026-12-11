@@ -221,8 +221,8 @@
     m.render = () => {
       ul.replaceChildren(...items.map((it, i) => h('li', {
         class: (i === m.index ? 'sel ' : '') + (it.off ? 'off' : ''),
-        // 只有真的滑鼠移入才重畫；觸控時重畫會把點到的元素換掉，造成要點兩次（#20）
-        onpointerenter: (e) => { if (e.pointerType === 'mouse' && m.index !== i) { m.index = i; m.render(); } },
+        // 滑鼠移入只換醒目標示、不重畫：重畫會把正要點的元素換掉，造成要點兩次（#20 #27）
+        onpointerenter: (e) => { if (e.pointerType === 'mouse' && m.index !== i) { m.index = i; [...ul.children].forEach((li, k) => li.classList.toggle('sel', k === i)); } },
         onclick: () => { m.index = i; m.choose(); },
       }, menuIcon(it), h('span', { class: 'lbl' }, it.label), it.hint ? h('span', { class: 'hint' }, it.hint) : null)));
     };
@@ -268,7 +268,8 @@
   // 表格選擇；multi 時可勾選多列
   function tableWin(title, cols, rows, onPick, opts) {
     opts = opts || {};
-    const el = h('div', { class: 'win pop' }, h('h3', {}, title));
+    const el = h('div', { class: 'win pop' }, h('h3', {}, title),
+      opts.multi ? h('div', { class: 'dim multi-hint' }, `點一下勾選或取消（●）${opts.max ? `，最多 ${opts.max} 名` : ''}；選好後按下方「決定」。`) : null);
     const win = { el, index: Math.max(0, rows.findIndex((r) => !r.off)), marks: new Set(opts.marks || []) };
     const side = opts.side ? h('div', { class: 'side-card' }) : null;
     const table = h('table', { class: 'grid' });
@@ -313,7 +314,7 @@
       }, c.label, sort.col === ci ? h('span', { class: 'sarrow' }, sort.dir > 0 ? '▲' : '▼') : null)));
       const trs = rows.map((r, i) => h('tr', {
         class: (i === win.index ? 'sel ' : '') + (r.off ? 'off' : ''),
-        onpointerenter: (e) => { if (e.pointerType === 'mouse' && win.index !== i) { win.index = i; render(); } },
+        onpointerenter: (e) => { if (e.pointerType === 'mouse' && win.index !== i) { win.index = i; hover(); } },
         onclick: () => { win.index = i; choose(); },
       }, r.cells.map((v, ci) => h('td', { class: (cols[ci].hl ? 'hl ' : '') + (opts.multi && ci === 0 && win.marks.has(i) ? 'mark' : '') },
         opts.multi && ci === 0 ? [win.marks.has(i) ? '●' : '○', v] : v))));
@@ -325,6 +326,12 @@
       table.replaceChildren(head, ...trs);
       const selTr = table.querySelectorAll('tr')[win.index + 1];
       if (selTr && selTr.scrollIntoView) selTr.scrollIntoView({ block: 'nearest' });
+      if (side && rows[win.index]) side.replaceChildren(opts.side(rows[win.index]));
+      if (info) info.textContent = rows[win.index] ? opts.info(rows[win.index], win) : '';
+    };
+    // 滑鼠移入：只換醒目標示與側欄，不重建表格、不捲動（否則點擊會落空，要點兩次）
+    const hover = () => {
+      table.querySelectorAll('tr').forEach((tr, k) => { if (k) tr.classList.toggle('sel', k - 1 === win.index); });
       if (side && rows[win.index]) side.replaceChildren(opts.side(rows[win.index]));
       if (info) info.textContent = rows[win.index] ? opts.info(rows[win.index], win) : '';
     };
@@ -410,7 +417,7 @@
     const render = () => {
       box.replaceChildren(...rows.map((r, i) => h('div', {
         class: 'row' + (i === win.index ? ' sel' : ''),
-        onpointerenter: (e) => { if (e.pointerType === 'mouse' && win.index !== i) { win.index = i; render(); } },
+        onpointerenter: (e) => { if (e.pointerType === 'mouse' && win.index !== i) { win.index = i; hover(); } },
       }, r.icon ? h('img', { src: r.icon }) : h('span', {}, ''), h('span', {}, r.label),
       h('span', {}, h('span', { class: 'btn', onclick: () => adj(i, -(r.step || 500)) }, '◀'), ' ', h('span', { class: 'btn', onclick: () => adj(i, r.step || 500) }, '▶'), ' ',
         // 「全」一定設為最大值（重複按不會歸零）；歸零用「零」
@@ -660,19 +667,22 @@
     const ruler = S.generals[S.factions[fid].ruler];
     busy = true;
     renderCmd(); // 開場對話與事件播放時，指令先鎖住
+    holdStatus = true;
     const opening = TK.Events ? TK.Events.run(S) : [];
     banner().then(async () => {
       // 開場對話不擋住操作（不必先點掉訊息才能下指令）
       say(ruler, '天下大亂，正是英雄用武之時。諸位，隨我平定四方！', { wait: true });
       const adv = advisor();
-      if (adv && adv !== ruler) say(adv, '主公，請在地圖上點選城市，再按右下的指令按鈕；武將卡片可以點開看詳細資料。', { wait: true });
+      if (adv && adv !== ruler) say(adv, `主公，請在地圖上點選城市，再按${document.body.classList.contains('mobile') ? '地圖下方' : '右下'}的指令按鈕；武將卡片可以點開看詳細資料。`, { wait: true });
       await playEvents(opening);
       busy = false;
+      holdStatus = false;
       render();
     });
   }
 
   function enterGame() {
+    holdStatus = false;
     closeAll();
     if (TK.Music) TK.Music.play('domestic');
     $('title').classList.add('hidden');
@@ -709,7 +719,10 @@
   $('msg-win').append(h('button', { class: 'msg-hide', title: '隱藏訊息框（M）', onclick: (e) => { e.stopPropagation(); toggleMsg(); } }, '×'));
   $('map-win').append(h('button', { class: 'msg-show', title: '顯示訊息框（M）', onclick: (e) => { e.stopPropagation(); toggleMsg(); } }, '訊息 ▴'));
 
+  // 換月結算後、劇情與戰鬥演出完之前，頂部數字維持演出前的樣子（避免先看到結果）
+  let holdStatus = false;
   function renderStatus() {
+    if (holdStatus && $('status').childElementCount) return;
     const f = S.factions[S.player];
     const p = E.powerOf(S, S.player);
     const hov = hovered && S.cities[hovered];
@@ -992,14 +1005,9 @@
     if (cmd.type === 'move') animMarch([{ from: cmd.city, to: cmd.dest, color: fColor(S.player), kind: 'move' }]);
     if (r.live) {
       const ctx = r.live;
-      const view = {
-        city: ctx.city.id, frames: ctx.frames, lines: ctx.lines, result: null, summary: '',
-        atk: { faction: ctx.atk.faction, name: ctx.aName, commander: ctx.aCmd, generals: ctx.atk.generals.map((g) => g.name), troops: ctx.A0, units: ctx.aUnits },
-        def: { faction: ctx.defOwner, name: ctx.dName, commander: ctx.dCmd, generals: ctx.defGens.map((g) => g.name), troops: ctx.D0, units: ctx.dUnits },
-      };
       busy = true;
       animMarch([{ from: ctx.atk.from, to: ctx.city.id, color: fColor(S.player), won: false }])
-        .then(() => playBattle(view, ctx))
+        .then(() => playLive(ctx))
         .then(() => (S.cities[ctx.city.id].owner === S.player ? (renderMap(ghostState({ [ctx.city.id]: view.def.faction })), animCapture(ctx.city.id, fColor(S.player))) : null))
         .then(() => { busy = false; render(); rulerCaptiveFlow(checkOver); });
       return r;
@@ -1566,7 +1574,8 @@
         if (onStage.right === name) return 'right';
         const side = !onStage.left ? 'left' : !onStage.right ? 'right' : (lastSide === 'left' ? 'right' : 'left');
         onStage[side] = name;
-        const g = S.generals[name];
+        // 不在這個劇本名單裡的人物（例如袁術稱帝的閻象），到其他劇本找他的資料來畫頭像
+        const g = S.generals[name] || (TK.SCENARIOS || []).reduce((f, sc) => f || (sc.generals || []).find((x) => x.name === name), null);
         actors[side].replaceChildren(g ? face(g, 'full', 0, 0, 'sc-face') : h('div', { class: 'sc-noface' }, name.slice(0, 1)));
         actors[side].classList.remove('enter'); void actors[side].offsetWidth; actors[side].classList.add('enter');
         return side;
@@ -1782,6 +1791,7 @@
     for (const [id, c] of Object.entries(S.cities)) owners0[id] = c.owner;
     E.onBattle = (r) => { all.push(r); if (r.atk.faction === S.player || r.def.faction === S.player) battles.push(r); };
     let fired = [];
+    holdStatus = true;
     try { fired = E.endTurn(S) || []; } finally { E.onBattle = null; }
     // 地圖上演出本月各勢力的行軍與攻城（同一座城只演一次，最多 8 場）
     const seen = new Set();
@@ -1801,6 +1811,7 @@
     await playEvents(fired);
     if (!S.over) await proposals();
     busy = false;
+    holdStatus = false;
     render();
     if (checkOver()) return;
     const adv = advisor();
@@ -1920,6 +1931,15 @@
   }
 
   // 戰場背景依城市地形選擇
+  // 玩家手動指揮的戰鬥：把 battleStart 的 ctx 包成戰鬥畫面要的資料
+  function playLive(ctx) {
+    const view = {
+      city: ctx.city.id, frames: ctx.frames, lines: ctx.lines, result: null, summary: '',
+      atk: { faction: ctx.atk.faction, name: ctx.aName, commander: ctx.aCmd, generals: ctx.atk.generals.map((g) => g.name), troops: ctx.A0, units: ctx.aUnits },
+      def: { faction: ctx.defOwner, name: ctx.dName, commander: ctx.dCmd, generals: ctx.defGens.map((g) => g.name), troops: ctx.D0, units: ctx.dUnits },
+    };
+    return playBattle(view, ctx);
+  }
   function playBattle(r, live) {
     return new Promise((resolve) => {
       closeAll();
@@ -1929,11 +1949,18 @@
         const g = S.generals[info.commander];
         const num = h('div', { class: 'troops' }, fmt(info.troops));
         const bar = h('div', { style: `width:100%;background:${right ? dCol : aCol}` });
-        const mix = h('div', { class: 'mixline' }, ...UK.filter((k) => (info.units || {})[k] > 0).map((k) =>
-          h('span', { class: 'chip' }, svgNode(TK.Icons.unit(k, right ? dCol : aCol)), fmtW(info.units[k]))));
+        // 兵種數：開戰時依總兵數換算，戰鬥中隨損失一起減少（三項合計＝總兵數）
+        const kinds = UK.filter((k) => (info.units || {})[k] > 0);
+        const cnt = {};
+        const mix = h('div', { class: 'mixline' }, ...kinds.map((k) => {
+          cnt[k] = h('span', {});
+          return h('span', { class: 'chip' }, svgNode(TK.Icons.unit(k, right ? dCol : aCol)), cnt[k]);
+        }));
+        const setMix = (cur) => { const m = E.scaleMix(info.units || { spear: cur }, cur); for (const k of kinds) cnt[k].textContent = fmtW(m[k]); };
+        setMix(info.troops);
         const el = h('div', { class: 'side' + (right ? ' right' : '') }, g ? face(g, 'head', 36, 36) : h('div', { class: 'face guard', style: `--c:${dCol}` }, '守'),
           h('div', { style: 'flex:1' }, h('div', { class: 'hi' }, `${info.name}${right ? '（守）' : '（攻）'}`), h('div', { class: 'dim' }, info.generals.length ? info.generals.join('・') : '守軍'), mix, num, h('div', { class: 'hp' }, bar)));
-        return { el, num, bar };
+        return { el, num, bar, setMix };
       };
       const A = side(r.atk, false), D = side(r.def, true);
       const resultEl = h('div', { class: 'stamp hidden' });
@@ -1969,15 +1996,17 @@
       // 戰場插圖（scenes/field_*.jpg、wall*.png；沒有時用 CSS 畫的背景）
       const art = TK.SCENE_FILES || {};
       const cityObj = S.cities[r.city];
-      const terrain = [12, 1, 2].includes(S.month) ? 'snow' : E.terrainOf(r.city);
+      const terrain = [11, 12].includes(S.month) ? 'snow' : E.terrainOf(r.city);
       const fieldArt = art['field_' + terrain] || art.field_plain;
       const wallArt = cityObj && cityObj.defense < 300 ? (art.wall_damaged || art.wall) : art.wall;
       const wall = h('div', { class: 'bwall' + (wallArt ? ' art' : '') }, wallArt ? h('img', { src: wallArt, alt: '' }) : null,
         h('span', { class: 'bflag', style: `background:${r.def.faction ? dCol : '#8a7a5c'}` }, r.def.faction ? TK.surname(S.factions[r.def.faction].ruler) : '守'));
       const field = h('div', { class: 'battlefield' + (fieldArt ? ' art' : '') + (wallArt ? ' walled' : ''), style: fieldArt ? `background-image:url("${fieldArt}")` : '' }, h('div', { class: 'bsky' }), wall, UA.wrap, UD.wrap, fx);
+      // 快轉鈕：演出中按下直接打完；打完後變成「繼續」，按下回到地圖（手機沒有 Esc，一定要有按鈕）
+      const ffBtn = h('button', { class: 'btn-ff', onclick: (e) => { e.stopPropagation(); if (done) close(); else finish(); } }, '快轉 ▶▶');
+      const ffHint = h('span', { class: 'dim' }, 'Esc：快轉　');
       const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${r.city || ''}攻防戰`), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl, duelEl,
-        h('div', { class: 'info bskip' }, h('span', { class: 'dim' }, 'Esc：快轉　'),
-          h('button', { class: 'btn-ff', onclick: (e) => { e.stopPropagation(); if (!done && !awaiting) finish(); } }, '快轉 ▶▶')));
+        h('div', { class: 'info bskip' }, ffHint, ffBtn));
       const shade = h('div', { class: 'shade' });
       $('layer').append(shade, box);
       // 點戰場不會快轉（容易誤觸）；快轉只能按「快轉」或 Esc
@@ -1991,6 +2020,7 @@
             u.classList.toggle('fallen', fall);
           });
           ui.num.textContent = fmt(cur);
+          ui.setMix(cur);
           ui.bar.style.width = `${init ? Math.max(0, 100 * cur / init) : 0}%`;
         };
         setSide(UA, f.a, r.atk.troops, A);
@@ -2077,7 +2107,9 @@
         awaiting = false;
         orderBar.classList.add('hidden');
         SND.ok();
-        for (let k = 0; k < TK.TUNING.battle.phaseRounds && !live.result; k++) {
+        // 單挑只打單挑與第一回合，之後再請玩家下令（不會一路自動打完）
+        const rounds = order === 'duel' ? 1 : TK.TUNING.battle.phaseRounds;
+        for (let k = 0; k < rounds && !live.result; k++) {
           const o = k === 0 ? order : (order === 'assault' || order === 'hold' ? order : 'normal');
           E.battleRound(S, live, o);
           if (o === 'retreat') break;
@@ -2105,7 +2137,10 @@
           h('button', { class: 'oauto', onclick: (e) => { e.stopPropagation(); finish(); } }, '交給部將（自動打完）'));
         orderBar.classList.remove('hidden');
       };
+      let closed = false;
       const close = () => {
+        if (closed) return;
+        closed = true;
         clearTimeout(timer);
         battleKey = null;
         if (TK.Music) TK.Music.play('domestic');
@@ -2135,6 +2170,9 @@
         if (good) SND.win(); else SND.lose();
         const extra = r.lines.filter((l) => /被俘|逃往|獲救/.test(l)).slice(0, 3).join('　');
         say(null, r.summary + (extra ? `\n${extra}` : ''));
+        ffBtn.textContent = '繼續 ▶';
+        ffBtn.classList.add('primary');
+        ffHint.textContent = '';
         battleKey = (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { close(); return true; } return false; };
         setTimeout(() => box.addEventListener('click', close), 200);
       };
@@ -2233,7 +2271,13 @@
 
   bind();
   // 供自動測試直接播放戰鬥畫面
-  TK.UI = { concernsPlayer: (ev) => concernsPlayer(ev), playBattle, rulerCaptiveFlow, animMarch, ghostState, render: () => render(), state: () => S };
+  // 測試用：從 from 城派指定武將與兵力手動進攻 to 城
+  function testBattle(from, to, names, troops) {
+    const c = S.cities[from];
+    const atk = { faction: S.player, from, generals: names.map((n) => S.generals[n]), troops, train: c.train, units: E.scaleMix(E.mixOf(c), troops) };
+    return playLive(E.battleStart(S, atk, to, { interactive: true }));
+  }
+  TK.UI = { concernsPlayer: (ev) => concernsPlayer(ev), playBattle, testBattle, rulerCaptiveFlow, animMarch, ghostState, render: () => render(), state: () => S };
   const start = () => showTitle();
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('24px Kai'), document.fonts.load('16px Body')]).then(start, start);
   else start();
