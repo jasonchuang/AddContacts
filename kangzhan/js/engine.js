@@ -878,8 +878,11 @@
     heir.ruler = true;
     heir.loyalty = 100;
     f.ruler = heir.name;
-    f.name = `${heir.name}軍`;
-    addLog(s, `${heir.name}繼承大業，勢力改稱${f.name}。`, 'major', [fid]);
+    // 「某某軍」跟著新君主改名；國號保留
+    if (/軍$/.test(f.name)) {
+      f.name = `${heir.name}軍`;
+      addLog(s, `${heir.name}繼承大業，勢力改稱${f.name}。`, 'major', [fid]);
+    } else addLog(s, `${heir.name}繼承大業，成為${f.name}之主。`, 'major', [fid]);
   }
 
   function destroyFaction(s, fid) {

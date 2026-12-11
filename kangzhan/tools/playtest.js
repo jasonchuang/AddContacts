@@ -20,6 +20,8 @@ function playOne(sc, fid, seed, mode) {
   while (!s.over && months < MAXY * 12) {
     // 玩家機器人：接受停戰／同盟提議，然後照電腦的策略行動
     for (const p of (s.pending || []).splice(0)) if (p.type === 'proposal') D.respond(s, p, true);
+    // 歷史事件的抉擇：照電腦的選擇（aiChoice）
+    for (const id of (s.choices || []).slice()) TK.Events.choose(s, id, (TK.Events.findEvent(s, id) || {}).aiChoice || 0);
     TK.AI.run(s, fid);
     E.endTurn(s);
     months++;
