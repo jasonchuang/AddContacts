@@ -173,6 +173,57 @@ test('手動戰鬥：出征北海，出現良機（火攻或伏兵）並發動�
   await ctx.close();
 });
 
+test('打下城後不卡死；下令面板沒有 null、快轉按得到；停戰中的城不能選且會說原因', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await newGame(p, '劉備軍');
+  await p.evaluate(() => {
+    const S = TK.UI.state(); const c = Object.values(S.cities).find((x) => x.owner === S.player);
+    c.troops = 80000; c.mix = null; c.food = 99999; c.train = 100;
+    const t = S.cities['北海']; t.troops = 3000; t.mix = null; TK.UI.render();
+  });
+  await ui.cmd(p, '出征');
+  await p.click('#layer tr:has-text("北海")');
+  await p.click('.win-foot .act.primary');
+  await p.click('.win-foot .act.primary >> nth=-1');
+  await p.waitForTimeout(300);
+  if (await p.$('.win.pop li:has-text("是")')) await p.click('.win.pop li:has-text("是")');
+  await p.waitForSelector('.orders:not(.hidden)', { timeout: 15000 });
+  const txt = await p.evaluate(() => document.querySelector('.orders').textContent);
+  assert(!/null|undefined/.test(txt), '下令面板出現 null：' + txt);
+  const ffOk = await p.evaluate(() => { const b = document.querySelector('.btn-ff'); const r = b.getBoundingClientRect(); const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return b === t || b.contains(t); });
+  assert(ffOk, '下令面板蓋住了快轉按鈕');
+  await p.click('.btn-ff');
+  await p.waitForSelector('.stamp:not(.hidden)', { timeout: 20000 });
+  await p.keyboard.press('Enter');
+  await p.waitForSelector('.win.battle', { state: 'detached', timeout: 10000 });
+  await p.waitForTimeout(2500);
+  assert((await p.evaluate(() => TK.UI.state().cities['北海'].owner)) === 'liu', '應該攻下北海');
+  assert(await p.$('#cmd-win li:has-text("開墾"):not(.off)'), '打下城後指令全部變灰（卡死）');
+  // 停戰中的城：列在出征清單但不能選，點了會說原因
+  await p.evaluate(() => {
+    const S = TK.UI.state();
+    const mine = Object.values(S.cities).filter((x) => x.owner === S.player);
+    for (const c of mine) for (const id of TK.Engine.neighbors(S, c.id)) {
+      const t = S.cities[id];
+      if (t.owner && t.owner !== S.player) { TK.Diplomacy.setState(S, S.player, t.owner, 'truce', 12); for (const g of Object.values(S.generals)) if (g.faction === S.player) g.acted = false; window.__truceFrom = c.id; window.__truceTo = id; return; }
+    }
+  });
+  const pair = await p.evaluate(() => [window.__truceFrom, window.__truceTo]);
+  if (pair[0]) {
+    await p.evaluate((id) => { TK.UI.selectCity ? TK.UI.selectCity(id) : null; }, pair[0]);
+    if (await p.$('#cmd-win li:has-text("出征"):not(.off)')) {
+      await ui.cmd(p, '出征');
+      await p.click(`#layer tr:has-text("${pair[1]}")`);
+      await p.waitForTimeout(300);
+      const toastTxt = await p.evaluate(() => document.body.textContent);
+      assert(/停戰中/.test(toastTxt), '停戰中的城沒有說明原因');
+      assert(!(await p.$('.alloc')), '停戰中的城不應該能進入配兵');
+    }
+  }
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
 test('操作一致（#20）：「全」連按兩次仍是全數；點下層視窗只會回到那一層；不能執行的指令會說原因', async (b, base) => {
   const { ctx, p } = await open(b, base);
   await newGame(p, '劉備軍');

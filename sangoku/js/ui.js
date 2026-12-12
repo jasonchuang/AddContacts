@@ -353,7 +353,7 @@
         return;
       }
       const r = rows[win.index];
-      if (!r || r.off) { SND.error(); if (r && r.why) say(null, r.why); return; }
+      if (!r || r.off) { SND.error(); if (r && r.why) { toast(r.why); say(null, r.why); } return; }
       SND.ok();
       onPick(r, win.index);
     };
@@ -482,6 +482,8 @@
       { label: '新遊戲', act: chooseScenario },
       { label: '繼續遊戲', hint: auto, off: !auto, act: () => loadKey(AUTO_KEY) },
       { label: '讀取存檔', act: () => slotMenu(false) },
+      // 其他遊戲（楚漢、台灣、明末…）在網站的遊戲大廳
+      { label: '更多遊戲', hint: '楚漢・台灣・明末…', act: () => { location.href = 'https://jasonchuang.github.io/AddContacts/games/'; } },
       { label: `音效：${SND.isMuted() ? '關' : '開'}`, act: () => { SND.toggle(); showTitle(); } },
       { label: `音樂：${TK.Music && TK.Music.isOn() ? '開' : '關'}`, act: () => { if (TK.Music) TK.Music.toggle(); showTitle(); } },
       { label: '聲音診斷', act: soundCheck },
@@ -989,7 +991,7 @@
 
   function run(cmd, speaker, speech) {
     const r = E.exec(S, S.player, cmd);
-    if (!r.ok) { SND.error(); say(null, r.msg); return null; }
+    if (!r.ok) { SND.error(); toast(r.msg); say(null, r.msg); return null; }
     if (!r.battle && !r.live) E.addLog(S, r.msg, 'info', [S.player]);
     closeAll();
     render();
@@ -999,6 +1001,7 @@
       animMarch([{ from: b.from, to: b.city, color: fColor(S.player), won: false }], ghostState({ [b.city]: b.def.faction }))
         .then(() => { renderMap(ghostState({ [b.city]: b.def.faction })); return playBattle(b); })
         .then(() => (won ? animCapture(b.city, fColor(S.player)) : null))
+        .catch((e) => console.error(e)) // 演出出錯也不能卡死：照樣解除忙碌狀態
         .then(() => { busy = false; render(); rulerCaptiveFlow(checkOver); });
       return r;
     }
@@ -1008,7 +1011,8 @@
       busy = true;
       animMarch([{ from: ctx.atk.from, to: ctx.city.id, color: fColor(S.player), won: false }])
         .then(() => playLive(ctx))
-        .then(() => (S.cities[ctx.city.id].owner === S.player ? (renderMap(ghostState({ [ctx.city.id]: view.def.faction })), animCapture(ctx.city.id, fColor(S.player))) : null))
+        .then(() => (S.cities[ctx.city.id].owner === S.player ? (renderMap(ghostState({ [ctx.city.id]: ctx.defOwner })), animCapture(ctx.city.id, fColor(S.player))) : null))
+        .catch((e) => console.error(e)) // 演出出錯也不能卡死：照樣解除忙碌狀態
         .then(() => { busy = false; render(); rulerCaptiveFlow(checkOver); });
       return r;
     }
@@ -1139,7 +1143,9 @@
     const targets = E.neighbors(S, c.id).filter((id) => S.cities[id].owner !== S.player).map((id) => S.cities[id]);
     tableWin('出征：選擇目標', [{ label: '城' }, { label: '勢力' }, { label: '兵' }, { label: '含援軍', hl: true }, { label: '槍' }, { label: '騎' }, { label: '弩' }, { label: '城防' }],
       targets.map((t) => { const m = E.mixOf(t); const aid = E.reinforcePlan(S, t, c.id).reduce((a, x) => a + x.troops, 0);
-        return { t, cells: [t.name, E.factionName(S, t.owner), fmtW(t.troops), aid ? `${fmtW(t.troops + aid)}` : '—', fmtW(m.spear), fmtW(m.cav), fmtW(m.xbow), t.defense] }; }),
+        const peace = t.owner && TK.Diplomacy && !TK.Diplomacy.canAttack(S, S.player, t.owner);
+        const rel = peace ? TK.Diplomacy.rel(S, S.player, t.owner) : null;
+        return { t, off: !!peace, why: peace ? `與${E.factionName(S, t.owner)}${TK.Diplomacy.STATE_LABEL[rel.state]}中${rel.months ? `（還有 ${rel.months} 個月）` : ''}，不能進攻${t.name}。要先宣戰或等期滿。` : '', cells: [t.name, E.factionName(S, t.owner), fmtW(t.troops), aid ? `${fmtW(t.troops + aid)}` : '—', fmtW(m.spear), fmtW(m.cav), fmtW(m.xbow), t.defense] }; }),
       (row) => {
         const t = row.t;
         const list = E.officers(S, c.id).filter((g) => !g.acted).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
@@ -1804,12 +1810,15 @@
       if (c) selected = c.id;
     }
     render();
-    await banner();
-    await animMarch(marches, ghostState(owners0));
-    for (const r of battles.slice(0, 3)) await playBattle(r);
-    if (battles.length > 3) say(null, `另有 ${battles.length - 3} 場戰事，詳見記錄。`);
-    await playEvents(fired);
-    if (!S.over) await proposals();
+    // 演出出錯也不能卡死：記下錯誤後照樣進入下個月
+    try {
+      await banner();
+      await animMarch(marches, ghostState(owners0));
+      for (const r of battles.slice(0, 3)) await playBattle(r);
+      if (battles.length > 3) say(null, `另有 ${battles.length - 3} 場戰事，詳見記錄。`);
+      await playEvents(fired);
+      if (!S.over) await proposals();
+    } catch (e) { console.error(e); }
     busy = false;
     holdStatus = false;
     render();
@@ -2129,12 +2138,12 @@
         orderBar.replaceChildren(
           h('div', { class: 'otitle' }, live.round === 0 ? '開戰！請下令' : `第 ${live.round} 回合　我軍 ${fmt(cur)}（${Math.round(100 * cur / A0)}%）・敵軍 ${fmt(foe)}`,
             offer ? h('span', { class: 'ochance' }, { fire: `　${offer.who}察覺風向有利，可以火攻！`, flood: `　${offer.who}見江水暴漲、敵軍屯於低地，可以決堤水攻！` }[offer.type] || `　${offer.who}發現一處隱蔽山谷，可以設伏！`) : null),
-          offerBtn,
+          ...(offerBtn ? [offerBtn] : []),
           h('div', { class: 'obtns' }, ...opts.map((k) => h('button', {
             class: 'obtn o-' + k, title: E.ORDERS[k].desc,
             onclick: (e) => { e.stopPropagation(); runPhase(k); },
           }, h('b', {}, k === 'duel' ? `${E.ORDERS[k].label}（${live.ahero.name}）` : E.ORDERS[k].label), h('small', {}, E.ORDERS[k].desc)))),
-          h('button', { class: 'oauto', onclick: (e) => { e.stopPropagation(); finish(); } }, '交給部將（自動打完）'));
+          h('button', { class: 'oauto', onclick: (e) => { e.stopPropagation(); finish(); } }, '快轉 ▶▶（交給部將自動打完）'));
         orderBar.classList.remove('hidden');
       };
       let closed = false;
@@ -2277,7 +2286,7 @@
     const atk = { faction: S.player, from, generals: names.map((n) => S.generals[n]), troops, train: c.train, units: E.scaleMix(E.mixOf(c), troops) };
     return playLive(E.battleStart(S, atk, to, { interactive: true }));
   }
-  TK.UI = { concernsPlayer: (ev) => concernsPlayer(ev), playBattle, testBattle, rulerCaptiveFlow, animMarch, ghostState, render: () => render(), state: () => S };
+  TK.UI = { concernsPlayer: (ev) => concernsPlayer(ev), selectCity: (id) => selectCity(id), playBattle, testBattle, rulerCaptiveFlow, animMarch, ghostState, render: () => render(), state: () => S };
   const start = () => showTitle();
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('24px Kai'), document.fonts.load('16px Body')]).then(start, start);
   else start();

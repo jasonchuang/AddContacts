@@ -500,7 +500,7 @@ body.mobile .win-foot .act { font-size: 17px; white-space: nowrap; padding: 0 8p
 #city-win .mixrow { display: flex; gap: 12px; }
 
 /* ---------- 戰鬥指令列 ---------- */
-.battle .orders { position: absolute; left: 20px; right: 20px; bottom: 16px; z-index: 6; box-sizing: border-box; max-width: calc(100% - 40px); padding: 12px 14px; border-radius: 10px; background: rgba(248,241,223,.97); border: 2px solid var(--red); box-shadow: 0 8px 26px rgba(0,0,0,.3); animation: orders-in .25s ease-out both; }
+.battle .orders { position: absolute; left: 20px; right: 20px; bottom: 66px; z-index: 6; box-sizing: border-box; max-width: calc(100% - 40px); padding: 12px 14px; border-radius: 10px; background: rgba(248,241,223,.97); border: 2px solid var(--red); box-shadow: 0 8px 26px rgba(0,0,0,.3); animation: orders-in .25s ease-out both; }
 /* 下令列從下方滑入（不用放大的 pop，放大時會撐出橫向捲軸） */
 @keyframes orders-in { from { transform: translateY(16px); opacity: 0 } to { transform: none; opacity: 1 } }
 .battle .orders .otitle { font-family: Kai, Body; font-size: 22px; color: var(--red); margin-bottom: 8px; }
