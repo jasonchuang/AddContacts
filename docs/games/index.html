@@ -97,6 +97,8 @@
       return `${y}年${d.month}月・${d.factions[d.player].name}`;
     } catch (e) { return ''; }
   }
+  // 版本號：每次發布改一下，網址不同就不會讀到瀏覽器裡的舊版快取
+  const VER = '20261212';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   document.getElementById('list').innerHTML = GAMES.map((g) => {
     const sv = saveInfo(g.key);
@@ -106,7 +108,7 @@
         <p class="desc">${esc(g.desc)}</p>
         <div class="scen">${g.scen.map((x) => `<span>${esc(x)}</span>`).join('')}</div>
         <div class="save">${sv ? `自動存檔：<b>${esc(sv)}</b>` : '還沒有存檔'}</div>
-        <div class="acts"><a class="play" href="${g.path}">${sv ? '繼續' : '開始'}遊戲</a><a href="${g.path}preview/">預覽版</a></div>
+        <div class="acts"><a class="play" href="${g.path}?v=${VER}">${sv ? '繼續' : '開始'}遊戲</a><a href="${g.path}preview/?v=${VER}">預覽版</a></div>
       </div>
     </article>`;
   }).join('');
