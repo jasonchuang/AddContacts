@@ -1,0 +1,622 @@
+{
+  "source_commit": "",
+  "style": "明末（1592～1683）的手繪動畫背景，16:10 橫幅，匯入尺寸 1280×800。下三分之一留給對話，兩側留給角色，不加可讀文字、姓名或浮水印。",
+  "events": [
+    {
+      "id": "busan",
+      "title": "釜山陷落",
+      "scenario": "1592 壬辰倭亂",
+      "scene": "fire",
+      "file": "busan.png",
+      "prompt": "火光中的城池或戰場。釜山僉使鄭撥回答：戰死易，假道難。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "chungju",
+      "title": "彈琴台之戰",
+      "scenario": "1592 壬辰倭亂",
+      "scene": "river",
+      "file": "chungju.png",
+      "prompt": "江海水面。日軍鐵砲三段齊射，朝鮮騎兵在稻田泥濘中衝不起來，全軍覆沒。申砬投水而死。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "hansan",
+      "title": "閑山島大捷",
+      "scenario": "1592 壬辰倭亂",
+      "scene": "river",
+      "file": "hansan.png",
+      "prompt": "江海水面。脇坂安治的艦隊七十餘艘幾乎全滅。從此日軍不敢再從海路運糧北上。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "ming_aid",
+      "title": "明軍東征",
+      "scenario": "1592 壬辰倭亂",
+      "scene": "camp",
+      "file": "ming_aid.png",
+      "prompt": "軍營。（在義州）國王已到鴨綠江邊，朝鮮八道幾乎全失。只能向天朝求援了。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "pyongyang",
+      "title": "平壤大捷",
+      "scenario": "1592 壬辰倭亂",
+      "scene": "fire",
+      "file": "pyongyang.png",
+      "prompt": "火光中的城池或戰場。明朝與朝鮮聯軍收復平壤，小西行長連夜南逃。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "haengju",
+      "title": "幸州大捷",
+      "scenario": "1592 壬辰倭亂",
+      "scene": "castle",
+      "file": "haengju.png",
+      "prompt": "城牆下。城中婦女用圍裙兜著石塊送上城牆。日軍九次衝鋒都被打退，宇喜多秀家負傷。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "gulesan",
+      "title": "古勒山之戰",
+      "scenario": "1592 壬辰倭亂",
+      "scene": "field",
+      "file": "gulesan.png",
+      "prompt": "原野戰場。葉赫貝勒布寨的戰馬被木樁絆倒，被建州兵當場斬殺。九部聯軍大亂而逃。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "talks",
+      "title": "議和",
+      "scenario": "1592 壬辰倭亂",
+      "scene": "palace",
+      "file": "talks.png",
+      "prompt": "宮殿內景。雙方的使者都在騙自己的主君。要接受議和嗎？（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "jeongyu",
+      "title": "丁酉再亂",
+      "scenario": "1592 壬辰倭亂",
+      "scene": "palace",
+      "file": "jeongyu.png",
+      "prompt": "宮殿內景。明朝冊封使在大阪宣讀詔書：茲特封爾為日本國王。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "chilcheon",
+      "title": "漆川梁之敗",
+      "scenario": "1592 壬辰倭亂",
+      "scene": "night",
+      "file": "chilcheon.png",
+      "prompt": "夜晚。李舜臣遭人誣陷下獄，元均接任三道水軍統制使。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "myeongnyang",
+      "title": "鳴梁海戰",
+      "scenario": "1592 壬辰倭亂",
+      "scene": "river",
+      "file": "myeongnyang.png",
+      "prompt": "江海水面。鳴梁海峽水流湍急。十三艘板屋船迎戰一百三十艘日艦。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "hideyoshi",
+      "title": "秀吉之死",
+      "scenario": "1592 壬辰倭亂",
+      "scene": "night",
+      "file": "hideyoshi.png",
+      "prompt": "夜晚。要遵照遺命撤軍，還是繼續作戰？（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "noryang",
+      "title": "露梁海戰",
+      "scenario": "1592 壬辰倭亂",
+      "scene": "night",
+      "file": "noryang.png",
+      "prompt": "夜晚。島津義弘率五百艘船西來，要救援被困在順天的小西行長。明將陳璘、鄧子龍與李舜臣在露梁海峽截擊。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "jianguo",
+      "title": "天命建元",
+      "scenario": "1616 後金建國",
+      "scene": "palace",
+      "file": "jianguo.png",
+      "prompt": "宮殿內景。每三百人為一牛錄，五牛錄為一甲喇，五甲喇為一固山。黃、白、紅、藍四色，正、鑲各一，是為八旗。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "qidahen",
+      "title": "七大恨",
+      "scenario": "1616 後金建國",
+      "scene": "camp",
+      "file": "qidahen.png",
+      "prompt": "軍營。後金軍扮成商人混入撫順。守將李永芳開城投降，成為第一個降金的明朝將領。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "yanghao",
+      "title": "楊鎬經略",
+      "scenario": "1616 後金建國",
+      "scene": "camp",
+      "file": "yanghao.png",
+      "prompt": "軍營。撫順失陷，朝野震動。命楊鎬為遼東經略，加派遼餉，調集各地兵馬出關。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "sarhu",
+      "title": "薩爾滸之戰",
+      "scenario": "1616 後金建國",
+      "scene": "snow",
+      "file": "sarhu.png",
+      "prompt": "遼東雪原。偵騎回報：西路杜松求功心切，已經搶先渡過渾河。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "kaiyuan",
+      "title": "開原陷落",
+      "scenario": "1616 後金建國",
+      "scene": "fire",
+      "file": "kaiyuan.png",
+      "prompt": "火光中的城池或戰場。六月，努爾哈赤突襲開原。總兵馬林戰死，城中軍民死傷甚重。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "xiong",
+      "title": "熊廷弼經略遼東",
+      "scenario": "1616 後金建國",
+      "scene": "camp",
+      "file": "xiong.png",
+      "prompt": "軍營。他冒雪巡視邊境，招集流亡，修築城堡，遼東人心漸漸安定。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "yehe_fall",
+      "title": "葉赫滅亡",
+      "scenario": "1616 後金建國",
+      "scene": "fire",
+      "file": "yehe_fall.png",
+      "prompt": "火光中的城池或戰場。八月，後金大軍包圍葉赫東西二城。明朝的援兵沒有到。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "wanli_dies",
+      "title": "萬曆帝駕崩",
+      "scenario": "1616 後金建國",
+      "scene": "palace",
+      "file": "wanli_dies.png",
+      "prompt": "宮殿內景。萬曆四十八年七月，在位四十八年的萬曆帝駕崩。他多年不上朝，朝中官缺大半無人補上。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "shenliao",
+      "title": "瀋遼之戰",
+      "scenario": "1616 後金建國",
+      "scene": "fire",
+      "file": "shenliao.png",
+      "prompt": "火光中的城池或戰場。熊廷弼被罷免後，接任的袁應泰為人寬厚，大量收容蒙古饑民入城。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "mao_pidao",
+      "title": "毛文龍據皮島",
+      "scenario": "1616 後金建國",
+      "scene": "river",
+      "file": "mao_pidao.png",
+      "prompt": "江海水面。明朝在皮島設東江鎮，毛文龍成了插在後金背後的一根刺。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "guangning",
+      "title": "廣寧之潰",
+      "scenario": "1616 後金建國",
+      "scene": "snow",
+      "file": "guangning.png",
+      "prompt": "遼東雪原。經略與巡撫不和。後金渡過遼河，廣寧守軍不戰而潰，四十萬軍民逃入山海關。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "ningyuan",
+      "title": "寧遠大捷",
+      "scenario": "1626 寧遠之戰",
+      "scene": "snow",
+      "file": "ningyuan.png",
+      "prompt": "遼東雪原。袁崇煥刺血為書，與將士誓死守城，把城外的房屋燒光，讓後金無處藏身。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "nurhaci_dies",
+      "title": "努爾哈赤病逝",
+      "scenario": "1626 寧遠之戰",
+      "scene": "night",
+      "file": "nurhaci_dies.png",
+      "prompt": "夜晚。寧遠之敗後，努爾哈赤鬱鬱不樂，背上生了毒瘡，八月在返回瀋陽的路上去世，享年六十八歲。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "dingmao",
+      "title": "丁卯之役",
+      "scenario": "1626 寧遠之戰",
+      "scene": "snow",
+      "file": "dingmao.png",
+      "prompt": "遼東雪原。後金軍渡過鴨綠江，連破義州、安州、平壤。仁祖逃到江華島。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "ningjin",
+      "title": "寧錦大捷",
+      "scenario": "1626 寧遠之戰",
+      "scene": "castle",
+      "file": "ningjin.png",
+      "prompt": "城牆下。皇太極猛攻錦州二十四天，又轉攻寧遠，都被擊退，只好撤兵。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "tianqi_dies",
+      "title": "天啟帝駕崩",
+      "scenario": "1626 寧遠之戰",
+      "scene": "palace",
+      "file": "tianqi_dies.png",
+      "prompt": "宮殿內景。喜歡做木工的天啟帝落水受驚，又服用所謂的仙藥，八月病逝，年僅二十三歲。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "wei_dies",
+      "title": "魏忠賢伏誅",
+      "scenario": "1626 寧遠之戰",
+      "scene": "night",
+      "file": "wei_dies.png",
+      "prompt": "夜晚。魏忠賢被貶往鳳陽守陵。走到阜城，聽說皇上要派人來抓他，在客棧自縊身亡。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "yuan_return",
+      "title": "平臺召對",
+      "scenario": "1626 寧遠之戰",
+      "scene": "palace",
+      "file": "yuan_return.png",
+      "prompt": "宮殿內景。建州跳梁十年，卿有什麼方略？（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "mao_dies",
+      "title": "斬毛文龍",
+      "scenario": "1626 寧遠之戰",
+      "scene": "camp",
+      "file": "mao_dies.png",
+      "prompt": "軍營。要以尚方寶劍處斬毛文龍，還是收回兵權留他一命？（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "jisi",
+      "title": "己巳之變",
+      "scenario": "1626 寧遠之戰",
+      "scene": "snow",
+      "file": "jisi.png",
+      "prompt": "遼東雪原。十月，後金大軍破長城入塞，攻陷遵化，兵臨北京城下。京師戒嚴。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "fanjian",
+      "title": "反間計",
+      "scenario": "1626 寧遠之戰",
+      "scene": "night",
+      "file": "fanjian.png",
+      "prompt": "夜晚。當夜，一名楊姓太監趁看守不備逃回北京，把聽到的話一字不漏報給了皇上。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "kong",
+      "title": "吳橋兵變",
+      "scenario": "1626 寧遠之戰",
+      "scene": "fire",
+      "file": "kong.png",
+      "prompt": "火光中的城池或戰場。叛軍回師攻陷登州，帶走了孫元化苦心練成的紅夷大砲與砲手，最後渡海投降後金。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "chahar_falls",
+      "title": "林丹汗之死",
+      "scenario": "1626 寧遠之戰",
+      "scene": "snow",
+      "file": "chahar_falls.png",
+      "prompt": "遼東雪原。林丹汗被後金一路追擊，西走青海，病死在大草灘。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "daqing",
+      "title": "大清",
+      "scenario": "1626 寧遠之戰",
+      "scene": "palace",
+      "file": "daqing.png",
+      "prompt": "宮殿內景。滿、蒙、漢諸臣共推，朕即皇帝位。改國號為大清，改元崇德。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "bingzi",
+      "title": "丙子之役",
+      "scenario": "1626 寧遠之戰",
+      "scene": "snow",
+      "file": "bingzi.png",
+      "prompt": "遼東雪原。朝鮮拒絕向大清稱臣。皇太極親率十二萬大軍渡過鴨綠江，十天就兵臨漢城。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "chuang_rise",
+      "title": "闖王起兵",
+      "scenario": "1626 寧遠之戰",
+      "scene": "rain",
+      "file": "chuang_rise.png",
+      "prompt": "陰雨天。陝北連年大旱，赤地千里。朝廷為了遼餉一再加稅，又裁撤驛站。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "daxi_rise",
+      "title": "八大王",
+      "scenario": "1626 寧遠之戰",
+      "scene": "rain",
+      "file": "daxi_rise.png",
+      "prompt": "陰雨天。張獻忠號稱八大王，率部轉戰河南、湖廣。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "songshan",
+      "title": "松山之戰",
+      "scenario": "1641 松錦之戰",
+      "scene": "field",
+      "file": "songshan.png",
+      "prompt": "原野戰場。朝廷催戰甚急。洪承疇只好推進到松山，與清軍決戰。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "hong_surrender",
+      "title": "洪承疇降清",
+      "scenario": "1641 松錦之戰",
+      "scene": "palace",
+      "file": "hong_surrender.png",
+      "prompt": "宮殿內景。松山城被困半年後被攻破。曹變蛟、王廷臣被殺，洪承疇被俘。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "zu_surrender",
+      "title": "錦州開城",
+      "scenario": "1641 松錦之戰",
+      "scene": "castle",
+      "file": "zu_surrender.png",
+      "prompt": "城牆下。祖大壽開城投降。關外只剩寧遠一座孤城，由吳三桂鎮守。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "sun_back",
+      "title": "孫傳庭出獄",
+      "scenario": "1641 松錦之戰",
+      "scene": "palace",
+      "file": "sun_back.png",
+      "prompt": "宮殿內景。流寇越剿越多……把孫傳庭從獄中放出來，督師陝西！（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "kaifeng",
+      "title": "水淹開封",
+      "scenario": "1641 松錦之戰",
+      "scene": "rain",
+      "file": "kaifeng.png",
+      "prompt": "陰雨天。李自成第三次圍攻開封，城中糧盡。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "tongguan",
+      "title": "潼關失守",
+      "scenario": "1641 松錦之戰",
+      "scene": "field",
+      "file": "tongguan.png",
+      "prompt": "原野戰場。孫傳庭被迫出關，在郟縣遭遇連綿秋雨，糧車陷在泥裡。大順軍趁勢反擊，孫傳庭戰死潼關。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "huangtaiji_dies",
+      "title": "皇太極駕崩",
+      "scenario": "1641 松錦之戰",
+      "scene": "night",
+      "file": "huangtaiji_dies.png",
+      "prompt": "夜晚。八月，皇太極在盛京清寧宮端坐而逝，沒有留下傳位遺詔。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "jiashen",
+      "title": "甲申之變",
+      "scenario": "1641 松錦之戰",
+      "scene": "night",
+      "file": "jiashen.png",
+      "prompt": "夜晚。三月十八日，大順軍攻破北京外城。崇禎帝鳴鐘召集百官，竟然沒有一個人來。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "dashun",
+      "title": "大順建國",
+      "scenario": "1641 松錦之戰",
+      "scene": "palace",
+      "file": "dashun.png",
+      "prompt": "宮殿內景。迎闖王，不納糧——百姓就是為了這句話跟著我們的。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "tifa",
+      "title": "剃髮令",
+      "scenario": "1641 松錦之戰",
+      "scene": "palace",
+      "file": "tifa.png",
+      "prompt": "宮殿內景。留頭不留髮，留髮不留頭。江南各地反抗四起，江陰軍民守城八十一天。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "zhang_dies",
+      "title": "張獻忠之死",
+      "scenario": "1641 松錦之戰",
+      "scene": "field",
+      "file": "zhang_dies.png",
+      "prompt": "原野戰場。清軍由豪格率領入川。張獻忠在西充鳳凰山親自出營察看，被清軍一箭射中，當場陣亡。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "kewang",
+      "title": "聯明抗清",
+      "scenario": "1641 松錦之戰",
+      "scene": "palace",
+      "file": "kewang.png",
+      "prompt": "宮殿內景。大西軍奉南明永曆帝為正朔。李定國出兵廣西，兩蹶名王，天下震動。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "chongguan",
+      "title": "衝冠一怒",
+      "scenario": "1641 松錦之戰",
+      "scene": "castle",
+      "file": "chongguan.png",
+      "prompt": "城牆下。大順軍入北京後拷掠百官、追贓助餉，吳三桂的父親吳襄被抓，愛妾陳圓圓被劉宗敏奪走。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "wu_choice",
+      "title": "衝冠一怒",
+      "scenario": "1644 甲申之變",
+      "scene": "castle",
+      "file": "wu_choice.png",
+      "prompt": "城牆下。崇禎帝的死訊傳到山海關。李自成派人送來四萬兩犒軍銀，還有吳襄的親筆信，勸兒子投降。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "yipianshi",
+      "title": "一片石之戰",
+      "scenario": "1644 甲申之變",
+      "scene": "field",
+      "file": "yipianshi.png",
+      "prompt": "原野戰場。李自成親率大軍東征山海關。吳三桂在一片石與大順軍血戰，八旗兵從兩翼突然殺出。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "pingxi",
+      "title": "平西王",
+      "scenario": "1644 甲申之變",
+      "scene": "palace",
+      "file": "pingxi.png",
+      "prompt": "宮殿內景。順治帝在北京即位。吳三桂被封為平西王，率部隨清軍西征大順。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "hongguang",
+      "title": "南京監國",
+      "scenario": "1644 甲申之變",
+      "scene": "palace",
+      "file": "hongguang.png",
+      "prompt": "宮殿內景。五月，福王朱由崧在南京即位，改元弘光。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "yangzhou",
+      "title": "揚州十日",
+      "scenario": "1644 甲申之變",
+      "scene": "fire",
+      "file": "yangzhou.png",
+      "prompt": "火光中的城池或戰場。清軍以紅衣大砲轟城，揚州城破，史可法殉國。清軍屠城十日。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "li_dies",
+      "title": "九宮山",
+      "scenario": "1644 甲申之變",
+      "scene": "rain",
+      "file": "li_dies.png",
+      "prompt": "陰雨天。大順軍一路敗退。李自成率少數隨從經過湖北通山的九宮山，遭當地鄉勇襲擊身亡，年三十九歲。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "zhongzhen",
+      "title": "忠貞營",
+      "scenario": "1644 甲申之變",
+      "scene": "camp",
+      "file": "zhongzhen.png",
+      "prompt": "軍營。大順的殘部還有幾十萬人。與其互相殘殺，不如一起抗清。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "zhilong",
+      "title": "鄭芝龍降清",
+      "scenario": "1644 甲申之變",
+      "scene": "palace",
+      "file": "zhilong.png",
+      "prompt": "宮殿內景。鄭芝龍北上降清，隨即被軟禁。他的兒子鄭成功到孔廟焚燒儒服：昔為孺子，今為孤臣。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "zheng_rise",
+      "title": "國姓爺起兵",
+      "scenario": "1644 甲申之變",
+      "scene": "river",
+      "file": "zheng_rise.png",
+      "prompt": "江海水面。鄭成功在南澳招兵，轉戰閩南沿海，日後以廈門、金門為根據地。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "chefan",
+      "title": "撤藩",
+      "scenario": "1673 三藩之亂",
+      "scene": "palace",
+      "file": "chefan.png",
+      "prompt": "宮殿內景。吳三桂自稱天下都招討兵馬大元帥，蓄髮易服，傳檄天下。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "sichuan",
+      "title": "四川響應",
+      "scenario": "1673 三藩之亂",
+      "scene": "camp",
+      "file": "sichuan.png",
+      "prompt": "軍營。四川巡撫羅森、提督鄭蛟麟響應吳三桂，四川全省倒向吳軍。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "guangxi",
+      "title": "廣西響應",
+      "scenario": "1673 三藩之亂",
+      "scene": "camp",
+      "file": "guangxi.png",
+      "prompt": "軍營。廣西將軍孫延齡殺了都統，舉兵響應。南方半壁，烽火連天。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "geng_rise",
+      "title": "耿精忠起兵",
+      "scenario": "1673 三藩之亂",
+      "scene": "castle",
+      "file": "geng_rise.png",
+      "prompt": "城牆下。耿精忠囚禁福建總督范承謨，自稱總統兵馬大將軍。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "zheng_west",
+      "title": "鄭經西征",
+      "scenario": "1673 三藩之亂",
+      "scene": "river",
+      "file": "zheng_west.png",
+      "prompt": "江海水面。三藩起兵，正是重返閩南的大好時機。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "wangf_rise",
+      "title": "王輔臣兵變",
+      "scenario": "1673 三藩之亂",
+      "scene": "fire",
+      "file": "wangf_rise.png",
+      "prompt": "火光中的城池或戰場。王輔臣在寧羌殺了經略莫洛，陝甘震動。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "chahar_rise",
+      "title": "布爾尼之亂",
+      "scenario": "1673 三藩之亂",
+      "scene": "snow",
+      "file": "chahar_rise.png",
+      "prompt": "遼東雪原。林丹汗是我的祖父！趁清朝大軍南下，京師空虛，奪回察哈爾的榮光！（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "chahar_end",
+      "title": "圖海平察哈爾",
+      "scenario": "1673 三藩之亂",
+      "scene": "snow",
+      "file": "chahar_end.png",
+      "prompt": "遼東雪原。圖海率數萬家奴兵出塞，一戰擊潰布爾尼。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "shang_rise",
+      "title": "尚之信響應",
+      "scenario": "1673 三藩之亂",
+      "scene": "castle",
+      "file": "shang_rise.png",
+      "prompt": "城牆下。父王老病，廣東由我做主。響應吳王！（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "pingliang",
+      "title": "平涼招撫",
+      "scenario": "1673 三藩之亂",
+      "scene": "camp",
+      "file": "pingliang.png",
+      "prompt": "軍營。攻下虎山墩，斷了平涼的水源。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "geng_surrender",
+      "title": "耿精忠歸降",
+      "scenario": "1673 三藩之亂",
+      "scene": "palace",
+      "file": "geng_surrender.png",
+      "prompt": "宮殿內景。大軍已過仙霞嶺，福建無險可守。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "shang_surrender",
+      "title": "尚之信歸降",
+      "scenario": "1673 三藩之亂",
+      "scene": "palace",
+      "file": "shang_surrender.png",
+      "prompt": "宮殿內景。耿精忠都降了……廣東，歸順朝廷。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "wu_emperor",
+      "title": "衡州稱帝",
+      "scenario": "1673 三藩之亂",
+      "scene": "palace",
+      "file": "wu_emperor.png",
+      "prompt": "宮殿內景。吳三桂在衡州即皇帝位，國號周。登基那天大雨傾盆，倉促搭起的殿瓦來不及塗上黃漆，只好刷了黃粉。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "wu_dies",
+      "title": "吳三桂病逝",
+      "scenario": "1673 三藩之亂",
+      "scene": "night",
+      "file": "wu_dies.png",
+      "prompt": "夜晚。稱帝五個月後，六十七歲的吳三桂在衡州病逝。（不畫可辨識的真人臉孔）"
+    },
+    {
+      "id": "shilang",
+      "title": "施琅攻台",
+      "scenario": "1673 三藩之亂",
+      "scene": "river",
+      "file": "shilang.png",
+      "prompt": "江海水面。鄭克塽率眾歸降。台灣納入清朝版圖。（不畫可辨識的真人臉孔）"
+    }
+  ]
+}
