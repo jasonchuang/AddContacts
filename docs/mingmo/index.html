@@ -6699,7 +6699,7 @@ function svg(g, color, mode, t) {
   // 選擇劇本
   function chooseScenario() {
     const list = TK.SCENARIOS || [TK.SCENARIO];
-    cardsWin('選擇劇本', '從護國戰爭到東北易幟，選一個時代登場（自訂劇本排在最後）', list.map((sc) => ({
+    cardsWin('選擇劇本', '從壬辰倭亂到三藩之亂，選一個時代登場（自訂劇本排在最後）', list.map((sc) => ({
       el: h('div', { class: 'scard' },
         h('div', { class: 'sc-year' }, h('b', {}, String(sc.year)), '年'),
         h('div', { class: 'sc-name' }, sc.title),
