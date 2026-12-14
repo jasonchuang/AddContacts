@@ -2,9 +2,9 @@
 name: sangoku
 on:
   push:
-    paths: ['sangoku/**', 'docs/**', '.github/workflows/sangoku.yml']
+    paths: ['sangoku/**', 'docs/**', 'games/**', '.github/workflows/sangoku.yml']
   pull_request:
-    paths: ['sangoku/**', 'docs/**', '.github/workflows/sangoku.yml']
+    paths: ['sangoku/**', 'docs/**', 'games/**', '.github/workflows/sangoku.yml']
   workflow_dispatch:
 
 jobs:
@@ -33,6 +33,9 @@ jobs:
 
       - name: 畫面測試（預覽版）
         run: node sangoku/test/e2e.test.js
+
+      - name: 美術預覽測試（七款遊戲的封面、第一幕、肖像，桌機與手機寬度）
+        run: node games/preview.test.cjs
 
       - name: 上傳截圖
         if: always()

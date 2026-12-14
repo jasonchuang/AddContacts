@@ -90,7 +90,10 @@ for (const [game, [event, base]] of Object.entries(openings)) {
   }
   if (['mingmo', 'taiwan', 'minguo', 'kangzhan'].includes(game)) {
     const modern = game === 'minguo' || game === 'kangzhan';
-    const css = read(path.join(__dirname, 'art/battle.css'));
+    // 海面圖：每款遊戲各自複製一份到自己的 scenes/，不跨資料夾讀三國的檔案
+    const coast = fs.readFileSync(path.join(scenes, 'baima.jpg'));
+    fs.writeFileSync(path.join(dir, 'scenes/coast.jpg'), coast);
+    const css = read(path.join(__dirname, 'art/battle.css')).replace('url("scenes/coast.jpg")', `url("scenes/coast.jpg?v=${hash(coast)}")`);
     html = html.replace(/<style id="series-battle">[\s\S]*?<\/style>\n/, '')
       .replace(/\/\* 系列戰場 \*\/[\s\S]*?\/\* 戰場結束 \*\/\n/, '');
     html = replace(html, /<\/head>/, () => '<style id="series-battle">\n' + css + '</style>\n</head>');
