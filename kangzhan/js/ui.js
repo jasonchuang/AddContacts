@@ -443,7 +443,7 @@
     closeAll();
     S = null;
     TK.SCENARIO = TK.SCENARIOS ? TK.SCENARIOS[0] : TK.SCENARIO;
-    if (TK.Music) TK.Music.play('title');
+    if (TK.Music) { TK.Music.play('title'); TK.Music.prefetch(['domestic', 'battle']); }
     $('game').classList.add('hidden');
     $('title').classList.remove('hidden');
     const auto = meta(AUTO_KEY);
