@@ -13,7 +13,7 @@ const SHOTS = path.join(__dirname, 'e2e-shots');
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- 靜態檔案伺服器（模擬 GitHub Pages） ----------
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
 function serve() {
   return new Promise((resolve) => {
     const srv = http.createServer((req, res) => {

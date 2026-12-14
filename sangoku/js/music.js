@@ -1,10 +1,18 @@
-/* 背景音樂：以 WebAudio 即時合成的原創中國風配樂（五聲音階：宮商角徵羽）。
- * 不使用任何外部音檔；旋律由各曲固定的種子依規則生成，每次播放都一樣。
+/* 背景音樂：優先懶載入外部音檔（TK.MUSIC_FILES，由 build.js 產生）做無縫循環與淡入淡出；
+ * 單檔離線版或音檔載入失敗時，自動降級回內建 WebAudio 五聲音階合成器。
  * 曲目：title 標題、domestic 內政、battle 戰鬥、event 事件、tense 緊張（火攻、夜襲、暴雨等場面）。 */
 (function (TK) {
   'use strict';
-  let ctx = null, master = null, on = true, current = null, timer = null;
+  let ctx = null, master = null, on = true, current = null, ducked = false;
+  let timer = null;          // 內建合成器排程器
+  let activeSource = null;   // 目前播放中的 AudioBufferSourceNode
+  let playToken = 0;         // 防止非同步下載完成時切錯曲目
+  const bufferCache = {};    // url -> AudioBuffer（或 false 代表載入失敗）
+  const loadingMap = {};     // url -> Promise<AudioBuffer | null>
+
   try { on = localStorage.getItem('qunxiong.music') !== '0'; } catch (e) { /* 用預設值 */ }
+
+  const targetGain = () => (ducked ? 0.18 : 0.55);
 
   // 取得共用的 AudioContext（js/audio.js）；換了新的 context 就重接輸出節點
   function ac() {
@@ -13,18 +21,76 @@
     if (c !== ctx) {
       ctx = c;
       master = ctx.createGain();
-      master.gain.value = 0.55;
+      master.gain.value = targetGain();
       master.connect(ctx.destination);
     }
     return ctx;
   }
 
+  // ---------- 外部音檔載入與播放 ----------
+  function trackUrl(name) {
+    return (TK.MUSIC_FILES && TK.MUSIC_FILES[name]) || '';
+  }
+
+  function loadBuffer(url) {
+    if (!url || typeof fetch !== 'function') return Promise.resolve(null);
+    if (bufferCache[url] !== undefined) return Promise.resolve(bufferCache[url] || null);
+    if (loadingMap[url]) return loadingMap[url];
+
+    const c = ac();
+    if (!c) return Promise.resolve(null);
+
+    loadingMap[url] = fetch(url)
+      .then((res) => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.arrayBuffer();
+      })
+      .then((arr) => {
+        const curCtx = ac();
+        if (!curCtx) return null;
+        return curCtx.decodeAudioData(arr);
+      })
+      .then((buf) => {
+        bufferCache[url] = buf || false;
+        delete loadingMap[url];
+        return buf || null;
+      })
+      .catch(() => {
+        bufferCache[url] = false;
+        delete loadingMap[url];
+        return null;
+      });
+
+    return loadingMap[url];
+  }
+
+  function playBuffer(buf) {
+    const c = ac();
+    if (!c || !master) return false;
+    try {
+      const src = c.createBufferSource();
+      const g = c.createGain();
+      const t = c.currentTime;
+      src.buffer = buf;
+      src.loop = true;
+      // 0.6 秒淡入，切曲時聽感較自然
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(1.0, t + 0.6);
+      src.connect(g).connect(master);
+      src.start(t);
+      activeSource = src;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // ---------- 內建合成器（離線或無音檔時自動降級使用） ----------
   const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
   const PENTA = [0, 2, 4, 7, 9]; // 宮商角徵羽
   function scaleNote(root, deg) { const o = Math.floor(deg / 5), i = ((deg % 5) + 5) % 5; return root + o * 12 + PENTA[i]; }
   function rng(seed) { let x = seed >>> 0 || 1; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
-  // ---------- 樂器 ----------
   // 撥弦（似古箏）：三角波＋快速衰減，略帶泛音
   function pluck(t, note, dur, vol) {
     const c = ctx, f = midi(note);
@@ -99,7 +165,6 @@
     }
   }
 
-  // ---------- 曲目 ----------
   // 每首曲：速度（每拍秒數）、調（MIDI 根音）、每小節拍數、主奏樂器、伴奏型態
   const TRACKS = {
     title: { beat: 0.42, root: 62, seed: 11, lead: 'flute', bars: 8, drone: true, pluck: 'arp', drum: 'slow', gongEvery: 8 },
@@ -109,7 +174,6 @@
     tense: { beat: 0.3, root: 56, seed: 53, lead: 'pluck', bars: 4, drone: true, pluck: 'ostinato', drum: 'heart', rest: 0.2 },
   };
 
-  // 依種子生成一段旋律（每小節 4 拍；音符為 [音階度數, 拍數]，null 代表休止）
   function compose(tr) {
     const r = rng(tr.seed);
     const phrase = [];
@@ -122,7 +186,6 @@
         else {
           deg += [-2, -1, -1, 0, 1, 1, 2, 3][Math.floor(r() * 8)];
           deg = Math.max(2, Math.min(11, deg));
-          // 每兩小節結尾回到宮或徵，聽起來比較完整
           if (left === len && bar % 2 === 1) deg = r() < 0.5 ? 5 : 8;
           phrase.push([deg, len]);
         }
@@ -132,8 +195,7 @@
     return phrase;
   }
 
-  // 排程器：每 50ms 檢查一次，提前 0.3 秒排入下一批音符
-  function start(name) {
+  function startSynth(name) {
     const tr = TRACKS[name];
     if (!tr || !ac()) return;
     clearInterval(timer);
@@ -144,7 +206,6 @@
     timer = setInterval(() => {
       if (!ctx) return;
       const ahead = ctx.currentTime + 0.3;
-      // 伴奏：以小節為單位
       while (nextBar < ahead) {
         const t = nextBar, b = barIdx;
         if (tr.drone && b % 2 === 0) drone(t, tr.root - 12, barLen * 2, 0.035);
@@ -156,7 +217,6 @@
         if (tr.gongEvery && b % tr.gongEvery === 0) gong(t, 0.05);
         nextBar += barLen; barIdx++;
       }
-      // 主旋律
       while (noteTime < ahead) {
         const [deg, len] = phrase[noteIdx];
         const dur = len * tr.beat;
@@ -171,32 +231,70 @@
     }, 50);
   }
 
+  // ---------- 播放與停止 ----------
+  function start(name) {
+    if (!TRACKS[name] || !ac()) return;
+    const token = ++playToken;
+    const url = trackUrl(name);
+
+    if (!url || bufferCache[url] === false) {
+      startSynth(name);
+      return;
+    }
+
+    if (bufferCache[url]) {
+      if (!playBuffer(bufferCache[url])) startSynth(name);
+      return;
+    }
+
+    loadBuffer(url).then((buf) => {
+      if (token !== playToken || !on || current !== name) return;
+      if (buf && playBuffer(buf)) return;
+      startSynth(name);
+    });
+  }
+
   function stop() {
+    playToken++;
     clearInterval(timer); timer = null;
+    const oldSrc = activeSource;
+    activeSource = null;
+
     if (master && ctx && ctx.state !== 'closed') {
       try {
-        // 淡出後換新的輸出節點，避免已排程的音符繼續響
+        // 淡出後換新的輸出節點，避免已排程的音符或舊曲繼續響
         const old = master, t = ctx.currentTime;
-        old.gain.setValueAtTime(old.gain.value, t);
-        old.gain.linearRampToValueAtTime(0.0001, t + 0.4);
-        setTimeout(() => old.disconnect(), 500);
+        old.gain.cancelScheduledValues(t);
+        old.gain.setValueAtTime(Math.max(0.0001, old.gain.value), t);
+        old.gain.linearRampToValueAtTime(0.0001, t + 0.45);
+        setTimeout(() => {
+          try { if (oldSrc) oldSrc.stop(); } catch (e) { /* 已停止 */ }
+          try { old.disconnect(); } catch (e) { /* 已斷開 */ }
+        }, 500);
         master = ctx.createGain();
-        master.gain.value = 0.55;
+        master.gain.value = targetGain();
         master.connect(ctx.destination);
       } catch (e) { /* 舊的 context 已失效，下次 ac() 會重接 */ }
+    } else if (oldSrc) {
+      try { oldSrc.stop(); } catch (e) { /* 已停止 */ }
     }
   }
+
+  const isPlaying = () => !!(timer || activeSource);
 
   const M = {
     TRACKS: Object.keys(TRACKS),
     play(name) {
-      if (current === name && timer) return;
+      if (current === name && isPlaying()) return;
       current = name;
       stop();
       if (on) start(name);
     },
     // 說話時壓低音樂
-    duck(down) { if (master && ctx) master.gain.setTargetAtTime(down ? 0.18 : 0.55, ctx.currentTime, 0.15); },
+    duck(down) {
+      ducked = !!down;
+      if (master && ctx) master.gain.setTargetAtTime(targetGain(), ctx.currentTime, 0.15);
+    },
     current: () => current,
     isOn: () => on,
     toggle() {
@@ -206,9 +304,16 @@
       return on;
     },
     // 手機瀏覽器要在使用者點擊後才能發聲
-    unlock() { if (on && current && !timer) { const c = current; current = null; M.play(c); } else ac(); },
+    unlock() { if (on && current && !isPlaying()) { const c = current; current = null; M.play(c); } else ac(); },
   };
   // 使用者第一次點畫面（或音訊被中斷後重建）時，開始播放目前該播的曲子
-  if (TK.Audio) TK.Audio.onReady(() => { if (on && current) { clearInterval(timer); timer = null; const c = current; current = null; M.play(c); } });
+  if (TK.Audio) {
+    TK.Audio.onReady(() => {
+      if (on && current) {
+        stop();
+        const c = current; current = null; M.play(c);
+      }
+    });
+  }
   TK.Music = M;
 })(globalThis.TK = globalThis.TK || {});
