@@ -78,6 +78,7 @@
       harvest_mult: 1,
       pending: [],
       scenario: sc.id || '190',
+      flags: JSON.parse(JSON.stringify(sc.flags || {})),
     };
     for (const f of sc.factions) s.factions[f.id] = Object.assign({ alive: true }, f);
     for (const c of sc.cities) { s.cities[c.id] = c; mixOf(c); }
@@ -258,8 +259,13 @@
   function upkeep(c) { return Math.floor(c.troops / T.economy.upkeepPer); }
   // 一城可養的兵力上限：人口的 12%（至少 15000）
   function troopCap(city) { return Math.max(T.economy.troopCapMin, Math.floor(city.pop * T.economy.troopCapPop)); }
+  // 徵兵費用（每千兵）：機器局城的鳥銃兵、砲兵打折
+  function draftCost(city, type) {
+    const base = UNITS[type || 'inf'].cost;
+    return city.machine && (type === 'tank' || type === 'art') ? Math.round(base * T.build.machineDiscount) : base;
+  }
   function maxDraft(s, city, g, type) {
-    const cost = UNITS[type || 'inf'].cost;
+    const cost = draftCost(city, type || 'inf');
     if (!canDraft(city, type || 'inf')) return 0;
     return Math.max(0, Math.min(g.cha * 100, Math.floor(city.gold * 1000 / cost), Math.floor(city.pop / 5), troopCap(city) - city.troops));
   }
@@ -294,6 +300,49 @@
     if (!s.difficulty) s.difficulty = 'normal';
     if (!s.harvest_mult) s.harvest_mult = 1;
     if (!s.scenario) s.scenario = '190';
+    if (!s.flags) s.flags = {};
+  }
+
+  // ---------- 台灣特有規則 ----------
+  const W = () => TK.WORLD || {};
+  const BUILDS = {
+    railway: { label: '鐵路', key: 'rail', desc: '兩座有鐵路的城之間移動不耗行動' },
+    telegraph: { label: '電報', key: 'telegraph', desc: '守城時戰力提高' },
+    machine: { label: '機器局', key: 'machine', desc: '可徵鳥銃兵，鳥銃兵與砲兵徵兵打折' },
+  };
+  function canBuild(s, fid) { return !!(s.flags && (s.flags.build || []).includes(fid)); }
+  // 城市的物產（茶、糖、樟腦）
+  function productsOf(cityId) {
+    const P = W().PRODUCTS || {};
+    return Object.keys(P).filter((k) => P[k].includes(cityId));
+  }
+  // 通商報價：港口城、已開港、未遭封鎖；收入依商業與勢力擁有的物產
+  function exportQuote(s, city, g) {
+    if (!city.port) return { ok: false, msg: `${city.name}不是港口` };
+    if (!s.flags || !s.flags.ports) return { ok: false, msg: '尚未開港通商' };
+    if (s.flags.blockade) return { ok: false, msg: '港口遭到封鎖' };
+    if (city.exportedAt === s.year * 12 + s.month) return { ok: false, msg: `${city.name}本月已經通商過了` };
+    const owned = citiesOf(s, city.owner);
+    const goods = [];
+    for (const c of owned) for (const p of productsOf(c.id)) goods.push(`${c.name}${p}`);
+    const pol = g ? g.pol : 50;
+    const gold = Math.round((city.commerce * T.export.perCommerce + goods.length * T.export.perProduct) * (1 + (pol - 50) * T.export.polBonus));
+    return { ok: true, gold: Math.max(0, gold), goods };
+  }
+  // 渡台禁令：受禁令的勢力從閩南運兵到台澎時，一次的上限
+  function banLimit(s, fid, fromId, toId) {
+    const M = W().MAINLAND || [];
+    if (!s.flags || !(s.flags.ban || []).includes(fid)) return Infinity;
+    return M.includes(fromId) && !M.includes(toId) ? T.ban.maxTroops : Infinity;
+  }
+  function isMountainDefense(s, city, atkFaction) {
+    if (!(W().MOUNTAIN || []).includes(city.id) || !city.owner) return false;
+    const d = s.factions[city.owner], a = s.factions[atkFaction];
+    return !!(d && d.native && !(a && a.native));
+  }
+  // 時代分期（依年份）
+  function era(year) {
+    return year < 1662 ? '荷西時期' : year < 1684 ? '明鄭時期' : year < 1860 ? '清朝前期' : year < 1895 ? '清朝後期' : '日治時期';
   }
 
   // 回傳 {ok, msg}
@@ -333,7 +382,7 @@
         const max = maxDraft(s, city, g, type);
         if (amt < 100) return fail('徵兵數至少 100');
         if (amt > max) return fail(`最多可徵 ${max}`);
-        city.gold -= Math.ceil(amt * UNITS[type].cost / 1000);
+        city.gold -= Math.ceil(amt * draftCost(city, type) / 1000);
         city.pop -= amt;
         addUnits(city, { [type]: amt }, 20);
         city.order = Math.max(0, city.order - Math.ceil(amt / 2000));
@@ -408,6 +457,28 @@
         }
         return fail('未知的交易');
       }
+      case 'export': {
+        const q = exportQuote(s, city, g);
+        if (!q.ok) return fail(q.msg);
+        city.gold += q.gold;
+        city.exportedAt = s.year * 12 + s.month;
+        g.acted = true;
+        return ok(`${g.name}在${city.name}通商，輸出${q.goods.length ? `茶、糖、樟腦等 ${q.goods.length} 處物產` : '雜貨'}，得金 ${q.gold}`);
+      }
+      case 'build': {
+        const b = BUILDS[cmd.kind];
+        if (!b) return fail('未知的建設');
+        if (!canBuild(s, fid)) return fail('還不能進行近代化建設');
+        if (city.commerce < T.build.minCommerce) return fail(`商業需達 ${T.build.minCommerce} 才能建設`);
+        if (city[b.key]) return fail(`${city.name}已經有${b.label}了`);
+        const cost = T.build[cmd.kind];
+        if (city.gold < cost) return fail('金不足');
+        city.gold -= cost;
+        city[b.key] = true;
+        if (cmd.kind === 'machine') city.arsenal = true;
+        g.acted = true;
+        return ok(`${g.name}在${city.name}興建${b.label}：${b.desc}`);
+      }
       case 'reward': {
         const t = s.generals[cmd.target];
         if (!t || t.faction !== fid || t.city !== city.id || t.status !== 'active') return fail('找不到武將');
@@ -447,13 +518,16 @@
           return fail('兵、金或糧數量不正確');
         }
         const troops = unitsTotal(units);
+        const lim = banLimit(s, fid, city.id, dest.id);
+        if (troops > lim) return fail(`渡台禁令：一次最多運兵 ${lim} 到台澎`);
         mixOf(dest);
         takeUnits(city, units);
         addUnits(dest, units, city.train);
         city.gold -= gold; dest.gold += gold;
         city.food -= food; dest.food += food;
-        for (const m of movers) { m.city = dest.id; m.acted = true; }
-        return ok(`${movers.map((m) => m.name).join('、')}率兵 ${troops} 移動至${dest.name}`);
+        const rail = !!(city.rail && dest.rail);
+        for (const m of movers) { m.city = dest.id; if (!rail) m.acted = true; }
+        return ok(`${movers.map((m) => m.name).join('、')}率兵 ${troops} ${rail ? '搭火車' : ''}移動至${dest.name}`);
       }
       case 'attack': {
         const target = s.cities[cmd.target];
@@ -471,6 +545,8 @@
         if (!units) return fail('兵力不足');
         const troops = unitsTotal(units);
         if (troops < 1000) return fail('出陣兵力至少 1000');
+        const lim = banLimit(s, fid, city.id, target.id);
+        if (troops > lim) return fail(`渡台禁令：一次最多運兵 ${lim} 到台澎`);
         const foodNeed = Math.ceil(troops / 10);
         if (city.food < foodNeed) return fail(`軍糧不足（需 ${foodNeed}）`);
         city.food -= foodNeed;
@@ -562,6 +638,9 @@
     let bonusD = mD * aptD * (wD || 1);
     bonusA *= powerMult(s, atk.faction);
     bonusD *= powerMult(s, defOwner);
+    if (city.telegraph && defOwner) bonusD *= T.build.telegraphDefense;
+    const mountain = isMountainDefense(s, city, atk.faction);
+    if (mountain) bonusD *= T.terrain.mountainNative;
     const ctx = {
       city, atk, defOwner, defGens, A, D, aUnits, dUnits, fA, fD,
       bonusA, bonusD,
@@ -578,6 +657,7 @@
     ctx.frames = [{ a: ctx.A0, d: ctx.D0, ev: null }];
     const domA = LAND.reduce((b, k) => (fA[k] > fA[b] ? k : b), 'inf');
     const domD = LAND.reduce((b, k) => (fD[k] > fD[b] ? k : b), 'inf');
+    if (mountain) ctx.lines.push(`${ctx.dName}熟悉山林地形，守軍戰力大增`);
     if (mA > 1.06) ctx.lines.push(`兵種相剋：${ctx.aName}的${UNITS[domA].name}佔上風`);
     else if (mD > 1.06) ctx.lines.push(`兵種相剋：守軍的${UNITS[domD].name}佔上風`);
     ctx.ahero = atk.generals.slice().sort((a, b) => b.war - a.war)[0] || null;
@@ -866,7 +946,12 @@
         c.order = Math.max(0, c.order - 5);
         addLog(s, `${c.name}缺糧，${lost} 兵逃散`, 'warn', [c.owner]);
       }
-      c.pop = Math.max(10000, Math.round(c.pop * (1 + (c.order - 40) / 20000)));
+      // 人口成長：渡台禁令期間台澎減半；有行醫人物（馬偕）的城額外成長、民心上升
+      let growth = (c.order - 40) / 20000;
+      if ((s.flags.ban || []).length && !(W().MAINLAND || []).includes(c.id) && growth > 0) growth *= T.ban.popGrowth;
+      const doc = Object.values(s.generals).some((g) => g.city === c.id && g.status === 'active' && (W().TRAITS || {})[g.name] === 'doctor');
+      if (doc) { growth += T.doctor.pop; c.order = Math.min(100, c.order + T.doctor.order); }
+      c.pop = Math.max(10000, Math.round(c.pop * (1 + growth)));
       if (c.train > 50 && c.troops > 0 && rand(s) < 0.3) c.train -= 1;
     }
     if (s.month === 7) s.harvest_mult = 1;
@@ -909,7 +994,7 @@
     destroyFaction, DIFFICULTY, diff, tradeQuote, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
     MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
-    maxDraft, recruitChance, powerOf, rand, rint, pick, clamp,
+    maxDraft, draftCost, recruitChance, BUILDS, canBuild, productsOf, exportQuote, banLimit, isMountainDefense, era, powerOf, rand, rint, pick, clamp,
     UNITS, UNIT_KEYS, LAND, BEATS, FACILITY, APT_MULT, matchup, canDraft, emptyUnits, unitWeight, aptitude, mixOf, scaleMix, unitsTotal, mixName, fractions,
   };
 })(globalThis.TK = globalThis.TK || {});

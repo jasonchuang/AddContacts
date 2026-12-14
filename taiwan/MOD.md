@@ -36,6 +36,7 @@
 | color | 勢力色 `#RRGGBB` |
 | heirs | 繼承人姓名陣列（首領死後依序繼位） |
 | strategist | 軍師姓名（可為 null） |
+| native | `true` 表示原住民勢力：守山區城（埔里、花蓮、卑南、恆春）時戰力提高 |
 
 ### cities 城市
 | 欄位 | 說明 |
@@ -46,6 +47,8 @@
 | troops / gold / food | 兵力、金、糧 |
 | pop / farm / commerce / defense / order / train | 人口、農業、商業、城防、民心、訓練 |
 | arsenal / airfield / port | `true` 表示有火藥局（可徵鳥銃兵）、港口（可徵水師）；`airfield` 本作不用 |
+| rail / telegraph / machine | `true` 表示已有鐵路、電報、機器局 |
+| locked | `true` 表示不在爭霸範圍內（不能進攻，統一時不算） |
 
 ### roads 道路
 `[["台南", "諸羅"], ...]`，兩城之間有道路才能出兵、移動。
@@ -62,6 +65,14 @@
 
 ### relations 勢力關係
 `[["zheng", "voc", "war"], ["zheng", "qing", "truce", 24]]`：狀態為 `war` 交戰、`truce` 停戰、`alliance` 同盟、`neutral` 中立；第四項為月數（停戰、同盟）。
+
+### flags 全域旗標
+`{ "ports": true, "build": ["qing"], "ban": ["qing"] }`：
+- `ports`：已開港，港口城可以「通商」（`blockade: true` 時遭封鎖、不能通商）。
+- `build`：可以「建設」鐵路、電報、機器局的勢力。
+- `ban`：受渡台禁令的勢力（從閩南運兵到台澎一次有上限，台澎人口成長變慢）。
+
+事件可以用效果 `{ "do": "flag", "key": "build", "add": "qing" }`（`add`／`remove` 用於陣列、`value` 直接設定）改變旗標，用條件 `"flag": { "ports": true }` 檢查旗標。
 
 ### aptitude 兵種適性
 `{ "施琅": { "navy": "S", "art": "A" } }`：`inf` 刀牌兵、`tank` 鳥銃兵、`art` 砲兵、`navy` 水師；等級 S／A／B／C，沒寫的依能力自動推算。

@@ -47,8 +47,8 @@ async function open(browser, base, mobile) {
   return { ctx, p };
 }
 // 新遊戲：第一個劇本（190）、指定勢力、自由模式、中等難度，按到可以下指令為止
-async function newGame(p, faction) {
-  await ui.setup(p, faction, '自由模式');
+async function newGame(p, faction, scenario) {
+  await ui.setup(p, faction, '自由模式', scenario);
   for (let i = 0; i < 60; i++) {
     if (await p.$('#cmd-win li:has-text("開墾"):not(.off)') && !(await p.$('.scene'))) return;
     await p.keyboard.press('Enter');
@@ -65,9 +65,9 @@ async function openGeneral(p, name) {
 // 主畫面的操作（改版面時只要改這幾個函式）
 const ui = {
   // 標題 → 第一個劇本 → 勢力卡片 → 模式與難易度 → 出陣
-  async setup(p, faction, mode) {
+  async setup(p, faction, mode, scenario = '林爽文事件') {
     await p.click('.title-menu li:has-text("新遊戲")');
-    await p.click('.scard:has-text("林爽文事件")');
+    await p.click(`.scard:has-text("${scenario}")`);
     await p.click(`.fcard:has-text("${faction}")`);
     await p.click(`.seg button:has-text("${mode}")`);
     await p.click('.seg button:has-text("中等")');
@@ -119,6 +119,50 @@ test('人物詳細畫面：林爽文的能力值與頭像可以開啟', async (b
   const text = await p.evaluate(() => document.querySelector('.detail').closest('.win').textContent);
   assert(text && text.includes('統率') && text.includes('盟主大元帥'), '詳細畫面內容不對：' + text);
   await shot(p, '02-人物');
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
+test('清法戰爭：港口城可以通商（金增加）、可以建設鐵路電報；古蹟圖鑑可以開啟', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await p.click('.title-menu li:has-text("古蹟圖鑑")');
+  await p.waitForSelector('#layer .sites');
+  assert(await p.$$eval('#layer .sites > *', (a) => a.length) >= 10, '古蹟圖鑑的卡片太少');
+  await shot(p, '10-古蹟圖鑑');
+  await p.keyboard.press('Escape');
+  await newGame(p, '清廷', '清法戰爭');
+  // 找一座我方港口城，商業調到可以建設，選取它
+  const cid = await p.evaluate(() => {
+    const S = TK.UI.state();
+    const c = Object.values(S.cities).find((x) => x.owner === S.player && x.port && TK.Engine.officers(S, x.id).length >= 2);
+    c.commerce = Math.max(c.commerce, 400); c.gold = Math.max(c.gold, 5000);
+    TK.UI.selectCity(c.id);
+    return c.id;
+  });
+  assert(cid, '找不到我方港口城');
+  const gold0 = await p.evaluate((id) => TK.UI.state().cities[id].gold, cid);
+  await ui.cmd(p, '通商');
+  await ui.pickFirstRow(p);
+  await p.waitForTimeout(400);
+  for (let i = 0; i < 5 && await p.$('#layer .win'); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(200); }
+  const gold1 = await p.evaluate((id) => TK.UI.state().cities[id].gold, cid);
+  assert(gold1 > gold0, `通商後金沒有增加：${gold0} → ${gold1}`);
+  await ui.cmd(p, '建設');
+  await p.click('#layer li >> nth=0');
+  await ui.pickFirstRow(p);
+  await p.waitForTimeout(400);
+  const gold2 = await p.evaluate((id) => TK.UI.state().cities[id].gold, cid);
+  assert(gold2 < gold1, `建設後金沒有減少：${gold1} → ${gold2}`);
+  await shot(p, '11-清法戰爭建設');
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
+test('荷西爭台：以荷蘭開局，年份是 1626，可以下指令', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await newGame(p, '荷蘭', '荷西爭台');
+  assert(await p.evaluate(() => TK.UI.state().year) === 1626, '年份不是 1626');
+  await shot(p, '12-荷西爭台');
   assert(!p.errors.length, p.errors.join('\n'));
   await ctx.close();
 });

@@ -545,6 +545,278 @@
       "scene": "field",
       "file": "kawanakajima.png",
       "prompt": "溪畔的河階台地，新建的簡樸村落與稻田，遠方山巒。"
+    },
+    {
+      "id": "santissima",
+      "title": "西班牙人到雞籠",
+      "scenario": "1626 荷西爭台",
+      "scene": "river",
+      "file": "santissima.png",
+      "prompt": "晨霧中的北部海灣，幾艘西式帆船停泊在小島旁，岸邊士兵正在搬運石材築城。"
+    },
+    {
+      "id": "nuyts",
+      "title": "奴易茲到任",
+      "scenario": "1626 荷西爭台",
+      "scene": "palace",
+      "file": "nuyts.png",
+      "prompt": "木造商館內，長桌上攤著海圖與帳冊，窗外是停泊的荷蘭帆船。"
+    },
+    {
+      "id": "santo_domingo",
+      "title": "聖多明哥城",
+      "scenario": "1626 荷西爭台",
+      "scene": "castle",
+      "file": "santo_domingo.png",
+      "prompt": "河口山丘上一座正在興建的木柵與石砌城堡，河面上有小船往來。"
+    },
+    {
+      "id": "hamada",
+      "title": "濱田彌兵衛事件",
+      "scenario": "1626 荷西爭台",
+      "scene": "night",
+      "file": "hamada.png",
+      "prompt": "狹小的商館房間，翻倒的椅子與散落的文件，門外擠滿了手持刀槍的人影。"
+    },
+    {
+      "id": "zhilong_ming",
+      "title": "鄭芝龍受撫",
+      "scenario": "1626 荷西爭台",
+      "scene": "palace",
+      "file": "zhilong_ming.png",
+      "prompt": "官府大堂前，一位身穿海商服飾的人跪接詔書，堂外港口停滿帆船。"
+    },
+    {
+      "id": "madou",
+      "title": "麻豆溪事件",
+      "scenario": "1626 荷西爭台",
+      "scene": "river",
+      "file": "madou.png",
+      "prompt": "溪邊竹林與茅草屋，渡口的竹筏翻覆在水中，遠處有炊煙。"
+    },
+    {
+      "id": "liaoluo",
+      "title": "料羅灣海戰",
+      "scenario": "1626 荷西爭台",
+      "scene": "fire",
+      "file": "liaoluo.png",
+      "prompt": "海面上兩支船隊交戰，中式帆船的火船衝向高大的西式帆船，濃煙蔽天。"
+    },
+    {
+      "id": "liuxiang_dies",
+      "title": "劉香之死",
+      "scenario": "1626 荷西爭台",
+      "scene": "fire",
+      "file": "liuxiang_dies.png",
+      "prompt": "夜晚海上燃燒的帆船，火光映照波浪，遠處船隊包圍。"
+    },
+    {
+      "id": "fujian_power",
+      "title": "海上長城",
+      "scenario": "1626 荷西爭台",
+      "scene": "river",
+      "file": "fujian_power.png",
+      "prompt": "港口城樓上插滿令旗，港內帆船林立，商人排隊領取旗幟。"
+    },
+    {
+      "id": "xiaolongtian",
+      "title": "平埔各社歸附",
+      "scenario": "1626 荷西爭台",
+      "scene": "camp",
+      "file": "xiaolongtian.png",
+      "prompt": "平原上的村社廣場，各社代表聚集在大樹下，旁邊插著一面旗子。"
+    },
+    {
+      "id": "keelung_1642",
+      "title": "雞籠之戰",
+      "scenario": "1626 荷西爭台",
+      "scene": "castle",
+      "file": "keelung_1642.png",
+      "prompt": "雨中的海灣小島，砲火擊中石造城堡，海上有數艘帆船圍攻。"
+    },
+    {
+      "id": "spain_out",
+      "title": "西班牙撤出",
+      "scenario": "1626 荷西爭台",
+      "scene": "river",
+      "file": "spain_out.png",
+      "prompt": "城堡大門打開，士兵列隊走出，城頭的旗幟正在降下。"
+    },
+    {
+      "id": "dadu_pact",
+      "title": "大肚王與荷蘭",
+      "scenario": "1626 荷西爭台",
+      "scene": "palace",
+      "file": "dadu_pact.png",
+      "prompt": "中部平原的大樹下，原住民頭目與西洋人隔著桌子相對而坐。"
+    },
+    {
+      "id": "chenggong_joins",
+      "title": "國姓爺",
+      "scenario": "1626 荷西爭台",
+      "scene": "palace",
+      "file": "chenggong_joins.png",
+      "prompt": "宮殿內，一位年輕書生向坐在上方的君主行禮，殿外有衛士。"
+    },
+    {
+      "id": "zhilong_qing",
+      "title": "鄭芝龍降清",
+      "scenario": "1626 荷西爭台",
+      "scene": "night",
+      "file": "zhilong_qing.png",
+      "prompt": "夜晚的海邊，一艘船準備北行，岸上一位年輕人穿著素服遠望。"
+    },
+    {
+      "id": "koxinga_fleet",
+      "title": "鄭成功東征",
+      "scenario": "1626 荷西爭台",
+      "scene": "river",
+      "file": "koxinga_fleet.png",
+      "prompt": "黎明海面上數百艘中式戰船揚帆出發，船頭飄著大旗。"
+    },
+    {
+      "id": "guo_huaiyi",
+      "title": "郭懷一事件",
+      "scenario": "1626 荷西爭台",
+      "scene": "night",
+      "file": "guo_huaiyi.png",
+      "prompt": "夜裡的田野，農民舉著火把與農具聚集，遠處有城樓。"
+    },
+    {
+      "id": "ban_start",
+      "title": "渡台禁令",
+      "scenario": "1626 荷西爭台",
+      "scene": "palace",
+      "file": "ban_start.png",
+      "prompt": "海邊碼頭的告示牌前，百姓圍觀，官兵在一旁檢查船隻。"
+    },
+    {
+      "id": "open_ports",
+      "title": "開港通商",
+      "scenario": "1626 荷西爭台",
+      "scene": "river",
+      "file": "open_ports.png",
+      "prompt": "港口碼頭堆滿茶箱、糖包與樟腦桶，西洋商行的旗子在風中飄動。"
+    },
+    {
+      "id": "ryukyu",
+      "title": "琉球漂流民",
+      "scenario": "1626 荷西爭台",
+      "scene": "rain",
+      "file": "ryukyu.png",
+      "prompt": "暴風雨後的海岸，破損的船擱淺在礁石上，遠方是山。"
+    },
+    {
+      "id": "mackay",
+      "title": "馬偕來台",
+      "scenario": "1626 荷西爭台",
+      "scene": "river",
+      "file": "mackay.png",
+      "prompt": "河口碼頭，一位留著大鬍子的西洋人提著行李登岸，周圍是好奇的居民。"
+    },
+    {
+      "id": "ban_lifted",
+      "title": "取消渡台禁令",
+      "scenario": "1626 荷西爭台",
+      "scene": "palace",
+      "file": "ban_lifted.png",
+      "prompt": "港口擠滿攜家帶眷的移民，挑著行李走下船。"
+    },
+    {
+      "id": "luofuxing",
+      "title": "苗栗事件",
+      "scenario": "1626 荷西爭台",
+      "scene": "night",
+      "file": "luofuxing.png",
+      "prompt": "夜裡山村的竹屋內，幾個人圍著油燈低聲商議，桌上攤著名冊。"
+    },
+    {
+      "id": "culture",
+      "title": "台灣文化協會",
+      "scenario": "1626 荷西爭台",
+      "scene": "palace",
+      "file": "culture.png",
+      "prompt": "講堂裡坐滿聽眾，講台上的人正在演講，牆上貼著標語紙。"
+    },
+    {
+      "id": "jianan",
+      "title": "嘉南大圳",
+      "scenario": "1626 荷西爭台",
+      "scene": "field",
+      "file": "jianan.png",
+      "prompt": "廣闊的平原上筆直的水圳，水閘開啟，清水流向一望無際的稻田。"
+    },
+    {
+      "id": "dongning_coup",
+      "title": "東寧之變",
+      "scenario": "1661 鄭成功攻台",
+      "scene": "night",
+      "file": "dongning_coup.png",
+      "prompt": "夜晚的宮殿走廊，燭火搖曳，幾名持刀的人影快步穿過。"
+    },
+    {
+      "id": "tamsui",
+      "title": "滬尾之役",
+      "scenario": "1884 清法戰爭",
+      "scene": "field",
+      "file": "tamsui.png",
+      "prompt": "河口沙灘與丘陵，清軍從林間衝出，海面上有冒煙的鐵甲艦。"
+    },
+    {
+      "id": "blockade",
+      "title": "封鎖台灣",
+      "scenario": "1884 清法戰爭",
+      "scene": "river",
+      "file": "blockade.png",
+      "prompt": "海峽上排成一列的鐵甲艦，港口空蕩蕩，商船停在碼頭不敢出航。"
+    },
+    {
+      "id": "mackay_hospital",
+      "title": "偕醫館",
+      "scenario": "1884 清法戰爭",
+      "scene": "camp",
+      "file": "mackay_hospital.png",
+      "prompt": "簡樸的磚造醫館內，木床上躺著病人，牆上掛著十字架，桌上有藥瓶。"
+    },
+    {
+      "id": "yang_yuebin",
+      "title": "偷渡援軍",
+      "scenario": "1884 清法戰爭",
+      "scene": "night",
+      "file": "yang_yuebin.png",
+      "prompt": "夜色中小船靠岸，士兵涉水登陸，遠方山脈輪廓。"
+    },
+    {
+      "id": "yuemei",
+      "title": "月眉山之戰",
+      "scenario": "1884 清法戰爭",
+      "scene": "rain",
+      "file": "yuemei.png",
+      "prompt": "雨中的山嶺上，壕溝與砲台相對，硝煙瀰漫。"
+    },
+    {
+      "id": "penghu_1885",
+      "title": "澎湖之役",
+      "scenario": "1884 清法戰爭",
+      "scene": "fire",
+      "file": "penghu_1885.png",
+      "prompt": "平坦的島嶼與海灣，鐵甲艦砲擊岸上的砲台，石牆崩塌。"
+    },
+    {
+      "id": "courbet_dies",
+      "title": "孤拔病逝",
+      "scenario": "1884 清法戰爭",
+      "scene": "night",
+      "file": "courbet_dies.png",
+      "prompt": "停泊在港灣中的旗艦甲板，夜色裡水手們低頭默立。"
+    },
+    {
+      "id": "tianjin",
+      "title": "中法新約",
+      "scenario": "1884 清法戰爭",
+      "scene": "palace",
+      "file": "tianjin.png",
+      "prompt": "西式會議廳，長桌兩側坐著清朝官員與西洋外交官，桌上擺著條約。"
     }
   ]
 }

@@ -179,7 +179,7 @@
   const MENU_ICON = {
     內政: 'domestic', 軍事: 'military', 人事: 'personnel', 外交: 'diplo', 情報: 'info', 系統: 'system', 結束本月: 'endturn',
     開墾: 'farm', 商業: 'commerce', 巡察: 'order', 築城: 'defense', 訓練: 'train',
-    徵兵: 'draft', 出征: 'attack', 移動: 'move', 搜索: 'search', 交易: 'commerce', 送禮: 'reward', 登用: 'recruit', 賞賜: 'reward', 俘虜: 'prisoner', 任命: 'appoint', 軍師: 'info', 太守: 'city',
+    徵兵: 'draft', 出征: 'attack', 移動: 'move', 搜索: 'search', 交易: 'commerce', 送禮: 'reward', 登用: 'recruit', 賞賜: 'reward', 俘虜: 'prisoner', 任命: 'appoint', 軍師: 'info', 太守: 'city', 通商: 'gold', 建設: 'defense', 古蹟圖鑑: 'info',
   };
   const UNIT_BY_NAME = { 刀牌兵: 'inf', 鳥銃兵: 'tank', 砲兵: 'art', 水師: 'navy' };
   function svgNode(str) {
@@ -448,6 +448,7 @@
       { label: '新遊戲', act: chooseScenario },
       { label: '繼續遊戲', hint: auto, off: !auto, act: () => loadKey(AUTO_KEY) },
       { label: '讀取存檔', act: () => slotMenu(false) },
+      ...(TK.WORLD && TK.WORLD.SITES ? [{ label: '古蹟圖鑑', hint: `${TK.Sites.count()}／${TK.WORLD.SITES.length}`, act: sitesWin }] : []),
       ...(TK.Mod ? [{ label: '自訂劇本', hint: 'MOD', act: modMenu }] : []),
       { label: `音效：${SND.isMuted() ? '關' : '開'}`, act: () => { SND.toggle(); showTitle(); } },
       { label: `音樂：${TK.Music && TK.Music.isOn() ? '開' : '關'}`, act: () => { if (TK.Music) TK.Music.toggle(); showTitle(); } },
@@ -713,6 +714,7 @@
   // ---------- 主畫面繪製 ----------
   function render() {
     if (!S) return;
+    if (TK.Sites && !S.over) for (const x of TK.Sites.check(S)) E.addLog(S, `【古蹟圖鑑】解鎖「${x.name}」（${x.place}）`, 'info', [S.player]);
     renderStatus();
     renderMap();
     renderCity();
@@ -744,7 +746,7 @@
     const btn = (label, title, act, cls) => h('button', { class: 'tb ' + (cls || ''), title, onclick: (e) => { e.stopPropagation(); if (busy && cls !== 'snd') return; SND.ok(); act(); } }, label);
     $('status').replaceChildren(
       h('div', { class: 'brand' }, '群雄並起'),
-      h('div', { class: 'date' }, h('small', {}, `${S.year}年`), h('b', {}, MONTHS[S.month - 1]), h('span', { class: 'season' }, SEASON(S.month))),
+      h('div', { class: 'date' }, E.era ? h('span', { class: 'era', title: '時代分期' }, E.era(S.year)) : null, h('small', {}, `${S.year}年`), h('b', {}, MONTHS[S.month - 1]), h('span', { class: 'season' }, SEASON(S.month))),
       h('div', { class: 'fac' }, h('span', { class: 'seal', style: `background:${f.color}` }, sealChar(f.ruler)), f.name),
       h('div', { class: 'resources' },
         res('city', p.cities, '城數'), res('troops', fmtW(p.troops), '兵力'), res('gold', fmtW(p.gold), '金'), res('food', fmtW(p.food), '糧'), res('general', p.generals, '武將')),
@@ -809,11 +811,21 @@
         res('pop', '人口', fmtW(c.pop))),
       h('div', { class: 'mixrow' }, UK.map((k) => h('span', { class: 'mixchip' }, svgNode(TK.Icons.unit(k, color(c.owner))), E.UNITS[k].short, h('b', {}, fmtW(mix[k]))))),
       h('div', { class: 'cbars' }, CITY_BARS.map(bar)),
+      cityTags(c),
       h('div', { class: 'sec' }, `麾下武將（${gens.length}）`),
       gens.length ? h('div', { class: 'gcards' }, gens.map((g) => genCard(g, mine))) : h('div', { class: 'dim', style: 'padding:4px 2px' }, '無人駐守'),
       ...(free.length || pris.length ? [h('div', { class: 'sec' }, '城中人物'),
         h('div', { class: 'others' }, ...free.map((g) => h('span', { class: 'ochip', onclick: () => generalDetail(g) }, face(g, 'head', 0, 0, 'mini'), g.name, h('small', {}, '在野'))),
           ...pris.map((g) => h('span', { class: 'ochip pris', onclick: () => generalDetail(g) }, face(g, 'head', 0, 0, 'mini'), g.name, h('small', {}, '俘虜'))))] : []));
+  }
+
+  // 城市的物產與近代建設
+  function cityTags(c) {
+    const tags = [];
+    if (E.productsOf) for (const p of E.productsOf(c.id)) tags.push(h('span', { class: 'ctag prod', title: '開港後，擁有物產的勢力通商收入較多' }, p));
+    if (E.BUILDS) for (const k of Object.keys(E.BUILDS)) if (c[E.BUILDS[k].key]) tags.push(h('span', { class: 'ctag bld', title: E.BUILDS[k].desc }, E.BUILDS[k].label));
+    if (c.port) tags.push(h('span', { class: 'ctag port', title: '港口：可建水師' + (S.flags && S.flags.ports ? '、可通商' : '') }, '港口'));
+    return tags.length ? h('div', { class: 'ctags' }, tags) : null;
   }
 
   // 武將卡片：頭像、身分、能力長條（1～100）、兵種適性；點一下看詳細
@@ -850,6 +862,13 @@
       items.push({ label: '移動', off: busy || !idle || !adj.some((id) => S.cities[id].owner === S.player), why: !idle ? why : '沒有相鄰的我方城市。', act: () => moveFlow(c) });
       items.push({ label: '搜索', off: busy || !idle, why, act: () => pickGeneral(c, 'int', '搜索：選擇武將', (g) => run({ type: 'search', city: c.id, general: g.id }, g, searchSpeech)) });
       items.push({ label: '交易', hint: '買賣軍糧', off: busy || !idle || c.commerce < TK.TUNING.trade.minCommerce, why: !idle ? why : `商業需達 ${TK.TUNING.trade.minCommerce} 才能交易。`, act: () => tradeFlow(c) });
+      if (c.port && S.flags && S.flags.ports) {
+        const q = E.exportQuote(S, c, null);
+        items.push({ label: '通商', hint: q.ok ? `約金${q.gold}` : '', off: busy || !idle || !q.ok, why: !idle ? why : q.msg + '。', act: () => exportFlow(c) });
+      }
+      if (E.canBuild && E.canBuild(S, S.player)) {
+        items.push({ label: '建設', hint: '鐵路・電報', off: busy || !idle || c.commerce < TK.TUNING.build.minCommerce, why: !idle ? why : `商業需達 ${TK.TUNING.build.minCommerce} 才能建設。`, act: () => buildFlow(c) });
+      }
       items.push({ label: '登用', off: busy || !idle || !cand.length, why: cand.length ? why : '城中沒有可登用的人才，先搜索看看吧。', act: () => recruitFlow(c, cand) });
       items.push({ label: '賞賜', hint: '金100', off: busy || c.gold < 100 || !hasNonRuler, why: c.gold < 100 ? '金不足。' : '沒有可以賞賜的武將。', act: () => rewardFlow(c) });
       items.push({ label: '任命', hint: '軍師・太守', off: busy, act: () => appointMenu(c) });
@@ -956,6 +975,38 @@
         }, (v) => run({ type: 'trade', city: c.id, general: g.id, mode: 'sell', amount: v }, g, () => `賣出了糧 ${fmt(v)}，得到金 ${Math.floor(v * q.sell / 100)}。`)) },
       ], null, { center: true, width: 520, shade: true });
     });
+  }
+
+  // 通商：選政務高的武將輸出茶、糖、樟腦
+  function exportFlow(c) {
+    pickGeneral(c, 'pol', '通商：選擇負責的武將（政務越高，收入越多）', (g) => {
+      run({ type: 'export', city: c.id, general: g.id }, g, (n, r) => `貨物都裝上洋行的船了。${r.msg.replace(/^.*?通商，/, '')}。`);
+    }, { info: () => { const q = E.exportQuote(S, c, null); return q.ok ? `本勢力物產：${q.goods.length ? q.goods.join('、') : '無'}` : q.msg; } });
+  }
+  // 建設：鐵路、電報、機器局
+  function buildFlow(c) {
+    const T = TK.TUNING.build;
+    menuWin(`${c.name}・近代化建設`, Object.keys(E.BUILDS).map((k) => {
+      const b = E.BUILDS[k];
+      const has = !!c[b.key];
+      return { label: b.label, hint: has ? '已建' : `金${T[k]}｜${b.desc}`, off: has || c.gold < T[k], why: has ? `${c.name}已經有${b.label}了。` : '金不足。',
+        act: () => pickGeneral(c, 'pol', `建設${b.label}：選擇負責的武將`, (g) => run({ type: 'build', kind: k, city: c.id, general: g.id }, g, () => `${b.label}完工了！${b.desc}。`)),
+      };
+    }), null, { center: true, width: 620, shade: true });
+  }
+
+  // 古蹟圖鑑：在劇本中佔領城市或經歷事件即可解鎖
+  function sitesWin() {
+    const SITES = TK.WORLD.SITES;
+    const got = TK.Sites.unlocked();
+    const cards = SITES.map((x) => {
+      const on = got.includes(x.id);
+      return h('div', { class: 'site' + (on ? '' : ' locked') },
+        h('div', { class: 'site-name' }, on ? x.name : '？？？', h('small', {}, x.place)),
+        h('div', { class: 'site-era dim' }, x.era),
+        h('div', { class: 'site-text' }, on ? x.text : `解鎖方式：${x.hint}`));
+    });
+    infoWin(`古蹟圖鑑（${got.length}／${SITES.length}）`, h('div', { class: 'sites' }, cards), { width: 760 });
   }
 
   function devAct(c, type) {
@@ -1693,6 +1744,34 @@
       const wall = h('div', { class: 'bwall' + (wallArt ? ' art' : '') }, wallArt ? h('img', { src: wallArt, alt: '' }) : null,
         h('span', { class: 'bflag', style: `background:${r.def.faction ? dCol : '#8a7a5c'}` }, r.def.faction ? TK.surname(S.factions[r.def.faction].ruler) : '守'));
       const field = h('div', { class: 'battlefield' + (fieldArt ? ' art' : '') + (wallArt ? ' walled' : ''), style: fieldArt ? `background-image:url("${fieldArt}")` : '' }, h('div', { class: 'bsky' }), wall, UA.wrap, UD.wrap, fx);
+      /* 系列戰場 */
+      if (TK.SCENE_FILES && TK.SCENE_FILES.coast) field.style.setProperty('--coast', `url("${TK.SCENE_FILES.coast}")`);
+      (function arrangeField(field, city, modern) {
+        const wall = field.querySelector('.bwall');
+        if (modern) {
+          wall.classList.add('factory');
+          if (city && city.defense < 300) wall.classList.add('damaged');
+          for (const part of ['chimney', 'shed', 'depot']) {
+            const building = document.createElement('div');
+            building.className = part;
+            wall.prepend(building);
+          }
+        }
+        if (!city?.port && !field.querySelector('.u-navy')) return;
+        field.classList.add('coast');
+        for (const army of field.querySelectorAll('.units')) {
+          const ships = army.querySelectorAll('.u-navy');
+          if (!ships.length) continue;
+          const fleet = document.createElement('div');
+          fleet.className = 'fleet';
+          const rows = Math.ceil(ships.length / 11);
+          fleet.style.setProperty('--rows', rows);
+          fleet.style.setProperty('--cols', Math.ceil(ships.length / rows));
+          fleet.append(...ships);
+          army.append(fleet);
+        }
+      })(field, cityObj, false);
+      /* 戰場結束 */
       const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${r.city || ''}攻防戰`), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl, duelEl,
         h('div', { class: 'info', style: 'text-align:right' }, '點一下或 Enter：略過'));
       const shade = h('div', { class: 'shade' });
@@ -1919,7 +1998,7 @@
 
   bind();
   // 供自動測試直接播放戰鬥畫面
-  TK.UI = { playBattle, rulerCaptiveFlow, state: () => S };
+  TK.UI = { playBattle, rulerCaptiveFlow, state: () => S, selectCity: (id) => selectCity(id) };
   const start = () => showTitle();
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('24px Kai'), document.fonts.load('16px Body')]).then(start, start);
   else start();

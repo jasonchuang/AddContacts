@@ -6,7 +6,8 @@
   const W = TK.WORLD;
 
   const COL = { zheng: '#2f8a57', voc: '#e07b24', qing: '#c8a200', dongning: '#2f8a57', lin: '#8e44ad', zhuang: '#c0392b',
-    minzhu: '#2e6fd8', japan: '#b0303a', paiwan: '#7a5230', seediq: '#8e2c48' };
+    minzhu: '#2e6fd8', japan: '#b0303a', paiwan: '#7a5230', seediq: '#8e2c48',
+    spain: '#6a4c93', zhilong: '#1f8a8a', ming: '#c0392b', dadu: '#7a5230', france: '#2e6fd8' };
 
   // 兵種組成：依比例產生（城市的第三個欄位，例如荷蘭軍以鳥銃與砲為主）
   const mix = (n, r) => {
@@ -156,6 +157,14 @@
           lines: [['陳永華', '開闢之初，更要興學。建聖廟，設學校，讓台灣的子弟也能讀書應試。'], ['', '1666 年，台南孔廟落成，後人稱為「全台首學」。']],
         },
         {
+          id: 'dongning_coup', title: '東寧之變', scene: 'night',
+          cond: { from: [1681, 1], alive: ['zheng'], general_faction: { 鄭經: 'zheng' } },
+          effects: [{ do: 'die', general: '鄭經' }, { do: 'loyalty', faction: 'zheng', amount: -10 }],
+          lines: [['', '1681 年初，從閩南退回台灣的鄭經病逝。'],
+            ['', '他生前立長子鄭克臧為監國。鄭經死後不久，權臣馮錫範與鄭氏宗親發動政變，殺死鄭克臧，改立年僅十二歲的鄭克塽。'],
+            ['', '東寧從此人心離散，兩年後在澎湖海戰中敗給施琅。']],
+        },
+        {
           id: 'sanfan', title: '三藩之亂', scene: 'camp',
           cond: { from: [1674, 4], alive: ['zheng', 'qing'] },
           effects: [{ do: 'relation', a: 'zheng', b: 'qing', state: 'war' }, { do: 'loyalty', faction: 'qing', amount: -5 }],
@@ -250,6 +259,7 @@
     {
       id: '1786', title: '林爽文事件', year: 1786, month: 12, tag: '天地會起事・諸羅之圍',
       desc: '1786 年冬，台灣知府派兵搜捕天地會，在彰化大里杙一帶焚燒村莊。天地會首領林爽文決定起事，接連攻下彰化縣城與竹塹；南路的莊大田在鳳山響應。台灣的清軍兵力分散，只能固守府城、諸羅與鹿港，等待對岸的援軍。',
+      flags: { ban: ['qing'] },
       factions: [['lin', '天地會', '林爽文'], ['zhuang', '南路天地會', '莊大田', '莊錫舍'], ['qing', '清廷', '常青']],
       cities: {
         彰化: ['lin', 16000], 新竹: ['lin', 6000],
@@ -344,11 +354,13 @@
     {
       id: '1895', title: '乙未戰爭', year: 1895, month: 5, tag: '台灣民主國・抗日',
       desc: '甲午戰敗，清廷在馬關條約中把台灣、澎湖割讓給日本，日軍已先佔領澎湖；對岸的閩南不在這場戰爭的範圍內。消息傳到台灣，士紳群情激憤，決定成立「台灣民主國」，推巡撫唐景崧為總統，以藍地黃虎旗為國旗。黑旗軍名將劉永福坐鎮台南，新竹一帶的客家子弟也正在組織義勇。',
+      flags: { ports: true, build: ['japan'] },
       factions: [['minzhu', '台灣民主國', '唐景崧', '劉永福'], ['japan', '日本', '樺山資紀', '北白川宮能久']],
       cities: {
-        艋舺: ['minzhu', 14000, mix(14000, { tank: 0.35, art: 0.1 })], 雞籠: ['minzhu', 7000, mix(7000, { tank: 0.3, art: 0.2 })], 淡水: ['minzhu', 5000],
-        新竹: ['minzhu', 5000], 彰化: ['minzhu', 7000], 鹿港: ['minzhu', 4000], 諸羅: ['minzhu', 6000],
-        台南: ['minzhu', 15000, mix(15000, { tank: 0.35, art: 0.1 })], 打狗: ['minzhu', 7000], 恆春: ['minzhu', 3000], 噶瑪蘭: ['minzhu', 4000],
+        艋舺: ['minzhu', 14000, Object.assign(mix(14000, { tank: 0.35, art: 0.1 }), { rail: true, telegraph: true, machine: true })],
+        雞籠: ['minzhu', 7000, Object.assign(mix(7000, { tank: 0.3, art: 0.2 }), { rail: true })], 淡水: ['minzhu', 5000],
+        新竹: ['minzhu', 5000, { rail: true }], 彰化: ['minzhu', 7000], 鹿港: ['minzhu', 4000], 諸羅: ['minzhu', 6000],
+        台南: ['minzhu', 15000, Object.assign(mix(15000, { tank: 0.35, art: 0.1 }), { telegraph: true })], 打狗: ['minzhu', 7000], 恆春: ['minzhu', 3000], 噶瑪蘭: ['minzhu', 4000],
         埔里: ['minzhu', 2500], 花蓮: ['minzhu', 2500], 卑南: ['minzhu', 2500],
         澎湖: ['japan', 14000, mix(14000, { tank: 0.45, art: 0.15, navy: 0.35 })],
         // 對岸屬於清朝，割台後不在爭霸範圍內
@@ -358,7 +370,7 @@
         minzhu: { 艋舺: '唐景崧 林維源', 新竹: '丘逢甲', 彰化: '林朝棟 黎景嵩', 台南: '劉永福 吳彭年' },
         japan: { 澎湖: '樺山資紀 北白川宮能久 川村景明 山根信成 比志島義輝' },
       },
-      free: { 新竹: '吳湯興 姜紹祖 徐驤', 澎湖: '乃木希典', 艋舺: '廖添丁' },
+      free: { 新竹: '吳湯興 姜紹祖 徐驤 羅福星', 澎湖: '乃木希典', 艋舺: '廖添丁' },
       strategists: { minzhu: '丘逢甲', japan: '川村景明' },
       relations: [['minzhu', 'japan', 'war']],
       events: [
@@ -472,6 +484,8 @@
     {
       id: '1874', title: '牡丹社事件', year: 1874, month: 5, tag: '日軍出兵・沈葆楨來台',
       desc: '1871 年，一艘琉球船在颱風中漂到恆春半島，上岸的船民有五十多人在牡丹社一帶遇害。三年後，日本以此為由，派西鄉從道率三千六百人在瑯嶠的社寮登陸，準備攻打牡丹社、高士佛社等排灣族部落。清廷急派船政大臣沈葆楨來台籌防。這個劇本只在台灣南部進行：恆春是日軍登陸的瑯嶠平原，卑南代表南部山區的部落。',
+      flags: { ban: ['qing'], ports: true },
+      native: ['paiwan'],
       factions: [['paiwan', '瑯嶠諸社', '阿祿古', '朱雷'], ['japan', '日本', '西鄉從道', '谷干城'], ['qing', '清廷', '沈葆楨']],
       cities: {
         恆春: ['japan', 5000, mix(5000, { tank: 0.6, art: 0.15, navy: 0.15 })],
@@ -579,6 +593,8 @@
     {
       id: '1930', title: '霧社事件', year: 1930, month: 10, tag: '賽德克族抗日',
       desc: '日本統治台灣已經三十五年。中部山區的霧社，賽德克族人長年被派去搬運木材、修築道路，工資被剋扣，族人的傳統也被禁止。馬赫坡社的頭目莫那・魯道，暗中聯絡了附近六個部落。這個劇本只在台灣中部進行，埔里代表霧社山區。',
+      flags: { ports: true, build: ['japan'] },
+      native: ['seediq'],
       factions: [['seediq', '賽德克', '莫那魯道', '達多莫那', '巴索莫那'], ['japan', '台灣總督府', '石塚英藏', '鎌田彌彥']],
       cities: {
         埔里: ['seediq', 5000, { defense: 1500 }],
@@ -593,7 +609,7 @@
         seediq: { 埔里: '莫那魯道 達多莫那 巴索莫那' },
         japan: { 艋舺: '石塚英藏 水越幸一', 彰化: '鎌田彌彥' },
       },
-      free: { 彰化: '鐵木瓦力斯' },
+      free: { 彰化: '鐵木瓦力斯 林獻堂', 艋舺: '蔣渭水' },
       strategists: { japan: '水越幸一' },
       relations: [['seediq', 'japan', 'war']],
       skipLocal: ['wushe'],
@@ -671,11 +687,318 @@
         },
       ],
     },
+    // ==================== 1626 荷西爭台 ====================
+    {
+      id: '1626', title: '荷西爭台', year: 1626, month: 5, tag: '大航海時代・荷蘭與西班牙',
+      desc: '大航海時代，台灣成了東亞貿易的十字路口。荷蘭東印度公司兩年前在台南的大員築起熱蘭遮城；西班牙人從馬尼拉北上，正在雞籠的社寮島登陸。台灣海峽上，海商鄭芝龍以笨港為根據地，船隊縱橫閩粵沿海；中部的大肚王國則統領著數十個部落。荷蘭、西班牙、海商、明朝與原住民，誰能掌握這座島？',
+      factions: [['voc', '荷蘭', '韋特', '奴易茲', '普特曼斯'], ['spain', '西班牙', '瓦德斯', '波提里奧'], ['zhilong', '鄭芝龍', '鄭芝龍', '鄭鴻逵'],
+        ['ming', '明', '熊文燦'], ['dadu', '大肚王國', '甘仔轄']],
+      native: ['dadu'],
+      flags: { ports: true },
+      cities: {
+        台南: ['voc', 5000, Object.assign(mix(5000, DUTCH), { defense: 700 })],
+        雞籠: ['spain', 3500, Object.assign(mix(3500, { tank: 0.4, art: 0.3, navy: 0.15 }), { defense: 600 })],
+        諸羅: ['zhilong', 7000, mix(7000, FLEET)], 金門: ['zhilong', 7000, mix(7000, FLEET)], 銅山: ['zhilong', 5000, mix(5000, FLEET)],
+        福州: [null, 16000, LOCK], 泉州: [null, 12000, LOCK], 漳州: [null, 10000, LOCK], 廈門: ['ming', 9000, mix(9000, { navy: 0.3 })],
+        彰化: ['dadu', 6000, { defense: 300 }], 鹿港: ['dadu', 3000],
+        淡水: [null, 2000], 澎湖: [null, 2000], 打狗: [null, 3000], 新竹: [null, 3000], 艋舺: [null, 3000], 噶瑪蘭: [null, 3000],
+        埔里: [null, 3000], 花蓮: [null, 2500], 卑南: [null, 2500], 恆春: [null, 2500],
+      },
+      people: {
+        voc: { 台南: '韋特 奴易茲 普特曼斯 拉摩提斯 甘治士' },
+        spain: { 雞籠: '瓦德斯 波提里奧 艾斯奇維' },
+        zhilong: { 諸羅: '鄭芝龍 鄭芝虎', 金門: '鄭鴻逵 鄭芝豹' },
+        ming: { 廈門: '熊文燦 俞咨皋 鄒維璉' },
+        dadu: { 彰化: '甘仔轄' },
+      },
+      free: { 台南: '濱田彌兵衛 郭懷一', 銅山: '劉香', 金門: '鄭成功' },
+      loyalty: { 奴易茲: 70 },
+      strategists: { voc: '甘治士', spain: '艾斯奇維' },
+      relations: [['zhilong', 'ming', 'war'], ['voc', 'zhilong', 'truce', 24], ['voc', 'spain', 'war'], ['voc', 'dadu', 'war'], ['spain', 'dadu', 'war']],
+      events: [
+        {
+          id: 'santissima', title: '西班牙人到雞籠', scene: 'river',
+          cond: { from: [1626, 5], alive: ['spain'] },
+          effects: [{ do: 'loyalty', faction: 'spain', amount: 5 }],
+          lines: [['瓦德斯', '從馬尼拉北上的船隊已經進入雞籠港。在社寮島上築城，就叫聖薩爾瓦多。'],
+            ['艾斯奇維', '這裡可以保護往來日本與中國的商船，也是傳教的好地方。'],
+            ['', '西班牙人在台灣北部住了十六年，留下了「三貂角」（Santiago）等地名。']],
+        },
+        {
+          id: 'nuyts', title: '奴易茲到任', scene: 'palace',
+          cond: { from: [1627, 6], alive: ['voc'], general_faction: { 奴易茲: 'voc' } },
+          effects: [{ do: 'set_ruler', faction: 'voc', general: '奴易茲' }],
+          lines: [['奴易茲', '公司派我來當福爾摩沙長官。中國的生絲、日本的白銀，都要經過大員。'],
+            ['', '新任長官性格高傲，與日本商人、中國海商的關係都很緊張。']],
+        },
+        {
+          id: 'santo_domingo', title: '聖多明哥城', scene: 'castle',
+          cond: { from: [1628, 8], alive: ['spain'] },
+          effects: [{ do: 'give_city', city: '淡水', faction: 'spain', units: { inf: 1200, tank: 800, art: 400 } }],
+          lines: [['波提里奧', '淡水河口可以通往內陸，在這裡築一座城，叫聖多明哥。'],
+            ['', '這座城後來被荷蘭人重建，又被英國人租用作領事館，就是今天淡水的「紅毛城」。']],
+        },
+        {
+          id: 'hamada', title: '濱田彌兵衛事件', scene: 'night',
+          cond: { from: [1628, 6], alive: ['voc'], general_faction: { 奴易茲: 'voc', 普特曼斯: 'voc' } },
+          effects: [{ do: 'set_ruler', faction: 'voc', general: '普特曼斯' }, { do: 'exile', general: '奴易茲', city: '台南' }, { do: 'gold', faction: 'voc', amount: -400 },
+            { do: 'reveal', general: '濱田彌兵衛' }],
+          lines: [['濱田彌兵衛', '荷蘭人要我們日本商船繳稅，還扣押我們的貨物！'],
+            ['', '1628 年，日本朱印船船長濱田彌兵衛率眾闖入長官官邸，挾持了奴易茲。'],
+            ['奴易茲', '……放開我！我答應你們的條件！'], ['', '事件後，荷蘭與日本的貿易中斷多年。奴易茲被公司召回問罪，由普特曼斯接任長官。']],
+        },
+        {
+          id: 'zhilong_ming', title: '鄭芝龍受撫', scene: 'palace',
+          cond: { from: [1628, 9], alive: ['zhilong', 'ming'], general_faction: { 鄭芝龍: 'zhilong' } },
+          effects: [], chooser: 'zhilong', aiChoice: 0,
+          lines: [['熊文燦', '鄭芝龍船多人眾，官兵剿不勝剿。不如招撫他，讓他替朝廷守海。'],
+            ['鄭芝龍', '當海盜終究不是長久之計。只是……受了朝廷的官，就得聽朝廷的話。'], ['', '要接受明朝的招撫嗎？']],
+          choices: [
+            { label: '接受招撫', desc: '依照史實：成為明朝的海防游擊，與明結盟，取得廈門',
+              effects: [{ do: 'relation', a: 'zhilong', b: 'ming', state: 'alliance' }, { do: 'seize', city: '廈門', faction: 'zhilong' }, { do: 'loyalty', faction: 'zhilong', amount: 5 }],
+              lines: [['', '鄭芝龍接受招撫，以官方身分討伐其他海盜，逐漸壟斷了東南沿海的貿易。'], ['鄭芝龍', '從今以後，海上的船都要掛鄭家的令旗。']] },
+            { label: '繼續縱橫海上', desc: '不受招撫，與明朝為敵',
+              effects: [{ do: 'troops', city: '金門', unit: 'navy', amount: 3000, faction: 'zhilong' }],
+              lines: [['鄭芝龍', '海上是我的天下，用不著朝廷封官。']] },
+          ],
+        },
+        {
+          id: 'madou', title: '麻豆溪事件', scene: 'river',
+          cond: { from: [1629, 7], alive: ['voc'], owns: { voc: ['台南'] } },
+          effects: [{ do: 'troops_scale', city: '台南', mult: 0.85 }],
+          lines: [['', '一隊荷蘭士兵到麻豆社追捕漢人海盜，回程渡溪時，背著他們過河的麻豆社人突然發難。'],
+            ['', '六十多名荷蘭士兵全數喪生。荷蘭人此後花了好幾年，才讓台南附近的平埔族各社歸附。']],
+        },
+        {
+          id: 'liaoluo', title: '料羅灣海戰', scene: 'fire',
+          cond: { from: [1633, 10], alive: ['voc', 'zhilong'], chose: { zhilong_ming: 0 } },
+          effects: [{ do: 'troops_scale', city: '台南', mult: 0.8 }, { do: 'loyalty', faction: 'zhilong', amount: 10 }, { do: 'relation', a: 'voc', b: 'zhilong', state: 'truce', months: 24 }],
+          lines: [['普特曼斯', '中國不肯開放貿易，那就用大砲打開！聯合海盜劉香，進攻廈門。'],
+            ['鄭芝龍', '在金門料羅灣迎戰！用火船衝進他們的艦隊！'],
+            ['', '荷蘭艦隊大敗。此後荷蘭人不再以武力威脅中國沿海，改與鄭芝龍合作貿易。']],
+        },
+        {
+          id: 'liuxiang_dies', title: '劉香之死', scene: 'fire',
+          cond: { from: [1635, 4], alive: ['zhilong'], general_faction: { 鄭芝龍: 'zhilong' } },
+          effects: [{ do: 'die', general: '劉香' }, { do: 'loyalty', faction: 'zhilong', amount: 5 }],
+          lines: [['', '鄭芝龍在廣東田尾洋圍攻海盜劉香。劉香兵敗，引火自焚。'], ['鄭芝龍', '東南的海上，再也沒有人能和鄭家爭了。']],
+        },
+        {
+          id: 'fujian_power', title: '海上長城', scene: 'river',
+          cond: { from: [1636, 3], alive: ['zhilong', 'ming'], ai: ['ming'], chose: { zhilong_ming: 0 }, general_faction: { 鄭芝龍: 'zhilong' } },
+          effects: [{ do: 'absorb', faction: 'ming', into: 'zhilong' }],
+          lines: [['熊文燦', '閩海的防務，就全託付給鄭將軍了。'],
+            ['', '平定劉香之後，鄭芝龍升任福建總兵，閩南沿海的水師與城池實際上都由鄭家掌握。往來東洋的商船，都要買鄭家的令旗才能平安航行。']],
+        },
+        {
+          id: 'xiaolongtian', title: '平埔各社歸附', scene: 'camp',
+          cond: { from: [1635, 12], alive: ['voc'], owns: { voc: ['台南'] } },
+          effects: [{ do: 'seize', city: '打狗', faction: 'voc' }, { do: 'city_add', city: '台南', field: 'order', amount: 8 }],
+          lines: [['普特曼斯', '新港社已經和我們結盟。這次聯合他們出兵，讓麻豆社與南方各社歸附。'],
+            ['甘治士', '我會學習他們的語言，用羅馬字教他們讀書。'], ['', '傳教士用羅馬字拼寫西拉雅語，這種文字後來被稱為「新港文書」，一直用到十九世紀。']],
+        },
+        {
+          id: 'keelung_1642', title: '雞籠之戰', scene: 'castle',
+          cond: { from: [1642, 8], alive: ['voc', 'spain'], owns: { spain: ['雞籠'] } },
+          effects: [{ do: 'relation', a: 'voc', b: 'spain', state: 'war' }, { do: 'troops_scale', city: '雞籠', mult: 0.45 }],
+          lines: [['', '西班牙在馬尼拉的兵力吃緊，雞籠的守軍只剩幾百人。'], ['拉摩提斯', '奉長官之命，率艦隊北上，拿下聖薩爾瓦多城！'],
+            ['波提里奧', '……援軍不會來了。']],
+        },
+        {
+          id: 'spain_out', title: '西班牙撤出', scene: 'river',
+          cond: { from: [1642, 9], alive: ['voc', 'spain'], ai: ['spain'] },
+          effects: [{ do: 'absorb', faction: 'spain', into: 'voc' }],
+          lines: [['', '馬尼拉無力再支援北台灣，西班牙守軍向荷蘭投降，據點全部交給荷蘭人。'], ['', '荷蘭人統治了台灣西部與北部，直到 1662 年被鄭成功逐出。']],
+        },
+        {
+          id: 'dadu_pact', title: '大肚王與荷蘭', scene: 'palace',
+          cond: { from: [1645, 4], alive: ['voc', 'dadu'], ai: ['dadu'], general_faction: { 甘仔轄: 'dadu' } },
+          effects: [{ do: 'relation', a: 'voc', b: 'dadu', state: 'alliance' }],
+          lines: [['甘仔轄', '荷蘭人的火槍很厲害。只要他們不干涉我們各社的事，可以和他們往來。'],
+            ['', '大肚王國與荷蘭締約，名義上歸附，實際上仍保有很大的自主權。']],
+        },
+        {
+          id: 'chenggong_joins', title: '國姓爺', scene: 'palace',
+          cond: { from: [1645, 6], alive: ['zhilong'], general_free: ['鄭成功'] },
+          effects: [{ do: 'join', general: '鄭成功', faction: 'zhilong', force: true }],
+          lines: [['', '鄭芝龍的長子鄭森在南京國子監讀書。南明隆武帝很賞識他，賜姓朱、改名成功，人稱「國姓爺」。'],
+            ['鄭成功', '父親，大明還沒有亡。孩兒願意為國效力。']],
+        },
+        {
+          id: 'zhilong_qing', title: '鄭芝龍降清', scene: 'night',
+          cond: { from: [1646, 11], alive: ['zhilong'], general_faction: { 鄭芝龍: 'zhilong', 鄭成功: 'zhilong' } },
+          effects: [{ do: 'set_ruler', faction: 'zhilong', general: '鄭成功' }, { do: 'exile', general: '鄭芝龍', city: '福州' },
+            { do: 'loyalty', faction: 'zhilong', amount: 10 }],
+          lines: [['鄭芝龍', '大勢已去。清朝答應讓我做閩粵總督，我們鄭家還是能保有這片海。'],
+            ['鄭成功', '從來只聽說父親教兒子要忠，沒聽說教兒子投降的。父親若一定要去，孩兒只能穿上素服送行。'],
+            ['', '鄭芝龍北上降清，從此被軟禁在北京。鄭成功在烈嶼起兵，接掌了鄭家的船隊。']],
+        },
+        {
+          id: 'koxinga_fleet', title: '鄭成功東征', scene: 'river',
+          cond: { from: [1661, 3], alive: ['zhilong', 'voc'], owns: { voc: ['台南'] }, general_faction: { 鄭成功: 'zhilong' } },
+          effects: [{ do: 'troops', city: '金門', unit: 'inf', amount: 15000, faction: 'zhilong' }, { do: 'troops', city: '金門', unit: 'navy', amount: 8000, faction: 'zhilong' },
+            { do: 'relation', a: 'voc', b: 'zhilong', state: 'war' }],
+          lines: [['鄭成功', '北伐南京失利，廈門、金門太小，養不起這麼多兵。台灣沃野千里，是霸王的根基。'],
+            ['', '鄭成功率領兩萬五千大軍、數百艘戰船，從金門料羅灣出發，目標是荷蘭人的大員。']],
+        },
+        {
+          id: 'guo_huaiyi', title: '郭懷一事件', scene: 'night',
+          cond: { from: [1652, 9], alive: ['voc'], owns: { voc: ['台南'] } },
+          effects: [{ do: 'city_add', city: '台南', field: 'order', amount: -20 }, { do: 'troops_scale', city: '台南', mult: 0.85 }, { do: 'die', general: '郭懷一' }],
+          lines: [['郭懷一', '荷蘭人的人頭稅越收越重，我們辛苦開墾的田，收成都被拿走了！'],
+            ['', '1652 年，漢人農民在郭懷一領導下起事，圍攻赤崁的普羅民遮城。荷蘭人聯合原住民鎮壓，起事的農民死傷數千人。'],
+            ['', '事件之後，荷蘭人在赤崁加築城堡，就是今天的赤崁樓。']],
+        },
+      ],
+    },
+    // ==================== 1884 清法戰爭 ====================
+    {
+      id: '1884', title: '清法戰爭', year: 1884, month: 10, tag: '劉銘傳・滬尾之役',
+      desc: '清朝與法國為了越南開戰。八月，法國艦隊在福州馬尾擊沉福建水師；十月一日，法軍攻下基隆。督辦台灣軍務的劉銘傳決定「撤基隆、保滬尾」，把兵力集中在淡水，保護台北府城。法國遠東艦隊司令孤拔的下一個目標，是淡水河口的滬尾。',
+      factions: [['qing', '清廷', '劉銘傳', '左宗棠'], ['france', '法國', '孤拔', '李士卑斯']],
+      flags: { ports: true, build: ['qing'] },
+      cities: {
+        雞籠: ['france', 15000, Object.assign(mix(15000, { tank: 0.5, art: 0.2, navy: 0.3 }), { defense: 650, train: 85, gold: 6000, food: 60000 })],
+        淡水: ['qing', 7000, mix(7000, { tank: 0.4, art: 0.2 })], 艋舺: ['qing', 12000, mix(12000, { tank: 0.35, art: 0.15 })],
+        新竹: ['qing', 5000], 噶瑪蘭: ['qing', 3000], 彰化: ['qing', 5000], 鹿港: ['qing', 3000], 諸羅: ['qing', 4000],
+        台南: ['qing', 9000, mix(9000, { tank: 0.3, art: 0.15 })], 打狗: ['qing', 4000, mix(4000, { navy: 0.25 })], 恆春: ['qing', 2000],
+        澎湖: ['qing', 5000, mix(5000, { art: 0.2, navy: 0.2 })],
+        福州: ['qing', 16000, mix(16000, { tank: 0.3, art: 0.15 })], 泉州: ['qing', 8000], 漳州: ['qing', 7000], 廈門: ['qing', 8000], 金門: ['qing', 4000], 銅山: ['qing', 4000],
+        埔里: ['qing', 1500], 花蓮: ['qing', 1500], 卑南: ['qing', 2000],
+      },
+      people: {
+        qing: { 艋舺: '劉銘傳 曹志忠 章高元 李彤恩 林朝棟', 淡水: '孫開華', 台南: '劉璈', 福州: '左宗棠 楊岳斌' },
+        france: { 雞籠: '孤拔 李士卑斯' },
+      },
+      free: { 淡水: '馬偕' },
+      strategists: { qing: '劉璈' },
+      relations: [['qing', 'france', 'war']],
+      skipLocal: ['sino_french'],
+      events: [
+        {
+          id: 'tamsui', title: '滬尾之役', scene: 'field',
+          cond: { from: [1884, 10], alive: ['qing', 'france'], owns: { qing: ['淡水'] }, general_faction: { 孫開華: 'qing' } },
+          effects: [{ do: 'troops_scale', city: '雞籠', mult: 0.8 }, { do: 'loyalty', faction: 'qing', amount: 8 }, { do: 'loyalty_of', generals: ['孫開華'], value: 100 }],
+          lines: [['李士卑斯', '艦砲轟擊之後，陸戰隊在沙崙海灘登陸，拿下滬尾砲台！'],
+            ['孫開華', '等他們走進樹林再打！伏兵兩翼包抄！'],
+            ['', '法軍在海岸的灌木林中迷失方向，被清軍與土勇三面夾擊，傷亡慘重，退回船上。'], ['劉銘傳', '滬尾保住了，台北府城就保住了。']],
+        },
+        {
+          id: 'blockade', title: '封鎖台灣', scene: 'river',
+          cond: { from: [1884, 10], after: ['tamsui'], alive: ['france'] },
+          effects: [{ do: 'flag', key: 'blockade', value: true }, { do: 'gold', faction: 'qing', amount: -600 }],
+          lines: [['孤拔', '攻不下淡水，就封鎖整個台灣海峽。沒有船能進出，看他們撐得了多久。'],
+            ['', '法國艦隊宣布封鎖台灣西部各港口。港口不能通商，糧餉與援軍只能冒險偷渡。']],
+        },
+        {
+          id: 'mackay_hospital', title: '偕醫館', scene: 'camp',
+          cond: { from: [1884, 11], alive: ['qing'], general_free: ['馬偕'] },
+          effects: [{ do: 'join', general: '馬偕', faction: 'qing', force: true }, { do: 'relocate', general: '馬偕', city: '淡水' }],
+          lines: [['馬偕', '滬尾的傷兵，不分是誰，都抬到偕醫館來。'], ['', '加拿大籍的馬偕牧師在淡水行醫十多年，戰時救治了許多受傷的士兵。']],
+        },
+        {
+          id: 'yang_yuebin', title: '偷渡援軍', scene: 'night',
+          cond: { from: [1885, 1], alive: ['qing'], general_faction: { 楊岳斌: 'qing' } },
+          effects: [{ do: 'troops', city: '艋舺', unit: 'inf', amount: 5000, faction: 'qing' }, { do: 'relocate', general: '楊岳斌', city: '艋舺' }],
+          lines: [['左宗棠', '台灣被封鎖，也要想辦法把兵送過去。派楊岳斌率軍，從泉州趁夜偷渡。'], ['楊岳斌', '漁船、商船都用上，分批過海。']],
+        },
+        {
+          id: 'yuemei', title: '月眉山之戰', scene: 'rain',
+          cond: { from: [1885, 3], alive: ['qing', 'france'], owns: { france: ['雞籠'] } },
+          effects: [{ do: 'troops', city: '雞籠', unit: 'tank', amount: 3000, faction: 'france' }, { do: 'troops_scale', city: '艋舺', mult: 0.9 }],
+          lines: [['', '法國援軍抵達基隆，在冬雨中進攻月眉山、獅球嶺一帶的清軍陣地。'], ['曹志忠', '陣地丟了，就在後面再挖一道壕溝。不能讓他們下到台北！'],
+            ['', '雙方在基隆河谷對峙，誰也無法前進。']],
+        },
+        {
+          id: 'penghu_1885', title: '澎湖之役', scene: 'fire',
+          cond: { from: [1885, 3], alive: ['qing', 'france'], owns: { qing: ['澎湖'] }, general_faction: { 孤拔: 'france' } },
+          effects: [{ do: 'troops_scale', city: '澎湖', mult: 0.4 }, { do: 'seize', city: '澎湖', faction: 'france' }, { do: 'relocate', general: '孤拔', city: '澎湖' }],
+          lines: [['孤拔', '基隆打不下來，就拿下澎湖。這裡的港口，可以作為艦隊的基地。'], ['', '法軍攻佔澎湖的媽宮。']],
+        },
+        {
+          id: 'courbet_dies', title: '孤拔病逝', scene: 'night',
+          cond: { from: [1885, 6], alive: ['france'], general_faction: { 孤拔: 'france' } },
+          effects: [{ do: 'die', general: '孤拔' }],
+          lines: [['', '1885 年 6 月，孤拔在澎湖的旗艦上病逝。'], ['李士卑斯', '……北京那邊，也傳來議和的消息了。']],
+        },
+        {
+          id: 'tianjin', title: '中法新約', scene: 'palace',
+          cond: { from: [1885, 6], alive: ['france', 'qing'] },
+          effects: [], chooser: 'france', aiChoice: 0,
+          lines: [['', '清朝與法國在天津簽訂和約：清朝承認法國對越南的保護權，法軍撤出基隆與澎湖。'], ['', '要依約撤兵嗎？']],
+          choices: [
+            { label: '依約撤兵', desc: '依照史實：法軍撤出台灣，基隆與澎湖交還清朝（本勢力退出戰場）',
+              effects: [{ do: 'flag', key: 'blockade', value: false }, { do: 'withdraw', faction: 'france', to: 'qing', garrison: 3000 }],
+              lines: [['', '法軍撤離。戰後清廷了解台灣的重要，同年決定讓台灣單獨建省。']] },
+            { label: '繼續作戰', desc: '不理會和約，繼續佔領（士氣大跌）',
+              effects: [{ do: 'loyalty', faction: 'france', amount: -15 }],
+              lines: [['李士卑斯', '巴黎的政治家可以議和，但我們流的血不能白流。']] },
+          ],
+        },
+      ],
+    },
   ];
 
   /* 地方事件：每個劇本都會加入，依日期觸發（from／until 限定在當月前後，晚開局的劇本不會補發）。
    * 只影響民心等數值，以文字演出。 */
   const LOCAL = [
+    {
+      id: 'ban_start', title: '渡台禁令', scene: 'palace',
+      cond: { from: [1684, 4], until: [1684, 6] },
+      effects: [{ do: 'flag', key: 'ban', add: 'qing' }],
+      lines: [['', '台灣納入清朝版圖後，清廷擔心台灣再成為反清的據點，頒布渡台禁令：要渡台的人必須申請許可，不准攜帶家眷。'],
+        ['', '儘管如此，仍有許多閩粵移民冒險「偷渡」，橫越人稱「黑水溝」的台灣海峽。'], ['', '（清廷從閩南運兵到台澎，一次有上限；台澎人口成長變慢。）']],
+    },
+    {
+      id: 'open_ports', title: '開港通商', scene: 'river',
+      cond: { from: [1860, 6], until: [1860, 8] },
+      effects: [{ do: 'flag', key: 'ports', value: true }],
+      lines: [['', '依照天津條約，台灣陸續開放淡水、雞籠、安平、打狗四個港口，西方商行紛紛設立。'],
+        ['', '北部的茶、南部的糖、山區的樟腦，成為台灣最重要的出口品。'], ['', '（港口城從此可以執行「通商」，擁有越多產茶、糖、樟腦的城，收入越多。）']],
+    },
+    {
+      id: 'ryukyu', title: '琉球漂流民', scene: 'rain',
+      cond: { from: [1871, 11], until: [1871, 12] },
+      effects: [],
+      lines: [['', '一艘琉球的進貢船在颱風中漂到恆春半島東岸，六十多名船民上岸。'],
+        ['', '他們誤入高士佛社的領域，語言不通、發生衝突，五十多人遇害，倖存者由漢人收留送回。這件事成了三年後日本出兵的藉口。']],
+    },
+    {
+      id: 'mackay', title: '馬偕來台', scene: 'river',
+      cond: { from: [1872, 3], until: [1872, 5] },
+      effects: [{ do: 'reveal', general: '馬偕' }],
+      lines: [['馬偕', '我寧願燒盡，不願朽壞。這裡就是我的家了。'],
+        ['', '加拿大長老教會的馬偕牧師在淡水登岸。他學台語、娶台灣妻子，一邊傳教，一邊替人拔牙、治療瘧疾，並創辦了偕醫館與理學堂大書院。']],
+    },
+    {
+      id: 'ban_lifted', title: '取消渡台禁令', scene: 'palace',
+      cond: { from: [1875, 1], until: [1875, 3] },
+      effects: [{ do: 'flag', key: 'ban', value: [] }],
+      lines: [['沈葆楨', '台灣要防外患，就要有人。請朝廷廢除渡台禁令，招募移民開墾。'],
+        ['', '施行將近兩百年的渡台禁令正式取消，清廷還在廈門、汕頭設招墾局，鼓勵移民來台。'], ['', '（運兵到台澎不再有上限，人口成長恢復。）']],
+    },
+    {
+      id: 'luofuxing', title: '苗栗事件', scene: 'night',
+      cond: { from: [1913, 10], until: [1913, 12] },
+      effects: [{ do: 'city_add', city: '新竹', field: 'order', amount: -10 }, { do: 'reveal', general: '羅福星' }],
+      lines: [['羅福星', '我在南洋讀書，也參加過革命。台灣人不該一直被殖民統治。'],
+        ['', '羅福星祕密聯絡苗栗一帶的群眾，計畫起事，事跡敗露後被捕，次年就義，年僅二十九歲。日本當局一共逮捕了九百多人。']],
+    },
+    {
+      id: 'culture', title: '台灣文化協會', scene: 'palace',
+      cond: { from: [1921, 10], until: [1921, 12] },
+      effects: [{ do: 'city_add', city: '艋舺', field: 'order', amount: 5 }],
+      lines: [['蔣渭水', '台灣人得了「知識的營養不良症」，要開藥方，就是教育與文化。'],
+        ['林獻堂', '我們不用武力，而是辦講習會、讀報社、演文化劇，讓大家知道自己的權利。'],
+        ['', '台灣文化協會成立，並推動「台灣議會設置請願運動」，前後請願十五次。']],
+    },
+    {
+      id: 'jianan', title: '嘉南大圳', scene: 'field',
+      cond: { from: [1930, 4], until: [1930, 6] },
+      effects: [{ do: 'city_add', city: '台南', field: 'farm', amount: 150 }, { do: 'city_add', city: '諸羅', field: 'farm', amount: 150 }],
+      lines: [['', '費時十年的嘉南大圳完工。烏山頭水庫的水經由一萬多公里的水道，灌溉嘉南平原十五萬甲農田。'],
+        ['', '原本「看天田」的平原，從此可以三年輪作稻、甘蔗與雜糧。']],
+    },
     {
       id: 'zhu_yigui', title: '朱一貴事件', scene: 'camp',
       cond: { from: [1721, 4], until: [1721, 6] },
@@ -710,8 +1033,9 @@
     {
       id: 'province', title: '台灣建省', scene: 'palace',
       cond: { from: [1885, 10], until: [1885, 12] },
-      effects: [{ do: 'city_add', city: '艋舺', field: 'commerce', amount: 60 }],
-      lines: [['', '清廷把台灣從福建分出來，單獨建省，由劉銘傳擔任首任巡撫。'], ['', '劉銘傳在台北興建鐵路、架設電報、設立機器局，台灣的近代化從此展開。']],
+      effects: [{ do: 'city_add', city: '艋舺', field: 'commerce', amount: 60 }, { do: 'flag', key: 'build', add: 'qing' }],
+      lines: [['', '清廷把台灣從福建分出來，單獨建省，由劉銘傳擔任首任巡撫。'], ['', '劉銘傳在台北興建鐵路、架設電報、設立機器局，台灣的近代化從此展開。'],
+        ['', '（清廷的城市從此可以執行「建設」：鐵路、電報、機器局。）']],
     },
     {
       id: 'jiaobanian', title: '噍吧哖事件', scene: 'night',
@@ -772,10 +1096,10 @@
       if (!r || r.faction !== id) throw new Error(`劇本 ${d.title}：${name} 的首領 ${ruler} 不在勢力中`);
       r.ruler = true;
       r.loyalty = 100;
-      return { id, name, ruler, color: COL[id], heirs: heirs.filter((h) => generals.some((g) => g.name === h && g.faction === id)), strategist: (d.strategists || {})[id] || null };
+      return { id, name, ruler, color: COL[id], native: (d.native || []).includes(id), heirs: heirs.filter((h) => generals.some((g) => g.name === h && g.faction === id)), strategist: (d.strategists || {})[id] || null };
     });
     for (const f of factions) if (!cities.some((c) => c.owner === f.id)) throw new Error(`劇本 ${d.title}：${f.name} 沒有城`);
-    return { id: d.id, tag: d.tag, title: d.title, year: d.year, month: d.month, desc: d.desc, aptitude: W.aptitude,
+    return { id: d.id, tag: d.tag, title: d.title, year: d.year, month: d.month, desc: d.desc, aptitude: W.aptitude, flags: d.flags || {},
       factions, cities, roads: W.roads, generals, relations: d.relations || [], events: (d.events || []).concat(LOCAL.filter((e) => !(d.skipLocal || []).includes(e.id))).map((e) => Object.assign({ historical: true }, e)) };
   }
 

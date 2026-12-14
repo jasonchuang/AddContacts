@@ -73,6 +73,18 @@
     // ---------- 1930 霧社事件 ----------
     莫那魯道: [80, 88, 70, 46, 92], 達多莫那: [66, 84, 50, 36, 70], 巴索莫那: [62, 80, 48, 34, 66],
     石塚英藏: [50, 30, 66, 70, 46], 鎌田彌彥: [78, 60, 66, 52, 54], 水越幸一: [40, 30, 62, 66, 44], 鐵木瓦力斯: [60, 78, 50, 36, 64],
+    林獻堂: [30, 20, 78, 84, 88], 蔣渭水: [40, 30, 82, 76, 86],
+    // ---------- 1626 荷西爭台 ----------
+    韋特: [62, 56, 62, 64, 52], 奴易茲: [50, 46, 58, 56, 36], 普特曼斯: [74, 64, 70, 66, 58], 拉摩提斯: [72, 70, 56, 46, 54], 甘治士: [20, 20, 74, 70, 70],
+    瓦德斯: [70, 66, 60, 56, 60], 波提里奧: [64, 62, 56, 52, 56], 艾斯奇維: [20, 20, 76, 70, 74],
+    鄭芝龍: [80, 72, 82, 76, 80], 鄭芝虎: [70, 84, 46, 36, 62], 鄭鴻逵: [74, 70, 62, 56, 62], 鄭芝豹: [62, 66, 50, 46, 52], 劉香: [68, 74, 54, 40, 56],
+    熊文燦: [56, 40, 74, 72, 62], 俞咨皋: [66, 60, 58, 52, 50], 鄒維璉: [62, 46, 72, 74, 66],
+    甘仔轄: [70, 76, 62, 56, 84], 濱田彌兵衛: [54, 66, 66, 60, 62], 郭懷一: [62, 70, 50, 44, 76],
+    // ---------- 1884 清法戰爭 ----------
+    劉銘傳: [86, 70, 80, 88, 78], 孫開華: [80, 82, 58, 50, 74], 曹志忠: [74, 72, 52, 46, 60], 章高元: [74, 76, 50, 44, 60],
+    劉璈: [62, 46, 76, 80, 60], 李彤恩: [40, 30, 72, 70, 50], 左宗棠: [88, 60, 86, 86, 80], 楊岳斌: [80, 70, 62, 56, 66],
+    孤拔: [88, 64, 82, 70, 72], 李士卑斯: [76, 60, 70, 62, 58],
+    馬偕: [20, 20, 80, 76, 90], 羅福星: [60, 64, 70, 62, 84],
   };
 
   // 兵種適性：inf 刀牌兵、tank 鳥銃兵、art 砲兵、navy 水師（S／A／B／C；未列出的依能力推得）
@@ -84,6 +96,9 @@
     劉永福: { inf: 'S', tank: 'A' }, 吳湯興: { inf: 'A' }, 徐驤: { inf: 'A' }, 林朝棟: { tank: 'A' },
     樺山資紀: { navy: 'S', tank: 'A' }, 北白川宮能久: { tank: 'A' }, 乃木希典: { tank: 'S', art: 'A' }, 川村景明: { tank: 'A' }, 廖添丁: { inf: 'A' },
     阿祿古: { inf: 'S' }, 朱雷: { inf: 'A' }, 佐久間左馬太: { tank: 'A' }, 赤松則良: { navy: 'A' }, 唐定奎: { tank: 'A', inf: 'A' }, 羅大春: { inf: 'A' },
+    普特曼斯: { navy: 'A', tank: 'A' }, 拉摩提斯: { tank: 'A' }, 瓦德斯: { tank: 'A', art: 'A' }, 鄭芝龍: { navy: 'S' }, 鄭芝虎: { navy: 'A', inf: 'A' },
+    鄭鴻逵: { navy: 'A' }, 劉香: { navy: 'A' }, 甘仔轄: { inf: 'S' }, 郭懷一: { inf: 'A' },
+    劉銘傳: { tank: 'S', art: 'A' }, 孫開華: { inf: 'S', tank: 'A' }, 曹志忠: { tank: 'A' }, 章高元: { inf: 'A' }, 孤拔: { navy: 'S', art: 'A' }, 李士卑斯: { navy: 'A' },
     莫那魯道: { inf: 'S' }, 達多莫那: { inf: 'S' }, 巴索莫那: { inf: 'A' }, 鎌田彌彥: { tank: 'A', art: 'A' }, 鐵木瓦力斯: { inf: 'A' },
   };
 
@@ -93,16 +108,88 @@
     揆一: { title: '福爾摩沙長官' }, 林爽文: { title: '盟主大元帥' }, 福康安: { title: '平台統帥' }, 柴大紀: { title: '諸羅死守' },
     劉永福: { title: '黑旗將軍' }, 丘逢甲: { title: '倉海君' }, 吳湯興: { title: '義軍統領' }, 廖添丁: { title: '義賊' },
     唐景崧: { title: '民主國總統' }, 朱術桂: { title: '寧靖王' }, 海蘭察: { title: '巴圖魯' },
-    沈葆楨: { title: '欽差大臣' }, 莫那魯道: { title: '馬赫坡頭目' }, 阿祿古: { title: '牡丹社頭目' },
+    沈葆楨: { title: '欽差大臣' }, 劉銘傳: { title: '首任巡撫' }, 孫開華: { title: '滬尾守將' }, 孤拔: { title: '遠東艦隊司令' },
+    鄭芝龍: { title: '海上霸主' }, 甘仔轄: { title: '大肚王' }, 馬偕: { title: '偕牧師' }, 普特曼斯: { title: '福爾摩沙長官' }, 莫那魯道: { title: '馬赫坡頭目' }, 阿祿古: { title: '牡丹社頭目' },
   };
   // 外觀：drawn 表示不用通用頭像，改用程式繪製的肖像（荷蘭人紅髮、原住民頭目的頭帶）
   const RED = { drawn: true, hair: 'red', skin: 'fair', eyeColor: '#2e86c1', hat: 'brim', weapon: 'sword' };
   const TRIBE = (band) => ({ drawn: true, skin: 'tan', hat: 'headband', band, weapon: 'sword', robe: false });
-  for (const n of ['揆一', '描難實叮', '拔鬼仔', '卡烏']) looks[n] = Object.assign({}, RED, looks[n]);
+  for (const n of ['揆一', '描難實叮', '拔鬼仔', '卡烏', '韋特', '奴易茲', '普特曼斯', '拉摩提斯', '甘治士', '瓦德斯', '波提里奧', '艾斯奇維', '孤拔', '李士卑斯', '馬偕']) looks[n] = Object.assign({}, RED, looks[n]);
+  // 西班牙人與法國人改深色頭髮；傳教士不拿武器
+  for (const n of ['瓦德斯', '波提里奧', '艾斯奇維', '孤拔', '李士卑斯']) looks[n].hair = 'brown';
+  for (const n of ['甘治士', '艾斯奇維', '馬偕']) Object.assign(looks[n], { weapon: 'none', hat: 'none', beard: 'full' });
+  looks.普特曼斯.beard = 'goatee'; looks.孤拔.beard = 'mustache'; looks.瓦德斯.beard = 'goatee';
   looks.描難實叮.beard = 'mustache'; looks.拔鬼仔.beard = 'full'; looks.揆一.beard = 'goatee'; looks.卡烏.beard = 'short';
+  looks.甘仔轄 = Object.assign(TRIBE('#2f6db0'), looks.甘仔轄, { beard: 'none' });
   for (const n of ['阿祿古', '朱雷']) looks[n] = Object.assign(TRIBE('#1f1f1f'), looks[n], { beard: 'none' });
   for (const n of ['莫那魯道', '達多莫那', '巴索莫那', '鐵木瓦力斯']) looks[n] = Object.assign(TRIBE('#b3262e'), looks[n], { beard: 'none' });
   looks.莫那魯道.eyes = 'fierce';
 
-  TK.WORLD = { cities, roads, SEA, STATS, aptitude, looks };
+  // 物產（通商時的出口品）、閩南（渡台禁令的出發地）、山區（原住民守城加成）、特殊人物
+  const PRODUCTS = { 茶: ['艋舺', '淡水', '新竹', '雞籠'], 糖: ['台南', '打狗', '諸羅', '彰化', '鹿港'], 樟腦: ['新竹', '埔里', '噶瑪蘭', '花蓮'] };
+  const MAINLAND = ['福州', '泉州', '漳州', '廈門', '金門', '銅山'];
+  const MOUNTAIN = ['埔里', '花蓮', '卑南', '恆春'];
+  const TRAITS = { 馬偕: 'doctor' };
+
+  // 古蹟圖鑑：佔領城市（cities）或經歷事件（events）就能解鎖；說明文字為原創
+  const SITES = [
+    { id: 'zeelandia', name: '熱蘭遮城', place: '台南安平', era: '1624 年・荷西時期', cities: ['台南'], events: ['zeelandia'], hint: '佔領台南',
+      text: '荷蘭東印度公司在大員沙洲上築起的四方城堡，是統治台灣三十八年的中樞。今日俗稱安平古堡，還留著一段當年的紅磚城牆。' },
+    { id: 'provintia', name: '赤崁樓', place: '台南', era: '1653 年・荷西時期', events: ['guo_huaiyi', 'luermen'], hint: '經歷郭懷一事件或鄭成功登陸',
+      text: '郭懷一事件後，荷蘭人在赤崁加築普羅民遮城。後來城堡傾頹，清代在舊址上蓋起文昌閣與海神廟，成為今天看到的樓閣。' },
+    { id: 'santo_domingo', name: '紅毛城', place: '淡水', era: '1628 年・荷西時期', cities: ['淡水'], events: ['santo_domingo'], hint: '佔領淡水',
+      text: '西班牙人最早在淡水河口築聖多明哥城，荷蘭人逐走西班牙後改建為石造堡壘。清末起由英國租作領事館，一用就是近百年。' },
+    { id: 'kongmiao', name: '全台首學', place: '台南孔廟', era: '1666 年・明鄭時期', events: ['kongmiao'], hint: '經歷「全台首學」事件',
+      text: '陳永華建議鄭經興建的孔廟與明倫堂，是台灣第一所官辦學校，從此讀書人有了科舉之路。' },
+    { id: 'yanping', name: '延平郡王祠', place: '台南', era: '1662 年・明鄭時期', events: ['chenggong_dies'], hint: '經歷鄭成功病逝',
+      text: '台灣百姓私下祭祀鄭成功的開山王廟。清末沈葆楨奏請朝廷正式立祠，從此成為官方承認的祠廟。' },
+    { id: 'lukang', name: '鹿港龍山寺', place: '鹿港', era: '清朝前期', cities: ['鹿港'], hint: '佔領鹿港',
+      text: '「一府二鹿三艋舺」的鹿港是中部最大的港口，泉州移民在此建起龍山寺。寺內的八卦藻井不用一根鐵釘，層層木構疊成。' },
+    { id: 'penghu', name: '澎湖天后宮', place: '澎湖馬公', era: '明代以前', cities: ['澎湖'], hint: '佔領澎湖',
+      text: '台澎最古老的媽祖廟之一。往來海峽的船員出航前都會來這裡祈求平安，連施琅攻台後也上奏為媽祖請封。' },
+    { id: 'wu_sha', name: '吳沙開蘭', place: '噶瑪蘭（宜蘭）', era: '1796 年・清朝前期', cities: ['噶瑪蘭'], events: ['wu_sha'], hint: '經歷吳沙入墾或佔領噶瑪蘭',
+      text: '吳沙率領漳、泉、粵三籍移民越過三貂嶺進入蘭陽平原，築土圍開墾，是宜蘭開發的起點。' },
+    { id: 'hengchun', name: '恆春古城', place: '恆春', era: '1875 年・清朝後期', cities: ['恆春'], events: ['hengchun_city'], hint: '經歷恆春築城',
+      text: '牡丹社事件後，清廷在瑯嶠築城設縣，取名「恆春」。四座城門至今仍大致完整，是台灣保存最好的清代城池之一。' },
+    { id: 'eternal', name: '億載金城', place: '台南安平', era: '1876 年・清朝後期', events: ['eternal_fort'], hint: '經歷億載金城事件',
+      text: '沈葆楨聘請法國工程師設計的西式砲台，四角突出、外繞護城河，安放英國阿姆斯壯大砲，是台灣第一座近代砲台。' },
+    { id: 'mackay', name: '偕醫館', place: '淡水', era: '1879 年・清朝後期', events: ['mackay', 'mackay_hospital'], hint: '讓馬偕來台',
+      text: '馬偕在淡水開設的西式醫館，是北台灣最早的西醫院。他替上萬人拔過牙，也用奎寧治療瘧疾。' },
+    { id: 'hobe', name: '滬尾砲台', place: '淡水', era: '1886 年・清朝後期', events: ['tamsui'], hint: '經歷滬尾之役',
+      text: '清法戰爭時孫開華在滬尾擊退法軍。戰後劉銘傳在此興建新式砲台，門額題著「北門鎖鑰」。' },
+    { id: 'railway', name: '台灣第一條鐵路', place: '雞籠－新竹', era: '1891 年・清朝後期', events: ['province'], hint: '台灣建省（之後可在城市「建設」鐵路）',
+      text: '劉銘傳主持興建，從雞籠經台北通到新竹。機關車「騰雲號」如今還保存在台北的博物館。' },
+    { id: 'wushe', name: '霧社事件紀念碑', place: '埔里・霧社', era: '1930 年・日治時期', events: ['wushe', 'wushe_rise'], hint: '經歷霧社事件',
+      text: '紀念莫那魯道與賽德克族人反抗日本統治的地方。這場起事讓殖民政府不得不檢討「理蕃」政策。' },
+    { id: 'jianan', name: '嘉南大圳', place: '台南・烏山頭', era: '1930 年・日治時期', events: ['jianan'], hint: '經歷嘉南大圳完工',
+      text: '以烏山頭水庫為中心的灌溉系統，讓嘉南平原從看天田變成穀倉。工程師八田與一的銅像至今仍坐在水庫旁。' },
+  ];
+  TK.WORLD = { cities, roads, SEA, STATS, aptitude, looks, PRODUCTS, MAINLAND, MOUNTAIN, TRAITS, SITES };
+
+  // 古蹟解鎖紀錄：存在瀏覽器（localStorage），讀寫失敗時只記在記憶體
+  const SITE_KEY = 'taiwan.sites.v1';
+  let siteMem = null;
+  function siteLoad() {
+    if (siteMem) return siteMem;
+    try { siteMem = JSON.parse(globalThis.localStorage.getItem(SITE_KEY) || '[]'); } catch (e) { siteMem = []; }
+    if (!Array.isArray(siteMem)) siteMem = [];
+    return siteMem;
+  }
+  TK.Sites = {
+    unlocked: () => siteLoad().slice(),
+    count: () => siteLoad().length,
+    // 檢查目前局面，回傳新解鎖的古蹟
+    check(s) {
+      if (!s || !s.player) return [];
+      const got = siteLoad();
+      const done = s.events_done || {};
+      const fresh = SITES.filter((x) => !got.includes(x.id) &&
+        ((x.cities || []).some((c) => s.cities[c] && s.cities[c].owner === s.player) || (x.events || []).some((e) => done[e] !== undefined)));
+      if (fresh.length) {
+        for (const x of fresh) got.push(x.id);
+        try { globalThis.localStorage.setItem(SITE_KEY, JSON.stringify(got)); } catch (e) { /* 忽略 */ }
+      }
+      return fresh;
+    },
+  };
 })(globalThis.TK = globalThis.TK || {});

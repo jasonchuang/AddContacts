@@ -57,6 +57,28 @@ const DOCS = [
     [['troopCapPop', 'troopCapMin'], '一城可養兵力＝人口 × 此值（有最低值）'],
     [['desertUnpaid', 'desertStarve'], '欠餉、缺糧時的逃兵比例'],
   ] },
+  { key: 'export', title: '通商（開港後的港口城）', rows: [
+    [['perCommerce'], '每點商業換得的金', '通商收入更多'],
+    [['perProduct'], '勢力每擁有一處物產（茶、糖、樟腦）加的金', '搶物產城更有價值'],
+    [['polBonus'], '負責武將政務每高於 50 一點，收入增加的比例'],
+  ] },
+  { key: 'build', title: '近代化建設', rows: [
+    [['railway', 'telegraph', 'machine'], '鐵路、電報、機器局的花費（金）', '建設更慢普及'],
+    [['minCommerce'], '城市商業需達此值才能建設'],
+    [['telegraphDefense'], '有電報的城，守方戰力倍率', '電報城更難攻'],
+    [['machineDiscount'], '有機器局的城，鳥銃兵與砲兵徵兵花費倍率', '**調小**火器兵更便宜'],
+  ] },
+  { key: 'ban', title: '渡台禁令', rows: [
+    [['maxTroops'], '受禁令的勢力，從閩南運兵到台澎一次的上限', '禁令影響變小'],
+    [['popGrowth'], '禁令期間台澎人口成長倍率', '人口成長受影響變小'],
+  ] },
+  { key: 'terrain', title: '地形', rows: [
+    [['mountainNative'], '原住民勢力在山區城（埔里、花蓮、卑南、恆春）守城的戰力倍率', '山區更難攻'],
+  ] },
+  { key: 'doctor', title: '醫者特性（馬偕）', rows: [
+    [['order'], '所在城市每月民心增加'],
+    [['pop'], '所在城市每月人口額外成長比例'],
+  ] },
   { key: 'trade', title: '交易', rows: [
     [['minCommerce'], '商業達到此值的城才能交易'],
     [['buyPrice', 'sellPrice'], '每 100 糧的買價／賣價（金，基準）'],

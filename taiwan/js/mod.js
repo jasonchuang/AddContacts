@@ -18,17 +18,18 @@
     return {
       format: FORMAT, version: VERSION,
       id: sc.id, title: sc.title, year: sc.year, month: sc.month, tag: sc.tag || '', desc: sc.desc || '',
-      factions: sc.factions.map((f) => ({ id: f.id, name: f.name, ruler: f.ruler, color: f.color, heirs: f.heirs || [], strategist: f.strategist || null })),
+      factions: sc.factions.map((f) => ({ id: f.id, name: f.name, ruler: f.ruler, color: f.color, heirs: f.heirs || [], strategist: f.strategist || null, ...(f.native ? { native: true } : {}) })),
       cities: sc.cities.map((c) => {
         const o = { id: c.id, x: c.x, y: c.y, owner: c.owner, troops: c.troops, gold: c.gold, food: c.food, pop: c.pop,
           farm: c.farm, commerce: c.commerce, defense: c.defense, order: c.order, train: c.train };
-        for (const k of ['arsenal', 'airfield', 'port']) if (c[k]) o[k] = true;
+        for (const k of ['arsenal', 'airfield', 'port', 'rail', 'telegraph', 'machine', 'locked']) if (c[k]) o[k] = true;
         return o;
       }),
       roads: sc.roads,
       generals: sc.generals.map((g) => ({ name: g.name, faction: g.faction, city: g.city, lead: g.lead, war: g.war, int: g.int, pol: g.pol, cha: g.cha,
         loyalty: g.loyalty, status: g.status })),
       relations: sc.relations || [],
+      flags: sc.flags || {},
       aptitude: apt,
       events: sc.events || [],
       bios,
@@ -93,7 +94,7 @@
       title: d.title, year: d.year, month: d.month, tag: d.tag || '自訂劇本', desc: d.desc || '',
       aptitude: Object.assign({}, (TK.WORLD && TK.WORLD.aptitude) || {}, d.aptitude || {}),
       factions: factions.map((f) => ({ id: f.id, name: f.name, ruler: f.ruler, color: f.color || '#888888',
-        heirs: (f.heirs || []).filter((h) => generals.some((g) => g.name === h && g.faction === f.id)), strategist: f.strategist || null })),
+        heirs: (f.heirs || []).filter((h) => generals.some((g) => g.name === h && g.faction === f.id)), strategist: f.strategist || null, native: !!f.native })),
       cities: cities.map((c) => Object.assign({ name: c.id, gold: 800, food: 8000, pop: 300000, farm: 400, commerce: 400, defense: 400, order: 60, train: 40 }, c,
         { owner: c.owner || null })),
       roads: roads.map((r) => [r[0], r[1]]),
@@ -104,6 +105,7 @@
           status: g.faction ? 'active' : 'free', hidden: !g.faction, ruler: !!(fac && fac.ruler === g.name) };
       }),
       relations: d.relations || [],
+      flags: (d.flags && typeof d.flags === 'object' && !Array.isArray(d.flags)) ? d.flags : {},
       events: (d.events || []).map((e) => Object.assign({ historical: true }, e)),
       bios: d.bios || {},
     };

@@ -62,6 +62,10 @@
     for (const n of cond.general_dead || []) if (!s.generals[n] || s.generals[n].status !== 'dead') return false;
     // 某個抉擇事件選了指定的選項
     for (const [id, idx] of Object.entries(cond.chose || {})) if ((s.event_choice || {})[id] !== idx) return false;
+    // 只在指定勢力由電腦操控時發生（吞併類事件不吃掉玩家）
+    for (const f of cond.ai || []) if (f === s.player) return false;
+    // 旗標條件：例如 { ports: true }
+    for (const [k, v] of Object.entries(cond.flag || {})) if (!!(s.flags || {})[k] !== v) return false;
     if (cond.chance && E().rand(s) >= cond.chance) return false;
     return true;
   }
@@ -188,6 +192,15 @@
         break;
       }
       case 'rename': if (alive(s, e.faction)) s.factions[e.faction].name = e.name; break;
+      case 'flag': {
+        // 遊戲旗標：ports 開港、blockade 封鎖、ban 渡台禁令（勢力清單）、build 可建設的勢力
+        s.flags = s.flags || {};
+        if (e.add) s.flags[e.key] = [...new Set((s.flags[e.key] || []).concat(e.add))];
+        else if (e.remove) s.flags[e.key] = (s.flags[e.key] || []).filter((x) => x !== e.remove);
+        else s.flags[e.key] = e.value;
+        break;
+      }
+      case 'reveal': { const g = s.generals[e.general]; if (g && g.status === 'free') g.hidden = false; break; }
       case 'absorb': if (alive(s, e.faction) && alive(s, e.into)) D().absorb(s, e.into, e.faction); break;
       case 'seize': {
         // 城池易主：原守將退往本國其他城

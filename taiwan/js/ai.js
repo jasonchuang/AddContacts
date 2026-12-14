@@ -114,6 +114,19 @@
         }
       }
 
+      // 通商：港口城每月派政務最高的武將輸出物產
+      if (Eng.exportQuote && city.port) {
+        const tr = idle(s, city.id, fid).sort((a, b) => b.pol - a.pol)[0];
+        if (tr && Eng.exportQuote(s, city, tr).ok) Eng.exec(s, fid, { type: 'export', city: city.id, general: tr.id });
+      }
+      // 建設：錢夠時依序蓋電報（前線）、鐵路、機器局
+      if (Eng.canBuild && Eng.canBuild(s, fid) && city.commerce >= TK.TUNING.build.minCommerce) {
+        const B = TK.TUNING.build;
+        const kind = (threatTo(s, city) > 0 && !city.telegraph) ? 'telegraph' : !city.rail ? 'railway' : !city.machine ? 'machine' : null;
+        const tr = kind && idle(s, city.id, fid)[0];
+        if (tr && city.gold > B[kind] + 1500) Eng.exec(s, fid, { type: 'build', kind, city: city.id, general: tr.id });
+      }
+
       // 俘虜：登用或釋放
       for (const p of Eng.generalsIn(s, city.id, (g) => g.status === 'prisoner')) {
         const rec = idle(s, city.id, fid).sort((a, b) => b.cha - a.cha)[0];

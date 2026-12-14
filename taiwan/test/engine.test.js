@@ -40,7 +40,7 @@ test('被俘的君主：不能登用；斬首後由繼承人接任，釋放則�
 });
 
 test('劇本：四個劇本都能開局，每個勢力有首領與城，AI 跑五年不出錯', () => {
-  assert.deepStrictEqual(TK.SCENARIOS.map((x) => x.id), ['1661', '1683', '1786', '1874', '1895', '1930']);
+  assert.deepStrictEqual(TK.SCENARIOS.map((x) => x.id), ['1626', '1661', '1683', '1786', '1874', '1884', '1895', '1930']);
   for (const sc of TK.SCENARIOS) {
     TK.SCENARIO = sc;
     const s = E.newGame(null, 7);
@@ -258,6 +258,150 @@ test('1930 霧社事件：起事、軍警動員、味方蕃、莫那魯道的抉
   assert(p.choices.includes('mona_end'));
   EV.choose(p, 'mona_end', 1);
   assert.strictEqual(p.generals['莫那魯道'].status, 'active');
+});
+
+test('1626 荷西爭台：奴易茲接任、濱田彌兵衛事件、西班牙佔淡水、鄭芝龍受撫、料羅灣、雞籠易手', () => {
+  TK.SCENARIO = TK.scenarioById('1626');
+  const s = E.newGame(null, 5);
+  assert(s.flags.ports, '荷西時期已有港口貿易');
+  assert(s.factions.dadu.native, '大肚王國是原住民勢力');
+  at(s, 1627, 6);
+  assert.strictEqual(s.factions.voc.ruler, '奴易茲');
+  at(s, 1628, 6);
+  assert.strictEqual(s.factions.voc.ruler, '普特曼斯');
+  assert.strictEqual(s.generals['濱田彌兵衛'].hidden, false);
+  at(s, 1628, 8);
+  assert.strictEqual(s.cities['淡水'].owner, 'spain');
+  at(s, 1628, 9);
+  assert.strictEqual(D.stateOf(s, 'zhilong', 'ming'), 'alliance', '電腦鄭芝龍依史實受撫');
+  at(s, 1633, 10);
+  assert(s.events_done.liaoluo !== undefined);
+  at(s, 1642, 8); at(s, 1642, 9);
+  assert(!s.factions.spain.alive, '電腦西班牙退出');
+  assert.strictEqual(s.cities['雞籠'].owner, 'voc');
+});
+
+test('1884 清法戰爭：滬尾之役、封鎖使通商停擺、馬偕加入、孤拔病逝、天津和約法軍撤兵', () => {
+  TK.SCENARIO = TK.scenarioById('1884');
+  const s = E.newGame('qing', 5);
+  assert.strictEqual(s.cities['雞籠'].owner, 'france');
+  assert(E.canBuild(s, 'qing') && !E.canBuild(s, 'france'));
+  const ts = s.cities['淡水'], g = s.generals['孫開華'];
+  assert(E.exportQuote(s, ts, g).ok, '開戰前淡水可以通商');
+  at(s, 1884, 10);
+  assert.strictEqual(g.loyalty, 100);
+  assert(s.flags.blockade, '滬尾之役後法軍封鎖');
+  const q = E.exportQuote(s, ts, g);
+  assert(!q.ok && /封鎖/.test(q.msg));
+  at(s, 1884, 11);
+  assert.strictEqual(s.generals['馬偕'].faction, 'qing');
+  at(s, 1885, 6);
+  assert.strictEqual(s.generals['孤拔'].status, 'dead');
+  at(s, 1885, 7);
+  assert(!s.factions.france.alive, '電腦法國依約撤兵');
+  assert.strictEqual(s.cities['雞籠'].owner, 'qing');
+  assert(!s.flags.blockade, '封鎖解除');
+});
+
+test('通商：要開港、港口城、每月一次；物產越多收入越多', () => {
+  TK.SCENARIO = TK.scenarioById('1895');
+  const s = E.newGame('japan', 3);
+  const city = Object.values(s.cities).find((c) => c.port && c.owner === 'minzhu' && E.officers(s, c.id).length);
+  const g = E.officers(s, city.id)[0];
+  const q1 = E.exportQuote(s, city, g);
+  assert(q1.ok && q1.gold > 0, JSON.stringify(q1));
+  // 拿走一處物產城，收入下降
+  const prod = Object.values(s.cities).find((c) => c.owner === 'minzhu' && E.productsOf(c.id).length);
+  prod.owner = 'japan';
+  assert(E.exportQuote(s, city, g).gold < q1.gold);
+  prod.owner = 'minzhu';
+  const gold0 = city.gold;
+  const r = E.exec(s, 'minzhu', { type: 'export', city: city.id, general: g.id });
+  assert(r.ok && city.gold > gold0, r.msg);
+  const g2 = E.officers(s, city.id).find((x) => !x.acted);
+  if (g2) assert(!E.exec(s, 'minzhu', { type: 'export', city: city.id, general: g2.id }).ok, '一個月只能通商一次');
+  s.flags.ports = false;
+  assert(!E.exportQuote(s, city, g).ok, '未開港不能通商');
+  const inland = Object.values(s.cities).find((c) => !c.port);
+  assert(!E.exportQuote(s, inland, g).ok, '內陸城不能通商');
+});
+
+test('建設：鐵路移動不耗行動、電報加守備、機器局可徵鳥銃兵且打折；只有獲准的勢力能建', () => {
+  TK.SCENARIO = TK.scenarioById('1786');
+  const s = E.newGame('qing', 3);
+  for (const c of Object.values(s.cities)) if (c.owner === 'qing') { c.gold = 99999; c.commerce = 600; }
+  const zl = s.cities['諸羅'], g = s.generals['柴大紀'];
+  assert(!E.exec(s, 'qing', { type: 'build', kind: 'telegraph', city: '諸羅', general: g.id }).ok, '清朝前期還不能建設');
+  s.flags.build = ['qing'];
+  const atk = () => ({ faction: 'lin', from: '彰化', generals: [s.generals['林爽文']], troops: 5000, train: 50, units: Object.assign(E.emptyUnits(), { inf: 5000 }) });
+  const before = E.battleStart(s, atk(), '諸羅').bonusD;
+  const r = E.exec(s, 'qing', { type: 'build', kind: 'telegraph', city: '諸羅', general: g.id });
+  assert(r.ok && zl.telegraph && g.acted, r.msg);
+  assert(!E.exec(s, 'qing', { type: 'build', kind: 'telegraph', city: '諸羅', general: g.id }).ok, '不能重複建');
+  const after = E.battleStart(s, atk(), '諸羅').bonusD;
+  assert(after > before, `電報 ${before} → ${after}`);
+  // 機器局：沒有火藥局的泉州也能徵鳥銃兵，且砲兵比較便宜
+  const qz = s.cities['泉州'], g2 = s.generals['黃仕簡'];
+  qz.troops = 1000; qz.mix = null;
+  assert.strictEqual(E.maxDraft(s, qz, g2, 'tank'), 0);
+  const art0 = E.draftCost(qz, 'art');
+  assert(E.exec(s, 'qing', { type: 'build', kind: 'machine', city: '泉州', general: g2.id }).ok);
+  assert(qz.arsenal && E.draftCost(qz, 'art') < art0);
+  // 鐵路：兩城都有鐵路時移動不耗行動
+  assert(E.neighbors(s, '福州').includes('泉州'));
+  s.cities['福州'].rail = qz.rail = true;
+  const mover = s.generals['李侍堯'];
+  const m = E.exec(s, 'qing', { type: 'move', city: '福州', general: mover.id, dest: '泉州', troops: 0 });
+  assert(m.ok && !mover.acted && /火車/.test(m.msg), m.msg);
+});
+
+test('渡台禁令：清廷從閩南運兵到台灣有上限；取消後就沒有；台澎人口成長變慢', () => {
+  TK.SCENARIO = TK.scenarioById('1786');
+  const s = E.newGame(null, 3);
+  assert(s.flags.ban.includes('qing'));
+  const lim = TK.TUNING.ban.maxTroops;
+  assert.strictEqual(E.banLimit(s, 'qing', '廈門', '台南'), lim);
+  assert.strictEqual(E.banLimit(s, 'qing', '台南', '諸羅'), Infinity);
+  assert.strictEqual(E.banLimit(s, 'tiandihui', '廈門', '台南'), Infinity);
+  s.flags.ban = [];
+  assert.strictEqual(E.banLimit(s, 'qing', '廈門', '台南'), Infinity);
+});
+
+test('山區：原住民在山區守城戰力提高，原住民打原住民則沒有', () => {
+  TK.SCENARIO = TK.scenarioById('1930');
+  const s = E.newGame(null, 3);
+  const city = Object.values(s.cities).find((c) => c.owner && s.factions[c.owner].native && TK.WORLD.MOUNTAIN.includes(c.id));
+  assert(city, '霧社劇本有原住民的山區城');
+  assert(E.isMountainDefense(s, city, 'japan'));
+  assert(!E.isMountainDefense(s, city, city.owner));
+});
+
+test('全域旗標事件：開港、取消渡台禁令、建省後可建設；時代分期', () => {
+  TK.SCENARIO = TK.scenarioById('1786');
+  const s = E.newGame(null, 3);
+  assert(!s.flags.ports);
+  at(s, 1860, 6);
+  assert(s.flags.ports, '開港通商');
+  at(s, 1875, 1);
+  assert.deepStrictEqual(s.flags.ban, []);
+  at(s, 1885, 10);
+  assert(s.flags.build.includes('qing'));
+  assert.strictEqual(E.era(1630), '荷西時期');
+  assert.strictEqual(E.era(1670), '明鄭時期');
+  assert.strictEqual(E.era(1786), '清朝前期');
+  assert.strictEqual(E.era(1884), '清朝後期');
+  assert.strictEqual(E.era(1930), '日治時期');
+});
+
+test('古蹟圖鑑：佔領城市或經歷事件解鎖', () => {
+  TK.SCENARIO = TK.scenarioById('1661');
+  const s = E.newGame('zheng', 3);
+  const fresh = TK.Sites.check(s);
+  assert(fresh.some((x) => x.id === 'penghu') || TK.Sites.unlocked().includes('penghu') || s.cities['澎湖'].owner !== 'zheng');
+  s.events_done = { chenggong_dies: 1 };
+  assert(TK.Sites.check(s).some((x) => x.id === 'yanping'));
+  assert(TK.Sites.check(s).length === 0, '不重複解鎖');
+  for (const x of TK.WORLD.SITES) assert(x.name && x.text.length > 20 && x.hint && ((x.cities || []).length || (x.events || []).length), x.id);
 });
 
 test('荷蘭人用紅髮的程式肖像，原住民頭目戴頭帶', () => {
