@@ -7250,7 +7250,12 @@ function svg(g, color, mode, t) {
   let timer = null;          // 內建合成器排程器
   let activeSource = null;   // 目前播放中的 AudioBufferSourceNode
   let playToken = 0;         // 防止非同步下載完成時切錯曲目
+  // 解碼後的音樂很佔記憶體（每首 25～55 MB），只保留最近用到的 KEEP 首；
+  // 壓縮檔（每首約 1 MB）則全部留著，換回來時只要重新解碼、不必再下載。
+  const KEEP = 2;
   const bufferCache = {};    // url -> AudioBuffer（或 false 代表載入失敗）
+  const recent = [];         // 解碼快取的使用順序（最新的在最後）
+  const rawCache = {};       // url -> Promise<ArrayBuffer | null>（壓縮檔）
   const loadingMap = {};     // url -> Promise<AudioBuffer | null>
 
   try { on = localStorage.getItem('qunxiong.music') !== '0'; } catch (e) { /* 用預設值 */ }
@@ -7275,26 +7280,44 @@ function svg(g, color, mode, t) {
     return (TK.MUSIC_FILES && TK.MUSIC_FILES[name]) || '';
   }
 
+  // 記下最近使用；超過 KEEP 首就釋放最舊的解碼資料（載入失敗的標記不算）
+  function touch(url) {
+    const i = recent.indexOf(url);
+    if (i >= 0) recent.splice(i, 1);
+    recent.push(url);
+    while (recent.length > KEEP) delete bufferCache[recent.shift()];
+  }
+
+  // 只下載壓縮檔，不解碼（不需要 AudioContext，可在使用者點擊前先抓）
+  function fetchRaw(url) {
+    if (!url || typeof fetch !== 'function') return Promise.resolve(null);
+    if (!rawCache[url]) {
+      rawCache[url] = fetch(url)
+        .then((res) => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.arrayBuffer(); })
+        .catch(() => { delete rawCache[url]; return null; });
+    }
+    return rawCache[url];
+  }
+
   function loadBuffer(url) {
     if (!url || typeof fetch !== 'function') return Promise.resolve(null);
-    if (bufferCache[url] !== undefined) return Promise.resolve(bufferCache[url] || null);
+    if (bufferCache[url] !== undefined) { if (bufferCache[url]) touch(url); return Promise.resolve(bufferCache[url] || null); }
     if (loadingMap[url]) return loadingMap[url];
 
     const c = ac();
     if (!c) return Promise.resolve(null);
 
-    loadingMap[url] = fetch(url)
-      .then((res) => {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.arrayBuffer();
-      })
+    loadingMap[url] = fetchRaw(url)
       .then((arr) => {
+        if (!arr) throw new Error('下載失敗');
         const curCtx = ac();
         if (!curCtx) return null;
-        return curCtx.decodeAudioData(arr);
+        // decodeAudioData 會清空傳入的資料，所以傳副本，壓縮檔留著下次用
+        return curCtx.decodeAudioData(arr.slice(0));
       })
       .then((buf) => {
         bufferCache[url] = buf || false;
+        if (buf) touch(url);
         delete loadingMap[url];
         return buf || null;
       })
@@ -7486,6 +7509,7 @@ function svg(g, color, mode, t) {
     }
 
     if (bufferCache[url]) {
+      touch(url);
       if (!playBuffer(bufferCache[url])) startSynth(name);
       return;
     }
@@ -7538,6 +7562,14 @@ function svg(g, color, mode, t) {
       ducked = !!down;
       if (master && ctx) master.gain.setTargetAtTime(targetGain(), ctx.currentTime, 0.15);
     },
+    // 預先下載（不解碼）之後可能用到的曲子，例如標題畫面時先抓內政與戰鬥曲
+    prefetch(names) {
+      const go = () => { for (const n of names) fetchRaw(trackUrl(n)); };
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 4000 });
+      else setTimeout(go, 1500);
+    },
+    // 目前的播放方式：'file' 音檔、'synth' 內建合成器、null 沒有播放（聲音診斷與測試用）
+    mode: () => (activeSource ? 'file' : timer ? 'synth' : null),
     current: () => current,
     isOn: () => on,
     toggle() {
@@ -8110,7 +8142,7 @@ function svg(g, color, mode, t) {
     closeAll();
     S = null;
     TK.SCENARIO = TK.SCENARIOS ? TK.SCENARIOS[0] : TK.SCENARIO;
-    if (TK.Music) TK.Music.play('title');
+    if (TK.Music) { TK.Music.play('title'); if (TK.Music.prefetch) TK.Music.prefetch(['domestic', 'battle']); }
     $('game').classList.add('hidden');
     $('title').classList.remove('hidden');
     const auto = meta(AUTO_KEY);
@@ -9105,7 +9137,7 @@ function svg(g, color, mode, t) {
         row('音訊狀態', a.state === 'running' ? '運作中' : a.state, a.state !== 'running'),
         row('音訊類型', a.session),
         row('音效', SND.isMuted() ? '關（到系統選單打開）' : '開', SND.isMuted()),
-        row('音樂', TK.Music && TK.Music.isOn() ? `開（${TK.Music.current() || '—'}）` : '關', !(TK.Music && TK.Music.isOn())),
+        row('音樂', TK.Music && TK.Music.isOn() ? `開（${TK.Music.current() || '—'}・${{ file: '音檔', synth: '內建合成' }[TK.Music.mode ? TK.Music.mode() : ''] || '載入中'}）` : '關', !(TK.Music && TK.Music.isOn())),
         h('div', { class: 'dim', style: 'margin-top:8px;font-size:.85em;line-height:1.5' }, ...(a.log.length ? a.log : ['（沒有紀錄）']).map((l) => h('div', {}, l))),
         h('div', { style: 'margin-top:10px;display:flex;gap:10px;flex-wrap:wrap' },
           h('button', { class: 'act primary', onclick: (e) => { e.stopPropagation(); TK.Audio.testTone(); setTimeout(render, 300); } }, '播放測試音'),

@@ -474,7 +474,7 @@
     closeAll();
     S = null;
     TK.SCENARIO = TK.SCENARIOS ? TK.SCENARIOS[0] : TK.SCENARIO;
-    if (TK.Music) TK.Music.play('title');
+    if (TK.Music) { TK.Music.play('title'); if (TK.Music.prefetch) TK.Music.prefetch(['domestic', 'battle']); }
     $('game').classList.add('hidden');
     $('title').classList.remove('hidden');
     const auto = meta(AUTO_KEY);
@@ -1469,7 +1469,7 @@
         row('音訊狀態', a.state === 'running' ? '運作中' : a.state, a.state !== 'running'),
         row('音訊類型', a.session),
         row('音效', SND.isMuted() ? '關（到系統選單打開）' : '開', SND.isMuted()),
-        row('音樂', TK.Music && TK.Music.isOn() ? `開（${TK.Music.current() || '—'}）` : '關', !(TK.Music && TK.Music.isOn())),
+        row('音樂', TK.Music && TK.Music.isOn() ? `開（${TK.Music.current() || '—'}・${{ file: '音檔', synth: '內建合成' }[TK.Music.mode ? TK.Music.mode() : ''] || '載入中'}）` : '關', !(TK.Music && TK.Music.isOn())),
         h('div', { class: 'dim', style: 'margin-top:8px;font-size:.85em;line-height:1.5' }, ...(a.log.length ? a.log : ['（沒有紀錄）']).map((l) => h('div', {}, l))),
         h('div', { style: 'margin-top:10px;display:flex;gap:10px;flex-wrap:wrap' },
           h('button', { class: 'act primary', onclick: (e) => { e.stopPropagation(); TK.Audio.testTone(); setTimeout(render, 300); } }, '播放測試音'),
