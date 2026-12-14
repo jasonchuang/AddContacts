@@ -1,5 +1,7 @@
 /* 由 build.js 自動產生：列出 scenes/ 中的事件背景插圖。請勿手動編輯。 */
 (function (TK) { TK.SCENE_FILES = {
+  "busan": "scenes/busan.jpg",
+  "coast": "scenes/coast.jpg",
   "duel_day": "scenes/duel_day.jpg",
   "duel_dusk": "scenes/duel_dusk.jpg",
   "field_mountain": "scenes/field_mountain.jpg",

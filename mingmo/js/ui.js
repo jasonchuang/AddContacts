@@ -1695,6 +1695,34 @@
       const wall = h('div', { class: 'bwall' + (wallArt ? ' art' : '') }, wallArt ? h('img', { src: wallArt, alt: '' }) : null,
         h('span', { class: 'bflag', style: `background:${r.def.faction ? dCol : '#8a7a5c'}` }, r.def.faction ? TK.surname(S.factions[r.def.faction].ruler) : '守'));
       const field = h('div', { class: 'battlefield' + (fieldArt ? ' art' : '') + (wallArt ? ' walled' : ''), style: fieldArt ? `background-image:url("${fieldArt}")` : '' }, h('div', { class: 'bsky' }), wall, UA.wrap, UD.wrap, fx);
+      /* 系列戰場 */
+      if (TK.SCENE_FILES && TK.SCENE_FILES.coast) field.style.setProperty('--coast', `url("${TK.SCENE_FILES.coast}")`);
+      (function arrangeField(field, city, modern) {
+        const wall = field.querySelector('.bwall');
+        if (modern) {
+          wall.classList.add('factory');
+          if (city && city.defense < 300) wall.classList.add('damaged');
+          for (const part of ['chimney', 'shed', 'depot']) {
+            const building = document.createElement('div');
+            building.className = part;
+            wall.prepend(building);
+          }
+        }
+        if (!city?.port && !field.querySelector('.u-navy')) return;
+        field.classList.add('coast');
+        for (const army of field.querySelectorAll('.units')) {
+          const ships = army.querySelectorAll('.u-navy');
+          if (!ships.length) continue;
+          const fleet = document.createElement('div');
+          fleet.className = 'fleet';
+          const rows = Math.ceil(ships.length / 11);
+          fleet.style.setProperty('--rows', rows);
+          fleet.style.setProperty('--cols', Math.ceil(ships.length / rows));
+          fleet.append(...ships);
+          army.append(fleet);
+        }
+      })(field, cityObj, false);
+      /* 戰場結束 */
       const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${r.city || ''}攻防戰`), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl, duelEl,
         h('div', { class: 'info', style: 'text-align:right' }, '點一下或 Enter：略過'));
       const shade = h('div', { class: 'shade' });

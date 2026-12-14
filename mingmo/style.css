@@ -829,3 +829,67 @@ body.mobile .battle .duel .dbody.gun .u.pose { --h: 36vw; }
 #map-win .zbtn { width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: rgba(248, 241, 223, .92); color: var(--ink); font-size: 20px; line-height: 32px; cursor: pointer; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
 #map-win .zbtn:hover { background: #fff; }
 body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-height: 28px; }
+/* 系列美術：戰場 */
+/* 指令列與海岸各有自己的空間。 */
+body:not(.mobile) .battle { top: 20px; height: 760px; }
+body.mobile .battle .orders { position: static; margin-top: 6px; }
+.battle:has(.orders:not(.hidden)) > .info, body.mobile .battle:has(.orders:not(.hidden)) .bevent { display: none; }
+.battlefield.coast::before {
+  content: ""; position: absolute; inset: 70% 0 0;
+  background: linear-gradient(#d9ba87 0, #ffffe9aa 3%, transparent 13%, #18323644),
+    var(--coast, none) right 61% / 120% 740% no-repeat;
+  clip-path: polygon(0 4%, 14% 0, 34% 3%, 49% 1%, 74% 4%, 86% 0, 100% 3%, 100% 100%, 0 100%);
+}
+.battlefield.coast .bwall.art { bottom: 29%; height: 66%; }
+.battlefield.coast .units {
+  top: 30%; bottom: 31%; width: 36%; display: grid; grid-auto-flow: column;
+  grid-template-rows: repeat(3,minmax(0,1fr)); grid-auto-columns: 9%;
+  align-items: end; justify-items: center; justify-content: start; gap: 0;
+}
+.battlefield.coast.walled .units.right { right: 10%; justify-content: end; }
+.battlefield.coast .units > .u:not(.leader) { margin: 0; max-height: 100%; max-width: 132%; }
+.battlefield.coast .units .sky-units { top: -62%; }
+.battlefield.coast .fleet {
+  position: absolute; top: 111%; height: 64%; width: 100%; display: grid;
+  grid-template: repeat(var(--rows), minmax(0,1fr)) / repeat(var(--cols), minmax(0,1fr));
+  place-items: center; filter: drop-shadow(0 2px 1px #18343988);
+}
+.battlefield.coast .right .fleet { right: -20%; }
+.battlefield.coast .fleet .u.u-navy { margin: 0; width: 100%; height: 100%; max-width: 80px; max-height: 44px; }
+body.mobile .battlefield.coast .bwall.art { height: 59%; }
+body.mobile .battlefield.coast .units { width: 33%; }
+body.mobile .battlefield.coast.walled .units.right { right: 16%; }
+body.mobile .battlefield.coast .right .fleet { right: -37%; }
+body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 34px; }
+
+/* 近代城防以磚造廠房呈現，沿用守方旗幟。低城防時顯示破損屋頂與斷煙囪。 */
+.battlefield .bwall.factory {
+  background: none; border: 0; filter: drop-shadow(-3px 4px 3px #38241c66);
+  --brick: repeating-linear-gradient(#311e1433 0 1px,transparent 1px 5px),
+    linear-gradient(90deg,#895743,#ac7855 66%,#694635 67%,#4b3530);
+}
+.battlefield .bwall.factory > img, .battlefield .factory::before { display: none; }
+.battlefield .factory > div { position: absolute; bottom: 0; background: var(--brick); }
+.battlefield .factory .chimney {
+  height: 96%; right: 16%; width: 16%; border-top: 6px solid #413933;
+  clip-path: polygon(4% 0,96% 0,96% 4%,85% 4%,100% 100%,0 100%,15% 4%,4% 4%);
+}
+.battlefield .factory .shed {
+  inset: 28% 0 0 21%; background: linear-gradient(#484747 0 19%,#392f2a 19% 23%,transparent 23%),var(--brick);
+  clip-path: polygon(0 20%,42% 0,42% 13%,80% 0,100% 0,100% 100%,0 100%);
+}
+.battlefield .factory .depot { inset: 51% 0 0 2%; border-top: 5px solid #3d3832; box-shadow: inset 0 5px #462e24a8,inset 0 -10px #55463a; }
+.battlefield .factory :is(.shed,.depot)::before {
+  content: ""; position: absolute; inset: 28% 6% 48%;
+  background: repeating-linear-gradient(90deg,transparent 0 12%,#976b4c 12% 17%),
+    linear-gradient(transparent 45%,#392e27 45% 54%,transparent 54%),linear-gradient(#292d2e,#847461);
+}
+.battlefield .factory .depot::after {
+  content: ""; position: absolute; inset: 59% 40% 0 15%;
+  background: repeating-linear-gradient(90deg,#473f36 0 3px,#352e29 3px 5px); border-top: 3px solid #ba946b;
+}
+.battlefield .bwall.factory .bflag { left: 24%; top: 12%; }
+.battlefield .bwall.factory .bflag::before { display: block; left: -3px; top: 0; height: 350%; width: 2px; }
+.battlefield .factory.damaged .chimney { height: 65%; }
+.battlefield .factory.damaged .shed { clip-path: polygon(0 30%,25% 12%,46% 39%,54% 22%,61% 28%,86% 0,100% 0,100% 100%,0 100%); }
+/* 戰場結束 */
