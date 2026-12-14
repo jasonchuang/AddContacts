@@ -1,0 +1,122 @@
+// 發行分支收錄六款分支遊戲的打包版本。每次同步後可重跑，僅更新預覽站。
+const fs = require('node:fs');
+const path = require('node:path');
+const { createHash } = require('node:crypto');
+const looks = require('./art/looks.json');
+const crops = require('./art/raw/crops.json');
+const frames = require('./art/photo-frames.json');
+const arrangeField = require('./battle.cjs');
+const versions = {};
+const docs = path.resolve(__dirname, '../docs');
+const scenes = path.resolve(__dirname, '../sangoku/scenes');
+const openings = {
+  chuhan: ['shaqiu', 'jile'],
+  zhanguo: ['shangdang', 'alliance'],
+  minguo: ['wuchang', 'yuanshao_dies'],
+  kangzhan: ['mukden', 'field_plain'],
+  mingmo: ['busan', 'capital_move'],
+  taiwan: ['luermen', 'sun_ce'],
+};
+const hash = buf => createHash('md5').update(buf).digest('hex').slice(0, 8);
+const read = file => fs.readFileSync(file, 'utf8');
+function replace(text, pattern, fn) {
+  if (!pattern.test(text)) throw new Error('找不到預覽版樣板段落 ' + pattern);
+  return text.replace(pattern, fn);
+}
+
+// 使用原遊戲內建的肖像繪製器。日後加入同名插畫時，仍然以插畫優先。
+function drawProfiles(TK, profiles) {
+  const files = TK.PORTRAIT_FILES;
+  for (const [name, {color, ...traits}] of Object.entries(profiles)) {
+    if (files[name]) continue;
+    const person = { name };
+    const style = { ...TK.Portrait.traits(person), ...traits };
+    // 讓內建肖像的冷灰底色接近遊戲的暖紙色。
+    const svg = TK.Anime.svg(person, color, 'full', style)
+      .replace('#eef2f8', '#fff2d9').replace('#b9c6d8', '#c4ac8c');
+    // 原本的小框會切到下巴。以同一張半身像取出較大的正方形。
+    const head = svg.replace('width="200" height="250" viewBox="0 0 200 250"',
+      'width="148" height="148" viewBox="26 24 148 148"');
+    const uri = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+    files[name] = uri(svg);
+    files[name + '_head'] ||= uri(head);
+  }
+}
+
+const covers = { sanguo: 'scenes/chibi_fire.jpg?v=' + hash(fs.readFileSync(path.join(docs, 'preview/scenes/chibi_fire.jpg'))) };
+for (const [game, [event, base]] of Object.entries(openings)) {
+  const dir = path.join(docs, game, 'preview');
+  const index = path.join(dir, 'index.html');
+  let html = read(index);
+  html = html.replace(/>預覽版 \d{4}\/\d+\/\d+\s+\d+:\d+<\/div>/, '>美術預覽版</div>');
+  // 直式畫面優先保留燭火、城樓或帆船，避免畫面中央的柱子佔滿螢幕。
+  const focus = { chuhan: 77, minguo: 33, taiwan: 38 }[game];
+  if (focus) {
+    html = html.replace(/<style id="opening-focus">.*?<\/style>\n/, '');
+    html = replace(html, /<\/head>/, () =>
+      `<style id="opening-focus">body.mobile .scene-bg[style*="scenes/${event}."] { background-position: ${focus}% center; }</style>\n</head>`);
+  }
+  if (!html.includes("id: '" + event + "'")) throw new Error('找不到事件 ' + event);
+  let art = fs.readFileSync(path.join(scenes, base + '.jpg'));
+  const railway = event === 'mukden';
+  if (railway) {
+    art = read(path.join(__dirname, 'art/railway.svg')).replace('PLAIN_URI', 'data:image/jpeg;base64,' + art.toString('base64'));
+  }
+  const rel = 'scenes/' + event + (railway ? '.svg' : '.jpg');
+  fs.writeFileSync(path.join(dir, rel), art);
+  covers[game] = rel + '?v=' + hash(art);
+  html = replace(html, /TK\.SCENE_FILES = (\{[^\n]*?\});/, (_, json) => {
+    const files = JSON.parse(json);
+    files[event] = covers[game];
+    return 'TK.SCENE_FILES = ' + JSON.stringify(files) + ';';
+  });
+  if (looks[game]) {
+    const tag = '/* 系列肖像 */';
+    html = html.replace(/\/\* 系列肖像 \*\/[\s\S]*?\/\* 肖像結束 \*\/\n/, '');
+    html = replace(html, /\/\* portraits\/manifest.js \*\/\n[^\n]+\n/, block =>
+      block + tag + '\n(' + drawProfiles + ')(globalThis.TK, ' + JSON.stringify(looks[game]) + ');\n/* 肖像結束 */\n');
+  } else {
+    html = replace(html, /TK\.PORTRAIT_FILES = (\{[^\n]*?\});/, (_, json) => {
+      const files = JSON.parse(json);
+      for (const name of Object.keys({...frames, ...crops})) {
+        if (!files[name]) continue;
+        for (const key of [name, name + '_head']) {
+          const file = 'portraits/' + key + '.jpg';
+          files[key] = encodeURI(file) + '?v=' + hash(fs.readFileSync(path.join(dir, file)));
+        }
+      }
+      return 'TK.PORTRAIT_FILES = ' + JSON.stringify(files) + ';';
+    });
+  }
+  if (['mingmo', 'taiwan', 'minguo', 'kangzhan'].includes(game)) {
+    const modern = game === 'minguo' || game === 'kangzhan';
+    const css = read(path.join(__dirname, 'art/battle.css'));
+    html = html.replace(/<style id="series-battle">[\s\S]*?<\/style>\n/, '')
+      .replace(/\/\* 系列戰場 \*\/[\s\S]*?\/\* 戰場結束 \*\/\n/, '');
+    html = replace(html, /<\/head>/, () => '<style id="series-battle">\n' + css + '</style>\n</head>');
+    html = replace(html, /const field = h\('div', \{ class: 'battlefield'[^\n]+\n/, line =>
+      line + '/* 系列戰場 */\n(' + arrangeField + ')(field, cityObj, ' + modern + ');\n/* 戰場結束 */\n');
+  }
+  versions[game] = hash(html);
+  fs.writeFileSync(index, html);
+}
+
+// 預覽大廳繼承正式大廳的文案和存檔鍵，主要按鈕只進入預覽版。
+const hub = path.join(docs, 'games');
+const target = path.join(hub, 'preview');
+fs.mkdirSync(target, { recursive: true });
+let page = read(path.join(hub, 'index.html'))
+  .replace('<title>', '<title>【預覽】')
+  .replace('原創回合制策略遊戲。選一個時代開始，自動存檔各自保存。', '美術預覽版　｜　選擇時代，體驗新的開場。')
+  .replace('「預覽版」是開發中的最新內容，可能還在調整。', '本頁為預覽版，遊戲與正式版共用自動存檔。')
+  .replace('minmax(320px, 1fr)', 'minmax(min(100%, 320px), 1fr)')
+  .replace(/const VER = '[^']+'/, "const VER = '" + hash(JSON.stringify([covers, versions])) + "'")
+  .replace(/(id: '([a-z]+)', name: '[^']+', path: ')([^']+)('.*?cover: ')[^']+'(, era:)/g,
+    (_, prefix, game, url, mid, end) => {
+      if (!covers[game]) throw new Error('缺少封面 ' + game);
+      const path = '../' + url + 'preview/';
+      return prefix + path + mid + path + covers[game] + "'" + end;
+    });
+page = replace(page, /<div class="acts">.*<\/div>/, () =>
+  '<div class="acts"><a class="play" href="${g.path}index.html?v=${VER}">${sv ? "繼續" : "開始"}預覽</a></div>');
+fs.writeFileSync(path.join(target, 'index.html'), page);

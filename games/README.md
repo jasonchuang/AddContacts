@@ -1,0 +1,52 @@
+# 歷史策略遊戲美術預覽
+
+在發行分支開啟 [預覽大廳](../docs/games/preview/index.html)，選「開始預覽」再開「新遊戲」。每款選第一個劇本、第一個勢力，保留歷史模式。若從同一網站試玩，預覽版沿用原遊戲的存檔鍵。
+
+## 重建
+
+各款原始碼分屬不同分支。這裡集中管理發行分支上六個遊戲預覽版共用的美術設定。同步各分支的預覽產物後，從 repo 根目錄依序執行下列指令。需要 Python 的 Pillow 和 Node 的 Playwright。
+
+```sh
+python3 -B games/crop.py
+node games/preview.cjs
+node sangoku/build.js
+node games/preview.test.cjs
+```
+
+- 裁圖沿用 `sangoku/tools/import_portraits.py`。第一批五人從 `art/raw` 和其中的 `crops.json` 取圖。另 79 位依 `art/photo-frames.json` 的取景座標，從《烽火》原有的 480 × 600 半身圖裁出小頭像。兩款相同角色共用裁切座標。
+- `preview.cjs` 讀取現有的預覽 HTML，更新圖片清單及內容雜湊，並以正式大廳為樣板輸出 `docs/games/preview/index.html`。如個別分支已修改清單的打包格式，先核對樣板。正式頁面和個別遊戲來源分支均不會被改寫。
+- `node sangoku/build.js` 讓《三國》預覽版的「更多遊戲」返回預覽大廳。若單獨建置《三國》且沒有預覽大廳，仍會連向正式站。
+- `preview.test.cjs` 靜音檢查桌機和手機寬度下的七張封面、第一幕、肖像載入、君主辨識與港口佈陣。截圖輸出到 `sangoku/test/e2e-shots/`。使用本機 Chrome 可設定 `PW_CHANNEL=chrome`。
+- 《楚漢》《戰國》《明末》《台灣》以 `art/looks.json` 定義 83 組內建向量肖像，涵蓋 23 個劇本的 125 張勢力卡。已經有同名專屬圖時保留專屬圖。[選圖清單](art/portraits.md) 提供日後替換的檔名和構圖建議。
+
+## 試玩重點
+
+- 《楚漢》選最後一個劇本「垓下之戰」，比較劉邦、項羽和共敖的髮型與五官。
+- 《民國》和《烽火》共用 27 位照片人物，《烽火》另有 56 位。張宗昌保留原插畫。選「情報」再選「我方武將」，比較名單小頭像與點進去的半身圖。
+- 《台灣》第一劇本選鄭氏，從金門選「出征」到泉州，保留預設兵力。注意船隊與岸上士兵的位置，以及下令時水面是否被擋住。
+- 《台灣》《明末》《民國》《烽火》遇港口或船隊時會顯示水面，沿用 `docs/preview/scenes/baima.jpg` 的河面。《民國》和《烽火》的城防用磚造廠房表示。顯示邏輯在 `battle.cjs` 與 `art/battle.css`，兵力和勝負計算沿用遊戲規則。
+
+## 場景來源
+
+六張封面共用各自的開場背景。以下皆沿用本專案已採用的場景圖，為情境示意，無法還原個別地點的實際風貌。若選定新的專屬圖，可在 `preview.cjs` 更新對應關係，避免重建時又用到原圖。
+
+| 遊戲 | 第一幕 | 預覽場景 | 來源於 sangoku/scenes |
+| --- | --- | --- | --- |
+| 楚漢 | 沙丘之變 | shaqiu.jpg | jile.jpg，夜幕與燭光 |
+| 戰國 | 上黨之爭 | shangdang.jpg | alliance.jpg，朝堂輿圖 |
+| 民國 | 武昌起義 | wuchang.jpg | yuanshao_dies.jpg，風雨中的城樓 |
+| 烽火 | 九一八事變 | mukden.svg | field_plain.jpg 配合 art/railway.svg 的夜色與鐵道 |
+| 明末 | 釜山陷落 | busan.jpg | capital_move.jpg，燃燒的城郭 |
+| 台灣 | 鹿耳門 | luermen.jpg | sun_ce.jpg，帆船與水道 |
+
+## 人物來源
+
+《烽火》分支的 [中方照片來源](https://github.com/jasonchuang/AddContacts/blob/a836acaf2307059dce750754f73860ca8f2f2da0/kangzhan/art/CREDITS_photos.md) 與 [日方照片來源](https://github.com/jasonchuang/AddContacts/blob/a836acaf2307059dce750754f73860ca8f2f2da0/kangzhan/art/CREDITS_japanese.md) 均列為公有領域。本次從同一來源取回未經過度裁切的原檔，保留影像原色。
+
+| 角色 | 原檔及授權紀錄 | 套用範圍 |
+| --- | --- | --- |
+| 龍雲 | [Warlord Long Yun.jpg](https://commons.wikimedia.org/wiki/File:Warlord_Long_Yun.jpg) | 民國、烽火 |
+| 黃旭初 | [Huang Xuchu.jpg](https://commons.wikimedia.org/wiki/File:Huang_Xuchu.jpg) | 民國、烽火 |
+| 張宗昌 | [兩款遊戲原有的同一張插畫](https://github.com/jasonchuang/AddContacts/blob/a836acaf2307059dce750754f73860ca8f2f2da0/kangzhan/art/raw/張宗昌.png) | 民國、烽火 |
+| 山本五十六 | [Yamamoto-Isoroku.jpg](https://commons.wikimedia.org/wiki/File:Yamamoto-Isoroku.jpg) | 烽火 |
+| 河邊正三 | [Kawabe Masakazu.jpg](https://commons.wikimedia.org/wiki/File:Kawabe_Masakazu.jpg) | 烽火 |

@@ -8010,7 +8010,7 @@ function svg(g, color, mode, t) {
       { label: '繼續遊戲', hint: auto, off: !auto, act: () => loadKey(AUTO_KEY) },
       { label: '讀取存檔', act: () => slotMenu(false) },
       // 其他遊戲（楚漢、台灣、明末…）在網站的遊戲大廳
-      { label: '更多遊戲', hint: '楚漢・台灣・明末…', act: () => { location.href = 'https://jasonchuang.github.io/AddContacts/games/'; } },
+      { label: '更多遊戲', hint: '楚漢・台灣・明末…', act: () => { location.href = '../games/preview/index.html'; } },
       { label: `音效：${SND.isMuted() ? '關' : '開'}`, act: () => { SND.toggle(); showTitle(); } },
       { label: `音樂：${TK.Music && TK.Music.isOn() ? '開' : '關'}`, act: () => { if (TK.Music) TK.Music.toggle(); showTitle(); } },
       { label: '聲音診斷', act: soundCheck },
@@ -9820,6 +9820,6 @@ function svg(g, color, mode, t) {
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
-<style>@keyframes pvfade{to{opacity:0;visibility:hidden}}</style><div style="position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:9999;padding:1px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:11px;opacity:.85;pointer-events:none;animation:pvfade .8s 6s forwards">預覽版 2026/12/12 10:57</div>
+<style>@keyframes pvfade{to{opacity:0;visibility:hidden}}</style><div style="position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:9999;padding:1px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:11px;opacity:.85;pointer-events:none;animation:pvfade .8s 6s forwards">預覽版 2026/12/14 19:05</div>
 </body>
 </html>

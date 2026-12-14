@@ -146,6 +146,10 @@ fs.mkdirSync(siteScenes, { recursive: true });
 for (const rel of Object.values(sceneFiles)) fs.copyFileSync(path.join(root, rel), path.join(site, rel));
 let web = bundle('url');
 if (!release) {
+  // 預覽版的「更多遊戲」也留在預覽站，單檔版及正式版仍連到正式大廳。
+  if (fs.existsSync(path.join(docs, 'games', 'preview', 'index.html'))) {
+    web = web.replace('https://jasonchuang.github.io/AddContacts/games/', '../games/preview/index.html');
+  }
   // 預覽版：畫面上方標示 6 秒後淡出，避免跟正式版搞混又不擋住對話與城名
   const stamp = new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false }).replace(/:\d\d$/, '');
   web = web.replace('<title>', '<title>【預覽】')

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 800" width="1280" height="800">
+  <defs>
+    <!-- 平原的地平線與鐵路消失點對齊。 -->
+    <filter id="night" color-interpolation-filters="sRGB">
+      <feColorMatrix values=".14 .09 .05 0 0  .06 .21 .14 0 .025  .03 .14 .33 0 .055  0 0 0 1 0"/>
+    </filter>
+    <radialGradient id="light">
+      <stop stop-color="#fff3a3"/><stop offset=".06" stop-color="#fc953c" stop-opacity=".96"/>
+      <stop offset=".25" stop-color="#e24b18" stop-opacity=".60"/><stop offset="1" stop-color="#c34721" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shade" x2="0" y2="1"><stop stop-color="#02091b" stop-opacity=".55"/><stop offset=".5" stop-color="#1c2031" stop-opacity=".05"/><stop offset="1" stop-color="#071022" stop-opacity=".88"/></linearGradient>
+    <g id="pole" fill="#0c1622">
+      <path d="M-6 0L-4-308H4L7 0ZM-48-284H48V-276H-48ZM-37-261H37V-255H-37Z"/>
+      <path d="M-41-282v-11m14 11v-11m54 11v-11m14 11v-11m-71 34v-10m60 10v-10" stroke="#0c1622" stroke-width="5"/>
+    </g>
+    <g id="house"><path fill="#101928" d="M0 0v-18l28-8 26 6v20z"/><path stroke="#ffd58e" stroke-width="3" d="M6-9h5m4 0h3m14 0h4m5 0h2"/></g>
+  </defs>
+  <image width="1280" height="800" preserveAspectRatio="xMidYMid slice" filter="url(#night)" xlink:href="PLAIN_URI"/>
+  <path fill="url(#shade)" d="M0 0H1280V800H0Z"/>
+  <g transform="translate(360 393)">
+    <use xlink:href="#house"/><use xlink:href="#house" x="60" y="-5"/><use xlink:href="#house" x="108"/>
+    <use xlink:href="#house" x="168" y="4"/><use xlink:href="#house" x="217"/><use xlink:href="#house" x="412"/>
+    <path fill="#101928" d="M66-18v-53h8l3 58zm371 1v-39h6l2 40z"/>
+  </g>
+  <ellipse cx="649" cy="391" rx="318" ry="194" fill="url(#light)"/>
+  <path d="M629 391L-60 800H1260L658 391Z" fill="#141b24" opacity=".73"/>
+  <!-- 枕木在遠方逐漸縮小間距。 -->
+  <path d="M614 402h59m-67 5h74m-87 7h98m-112 9h124m-140 11h158m-181 14h202m-231 17h255m-291 22h324m-372 28h413m-475 37h530m-612 49h680m-790 65h885m-1032 87h1170" stroke="#090f17" stroke-width="7" opacity=".9"/>
+  <path d="M640 391L143 800H180L643 391ZM647 391L1045 800H1080L650 391Z" fill="#070f1a"/>
+  <path d="M640 391L140 800H157L643 391ZM647 391L1050 800H1068L650 391Z" fill="#a4afba"/>
+  <path d="M644 391L228 800M649 391L979 800" stroke="#e98a50" opacity=".6" stroke-width="2"/>
+  <g>
+    <use xlink:href="#pole" transform="translate(1023 609) scale(1.65)"/>
+    <use xlink:href="#pole" transform="translate(847 510) scale(.9)"/>
+    <use xlink:href="#pole" transform="translate(758 458) scale(.52)"/>
+    <use xlink:href="#pole" transform="translate(707 427) scale(.29)"/>
+    <use xlink:href="#pole" transform="translate(683 412) scale(.17)"/>
+    <g fill="none" stroke="#101b29" stroke-width="2">
+      <path d="M1280 11Q1164 112 1091 126Q957 240 884 247Q813 302 779 306Q743 338 719 342L690 362"/>
+      <path d="M1280 0Q1070 115 955 126Q849 240 810 247Q754 305 737 306L695 342L676 362"/>
+    </g>
+  </g>
+</svg>
