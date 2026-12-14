@@ -87,9 +87,9 @@
     { id: 'mingmo', name: '明末 天下', path: '../mingmo/', key: 'mingmo.auto.v1', cover: '../mingmo/scenes/duel_dusk.jpg', era: '1592–1683',
       desc: '豐臣秀吉出兵朝鮮、李舜臣與明軍東征；努爾哈赤崛起，薩爾滸、寧遠、松錦；李自成攻破北京、吳三桂衝冠一怒，直到三藩之亂。',
       scen: ['壬辰倭亂', '後金建國', '薩爾滸之戰', '寧遠之戰', '己巳之變', '松錦之戰', '甲申之變', '三藩之亂'] },
-    { id: 'taiwan', name: '台灣 風雲', path: '../taiwan/', key: 'taiwan.auto.v1', cover: '../taiwan/scenes/field_river.jpg', era: '1661–1930',
-      desc: '鄭成功渡海、施琅攻澎湖、林爽文起事、牡丹社事件、乙未年的台灣民主國、霧社事件，還有義賊廖添丁。',
-      scen: ['鄭成功攻台', '澎湖海戰', '林爽文事件', '牡丹社事件', '乙未戰爭', '霧社事件'] },
+    { id: 'taiwan', name: '台灣 風雲', path: '../taiwan/', key: 'taiwan.auto.v1', cover: '../taiwan/scenes/field_river.jpg', era: '1626–1930',
+      desc: '荷蘭與西班牙爭台、鄭成功渡海、施琅攻澎湖、林爽文起事、牡丹社事件、清法戰爭的滬尾之役、乙未年的台灣民主國、霧社事件，還有義賊廖添丁。開港通商、建鐵路電報，收集古蹟圖鑑。',
+      scen: ['荷西爭台', '鄭成功攻台', '澎湖海戰', '林爽文事件', '牡丹社事件', '清法戰爭', '乙未戰爭', '霧社事件'] },
   ];
   // 讀自動存檔（同一網域，各遊戲的存檔都讀得到）
   function saveInfo(key) {
@@ -101,7 +101,7 @@
     } catch (e) { return ''; }
   }
   // 版本號：每次發布改一下，網址不同就不會讀到瀏覽器裡的舊版快取
-  const VER = '20261212b';
+  const VER = '20261214a';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   document.getElementById('list').innerHTML = GAMES.map((g) => {
     const sv = saveInfo(g.key);
