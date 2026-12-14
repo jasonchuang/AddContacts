@@ -40,6 +40,17 @@ fs.writeFileSync(path.join(sceneDir, 'manifest.js'),
   + `(function (TK) { TK.SCENE_FILES = ${JSON.stringify(sceneFiles, null, 2)}; })(globalThis.TK = globalThis.TK || {});\n`);
 console.log(`事件背景：${Object.keys(sceneFiles).length} 張`);
 
+// ---------- 背景音樂音檔 ----------
+// audio/<曲名>.m4a（或 .mp3/.ogg）；網頁版用到才下載，單檔版不內嵌（改用內建 WebAudio 合成器，避免檔案太大）
+const audioDir = path.join(root, 'audio');
+fs.mkdirSync(audioDir, { recursive: true });
+const audioFiles = {};
+for (const f of fs.readdirSync(audioDir).sort()) if (/\.(m4a|mp3|ogg)$/i.test(f)) audioFiles[path.basename(f, path.extname(f))] = `audio/${f}`;
+fs.writeFileSync(path.join(audioDir, 'manifest.js'),
+  '/* 由 build.js 自動產生：列出 audio/ 中的背景音樂音檔。請勿手動編輯。 */\n'
+  + `(function (TK) { TK.MUSIC_FILES = ${JSON.stringify(audioFiles, null, 2)}; })(globalThis.TK = globalThis.TK || {});\n`);
+console.log(`背景音樂：${Object.keys(audioFiles).length} 首`);
+
 // ---------- 士兵 sprite sheet ----------
 // sprites/sprites.json 描述每個兵種的圖檔與動畫格（格式見 sprites/README.md）；產生 sprites/manifest.js
 const spriteDir = path.join(root, 'sprites');
@@ -92,9 +103,15 @@ function bundle(portraits) {
     `url("data:font/woff2;base64,${fs.readFileSync(path.join(root, f)).toString('base64')}")`);
   html = html.replace(/<link rel="stylesheet" href="style\.css">/, () => `<style>\n${css}\n</style>`);
 
-  html = html.replace(/<script src="((?:js|portraits|sprites|scenes)\/[\w.]+)"><\/script>/g, (_, src) => {
+  html = html.replace(/<script src="((?:js|portraits|sprites|scenes|audio)\/[\w.]+)"><\/script>/g, (_, src) => {
     let code;
-    if (src === 'scenes/manifest.js') {
+    if (src === 'audio/manifest.js') {
+      const map = {};
+      if (portraits !== 'inline') for (const [id, rel] of Object.entries(audioFiles)) {
+        map[id] = `${rel}?v=${crypto.createHash('md5').update(fs.readFileSync(path.join(root, rel))).digest('hex').slice(0, 8)}`;
+      }
+      code = `(function (TK) { TK.MUSIC_FILES = ${JSON.stringify(map)}; })(globalThis.TK = globalThis.TK || {});`;
+    } else if (src === 'scenes/manifest.js') {
       const map = {};
       if (portraits !== 'inline') for (const [id, rel] of Object.entries(sceneFiles)) {
         map[id] = `${rel}?v=${crypto.createHash('md5').update(fs.readFileSync(path.join(root, rel))).digest('hex').slice(0, 8)}`;
@@ -117,7 +134,7 @@ function bundle(portraits) {
     return `<script>\n/* ${src} */\n${code.replace(/<\/script/gi, '<\\/script')}\n</script>`;
   });
 
-  if (/src="(js|portraits|sprites|scenes)\//.test(html) || /href="style\.css"/.test(html) || /url\("fonts\//.test(html)) throw new Error('仍有未內嵌的檔案');
+  if (/src="(js|portraits|sprites|scenes|audio)\//.test(html) || /href="style\.css"/.test(html) || /url\("fonts\//.test(html)) throw new Error('仍有未內嵌的檔案');
   return html;
 }
 const size = (str) => { const kb = Buffer.byteLength(str) / 1024; return kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb.toFixed(0) + ' KB'; };
@@ -144,6 +161,10 @@ const siteScenes = path.join(site, 'scenes');
 fs.rmSync(siteScenes, { recursive: true, force: true });
 fs.mkdirSync(siteScenes, { recursive: true });
 for (const rel of Object.values(sceneFiles)) fs.copyFileSync(path.join(root, rel), path.join(site, rel));
+const siteAudio = path.join(site, 'audio');
+fs.rmSync(siteAudio, { recursive: true, force: true });
+fs.mkdirSync(siteAudio, { recursive: true });
+for (const rel of Object.values(audioFiles)) fs.copyFileSync(path.join(root, rel), path.join(site, rel));
 let web = bundle('url');
 if (!release) {
   // 預覽版：左下角標示，避免跟正式版搞混
