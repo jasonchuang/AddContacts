@@ -888,7 +888,7 @@
     return h('div', { class: 'gcard' + (mine && g.acted ? ' acted' : ''), onclick: () => { SND.ok(); generalDetail(g); } },
       face(g, 'head', 0, 0, 'gc-face'),
       h('div', { class: 'gc-main' },
-        h('div', { class: 'gc-name' }, g.name, h('span', { class: 'badge' + (g.ruler ? ' ruler' : '') }, role), g.skill ? h('span', { class: 'badge skill', title: E.skillDesc(g.skill) }, g.skill) : null, mine && g.acted ? h('span', { class: 'done' }, '已行動') : null),
+        h('div', { class: 'gc-name' }, g.name, h('span', { class: 'badge' + (g.ruler ? ' ruler' : '') }, role), g.skill ? h('span', { class: 'badge skill', title: E.skillDesc(g.skill) }, g.skill) : null, ...(g.items || []).map((n) => h('span', { class: 'badge item', title: TK.Treasures ? TK.Treasures.desc(n) : '' }, n)), mine && g.acted ? h('span', { class: 'done' }, '已行動') : null),
         h('div', { class: 'gstats' }, stat('lead', '統'), stat('war', '武'), stat('int', '智'), stat('pol', '政'), stat('cha', '魅'), !g.ruler && g.status === 'active' ? stat('loyalty', '忠') : h('div')),
         h('div', { class: 'apt' }, UK.map((k) => h('span', {}, E.UNITS[k].short, h('b', { class: `g-${E.aptitude(g, k)}` }, E.aptitude(g, k)))))));
   }
@@ -921,7 +921,8 @@
       const fc = E.feastCost(c), feasted = c.feasted === S.year * 12 + S.month;
       items.push({ label: '犒賞', hint: `金${fc}`, off: busy || feasted || c.gold < fc || !c.troops, why: feasted ? '本月已經犒賞過了。' : !c.troops ? '城中沒有士兵。' : '金不足。',
         act: () => run({ type: 'feast', city: c.id }, E.governorOf(S, c) || null, () => '將士們歡聲雷動，士氣大振！') });
-      items.push({ label: '賞賜', hint: '金100', off: busy || c.gold < 100 || !hasNonRuler, why: c.gold < 100 ? '金不足。' : '沒有可以賞賜的武將。', act: () => rewardFlow(c) });
+      const lordItems = ((S.generals[S.factions[S.player].ruler] || {}).items || []).length;
+      items.push({ label: '賞賜', hint: lordItems ? '金100・寶物' : '金100', off: busy || (!lordItems && (c.gold < 100 || !hasNonRuler)), why: c.gold < 100 ? '金不足。' : '沒有可以賞賜的武將。', act: () => rewardFlow(c) });
       items.push({ label: '任命', hint: c.delegate ? '委任中' : '軍師・太守・委任', off: busy, act: () => appointMenu(c) });
       items.push({ label: '俘虜', off: busy || !pris.length, why: '沒有俘虜。', act: () => prisonerFlow(c, pris) });
     }
@@ -1225,8 +1226,23 @@
   }
 
   function rewardFlow(c) {
-    const list = E.officers(S, c.id).filter((g) => !g.ruler).sort((a, b) => a.loyalty - b.loyalty);
-    tableWin('賞賜：選擇武將（金 100）', genCols(null), genRows(list), (r) => run({ type: 'reward', city: c.id, target: r.g.id }, r.g, () => '謝主公厚賞！在下必定盡心效力。'), { side: genSide, width: 800, x: 200 });
+    const gold = () => {
+      const list = E.officers(S, c.id).filter((g) => !g.ruler).sort((a, b) => a.loyalty - b.loyalty);
+      tableWin('賞賜：選擇武將（金 100）', genCols(null), genRows(list), (r) => run({ type: 'reward', city: c.id, target: r.g.id }, r.g, () => '謝主公厚賞！在下必定盡心效力。'), { side: genSide, width: 800, x: 200 });
+    };
+    const lord = S.generals[S.factions[S.player].ruler];
+    const items = (lord && lord.items) || [];
+    if (!items.length) return gold();
+    // 君主持有寶物：可以改賞寶物（全軍任一武將，不限本城，不花金）
+    menuWin('賞賜', [
+      { label: '賞金', hint: '金100・本城武將', off: c.gold < 100 || !E.officers(S, c.id).some((g) => !g.ruler), why: '金不足，或本城沒有可以賞賜的武將。', act: gold },
+      ...items.map((n) => ({ label: `賞賜${n}`, hint: `${TK.Treasures.KIND[TK.Treasures.BY[n].kind]}・忠誠 +${TK.TUNING.treasure.rewardLoyalty}`, act: () => {
+        const list = Object.values(S.generals).filter((g) => g.faction === S.player && g.status === 'active' && !g.ruler)
+          .sort((a, b) => (TK.Treasures.BY[n].kind === 'book' ? b.int - a.int : b.war - a.war));
+        tableWin(`賞賜${n}：選擇武將（${TK.Treasures.desc(n)}）`, genCols(TK.Treasures.BY[n].kind === 'book' ? 'int' : 'war', ['所在', '寶物']), genRows(list, { extra: (g) => [g.city, (g.items || []).join('、') || '－'] }),
+          (r) => run({ type: 'reward', city: c.id, target: r.g.id, item: n }, r.g, () => `竟能得到${n}！在下願為主公赴湯蹈火。`), { side: genSide, width: 960, x: 160 });
+      } })),
+    ], null, SUB);
   }
 
   // 委任：月底由太守自動處理該城的內政、徵兵、訓練（出征與移動仍由玩家決定）
@@ -1380,6 +1396,7 @@
     items.push({ label: '我方城市', act: myCities });
     items.push({ label: '勢力一覽', act: factionList });
     items.push({ label: '記錄', act: logWin });
+    if (TK.Treasures) items.push({ label: '寶物圖鑑', act: treasureList });
     menuWin('情報', items, null, SUB);
   }
 
@@ -1394,7 +1411,31 @@
         h('div', { class: 'stats' }, stat('統率', g.lead), stat('武力', g.war), stat('智略', g.int), stat('政務', g.pol), stat('魅力', g.cha), g.status === 'active' && !g.ruler ? stat('忠誠', g.loyalty) : null),
         h('div', { class: 'apt' }, UK.map((k) => h('span', {}, `${E.UNITS[k].name}`, h('b', { class: `g-${E.aptitude(g, k)}` }, E.aptitude(g, k))))),
         g.skill ? h('div', { class: 'skill-line' }, h('b', {}, `特技・${g.skill}`), '　', E.skillDesc(g.skill)) : null,
+        itemBlock(g),
         bioBlock(g))), { x: 220, y: 140, width: 760 });
+  }
+
+  // 寶物（js/treasures.js）：圖示、名稱、效果
+  function itemIcon(name) {
+    const t = TK.Treasures && TK.Treasures.BY[name];
+    return t ? h('span', { class: 'mi item-ic' }, svgNode(TK.Icons.icon(t.kind === 'seal' ? 'seal' : t.kind))) : null;
+  }
+  function itemBlock(g) {
+    if (!TK.Treasures || !(g.items || []).length) return null;
+    return h('div', { class: 'items' }, g.items.map((n) => h('div', { class: 'item-line' },
+      itemIcon(n), h('b', {}, n), h('span', { class: 'dim' }, `（${TK.Treasures.KIND[TK.Treasures.BY[n].kind]}）`), '　', TK.Treasures.desc(n))));
+  }
+
+  // 寶物圖鑑：每件寶物的下落與效果
+  function treasureList() {
+    const TR = TK.Treasures;
+    const rows = TR.LIST.map((t) => {
+      const g = TR.holderOf(S, t.name), at = TR.placeOf(S, t.name);
+      const who = g ? `${g.name}（${g.status === 'active' ? E.factionName(S, g.faction) : g.status === 'prisoner' ? '俘虜' : '在野'}）` : at ? `傳聞在${at}` : '下落不明';
+      return { t, g, cells: [h('span', { class: 'gname' }, itemIcon(t.name), t.name), TR.KIND[t.kind], who, TR.desc(t.name)] };
+    });
+    tableWin('寶物圖鑑', [{ label: '寶物' }, { label: '種類' }, { label: '持有者' }, { label: '效果' }], rows, (r) => { if (r.g) generalDetail(r.g); },
+      { width: 1040, x: 120, maxH: 540, side: (r) => h('div', { class: 'desc' }, itemIcon(r.t.name), h('b', {}, r.t.name), h('br'), h('span', { class: 'dim' }, r.t.desc)) });
   }
 
   // 列傳（js/bios.js）

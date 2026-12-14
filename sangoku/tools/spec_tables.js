@@ -25,6 +25,11 @@ const DOCS = [
     [['phaseRounds'], '手動指揮時，每下一次指令打幾回合', '下指令的次數變少'],
     [['reinforceShare', 'reinforceKeep'], '城池被攻時，相鄰同勢力城市派出援軍的比例（超過留守量的部分）、至少留守兵數', '守城更容易、後方更空虛'],
   ] },
+  { key: 'treasure', title: '寶物規則', effect: true, rows: [
+    [['searchBase', 'searchIntDiv'], '搜索時找到城中無主寶物的機率：基本值＋智略/此值', '寶物更容易被找到'],
+    [['rewardLoyalty'], '賞賜寶物時忠誠上升', '寶物更能收買人心'],
+    [['aiGiveBelow'], '電腦君主把寶物賞給忠誠低於此值的武將', '電腦更常賞賜寶物'],
+  ] },
   { key: 'orders', title: '戰鬥指令', rows: [
     [['assault.dealt', 'assault.taken'], '突擊：對敵傷害、我方損失倍率'],
     [['hold.dealt', 'hold.taken'], '穩守：對敵傷害、我方損失倍率'],
@@ -185,6 +190,14 @@ function generate(T) {
   lines.push('| 特技 | 效果 |', '|---|---|');
   for (const [name, k] of Object.entries(T.skills)) {
     Object.keys(k).forEach((f) => documented.add(`skills.${name}.${f}`));
+    lines.push(`| ${name} | ${fmt(k)} |`);
+  }
+  lines.push('');
+  // 寶物（誰持有見 js/treasures.js）
+  lines.push('### 寶物 `treasures`', '', '效果鍵與特技相同；持有者的特技與寶物一起計算（倍率相乘、機率相加）。', '');
+  lines.push('| 寶物 | 效果 |', '|---|---|');
+  for (const [name, k] of Object.entries(T.treasures)) {
+    Object.keys(k).forEach((f) => documented.add(`treasures.${name}.${f}`));
     lines.push(`| ${name} | ${fmt(k)} |`);
   }
   lines.push('');

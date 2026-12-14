@@ -128,6 +128,38 @@ test('武將列傳：關羽的詳細畫面有列傳與立繪', async (b, base) =
   await ctx.close();
 });
 
+test('寶物（#31）：關羽詳細畫面有青龍偃月刀；劉備可以把的盧賞給部下；寶物圖鑑列出每件寶物的下落', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await newGame(p, '劉備軍');
+  await openGeneral(p, '關羽');
+  const items = await p.textContent('.detail .items');
+  assert(items && items.includes('青龍偃月刀') && items.includes('單挑武力'), '關羽的寶物欄不對：' + items);
+  await shot(p, '22-寶物欄');
+  await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await p.keyboard.press('Escape');
+  // 賞賜寶物：君主劉備持有的盧
+  const lordCity = await p.evaluate(() => { const S = TK.UI.state(); const c = S.generals[S.factions[S.player].ruler].city; TK.UI.selectCity(c); return c; });
+  await ui.cmd(p, '賞賜');
+  await p.click('#layer li:has-text("賞賜的盧")');
+  await p.waitForSelector('#layer table tr:has(td)');
+  await shot(p, '23-賞賜寶物');
+  const who = await p.$eval('#layer table tr:has(td) .gname', (e) => e.textContent.replace('★', '').trim());
+  await ui.pickFirstRow(p);
+  await p.waitForTimeout(400);
+  const holder = await p.evaluate(() => TK.Treasures.holderOf(TK.UI.state(), '的盧').name);
+  assert(holder === who, `的盧應該給了${who}，實際在${holder}`);
+  assert(lordCity, '找不到君主所在城');
+  // 寶物圖鑑
+  await p.click('#cmd-win li:has-text("情報")');
+  await p.click('#layer li:has-text("寶物圖鑑")');
+  await p.waitForSelector('#layer table tr:has(td)');
+  const rows = await p.$$eval('#layer table tr:has(td)', (a) => a.map((r) => r.textContent));
+  assert(rows.length === await p.evaluate(() => TK.Treasures.LIST.length), '圖鑑列數不對');
+  assert(rows.some((r) => r.includes('傳國玉璽') && r.includes('傳聞在洛陽')), '傳國玉璽的下落不對');
+  await shot(p, '24-寶物圖鑑');
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
 test('通用頭像：袁術軍的袁術用通用君主、閻象用通用文官、紀靈用通用武將，頭像都載入成功', async (b, base) => {
   const { ctx, p } = await open(b, base);
   await newGame(p, '袁術軍');

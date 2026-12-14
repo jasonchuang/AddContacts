@@ -352,7 +352,15 @@
         const g = s.generals[e.general];
         if (!g || g.status === 'dead') break;
         if (g.ruler && g.status === 'active') E().rulerDies(s, g.faction);
-        else Object.assign(g, { status: 'dead', city: null, ruler: false });
+        else {
+          if (TK.Treasures) TK.Treasures.bequeath(s, g, null, g.city);
+          Object.assign(g, { status: 'dead', city: null, ruler: false });
+        }
+        break;
+      }
+      case 'treasure': { // 寶物轉手（例：李肅送赤兔馬給呂布）
+        const g = s.generals[e.general];
+        if (TK.Treasures && g && g.status !== 'dead') TK.Treasures.give(s, e.item, g);
         break;
       }
       case 'turn': { // 城池連同城中守將一起改投（政變後各地歸附）
