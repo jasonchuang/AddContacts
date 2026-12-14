@@ -50,3 +50,7 @@ node games/preview.test.cjs
 | 張宗昌 | [兩款遊戲原有的同一張插畫](https://github.com/jasonchuang/AddContacts/blob/a836acaf2307059dce750754f73860ca8f2f2da0/kangzhan/art/raw/張宗昌.png) | 民國、烽火 |
 | 山本五十六 | [Yamamoto-Isoroku.jpg](https://commons.wikimedia.org/wiki/File:Yamamoto-Isoroku.jpg) | 烽火 |
 | 河邊正三 | [Kawabe Masakazu.jpg](https://commons.wikimedia.org/wiki/File:Kawabe_Masakazu.jpg) | 烽火 |
+
+## 移植進各遊戲分支
+
+`node games/port.cjs <分支工作目錄> <遊戲>` 把預覽版的開場圖、手機焦點、向量肖像（`portraits/looks.js`）、戰場（海岸船隊、近代廠房）與重裁的照片肖像寫進該分支的原始碼。可重複執行（每段都有標記）。移植後該分支自己的 `build.js` 就會產生同樣的畫面，不必再靠 `preview.cjs` 事後修補。
