@@ -35,4 +35,9 @@
   "唐景崧": {"color":"#3d5752","hat":"none","robe":true,"beard":"goatee","eyes":"calm","fringe":"part","weapon":"none"},
   "樺山資紀": {"color":"#30394d","hat":"none","robe":true,"beard":"full","eyes":"fierce","age":"old","hair":"grey","jaw":"square","fringe":"swept","weapon":"none"},
   "石塚英藏": {"color":"#393d4a","hat":"none","robe":true,"beard":"mustache","eyes":"calm","age":"old","hair":"grey","fringe":"part","weapon":"none"},
+  "韋特": {"color":"#d0762a","hat":"brim","beard":"mustache","hair":"brown","eyes":"calm","weapon":"none"},
+  "瓦德斯": {"color":"#5b3f6e","hat":"brim","beard":"goatee","hair":"brown","eyes":"fierce","jaw":"square"},
+  "鄭芝龍": {"color":"#2d6c66","hat":"headband","band":"#1f4d49","beard":"mustache","eyes":"sly","skin":"tan","weapon":"none"},
+  "熊文燦": {"color":"#8a3a33","hat":"scholar","robe":true,"beard":"long","eyes":"calm","age":"old","hair":"grey","weapon":"scroll"},
+  "甘仔轄": {"color":"#6a4b32","hat":"headband","band":"#8c2f24","robe":true,"beard":"none","eyes":"fierce","skin":"tan","fringe":"spiky","weapon":"none"},
 });
