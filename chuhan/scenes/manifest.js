@@ -6,6 +6,7 @@
   "field_plain": "scenes/field_plain.jpg",
   "field_river": "scenes/field_river.jpg",
   "field_snow": "scenes/field_snow.jpg",
+  "shaqiu": "scenes/shaqiu.jpg",
   "wall": "scenes/wall.png",
   "wall_damaged": "scenes/wall_damaged.png"
 }; })(globalThis.TK = globalThis.TK || {});

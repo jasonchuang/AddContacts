@@ -126,7 +126,7 @@ test('武將列傳：韓信的詳細畫面有列傳與頭像', async (b, base) =
   await ctx.close();
 });
 
-test('通用頭像：漢的劉邦用通用君主、蕭何用通用文官、樊噲用通用武將，頭像都載入成功', async (b, base) => {
+test('頭像：漢的劉邦用專屬肖像，蕭何用通用文官、樊噲用通用武將，頭像都載入成功', async (b, base) => {
   const { ctx, p } = await open(b, base);
   await newGame(p, '漢');
   await p.click('#cmd-win li:has-text("情報")');
@@ -135,9 +135,11 @@ test('通用頭像：漢的劉邦用通用君主、蕭何用通用文官、樊�
   const imgs = await imagesOk(p, '#layer img.face');
   const src = (n) => decodeURIComponent((imgs.find((x) => x.alt === n) || {}).src || '');
   assert(imgs.length >= 3 && imgs.every((x) => x.ok), '有頭像沒有載入：' + imgs.filter((x) => !x.ok).map((x) => x.alt).join('、'));
-  for (const [n, kind] of [['劉邦', '通用君主'], ['蕭何', '通用文官'], ['樊噲', '通用武將']]) assert(src(n).includes(kind), `${n}沒有用${kind}頭像：${src(n).slice(0, 60)}`);
+  // 系列肖像（portraits/looks.js）：有長相設定的人物畫成各自的向量肖像
+  assert(src('劉邦').startsWith('data:image/svg+xml') && !src('劉邦').includes('通用'), '劉邦沒有用專屬肖像：' + src('劉邦').slice(0, 60));
+  for (const [n, kind] of [['蕭何', '通用文官'], ['樊噲', '通用武將']]) assert(src(n).includes(kind), `${n}沒有用${kind}頭像：${src(n).slice(0, 60)}`);
   assert(p.portraitRequests.every((s) => s === 200 || s === 304), '頭像下載失敗');
-  await shot(p, '03-通用頭像');
+  await shot(p, '03-頭像');
   await ctx.close();
 });
 
