@@ -9,6 +9,8 @@ const frames = require('./art/photo-frames.json');
 const crops = require('./art/raw/crops.json');
 const hub = pathToFileURL(path.resolve(__dirname, '../docs/games/preview/index.html')).href;
 const shots = path.resolve(__dirname, '../sangoku/test/e2e-shots');
+// 首幕所在的劇本（沒列的用第一個劇本）
+const scenario = { taiwan: '鄭成功攻台' };
 const events = { sanguo:'locusts', chuhan:'shaqiu', zhanguo:'shangdang', minguo:'wuchang', kangzhan:'mukden', mingmo:'busan', taiwan:'luermen' };
 
 async function checkBattle(p, game, shot) {
@@ -115,7 +117,7 @@ async function check(browser, width) {
       }
       await p.locator('.title-menu li:has-text("新遊戲")').click();
       if (looks[game]) await laterRulers(p, shot);
-      await p.locator('.scard').first().click();
+      await (scenario[game] ? p.locator('.scard', { hasText: scenario[game] }) : p.locator('.scard')).first().click();
       await p.locator('.fcard').first().waitFor();
       const faces = await p.locator('.fcard img.face').evaluateAll(nodes => Promise.all(nodes.map(async img => {
         await img.decode();
