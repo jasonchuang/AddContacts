@@ -840,9 +840,7 @@ body.mobile .battle .duel .dbody.gun .u.pose { --h: 36vw; }
 #map-win .zbtn { width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: rgba(248, 241, 223, .92); color: var(--ink); font-size: 20px; line-height: 32px; cursor: pointer; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
 #map-win .zbtn:hover { background: #fff; }
 body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-height: 28px; }
-
-</style>
-<style id="series-battle">
+/* 系列美術：戰場 */
 /* 指令列與海岸各有自己的空間。 */
 body:not(.mobile) .battle { top: 20px; height: 760px; }
 body.mobile .battle .orders { position: static; margin-top: 6px; }
@@ -850,7 +848,7 @@ body.mobile .battle .orders { position: static; margin-top: 6px; }
 .battlefield.coast::before {
   content: ""; position: absolute; inset: 70% 0 0;
   background: linear-gradient(#d9ba87 0, #ffffe9aa 3%, transparent 13%, #18323644),
-    url("scenes/coast.jpg?v=4ad43d06") right 61% / 120% 740% no-repeat;
+    var(--coast, none) right 61% / 120% 740% no-repeat;
   clip-path: polygon(0 4%, 14% 0, 34% 3%, 49% 1%, 74% 4%, 86% 0, 100% 3%, 100% 100%, 0 100%);
 }
 .battlefield.coast .bwall.art { bottom: 29%; height: 66%; }
@@ -905,6 +903,8 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
 .battlefield .bwall.factory .bflag::before { display: block; left: -3px; top: 0; height: 350%; width: 2px; }
 .battlefield .factory.damaged .chimney { height: 65%; }
 .battlefield .factory.damaged .shed { clip-path: polygon(0 30%,25% 12%,46% 39%,54% 22%,61% 28%,86% 0,100% 0,100% 100%,0 100%); }
+/* 戰場結束 */
+
 </style>
 </head>
 <body>
@@ -5224,25 +5224,54 @@ function svg(g, color, mode, t) {
   <script>
 /* portraits/manifest.js */
 (function (TK) { TK.PORTRAIT_FILES = {"_通用君主":"portraits/_%E9%80%9A%E7%94%A8%E5%90%9B%E4%B8%BB.jpg?v=ad737f59","_通用君主_head":"portraits/_%E9%80%9A%E7%94%A8%E5%90%9B%E4%B8%BB_head.jpg?v=f2bd0e21","_通用文官":"portraits/_%E9%80%9A%E7%94%A8%E6%96%87%E5%AE%98.jpg?v=a8d501d5","_通用文官_head":"portraits/_%E9%80%9A%E7%94%A8%E6%96%87%E5%AE%98_head.jpg?v=ba259b51","_通用武將":"portraits/_%E9%80%9A%E7%94%A8%E6%AD%A6%E5%B0%87.jpg?v=f6d90712","_通用武將_head":"portraits/_%E9%80%9A%E7%94%A8%E6%AD%A6%E5%B0%87_head.jpg?v=cb383da6"}; })(globalThis.TK = globalThis.TK || {});
-/* 系列肖像 */
+</script>
+  <script>
+/* portraits/looks.js */
+/* 系列肖像：沒有插畫的人物，以內建肖像繪製器加上各自的長相特徵（來源 games/art/looks.json）。 */
 (function drawProfiles(TK, profiles) {
-  const files = TK.PORTRAIT_FILES;
-  for (const [name, {color, ...traits}] of Object.entries(profiles)) {
-    if (files[name]) continue;
-    const person = { name };
-    const style = { ...TK.Portrait.traits(person), ...traits };
-    // 讓內建肖像的冷灰底色接近遊戲的暖紙色。
-    const svg = TK.Anime.svg(person, color, 'full', style)
-      .replace('#eef2f8', '#fff2d9').replace('#b9c6d8', '#c4ac8c');
-    // 原本的小框會切到下巴。以同一張半身像取出較大的正方形。
-    const head = svg.replace('width="200" height="250" viewBox="0 0 200 250"',
-      'width="148" height="148" viewBox="26 24 148 148"');
-    const uri = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
-    files[name] = uri(svg);
-    files[name + '_head'] ||= uri(head);
-  }
-})(globalThis.TK, {"豐臣秀吉":{"color":"#86562c","hat":"crown","beard":"mustache","eyes":"sly"},"宣祖":{"color":"#79323a","hat":"scholar","beard":"long","eyes":"calm"},"萬曆帝":{"color":"#9d6931","hat":"crown","beard":"goatee","jaw":"square","eyes":"calm"},"努爾哈赤":{"color":"#51463b","hat":"helmet","beard":"full","jaw":"square","eyes":"fierce","skin":"tan"},"納林布祿":{"color":"#365f53","hat":"helmet","beard":"short","eyes":"calm","hair":"brown"},"宗義智":{"color":"#493c50","age":"young","hat":"helmet","beard":"none","eyes":"fierce"},"金台石":{"color":"#2e665d","hat":"helmet","beard":"long","eyes":"calm","age":"old","hair":"grey"},"光海君":{"color":"#703644","hat":"scholar","robe":true,"beard":"short","eyes":"sly","fringe":"part","weapon":"scroll"},"林丹汗":{"color":"#3e556f","hat":"helmet","beard":"mustache","eyes":"fierce","skin":"fair","hair":"brown"},"天啟帝":{"color":"#a3682b","hat":"crown","robe":true,"beard":"none","eyes":"calm","age":"young","skin":"fair","fringe":"part","weapon":"none"},"仁祖":{"color":"#853647","hat":"scholar","robe":true,"beard":"goatee","eyes":"calm","fringe":"swept","weapon":"scroll"},"李自成":{"color":"#784331","hat":"headband","band":"#984126","beard":"short","eyes":"fierce","jaw":"square","fringe":"swept"},"張獻忠":{"color":"#875f28","hat":"headband","band":"#d29b32","beard":"full","eyes":"sly","fat":true,"skin":"tan","fringe":"spiky"},"皇太極":{"color":"#704e2b","hat":"helmet","beard":"full","eyes":"calm","fat":true,"skin":"normal"},"崇禎帝":{"color":"#94352b","hat":"crown","robe":true,"beard":"long","eyes":"fierce","fringe":"part","weapon":"scroll","skin":"fair"},"多爾袞":{"color":"#425164","hat":"helmet","beard":"none","eyes":"sly","skin":"fair"},"吳三桂":{"color":"#654239","hat":"helmet","beard":"long","eyes":"fierce","age":"old","hair":"grey","jaw":"square"},"鄭成功":{"color":"#31594c","hat":"helmet","beard":"mustache","eyes":"fierce"},"康熙帝":{"color":"#966726","hat":"none","robe":true,"fringe":"part","beard":"none","age":"young","eyes":"calm","skin":"fair","weapon":"none"},"鄭經":{"color":"#2e6359","hat":"scholar","robe":true,"beard":"mustache","eyes":"sly","fringe":"swept","weapon":"scroll"},"耿精忠":{"color":"#5f4162","hat":"helmet","beard":"goatee","eyes":"calm","skin":"fair"},"王輔臣":{"color":"#77462b","hat":"helmet","beard":"full","eyes":"fierce","jaw":"square","skin":"tan","hair":"brown"},"尚之信":{"color":"#664036","hat":"scholar","robe":true,"beard":"short","eyes":"calm","fat":true,"hair":"brown","fringe":"part","weapon":"scroll"},"布爾尼":{"color":"#3c586f","hat":"helmet","beard":"none","eyes":"fierce","age":"young","skin":"tan"}});
-/* 肖像結束 */
+    const files = TK.PORTRAIT_FILES = TK.PORTRAIT_FILES || {};
+    if (!TK.Anime || !TK.Portrait) return;
+    for (const [name, { color, ...traits }] of Object.entries(profiles)) {
+      if (files[name]) continue; // 日後加入同名插畫時，以插畫優先
+      const person = { name };
+      const style = { ...TK.Portrait.traits(person), ...traits };
+      // 讓內建肖像的冷灰底色接近遊戲的暖紙色
+      const svg = TK.Anime.svg(person, color, 'full', style)
+        .replace('#eef2f8', '#fff2d9').replace('#b9c6d8', '#c4ac8c');
+      // 原本的小框會切到下巴，改從同一張半身像取較大的正方形
+      const head = svg.replace('width="200" height="250" viewBox="0 0 200 250"',
+        'width="148" height="148" viewBox="26 24 148 148"');
+      const uri = (s) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+      files[name] = uri(svg);
+      files[name + '_head'] = files[name + '_head'] || uri(head);
+    }
+  })(globalThis.TK = globalThis.TK || {}, {
+  "豐臣秀吉": {"color":"#86562c","hat":"crown","beard":"mustache","eyes":"sly"},
+  "宣祖": {"color":"#79323a","hat":"scholar","beard":"long","eyes":"calm"},
+  "萬曆帝": {"color":"#9d6931","hat":"crown","beard":"goatee","jaw":"square","eyes":"calm"},
+  "努爾哈赤": {"color":"#51463b","hat":"helmet","beard":"full","jaw":"square","eyes":"fierce","skin":"tan"},
+  "納林布祿": {"color":"#365f53","hat":"helmet","beard":"short","eyes":"calm","hair":"brown"},
+  "宗義智": {"color":"#493c50","age":"young","hat":"helmet","beard":"none","eyes":"fierce"},
+  "金台石": {"color":"#2e665d","hat":"helmet","beard":"long","eyes":"calm","age":"old","hair":"grey"},
+  "光海君": {"color":"#703644","hat":"scholar","robe":true,"beard":"short","eyes":"sly","fringe":"part","weapon":"scroll"},
+  "林丹汗": {"color":"#3e556f","hat":"helmet","beard":"mustache","eyes":"fierce","skin":"fair","hair":"brown"},
+  "天啟帝": {"color":"#a3682b","hat":"crown","robe":true,"beard":"none","eyes":"calm","age":"young","skin":"fair","fringe":"part","weapon":"none"},
+  "仁祖": {"color":"#853647","hat":"scholar","robe":true,"beard":"goatee","eyes":"calm","fringe":"swept","weapon":"scroll"},
+  "李自成": {"color":"#784331","hat":"headband","band":"#984126","beard":"short","eyes":"fierce","jaw":"square","fringe":"swept"},
+  "張獻忠": {"color":"#875f28","hat":"headband","band":"#d29b32","beard":"full","eyes":"sly","fat":true,"skin":"tan","fringe":"spiky"},
+  "皇太極": {"color":"#704e2b","hat":"helmet","beard":"full","eyes":"calm","fat":true,"skin":"normal"},
+  "崇禎帝": {"color":"#94352b","hat":"crown","robe":true,"beard":"long","eyes":"fierce","fringe":"part","weapon":"scroll","skin":"fair"},
+  "多爾袞": {"color":"#425164","hat":"helmet","beard":"none","eyes":"sly","skin":"fair"},
+  "吳三桂": {"color":"#654239","hat":"helmet","beard":"long","eyes":"fierce","age":"old","hair":"grey","jaw":"square"},
+  "鄭成功": {"color":"#31594c","hat":"helmet","beard":"mustache","eyes":"fierce"},
+  "康熙帝": {"color":"#966726","hat":"none","robe":true,"fringe":"part","beard":"none","age":"young","eyes":"calm","skin":"fair","weapon":"none"},
+  "鄭經": {"color":"#2e6359","hat":"scholar","robe":true,"beard":"mustache","eyes":"sly","fringe":"swept","weapon":"scroll"},
+  "耿精忠": {"color":"#5f4162","hat":"helmet","beard":"goatee","eyes":"calm","skin":"fair"},
+  "王輔臣": {"color":"#77462b","hat":"helmet","beard":"full","eyes":"fierce","jaw":"square","skin":"tan","hair":"brown"},
+  "尚之信": {"color":"#664036","hat":"scholar","robe":true,"beard":"short","eyes":"calm","fat":true,"hair":"brown","fringe":"part","weapon":"scroll"},
+  "布爾尼": {"color":"#3c586f","hat":"helmet","beard":"none","eyes":"fierce","age":"young","skin":"tan"},
+});
+
 </script>
   <script>
 /* sprites/manifest.js */
@@ -5250,7 +5279,7 @@ function svg(g, color, mode, t) {
 </script>
   <script>
 /* scenes/manifest.js */
-(function (TK) { TK.SCENE_FILES = {"duel_day":"scenes/duel_day.jpg?v=01826629","duel_dusk":"scenes/duel_dusk.jpg?v=423747a2","field_mountain":"scenes/field_mountain.jpg?v=175afc6f","field_plain":"scenes/field_plain.jpg?v=c04512d6","field_river":"scenes/field_river.jpg?v=73f9b875","field_snow":"scenes/field_snow.jpg?v=35b2f254","wall":"scenes/wall.png?v=ff102bbf","wall_damaged":"scenes/wall_damaged.png?v=4b076879","busan":"scenes/busan.jpg?v=f7c05043"}; })(globalThis.TK = globalThis.TK || {});
+(function (TK) { TK.SCENE_FILES = {"busan":"scenes/busan.jpg?v=f7c05043","coast":"scenes/coast.jpg?v=4ad43d06","duel_day":"scenes/duel_day.jpg?v=01826629","duel_dusk":"scenes/duel_dusk.jpg?v=423747a2","field_mountain":"scenes/field_mountain.jpg?v=175afc6f","field_plain":"scenes/field_plain.jpg?v=c04512d6","field_river":"scenes/field_river.jpg?v=73f9b875","field_snow":"scenes/field_snow.jpg?v=35b2f254","wall":"scenes/wall.png?v=ff102bbf","wall_damaged":"scenes/wall_damaged.png?v=4b076879"}; })(globalThis.TK = globalThis.TK || {});
 </script>
   <script>
 /* js/mapview.js */
@@ -7912,33 +7941,34 @@ function svg(g, color, mode, t) {
       const wall = h('div', { class: 'bwall' + (wallArt ? ' art' : '') }, wallArt ? h('img', { src: wallArt, alt: '' }) : null,
         h('span', { class: 'bflag', style: `background:${r.def.faction ? dCol : '#8a7a5c'}` }, r.def.faction ? TK.surname(S.factions[r.def.faction].ruler) : '守'));
       const field = h('div', { class: 'battlefield' + (fieldArt ? ' art' : '') + (wallArt ? ' walled' : ''), style: fieldArt ? `background-image:url("${fieldArt}")` : '' }, h('div', { class: 'bsky' }), wall, UA.wrap, UD.wrap, fx);
-/* 系列戰場 */
-(function arrangeField(field, city, modern) {
-  const wall = field.querySelector('.bwall');
-  if (modern) {
-    wall.classList.add('factory');
-    if (city && city.defense < 300) wall.classList.add('damaged');
-    for (const part of ['chimney', 'shed', 'depot']) {
-      const building = document.createElement('div');
-      building.className = part;
-      wall.prepend(building);
-    }
-  }
-  if (!city?.port && !field.querySelector('.u-navy')) return;
-  field.classList.add('coast');
-  for (const army of field.querySelectorAll('.units')) {
-    const ships = army.querySelectorAll('.u-navy');
-    if (!ships.length) continue;
-    const fleet = document.createElement('div');
-    fleet.className = 'fleet';
-    const rows = Math.ceil(ships.length / 11);
-    fleet.style.setProperty('--rows', rows);
-    fleet.style.setProperty('--cols', Math.ceil(ships.length / rows));
-    fleet.append(...ships);
-    army.append(fleet);
-  }
-})(field, cityObj, false);
-/* 戰場結束 */
+      /* 系列戰場 */
+      if (TK.SCENE_FILES && TK.SCENE_FILES.coast) field.style.setProperty('--coast', `url("${TK.SCENE_FILES.coast}")`);
+      (function arrangeField(field, city, modern) {
+        const wall = field.querySelector('.bwall');
+        if (modern) {
+          wall.classList.add('factory');
+          if (city && city.defense < 300) wall.classList.add('damaged');
+          for (const part of ['chimney', 'shed', 'depot']) {
+            const building = document.createElement('div');
+            building.className = part;
+            wall.prepend(building);
+          }
+        }
+        if (!city?.port && !field.querySelector('.u-navy')) return;
+        field.classList.add('coast');
+        for (const army of field.querySelectorAll('.units')) {
+          const ships = army.querySelectorAll('.u-navy');
+          if (!ships.length) continue;
+          const fleet = document.createElement('div');
+          fleet.className = 'fleet';
+          const rows = Math.ceil(ships.length / 11);
+          fleet.style.setProperty('--rows', rows);
+          fleet.style.setProperty('--cols', Math.ceil(ships.length / rows));
+          fleet.append(...ships);
+          army.append(fleet);
+        }
+      })(field, cityObj, false);
+      /* 戰場結束 */
       const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${r.city || ''}攻防戰`), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl, duelEl,
         h('div', { class: 'info', style: 'text-align:right' }, '點一下或 Enter：略過'));
       const shade = h('div', { class: 'shade' });
@@ -8172,6 +8202,6 @@ function svg(g, color, mode, t) {
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
-<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">美術預覽版</div>
+<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/12/14 21:23</div>
 </body>
 </html>

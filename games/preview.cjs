@@ -48,6 +48,15 @@ for (const [game, [event, base]] of Object.entries(openings)) {
   const dir = path.join(docs, game, 'preview');
   const index = path.join(dir, 'index.html');
   let html = read(index);
+  // 已用 games/port.cjs 移植進原始碼的遊戲：預覽版本身就有新美術，只取封面，不再事後修補
+  if (html.includes('/* portraits/looks.js */') || html.includes('/* 系列戰場 */')) {
+    const m = html.match(/TK\.SCENE_FILES = (\{[^\n]*?\});/);
+    const files = m ? JSON.parse(m[1]) : {};
+    if (!files[event]) throw new Error(game + ' 的預覽版缺少開場圖 ' + event);
+    covers[game] = files[event];
+    versions[game] = hash(html);
+    continue;
+  }
   html = html.replace(/>預覽版 \d{4}\/\d+\/\d+\s+\d+:\d+<\/div>/, '>美術預覽版</div>');
   // 直式畫面優先保留燭火、城樓或帆船，避免畫面中央的柱子佔滿螢幕。
   const focus = { chuhan: 77, minguo: 33, taiwan: 38 }[game];

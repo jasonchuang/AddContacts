@@ -724,9 +724,12 @@ body.nomsg #msg-win { display: none !important; }
 #map-win .msg-show { display: none; position: absolute; left: 12px; bottom: 44px; z-index: 3; padding: 6px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); font-size: 15px; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, .15); }
 body.nomsg #map-win .msg-show { display: block; }
 body.nomsg:not(.mobile) #map-win, body.nomsg:not(.mobile) #map { height: 722px; }
+/* 系列美術：開場焦點 */
+/* 直式畫面優先保留燭火、城樓或帆船，避免畫面中央的柱子佔滿螢幕。 */
+body.mobile .scene-bg[style*="scenes/shaqiu."] { background-position: 77% center; }
+/* 開場焦點結束 */
 
 </style>
-<style id="opening-focus">body.mobile .scene-bg[style*="scenes/shaqiu."] { background-position: 77% center; }</style>
 </head>
 <body>
   <!-- 固定 1280×800 的遊戲畫面，依視窗大小等比縮放 -->
@@ -4377,25 +4380,54 @@ function svg(g, color, mode, t) {
   <script>
 /* portraits/manifest.js */
 (function (TK) { TK.PORTRAIT_FILES = {"_通用君主":"portraits/_%E9%80%9A%E7%94%A8%E5%90%9B%E4%B8%BB.jpg?v=8aebfd55","_通用君主_head":"portraits/_%E9%80%9A%E7%94%A8%E5%90%9B%E4%B8%BB_head.jpg?v=1061696d","_通用文官":"portraits/_%E9%80%9A%E7%94%A8%E6%96%87%E5%AE%98.jpg?v=eaea2db9","_通用文官_head":"portraits/_%E9%80%9A%E7%94%A8%E6%96%87%E5%AE%98_head.jpg?v=9e2f6d7d","_通用武將":"portraits/_%E9%80%9A%E7%94%A8%E6%AD%A6%E5%B0%87.jpg?v=02ffe45a","_通用武將_head":"portraits/_%E9%80%9A%E7%94%A8%E6%AD%A6%E5%B0%87_head.jpg?v=a24f6776"}; })(globalThis.TK = globalThis.TK || {});
-/* 系列肖像 */
+</script>
+  <script>
+/* portraits/looks.js */
+/* 系列肖像：沒有插畫的人物，以內建肖像繪製器加上各自的長相特徵（來源 games/art/looks.json）。 */
 (function drawProfiles(TK, profiles) {
-  const files = TK.PORTRAIT_FILES;
-  for (const [name, {color, ...traits}] of Object.entries(profiles)) {
-    if (files[name]) continue;
-    const person = { name };
-    const style = { ...TK.Portrait.traits(person), ...traits };
-    // 讓內建肖像的冷灰底色接近遊戲的暖紙色。
-    const svg = TK.Anime.svg(person, color, 'full', style)
-      .replace('#eef2f8', '#fff2d9').replace('#b9c6d8', '#c4ac8c');
-    // 原本的小框會切到下巴。以同一張半身像取出較大的正方形。
-    const head = svg.replace('width="200" height="250" viewBox="0 0 200 250"',
-      'width="148" height="148" viewBox="26 24 148 148"');
-    const uri = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
-    files[name] = uri(svg);
-    files[name + '_head'] ||= uri(head);
-  }
-})(globalThis.TK, {"秦始皇":{"color":"#383744","jaw":"square","eyes":"fierce","beard":"long","hat":"crown"},"陳勝":{"color":"#99472e","band":"#a03321","hat":"headband","beard":"short","skin":"tan"},"劉邦":{"color":"#814232","hat":"crown","beard":"long","eyes":"calm","hair":"brown"},"項梁":{"color":"#5a4244","hat":"helmet","beard":"long","age":"old","hair":"grey"},"武臣":{"color":"#83632c","hat":"helmet","jaw":"square","beard":"full","eyes":"fierce"},"田儋":{"color":"#246764","hat":"scholar","beard":"mustache","eyes":"sly"},"韓廣":{"color":"#57405d","hat":"headband","band":"#36535b","beard":"none","eyes":"calm"},"魏咎":{"color":"#684037","hat":"crown","jaw":"square","beard":"goatee","age":"old","hair":"grey"},"項羽":{"color":"#683236","hat":"helmet","beard":"none","eyes":"fierce","jaw":"square"},"韓信":{"color":"#315c6a","hat":"helmet","beard":"none","eyes":"calm","age":"young"},"胡亥":{"color":"#493647","hat":"crown","robe":true,"fringe":"part","beard":"none","eyes":"sly","age":"young","skin":"fair"},"趙歇":{"color":"#7b5929","hat":"crown","robe":true,"fringe":"swept","beard":"mustache","eyes":"calm","fat":true,"weapon":"scroll"},"田榮":{"color":"#2b655e","hat":"headband","band":"#237066","beard":"short","eyes":"fierce","jaw":"square","fringe":"swept"},"章邯":{"color":"#475268","hat":"helmet","beard":"long","eyes":"calm","age":"old","hair":"grey","skin":"normal","jaw":"square"},"司馬欣":{"color":"#645374","hat":"scholar","robe":true,"beard":"goatee","eyes":"sly","skin":"fair","fringe":"part","weapon":"scroll"},"董翳":{"color":"#8a522c","hat":"helmet","beard":"full","eyes":"calm","hair":"brown","fat":true,"skin":"tan"},"魏豹":{"color":"#75354b","hat":"crown","beard":"full","eyes":"fierce","skin":"tan","jaw":"square","fringe":"part","hair":"brown"},"申陽":{"color":"#3e646b","hat":"scholar","robe":true,"beard":"long","eyes":"calm","age":"old","hair":"white","weapon":"scroll"},"鄭昌":{"color":"#584632","hat":"helmet","beard":"mustache","eyes":"sly","skin":"normal","jaw":"square"},"臧荼":{"color":"#4a394e","hat":"headband","band":"#49314b","beard":"goatee","eyes":"calm","hair":"grey","age":"old","fringe":"part"},"英布":{"color":"#7c442e","hat":"headband","band":"#b08037","beard":"full","eyes":"fierce","skin":"dark","fat":true,"fringe":"spiky"},"共敖":{"color":"#456440","hat":"scholar","robe":true,"beard":"none","eyes":"fierce","skin":"tan","jaw":"round","fringe":"swept","weapon":"none"},"夏說":{"color":"#805434","hat":"helmet","beard":"short","eyes":"sly","age":"old","hair":"grey"},"田廣":{"color":"#246863","hat":"crown","robe":true,"beard":"none","eyes":"calm","skin":"fair","age":"young","fringe":"spiky","weapon":"none"}});
-/* 肖像結束 */
+    const files = TK.PORTRAIT_FILES = TK.PORTRAIT_FILES || {};
+    if (!TK.Anime || !TK.Portrait) return;
+    for (const [name, { color, ...traits }] of Object.entries(profiles)) {
+      if (files[name]) continue; // 日後加入同名插畫時，以插畫優先
+      const person = { name };
+      const style = { ...TK.Portrait.traits(person), ...traits };
+      // 讓內建肖像的冷灰底色接近遊戲的暖紙色
+      const svg = TK.Anime.svg(person, color, 'full', style)
+        .replace('#eef2f8', '#fff2d9').replace('#b9c6d8', '#c4ac8c');
+      // 原本的小框會切到下巴，改從同一張半身像取較大的正方形
+      const head = svg.replace('width="200" height="250" viewBox="0 0 200 250"',
+        'width="148" height="148" viewBox="26 24 148 148"');
+      const uri = (s) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+      files[name] = uri(svg);
+      files[name + '_head'] = files[name + '_head'] || uri(head);
+    }
+  })(globalThis.TK = globalThis.TK || {}, {
+  "秦始皇": {"color":"#383744","jaw":"square","eyes":"fierce","beard":"long","hat":"crown"},
+  "陳勝": {"color":"#99472e","band":"#a03321","hat":"headband","beard":"short","skin":"tan"},
+  "劉邦": {"color":"#814232","hat":"crown","beard":"long","eyes":"calm","hair":"brown"},
+  "項梁": {"color":"#5a4244","hat":"helmet","beard":"long","age":"old","hair":"grey"},
+  "武臣": {"color":"#83632c","hat":"helmet","jaw":"square","beard":"full","eyes":"fierce"},
+  "田儋": {"color":"#246764","hat":"scholar","beard":"mustache","eyes":"sly"},
+  "韓廣": {"color":"#57405d","hat":"headband","band":"#36535b","beard":"none","eyes":"calm"},
+  "魏咎": {"color":"#684037","hat":"crown","jaw":"square","beard":"goatee","age":"old","hair":"grey"},
+  "項羽": {"color":"#683236","hat":"helmet","beard":"none","eyes":"fierce","jaw":"square"},
+  "韓信": {"color":"#315c6a","hat":"helmet","beard":"none","eyes":"calm","age":"young"},
+  "胡亥": {"color":"#493647","hat":"crown","robe":true,"fringe":"part","beard":"none","eyes":"sly","age":"young","skin":"fair"},
+  "趙歇": {"color":"#7b5929","hat":"crown","robe":true,"fringe":"swept","beard":"mustache","eyes":"calm","fat":true,"weapon":"scroll"},
+  "田榮": {"color":"#2b655e","hat":"headband","band":"#237066","beard":"short","eyes":"fierce","jaw":"square","fringe":"swept"},
+  "章邯": {"color":"#475268","hat":"helmet","beard":"long","eyes":"calm","age":"old","hair":"grey","skin":"normal","jaw":"square"},
+  "司馬欣": {"color":"#645374","hat":"scholar","robe":true,"beard":"goatee","eyes":"sly","skin":"fair","fringe":"part","weapon":"scroll"},
+  "董翳": {"color":"#8a522c","hat":"helmet","beard":"full","eyes":"calm","hair":"brown","fat":true,"skin":"tan"},
+  "魏豹": {"color":"#75354b","hat":"crown","beard":"full","eyes":"fierce","skin":"tan","jaw":"square","fringe":"part","hair":"brown"},
+  "申陽": {"color":"#3e646b","hat":"scholar","robe":true,"beard":"long","eyes":"calm","age":"old","hair":"white","weapon":"scroll"},
+  "鄭昌": {"color":"#584632","hat":"helmet","beard":"mustache","eyes":"sly","skin":"normal","jaw":"square"},
+  "臧荼": {"color":"#4a394e","hat":"headband","band":"#49314b","beard":"goatee","eyes":"calm","hair":"grey","age":"old","fringe":"part"},
+  "英布": {"color":"#7c442e","hat":"headband","band":"#b08037","beard":"full","eyes":"fierce","skin":"dark","fat":true,"fringe":"spiky"},
+  "共敖": {"color":"#456440","hat":"scholar","robe":true,"beard":"none","eyes":"fierce","skin":"tan","jaw":"round","fringe":"swept","weapon":"none"},
+  "夏說": {"color":"#805434","hat":"helmet","beard":"short","eyes":"sly","age":"old","hair":"grey"},
+  "田廣": {"color":"#246863","hat":"crown","robe":true,"beard":"none","eyes":"calm","skin":"fair","age":"young","fringe":"spiky","weapon":"none"},
+});
+
 </script>
   <script>
 /* sprites/manifest.js */
@@ -4403,7 +4435,7 @@ function svg(g, color, mode, t) {
 </script>
   <script>
 /* scenes/manifest.js */
-(function (TK) { TK.SCENE_FILES = {"duel_day":"scenes/duel_day.jpg?v=01826629","duel_dusk":"scenes/duel_dusk.jpg?v=423747a2","field_mountain":"scenes/field_mountain.jpg?v=175afc6f","field_plain":"scenes/field_plain.jpg?v=c04512d6","field_river":"scenes/field_river.jpg?v=73f9b875","field_snow":"scenes/field_snow.jpg?v=35b2f254","wall":"scenes/wall.png?v=ff102bbf","wall_damaged":"scenes/wall_damaged.png?v=4b076879","shaqiu":"scenes/shaqiu.jpg?v=1c800055"}; })(globalThis.TK = globalThis.TK || {});
+(function (TK) { TK.SCENE_FILES = {"duel_day":"scenes/duel_day.jpg?v=01826629","duel_dusk":"scenes/duel_dusk.jpg?v=423747a2","field_mountain":"scenes/field_mountain.jpg?v=175afc6f","field_plain":"scenes/field_plain.jpg?v=c04512d6","field_river":"scenes/field_river.jpg?v=73f9b875","field_snow":"scenes/field_snow.jpg?v=35b2f254","shaqiu":"scenes/shaqiu.jpg?v=1c800055","wall":"scenes/wall.png?v=ff102bbf","wall_damaged":"scenes/wall_damaged.png?v=4b076879"}; })(globalThis.TK = globalThis.TK || {});
 </script>
   <script>
 /* js/mapview.js */
@@ -7035,6 +7067,6 @@ function svg(g, color, mode, t) {
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
-<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">美術預覽版</div>
+<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/12/14 21:01</div>
 </body>
 </html>
