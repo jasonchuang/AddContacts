@@ -13,7 +13,7 @@ const SHOTS = path.join(__dirname, 'e2e-shots');
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- 靜態檔案伺服器（模擬 GitHub Pages） ----------
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
 function serve() {
   return new Promise((resolve) => {
     const srv = http.createServer((req, res) => {
@@ -35,6 +35,8 @@ async function open(browser, base, mobile) {
   p.errors = [];
   p.portraitRequests = [];
   p.on('pageerror', (e) => p.errors.push(e.message));
+  p.audioRequests = [];
+  p.on('response', (r) => { if (r.url().includes('/audio/')) p.audioRequests.push(r.url().replace(/^.*\/audio\//, '').replace(/\?.*$/, '')); });
   p.on('response', (r) => { if (r.url().includes('/portraits/')) p.portraitRequests.push(r.status()); });
   // 計算接到喇叭（AudioDestinationNode）的聲音節點數，用來確認真的有發聲
   await p.addInitScript(() => {
@@ -189,6 +191,11 @@ test('聲音：點擊前不啟動、點擊後音訊運作並播放標題音樂�
   s0 = await st();
   assert(s0.audio === 'running', '點擊後音訊沒有運作：' + s0.audio);
   assert(s0.music === 'title' && s0.on, '標題音樂沒有播放');
+  // 標題音樂用音檔播放；閒置時預先下載內政與戰鬥曲（只下載不解碼）
+  for (let i = 0; i < 30 && (await p.evaluate(() => TK.Music.mode())) !== 'file'; i++) await p.waitForTimeout(200);
+  assert((await p.evaluate(() => TK.Music.mode())) === 'file', '標題音樂沒有用音檔播放：' + (await p.evaluate(() => TK.Music.mode())));
+  for (let i = 0; i < 30 && !['domestic.m4a', 'battle.m4a'].every((f) => p.audioRequests.includes(f)); i++) await p.waitForTimeout(200);
+  assert(['title.m4a', 'domestic.m4a', 'battle.m4a'].every((f) => p.audioRequests.includes(f)), '沒有預先下載內政與戰鬥曲：' + p.audioRequests.join('、'));
   let n = await ui.sounds(p);
   await p.keyboard.press('ArrowDown');
   await p.waitForTimeout(200);
