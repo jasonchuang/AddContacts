@@ -849,6 +849,70 @@ body.mobile .battle .duel .dbody.gun .u.pose { --h: 36vw; }
 #map-win .zbtn { width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: rgba(248, 241, 223, .92); color: var(--ink); font-size: 20px; line-height: 32px; cursor: pointer; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
 #map-win .zbtn:hover { background: #fff; }
 body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-height: 28px; }
+/* 系列美術：戰場 */
+/* 指令列與海岸各有自己的空間。 */
+body:not(.mobile) .battle { top: 20px; height: 760px; }
+body.mobile .battle .orders { position: static; margin-top: 6px; }
+.battle:has(.orders:not(.hidden)) > .info, body.mobile .battle:has(.orders:not(.hidden)) .bevent { display: none; }
+.battlefield.coast::before {
+  content: ""; position: absolute; inset: 70% 0 0;
+  background: linear-gradient(#d9ba87 0, #ffffe9aa 3%, transparent 13%, #18323644),
+    var(--coast, none) right 61% / 120% 740% no-repeat;
+  clip-path: polygon(0 4%, 14% 0, 34% 3%, 49% 1%, 74% 4%, 86% 0, 100% 3%, 100% 100%, 0 100%);
+}
+.battlefield.coast .bwall.art { bottom: 29%; height: 66%; }
+.battlefield.coast .units {
+  top: 30%; bottom: 31%; width: 36%; display: grid; grid-auto-flow: column;
+  grid-template-rows: repeat(3,minmax(0,1fr)); grid-auto-columns: 9%;
+  align-items: end; justify-items: center; justify-content: start; gap: 0;
+}
+.battlefield.coast.walled .units.right { right: 10%; justify-content: end; }
+.battlefield.coast .units > .u:not(.leader) { margin: 0; max-height: 100%; max-width: 132%; }
+.battlefield.coast .units .sky-units { top: -62%; }
+.battlefield.coast .fleet {
+  position: absolute; top: 111%; height: 64%; width: 100%; display: grid;
+  grid-template: repeat(var(--rows), minmax(0,1fr)) / repeat(var(--cols), minmax(0,1fr));
+  place-items: center; filter: drop-shadow(0 2px 1px #18343988);
+}
+.battlefield.coast .right .fleet { right: -20%; }
+.battlefield.coast .fleet .u.u-navy { margin: 0; width: 100%; height: 100%; max-width: 80px; max-height: 44px; }
+body.mobile .battlefield.coast .bwall.art { height: 59%; }
+body.mobile .battlefield.coast .units { width: 33%; }
+body.mobile .battlefield.coast.walled .units.right { right: 16%; }
+body.mobile .battlefield.coast .right .fleet { right: -37%; }
+body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 34px; }
+
+/* 近代城防以磚造廠房呈現，沿用守方旗幟。低城防時顯示破損屋頂與斷煙囪。 */
+.battlefield .bwall.factory {
+  background: none; border: 0; filter: drop-shadow(-3px 4px 3px #38241c66);
+  --brick: repeating-linear-gradient(#311e1433 0 1px,transparent 1px 5px),
+    linear-gradient(90deg,#895743,#ac7855 66%,#694635 67%,#4b3530);
+}
+.battlefield .bwall.factory > img, .battlefield .factory::before { display: none; }
+.battlefield .factory > div { position: absolute; bottom: 0; background: var(--brick); }
+.battlefield .factory .chimney {
+  height: 96%; right: 16%; width: 16%; border-top: 6px solid #413933;
+  clip-path: polygon(4% 0,96% 0,96% 4%,85% 4%,100% 100%,0 100%,15% 4%,4% 4%);
+}
+.battlefield .factory .shed {
+  inset: 28% 0 0 21%; background: linear-gradient(#484747 0 19%,#392f2a 19% 23%,transparent 23%),var(--brick);
+  clip-path: polygon(0 20%,42% 0,42% 13%,80% 0,100% 0,100% 100%,0 100%);
+}
+.battlefield .factory .depot { inset: 51% 0 0 2%; border-top: 5px solid #3d3832; box-shadow: inset 0 5px #462e24a8,inset 0 -10px #55463a; }
+.battlefield .factory :is(.shed,.depot)::before {
+  content: ""; position: absolute; inset: 28% 6% 48%;
+  background: repeating-linear-gradient(90deg,transparent 0 12%,#976b4c 12% 17%),
+    linear-gradient(transparent 45%,#392e27 45% 54%,transparent 54%),linear-gradient(#292d2e,#847461);
+}
+.battlefield .factory .depot::after {
+  content: ""; position: absolute; inset: 59% 40% 0 15%;
+  background: repeating-linear-gradient(90deg,#473f36 0 3px,#352e29 3px 5px); border-top: 3px solid #ba946b;
+}
+.battlefield .bwall.factory .bflag { left: 24%; top: 12%; }
+.battlefield .bwall.factory .bflag::before { display: block; left: -3px; top: 0; height: 350%; width: 2px; }
+.battlefield .factory.damaged .chimney { height: 65%; }
+.battlefield .factory.damaged .shed { clip-path: polygon(0 30%,25% 12%,46% 39%,54% 22%,61% 28%,86% 0,100% 0,100% 100%,0 100%); }
+/* 戰場結束 */
 
 </style>
 </head>
@@ -872,7 +936,7 @@ body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-he
           <div class="title-sub">九一八到日本投降・山河破碎・堅持到最後一刻</div>
           <div id="title-menu"></div>
         </div>
-        <div class="title-foot">滑鼠點選，或用方向鍵與 Enter</div>
+        <div class="title-foot">滑鼠點選，或用方向鍵與 Enter・Music by PeriTune (CC BY 4.0)</div>
       </section>
 
       <section id="game" class="hidden">
@@ -5687,7 +5751,7 @@ function svg(g, color, mode, t) {
 </script>
   <script>
 /* portraits/manifest.js */
-(function (TK) { TK.PORTRAIT_FILES = {"_通用君主":"portraits/_%E9%80%9A%E7%94%A8%E5%90%9B%E4%B8%BB.jpg?v=842bd89c","_通用君主_head":"portraits/_%E9%80%9A%E7%94%A8%E5%90%9B%E4%B8%BB_head.jpg?v=a059b089","_通用文官":"portraits/_%E9%80%9A%E7%94%A8%E6%96%87%E5%AE%98.jpg?v=593d94c8","_通用文官_head":"portraits/_%E9%80%9A%E7%94%A8%E6%96%87%E5%AE%98_head.jpg?v=41152b7f","_通用武將":"portraits/_%E9%80%9A%E7%94%A8%E6%AD%A6%E5%B0%87.jpg?v=1de5056a","_通用武將_head":"portraits/_%E9%80%9A%E7%94%A8%E6%AD%A6%E5%B0%87_head.jpg?v=87c07a39","中島今朝吾":"portraits/%E4%B8%AD%E5%B3%B6%E4%BB%8A%E6%9C%9D%E5%90%BE.jpg?v=15afc4cf","中島今朝吾_head":"portraits/%E4%B8%AD%E5%B3%B6%E4%BB%8A%E6%9C%9D%E5%90%BE_head.jpg?v=ee5ea70c","于學忠":"portraits/%E4%BA%8E%E5%AD%B8%E5%BF%A0.jpg?v=9e30a834","于學忠_head":"portraits/%E4%BA%8E%E5%AD%B8%E5%BF%A0_head.jpg?v=6c196acd","何應欽":"portraits/%E4%BD%95%E6%87%89%E6%AC%BD.jpg?v=b3afcd62","何應欽_head":"portraits/%E4%BD%95%E6%87%89%E6%AC%BD_head.jpg?v=8d3261b7","余漢謀":"portraits/%E4%BD%99%E6%BC%A2%E8%AC%80.jpg?v=2593e7c7","余漢謀_head":"portraits/%E4%BD%99%E6%BC%A2%E8%AC%80_head.jpg?v=daa2408a","傅作義":"portraits/%E5%82%85%E4%BD%9C%E7%BE%A9.jpg?v=d61c05a8","傅作義_head":"portraits/%E5%82%85%E4%BD%9C%E7%BE%A9_head.jpg?v=cc4b07b8","劉伯承":"portraits/%E5%8A%89%E4%BC%AF%E6%89%BF.jpg?v=c30e5867","劉伯承_head":"portraits/%E5%8A%89%E4%BC%AF%E6%89%BF_head.jpg?v=3611d5f2","劉峙":"portraits/%E5%8A%89%E5%B3%99.jpg?v=007e5f19","劉峙_head":"portraits/%E5%8A%89%E5%B3%99_head.jpg?v=d40e2019","劉志丹":"portraits/%E5%8A%89%E5%BF%97%E4%B8%B9.jpg?v=c48d8b5f","劉志丹_head":"portraits/%E5%8A%89%E5%BF%97%E4%B8%B9_head.jpg?v=88ae386f","劉汝明":"portraits/%E5%8A%89%E6%B1%9D%E6%98%8E.jpg?v=150bf3eb","劉汝明_head":"portraits/%E5%8A%89%E6%B1%9D%E6%98%8E_head.jpg?v=0ad65b23","劉湘":"portraits/%E5%8A%89%E6%B9%98.jpg?v=3d09e0e7","劉湘_head":"portraits/%E5%8A%89%E6%B9%98_head.jpg?v=e828d761","史迪威":"portraits/%E5%8F%B2%E8%BF%AA%E5%A8%81.jpg?v=368bc050","史迪威_head":"portraits/%E5%8F%B2%E8%BF%AA%E5%A8%81_head.jpg?v=be445ec4","吉鴻昌":"portraits/%E5%90%89%E9%B4%BB%E6%98%8C.jpg?v=b854686b","吉鴻昌_head":"portraits/%E5%90%89%E9%B4%BB%E6%98%8C_head.jpg?v=afbd905f","吳佩孚":"portraits/%E5%90%B3%E4%BD%A9%E5%AD%9A.jpg?v=369fa218","吳佩孚_head":"portraits/%E5%90%B3%E4%BD%A9%E5%AD%9A_head.jpg?v=3ffedd80","吳俊升":"portraits/%E5%90%B3%E4%BF%8A%E5%8D%87.jpg?v=6c2f5c21","吳俊升_head":"portraits/%E5%90%B3%E4%BF%8A%E5%8D%87_head.jpg?v=c39888c2","唐生智":"portraits/%E5%94%90%E7%94%9F%E6%99%BA.jpg?v=88c0812f","唐生智_head":"portraits/%E5%94%90%E7%94%9F%E6%99%BA_head.jpg?v=9b85128a","唐繼堯":"portraits/%E5%94%90%E7%B9%BC%E5%A0%AF.jpg?v=99afbee4","唐繼堯_head":"portraits/%E5%94%90%E7%B9%BC%E5%A0%AF_head.jpg?v=bced016f","商震":"portraits/%E5%95%86%E9%9C%87.jpg?v=c07347f5","商震_head":"portraits/%E5%95%86%E9%9C%87_head.jpg?v=03d6511c","土肥原賢二":"portraits/%E5%9C%9F%E8%82%A5%E5%8E%9F%E8%B3%A2%E4%BA%8C.jpg?v=e5764ec9","土肥原賢二_head":"portraits/%E5%9C%9F%E8%82%A5%E5%8E%9F%E8%B3%A2%E4%BA%8C_head.jpg?v=4cf7f22f","孫中山":"portraits/%E5%AD%AB%E4%B8%AD%E5%B1%B1.jpg?v=cbbf5e85","孫中山_head":"portraits/%E5%AD%AB%E4%B8%AD%E5%B1%B1_head.jpg?v=3d880363","孫傳芳":"portraits/%E5%AD%AB%E5%82%B3%E8%8A%B3.jpg?v=d0f8f541","孫傳芳_head":"portraits/%E5%AD%AB%E5%82%B3%E8%8A%B3_head.jpg?v=75582d29","孫元良":"portraits/%E5%AD%AB%E5%85%83%E8%89%AF.jpg?v=e5a5b3be","孫元良_head":"portraits/%E5%AD%AB%E5%85%83%E8%89%AF_head.jpg?v=336ece49","孫立人":"portraits/%E5%AD%AB%E7%AB%8B%E4%BA%BA.jpg?v=ba045794","孫立人_head":"portraits/%E5%AD%AB%E7%AB%8B%E4%BA%BA_head.jpg?v=72027bb1","安藤利吉":"portraits/%E5%AE%89%E8%97%A4%E5%88%A9%E5%90%89.jpg?v=8e0cc9cd","安藤利吉_head":"portraits/%E5%AE%89%E8%97%A4%E5%88%A9%E5%90%89_head.jpg?v=10b64f7c","宋哲元":"portraits/%E5%AE%8B%E5%93%B2%E5%85%83.jpg?v=a5c49319","宋哲元_head":"portraits/%E5%AE%8B%E5%93%B2%E5%85%83_head.jpg?v=1c63777d","宋子文":"portraits/%E5%AE%8B%E5%AD%90%E6%96%87.jpg?v=e1560341","宋子文_head":"portraits/%E5%AE%8B%E5%AD%90%E6%96%87_head.jpg?v=d94c8fcb","宋希濂":"portraits/%E5%AE%8B%E5%B8%8C%E6%BF%82.jpg?v=035e459b","宋希濂_head":"portraits/%E5%AE%8B%E5%B8%8C%E6%BF%82_head.jpg?v=10c4dfa2","寺內壽一":"portraits/%E5%AF%BA%E5%85%A7%E5%A3%BD%E4%B8%80.jpg?v=56d1771f","寺內壽一_head":"portraits/%E5%AF%BA%E5%85%A7%E5%A3%BD%E4%B8%80_head.jpg?v=bbfc0cc9","尼米茲":"portraits/%E5%B0%BC%E7%B1%B3%E8%8C%B2.jpg?v=90fd6955","尼米茲_head":"portraits/%E5%B0%BC%E7%B1%B3%E8%8C%B2_head.jpg?v=7dc1c646","山下奉文":"portraits/%E5%B1%B1%E4%B8%8B%E5%A5%89%E6%96%87.jpg?v=c6e15beb","山下奉文_head":"portraits/%E5%B1%B1%E4%B8%8B%E5%A5%89%E6%96%87_head.jpg?v=e879577f","山本五十六":"portraits/%E5%B1%B1%E6%9C%AC%E4%BA%94%E5%8D%81%E5%85%AD.jpg?v=aeff8ea1","山本五十六_head":"portraits/%E5%B1%B1%E6%9C%AC%E4%BA%94%E5%8D%81%E5%85%AD_head.jpg?v=cc67ef9b","山田乙三":"portraits/%E5%B1%B1%E7%94%B0%E4%B9%99%E4%B8%89.jpg?v=5d30f7bf","山田乙三_head":"portraits/%E5%B1%B1%E7%94%B0%E4%B9%99%E4%B8%89_head.jpg?v=1508abac","岑春煊":"portraits/%E5%B2%91%E6%98%A5%E7%85%8A.jpg?v=91706cc3","岑春煊_head":"portraits/%E5%B2%91%E6%98%A5%E7%85%8A_head.jpg?v=f961529b","岡村寧次":"portraits/%E5%B2%A1%E6%9D%91%E5%AF%A7%E6%AC%A1.jpg?v=1af07b69","岡村寧次_head":"portraits/%E5%B2%A1%E6%9D%91%E5%AF%A7%E6%AC%A1_head.jpg?v=68389cce","左權":"portraits/%E5%B7%A6%E6%AC%8A.jpg?v=e62858e2","左權_head":"portraits/%E5%B7%A6%E6%AC%8A_head.jpg?v=cebed2b3","廖仲愷":"portraits/%E5%BB%96%E4%BB%B2%E6%84%B7.jpg?v=161945d9","廖仲愷_head":"portraits/%E5%BB%96%E4%BB%B2%E6%84%B7_head.jpg?v=19a9328c","廖磊":"portraits/%E5%BB%96%E7%A3%8A.jpg?v=e6874c70","廖磊_head":"portraits/%E5%BB%96%E7%A3%8A_head.jpg?v=c43521b0","張作相":"portraits/%E5%BC%B5%E4%BD%9C%E7%9B%B8.jpg?v=1f2f0773","張作相_head":"portraits/%E5%BC%B5%E4%BD%9C%E7%9B%B8_head.jpg?v=03b675ee","張作霖":"portraits/%E5%BC%B5%E4%BD%9C%E9%9C%96.jpg?v=a4951d0f","張作霖_head":"portraits/%E5%BC%B5%E4%BD%9C%E9%9C%96_head.jpg?v=9b152992","張勳":"portraits/%E5%BC%B5%E5%8B%B3.jpg?v=d6e51f8b","張勳_head":"portraits/%E5%BC%B5%E5%8B%B3_head.jpg?v=4f962093","張學良":"portraits/%E5%BC%B5%E5%AD%B8%E8%89%AF.jpg?v=ce1467f7","張學良_head":"portraits/%E5%BC%B5%E5%AD%B8%E8%89%AF_head.jpg?v=995073c7","張宗昌":"portraits/%E5%BC%B5%E5%AE%97%E6%98%8C.jpg?v=34bb7908","張宗昌_head":"portraits/%E5%BC%B5%E5%AE%97%E6%98%8C_head.jpg?v=38d083b2","張治中":"portraits/%E5%BC%B5%E6%B2%BB%E4%B8%AD.jpg?v=3a615dd2","張治中_head":"portraits/%E5%BC%B5%E6%B2%BB%E4%B8%AD_head.jpg?v=aa729083","張自忠":"portraits/%E5%BC%B5%E8%87%AA%E5%BF%A0.jpg?v=e4f9fcdd","張自忠_head":"portraits/%E5%BC%B5%E8%87%AA%E5%BF%A0_head.jpg?v=be56ff38","徐樹錚":"portraits/%E5%BE%90%E6%A8%B9%E9%8C%9A.jpg?v=5ed657b5","徐樹錚_head":"portraits/%E5%BE%90%E6%A8%B9%E9%8C%9A_head.jpg?v=c64cbc62","徐永昌":"portraits/%E5%BE%90%E6%B0%B8%E6%98%8C.jpg?v=e077ea2b","徐永昌_head":"portraits/%E5%BE%90%E6%B0%B8%E6%98%8C_head.jpg?v=705e758a","戴安瀾":"portraits/%E6%88%B4%E5%AE%89%E7%80%BE.jpg?v=b4d45a3d","戴安瀾_head":"portraits/%E6%88%B4%E5%AE%89%E7%80%BE_head.jpg?v=a7bff991","戴笠":"portraits/%E6%88%B4%E7%AC%A0.jpg?v=f86fb30e","戴笠_head":"portraits/%E6%88%B4%E7%AC%A0_head.jpg?v=b061ec71","曹錕":"portraits/%E6%9B%B9%E9%8C%95.jpg?v=e26db8b2","曹錕_head":"portraits/%E6%9B%B9%E9%8C%95_head.jpg?v=1425f911","本庄繁":"portraits/%E6%9C%AC%E5%BA%84%E7%B9%81.jpg?v=5e2a5d13","本庄繁_head":"portraits/%E6%9C%AC%E5%BA%84%E7%B9%81_head.jpg?v=4413013c","朱德":"portraits/%E6%9C%B1%E5%BE%B7.jpg?v=db2e7ce8","朱德_head":"portraits/%E6%9C%B1%E5%BE%B7_head.jpg?v=0be93f25","李品仙":"portraits/%E6%9D%8E%E5%93%81%E4%BB%99.jpg?v=396b2b00","李品仙_head":"portraits/%E6%9D%8E%E5%93%81%E4%BB%99_head.jpg?v=2cb4d68e","李宗仁":"portraits/%E6%9D%8E%E5%AE%97%E4%BB%81.jpg?v=2e04afb8","李宗仁_head":"portraits/%E6%9D%8E%E5%AE%97%E4%BB%81_head.jpg?v=accccf58","李烈鈞":"portraits/%E6%9D%8E%E7%83%88%E9%88%9E.jpg?v=e9865c86","李烈鈞_head":"portraits/%E6%9D%8E%E7%83%88%E9%88%9E_head.jpg?v=7918bdd6","杜聿明":"portraits/%E6%9D%9C%E8%81%BF%E6%98%8E.jpg?v=7ddc12c7","杜聿明_head":"portraits/%E6%9D%9C%E8%81%BF%E6%98%8E_head.jpg?v=eb4e16b3","東條英機":"portraits/%E6%9D%B1%E6%A2%9D%E8%8B%B1%E6%A9%9F.jpg?v=9119f863","東條英機_head":"portraits/%E6%9D%B1%E6%A2%9D%E8%8B%B1%E6%A9%9F_head.jpg?v=57e5f000","松井石根":"portraits/%E6%9D%BE%E4%BA%95%E7%9F%B3%E6%A0%B9.jpg?v=178d9c0d","松井石根_head":"portraits/%E6%9D%BE%E4%BA%95%E7%9F%B3%E6%A0%B9_head.jpg?v=d9efc2ff","板垣征四郎":"portraits/%E6%9D%BF%E5%9E%A3%E5%BE%81%E5%9B%9B%E9%83%8E.jpg?v=e8e80f5d","板垣征四郎_head":"portraits/%E6%9D%BF%E5%9E%A3%E5%BE%81%E5%9B%9B%E9%83%8E_head.jpg?v=32f6f27c","林彪":"portraits/%E6%9E%97%E5%BD%AA.jpg?v=093952eb","林彪_head":"portraits/%E6%9E%97%E5%BD%AA_head.jpg?v=138ff6a5","梁啟超":"portraits/%E6%A2%81%E5%95%9F%E8%B6%85.jpg?v=24a5bc5b","梁啟超_head":"portraits/%E6%A2%81%E5%95%9F%E8%B6%85_head.jpg?v=c3b3e694","梅津美治郎":"portraits/%E6%A2%85%E6%B4%A5%E7%BE%8E%E6%B2%BB%E9%83%8E.jpg?v=b88cfef4","梅津美治郎_head":"portraits/%E6%A2%85%E6%B4%A5%E7%BE%8E%E6%B2%BB%E9%83%8E_head.jpg?v=4a8050e3","植田謙吉":"portraits/%E6%A4%8D%E7%94%B0%E8%AC%99%E5%90%89.jpg?v=8e1f5656","植田謙吉_head":"portraits/%E6%A4%8D%E7%94%B0%E8%AC%99%E5%90%89_head.jpg?v=7cf96d7c","楊宇霆":"portraits/%E6%A5%8A%E5%AE%87%E9%9C%86.jpg?v=e3409a83","楊宇霆_head":"portraits/%E6%A5%8A%E5%AE%87%E9%9C%86_head.jpg?v=84a492f7","楊森":"portraits/%E6%A5%8A%E6%A3%AE.jpg?v=6f20cf6f","楊森_head":"portraits/%E6%A5%8A%E6%A3%AE_head.jpg?v=37cb779f","楊虎城":"portraits/%E6%A5%8A%E8%99%8E%E5%9F%8E.jpg?v=6b497a62","楊虎城_head":"portraits/%E6%A5%8A%E8%99%8E%E5%9F%8E_head.jpg?v=6a89edb9","橫山勇":"portraits/%E6%A9%AB%E5%B1%B1%E5%8B%87.jpg?v=6fb89f93","橫山勇_head":"portraits/%E6%A9%AB%E5%B1%B1%E5%8B%87_head.jpg?v=8adba0db","武藤信義":"portraits/%E6%AD%A6%E8%97%A4%E4%BF%A1%E7%BE%A9.jpg?v=f88fc62e","武藤信義_head":"portraits/%E6%AD%A6%E8%97%A4%E4%BF%A1%E7%BE%A9_head.jpg?v=6da71d60","段祺瑞":"portraits/%E6%AE%B5%E7%A5%BA%E7%91%9E.jpg?v=d8e41987","段祺瑞_head":"portraits/%E6%AE%B5%E7%A5%BA%E7%91%9E_head.jpg?v=ee3b2a0a","汪精衛":"portraits/%E6%B1%AA%E7%B2%BE%E8%A1%9B.jpg?v=0fc03145","汪精衛_head":"portraits/%E6%B1%AA%E7%B2%BE%E8%A1%9B_head.jpg?v=cba10b57","沈鴻烈":"portraits/%E6%B2%88%E9%B4%BB%E7%83%88.jpg?v=abcf6c28","沈鴻烈_head":"portraits/%E6%B2%88%E9%B4%BB%E7%83%88_head.jpg?v=d9263d49","河邊正三":"portraits/%E6%B2%B3%E9%82%8A%E6%AD%A3%E4%B8%89.jpg?v=d4d1f78e","河邊正三_head":"portraits/%E6%B2%B3%E9%82%8A%E6%AD%A3%E4%B8%89_head.jpg?v=c9742003","湯恩伯":"portraits/%E6%B9%AF%E6%81%A9%E4%BC%AF.jpg?v=6c1cc43a","湯恩伯_head":"portraits/%E6%B9%AF%E6%81%A9%E4%BC%AF_head.jpg?v=1e00a215","湯玉麟":"portraits/%E6%B9%AF%E7%8E%89%E9%BA%9F.jpg?v=f50c1afa","湯玉麟_head":"portraits/%E6%B9%AF%E7%8E%89%E9%BA%9F_head.jpg?v=13df5f23","牛島滿":"portraits/%E7%89%9B%E5%B3%B6%E6%BB%BF.jpg?v=257fbe6f","牛島滿_head":"portraits/%E7%89%9B%E5%B3%B6%E6%BB%BF_head.jpg?v=667c9b73","牟田口廉也":"portraits/%E7%89%9F%E7%94%B0%E5%8F%A3%E5%BB%89%E4%B9%9F.jpg?v=5e652696","牟田口廉也_head":"portraits/%E7%89%9F%E7%94%B0%E5%8F%A3%E5%BB%89%E4%B9%9F_head.jpg?v=1f5e299c","王士珍":"portraits/%E7%8E%8B%E5%A3%AB%E7%8F%8D.jpg?v=b293396e","王士珍_head":"portraits/%E7%8E%8B%E5%A3%AB%E7%8F%8D_head.jpg?v=240f90e8","王耀武":"portraits/%E7%8E%8B%E8%80%80%E6%AD%A6.jpg?v=06dde4bb","王耀武_head":"portraits/%E7%8E%8B%E8%80%80%E6%AD%A6_head.jpg?v=9ff29087","田頌堯":"portraits/%E7%94%B0%E9%A0%8C%E5%A0%AF.jpg?v=7e05a9be","田頌堯_head":"portraits/%E7%94%B0%E9%A0%8C%E5%A0%AF_head.jpg?v=3e4de9ac","畑俊六":"portraits/%E7%95%91%E4%BF%8A%E5%85%AD.jpg?v=f60ee0d4","畑俊六_head":"portraits/%E7%95%91%E4%BF%8A%E5%85%AD_head.jpg?v=33b6095c","白崇禧":"portraits/%E7%99%BD%E5%B4%87%E7%A6%A7.jpg?v=1bd3134a","白崇禧_head":"portraits/%E7%99%BD%E5%B4%87%E7%A6%A7_head.jpg?v=f80e0c82","石原莞爾":"portraits/%E7%9F%B3%E5%8E%9F%E8%8E%9E%E7%88%BE.jpg?v=c36ecb3c","石原莞爾_head":"portraits/%E7%9F%B3%E5%8E%9F%E8%8E%9E%E7%88%BE_head.jpg?v=450203b2","磯谷廉介":"portraits/%E7%A3%AF%E8%B0%B7%E5%BB%89%E4%BB%8B.jpg?v=c8973f90","磯谷廉介_head":"portraits/%E7%A3%AF%E8%B0%B7%E5%BB%89%E4%BB%8B_head.jpg?v=c0660d5f","粟裕":"portraits/%E7%B2%9F%E8%A3%95.jpg?v=c81240aa","粟裕_head":"portraits/%E7%B2%9F%E8%A3%95_head.jpg?v=484207ef","羅斯福":"portraits/%E7%BE%85%E6%96%AF%E7%A6%8F.jpg?v=e3d9a801","羅斯福_head":"portraits/%E7%BE%85%E6%96%AF%E7%A6%8F_head.jpg?v=dc27cbba","聶榮臻":"portraits/%E8%81%B6%E6%A6%AE%E8%87%BB.jpg?v=07459f3f","聶榮臻_head":"portraits/%E8%81%B6%E6%A6%AE%E8%87%BB_head.jpg?v=9beb9226","胡宗南":"portraits/%E8%83%A1%E5%AE%97%E5%8D%97.jpg?v=7222e27c","胡宗南_head":"portraits/%E8%83%A1%E5%AE%97%E5%8D%97_head.jpg?v=70d9a4cb","胡漢民":"portraits/%E8%83%A1%E6%BC%A2%E6%B0%91.jpg?v=c32f56f7","胡漢民_head":"portraits/%E8%83%A1%E6%BC%A2%E6%B0%91_head.jpg?v=4677601d","胡璉":"portraits/%E8%83%A1%E7%92%89.jpg?v=f06c3945","胡璉_head":"portraits/%E8%83%A1%E7%92%89_head.jpg?v=bbce8e78","范石生":"portraits/%E8%8C%83%E7%9F%B3%E7%94%9F.jpg?v=5b5bf16e","范石生_head":"portraits/%E8%8C%83%E7%9F%B3%E7%94%9F_head.jpg?v=9b400dd2","萬福麟":"portraits/%E8%90%AC%E7%A6%8F%E9%BA%9F.jpg?v=bf4c1437","萬福麟_head":"portraits/%E8%90%AC%E7%A6%8F%E9%BA%9F_head.jpg?v=d74d5c11","葉劍英":"portraits/%E8%91%89%E5%8A%8D%E8%8B%B1.jpg?v=addf9fe3","葉劍英_head":"portraits/%E8%91%89%E5%8A%8D%E8%8B%B1_head.jpg?v=facd7930","葉挺":"portraits/%E8%91%89%E6%8C%BA.jpg?v=0a339560","葉挺_head":"portraits/%E8%91%89%E6%8C%BA_head.jpg?v=4512fc07","蔡廷鍇":"portraits/%E8%94%A1%E5%BB%B7%E9%8D%87.jpg?v=c4cc2aa7","蔡廷鍇_head":"portraits/%E8%94%A1%E5%BB%B7%E9%8D%87_head.jpg?v=25c315cf","蔡鍔":"portraits/%E8%94%A1%E9%8D%94.jpg?v=81286527","蔡鍔_head":"portraits/%E8%94%A1%E9%8D%94_head.jpg?v=90cb34b3","蔣介石":"portraits/%E8%94%A3%E4%BB%8B%E7%9F%B3.jpg?v=ecaeec7e","蔣介石_head":"portraits/%E8%94%A3%E4%BB%8B%E7%9F%B3_head.jpg?v=f885fec0","蔣光鼐":"portraits/%E8%94%A3%E5%85%89%E9%BC%90.jpg?v=d2044526","蔣光鼐_head":"portraits/%E8%94%A3%E5%85%89%E9%BC%90_head.jpg?v=0853c2ac","蔣鼎文":"portraits/%E8%94%A3%E9%BC%8E%E6%96%87.jpg?v=fe97705d","蔣鼎文_head":"portraits/%E8%94%A3%E9%BC%8E%E6%96%87_head.jpg?v=1cd58656","薛岳":"portraits/%E8%96%9B%E5%B2%B3.jpg?v=a529bc6c","薛岳_head":"portraits/%E8%96%9B%E5%B2%B3_head.jpg?v=2ac9bc0c","衛立煌":"portraits/%E8%A1%9B%E7%AB%8B%E7%85%8C.jpg?v=d4638c68","衛立煌_head":"portraits/%E8%A1%9B%E7%AB%8B%E7%85%8C_head.jpg?v=76580fe0","袁世凱":"portraits/%E8%A2%81%E4%B8%96%E5%87%B1.jpg?v=7d97f6a2","袁世凱_head":"portraits/%E8%A2%81%E4%B8%96%E5%87%B1_head.jpg?v=a9cae9a9","裕仁":"portraits/%E8%A3%95%E4%BB%81.jpg?v=cbe9e674","裕仁_head":"portraits/%E8%A3%95%E4%BB%81_head.jpg?v=12573800","謝晉元":"portraits/%E8%AC%9D%E6%99%89%E5%85%83.jpg?v=469ce416","謝晉元_head":"portraits/%E8%AC%9D%E6%99%89%E5%85%83_head.jpg?v=3194b8fe","谷壽夫":"portraits/%E8%B0%B7%E5%A3%BD%E5%A4%AB.jpg?v=d3f7dbef","谷壽夫_head":"portraits/%E8%B0%B7%E5%A3%BD%E5%A4%AB_head.jpg?v=6580bcb3","賀龍":"portraits/%E8%B3%80%E9%BE%8D.jpg?v=a64caf96","賀龍_head":"portraits/%E8%B3%80%E9%BE%8D_head.jpg?v=c7653de2","郭松齡":"portraits/%E9%83%AD%E6%9D%BE%E9%BD%A1.jpg?v=8fb4b008","郭松齡_head":"portraits/%E9%83%AD%E6%9D%BE%E9%BD%A1_head.jpg?v=dfeaa25a","鄧錫侯":"portraits/%E9%84%A7%E9%8C%AB%E4%BE%AF.jpg?v=ed061fb6","鄧錫侯_head":"portraits/%E9%84%A7%E9%8C%AB%E4%BE%AF_head.jpg?v=75353aa4","鄭洞國":"portraits/%E9%84%AD%E6%B4%9E%E5%9C%8B.jpg?v=6fe91636","鄭洞國_head":"portraits/%E9%84%AD%E6%B4%9E%E5%9C%8B_head.jpg?v=88fdcf6a","閻錫山":"portraits/%E9%96%BB%E9%8C%AB%E5%B1%B1.jpg?v=618e4b80","閻錫山_head":"portraits/%E9%96%BB%E9%8C%AB%E5%B1%B1_head.jpg?v=d459ad46","關麟徵":"portraits/%E9%97%9C%E9%BA%9F%E5%BE%B5.jpg?v=24989e77","關麟徵_head":"portraits/%E9%97%9C%E9%BA%9F%E5%BE%B5_head.jpg?v=de12dcb1","阿南惟幾":"portraits/%E9%98%BF%E5%8D%97%E6%83%9F%E5%B9%BE.jpg?v=77a89c7f","阿南惟幾_head":"portraits/%E9%98%BF%E5%8D%97%E6%83%9F%E5%B9%BE_head.jpg?v=f0439ade","陳毅":"portraits/%E9%99%B3%E6%AF%85.jpg?v=d0b0cd9f","陳毅_head":"portraits/%E9%99%B3%E6%AF%85_head.jpg?v=9fc56675","陳濟棠":"portraits/%E9%99%B3%E6%BF%9F%E6%A3%A0.jpg?v=7d69325f","陳濟棠_head":"portraits/%E9%99%B3%E6%BF%9F%E6%A3%A0_head.jpg?v=8ce86a70","陳炯明":"portraits/%E9%99%B3%E7%82%AF%E6%98%8E.jpg?v=c66c66a7","陳炯明_head":"portraits/%E9%99%B3%E7%82%AF%E6%98%8E_head.jpg?v=e7def202","陳納德":"portraits/%E9%99%B3%E7%B4%8D%E5%BE%B7.jpg?v=3386f9b8","陳納德_head":"portraits/%E9%99%B3%E7%B4%8D%E5%BE%B7_head.jpg?v=6d40e0d3","陸榮廷":"portraits/%E9%99%B8%E6%A6%AE%E5%BB%B7.jpg?v=861003fc","陸榮廷_head":"portraits/%E9%99%B8%E6%A6%AE%E5%BB%B7_head.jpg?v=e8606664","韓復榘":"portraits/%E9%9F%93%E5%BE%A9%E6%A6%98.jpg?v=813b4647","韓復榘_head":"portraits/%E9%9F%93%E5%BE%A9%E6%A6%98_head.jpg?v=4652e10a","顧祝同":"portraits/%E9%A1%A7%E7%A5%9D%E5%90%8C.jpg?v=b19ee141","顧祝同_head":"portraits/%E9%A1%A7%E7%A5%9D%E5%90%8C_head.jpg?v=753a9b1f","香月清司":"portraits/%E9%A6%99%E6%9C%88%E6%B8%85%E5%8F%B8.jpg?v=c374cf01","香月清司_head":"portraits/%E9%A6%99%E6%9C%88%E6%B8%85%E5%8F%B8_head.jpg?v=08dc3842","馬步芳":"portraits/%E9%A6%AC%E6%AD%A5%E8%8A%B3.jpg?v=d03faef8","馬步芳_head":"portraits/%E9%A6%AC%E6%AD%A5%E8%8A%B3_head.jpg?v=c6c2298f","馬鴻逵":"portraits/%E9%A6%AC%E9%B4%BB%E9%80%B5.jpg?v=11c55ad3","馬鴻逵_head":"portraits/%E9%A6%AC%E9%B4%BB%E9%80%B5_head.jpg?v=5d08daea","馬麒":"portraits/%E9%A6%AC%E9%BA%92.jpg?v=f31e8770","馬麒_head":"portraits/%E9%A6%AC%E9%BA%92_head.jpg?v=19ba1617","馮國璋":"portraits/%E9%A6%AE%E5%9C%8B%E7%92%8B.jpg?v=7040c299","馮國璋_head":"portraits/%E9%A6%AE%E5%9C%8B%E7%92%8B_head.jpg?v=4954cc4f","馮玉祥":"portraits/%E9%A6%AE%E7%8E%89%E7%A5%A5.jpg?v=d49d3e4b","馮玉祥_head":"portraits/%E9%A6%AE%E7%8E%89%E7%A5%A5_head.jpg?v=7db96417","魏德邁":"portraits/%E9%AD%8F%E5%BE%B7%E9%82%81.jpg?v=a616a46b","魏德邁_head":"portraits/%E9%AD%8F%E5%BE%B7%E9%82%81_head.jpg?v=f290e644","黃旭初":"portraits/%E9%BB%83%E6%97%AD%E5%88%9D.jpg?v=7086c4b9","黃旭初_head":"portraits/%E9%BB%83%E6%97%AD%E5%88%9D_head.jpg?v=2f7f3341","黃紹竑":"portraits/%E9%BB%83%E7%B4%B9%E7%AB%91.jpg?v=e59e195a","黃紹竑_head":"portraits/%E9%BB%83%E7%B4%B9%E7%AB%91_head.jpg?v=17de5f11","黃興":"portraits/%E9%BB%83%E8%88%88.jpg?v=13fe0a1f","黃興_head":"portraits/%E9%BB%83%E8%88%88_head.jpg?v=767a4ba9","黎元洪":"portraits/%E9%BB%8E%E5%85%83%E6%B4%AA.jpg?v=e2c7d205","黎元洪_head":"portraits/%E9%BB%8E%E5%85%83%E6%B4%AA_head.jpg?v=c11e8f50","龍雲":"portraits/%E9%BE%8D%E9%9B%B2.jpg?v=f5a37fdc","龍雲_head":"portraits/%E9%BE%8D%E9%9B%B2_head.jpg?v=81652015"}; })(globalThis.TK = globalThis.TK || {});
+(function (TK) { TK.PORTRAIT_FILES = {"_通用君主":"portraits/_%E9%80%9A%E7%94%A8%E5%90%9B%E4%B8%BB.jpg?v=842bd89c","_通用君主_head":"portraits/_%E9%80%9A%E7%94%A8%E5%90%9B%E4%B8%BB_head.jpg?v=a059b089","_通用文官":"portraits/_%E9%80%9A%E7%94%A8%E6%96%87%E5%AE%98.jpg?v=593d94c8","_通用文官_head":"portraits/_%E9%80%9A%E7%94%A8%E6%96%87%E5%AE%98_head.jpg?v=41152b7f","_通用武將":"portraits/_%E9%80%9A%E7%94%A8%E6%AD%A6%E5%B0%87.jpg?v=1de5056a","_通用武將_head":"portraits/_%E9%80%9A%E7%94%A8%E6%AD%A6%E5%B0%87_head.jpg?v=87c07a39","中島今朝吾":"portraits/%E4%B8%AD%E5%B3%B6%E4%BB%8A%E6%9C%9D%E5%90%BE.jpg?v=15afc4cf","中島今朝吾_head":"portraits/%E4%B8%AD%E5%B3%B6%E4%BB%8A%E6%9C%9D%E5%90%BE_head.jpg?v=da624dbf","于學忠":"portraits/%E4%BA%8E%E5%AD%B8%E5%BF%A0.jpg?v=9e30a834","于學忠_head":"portraits/%E4%BA%8E%E5%AD%B8%E5%BF%A0_head.jpg?v=89cf67c8","何應欽":"portraits/%E4%BD%95%E6%87%89%E6%AC%BD.jpg?v=b3afcd62","何應欽_head":"portraits/%E4%BD%95%E6%87%89%E6%AC%BD_head.jpg?v=8d3261b7","余漢謀":"portraits/%E4%BD%99%E6%BC%A2%E8%AC%80.jpg?v=2593e7c7","余漢謀_head":"portraits/%E4%BD%99%E6%BC%A2%E8%AC%80_head.jpg?v=0f115899","傅作義":"portraits/%E5%82%85%E4%BD%9C%E7%BE%A9.jpg?v=d61c05a8","傅作義_head":"portraits/%E5%82%85%E4%BD%9C%E7%BE%A9_head.jpg?v=cc4b07b8","劉伯承":"portraits/%E5%8A%89%E4%BC%AF%E6%89%BF.jpg?v=c30e5867","劉伯承_head":"portraits/%E5%8A%89%E4%BC%AF%E6%89%BF_head.jpg?v=5252e6f3","劉峙":"portraits/%E5%8A%89%E5%B3%99.jpg?v=007e5f19","劉峙_head":"portraits/%E5%8A%89%E5%B3%99_head.jpg?v=c38b09a1","劉志丹":"portraits/%E5%8A%89%E5%BF%97%E4%B8%B9.jpg?v=c48d8b5f","劉志丹_head":"portraits/%E5%8A%89%E5%BF%97%E4%B8%B9_head.jpg?v=5a4d6028","劉汝明":"portraits/%E5%8A%89%E6%B1%9D%E6%98%8E.jpg?v=150bf3eb","劉汝明_head":"portraits/%E5%8A%89%E6%B1%9D%E6%98%8E_head.jpg?v=8f582095","劉湘":"portraits/%E5%8A%89%E6%B9%98.jpg?v=3d09e0e7","劉湘_head":"portraits/%E5%8A%89%E6%B9%98_head.jpg?v=e828d761","史迪威":"portraits/%E5%8F%B2%E8%BF%AA%E5%A8%81.jpg?v=368bc050","史迪威_head":"portraits/%E5%8F%B2%E8%BF%AA%E5%A8%81_head.jpg?v=e91c0e3c","吉鴻昌":"portraits/%E5%90%89%E9%B4%BB%E6%98%8C.jpg?v=b854686b","吉鴻昌_head":"portraits/%E5%90%89%E9%B4%BB%E6%98%8C_head.jpg?v=afbd905f","吳佩孚":"portraits/%E5%90%B3%E4%BD%A9%E5%AD%9A.jpg?v=369fa218","吳佩孚_head":"portraits/%E5%90%B3%E4%BD%A9%E5%AD%9A_head.jpg?v=3ffedd80","吳俊升":"portraits/%E5%90%B3%E4%BF%8A%E5%8D%87.jpg?v=6c2f5c21","吳俊升_head":"portraits/%E5%90%B3%E4%BF%8A%E5%8D%87_head.jpg?v=c39888c2","唐生智":"portraits/%E5%94%90%E7%94%9F%E6%99%BA.jpg?v=88c0812f","唐生智_head":"portraits/%E5%94%90%E7%94%9F%E6%99%BA_head.jpg?v=9b85128a","唐繼堯":"portraits/%E5%94%90%E7%B9%BC%E5%A0%AF.jpg?v=99afbee4","唐繼堯_head":"portraits/%E5%94%90%E7%B9%BC%E5%A0%AF_head.jpg?v=bced016f","商震":"portraits/%E5%95%86%E9%9C%87.jpg?v=c07347f5","商震_head":"portraits/%E5%95%86%E9%9C%87_head.jpg?v=866b626b","土肥原賢二":"portraits/%E5%9C%9F%E8%82%A5%E5%8E%9F%E8%B3%A2%E4%BA%8C.jpg?v=e5764ec9","土肥原賢二_head":"portraits/%E5%9C%9F%E8%82%A5%E5%8E%9F%E8%B3%A2%E4%BA%8C_head.jpg?v=b3aab5d5","孫中山":"portraits/%E5%AD%AB%E4%B8%AD%E5%B1%B1.jpg?v=cbbf5e85","孫中山_head":"portraits/%E5%AD%AB%E4%B8%AD%E5%B1%B1_head.jpg?v=3d880363","孫傳芳":"portraits/%E5%AD%AB%E5%82%B3%E8%8A%B3.jpg?v=d0f8f541","孫傳芳_head":"portraits/%E5%AD%AB%E5%82%B3%E8%8A%B3_head.jpg?v=75582d29","孫元良":"portraits/%E5%AD%AB%E5%85%83%E8%89%AF.jpg?v=e5a5b3be","孫元良_head":"portraits/%E5%AD%AB%E5%85%83%E8%89%AF_head.jpg?v=31376b2e","孫立人":"portraits/%E5%AD%AB%E7%AB%8B%E4%BA%BA.jpg?v=ba045794","孫立人_head":"portraits/%E5%AD%AB%E7%AB%8B%E4%BA%BA_head.jpg?v=cd3e7537","安藤利吉":"portraits/%E5%AE%89%E8%97%A4%E5%88%A9%E5%90%89.jpg?v=8e0cc9cd","安藤利吉_head":"portraits/%E5%AE%89%E8%97%A4%E5%88%A9%E5%90%89_head.jpg?v=398bfbde","宋哲元":"portraits/%E5%AE%8B%E5%93%B2%E5%85%83.jpg?v=a5c49319","宋哲元_head":"portraits/%E5%AE%8B%E5%93%B2%E5%85%83_head.jpg?v=1c63777d","宋子文":"portraits/%E5%AE%8B%E5%AD%90%E6%96%87.jpg?v=e1560341","宋子文_head":"portraits/%E5%AE%8B%E5%AD%90%E6%96%87_head.jpg?v=f73a1f00","宋希濂":"portraits/%E5%AE%8B%E5%B8%8C%E6%BF%82.jpg?v=035e459b","宋希濂_head":"portraits/%E5%AE%8B%E5%B8%8C%E6%BF%82_head.jpg?v=6f3aff1f","寺內壽一":"portraits/%E5%AF%BA%E5%85%A7%E5%A3%BD%E4%B8%80.jpg?v=56d1771f","寺內壽一_head":"portraits/%E5%AF%BA%E5%85%A7%E5%A3%BD%E4%B8%80_head.jpg?v=b04c4af7","尼米茲":"portraits/%E5%B0%BC%E7%B1%B3%E8%8C%B2.jpg?v=90fd6955","尼米茲_head":"portraits/%E5%B0%BC%E7%B1%B3%E8%8C%B2_head.jpg?v=acf79799","山下奉文":"portraits/%E5%B1%B1%E4%B8%8B%E5%A5%89%E6%96%87.jpg?v=c6e15beb","山下奉文_head":"portraits/%E5%B1%B1%E4%B8%8B%E5%A5%89%E6%96%87_head.jpg?v=7032a90b","山本五十六":"portraits/%E5%B1%B1%E6%9C%AC%E4%BA%94%E5%8D%81%E5%85%AD.jpg?v=088802c3","山本五十六_head":"portraits/%E5%B1%B1%E6%9C%AC%E4%BA%94%E5%8D%81%E5%85%AD_head.jpg?v=0a0234f7","山田乙三":"portraits/%E5%B1%B1%E7%94%B0%E4%B9%99%E4%B8%89.jpg?v=5d30f7bf","山田乙三_head":"portraits/%E5%B1%B1%E7%94%B0%E4%B9%99%E4%B8%89_head.jpg?v=b06535eb","岑春煊":"portraits/%E5%B2%91%E6%98%A5%E7%85%8A.jpg?v=91706cc3","岑春煊_head":"portraits/%E5%B2%91%E6%98%A5%E7%85%8A_head.jpg?v=f961529b","岡村寧次":"portraits/%E5%B2%A1%E6%9D%91%E5%AF%A7%E6%AC%A1.jpg?v=1af07b69","岡村寧次_head":"portraits/%E5%B2%A1%E6%9D%91%E5%AF%A7%E6%AC%A1_head.jpg?v=bfa1ba32","左權":"portraits/%E5%B7%A6%E6%AC%8A.jpg?v=e62858e2","左權_head":"portraits/%E5%B7%A6%E6%AC%8A_head.jpg?v=9ccc0fe7","廖仲愷":"portraits/%E5%BB%96%E4%BB%B2%E6%84%B7.jpg?v=161945d9","廖仲愷_head":"portraits/%E5%BB%96%E4%BB%B2%E6%84%B7_head.jpg?v=19a9328c","廖磊":"portraits/%E5%BB%96%E7%A3%8A.jpg?v=e6874c70","廖磊_head":"portraits/%E5%BB%96%E7%A3%8A_head.jpg?v=d0939718","張作相":"portraits/%E5%BC%B5%E4%BD%9C%E7%9B%B8.jpg?v=1f2f0773","張作相_head":"portraits/%E5%BC%B5%E4%BD%9C%E7%9B%B8_head.jpg?v=fe294344","張作霖":"portraits/%E5%BC%B5%E4%BD%9C%E9%9C%96.jpg?v=a4951d0f","張作霖_head":"portraits/%E5%BC%B5%E4%BD%9C%E9%9C%96_head.jpg?v=9b152992","張勳":"portraits/%E5%BC%B5%E5%8B%B3.jpg?v=d6e51f8b","張勳_head":"portraits/%E5%BC%B5%E5%8B%B3_head.jpg?v=4f962093","張學良":"portraits/%E5%BC%B5%E5%AD%B8%E8%89%AF.jpg?v=ce1467f7","張學良_head":"portraits/%E5%BC%B5%E5%AD%B8%E8%89%AF_head.jpg?v=995073c7","張宗昌":"portraits/%E5%BC%B5%E5%AE%97%E6%98%8C.jpg?v=34bb7908","張宗昌_head":"portraits/%E5%BC%B5%E5%AE%97%E6%98%8C_head.jpg?v=c4b85ecc","張治中":"portraits/%E5%BC%B5%E6%B2%BB%E4%B8%AD.jpg?v=3a615dd2","張治中_head":"portraits/%E5%BC%B5%E6%B2%BB%E4%B8%AD_head.jpg?v=389fa5ba","張自忠":"portraits/%E5%BC%B5%E8%87%AA%E5%BF%A0.jpg?v=e4f9fcdd","張自忠_head":"portraits/%E5%BC%B5%E8%87%AA%E5%BF%A0_head.jpg?v=be56ff38","徐樹錚":"portraits/%E5%BE%90%E6%A8%B9%E9%8C%9A.jpg?v=5ed657b5","徐樹錚_head":"portraits/%E5%BE%90%E6%A8%B9%E9%8C%9A_head.jpg?v=c64cbc62","徐永昌":"portraits/%E5%BE%90%E6%B0%B8%E6%98%8C.jpg?v=e077ea2b","徐永昌_head":"portraits/%E5%BE%90%E6%B0%B8%E6%98%8C_head.jpg?v=daedf078","戴安瀾":"portraits/%E6%88%B4%E5%AE%89%E7%80%BE.jpg?v=b4d45a3d","戴安瀾_head":"portraits/%E6%88%B4%E5%AE%89%E7%80%BE_head.jpg?v=e7a6f065","戴笠":"portraits/%E6%88%B4%E7%AC%A0.jpg?v=f86fb30e","戴笠_head":"portraits/%E6%88%B4%E7%AC%A0_head.jpg?v=6781cb30","曹錕":"portraits/%E6%9B%B9%E9%8C%95.jpg?v=e26db8b2","曹錕_head":"portraits/%E6%9B%B9%E9%8C%95_head.jpg?v=1425f911","本庄繁":"portraits/%E6%9C%AC%E5%BA%84%E7%B9%81.jpg?v=5e2a5d13","本庄繁_head":"portraits/%E6%9C%AC%E5%BA%84%E7%B9%81_head.jpg?v=975f792a","朱德":"portraits/%E6%9C%B1%E5%BE%B7.jpg?v=db2e7ce8","朱德_head":"portraits/%E6%9C%B1%E5%BE%B7_head.jpg?v=4bf91454","李品仙":"portraits/%E6%9D%8E%E5%93%81%E4%BB%99.jpg?v=396b2b00","李品仙_head":"portraits/%E6%9D%8E%E5%93%81%E4%BB%99_head.jpg?v=fc9affe8","李宗仁":"portraits/%E6%9D%8E%E5%AE%97%E4%BB%81.jpg?v=2e04afb8","李宗仁_head":"portraits/%E6%9D%8E%E5%AE%97%E4%BB%81_head.jpg?v=accccf58","李烈鈞":"portraits/%E6%9D%8E%E7%83%88%E9%88%9E.jpg?v=e9865c86","李烈鈞_head":"portraits/%E6%9D%8E%E7%83%88%E9%88%9E_head.jpg?v=7918bdd6","杜聿明":"portraits/%E6%9D%9C%E8%81%BF%E6%98%8E.jpg?v=7ddc12c7","杜聿明_head":"portraits/%E6%9D%9C%E8%81%BF%E6%98%8E_head.jpg?v=eb4e16b3","東條英機":"portraits/%E6%9D%B1%E6%A2%9D%E8%8B%B1%E6%A9%9F.jpg?v=9119f863","東條英機_head":"portraits/%E6%9D%B1%E6%A2%9D%E8%8B%B1%E6%A9%9F_head.jpg?v=fad8f86f","松井石根":"portraits/%E6%9D%BE%E4%BA%95%E7%9F%B3%E6%A0%B9.jpg?v=178d9c0d","松井石根_head":"portraits/%E6%9D%BE%E4%BA%95%E7%9F%B3%E6%A0%B9_head.jpg?v=9644748c","板垣征四郎":"portraits/%E6%9D%BF%E5%9E%A3%E5%BE%81%E5%9B%9B%E9%83%8E.jpg?v=e8e80f5d","板垣征四郎_head":"portraits/%E6%9D%BF%E5%9E%A3%E5%BE%81%E5%9B%9B%E9%83%8E_head.jpg?v=4a5bd7d6","林彪":"portraits/%E6%9E%97%E5%BD%AA.jpg?v=093952eb","林彪_head":"portraits/%E6%9E%97%E5%BD%AA_head.jpg?v=ed1ae7c0","梁啟超":"portraits/%E6%A2%81%E5%95%9F%E8%B6%85.jpg?v=24a5bc5b","梁啟超_head":"portraits/%E6%A2%81%E5%95%9F%E8%B6%85_head.jpg?v=c3b3e694","梅津美治郎":"portraits/%E6%A2%85%E6%B4%A5%E7%BE%8E%E6%B2%BB%E9%83%8E.jpg?v=b88cfef4","梅津美治郎_head":"portraits/%E6%A2%85%E6%B4%A5%E7%BE%8E%E6%B2%BB%E9%83%8E_head.jpg?v=c8a2566d","植田謙吉":"portraits/%E6%A4%8D%E7%94%B0%E8%AC%99%E5%90%89.jpg?v=8e1f5656","植田謙吉_head":"portraits/%E6%A4%8D%E7%94%B0%E8%AC%99%E5%90%89_head.jpg?v=2b0feadc","楊宇霆":"portraits/%E6%A5%8A%E5%AE%87%E9%9C%86.jpg?v=e3409a83","楊宇霆_head":"portraits/%E6%A5%8A%E5%AE%87%E9%9C%86_head.jpg?v=84a492f7","楊森":"portraits/%E6%A5%8A%E6%A3%AE.jpg?v=6f20cf6f","楊森_head":"portraits/%E6%A5%8A%E6%A3%AE_head.jpg?v=415b98f4","楊虎城":"portraits/%E6%A5%8A%E8%99%8E%E5%9F%8E.jpg?v=6b497a62","楊虎城_head":"portraits/%E6%A5%8A%E8%99%8E%E5%9F%8E_head.jpg?v=6a89edb9","橫山勇":"portraits/%E6%A9%AB%E5%B1%B1%E5%8B%87.jpg?v=6fb89f93","橫山勇_head":"portraits/%E6%A9%AB%E5%B1%B1%E5%8B%87_head.jpg?v=15c57c76","武藤信義":"portraits/%E6%AD%A6%E8%97%A4%E4%BF%A1%E7%BE%A9.jpg?v=f88fc62e","武藤信義_head":"portraits/%E6%AD%A6%E8%97%A4%E4%BF%A1%E7%BE%A9_head.jpg?v=e77f0b0e","段祺瑞":"portraits/%E6%AE%B5%E7%A5%BA%E7%91%9E.jpg?v=d8e41987","段祺瑞_head":"portraits/%E6%AE%B5%E7%A5%BA%E7%91%9E_head.jpg?v=ee3b2a0a","汪精衛":"portraits/%E6%B1%AA%E7%B2%BE%E8%A1%9B.jpg?v=0fc03145","汪精衛_head":"portraits/%E6%B1%AA%E7%B2%BE%E8%A1%9B_head.jpg?v=cba10b57","沈鴻烈":"portraits/%E6%B2%88%E9%B4%BB%E7%83%88.jpg?v=abcf6c28","沈鴻烈_head":"portraits/%E6%B2%88%E9%B4%BB%E7%83%88_head.jpg?v=f5c9b0e0","河邊正三":"portraits/%E6%B2%B3%E9%82%8A%E6%AD%A3%E4%B8%89.jpg?v=8692f587","河邊正三_head":"portraits/%E6%B2%B3%E9%82%8A%E6%AD%A3%E4%B8%89_head.jpg?v=a6e7dd0d","湯恩伯":"portraits/%E6%B9%AF%E6%81%A9%E4%BC%AF.jpg?v=6c1cc43a","湯恩伯_head":"portraits/%E6%B9%AF%E6%81%A9%E4%BC%AF_head.jpg?v=19615c6a","湯玉麟":"portraits/%E6%B9%AF%E7%8E%89%E9%BA%9F.jpg?v=f50c1afa","湯玉麟_head":"portraits/%E6%B9%AF%E7%8E%89%E9%BA%9F_head.jpg?v=3bb4461f","牛島滿":"portraits/%E7%89%9B%E5%B3%B6%E6%BB%BF.jpg?v=257fbe6f","牛島滿_head":"portraits/%E7%89%9B%E5%B3%B6%E6%BB%BF_head.jpg?v=b9b6cbc2","牟田口廉也":"portraits/%E7%89%9F%E7%94%B0%E5%8F%A3%E5%BB%89%E4%B9%9F.jpg?v=5e652696","牟田口廉也_head":"portraits/%E7%89%9F%E7%94%B0%E5%8F%A3%E5%BB%89%E4%B9%9F_head.jpg?v=4a91bb29","王士珍":"portraits/%E7%8E%8B%E5%A3%AB%E7%8F%8D.jpg?v=b293396e","王士珍_head":"portraits/%E7%8E%8B%E5%A3%AB%E7%8F%8D_head.jpg?v=240f90e8","王耀武":"portraits/%E7%8E%8B%E8%80%80%E6%AD%A6.jpg?v=06dde4bb","王耀武_head":"portraits/%E7%8E%8B%E8%80%80%E6%AD%A6_head.jpg?v=893478d1","田頌堯":"portraits/%E7%94%B0%E9%A0%8C%E5%A0%AF.jpg?v=7e05a9be","田頌堯_head":"portraits/%E7%94%B0%E9%A0%8C%E5%A0%AF_head.jpg?v=e369477c","畑俊六":"portraits/%E7%95%91%E4%BF%8A%E5%85%AD.jpg?v=f60ee0d4","畑俊六_head":"portraits/%E7%95%91%E4%BF%8A%E5%85%AD_head.jpg?v=31c81c8e","白崇禧":"portraits/%E7%99%BD%E5%B4%87%E7%A6%A7.jpg?v=1bd3134a","白崇禧_head":"portraits/%E7%99%BD%E5%B4%87%E7%A6%A7_head.jpg?v=f80e0c82","石原莞爾":"portraits/%E7%9F%B3%E5%8E%9F%E8%8E%9E%E7%88%BE.jpg?v=c36ecb3c","石原莞爾_head":"portraits/%E7%9F%B3%E5%8E%9F%E8%8E%9E%E7%88%BE_head.jpg?v=0bb92282","磯谷廉介":"portraits/%E7%A3%AF%E8%B0%B7%E5%BB%89%E4%BB%8B.jpg?v=c8973f90","磯谷廉介_head":"portraits/%E7%A3%AF%E8%B0%B7%E5%BB%89%E4%BB%8B_head.jpg?v=1131b86d","粟裕":"portraits/%E7%B2%9F%E8%A3%95.jpg?v=c81240aa","粟裕_head":"portraits/%E7%B2%9F%E8%A3%95_head.jpg?v=977d5238","羅斯福":"portraits/%E7%BE%85%E6%96%AF%E7%A6%8F.jpg?v=e3d9a801","羅斯福_head":"portraits/%E7%BE%85%E6%96%AF%E7%A6%8F_head.jpg?v=9aa1de9f","聶榮臻":"portraits/%E8%81%B6%E6%A6%AE%E8%87%BB.jpg?v=07459f3f","聶榮臻_head":"portraits/%E8%81%B6%E6%A6%AE%E8%87%BB_head.jpg?v=fc7ce976","胡宗南":"portraits/%E8%83%A1%E5%AE%97%E5%8D%97.jpg?v=7222e27c","胡宗南_head":"portraits/%E8%83%A1%E5%AE%97%E5%8D%97_head.jpg?v=17797b33","胡漢民":"portraits/%E8%83%A1%E6%BC%A2%E6%B0%91.jpg?v=c32f56f7","胡漢民_head":"portraits/%E8%83%A1%E6%BC%A2%E6%B0%91_head.jpg?v=4677601d","胡璉":"portraits/%E8%83%A1%E7%92%89.jpg?v=f06c3945","胡璉_head":"portraits/%E8%83%A1%E7%92%89_head.jpg?v=3f87628e","范石生":"portraits/%E8%8C%83%E7%9F%B3%E7%94%9F.jpg?v=5b5bf16e","范石生_head":"portraits/%E8%8C%83%E7%9F%B3%E7%94%9F_head.jpg?v=1343ef80","萬福麟":"portraits/%E8%90%AC%E7%A6%8F%E9%BA%9F.jpg?v=bf4c1437","萬福麟_head":"portraits/%E8%90%AC%E7%A6%8F%E9%BA%9F_head.jpg?v=8ab604f7","葉劍英":"portraits/%E8%91%89%E5%8A%8D%E8%8B%B1.jpg?v=addf9fe3","葉劍英_head":"portraits/%E8%91%89%E5%8A%8D%E8%8B%B1_head.jpg?v=9d69df9a","葉挺":"portraits/%E8%91%89%E6%8C%BA.jpg?v=0a339560","葉挺_head":"portraits/%E8%91%89%E6%8C%BA_head.jpg?v=4512fc07","蔡廷鍇":"portraits/%E8%94%A1%E5%BB%B7%E9%8D%87.jpg?v=c4cc2aa7","蔡廷鍇_head":"portraits/%E8%94%A1%E5%BB%B7%E9%8D%87_head.jpg?v=25c315cf","蔡鍔":"portraits/%E8%94%A1%E9%8D%94.jpg?v=81286527","蔡鍔_head":"portraits/%E8%94%A1%E9%8D%94_head.jpg?v=90cb34b3","蔣介石":"portraits/%E8%94%A3%E4%BB%8B%E7%9F%B3.jpg?v=ecaeec7e","蔣介石_head":"portraits/%E8%94%A3%E4%BB%8B%E7%9F%B3_head.jpg?v=f885fec0","蔣光鼐":"portraits/%E8%94%A3%E5%85%89%E9%BC%90.jpg?v=d2044526","蔣光鼐_head":"portraits/%E8%94%A3%E5%85%89%E9%BC%90_head.jpg?v=64365549","蔣鼎文":"portraits/%E8%94%A3%E9%BC%8E%E6%96%87.jpg?v=fe97705d","蔣鼎文_head":"portraits/%E8%94%A3%E9%BC%8E%E6%96%87_head.jpg?v=45afde3f","薛岳":"portraits/%E8%96%9B%E5%B2%B3.jpg?v=a529bc6c","薛岳_head":"portraits/%E8%96%9B%E5%B2%B3_head.jpg?v=2ac9bc0c","衛立煌":"portraits/%E8%A1%9B%E7%AB%8B%E7%85%8C.jpg?v=d4638c68","衛立煌_head":"portraits/%E8%A1%9B%E7%AB%8B%E7%85%8C_head.jpg?v=714e2d9d","袁世凱":"portraits/%E8%A2%81%E4%B8%96%E5%87%B1.jpg?v=7d97f6a2","袁世凱_head":"portraits/%E8%A2%81%E4%B8%96%E5%87%B1_head.jpg?v=a9cae9a9","裕仁":"portraits/%E8%A3%95%E4%BB%81.jpg?v=cbe9e674","裕仁_head":"portraits/%E8%A3%95%E4%BB%81_head.jpg?v=5fbe1649","謝晉元":"portraits/%E8%AC%9D%E6%99%89%E5%85%83.jpg?v=469ce416","謝晉元_head":"portraits/%E8%AC%9D%E6%99%89%E5%85%83_head.jpg?v=5cdc48f3","谷壽夫":"portraits/%E8%B0%B7%E5%A3%BD%E5%A4%AB.jpg?v=d3f7dbef","谷壽夫_head":"portraits/%E8%B0%B7%E5%A3%BD%E5%A4%AB_head.jpg?v=e75228fb","賀龍":"portraits/%E8%B3%80%E9%BE%8D.jpg?v=a64caf96","賀龍_head":"portraits/%E8%B3%80%E9%BE%8D_head.jpg?v=76a9a4bc","郭松齡":"portraits/%E9%83%AD%E6%9D%BE%E9%BD%A1.jpg?v=8fb4b008","郭松齡_head":"portraits/%E9%83%AD%E6%9D%BE%E9%BD%A1_head.jpg?v=dfeaa25a","鄧錫侯":"portraits/%E9%84%A7%E9%8C%AB%E4%BE%AF.jpg?v=ed061fb6","鄧錫侯_head":"portraits/%E9%84%A7%E9%8C%AB%E4%BE%AF_head.jpg?v=bb257d23","鄭洞國":"portraits/%E9%84%AD%E6%B4%9E%E5%9C%8B.jpg?v=6fe91636","鄭洞國_head":"portraits/%E9%84%AD%E6%B4%9E%E5%9C%8B_head.jpg?v=6a3bdf04","閻錫山":"portraits/%E9%96%BB%E9%8C%AB%E5%B1%B1.jpg?v=618e4b80","閻錫山_head":"portraits/%E9%96%BB%E9%8C%AB%E5%B1%B1_head.jpg?v=d459ad46","關麟徵":"portraits/%E9%97%9C%E9%BA%9F%E5%BE%B5.jpg?v=24989e77","關麟徵_head":"portraits/%E9%97%9C%E9%BA%9F%E5%BE%B5_head.jpg?v=ef4dd4d3","阿南惟幾":"portraits/%E9%98%BF%E5%8D%97%E6%83%9F%E5%B9%BE.jpg?v=77a89c7f","阿南惟幾_head":"portraits/%E9%98%BF%E5%8D%97%E6%83%9F%E5%B9%BE_head.jpg?v=b7be863d","陳毅":"portraits/%E9%99%B3%E6%AF%85.jpg?v=d0b0cd9f","陳毅_head":"portraits/%E9%99%B3%E6%AF%85_head.jpg?v=850f0653","陳濟棠":"portraits/%E9%99%B3%E6%BF%9F%E6%A3%A0.jpg?v=7d69325f","陳濟棠_head":"portraits/%E9%99%B3%E6%BF%9F%E6%A3%A0_head.jpg?v=4746942b","陳炯明":"portraits/%E9%99%B3%E7%82%AF%E6%98%8E.jpg?v=c66c66a7","陳炯明_head":"portraits/%E9%99%B3%E7%82%AF%E6%98%8E_head.jpg?v=e7def202","陳納德":"portraits/%E9%99%B3%E7%B4%8D%E5%BE%B7.jpg?v=3386f9b8","陳納德_head":"portraits/%E9%99%B3%E7%B4%8D%E5%BE%B7_head.jpg?v=9429dbc2","陸榮廷":"portraits/%E9%99%B8%E6%A6%AE%E5%BB%B7.jpg?v=861003fc","陸榮廷_head":"portraits/%E9%99%B8%E6%A6%AE%E5%BB%B7_head.jpg?v=e8606664","韓復榘":"portraits/%E9%9F%93%E5%BE%A9%E6%A6%98.jpg?v=813b4647","韓復榘_head":"portraits/%E9%9F%93%E5%BE%A9%E6%A6%98_head.jpg?v=1d9a0c14","顧祝同":"portraits/%E9%A1%A7%E7%A5%9D%E5%90%8C.jpg?v=b19ee141","顧祝同_head":"portraits/%E9%A1%A7%E7%A5%9D%E5%90%8C_head.jpg?v=c725bcc6","香月清司":"portraits/%E9%A6%99%E6%9C%88%E6%B8%85%E5%8F%B8.jpg?v=c374cf01","香月清司_head":"portraits/%E9%A6%99%E6%9C%88%E6%B8%85%E5%8F%B8_head.jpg?v=6e3b0c01","馬步芳":"portraits/%E9%A6%AC%E6%AD%A5%E8%8A%B3.jpg?v=d03faef8","馬步芳_head":"portraits/%E9%A6%AC%E6%AD%A5%E8%8A%B3_head.jpg?v=8cb992a6","馬鴻逵":"portraits/%E9%A6%AC%E9%B4%BB%E9%80%B5.jpg?v=11c55ad3","馬鴻逵_head":"portraits/%E9%A6%AC%E9%B4%BB%E9%80%B5_head.jpg?v=383172f7","馬麒":"portraits/%E9%A6%AC%E9%BA%92.jpg?v=f31e8770","馬麒_head":"portraits/%E9%A6%AC%E9%BA%92_head.jpg?v=3e182b7d","馮國璋":"portraits/%E9%A6%AE%E5%9C%8B%E7%92%8B.jpg?v=7040c299","馮國璋_head":"portraits/%E9%A6%AE%E5%9C%8B%E7%92%8B_head.jpg?v=4954cc4f","馮玉祥":"portraits/%E9%A6%AE%E7%8E%89%E7%A5%A5.jpg?v=d49d3e4b","馮玉祥_head":"portraits/%E9%A6%AE%E7%8E%89%E7%A5%A5_head.jpg?v=7db96417","魏德邁":"portraits/%E9%AD%8F%E5%BE%B7%E9%82%81.jpg?v=a616a46b","魏德邁_head":"portraits/%E9%AD%8F%E5%BE%B7%E9%82%81_head.jpg?v=8eef5920","黃旭初":"portraits/%E9%BB%83%E6%97%AD%E5%88%9D.jpg?v=b31315b1","黃旭初_head":"portraits/%E9%BB%83%E6%97%AD%E5%88%9D_head.jpg?v=cbeaaf73","黃紹竑":"portraits/%E9%BB%83%E7%B4%B9%E7%AB%91.jpg?v=e59e195a","黃紹竑_head":"portraits/%E9%BB%83%E7%B4%B9%E7%AB%91_head.jpg?v=6988f23b","黃興":"portraits/%E9%BB%83%E8%88%88.jpg?v=13fe0a1f","黃興_head":"portraits/%E9%BB%83%E8%88%88_head.jpg?v=767a4ba9","黎元洪":"portraits/%E9%BB%8E%E5%85%83%E6%B4%AA.jpg?v=e2c7d205","黎元洪_head":"portraits/%E9%BB%8E%E5%85%83%E6%B4%AA_head.jpg?v=c11e8f50","龍雲":"portraits/%E9%BE%8D%E9%9B%B2.jpg?v=5ffd5ae9","龍雲_head":"portraits/%E9%BE%8D%E9%9B%B2_head.jpg?v=00615244"}; })(globalThis.TK = globalThis.TK || {});
 </script>
   <script>
 /* sprites/manifest.js */
@@ -5695,7 +5759,11 @@ function svg(g, color, mode, t) {
 </script>
   <script>
 /* scenes/manifest.js */
-(function (TK) { TK.SCENE_FILES = {"duel_day":"scenes/duel_day.jpg?v=01826629","duel_dusk":"scenes/duel_dusk.jpg?v=423747a2","field_mountain":"scenes/field_mountain.jpg?v=175afc6f","field_plain":"scenes/field_plain.jpg?v=c04512d6","field_river":"scenes/field_river.jpg?v=73f9b875","field_snow":"scenes/field_snow.jpg?v=35b2f254","wall":"scenes/wall.png?v=ff102bbf","wall_damaged":"scenes/wall_damaged.png?v=4b076879"}; })(globalThis.TK = globalThis.TK || {});
+(function (TK) { TK.SCENE_FILES = {"coast":"scenes/coast.jpg?v=4ad43d06","duel_day":"scenes/duel_day.jpg?v=01826629","duel_dusk":"scenes/duel_dusk.jpg?v=423747a2","field_mountain":"scenes/field_mountain.jpg?v=175afc6f","field_plain":"scenes/field_plain.jpg?v=c04512d6","field_river":"scenes/field_river.jpg?v=73f9b875","field_snow":"scenes/field_snow.jpg?v=35b2f254","mukden":"scenes/mukden.jpg?v=78587056","wall":"scenes/wall.png?v=ff102bbf","wall_damaged":"scenes/wall_damaged.png?v=4b076879"}; })(globalThis.TK = globalThis.TK || {});
+</script>
+  <script>
+/* audio/manifest.js */
+(function (TK) { TK.MUSIC_FILES = {"battle":"audio/battle.m4a?v=5b524bc8","domestic":"audio/domestic.m4a?v=73ae00b1","event":"audio/event.m4a?v=368f5806","tense":"audio/tense.m4a?v=13d703a0","title":"audio/title.m4a?v=51a1e7bb"}; })(globalThis.TK = globalThis.TK || {});
 </script>
   <script>
 /* js/mapview.js */
@@ -6344,13 +6412,26 @@ function svg(g, color, mode, t) {
 </script>
   <script>
 /* js/music.js */
-/* 背景音樂：以 WebAudio 即時合成的原創中國風配樂（五聲音階：宮商角徵羽）。
- * 不使用任何外部音檔；旋律由各曲固定的種子依規則生成，每次播放都一樣。
+/* 背景音樂：優先懶載入外部音檔（TK.MUSIC_FILES，由 build.js 產生）做無縫循環與淡入淡出；
+ * 單檔離線版或音檔載入失敗時，自動降級回內建 WebAudio 五聲音階合成器。
  * 曲目：title 標題、domestic 內政、battle 戰鬥、event 事件、tense 緊張（火攻、夜襲、暴雨等場面）。 */
 (function (TK) {
   'use strict';
-  let ctx = null, master = null, on = true, current = null, timer = null;
+  let ctx = null, master = null, on = true, current = null, ducked = false;
+  let timer = null;          // 內建合成器排程器
+  let activeSource = null;   // 目前播放中的 AudioBufferSourceNode
+  let playToken = 0;         // 防止非同步下載完成時切錯曲目
+  // 解碼後的音樂很佔記憶體（每首 25～55 MB），只保留最近用到的 KEEP 首；
+  // 壓縮檔（每首約 1 MB）則全部留著，換回來時只要重新解碼、不必再下載。
+  const KEEP = 2;
+  const bufferCache = {};    // url -> AudioBuffer（或 false 代表載入失敗）
+  const recent = [];         // 解碼快取的使用順序（最新的在最後）
+  const rawCache = {};       // url -> Promise<ArrayBuffer | null>（壓縮檔）
+  const loadingMap = {};     // url -> Promise<AudioBuffer | null>
+
   try { on = localStorage.getItem('kangzhan.music') !== '0'; } catch (e) { /* 用預設值 */ }
+
+  const targetGain = () => (ducked ? 0.18 : 0.55);
 
   // 取得共用的 AudioContext（js/audio.js）；換了新的 context 就重接輸出節點
   function ac() {
@@ -6359,18 +6440,94 @@ function svg(g, color, mode, t) {
     if (c !== ctx) {
       ctx = c;
       master = ctx.createGain();
-      master.gain.value = 0.55;
+      master.gain.value = targetGain();
       master.connect(ctx.destination);
     }
     return ctx;
   }
 
+  // ---------- 外部音檔載入與播放 ----------
+  function trackUrl(name) {
+    return (TK.MUSIC_FILES && TK.MUSIC_FILES[name]) || '';
+  }
+
+  // 記下最近使用；超過 KEEP 首就釋放最舊的解碼資料（載入失敗的標記不算）
+  function touch(url) {
+    const i = recent.indexOf(url);
+    if (i >= 0) recent.splice(i, 1);
+    recent.push(url);
+    while (recent.length > KEEP) delete bufferCache[recent.shift()];
+  }
+
+  // 只下載壓縮檔，不解碼（不需要 AudioContext，可在使用者點擊前先抓）
+  function fetchRaw(url) {
+    if (!url || typeof fetch !== 'function') return Promise.resolve(null);
+    if (!rawCache[url]) {
+      rawCache[url] = fetch(url)
+        .then((res) => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.arrayBuffer(); })
+        .catch(() => { delete rawCache[url]; return null; });
+    }
+    return rawCache[url];
+  }
+
+  function loadBuffer(url) {
+    if (!url || typeof fetch !== 'function') return Promise.resolve(null);
+    if (bufferCache[url] !== undefined) { if (bufferCache[url]) touch(url); return Promise.resolve(bufferCache[url] || null); }
+    if (loadingMap[url]) return loadingMap[url];
+
+    const c = ac();
+    if (!c) return Promise.resolve(null);
+
+    loadingMap[url] = fetchRaw(url)
+      .then((arr) => {
+        if (!arr) throw new Error('下載失敗');
+        const curCtx = ac();
+        if (!curCtx) return null;
+        // decodeAudioData 會清空傳入的資料，所以傳副本，壓縮檔留著下次用
+        return curCtx.decodeAudioData(arr.slice(0));
+      })
+      .then((buf) => {
+        bufferCache[url] = buf || false;
+        if (buf) touch(url);
+        delete loadingMap[url];
+        return buf || null;
+      })
+      .catch(() => {
+        bufferCache[url] = false;
+        delete loadingMap[url];
+        return null;
+      });
+
+    return loadingMap[url];
+  }
+
+  function playBuffer(buf) {
+    const c = ac();
+    if (!c || !master) return false;
+    try {
+      const src = c.createBufferSource();
+      const g = c.createGain();
+      const t = c.currentTime;
+      src.buffer = buf;
+      src.loop = true;
+      // 0.6 秒淡入，切曲時聽感較自然
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(1.0, t + 0.6);
+      src.connect(g).connect(master);
+      src.start(t);
+      activeSource = src;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // ---------- 內建合成器（離線或無音檔時自動降級使用） ----------
   const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
   const PENTA = [0, 2, 4, 7, 9]; // 宮商角徵羽
   function scaleNote(root, deg) { const o = Math.floor(deg / 5), i = ((deg % 5) + 5) % 5; return root + o * 12 + PENTA[i]; }
   function rng(seed) { let x = seed >>> 0 || 1; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
-  // ---------- 樂器 ----------
   // 撥弦（似古箏）：三角波＋快速衰減，略帶泛音
   function pluck(t, note, dur, vol) {
     const c = ctx, f = midi(note);
@@ -6445,7 +6602,6 @@ function svg(g, color, mode, t) {
     }
   }
 
-  // ---------- 曲目 ----------
   // 每首曲：速度（每拍秒數）、調（MIDI 根音）、每小節拍數、主奏樂器、伴奏型態
   const TRACKS = {
     title: { beat: 0.42, root: 62, seed: 11, lead: 'flute', bars: 8, drone: true, pluck: 'arp', drum: 'slow', gongEvery: 8 },
@@ -6455,7 +6611,6 @@ function svg(g, color, mode, t) {
     tense: { beat: 0.3, root: 56, seed: 53, lead: 'pluck', bars: 4, drone: true, pluck: 'ostinato', drum: 'heart', rest: 0.2 },
   };
 
-  // 依種子生成一段旋律（每小節 4 拍；音符為 [音階度數, 拍數]，null 代表休止）
   function compose(tr) {
     const r = rng(tr.seed);
     const phrase = [];
@@ -6468,7 +6623,6 @@ function svg(g, color, mode, t) {
         else {
           deg += [-2, -1, -1, 0, 1, 1, 2, 3][Math.floor(r() * 8)];
           deg = Math.max(2, Math.min(11, deg));
-          // 每兩小節結尾回到宮或徵，聽起來比較完整
           if (left === len && bar % 2 === 1) deg = r() < 0.5 ? 5 : 8;
           phrase.push([deg, len]);
         }
@@ -6478,8 +6632,7 @@ function svg(g, color, mode, t) {
     return phrase;
   }
 
-  // 排程器：每 50ms 檢查一次，提前 0.3 秒排入下一批音符
-  function start(name) {
+  function startSynth(name) {
     const tr = TRACKS[name];
     if (!tr || !ac()) return;
     clearInterval(timer);
@@ -6490,7 +6643,6 @@ function svg(g, color, mode, t) {
     timer = setInterval(() => {
       if (!ctx) return;
       const ahead = ctx.currentTime + 0.3;
-      // 伴奏：以小節為單位
       while (nextBar < ahead) {
         const t = nextBar, b = barIdx;
         if (tr.drone && b % 2 === 0) drone(t, tr.root - 12, barLen * 2, 0.035);
@@ -6502,7 +6654,6 @@ function svg(g, color, mode, t) {
         if (tr.gongEvery && b % tr.gongEvery === 0) gong(t, 0.05);
         nextBar += barLen; barIdx++;
       }
-      // 主旋律
       while (noteTime < ahead) {
         const [deg, len] = phrase[noteIdx];
         const dur = len * tr.beat;
@@ -6517,32 +6668,79 @@ function svg(g, color, mode, t) {
     }, 50);
   }
 
+  // ---------- 播放與停止 ----------
+  function start(name) {
+    if (!TRACKS[name] || !ac()) return;
+    const token = ++playToken;
+    const url = trackUrl(name);
+
+    if (!url || bufferCache[url] === false) {
+      startSynth(name);
+      return;
+    }
+
+    if (bufferCache[url]) {
+      touch(url);
+      if (!playBuffer(bufferCache[url])) startSynth(name);
+      return;
+    }
+
+    loadBuffer(url).then((buf) => {
+      if (token !== playToken || !on || current !== name) return;
+      if (buf && playBuffer(buf)) return;
+      startSynth(name);
+    });
+  }
+
   function stop() {
+    playToken++;
     clearInterval(timer); timer = null;
+    const oldSrc = activeSource;
+    activeSource = null;
+
     if (master && ctx && ctx.state !== 'closed') {
       try {
-        // 淡出後換新的輸出節點，避免已排程的音符繼續響
+        // 淡出後換新的輸出節點，避免已排程的音符或舊曲繼續響
         const old = master, t = ctx.currentTime;
-        old.gain.setValueAtTime(old.gain.value, t);
-        old.gain.linearRampToValueAtTime(0.0001, t + 0.4);
-        setTimeout(() => old.disconnect(), 500);
+        old.gain.cancelScheduledValues(t);
+        old.gain.setValueAtTime(Math.max(0.0001, old.gain.value), t);
+        old.gain.linearRampToValueAtTime(0.0001, t + 0.45);
+        setTimeout(() => {
+          try { if (oldSrc) oldSrc.stop(); } catch (e) { /* 已停止 */ }
+          try { old.disconnect(); } catch (e) { /* 已斷開 */ }
+        }, 500);
         master = ctx.createGain();
-        master.gain.value = 0.55;
+        master.gain.value = targetGain();
         master.connect(ctx.destination);
       } catch (e) { /* 舊的 context 已失效，下次 ac() 會重接 */ }
+    } else if (oldSrc) {
+      try { oldSrc.stop(); } catch (e) { /* 已停止 */ }
     }
   }
+
+  const isPlaying = () => !!(timer || activeSource);
 
   const M = {
     TRACKS: Object.keys(TRACKS),
     play(name) {
-      if (current === name && timer) return;
+      if (current === name && isPlaying()) return;
       current = name;
       stop();
       if (on) start(name);
     },
     // 說話時壓低音樂
-    duck(down) { if (master && ctx) master.gain.setTargetAtTime(down ? 0.18 : 0.55, ctx.currentTime, 0.15); },
+    duck(down) {
+      ducked = !!down;
+      if (master && ctx) master.gain.setTargetAtTime(targetGain(), ctx.currentTime, 0.15);
+    },
+    // 預先下載（不解碼）之後可能用到的曲子，例如標題畫面時先抓內政與戰鬥曲
+    prefetch(names) {
+      const go = () => { for (const n of names) fetchRaw(trackUrl(n)); };
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 4000 });
+      else setTimeout(go, 1500);
+    },
+    // 目前的播放方式：'file' 音檔、'synth' 內建合成器、null 沒有播放（聲音診斷與測試用）
+    mode: () => (activeSource ? 'file' : timer ? 'synth' : null),
     current: () => current,
     isOn: () => on,
     toggle() {
@@ -6552,10 +6750,17 @@ function svg(g, color, mode, t) {
       return on;
     },
     // 手機瀏覽器要在使用者點擊後才能發聲
-    unlock() { if (on && current && !timer) { const c = current; current = null; M.play(c); } else ac(); },
+    unlock() { if (on && current && !isPlaying()) { const c = current; current = null; M.play(c); } else ac(); },
   };
   // 使用者第一次點畫面（或音訊被中斷後重建）時，開始播放目前該播的曲子
-  if (TK.Audio) TK.Audio.onReady(() => { if (on && current) { clearInterval(timer); timer = null; const c = current; current = null; M.play(c); } });
+  if (TK.Audio) {
+    TK.Audio.onReady(() => {
+      if (on && current) {
+        stop();
+        const c = current; current = null; M.play(c);
+      }
+    });
+  }
   TK.Music = M;
 })(globalThis.TK = globalThis.TK || {});
 
@@ -7077,7 +7282,7 @@ function svg(g, color, mode, t) {
     closeAll();
     S = null;
     TK.SCENARIO = TK.SCENARIOS ? TK.SCENARIOS[0] : TK.SCENARIO;
-    if (TK.Music) TK.Music.play('title');
+    if (TK.Music) { TK.Music.play('title'); TK.Music.prefetch(['domestic', 'battle']); }
     $('game').classList.add('hidden');
     $('title').classList.remove('hidden');
     const auto = meta(AUTO_KEY);
@@ -8344,6 +8549,34 @@ function svg(g, color, mode, t) {
       const wall = h('div', { class: 'bwall' + (wallArt ? ' art' : '') }, wallArt ? h('img', { src: wallArt, alt: '' }) : null,
         r.def.faction ? h('span', { class: 'bflag flag' }, flagNode(r.def.faction, dCol)) : h('span', { class: 'bflag', style: 'background:#8a7a5c' }, '守'));
       const field = h('div', { class: 'battlefield' + (fieldArt ? ' art' : '') + (wallArt ? ' walled' : ''), style: fieldArt ? `background-image:url("${fieldArt}")` : '' }, h('div', { class: 'bsky' }), wall, UA.wrap, UD.wrap, fx);
+      /* 系列戰場 */
+      if (TK.SCENE_FILES && TK.SCENE_FILES.coast) field.style.setProperty('--coast', `url("${TK.SCENE_FILES.coast}")`);
+      (function arrangeField(field, city, modern) {
+        const wall = field.querySelector('.bwall');
+        if (modern) {
+          wall.classList.add('factory');
+          if (city && city.defense < 300) wall.classList.add('damaged');
+          for (const part of ['chimney', 'shed', 'depot']) {
+            const building = document.createElement('div');
+            building.className = part;
+            wall.prepend(building);
+          }
+        }
+        if (!city?.port && !field.querySelector('.u-navy')) return;
+        field.classList.add('coast');
+        for (const army of field.querySelectorAll('.units')) {
+          const ships = army.querySelectorAll('.u-navy');
+          if (!ships.length) continue;
+          const fleet = document.createElement('div');
+          fleet.className = 'fleet';
+          const rows = Math.ceil(ships.length / 11);
+          fleet.style.setProperty('--rows', rows);
+          fleet.style.setProperty('--cols', Math.ceil(ships.length / rows));
+          fleet.append(...ships);
+          army.append(fleet);
+        }
+      })(field, cityObj, true);
+      /* 戰場結束 */
       const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${r.city || ''}攻防戰`), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl, duelEl,
         h('div', { class: 'info', style: 'text-align:right' }, '點一下或 Enter：略過'));
       const shade = h('div', { class: 'shade' });
