@@ -924,7 +924,55 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
 .battlefield .factory.damaged .chimney { height: 65%; }
 .battlefield .factory.damaged .shed { clip-path: polygon(0 30%,25% 12%,46% 39%,54% 22%,61% 28%,86% 0,100% 0,100% 100%,0 100%); }
 /* 戰場結束 */
+/* 系列地圖與名冊 */
+/* 武將名冊 */
+.roster-tools { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; }
+.roster-tools input, .roster-tools select { padding: 6px 10px; border: 1px solid #cbb894; border-radius: 6px; font: 16px/22px Body; color: var(--ink); background: #fffcf2; }
+.roster-tools input { width: 270px; min-width: 0; user-select: text; }
+.roster-tools small { margin-left: auto; color: var(--dim); }
+.roster .grid .empty-list { text-align: center; height: 90px; }
 
+.map-tools {
+  position:absolute; left:9px; top:9px; display:flex; gap:5px; align-items:flex-start;
+  font: 15px/1.4 Body, serif; color:#fff1d2; z-index:2;
+}
+.map-tools button, .faction-key summary {
+  background:#352b22ee; color:inherit; font:inherit; border:1px solid #cfab68;
+  border-radius:6px; padding:4px 10px; cursor:pointer; box-shadow:0 2px 4px #2a211739;
+}
+.map-tools button:hover, .map-tools summary:hover, .faction-key[open] summary { background:#70432c; }
+.faction-key summary { list-style:none; }
+.faction-key summary::after { content:' ▾'; color:#ffd788; }
+.faction-key[open] summary::after { content:' ▴'; }
+.faction-key i { display:inline-block; width:10px; height:10px; margin:0 9px 0 2px; transform:rotate(45deg); border:1px solid #fff3cf; }
+.faction-list {
+  display:grid; position:absolute; left:0; top:calc(100% + 4px); background:#fcf3dd;
+  max-height:min(415px,45vh); overflow:auto; padding:5px; min-width:184px;
+  color:#382b20; border:1px solid #987b51; border-radius:6px; box-shadow:0 4px 16px #23160852;
+}
+.faction-list button { background:transparent; text-align:left; white-space:nowrap; border:none; box-shadow:none; padding:6px 9px; }
+.faction-list button:hover { background:#ecdcba; }
+.faction-list button[aria-pressed=true] { background:#813723; color:#fff3d6; }
+.roster-tools button { padding:6px 12px; font:16px Body; border:1px solid #b9a27a; border-radius:6px; background:#fffcf2; color:var(--ink); cursor:pointer; }
+.roster-tools button:hover { background:#f3e6c6; }
+.grid .sortable { cursor:pointer; }
+.grid .sarrow { font-size:11px; }
+.roster-tools { flex-wrap:wrap; }
+body.mobile .roster-tools input { flex:1 0 42%; }
+body.mobile .map-tools { font-size:12px; top:4px; left:4px; }
+body.mobile .map-tools summary, body.mobile .road-toggle { padding:2px 6px; }
+body.mobile .faction-list { max-height:150px; }
+/* 長勢力名、城市提示與五兵種編制都要留在原面板內。 */
+body:not(.mobile) #status { gap:8px; padding:0 10px; }
+body:not(.mobile) #status .chips { min-width:0; flex-wrap:wrap; gap:2px 5px; max-height:54px; overflow:hidden; }
+body:not(.mobile) #status .chip-s { overflow:hidden; text-overflow:ellipsis; line-height:21px; }
+body:not(.mobile) #status .resources { gap:9px; }
+body:not(.mobile) #status .tb { flex-shrink:0; }
+body:not(.mobile) #city-win .mixrow { flex-wrap:wrap; gap:4px; }
+body:not(.mobile) #city-win .mixchip { gap:2px; padding:2px 5px; white-space:nowrap; }
+body:not(.mobile) #city-win .mixchip b { margin-left:0; }
+body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
+/* 系列介面結束 */
 </style>
 </head>
 <body>
@@ -5706,6 +5754,126 @@ function svg(g, color, mode, t) {
   }
 
   // opts: {selected, hovered, targets, blink, color(fid), legend, player}
+  // 系列地圖筆觸
+  function gradient(g, y, end, ...colors) {
+    const paint = g.createLinearGradient(0, y, 0, end);
+    colors.forEach((c, i) => paint.addColorStop(i / (colors.length - 1), c));
+    return paint;
+  }
+  function paint(g, path, fill, line, width = 1) {
+    if (fill) { g.fillStyle = fill; g.fill(path); }
+    if (line) { g.lineWidth = width; g.strokeStyle = line; g.stroke(path); }
+  }
+
+  function curve(pts) {
+    const path = new Path2D();
+    path.moveTo(...pts[0]);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[Math.max(i - 1, 0)], b = pts[i], c = pts[i + 1], d = pts[Math.min(i + 2, pts.length - 1)];
+      path.bezierCurveTo(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6,
+        c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, ...c);
+    }
+    return path;
+  }
+
+
+  function mountains(g, rand) {
+    function grove(x, y, count, size) {
+      for (let i = 0; i < count; i++) {
+        const h = (0.4 + rand() * 0.7) * size;
+        const px = x + (rand() - .5) * count * 3, py = y + rand() * 9;
+        g.fillStyle = 'rgba(35,65,48,' + (.24 + rand() * .46) + ')';
+        g.fillRect(px, py - h, .8, h);
+        for (let j = 0; j < 3; j++) {
+          const top = py - h + h * j * .22, w = h * (.17 + .05 * j);
+          g.beginPath(); g.moveTo(px, top); g.lineTo(px - w, top + h * .48);
+          g.lineTo(px + w, top + h * .42); g.fill();
+        }
+      }
+    }
+    for (const [cx, y, w, height] of MOUNTAINS) {
+      for (let i = 0; i < 7; i++) {
+        const x = cx + (i % 3 - 1) * w * .28 + w * (rand() - .5) * .24;
+        const base = y - (i < 3 ? .18 : 0) * height;
+        const h = height * (i === 4 ? 1 : .34 + rand() * .45);
+        const width = w * (.21 + rand() * .15);
+        const top = [x, base - h];
+        const slope = dir => {
+          const pts = [top];
+          for (let n = 1; n <= 8; n++) {
+            const k = n / 8;
+            pts.push([x + dir * width * (k * k * .62 + k * .38 + (rand() - .5) * .13), base - h * (1 - k)]);
+          }
+          return pts;
+        };
+        const left = slope(-1), right = slope(1);
+        const ridge = [top, [x - 3, base - h * .7], [x + 3, base - h * .58], [x - width * .24, base]];
+        g.globalAlpha = i < 3 ? .46 : .88;
+        paint(g, curve([...left.reverse(), ...right.slice(1)]),
+          gradient(g, top[1], base, h > 48 ? '#fffbeb' : '#dfddbe', '#85988a', '#92a28c13'),
+          gradient(g, top[1], base, '#304d46', '#47574900'), 1.3);
+        paint(g, curve([...right.reverse(), ...ridge.slice(1)]), gradient(g, top[1], base, '#476163', '#335854aa', '#34574b00'));
+        for (let j = 1; j < 7; j++) {
+          const [px, py] = left[j];
+          paint(g, curve([[px, py], [px + 4, py + 3], [px - rand() * 6, py + h * .25]]), null, '#3548374d', .9);
+        }
+      }
+      g.globalAlpha = 1;
+      grove(cx + w * .18, y - 7, Math.floor(w / 6), height * .26);
+    }
+  }
+  const wall = new Path2D('M-21 13 L-18 -4 H-14 V-1 H-10 V-4 H10 V-1 H14 V-4 H18 L21 13 Z');
+  const tiles = new Path2D('M-15 -11 Q-8 -10 -4 -17 H4 Q8 -10 15 -11 Q11 -7 0 -8 Q-11 -7 -15 -11 Z');
+  const gate = new Path2D('M-5 13 V7 A5 5 0 0 1 5 7 V13 Z');
+
+  function castle(g, fc, capital) {
+    g.fillStyle = '#47321e55'; g.beginPath(); g.ellipse(0, 13, 24, 4, 0, 0, 7); g.fill();
+    for (let i = 0; i <= (capital ? 1 : 0); i++) {
+      g.save();
+      if (i) { g.translate(0, -10); g.scale(.73, .85); }
+      g.fillStyle = INK; g.fillRect(-9, -10, 18, 10);
+      g.fillStyle = '#ffd98b';
+      for (const x of [-7, -2, 3]) g.fillRect(x, -7, 3.5, 4);
+      paint(g, tiles, gradient(g, -17, -8, fc || '#8c8071', fc ? darken(fc, .64) : '#4a4338'), INK, 1.5);
+      paint(g, new Path2D('M-14 -11 Q0 -7 14 -11'), null, capital ? GOLD : '#fbe8c2', 1);
+      g.restore();
+    }
+    paint(g, wall, gradient(g, 0, 13, '#eed7ac', '#8c765b'), INK, 1.4);
+    paint(g, new Path2D('M-17 3 H17 M-19 8 H18 M-12 3 V8 M12 3 V8 M-15 8 V13 M15 8 V13'), null, '#5d422976');
+    paint(g, gate, '#30241d', '#ffefc0', 1.2);
+  }
+
+function drawHills(ctx, view) {
+  const { W, H, ox, oy, s } = view;
+  const key = [W, H, ox, oy, s].join();
+  if (drawHills.key !== key) {
+    const layer = drawHills.layer ||= document.createElement('canvas');
+    layer.width = W; layer.height = H;
+    const g = layer.getContext('2d');
+    g.setTransform(s, 0, 0, s, ox, oy);
+    let seed = 71;
+    mountains(g, () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296);
+    drawHills.key = key;
+  }
+  ctx.drawImage(drawHills.layer, 0, 0);
+}
+function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(scale, scale);
+  ctx.font = 'bold 15px ' + FONT;
+  const w = ctx.measureText(c.name).width + 14;
+  const plaque = new Path2D();
+  plaque.roundRect(-w / 2, 16, w, 23, 5);
+  ctx.shadowColor = '#392e2877'; ctx.shadowOffsetY = 2; ctx.shadowBlur = 3;
+  paint(ctx, plaque, c.owner ? gradient(ctx, 16, 39, darken(fc, .12), darken(fc, .42)) : '#f7edcf',
+    strong ? '#fff5ac' : mine ? '#ffce5b' : '#f9edd5', strong || mine ? 2.6 : 1);
+  ctx.shadowColor = 'transparent';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = c.owner ? '#fffcef' : INK;
+  ctx.fillText(c.name, 0, 28);
+  ctx.restore();
+  return w * scale / 2;
+}
+  const cityLabels = new Map();
   function render(canvas, state, opts) {
     const r = canvas.getBoundingClientRect();
     const dpr = 2;
@@ -5734,7 +5902,7 @@ function svg(g, color, mode, t) {
       smooth(ctx, COAST); ctx.lineTo(...P([-200, -200])); ctx.closePath();
       for (const isl of ISLANDS) { smoothSub(ctx, isl.pts); ctx.closePath(); }
     };
-    ctx.fillStyle = '#9fb6b4';
+    ctx.fillStyle = gradient(ctx, 0, H, '#b5ccc4', '#83abae', '#63969e');
     ctx.fillRect(0, 0, W, H);
     landPath();
     ctx.fillStyle = PAPER; ctx.fill();
@@ -5802,54 +5970,53 @@ function svg(g, color, mode, t) {
     }
 
     // 山脈
-    for (const [x, y, w, hh] of MOUNTAINS) {
-      for (const [k, f] of [[-0.32, 0.65], [0, 1], [0.3, 0.72]]) {
-        const px = x + w * k, ph = hh * f, pw = w * 0.45;
-        const a = P([px - pw, y]), t = P([px, y - ph]), b = P([px + pw, y]);
-        ctx.fillStyle = 'rgba(92,82,69,.38)'; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...t); ctx.lineTo(...b); ctx.fill();
-        ctx.fillStyle = 'rgba(51,43,36,.22)'; ctx.beginPath(); ctx.moveTo(...t); ctx.lineTo(...b); ctx.lineTo(...P([px + pw * 0.1, y])); ctx.fill();
-        ctx.fillStyle = 'rgba(245,237,217,.85)'; ctx.beginPath(); ctx.moveTo(...P([px - pw * 0.25, y - ph * 0.72])); ctx.lineTo(...t); ctx.lineTo(...P([px + pw * 0.25, y - ph * 0.72])); ctx.fill();
-        ctx.strokeStyle = 'rgba(41,33,26,.5)'; ctx.lineWidth = 1.2 * s; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...t); ctx.lineTo(...b); ctx.stroke();
+    drawHills(ctx, view);
+    if (opts.showRoads !== false) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      const w = Math.min(s, 2.4);
+      for (const [a, b] of state.roads) {
+        const A = byId[a], B = byId[b];
+        const ship = sea.has(a + '|' + b) || sea.has(b + '|' + a);
+        const near = a === opts.selected || b === opts.selected;
+        ctx.beginPath(); ctx.moveTo(...P([A.x, A.y])); ctx.lineTo(...P([B.x, B.y]));
+        ctx.setLineDash([]);
+        ctx.strokeStyle = near ? '#fff3c8' : '#ffefd178'; ctx.lineWidth = (near ? 6 : 4) * w; ctx.stroke();
+        ctx.setLineDash(ship ? [6*w, 5*w] : [2*w, 4*w]);
+        ctx.strokeStyle = ship ? '#236285' : near ? '#8e451f' : '#755639b5';
+        ctx.lineWidth = (near ? 2.8 : 1.8) * w; ctx.stroke();
       }
+      ctx.restore();
     }
-
-    // 道路
-    ctx.setLineDash([2 * s, 6 * s + 2]);
-    ctx.lineCap = 'butt';
-    for (const [a, b] of state.roads) {
-      const isSea = sea.has(a + '|' + b);
-      ctx.strokeStyle = isSea ? 'rgba(38,92,128,.55)' : 'rgba(107,90,69,.6)'; ctx.lineWidth = (isSea ? 2.4 : 2) * s;
-      ctx.beginPath(); ctx.moveTo(...P([byId[a].x, byId[a].y])); ctx.lineTo(...P([byId[b].x, byId[b].y])); ctx.stroke();
-    }
-    ctx.setLineDash([]);
 
     // 城市
+    cityLabels.clear();
     const S2 = Math.max(0.8, base * Math.min(cam.z, 1.35)); // 放大時城池圖示只略為變大，城與城之間拉開
     const rulerCity = {};
     for (const g of Object.values(state.generals)) if (g.ruler && g.status === 'active') rulerCity[g.city] = true;
     for (const c of cities) {
       const [x, y] = P([c.x, c.y]);
       const fc = c.owner ? color(c.owner) : '#a39a8a';
-      const ink = c.owner ? darken(fc, 0.55) : '#7d756a';
       const Q = (dx, dy) => [x + dx * S2, y + dy * S2];
+      ctx.save();
+      if (opts.focus && opts.focus !== c.owner && c.id !== opts.hovered && c.id !== opts.selected) ctx.globalAlpha = .28;
       if (c.id === opts.hovered) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(x, y, 26 * S2, 0, 7); ctx.fill(); }
       if (c.id === opts.selected) {
         ctx.strokeStyle = opts.blink ? RED : '#e0604c'; ctx.lineWidth = 3 * S2;
         ctx.beginPath(); ctx.arc(x, y, 30 * S2, 0, 7); ctx.stroke();
       }
       // 城池剪影
-      ctx.fillStyle = ink;
-      ctx.beginPath(); ctx.moveTo(...Q(-19, 13)); ctx.lineTo(...Q(-16, -1)); ctx.lineTo(...Q(16, -1)); ctx.lineTo(...Q(19, 13)); ctx.fill();
-      for (const bx of [-16, -8, 4, 12]) ctx.fillRect(...Q(bx, -5), 4 * S2, 4 * S2);
-      ctx.fillRect(...Q(-8, -12), 16 * S2, 9 * S2);
-      ctx.beginPath(); ctx.moveTo(...Q(-15, -11)); ctx.lineTo(...Q(0, -19)); ctx.lineTo(...Q(15, -11)); ctx.fill();
-      if (rulerCity[c.id] && c.owner) {
-        ctx.fillRect(...Q(-5, -25), 10 * S2, 7 * S2);
-        ctx.beginPath(); ctx.moveTo(...Q(-11, -24)); ctx.lineTo(...Q(0, -31)); ctx.lineTo(...Q(11, -24)); ctx.fill();
-      }
-      ctx.fillStyle = PAPER; ctx.fillRect(...Q(-4, 6), 8 * S2, 7 * S2);
-      // 勢力印章
-      if (c.owner) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(S2, S2);
+      castle(ctx, c.owner ? fc : null, rulerCity[c.id] && c.owner);
+      ctx.restore();
+      // 勢力旗號
+      if (c.owner && !cities.some(other => {
+        if (other === c) return false;
+        const dx = (other.x - c.x) * s / S2, dy = (c.y - other.y) * s / S2;
+        const half = 7 + other.name.length * 7.5;
+        return (dy > 30 && dy < 75 && dx > 10 - half && dx < 36 + half)
+          || (dy > 6 && dy <= 30 && dx > -8 && dx < 53);
+      })) {
         const [sx, sy] = Q(13, -33);
         ctx.fillStyle = fc; ctx.fillRect(sx, sy, 18 * S2, 18 * S2);
         ctx.strokeStyle = 'rgba(245,237,217,.95)'; ctx.lineWidth = 1.2 * S2; ctx.strokeRect(sx + 2 * S2, sy + 2 * S2, 14 * S2, 14 * S2);
@@ -5858,18 +6025,10 @@ function svg(g, color, mode, t) {
         ctx.fillStyle = '#f6eedb'; ctx.font = `bold ${Math.round((sn.length > 1 ? 7.5 : 12) * S2)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(sn, sx + 9 * S2, sy + 9.5 * S2);
       }
-      // 名牌
-      ctx.font = `bold ${Math.round(15 * S2)}px ${FONT}`;
-      const w = ctx.measureText(c.name).width + 14 * S2;
-      const [px, py] = Q(0, 17);
-      const mine = c.owner && c.owner === opts.player;
-      ctx.fillStyle = c.owner ? fc : 'rgba(242,235,214,.95)';
-      ctx.fillRect(px - w / 2, py, w, 22 * S2);
-      ctx.strokeStyle = mine ? GOLD : c.owner ? 'rgba(245,237,217,.95)' : '#7d756a';
-      ctx.lineWidth = (mine ? 2.5 : 1) * S2;
-      ctx.strokeRect(px - w / 2, py, w, 22 * S2);
-      ctx.fillStyle = c.owner ? '#fcf7ea' : INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(c.name, px, py + 11.5 * S2);
+      // 名牌與城樓都能點選，名牌寬度依實際字數決定。
+      const half = drawPlaque(ctx, c, fc, x, y, S2, c.owner === opts.player, c.id === opts.selected || !!opts.focus && c.owner === opts.focus);
+      cityLabels.set(c.id, { x, y, half, scale: S2 });
+      ctx.restore();
       // 可進攻目標
       if (opts.targets.includes(c.id)) {
         const [tx, ty] = Q(0, -44);
@@ -5879,34 +6038,19 @@ function svg(g, color, mode, t) {
       }
     }
 
-    // 圖例
-    if (opts.legend !== false) {
-      // 左上角圖例（加紙底，避免蓋住城名）
-      const alive = Object.values(state.factions).filter((f) => f.alive);
-      ctx.font = `${Math.round(14 * 2)}px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-      const total = alive.reduce((a, f) => a + 46 + ctx.measureText(f.name).width, 0);
-      ctx.fillStyle = 'rgba(248,241,223,.85)'; ctx.fillRect(10, 10, total + 22, 50);
-      ctx.strokeStyle = 'rgba(59,51,42,.3)'; ctx.lineWidth = 2; ctx.strokeRect(10, 10, total + 22, 50);
-      let lx = 12 * 2;
-      const ly = 10 + 42;
-      for (const f of alive) {
-        if (!f.alive) continue;
-        ctx.fillStyle = f.color; ctx.fillRect(lx, ly - 22, 22, 22);
-        ctx.fillStyle = f.id === opts.player ? '#8a2a1f' : INK2;
-        ctx.fillText(f.name, lx + 30, ly - 3);
-        lx += 46 + ctx.measureText(f.name).width;
-      }
-    }
+    // 圖例改由介面的勢力清單呈現。
   }
 
   function cityAt(state, canvas, clientX, clientY) {
     const r = canvas.getBoundingClientRect();
     const x = (clientX - r.left) * canvas.width / r.width, y = (clientY - r.top) * canvas.height / r.height;
-    let best = null, bd = 30 * Math.max(0.8, view.s);
-    for (const c of Object.values(state.cities)) {
-      const [cx, cy] = P([c.x, c.y + 4]);
-      const d = Math.hypot(cx - x, cy - y);
-      if (d < bd) { bd = d; best = c.id; }
+    let best = null, distance = Infinity;
+    for (const [id, city] of cityLabels) {
+      if (!state.cities[id]) continue;
+      const dx = Math.abs(city.x - x), dy = (y - city.y) / city.scale;
+      if (dx <= city.half && dy >= 16 && dy <= 39) return id;
+      const d = Math.hypot(dx / city.scale, dy);
+      if (d < 30 && d < distance) { best = id; distance = d; }
     }
     return best;
   }
@@ -6944,7 +7088,8 @@ function svg(g, color, mode, t) {
   // 表格選擇；multi 時可勾選多列
   function tableWin(title, cols, rows, onPick, opts) {
     opts = opts || {};
-    const el = h('div', { class: 'win pop' }, h('h3', {}, title));
+    const el = h('div', { class: 'win pop' }, h('h3', {}, title),
+      opts.multi ? h('div', { class: 'dim multi-hint' }, `點一下勾選或取消（●）${opts.max ? `，最多 ${opts.max} 名` : ''}；選好後按下方「決定」。`) : null);
     const win = { el, index: Math.max(0, rows.findIndex((r) => !r.off)), marks: new Set(opts.marks || []) };
     const side = opts.side ? h('div', { class: 'side-card' }) : null;
     const table = h('table', { class: 'grid' });
@@ -6955,7 +7100,7 @@ function svg(g, color, mode, t) {
     // 多選時，「決定」是固定在視窗底部的按鈕
     const decide = opts.multi ? h('button', { class: 'act primary', onclick: () => { win.index = rows.length; choose(); } }) : null;
     if (decide) el.append(h('div', { class: 'win-foot' }, decide, h('button', { class: 'act', onclick: () => win.onKey({ key: 'Escape' }) }, '取消')));
-    const total = rows.length + (opts.multi ? 1 : 0);
+    let total = rows.length + (opts.multi ? 1 : 0);
     // 排序：點欄位標題排序，再點一次反向（數字先由大到小，文字由小到大）
     const sort = { col: -1, dir: 1 };
     const cellText = (v) => (v == null ? '' : typeof v === 'object' ? (v.textContent || '') : String(v));
@@ -6967,16 +7112,17 @@ function svg(g, color, mode, t) {
       if (/^-?\d+(\.\d+)?萬/.test(t)) n *= 10000;
       return n;
     };
+    const compareRows = (a, b) => {
+      const x = cellVal(a, sort.col), y = cellVal(b, sort.col);
+      const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'zh-Hant');
+      return c * sort.dir;
+    };
     const sortBy = (ci) => {
       const cur = rows[win.index];
       const marked = [...win.marks].map((i) => rows[i]);
       if (sort.col === ci) sort.dir = -sort.dir;
       else { sort.col = ci; sort.dir = typeof cellVal(rows[0] || { cells: [] }, ci) === 'number' ? -1 : 1; }
-      rows.sort((a, b) => {
-        const x = cellVal(a, ci), y = cellVal(b, ci);
-        const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'zh-Hant');
-        return c * sort.dir;
-      });
+      rows.sort(compareRows);
       win.index = Math.max(0, rows.indexOf(cur));
       win.marks = new Set(marked.map((r) => rows.indexOf(r)));
       SND.cursor();
@@ -6989,7 +7135,7 @@ function svg(g, color, mode, t) {
       }, c.label, sort.col === ci ? h('span', { class: 'sarrow' }, sort.dir > 0 ? '▲' : '▼') : null)));
       const trs = rows.map((r, i) => h('tr', {
         class: (i === win.index ? 'sel ' : '') + (r.off ? 'off' : ''),
-        onmouseenter: () => { if (win.index !== i) { win.index = i; render(); } },
+        onpointerenter: (e) => { if (e.pointerType === 'mouse' && win.index !== i) { win.index = i; hover(); } },
         onclick: () => { win.index = i; choose(); },
       }, r.cells.map((v, ci) => h('td', { class: (cols[ci].hl ? 'hl ' : '') + (opts.multi && ci === 0 && win.marks.has(i) ? 'mark' : '') },
         opts.multi && ci === 0 ? [win.marks.has(i) ? '●' : '○', v] : v))));
@@ -6999,8 +7145,40 @@ function svg(g, color, mode, t) {
         decide.disabled = !win.marks.size;
       }
       table.replaceChildren(head, ...trs);
+      if (!rows.length) table.append(h('tr', {}, h('td', { colspan: cols.length, class: 'empty-list' }, '查無武將，請調整搜尋條件')));
       const selTr = table.querySelectorAll('tr')[win.index + 1];
-      if (selTr && selTr.scrollIntoView) selTr.scrollIntoView({ block: 'nearest' });
+      if (selTr && selTr.scrollIntoView && !el.querySelector('.roster-tools :focus')) selTr.scrollIntoView({ block: 'nearest' });
+      if (side && rows[win.index]) side.replaceChildren(opts.side(rows[win.index]));
+      if (info) info.textContent = rows[win.index] ? opts.info(rows[win.index], win) : '';
+    };
+    if (opts.roster) {
+      el.classList.add('roster');
+      const all = rows.slice();
+      const query = h('input', { type: 'search', placeholder: '姓名、城市或特技', 'aria-label': '搜尋武將' });
+      const status = h('select', { 'aria-label': '行動狀態' }, ['全部武將', '未行動', '已行動'].map(t => h('option', {}, t)));
+      const count = h('span', { class: 'dim', 'aria-live': 'polite' }, all.length + ' 人');
+      const filter = () => {
+        const q = query.value.trim();
+        rows = all.filter(({ g }) => [g.name, g.city, g.skill].some(v => (v || '').includes(q))
+          && (!status.selectedIndex || !!g.acted === (status.selectedIndex === 2)));
+        if (sort.col >= 0) rows.sort(compareRows);
+        win.index = 0; total = rows.length; scroller.scrollTop = 0;
+        count.textContent = total + ' 人';
+        render();
+      };
+      query.oninput = status.onchange = filter;
+      const clear = h('button', { onclick: () => { query.value = ''; status.selectedIndex = 0; filter(); } }, '清除');
+      const tools = h('div', { class: 'roster-tools', onkeydown: e => {
+        e.stopPropagation();
+        if (e.isComposing) return;
+        if (e.key === 'Escape') { e.preventDefault(); e.target.blur(); }
+        if (e.key === 'Enter' && e.target === query && total) { e.preventDefault(); query.blur(); choose(); }
+      } }, query, status, clear, count, h('small', {}, '點欄名排序'));
+      scroller.before(tools);
+    }
+    // 滑鼠移入：只換醒目標示與側欄，不重建表格、不捲動（否則點擊會落空，要點兩次）
+    const hover = () => {
+      table.querySelectorAll('tr').forEach((tr, k) => { if (k) tr.classList.toggle('sel', k - 1 === win.index); });
       if (side && rows[win.index]) side.replaceChildren(opts.side(rows[win.index]));
       if (info) info.textContent = rows[win.index] ? opts.info(rows[win.index], win) : '';
     };
@@ -7022,11 +7200,12 @@ function svg(g, color, mode, t) {
         return;
       }
       const r = rows[win.index];
-      if (!r || r.off) { SND.error(); if (r && r.why) say(null, r.why); return; }
+      if (!r || r.off) { SND.error(); if (r && r.why) { say(null, r.why); } return; }
       SND.ok();
       onPick(r, win.index);
     };
     win.onKey = (e) => {
+      if (!total && e.key !== 'Escape') return false;
       if (e.key === 'ArrowDown') { win.index = (win.index + 1) % total; SND.cursor(); render(); }
       else if (e.key === 'ArrowUp') { win.index = (win.index - 1 + total) % total; SND.cursor(); render(); }
       else if (e.key === 'PageDown') { win.index = Math.min(total - 1, win.index + 8); render(); }
@@ -7149,6 +7328,10 @@ function svg(g, color, mode, t) {
       { label: '新遊戲', act: chooseScenario },
       { label: '繼續遊戲', hint: auto, off: !auto, act: () => loadKey(AUTO_KEY) },
       { label: '讀取存檔', act: () => slotMenu(false) },
+      { label: '更多遊戲', act: () => {
+        location.href = location.pathname.includes('/taiwan/preview/')
+          ? '../../games/preview/index.html' : 'https://jasonchuang.github.io/AddContacts/games/';
+      } },
       ...(TK.WORLD && TK.WORLD.SITES ? [{ label: '古蹟圖鑑', hint: `${TK.Sites.count()}／${TK.WORLD.SITES.length}`, act: sitesWin }] : []),
       ...(TK.Mod ? [{ label: '自訂劇本', hint: 'MOD', act: modMenu }] : []),
       { label: `音效：${SND.isMuted() ? '關' : '開'}`, act: () => { SND.toggle(); showTitle(); } },
@@ -7469,8 +7652,66 @@ function svg(g, color, mode, t) {
     return E.neighbors(S, c.id).filter((id) => S.cities[id].owner !== S.player);
   }
 
+  // 系列地圖控制
+  const mapOptions = (function mapControls(h, store, parent, key, redraw) {
+  let showRoads = store(key) !== '0', focus = '', last = '', previous;
+  const panel = h('details', { class: 'faction-key' });
+  const summary = h('summary', { title: '選擇要突顯的勢力' });
+  const list = h('div', { class: 'faction-list' });
+  const roads = h('button', { class: 'road-toggle', onclick: () => {
+    showRoads = !showRoads;
+    store(key, showRoads ? '1' : '0');
+    sync();
+    redraw();
+  } });
+  function sync() {
+    roads.textContent = showRoads ? '隱藏道路' : '顯示道路';
+    roads.setAttribute('aria-pressed', String(showRoads));
+  }
+  sync();
+  panel.append(summary, list);
+  const tools = h('div', { class: 'map-tools', onkeydown: e => {
+    e.stopPropagation();
+    if (e.key === 'Escape') { panel.open = false; summary.focus(); }
+  } }, panel, roads);
+  parent.append(tools);
+  document.addEventListener('pointerdown', e => {
+    if (panel.open && !panel.contains(e.target)) panel.open = false;
+  });
+  function pick(id) {
+    focus = id;
+    panel.open = false;
+    summary.focus();
+    redraw();
+  }
+  function swatch(f) {
+    return h('i', { style: 'background:' + f.color });
+  }
+  return state => {
+    if (state !== previous) {
+      previous = state;
+      panel.open = false;
+      focus = last = '';
+    }
+    const alive = Object.values(state.factions).filter(f => f.alive);
+    const chosen = alive.find(f => f.id === focus);
+    if (!chosen) focus = '';
+    const counts = new Map();
+    for (const c of Object.values(state.cities)) counts.set(c.owner, (counts.get(c.owner) || 0) + 1);
+    const key = JSON.stringify([focus, state.player, alive.map(f => [f.id, f.name, f.color, counts.get(f.id)])]);
+    if (last !== key) {
+      last = key;
+      const text = f => f.name + ' · ' + (counts.get(f.id) || 0) + '城';
+      summary.replaceChildren(...(chosen ? [swatch(chosen), text(chosen)] : ['勢力 · ' + alive.length]));
+      list.replaceChildren(h('button', { onclick: () => pick(''), 'aria-pressed': String(!focus) }, '全部勢力'),
+        ...alive.map(f => h('button', { onclick: () => pick(f.id), 'aria-pressed': String(f.id === focus) },
+          swatch(f), text(f), f.id === state.player ? '（我）' : '')));
+    }
+    return { showRoads, focus };
+  };
+})(h, store, $('map-win'), 'taiwan.roads', renderMap);
   function renderMap() {
-    MV.render($('map'), S, { selected, hovered, targets: attackTargets(), blink, color, player: S.player });
+    MV.render($('map'), S, { selected, hovered, targets: attackTargets(), blink, color, player: S.player, ...mapOptions(S) });
   }
 
   // 每月金收支：商業收入減軍餉
@@ -7926,7 +8167,7 @@ function svg(g, color, mode, t) {
   function allGenerals() {
     const list = Object.values(S.generals).filter((g) => g.faction === S.player && g.status === 'active')
       .sort((a, b) => (a.city > b.city ? 1 : a.city < b.city ? -1 : b.lead - a.lead));
-    tableWin('我方武將', genCols(null, ['所在', ...UK_SHORT]), genRows(list, { extra: (g) => [g.city, ...UK.map((k) => E.aptitude(g, k))] }), (r) => generalDetail(r.g), { width: 1040, x: 120, maxH: 540 });
+    tableWin('我方武將', genCols(null, ['所在', ...UK_SHORT]), genRows(list, { extra: (g) => [g.city, ...UK.map((k) => E.aptitude(g, k))] }), (r) => generalDetail(r.g), { roster: true, width: 1040, x: 120, maxH: 475 });
   }
 
   function myCities() {
@@ -8706,6 +8947,6 @@ function svg(g, color, mode, t) {
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
-<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/12/14 22:46</div>
+<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">系列預覽版</div>
 </body>
 </html>

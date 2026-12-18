@@ -62,7 +62,7 @@
 <body>
 <header>
   <h1>歷史策略</h1>
-  <p>美術預覽版　｜　選擇時代，體驗新的開場。</p>
+  <p>系列預覽版　｜　選擇時代，試用新地圖與武將搜尋。</p>
 </header>
 <main id="list"></main>
 <footer>本頁為預覽版，遊戲與正式版共用自動存檔。</footer>
@@ -101,7 +101,7 @@
     } catch (e) { return ''; }
   }
   // 版本號：每次發布改一下，網址不同就不會讀到瀏覽器裡的舊版快取
-  const VER = '0aa84347';
+  const VER = '65fe4c45';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   document.getElementById('list').innerHTML = GAMES.map((g) => {
     const sv = saveInfo(g.key);

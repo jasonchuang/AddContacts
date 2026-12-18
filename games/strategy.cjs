@@ -1,0 +1,253 @@
+// 六款系列作共用的地圖與武將表。預覽打包和移植至各款原始碼使用相同轉換。
+// 保留各作的世界座標、海陸裁切、鏡頭、旗號、兵種與武將資料。
+const fs = require('node:fs');
+const path = require('node:path');
+const read = file => fs.readFileSync(path.resolve(__dirname, file), 'utf8');
+const map = read('../sangoku/js/mapview.js');
+const ui = read('../sangoku/js/ui.js');
+const css = read('../sangoku/style.css');
+
+function section(src, start, end) {
+  const i = src.indexOf(start), j = src.indexOf(end, i + start.length);
+  if (i < 0 || j < 0) throw Error('找不到系列遊戲的程式段落 ' + start + ' → ' + end);
+  return src.slice(i, j);
+}
+function swap(src, start, end, body) {
+  return src.replace(section(src, start, end), () => body);
+}
+
+// 以下函式由打包工具嵌入各作的閉包，不依賴外部檔案。
+function mapControls(h, store, parent, key, redraw) {
+  let showRoads = store(key) !== '0', focus = '', last = '', previous;
+  const panel = h('details', { class: 'faction-key' });
+  const summary = h('summary', { title: '選擇要突顯的勢力' });
+  const list = h('div', { class: 'faction-list' });
+  const roads = h('button', { class: 'road-toggle', onclick: () => {
+    showRoads = !showRoads;
+    store(key, showRoads ? '1' : '0');
+    sync();
+    redraw();
+  } });
+  function sync() {
+    roads.textContent = showRoads ? '隱藏道路' : '顯示道路';
+    roads.setAttribute('aria-pressed', String(showRoads));
+  }
+  sync();
+  panel.append(summary, list);
+  const tools = h('div', { class: 'map-tools', onkeydown: e => {
+    e.stopPropagation();
+    if (e.key === 'Escape') { panel.open = false; summary.focus(); }
+  } }, panel, roads);
+  parent.append(tools);
+  document.addEventListener('pointerdown', e => {
+    if (panel.open && !panel.contains(e.target)) panel.open = false;
+  });
+  function pick(id) {
+    focus = id;
+    panel.open = false;
+    summary.focus();
+    redraw();
+  }
+  function swatch(f) {
+    return h('i', { style: 'background:' + f.color });
+  }
+  return state => {
+    if (state !== previous) {
+      previous = state;
+      panel.open = false;
+      focus = last = '';
+    }
+    const alive = Object.values(state.factions).filter(f => f.alive);
+    const chosen = alive.find(f => f.id === focus);
+    if (!chosen) focus = '';
+    const counts = new Map();
+    for (const c of Object.values(state.cities)) counts.set(c.owner, (counts.get(c.owner) || 0) + 1);
+    const key = JSON.stringify([focus, state.player, alive.map(f => [f.id, f.name, f.color, counts.get(f.id)])]);
+    if (last !== key) {
+      last = key;
+      const text = f => f.name + ' · ' + (counts.get(f.id) || 0) + '城';
+      summary.replaceChildren(...(chosen ? [swatch(chosen), text(chosen)] : ['勢力 · ' + alive.length]));
+      list.replaceChildren(h('button', { onclick: () => pick(''), 'aria-pressed': String(!focus) }, '全部勢力'),
+        ...alive.map(f => h('button', { onclick: () => pick(f.id), 'aria-pressed': String(f.id === focus) },
+          swatch(f), text(f), f.id === state.player ? '（我）' : '')));
+    }
+    return { showRoads, focus };
+  };
+}
+
+// 山林不隨選城或城池歸屬變化，固定亂數種子，快取當前視窗以免閃爍。
+function drawHills(ctx, view) {
+  const { W, H, ox, oy, s } = view;
+  const key = [W, H, ox, oy, s].join();
+  if (drawHills.key !== key) {
+    const layer = drawHills.layer ||= document.createElement('canvas');
+    layer.width = W; layer.height = H;
+    const g = layer.getContext('2d');
+    g.setTransform(s, 0, 0, s, ox, oy);
+    let seed = 71;
+    mountains(g, () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296);
+    drawHills.key = key;
+  }
+  ctx.drawImage(drawHills.layer, 0, 0);
+}
+
+function station(g, fc, capital) {
+  // 近代城市以磚牆、拱窗和鐘樓區分一般城市與主帥駐地。
+  g.fillStyle = '#392f2955';
+  g.beginPath(); g.ellipse(0, 13, 24, 4, 0, 0, 7); g.fill();
+  const top = capital ? -24 : -14;
+  paint(g, new Path2D('M-19 13 V-6 H-8 V' + top + ' H8 V-6 H19 V13 Z'),
+    gradient(g, top, 13, '#f9edcf', '#a88d72'), INK, 1.6);
+  g.fillStyle = fc || '#7c7664';
+  g.fillRect(-20, -6, 40, 4); g.fillRect(-9, top, 18, 4);
+  g.fillStyle = INK;
+  for (const x of [-16, -10, 7, 13]) g.fillRect(x, 1, 3, 7);
+  paint(g, gate, INK, '#fff4c9', 1.2);
+  if (capital) {
+    g.beginPath(); g.arc(0, -13, 5, 0, Math.PI * 2); g.fillStyle = '#ffefb7'; g.fill(); g.stroke();
+    g.stroke(new Path2D('M0 -17 V-13 L3 -12'));
+  }
+}
+
+function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(scale, scale);
+  ctx.font = 'bold 15px ' + FONT;
+  const w = ctx.measureText(c.name).width + 14;
+  const plaque = new Path2D();
+  plaque.roundRect(-w / 2, 16, w, 23, 5);
+  ctx.shadowColor = '#392e2877'; ctx.shadowOffsetY = 2; ctx.shadowBlur = 3;
+  paint(ctx, plaque, c.owner ? gradient(ctx, 16, 39, darken(fc, .12), darken(fc, .42)) : '#f7edcf',
+    strong ? '#fff5ac' : mine ? '#ffce5b' : '#f9edd5', strong || mine ? 2.6 : 1);
+  ctx.shadowColor = 'transparent';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = c.owner ? '#fffcef' : INK;
+  ctx.fillText(c.name, 0, 28);
+  ctx.restore();
+  return w * scale / 2;
+}
+
+function mapSource(src, game) {
+  const modern = ['minguo', 'kangzhan'].includes(game);
+  // 只借用三國的筆觸，山林位置來自各作，排除三國專屬的額外樹叢。
+  const helpers = [
+    section(map, '  function gradient(', '  function circle('),
+    section(map, '  function curve(', '  // 以兩城'),
+    section(map, '  function mountains(', '    for (const [x, y] of [[') + '  }',
+    section(map, '  const wall =', '  const banner ='),
+    modern ? station : section(map, '  function castle(', '  function badge('),
+    drawHills, drawPlaque,
+    '  const cityLabels = new Map();',
+  ].join('\n');
+  const marker = '  // 系列地圖筆觸';
+  const render = '  function render(canvas, state, opts) {';
+  if (src.includes(marker)) src = swap(src, marker, render, '');
+  src = src.replace(render, () => marker + '\n' + helpers + '\n' + render);
+  src = src.replaceAll("ctx.fillStyle = '#9fb6b4';", "ctx.fillStyle = gradient(ctx, 0, H, '#b5ccc4', '#83abae', '#63969e');");
+  src = swap(src, '    // 山脈\n', '    // 城市\n', `    // 山脈
+    drawHills(ctx, view);
+    if (opts.showRoads !== false) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      const w = Math.min(s, 2.4);
+      for (const [a, b] of state.roads) {
+        const A = byId[a], B = byId[b];
+        const ship = ${src.includes('const sea =') ? "sea.has(a + '|' + b) || sea.has(b + '|' + a)" : 'false'};
+        const near = a === opts.selected || b === opts.selected;
+        ctx.beginPath(); ctx.moveTo(...P([A.x, A.y])); ctx.lineTo(...P([B.x, B.y]));
+        ctx.setLineDash([]);
+        ctx.strokeStyle = near ? '#fff3c8' : '#ffefd178'; ctx.lineWidth = (near ? 6 : 4) * w; ctx.stroke();
+        ctx.setLineDash(ship ? [6*w, 5*w] : [2*w, 4*w]);
+        ctx.strokeStyle = ship ? '#236285' : near ? '#8e451f' : '#755639b5';
+        ctx.lineWidth = (near ? 2.8 : 1.8) * w; ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+`);
+  src = swap(src, '    // 城市\n', '    const S2 =', '    // 城市\n    cityLabels.clear();\n');
+  src = swap(src, '      const fc = c.owner', '      if (c.id === opts.hovered)', `      const fc = c.owner ? color(c.owner) : '#a39a8a';
+      const Q = (dx, dy) => [x + dx * S2, y + dy * S2];
+      ctx.save();
+      if (opts.focus && opts.focus !== c.owner && c.id !== opts.hovered && c.id !== opts.selected) ctx.globalAlpha = .28;
+`);
+  src = swap(src, '      // 城池剪影', '      // 勢力', `      // 城池剪影
+      ctx.save(); ctx.translate(x, y); ctx.scale(S2, S2);
+      ${modern ? 'station' : 'castle'}(ctx, c.owner ? fc : null, rulerCity[c.id] && c.owner);
+      ctx.restore();
+`);
+  // 城市密集處，旗號不得遮蓋右上方鄰城的名牌。放大拉開距離後再顯示。
+  src = swap(src, '      // 勢力', '        const [sx, sy] = Q(', `      // 勢力旗號
+      if (c.owner && !cities.some(other => {
+        if (other === c) return false;
+        const dx = (other.x - c.x) * s / S2, dy = (c.y - other.y) * s / S2;
+        const half = 7 + other.name.length * 7.5;
+        return (dy > 30 && dy < 75 && dx > 10 - half && dx < 36 + half)
+          || (dy > 6 && dy <= 30 && dx > -8 && dx < 53);
+      })) {
+`);
+  src = swap(src, '      // 名牌', '      // 可進攻目標', `      // 名牌與城樓都能點選，名牌寬度依實際字數決定。
+      const half = drawPlaque(ctx, c, fc, x, y, S2, c.owner === opts.player, c.id === opts.selected || !!opts.focus && c.owner === opts.focus);
+      cityLabels.set(c.id, { x, y, half, scale: S2 });
+      ctx.restore();
+`);
+  src = swap(src, '    // 圖例', '  TK.MapView =', `    // 圖例改由介面的勢力清單呈現。
+  }
+
+  function cityAt(state, canvas, clientX, clientY) {
+    const r = canvas.getBoundingClientRect();
+    const x = (clientX - r.left) * canvas.width / r.width, y = (clientY - r.top) * canvas.height / r.height;
+    let best = null, distance = Infinity;
+    for (const [id, city] of cityLabels) {
+      if (!state.cities[id]) continue;
+      const dx = Math.abs(city.x - x), dy = (y - city.y) / city.scale;
+      if (dx <= city.half && dy >= 16 && dy <= 39) return id;
+      const d = Math.hypot(dx / city.scale, dy);
+      if (d < 30 && d < distance) { best = id; distance = d; }
+    }
+    return best;
+  }
+
+`);
+  return src;
+}
+
+function uiSource(src, game) {
+  // 從預覽版回到同一套大廳，單檔版和正式版則回正式大廳。
+  if (!src.includes("label: '更多遊戲'")) {
+    const line = "      { label: '讀取存檔', act: () => slotMenu(false) },";
+    if (!src.includes(line)) throw Error(game + ' 找不到標題選單');
+    src = src.replace(line, () => line + `
+      { label: '更多遊戲', act: () => {
+        location.href = location.pathname.includes('/${game}/preview/')
+          ? '../../games/preview/index.html' : 'https://jasonchuang.github.io/AddContacts/games/';
+      } },`);
+  }
+  // 沿用三國已測過的表格排序、行動狀態及輸入法處理。六款原作以訊息框回報原因。
+  const table = section(ui, '  function tableWin(', '  // 數值輸入').replace('toast(r.why); ', '');
+  src = swap(src, '  function tableWin(', '  // 數值輸入', table);
+  src = src.replace(/tableWin\('我方武將',.*?\{ (?:roster: true, )?width: 1040, x: 120, maxH: \d+ \}/,
+    line => line.slice(0, line.lastIndexOf('{')) + '{ roster: true, width: 1040, x: 120, maxH: 475 }');
+  if (!src.includes('roster: true')) throw Error(game + ' 找不到武將名冊');
+  const marker = '  // 系列地圖控制';
+  return swap(src, src.includes(marker) ? marker : '  function renderMap() {', '\n  }\n\n  // 每月金收支', `${marker}
+  const mapOptions = (${mapControls})(h, store, $('map-win'), '${game}.roads', renderMap);
+  function renderMap() {
+    MV.render($('map'), S, { selected, hovered, targets: attackTargets(), blink, color, player: S.player, ...mapOptions(S) });`);
+}
+
+function styleSource(src) {
+  const begin = '/* 系列地圖與名冊 */', end = '/* 系列介面結束 */';
+  const style = [begin, section(css, '/* 武將名冊 */', 'body.mobile .roster-tools'), read('strategy.css').trim(), end].join('\n');
+  if (src.includes(begin)) return swap(src, begin, end, style.slice(0, -end.length));
+  return src.trimEnd() + '\n' + style + '\n';
+}
+function preview(html, game) {
+  for (const [file, transform] of [['mapview', mapSource], ['ui', uiSource]]) {
+    const block = section(html, '/* js/' + file + '.js */', '</script>');
+    html = html.replace(block, () => transform(block, game));
+  }
+  if (!html.includes('<style>')) throw Error(game + ' 找不到樣式表');
+  return html.replace(/<style>([\s\S]*?)<\/style>/, (_, style) => '<style>' + styleSource(style) + '</style>')
+    .replace(/>預覽版 \d{4}\/\d+\/\d+\s+\d+:\d+<\/div>/, '>系列預覽版</div>');
+}
+module.exports = { preview, mapSource, uiSource, styleSource };

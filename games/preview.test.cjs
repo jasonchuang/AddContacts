@@ -13,14 +13,102 @@ const shots = path.resolve(__dirname, '../sangoku/test/e2e-shots');
 const scenario = { taiwan: '鄭成功攻台' };
 const events = { sanguo:'locusts', chuhan:'shaqiu', zhanguo:'shangdang', minguo:'wuchang', kangzhan:'mukden', mingmo:'busan', taiwan:'luermen' };
 
-async function checkBattle(p, game, shot) {
-  const modern = ['kangzhan', 'minguo'].includes(game);
+async function finishOpening(p) {
   for (let i = 0; i < 55; i++) {
     if (await p.locator('#status .endturn:enabled').count() && !await p.locator('.scene:visible, #layer .win:visible').count()) break;
     await p.keyboard.press(await p.locator('.scene:visible').count() ? 'Escape' : 'Enter');
     await p.waitForTimeout(300);
   }
   await p.locator('.scene:visible').waitFor({ state: 'hidden' });
+}
+
+async function checkStrategy(p, game, shot) {
+  const roads = p.locator('.road-toggle');
+  await shot('map');
+  await p.click('.faction-key summary');
+  const entries = p.locator('.faction-list button');
+  assert.equal(await entries.count(), await p.evaluate(() => Object.values(TK.UI.state().factions).filter(f => f.alive).length + 1));
+  await entries.nth(1).click();
+  assert.match(await p.textContent('.faction-key summary'), /城/);
+  if (game === 'kangzhan') await shot('focus');
+  await p.click('.faction-key summary');
+  await entries.first().click();
+
+  // 取實際繪製的城名座標，確認縮放後的名牌也能選城，不假設各作有相同的世界座標。
+  const names = await p.evaluate(() => {
+    const map = document.getElementById('map'), ctx = map.getContext('2d');
+    const r = map.getBoundingClientRect(), draw = ctx.fillText, labels = [];
+    const cities = Object.values(TK.UI.state().cities);
+    ctx.fillText = function (name, x, y, ...rest) {
+      if (cities.some(c => c.name === name)) {
+        const pt = new DOMPoint(x, y).matrixTransform(ctx.getTransform());
+        labels.push([name, r.left + pt.x * r.width / map.width, r.top + pt.y * r.height / map.height]);
+      }
+      draw.call(ctx, name, x, y, ...rest);
+    };
+    try { document.querySelector('.road-toggle').click(); } finally { ctx.fillText = draw; }
+    return labels.filter(([,x,y]) => document.elementFromPoint(x,y) === map);
+  });
+  assert.equal(await roads.textContent(), '顯示道路');
+  assert.equal(await p.evaluate(g => localStorage.getItem(g + '.roads'), game), '0');
+  await roads.click();
+  const city = p.locator('#city-win .city-head .name');
+  const start = await city.textContent();
+  const dest = names.find(([name]) => name !== start);
+  const home = names.find(([name]) => name === start);
+  assert.ok(home && dest, game + ' 找不到城名 ' + start);
+  for (const [name,x,y] of [dest, home]) {
+    await p.mouse.click(x,y);
+    assert.equal(await city.textContent(), name);
+    assert.ok(await p.evaluate(() => ['#status', '#city-win .mixrow'].every(sel => {
+      const el = document.querySelector(sel);
+      return el.scrollWidth <= el.clientWidth + 1;
+    })), game + ' 狀態列或兵種超出邊界');
+  }
+  await p.click('#cmd-win li:has-text("情報")');
+  await p.click('#layer li:has-text("我方武將")');
+  const input = p.locator('.roster-tools input');
+  const first = await p.locator('.roster td .gname').first().textContent();
+  const who = first.replace('★', '').trim();
+  await input.fill('不存在的姓名');
+  assert.ok(await p.locator('.roster .empty-list').isVisible());
+  await input.fill(start);
+  await p.selectOption('.roster-tools select', { label: '未行動' });
+  await p.locator('.roster th').nth(1).click();
+  const expected = await p.evaluate(name => {
+    const s = TK.UI.state();
+    return Object.values(s.generals).filter(g => g.faction === s.player && g.status === 'active' && !g.acted
+      && [g.city, g.name, g.skill].some(v => v && v.includes(name))).map(g => g.lead).sort((a,b) => b-a);
+  }, start);
+  const leads = await p.locator('.roster td:nth-child(2) b').allTextContents();
+  assert.deepEqual(leads.map(Number), expected);
+  await shot('roster');
+  await p.click('.roster-tools button');
+  await input.fill(who);
+  await input.press('Enter');
+  await p.waitForSelector('.detail');
+  assert.ok((await p.locator('#layer .win.pop').last().innerText()).includes(who));
+  for (let i = 0; i < 3; i++) await p.keyboard.press('Escape');
+  await p.click('#status button:has-text("存檔")');
+  await p.click('#layer li:has-text("存檔 1")');
+  assert.ok(await p.evaluate(g => JSON.parse(localStorage.getItem(g + '.slot1.v1')).player === TK.UI.state().player, game));
+  const oldState = await p.evaluateHandle(() => TK.UI.state());
+  await p.click('#status button:has-text("讀檔")');
+  await p.click('#layer li:has-text("存檔 1")');
+  await p.waitForSelector('#status .endturn:enabled');
+  // 讀檔時會選取君主駐地，開場事件可能已讓君主移往別城（例如鄭成功到澎湖）。
+  assert.ok(await p.evaluate(old => {
+    const s = TK.UI.state();
+    return old !== s && s.player === old.player && s.year === old.year && s.month === old.month
+      && JSON.stringify(s.cities) === JSON.stringify(old.cities);
+  }, oldState));
+  await oldState.dispose();
+  await p.mouse.click(home[1], home[2]);
+  assert.equal(await city.textContent(), start);
+}
+
+async function checkBattle(p, game, shot) {
+  const modern = ['kangzhan', 'minguo'].includes(game);
   if (game === 'taiwan') {
     await p.locator('#cmd-win li:has-text("出征")').first().click();
     await p.locator('#layer tr:has(td):has-text("泉州")').first().click();
@@ -110,11 +198,9 @@ async function check(browser, width) {
     const shot = name => p.screenshot({ path: path.join(shots, game + '-' + name + '-' + width + '.jpg'), quality: 89 });
     try {
       await p.goto(url);
-      if (game === 'sanguo') {
-        await p.locator('.title-menu li:has-text("更多遊戲")').click();
-        await p.waitForURL(hub);
-        await p.goto(url);
-      }
+      await p.locator('.title-menu li:has-text("更多遊戲")').click();
+      await p.waitForURL(hub);
+      await p.goto(url);
       await p.locator('.title-menu li:has-text("新遊戲")').click();
       if (looks[game]) await laterRulers(p, shot);
       await (scenario[game] ? p.locator('.scard', { hasText: scenario[game] }) : p.locator('.scard')).first().click();
@@ -161,7 +247,11 @@ async function check(browser, width) {
       }
       await p.waitForTimeout(1600);
       await shot('opening');
-      if (['mingmo','taiwan','kangzhan','minguo'].includes(game)) await checkBattle(p, game, shot);
+      if (game !== 'sanguo') {
+        await finishOpening(p);
+        if (width === 1280) await checkStrategy(p, game, shot);
+        if (['mingmo','taiwan','kangzhan','minguo'].includes(game)) await checkBattle(p, game, shot);
+      }
       assert.deepEqual(errors, []);
       console.log('通過', game, width, faces.length, '個君主', names.length, '套人物圖');
     } catch (e) {

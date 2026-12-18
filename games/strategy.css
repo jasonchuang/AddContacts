@@ -1,0 +1,40 @@
+.map-tools {
+  position:absolute; left:9px; top:9px; display:flex; gap:5px; align-items:flex-start;
+  font: 15px/1.4 Body, serif; color:#fff1d2; z-index:2;
+}
+.map-tools button, .faction-key summary {
+  background:#352b22ee; color:inherit; font:inherit; border:1px solid #cfab68;
+  border-radius:6px; padding:4px 10px; cursor:pointer; box-shadow:0 2px 4px #2a211739;
+}
+.map-tools button:hover, .map-tools summary:hover, .faction-key[open] summary { background:#70432c; }
+.faction-key summary { list-style:none; }
+.faction-key summary::after { content:' ▾'; color:#ffd788; }
+.faction-key[open] summary::after { content:' ▴'; }
+.faction-key i { display:inline-block; width:10px; height:10px; margin:0 9px 0 2px; transform:rotate(45deg); border:1px solid #fff3cf; }
+.faction-list {
+  display:grid; position:absolute; left:0; top:calc(100% + 4px); background:#fcf3dd;
+  max-height:min(415px,45vh); overflow:auto; padding:5px; min-width:184px;
+  color:#382b20; border:1px solid #987b51; border-radius:6px; box-shadow:0 4px 16px #23160852;
+}
+.faction-list button { background:transparent; text-align:left; white-space:nowrap; border:none; box-shadow:none; padding:6px 9px; }
+.faction-list button:hover { background:#ecdcba; }
+.faction-list button[aria-pressed=true] { background:#813723; color:#fff3d6; }
+.roster-tools button { padding:6px 12px; font:16px Body; border:1px solid #b9a27a; border-radius:6px; background:#fffcf2; color:var(--ink); cursor:pointer; }
+.roster-tools button:hover { background:#f3e6c6; }
+.grid .sortable { cursor:pointer; }
+.grid .sarrow { font-size:11px; }
+.roster-tools { flex-wrap:wrap; }
+body.mobile .roster-tools input { flex:1 0 42%; }
+body.mobile .map-tools { font-size:12px; top:4px; left:4px; }
+body.mobile .map-tools summary, body.mobile .road-toggle { padding:2px 6px; }
+body.mobile .faction-list { max-height:150px; }
+/* 長勢力名、城市提示與五兵種編制都要留在原面板內。 */
+body:not(.mobile) #status { gap:8px; padding:0 10px; }
+body:not(.mobile) #status .chips { min-width:0; flex-wrap:wrap; gap:2px 5px; max-height:54px; overflow:hidden; }
+body:not(.mobile) #status .chip-s { overflow:hidden; text-overflow:ellipsis; line-height:21px; }
+body:not(.mobile) #status .resources { gap:9px; }
+body:not(.mobile) #status .tb { flex-shrink:0; }
+body:not(.mobile) #city-win .mixrow { flex-wrap:wrap; gap:4px; }
+body:not(.mobile) #city-win .mixchip { gap:2px; padding:2px 5px; white-space:nowrap; }
+body:not(.mobile) #city-win .mixchip b { margin-left:0; }
+body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }

@@ -9,6 +9,7 @@ const looks = require('./art/looks.json');
 const frames = require('./art/photo-frames.json');
 const crops = require('./art/raw/crops.json');
 const arrangeField = require('./battle.cjs');
+const strategy = require('./strategy.cjs');
 
 const [tree, game] = process.argv.slice(2);
 if (!tree || !game) { console.error('用法：node games/port.cjs <分支工作目錄> <遊戲>'); process.exit(1); }
@@ -54,7 +55,13 @@ css = block(css, '/* 系列美術：開場焦點 */', '/* 開場焦點結束 */'
 css = block(css, '/* 系列美術：戰場 */', '/* 戰場結束 */', battle
   // 海面圖網址由程式依 TK.SCENE_FILES.coast 填入 --coast（單檔版沒有外部圖檔時只剩漸層）
   ? read(path.join(__dirname, 'art/battle.css')).replace('url("scenes/coast.jpg")', 'var(--coast, none)') : '');
-write(path.join(root, 'style.css'), css);
+write(path.join(root, 'style.css'), strategy.styleSource(css));
+
+// 保留各款的地形與兵種，移植系列地圖控制及武將名冊。
+for (const [file, transform] of [['mapview', strategy.mapSource], ['ui', strategy.uiSource]]) {
+  const src = path.join(root, 'js', file + '.js');
+  write(src, transform(read(src), game));
+}
 
 // 3) 戰場：海岸船隊與近代廠房城防
 if (battle) {

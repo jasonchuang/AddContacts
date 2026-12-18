@@ -6,6 +6,7 @@ const looks = require('./art/looks.json');
 const crops = require('./art/raw/crops.json');
 const frames = require('./art/photo-frames.json');
 const arrangeField = require('./battle.cjs');
+const strategy = require('./strategy.cjs');
 const versions = {};
 const docs = path.resolve(__dirname, '../docs');
 const scenes = path.resolve(__dirname, '../sangoku/scenes');
@@ -47,7 +48,8 @@ const covers = { sanguo: 'scenes/chibi_fire.jpg?v=' + hash(fs.readFileSync(path.
 for (const [game, [event, base]] of Object.entries(openings)) {
   const dir = path.join(docs, game, 'preview');
   const index = path.join(dir, 'index.html');
-  let html = read(index);
+  const original = read(index);
+  let html = strategy.preview(original, game);
   // 已用 games/port.cjs 移植進原始碼的遊戲：預覽版本身就有新美術，只取封面，不再事後修補
   if (html.includes('/* portraits/looks.js */') || html.includes('/* 系列戰場 */')) {
     const m = html.match(/TK\.SCENE_FILES = (\{[^\n]*?\});/);
@@ -55,6 +57,7 @@ for (const [game, [event, base]] of Object.entries(openings)) {
     if (!files[event]) throw new Error(game + ' 的預覽版缺少開場圖 ' + event);
     covers[game] = files[event];
     versions[game] = hash(html);
+    if (original !== html) fs.writeFileSync(index, html);
     continue;
   }
   html = html.replace(/>預覽版 \d{4}\/\d+\/\d+\s+\d+:\d+<\/div>/, '>美術預覽版</div>');
@@ -119,7 +122,7 @@ const target = path.join(hub, 'preview');
 fs.mkdirSync(target, { recursive: true });
 let page = read(path.join(hub, 'index.html'))
   .replace('<title>', '<title>【預覽】')
-  .replace('原創回合制策略遊戲。選一個時代開始，自動存檔各自保存。', '美術預覽版　｜　選擇時代，體驗新的開場。')
+  .replace('原創回合制策略遊戲。選一個時代開始，自動存檔各自保存。', '系列預覽版　｜　選擇時代，試用新地圖與武將搜尋。')
   .replace('「預覽版」是開發中的最新內容，可能還在調整。', '本頁為預覽版，遊戲與正式版共用自動存檔。')
   .replace('minmax(320px, 1fr)', 'minmax(min(100%, 320px), 1fr)')
   .replace(/const VER = '[^']+'/, "const VER = '" + hash(JSON.stringify([covers, versions])) + "'")
