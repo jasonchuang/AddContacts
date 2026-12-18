@@ -188,6 +188,21 @@
       鐵壁: { def: 1.3 }, 巧變: { atk: 1.08, def: 1.08, ambush: 0.1 }, 抬櫬: { atk: 1.12, duel: 4 }, 陷陣: { atk: 1.2 },
       勇將: { atk: 1.08, duel: 4 }, 不屈: { sturdy: 0.2 },
     },
+    // ---------- 寶物（誰持有寫在 js/treasures.js；效果鍵與特技相同，和特技一起計算）----------
+    treasures: {
+      方天畫戟: { duel: 8, atk: 1.05 }, 青龍偃月刀: { duel: 7, atk: 1.05 }, 丈八蛇矛: { duel: 7, awe: 0.03 },
+      雌雄一對劍: { duel: 3, recruit: 0.05 }, 古錠刀: { duel: 4, atk: 1.05 }, 倚天劍: { duel: 3, atk: 1.05 },
+      青釭劍: { duel: 5 }, 雙鐵戟: { duel: 5, def: 1.05 }, 鳳嘴刀: { duel: 5 },
+      赤兔馬: { duel: 4, escape: 1, rush: 0.15 }, 的盧: { duel: 2, escape: 1 }, 絕影: { escape: 1, rush: 0.1 }, 白馬: { charge: 0.2 },
+      孫子兵法: { scheme: 0.1, ambush: 0.1 }, 孟德新書: { scheme: 0.08, atk: 1.03 }, 太平要術: { scheme: 0.1, fire: 0.1 },
+      兵法二十四篇: { scheme: 0.1, def: 1.05 }, 傳國玉璽: { recruit: 0.1, gov: 1.1 },
+    },
+    treasure: {
+      searchBase: 0.15,        // 搜索時找到城中無主寶物的基本機率
+      searchIntDiv: 400,       // 再加上 智略/此值（智略 100 → +25%）
+      rewardLoyalty: 25,       // 賞賜寶物時忠誠上升
+      aiGiveBelow: 75,         // 電腦君主把寶物賞給忠誠低於此值的武將
+    },
     // ---------- 世界：隨機事件、包圍網、犒賞 ----------
     world: {
       randomChance: 0.3,       // 每月發生一件地方隨機事件的機率

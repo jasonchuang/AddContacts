@@ -81,15 +81,15 @@
     { id: 'minguo', name: '民國 群雄並起', path: '../../minguo/preview/', key: 'minguo.auto.v1', cover: '../../minguo/preview/scenes/wuchang.jpg?v=3945512f', era: '1911–1928',
       desc: '武昌起義推翻滿清、孫中山建立中華民國；袁世凱稱帝之後，北洋各系與南方政府分合爭戰，直到北伐統一。',
       scen: ['辛亥革命', '護國戰爭', '府院之爭', '直皖戰爭', '直奉大戰', '國民革命軍北伐', '東北易幟'] },
-    { id: 'kangzhan', name: '烽火 十四年', path: '../../kangzhan/preview/', key: 'kangzhan.auto.v1', cover: '../../kangzhan/preview/scenes/mukden.svg?v=308a5e29', era: '1931–1945',
+    { id: 'kangzhan', name: '烽火 十四年', path: '../../kangzhan/preview/', key: 'kangzhan.auto.v1', cover: '../../kangzhan/preview/scenes/mukden.jpg?v=78587056', era: '1931–1945',
       desc: '從九一八事變到抗戰勝利，十四年的烽火與堅持。',
       scen: ['九一八事變', '長城抗戰', '西安事變', '七七事變', '台兒莊與武漢', '相持階段'] },
     { id: 'mingmo', name: '明末 天下', path: '../../mingmo/preview/', key: 'mingmo.auto.v1', cover: '../../mingmo/preview/scenes/busan.jpg?v=f7c05043', era: '1592–1683',
       desc: '豐臣秀吉出兵朝鮮、李舜臣與明軍東征；努爾哈赤崛起，薩爾滸、寧遠、松錦；李自成攻破北京、吳三桂衝冠一怒，直到三藩之亂。',
       scen: ['壬辰倭亂', '後金建國', '薩爾滸之戰', '寧遠之戰', '己巳之變', '松錦之戰', '甲申之變', '三藩之亂'] },
-    { id: 'taiwan', name: '台灣 風雲', path: '../../taiwan/preview/', key: 'taiwan.auto.v1', cover: '../../taiwan/preview/scenes/luermen.jpg?v=f1d62b9d', era: '1661–1930',
-      desc: '鄭成功渡海、施琅攻澎湖、林爽文起事、牡丹社事件、乙未年的台灣民主國、霧社事件，還有義賊廖添丁。',
-      scen: ['鄭成功攻台', '澎湖海戰', '林爽文事件', '牡丹社事件', '乙未戰爭', '霧社事件'] },
+    { id: 'taiwan', name: '台灣 風雲', path: '../../taiwan/preview/', key: 'taiwan.auto.v1', cover: '../../taiwan/preview/scenes/luermen.jpg?v=f1d62b9d', era: '1626–1930',
+      desc: '荷蘭與西班牙爭台、鄭成功渡海、施琅攻澎湖、林爽文起事、牡丹社事件、清法戰爭的滬尾之役、乙未年的台灣民主國、霧社事件，還有義賊廖添丁。開港通商、建鐵路電報，收集古蹟圖鑑。',
+      scen: ['荷西爭台', '鄭成功攻台', '澎湖海戰', '林爽文事件', '牡丹社事件', '清法戰爭', '乙未戰爭', '霧社事件'] },
   ];
   // 讀自動存檔（同一網域，各遊戲的存檔都讀得到）
   function saveInfo(key) {
@@ -101,7 +101,7 @@
     } catch (e) { return ''; }
   }
   // 版本號：每次發布改一下，網址不同就不會讀到瀏覽器裡的舊版快取
-  const VER = 'fd9f49da';
+  const VER = '0aa84347';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   document.getElementById('list').innerHTML = GAMES.map((g) => {
     const sv = saveInfo(g.key);

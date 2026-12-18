@@ -48,6 +48,15 @@ for (const [game, [event, base]] of Object.entries(openings)) {
   const dir = path.join(docs, game, 'preview');
   const index = path.join(dir, 'index.html');
   let html = read(index);
+  // 已用 games/port.cjs 移植進原始碼的遊戲：預覽版本身就有新美術，只取封面，不再事後修補
+  if (html.includes('/* portraits/looks.js */') || html.includes('/* 系列戰場 */')) {
+    const m = html.match(/TK\.SCENE_FILES = (\{[^\n]*?\});/);
+    const files = m ? JSON.parse(m[1]) : {};
+    if (!files[event]) throw new Error(game + ' 的預覽版缺少開場圖 ' + event);
+    covers[game] = files[event];
+    versions[game] = hash(html);
+    continue;
+  }
   html = html.replace(/>預覽版 \d{4}\/\d+\/\d+\s+\d+:\d+<\/div>/, '>美術預覽版</div>');
   // 直式畫面優先保留燭火、城樓或帆船，避免畫面中央的柱子佔滿螢幕。
   const focus = { chuhan: 77, minguo: 33, taiwan: 38 }[game];
@@ -90,7 +99,10 @@ for (const [game, [event, base]] of Object.entries(openings)) {
   }
   if (['mingmo', 'taiwan', 'minguo', 'kangzhan'].includes(game)) {
     const modern = game === 'minguo' || game === 'kangzhan';
-    const css = read(path.join(__dirname, 'art/battle.css'));
+    // 海面圖：每款遊戲各自複製一份到自己的 scenes/，不跨資料夾讀三國的檔案
+    const coast = fs.readFileSync(path.join(scenes, 'baima.jpg'));
+    fs.writeFileSync(path.join(dir, 'scenes/coast.jpg'), coast);
+    const css = read(path.join(__dirname, 'art/battle.css')).replace('url("scenes/coast.jpg")', `url("scenes/coast.jpg?v=${hash(coast)}")`);
     html = html.replace(/<style id="series-battle">[\s\S]*?<\/style>\n/, '')
       .replace(/\/\* 系列戰場 \*\/[\s\S]*?\/\* 戰場結束 \*\/\n/, '');
     html = replace(html, /<\/head>/, () => '<style id="series-battle">\n' + css + '</style>\n</head>');

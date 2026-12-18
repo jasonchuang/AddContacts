@@ -88,6 +88,8 @@
     for (const f of sc.factions) s.factions[f.id] = Object.assign({ alive: true }, f);
     for (const c of sc.cities) { s.cities[c.id] = c; mixOf(c); }
     for (const g of sc.generals) s.generals[g.id] = Object.assign({ acted: false, formerFaction: null, skill: (TK.SKILL_OF || {})[g.name] || null }, g);
+    // 寶物：依劇本分給持有人，沒人持有的留在城中
+    if (TK.Treasures) { TK.Treasures.place(s, sc.id || '190', sc.year); s.itemsSet = true; }
     // 開局各勢力自動任命軍師（智略最高的非君主武將），新手一開始就有勝算估計與獻策
     for (const f of Object.values(s.factions)) {
       if (f.strategist) continue;
@@ -333,6 +335,8 @@
     if (!s.stats) s.stats = { startYear: s.year, startMonth: s.month, peakCities: 0, partial: true };
     // 舊存檔沒有特技欄位
     if (!s.skillsSet) { for (const g of Object.values(s.generals)) if (g.skill === undefined) g.skill = (TK.SKILL_OF || {})[g.name] || null; s.skillsSet = true; }
+    // 舊存檔沒有寶物
+    if (TK.Treasures) TK.Treasures.ensure(s);
   }
 
   // 回傳 {ok, msg}
@@ -393,6 +397,11 @@
       }
       case 'search': {
         g.acted = true;
+        const found = TK.Treasures && TK.Treasures.search(s, g, city);
+        if (found) {
+          if (fid !== s.player) addLog(s, `${factionName(s, fid)}的${g.name}在${city.name}找到了寶物「${found}」。`, 'info', [fid]);
+          return ok(`${g.name}在${city.name}找到了寶物「${found}」！`);
+        }
         const hidden = generalsIn(s, city.id, (x) => x.status === 'free' && x.hidden);
         if (hidden.length && rand(s) < 0.25 + g.int / 200) {
           const f = pick(s, hidden);
@@ -504,6 +513,17 @@
       }
       case 'reward': {
         const t = s.generals[cmd.target];
+        if (cmd.item) {
+          // 賞賜寶物：君主把自己持有的寶物送給部下（不限同城、不花金）
+          const lord = s.generals[s.factions[fid].ruler];
+          if (!t || t.faction !== fid || t.status !== 'active' || t.ruler) return fail('找不到武將');
+          if (!lord || !(lord.items || []).includes(cmd.item)) return fail('君主沒有這件寶物');
+          TK.Treasures.give(s, cmd.item, t);
+          const gain = Math.min(100, t.loyalty + T.treasure.rewardLoyalty) - t.loyalty;
+          t.loyalty += gain;
+          if (fid !== s.player) addLog(s, `${lord.name}把${cmd.item}賜給了${t.name}。`, 'info', [fid]);
+          return ok(`把${cmd.item}賜給${t.name}，忠誠 +${gain}`);
+        }
         if (!t || t.faction !== fid || t.city !== city.id || t.status !== 'active') return fail('找不到武將');
         if (t.ruler) return fail('不能賞賜君主');
         if (city.gold < 100) return fail('金不足');
@@ -601,7 +621,11 @@
 
   // ---------- 戰鬥 ----------
   // ---------- 特技 ----------
-  function skillOf(g) { return g && g.skill && T.skills[g.skill] ? T.skills[g.skill] : null; }
+  // 特技＋寶物（js/treasures.js）的合計效果
+  function skillOf(g) {
+    const base = g && g.skill && T.skills[g.skill] ? T.skills[g.skill] : null;
+    return TK.Treasures && g && g.items && g.items.length ? TK.Treasures.perks(g, base) : base;
+  }
   // 一方出陣武將的特技合計：倍率取最高，機率相加（有上限）
   function sideSkills(gens) {
     const out = { atk: 1, def: 1, scheme: 0, fire: 0, ambush: 0, flood: 0, awe: 0, charge: 0, volley: 0, rush: 0, sturdy: 0, who: {} };
@@ -614,8 +638,8 @@
     return out;
   }
   // 特技說明（由數值產生）
-  function skillDesc(name) {
-    const k = T.skills[name];
+  function skillDesc(name) { return skillDescOf(T.skills[name]); }
+  function skillDescOf(k) {
     if (!k) return '';
     const pct = (v) => Math.round(v * 100) + '%';
     const p = [];
@@ -810,12 +834,16 @@
     const d = duel(s, ahero, dhero);
     const winner = d.winner === 'a' ? ahero : dhero, loser = d.winner === 'a' ? dhero : ahero;
     ctx.lines.push(`單挑！${ahero.name} 對 ${dhero.name}，${d.bouts.length}回合後${winner.name}擊退了${loser.name}`);
+    // 寶物演出：勝方的兵器或名馬
+    const gear = (winner.items || []).filter((n) => TK.Treasures && ['weapon', 'horse'].includes((TK.Treasures.BY[n] || {}).kind));
+    const gearText = gear.length ? gear.map((n) => TK.Treasures.BY[n].kind === 'horse' ? `${n}一躍而出` : `${winner.name}的${n}寒光逼人`).join('，') + '！' : '';
+    if (gearText) ctx.lines.push(gearText);
     // 勝方士氣大振，敗方軍心動搖
     if (d.winner === 'a') D.troops = Math.round(D.troops * (1 - T.duel.moraleLoss));
     else A.troops = Math.round(A.troops * (1 - T.duel.moraleLoss));
     if (ahero.faction === s.player) stat(s, s.player, d.winner === 'a' ? 'duelWin' : 'duelLose');
     else if (dhero.faction === s.player) stat(s, s.player, d.winner === 'd' ? 'duelWin' : 'duelLose');
-    ctx.frames.push({ a: A.troops, d: D.troops, ev: `${ahero.name} 對 ${dhero.name}，${winner.name}勝！`, kind: 'duel', duel: [ahero.name, dhero.name], winner: d.winner, bouts: d.bouts });
+    ctx.frames.push({ a: A.troops, d: D.troops, ev: `${ahero.name} 對 ${dhero.name}，${winner.name}勝！${gearText}`, kind: 'duel', duel: [ahero.name, dhero.name], winner: d.winner, bouts: d.bouts });
   }
 
   // 進行一回合；回傳本回合新增的 frames
@@ -992,6 +1020,7 @@
           g.formerFaction = oldOwner;
           g.faction = null;
           lines.push(`${g.name}被俘`);
+          if (TK.Treasures) TK.Treasures.seize(s, g, atk.faction, city.id, lines);
         }
       }
     }
@@ -1110,10 +1139,13 @@
     const f = s.factions[fid];
     if (!f || !f.alive) return;
     const old = s.generals[f.ruler];
+    const oldCity = old && old.city;
     if (old) { old.status = 'dead'; old.ruler = false; old.city = null; addLog(s, why || `${old.name}去世了。`, 'major', [fid]); }
     const act = (g) => g && g.status === 'active' && g.faction === fid;
     let heir = (f.heirs || []).map((n) => s.generals[n]).find(act);
     if (!heir) heir = Object.values(s.generals).filter(act).sort((a, b) => b.cha - a.cha)[0];
+    // 寶物傳給繼承人；沒有繼承人就留在城中
+    if (old && TK.Treasures) TK.Treasures.bequeath(s, old, heir, oldCity);
     if (!heir) { destroyFaction(s, fid); return; }
     heir.ruler = true;
     heir.loyalty = 100;
@@ -1173,6 +1205,7 @@
     if (s.player && s.stats) s.stats.peakCities = Math.max(s.stats.peakCities || 0, citiesOf(s, s.player).length);
     for (const fid of Object.keys(s.factions)) aiSettleRulers(s, fid);
     loyaltyTick(s);
+    if (TK.Treasures) TK.Treasures.tidy(s);
     for (const c of Object.values(s.cities)) {
       if (!c.owner) {
         // 無主城緩慢恢復守軍
@@ -1244,7 +1277,7 @@
 
   TK.Engine = {
     duel,
-    destroyFaction, DIFFICULTY, diff, tradeQuote, stat, report, skillOf, skillDesc, sideSkills, terrainOf, tacticChance, tacticHit, battleOffer, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
+    destroyFaction, DIFFICULTY, diff, tradeQuote, stat, report, skillOf, skillDesc, skillDescOf, sideSkills, terrainOf, tacticChance, tacticHit, battleOffer, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
     MAX, DEV, newGame, reinforcePlan, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, poachChance, poachCost, freeHint, underdogTick, feastCost, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
     maxDraft, recruitChance, powerOf, rand, rint, pick, clamp,

@@ -2,7 +2,7 @@
 'use strict';
 const assert = require('assert');
 const path = require('path');
-for (const f of ['tuning.js', 'data.js', 'scenarios.js', 'engine.js', 'ai.js', 'diplomacy.js', 'events.js', 'hegemony.js', 'emperor.js', 'bios.js']) require(path.join(__dirname, '..', 'js', f));
+for (const f of ['tuning.js', 'data.js', 'scenarios.js', 'engine.js', 'ai.js', 'diplomacy.js', 'events.js', 'hegemony.js', 'emperor.js', 'treasures.js', 'bios.js']) require(path.join(__dirname, '..', 'js', f));
 const { Engine: E } = globalThis.TK;
 
 let passed = 0;
@@ -1168,6 +1168,92 @@ test('送禮：花金糧提高友好度，對方收到禮物；交戰中不能�
   assert(D.chance(s, 'cao', 'liu', 'alliance', s.generals['曹操']) >= p0, '友好度提高後同盟較容易');
   D.setState(s, 'cao', 'dong', 'war');
   assert(!E.exec(s, 'cao', { type: 'diplo', action: 'gift', target: 'dong', general: '曹仁', gold: 100, food: 0 }).ok, '交戰中不能送禮');
+});
+
+// ---------- 寶物（#31） ----------
+test('寶物：190 呂布持有方天畫戟與赤兔馬，關羽有青龍偃月刀；傳國玉璽在洛陽無人持有；每件寶物都有加成數值', () => {
+  const TR = globalThis.TK.Treasures;
+  const s = E.newGame('cao', 1);
+  assert.deepStrictEqual(s.generals['呂布'].items.slice().sort(), ['方天畫戟', '赤兔馬'].sort());
+  assert(s.generals['關羽'].items.includes('青龍偃月刀'));
+  assert.strictEqual(TR.holderOf(s, '傳國玉璽'), null);
+  assert.strictEqual(TR.placeOf(s, '傳國玉璽'), '洛陽');
+  for (const t of TR.LIST) assert(Object.keys(globalThis.TK.TUNING.treasures[t.name] || {}).length, `${t.name} 沒有加成`);
+  for (const n of Object.keys(globalThis.TK.TUNING.treasures)) assert(TR.BY[n], `tuning.js 的 ${n} 不在寶物清單`);
+});
+
+test('寶物：每個劇本每件寶物最多只在一處；184 年赤兔馬在董卓手上，董卓進京事件後歸呂布', () => {
+  const T = globalThis.TK, TR = T.Treasures;
+  for (const sc of T.SCENARIOS) {
+    const s = withScenario(sc.id, () => E.newGame(sc.factions[0].id, 1));
+    for (const t of TR.LIST) {
+      const n = Object.values(s.generals).filter((g) => (g.items || []).includes(t.name)).length + (TR.placeOf(s, t.name) ? 1 : 0);
+      assert(n <= 1, `${sc.id} ${t.name} 出現 ${n} 次`);
+    }
+  }
+  const s = withScenario('184', () => E.newGame('han', 1));
+  assert.strictEqual(TR.holderOf(s, '赤兔馬').name, '董卓');
+  const ev = T.scenarioById('184').events.find((e) => e.id === 'dong_enters');
+  for (const e of ev.effects) T.Events.apply(s, e);
+  assert.strictEqual(TR.holderOf(s, '赤兔馬').name, '呂布');
+});
+
+test('寶物：兵器與名馬加到單挑武力（與特技合計），名馬讓城破時必定突圍', () => {
+  const s = E.newGame('cao', 1);
+  const lu = s.generals['呂布'], k = E.skillOf(lu), T = globalThis.TK.TUNING;
+  assert.strictEqual(k.duel, T.skills[lu.skill].duel + T.treasures.方天畫戟.duel + T.treasures.赤兔馬.duel);
+  assert.strictEqual(k.escape, 1);
+  assert(Math.abs(k.atk - T.skills[lu.skill].atk * T.treasures.方天畫戟.atk) < 1e-9);
+  // 特技表本身不被改動
+  assert.strictEqual(T.skills[lu.skill].duel, 10);
+  // 沒有特技也沒有寶物的武將
+  const plain = Object.values(s.generals).find((g) => !g.skill && !(g.items || []).length);
+  assert.strictEqual(E.skillOf(plain), null);
+});
+
+test('寶物：被俘時歸對方君主；君主可以把寶物賞給部下（忠誠上升）；君主去世傳給繼承人', () => {
+  const TR = globalThis.TK.Treasures, T = globalThis.TK.TUNING;
+  const s = E.newGame('cao', 1);
+  const lu = s.generals['呂布'], lines = [];
+  Object.assign(lu, { status: 'prisoner', faction: null, formerFaction: 'dong' });
+  TR.seize(s, lu, 'cao', lu.city, lines);
+  assert(!lu.items.length);
+  assert(s.generals['曹操'].items.includes('赤兔馬') && s.generals['曹操'].items.includes('方天畫戟'));
+  assert(lines.some((l) => l.includes('赤兔馬')));
+  // 賞賜寶物（不同城也可以）
+  const xu = s.generals['夏侯惇'];
+  xu.loyalty = 60;
+  const r = E.exec(s, 'cao', { type: 'reward', city: s.generals['曹操'].city, target: xu.id, item: '赤兔馬' });
+  assert(r.ok, r.msg);
+  assert(xu.items.includes('赤兔馬') && !s.generals['曹操'].items.includes('赤兔馬'));
+  assert.strictEqual(xu.loyalty, 60 + T.treasure.rewardLoyalty);
+  assert(!E.exec(s, 'cao', { type: 'reward', city: s.generals['曹操'].city, target: xu.id, item: '赤兔馬' }).ok, '君主已經沒有赤兔馬');
+  // 君主去世：寶物傳給繼承人
+  const sun = s.generals['孫堅'];
+  assert(sun.items.includes('古錠刀'));
+  E.rulerDies(s, 'sun');
+  const heir = s.generals[s.factions.sun.ruler];
+  assert(heir.items.includes('古錠刀'), '繼承人沒拿到古錠刀');
+});
+
+test('寶物：無主寶物可以在該城搜索找到；去世的人物寶物留在城中', () => {
+  const TR = globalThis.TK.Treasures;
+  const s = E.newGame('dong', 3);
+  const g = E.officers(s, '洛陽').sort((a, b) => b.int - a.int)[0];
+  let msg = '';
+  for (let i = 0; i < 60 && !TR.holderOf(s, '傳國玉璽'); i++) { g.acted = false; msg = E.exec(s, 'dong', { type: 'search', city: '洛陽', general: g.id }).msg; }
+  assert.strictEqual(TR.holderOf(s, '傳國玉璽'), g, '搜索 60 次都沒找到傳國玉璽');
+  assert(msg.includes('傳國玉璽'));
+  // 事件中去世（非君主）：寶物留在城中
+  const zf = s.generals['張飛'], city = zf.city;
+  globalThis.TK.Events.apply(s, { do: 'die', general: '張飛' });
+  assert.strictEqual(TR.placeOf(s, '丈八蛇矛'), city);
+  // 舊存檔：沒有寶物欄位時補上
+  const old = E.newGame('cao', 4);
+  for (const x of Object.values(old.generals)) delete x.items;
+  delete old.itemsSet; delete old.lostItems;
+  E.endTurn(old);
+  assert(old.generals['呂布'].items.includes('方天畫戟'));
 });
 
 test('事件背景：每個劇本事件（含抉擇後的演出）都有對應的插圖檔', () => {

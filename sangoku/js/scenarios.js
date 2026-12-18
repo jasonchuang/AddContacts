@@ -235,7 +235,7 @@
         {
           id: 'dong_enters', title: '董卓進京', art: 'capital_move',
           cond: { from: [189, 9], alive: ['dong'], after: ['shichangshi'], city_owner_not: { 洛陽: 'dong' } },
-          effects: [{ do: 'seize', city: '洛陽', faction: 'dong' }, { do: 'emperor_name', name: '漢獻帝' }, { do: 'join', general: '呂布', faction: 'dong', force: true }, { do: 'join', general: '張遼', faction: 'dong', force: true }, { do: 'die', general: '丁原' }],
+          effects: [{ do: 'seize', city: '洛陽', faction: 'dong' }, { do: 'emperor_name', name: '漢獻帝' }, { do: 'join', general: '呂布', faction: 'dong', force: true }, { do: 'treasure', item: '赤兔馬', general: '呂布' }, { do: 'join', general: '張遼', faction: 'dong', force: true }, { do: 'die', general: '丁原' }],
           lines: [['', '董卓率西涼兵趕到，在北邙山下迎回少帝，趁亂進駐洛陽。'], ['李肅', '溫侯，這匹赤兔馬日行千里，董公特命我送給你。'],
             ['', '呂布殺了義父丁原，率并州兵投靠董卓。'], ['董卓', '天子闇弱，不足以奉宗廟。我要廢少帝，立陳留王！'], ['', '陳留王劉協即位，是為漢獻帝。董卓自為相國，劍履上殿，專擅朝政。']],
         },

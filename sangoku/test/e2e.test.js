@@ -36,6 +36,8 @@ async function open(browser, base, mobile) {
   p.portraitRequests = [];
   p.on('pageerror', (e) => p.errors.push(e.message));
   p.on('response', (r) => { if (r.url().includes('/portraits/')) p.portraitRequests.push(r.status()); });
+  p.audioRequests = [];
+  p.on('response', (r) => { if (r.url().includes('/audio/')) p.audioRequests.push(r.url().replace(/^.*\/audio\//, '').replace(/\?.*$/, '')); });
   // 計算接到喇叭（AudioDestinationNode）的聲音節點數，用來確認真的有發聲
   await p.addInitScript(() => {
     window.__sounds = 0;
@@ -258,6 +260,38 @@ test('武將列傳：關羽的詳細畫面有列傳與立繪', async (b, base) =
   await ctx.close();
 });
 
+test('寶物（#31）：關羽詳細畫面有青龍偃月刀；劉備可以把的盧賞給部下；寶物圖鑑列出每件寶物的下落', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await newGame(p, '劉備軍');
+  await openGeneral(p, '關羽');
+  const items = await p.textContent('.detail .items');
+  assert(items && items.includes('青龍偃月刀') && items.includes('單挑武力'), '關羽的寶物欄不對：' + items);
+  await shot(p, '22-寶物欄');
+  await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await p.keyboard.press('Escape');
+  // 賞賜寶物：君主劉備持有的盧
+  const lordCity = await p.evaluate(() => { const S = TK.UI.state(); const c = S.generals[S.factions[S.player].ruler].city; TK.UI.selectCity(c); return c; });
+  await ui.cmd(p, '賞賜');
+  await p.click('#layer li:has-text("賞賜的盧")');
+  await p.waitForSelector('#layer table tr:has(td)');
+  await shot(p, '23-賞賜寶物');
+  const who = await p.$eval('#layer table tr:has(td) .gname', (e) => e.textContent.replace('★', '').trim());
+  await ui.pickFirstRow(p);
+  await p.waitForTimeout(400);
+  const holder = await p.evaluate(() => TK.Treasures.holderOf(TK.UI.state(), '的盧').name);
+  assert(holder === who, `的盧應該給了${who}，實際在${holder}`);
+  assert(lordCity, '找不到君主所在城');
+  // 寶物圖鑑
+  await p.click('#cmd-win li:has-text("情報")');
+  await p.click('#layer li:has-text("寶物圖鑑")');
+  await p.waitForSelector('#layer table tr:has(td)');
+  const rows = await p.$$eval('#layer table tr:has(td)', (a) => a.map((r) => r.textContent));
+  assert(rows.length === await p.evaluate(() => TK.Treasures.LIST.length), '圖鑑列數不對');
+  assert(rows.some((r) => r.includes('傳國玉璽') && r.includes('傳聞在洛陽')), '傳國玉璽的下落不對');
+  await shot(p, '24-寶物圖鑑');
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
 test('通用頭像：袁術軍的袁術用通用君主、閻象用通用文官、紀靈用通用武將，頭像都載入成功', async (b, base) => {
   const { ctx, p } = await open(b, base);
   await newGame(p, '袁術軍');
@@ -430,6 +464,11 @@ test('聲音：點擊前不啟動、點擊後音訊運作並播放標題音樂�
   s0 = await st();
   assert(s0.audio === 'running', '點擊後音訊沒有運作：' + s0.audio);
   assert(s0.music === 'title' && s0.on, '標題音樂沒有播放');
+  // 標題音樂用音檔播放；閒置時預先下載內政與戰鬥曲（只下載不解碼）
+  for (let i = 0; i < 30 && (await p.evaluate(() => TK.Music.mode())) !== 'file'; i++) await p.waitForTimeout(200);
+  assert((await p.evaluate(() => TK.Music.mode())) === 'file', '標題音樂沒有用音檔播放：' + (await p.evaluate(() => TK.Music.mode())));
+  for (let i = 0; i < 30 && !['domestic.m4a', 'battle.m4a'].every((f) => p.audioRequests.includes(f)); i++) await p.waitForTimeout(200);
+  assert(['title.m4a', 'domestic.m4a', 'battle.m4a'].every((f) => p.audioRequests.includes(f)), '沒有預先下載內政與戰鬥曲：' + p.audioRequests.join('、'));
   let n = await ui.sounds(p);
   await p.keyboard.press('ArrowDown');
   await p.waitForTimeout(200);

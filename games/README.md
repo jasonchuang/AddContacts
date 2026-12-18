@@ -24,11 +24,11 @@ node games/preview.test.cjs
 - 《楚漢》選最後一個劇本「垓下之戰」，比較劉邦、項羽和共敖的髮型與五官。
 - 《民國》和《烽火》共用 27 位照片人物，《烽火》另有 56 位。張宗昌保留原插畫。選「情報」再選「我方武將」，比較名單小頭像與點進去的半身圖。
 - 《台灣》第一劇本選鄭氏，從金門選「出征」到泉州，保留預設兵力。注意船隊與岸上士兵的位置，以及下令時水面是否被擋住。
-- 《台灣》《明末》《民國》《烽火》遇港口或船隊時會顯示水面，沿用 `docs/preview/scenes/baima.jpg` 的河面。《民國》和《烽火》的城防用磚造廠房表示。顯示邏輯在 `battle.cjs` 與 `art/battle.css`，兵力和勝負計算沿用遊戲規則。
+- 《台灣》《明末》《民國》《烽火》遇港口或船隊時會顯示水面，沿用 `sangoku/scenes/baima.jpg` 的河面（`preview.cjs` 會複製到各遊戲預覽版的 `scenes/coast.jpg`，不跨資料夾讀取）。《民國》和《烽火》的城防用磚造廠房表示。顯示邏輯在 `battle.cjs` 與 `art/battle.css`，兵力和勝負計算沿用遊戲規則。
 
 ## 場景來源
 
-六張封面共用各自的開場背景。以下皆沿用本專案已採用的場景圖，為情境示意，無法還原個別地點的實際風貌。若選定新的專屬圖，可在 `preview.cjs` 更新對應關係，避免重建時又用到原圖。
+六張封面共用各自的開場背景。武昌（民國）與釜山（明末）兩張和時代、地點不合，各分支的 `art/scene_prompts.json` 已有專屬提示詞（`wuchang`、`busan`），生成後用各分支的 `tools/import_scenes.py` 匯入，再把 `preview.cjs` 的 `openings` 改成新圖。以下皆沿用本專案已採用的場景圖，為情境示意，無法還原個別地點的實際風貌。若選定新的專屬圖，可在 `preview.cjs` 更新對應關係，避免重建時又用到原圖。
 
 | 遊戲 | 第一幕 | 預覽場景 | 來源於 sangoku/scenes |
 | --- | --- | --- | --- |
@@ -50,3 +50,7 @@ node games/preview.test.cjs
 | 張宗昌 | [兩款遊戲原有的同一張插畫](https://github.com/jasonchuang/AddContacts/blob/a836acaf2307059dce750754f73860ca8f2f2da0/kangzhan/art/raw/張宗昌.png) | 民國、烽火 |
 | 山本五十六 | [Yamamoto-Isoroku.jpg](https://commons.wikimedia.org/wiki/File:Yamamoto-Isoroku.jpg) | 烽火 |
 | 河邊正三 | [Kawabe Masakazu.jpg](https://commons.wikimedia.org/wiki/File:Kawabe_Masakazu.jpg) | 烽火 |
+
+## 移植進各遊戲分支
+
+`node games/port.cjs <分支工作目錄> <遊戲>` 把預覽版的開場圖、手機焦點、向量肖像（`portraits/looks.js`）、戰場（海岸船隊、近代廠房）與重裁的照片肖像寫進該分支的原始碼。可重複執行（每段都有標記）。移植後該分支自己的 `build.js` 就會產生同樣的畫面，不必再靠 `preview.cjs` 事後修補。

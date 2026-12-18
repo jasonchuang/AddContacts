@@ -841,9 +841,26 @@ body.mobile .battle .duel .dbody.gun .u.pose { --h: 36vw; }
 #map-win .zbtn:hover { background: #fff; }
 body.mobile #map-win .zbtn { width: 30px; height: 30px; font-size: 18px; line-height: 28px; }
 
-</style>
-<style id="opening-focus">body.mobile .scene-bg[style*="scenes/luermen."] { background-position: 38% center; }</style>
-<style id="series-battle">
+/* ---------- 台灣：時代分期、城市物產與建設、古蹟圖鑑 ---------- */
+#status .date .era { font-size: 13px; padding: 0 6px; border-radius: 4px; background: #8a5a2b; color: #fff; white-space: nowrap; }
+body.mobile #status .date .era { font-size: 11px; padding: 0 4px; }
+.ctags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.ctag { font-size: 13px; padding: 1px 8px; border-radius: 10px; border: 1px solid rgba(59, 51, 42, .25); }
+.ctag.prod { background: #eef5e4; color: #3d6b2a; }
+.ctag.bld { background: #e6edf7; color: #2f4f80; }
+.ctag.port { background: #e4f1f4; color: #1f6070; }
+.sites { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; max-height: 60vh; overflow: auto; padding: 2px; }
+.site { border: 1px solid rgba(59, 51, 42, .3); border-radius: 6px; padding: 8px 10px; background: rgba(255, 250, 238, .7); }
+.site.locked { opacity: .55; background: rgba(59, 51, 42, .06); }
+.site-name { font-family: Kai, Body; font-size: 18px; display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.site-name small { font-family: Body; font-size: 12px; color: #7a6a5a; }
+.site-era { font-size: 12px; margin: 2px 0 4px; }
+.site-text { font-size: 13px; line-height: 1.55; }
+/* 系列美術：開場焦點 */
+/* 直式畫面優先保留燭火、城樓或帆船，避免畫面中央的柱子佔滿螢幕。 */
+body.mobile .scene-bg[style*="scenes/luermen."] { background-position: 38% center; }
+/* 開場焦點結束 */
+/* 系列美術：戰場 */
 /* 指令列與海岸各有自己的空間。 */
 body:not(.mobile) .battle { top: 20px; height: 760px; }
 body.mobile .battle .orders { position: static; margin-top: 6px; }
@@ -851,7 +868,7 @@ body.mobile .battle .orders { position: static; margin-top: 6px; }
 .battlefield.coast::before {
   content: ""; position: absolute; inset: 70% 0 0;
   background: linear-gradient(#d9ba87 0, #ffffe9aa 3%, transparent 13%, #18323644),
-    url("../../preview/scenes/baima.jpg") right 61% / 120% 740% no-repeat;
+    var(--coast, none) right 61% / 120% 740% no-repeat;
   clip-path: polygon(0 4%, 14% 0, 34% 3%, 49% 1%, 74% 4%, 86% 0, 100% 3%, 100% 100%, 0 100%);
 }
 .battlefield.coast .bwall.art { bottom: 29%; height: 66%; }
@@ -906,6 +923,8 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
 .battlefield .bwall.factory .bflag::before { display: block; left: -3px; top: 0; height: 350%; width: 2px; }
 .battlefield .factory.damaged .chimney { height: 65%; }
 .battlefield .factory.damaged .shed { clip-path: polygon(0 30%,25% 12%,46% 39%,54% 22%,61% 28%,86% 0,100% 0,100% 100%,0 100%); }
+/* 戰場結束 */
+
 </style>
 </head>
 <body>
@@ -928,7 +947,7 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
           <div class="title-sub">鄭成功・施琅・林爽文・牡丹社・乙未・霧社</div>
           <div id="title-menu"></div>
         </div>
-        <div class="title-foot">滑鼠點選，或用方向鍵與 Enter</div>
+        <div class="title-foot">滑鼠點選，或用方向鍵與 Enter・Music by PeriTune (CC BY 4.0)</div>
       </section>
 
       <section id="game" class="hidden">
@@ -1029,6 +1048,31 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
       relMax: 60,              // 送禮最多把友好度提到此值
       chaBonus: 0.005,         // 使者魅力每高於 50 一點，效果 +0.5%
     },
+    // ---------- 台灣特有：通商、建設、渡台禁令、山區 ----------
+    export: {
+      perCommerce: 0.2,        // 通商收入：港口城每點商業得金
+      perProduct: 20,          // 勢力每擁有一處物產（茶、糖、樟腦），通商多得的金
+      polBonus: 0.005,         // 負責武將政務每高於 50 一點，收入 +0.5%
+    },
+    build: {
+      railway: 1500,           // 建設鐵路的花費（金）：兩座有鐵路的城之間移動不耗行動
+      telegraph: 800,          // 架設電報的花費：守城戰力加成
+      machine: 1200,           // 設立機器局的花費：可徵鳥銃兵，鳥銃兵與砲兵徵兵打折
+      minCommerce: 300,        // 商業達到此值的城才能建設
+      telegraphDefense: 1.12,  // 有電報的城，守方戰力倍率
+      machineDiscount: 0.7,    // 機器局城徵鳥銃兵、砲兵的費用倍率
+    },
+    ban: {
+      maxTroops: 5000,         // 渡台禁令期間，受禁令的勢力一次從閩南運到台澎的兵力上限
+      popGrowth: 0.5,          // 渡台禁令期間，台澎各城的人口成長倍率
+    },
+    terrain: {
+      mountainNative: 1.3,     // 原住民勢力守山區城（埔里、花蓮、卑南、恆春）時的戰力倍率
+    },
+    doctor: {
+      order: 2,                // 行醫人物（馬偕）所在的城，每月民心上升
+      pop: 0.002,              // 同上，每月人口額外成長比例
+    },
     // ---------- 登用 ----------
     recruit: {
       freeBase: 0.15, freeCha: 0.55, freeMax: 0.85,         // 在野武將：基礎＋魅力/100×係數
@@ -1122,6 +1166,18 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
     // ---------- 1930 霧社事件 ----------
     莫那魯道: [80, 88, 70, 46, 92], 達多莫那: [66, 84, 50, 36, 70], 巴索莫那: [62, 80, 48, 34, 66],
     石塚英藏: [50, 30, 66, 70, 46], 鎌田彌彥: [78, 60, 66, 52, 54], 水越幸一: [40, 30, 62, 66, 44], 鐵木瓦力斯: [60, 78, 50, 36, 64],
+    林獻堂: [30, 20, 78, 84, 88], 蔣渭水: [40, 30, 82, 76, 86],
+    // ---------- 1626 荷西爭台 ----------
+    韋特: [62, 56, 62, 64, 52], 奴易茲: [50, 46, 58, 56, 36], 普特曼斯: [74, 64, 70, 66, 58], 拉摩提斯: [72, 70, 56, 46, 54], 甘治士: [20, 20, 74, 70, 70],
+    瓦德斯: [70, 66, 60, 56, 60], 波提里奧: [64, 62, 56, 52, 56], 艾斯奇維: [20, 20, 76, 70, 74],
+    鄭芝龍: [80, 72, 82, 76, 80], 鄭芝虎: [70, 84, 46, 36, 62], 鄭鴻逵: [74, 70, 62, 56, 62], 鄭芝豹: [62, 66, 50, 46, 52], 劉香: [68, 74, 54, 40, 56],
+    熊文燦: [56, 40, 74, 72, 62], 俞咨皋: [66, 60, 58, 52, 50], 鄒維璉: [62, 46, 72, 74, 66],
+    甘仔轄: [70, 76, 62, 56, 84], 濱田彌兵衛: [54, 66, 66, 60, 62], 郭懷一: [62, 70, 50, 44, 76],
+    // ---------- 1884 清法戰爭 ----------
+    劉銘傳: [86, 70, 80, 88, 78], 孫開華: [80, 82, 58, 50, 74], 曹志忠: [74, 72, 52, 46, 60], 章高元: [74, 76, 50, 44, 60],
+    劉璈: [62, 46, 76, 80, 60], 李彤恩: [40, 30, 72, 70, 50], 左宗棠: [88, 60, 86, 86, 80], 楊岳斌: [80, 70, 62, 56, 66],
+    孤拔: [88, 64, 82, 70, 72], 李士卑斯: [76, 60, 70, 62, 58],
+    馬偕: [20, 20, 80, 76, 90], 羅福星: [60, 64, 70, 62, 84],
   };
 
   // 兵種適性：inf 刀牌兵、tank 鳥銃兵、art 砲兵、navy 水師（S／A／B／C；未列出的依能力推得）
@@ -1133,6 +1189,9 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
     劉永福: { inf: 'S', tank: 'A' }, 吳湯興: { inf: 'A' }, 徐驤: { inf: 'A' }, 林朝棟: { tank: 'A' },
     樺山資紀: { navy: 'S', tank: 'A' }, 北白川宮能久: { tank: 'A' }, 乃木希典: { tank: 'S', art: 'A' }, 川村景明: { tank: 'A' }, 廖添丁: { inf: 'A' },
     阿祿古: { inf: 'S' }, 朱雷: { inf: 'A' }, 佐久間左馬太: { tank: 'A' }, 赤松則良: { navy: 'A' }, 唐定奎: { tank: 'A', inf: 'A' }, 羅大春: { inf: 'A' },
+    普特曼斯: { navy: 'A', tank: 'A' }, 拉摩提斯: { tank: 'A' }, 瓦德斯: { tank: 'A', art: 'A' }, 鄭芝龍: { navy: 'S' }, 鄭芝虎: { navy: 'A', inf: 'A' },
+    鄭鴻逵: { navy: 'A' }, 劉香: { navy: 'A' }, 甘仔轄: { inf: 'S' }, 郭懷一: { inf: 'A' },
+    劉銘傳: { tank: 'S', art: 'A' }, 孫開華: { inf: 'S', tank: 'A' }, 曹志忠: { tank: 'A' }, 章高元: { inf: 'A' }, 孤拔: { navy: 'S', art: 'A' }, 李士卑斯: { navy: 'A' },
     莫那魯道: { inf: 'S' }, 達多莫那: { inf: 'S' }, 巴索莫那: { inf: 'A' }, 鎌田彌彥: { tank: 'A', art: 'A' }, 鐵木瓦力斯: { inf: 'A' },
   };
 
@@ -1142,18 +1201,90 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
     揆一: { title: '福爾摩沙長官' }, 林爽文: { title: '盟主大元帥' }, 福康安: { title: '平台統帥' }, 柴大紀: { title: '諸羅死守' },
     劉永福: { title: '黑旗將軍' }, 丘逢甲: { title: '倉海君' }, 吳湯興: { title: '義軍統領' }, 廖添丁: { title: '義賊' },
     唐景崧: { title: '民主國總統' }, 朱術桂: { title: '寧靖王' }, 海蘭察: { title: '巴圖魯' },
-    沈葆楨: { title: '欽差大臣' }, 莫那魯道: { title: '馬赫坡頭目' }, 阿祿古: { title: '牡丹社頭目' },
+    沈葆楨: { title: '欽差大臣' }, 劉銘傳: { title: '首任巡撫' }, 孫開華: { title: '滬尾守將' }, 孤拔: { title: '遠東艦隊司令' },
+    鄭芝龍: { title: '海上霸主' }, 甘仔轄: { title: '大肚王' }, 馬偕: { title: '偕牧師' }, 普特曼斯: { title: '福爾摩沙長官' }, 莫那魯道: { title: '馬赫坡頭目' }, 阿祿古: { title: '牡丹社頭目' },
   };
   // 外觀：drawn 表示不用通用頭像，改用程式繪製的肖像（荷蘭人紅髮、原住民頭目的頭帶）
   const RED = { drawn: true, hair: 'red', skin: 'fair', eyeColor: '#2e86c1', hat: 'brim', weapon: 'sword' };
   const TRIBE = (band) => ({ drawn: true, skin: 'tan', hat: 'headband', band, weapon: 'sword', robe: false });
-  for (const n of ['揆一', '描難實叮', '拔鬼仔', '卡烏']) looks[n] = Object.assign({}, RED, looks[n]);
+  for (const n of ['揆一', '描難實叮', '拔鬼仔', '卡烏', '韋特', '奴易茲', '普特曼斯', '拉摩提斯', '甘治士', '瓦德斯', '波提里奧', '艾斯奇維', '孤拔', '李士卑斯', '馬偕']) looks[n] = Object.assign({}, RED, looks[n]);
+  // 西班牙人與法國人改深色頭髮；傳教士不拿武器
+  for (const n of ['瓦德斯', '波提里奧', '艾斯奇維', '孤拔', '李士卑斯']) looks[n].hair = 'brown';
+  for (const n of ['甘治士', '艾斯奇維', '馬偕']) Object.assign(looks[n], { weapon: 'none', hat: 'none', beard: 'full' });
+  looks.普特曼斯.beard = 'goatee'; looks.孤拔.beard = 'mustache'; looks.瓦德斯.beard = 'goatee';
   looks.描難實叮.beard = 'mustache'; looks.拔鬼仔.beard = 'full'; looks.揆一.beard = 'goatee'; looks.卡烏.beard = 'short';
+  looks.甘仔轄 = Object.assign(TRIBE('#2f6db0'), looks.甘仔轄, { beard: 'none' });
   for (const n of ['阿祿古', '朱雷']) looks[n] = Object.assign(TRIBE('#1f1f1f'), looks[n], { beard: 'none' });
   for (const n of ['莫那魯道', '達多莫那', '巴索莫那', '鐵木瓦力斯']) looks[n] = Object.assign(TRIBE('#b3262e'), looks[n], { beard: 'none' });
   looks.莫那魯道.eyes = 'fierce';
 
-  TK.WORLD = { cities, roads, SEA, STATS, aptitude, looks };
+  // 物產（通商時的出口品）、閩南（渡台禁令的出發地）、山區（原住民守城加成）、特殊人物
+  const PRODUCTS = { 茶: ['艋舺', '淡水', '新竹', '雞籠'], 糖: ['台南', '打狗', '諸羅', '彰化', '鹿港'], 樟腦: ['新竹', '埔里', '噶瑪蘭', '花蓮'] };
+  const MAINLAND = ['福州', '泉州', '漳州', '廈門', '金門', '銅山'];
+  const MOUNTAIN = ['埔里', '花蓮', '卑南', '恆春'];
+  const TRAITS = { 馬偕: 'doctor' };
+
+  // 古蹟圖鑑：佔領城市（cities）或經歷事件（events）就能解鎖；說明文字為原創
+  const SITES = [
+    { id: 'zeelandia', name: '熱蘭遮城', place: '台南安平', era: '1624 年・荷西時期', cities: ['台南'], events: ['zeelandia'], hint: '佔領台南',
+      text: '荷蘭東印度公司在大員沙洲上築起的四方城堡，是統治台灣三十八年的中樞。今日俗稱安平古堡，還留著一段當年的紅磚城牆。' },
+    { id: 'provintia', name: '赤崁樓', place: '台南', era: '1653 年・荷西時期', events: ['guo_huaiyi', 'luermen'], hint: '經歷郭懷一事件或鄭成功登陸',
+      text: '郭懷一事件後，荷蘭人在赤崁加築普羅民遮城。後來城堡傾頹，清代在舊址上蓋起文昌閣與海神廟，成為今天看到的樓閣。' },
+    { id: 'santo_domingo', name: '紅毛城', place: '淡水', era: '1628 年・荷西時期', cities: ['淡水'], events: ['santo_domingo'], hint: '佔領淡水',
+      text: '西班牙人最早在淡水河口築聖多明哥城，荷蘭人逐走西班牙後改建為石造堡壘。清末起由英國租作領事館，一用就是近百年。' },
+    { id: 'kongmiao', name: '全台首學', place: '台南孔廟', era: '1666 年・明鄭時期', events: ['kongmiao'], hint: '經歷「全台首學」事件',
+      text: '陳永華建議鄭經興建的孔廟與明倫堂，是台灣第一所官辦學校，從此讀書人有了科舉之路。' },
+    { id: 'yanping', name: '延平郡王祠', place: '台南', era: '1662 年・明鄭時期', events: ['chenggong_dies'], hint: '經歷鄭成功病逝',
+      text: '台灣百姓私下祭祀鄭成功的開山王廟。清末沈葆楨奏請朝廷正式立祠，從此成為官方承認的祠廟。' },
+    { id: 'lukang', name: '鹿港龍山寺', place: '鹿港', era: '清朝前期', cities: ['鹿港'], hint: '佔領鹿港',
+      text: '「一府二鹿三艋舺」的鹿港是中部最大的港口，泉州移民在此建起龍山寺。寺內的八卦藻井不用一根鐵釘，層層木構疊成。' },
+    { id: 'penghu', name: '澎湖天后宮', place: '澎湖馬公', era: '明代以前', cities: ['澎湖'], hint: '佔領澎湖',
+      text: '台澎最古老的媽祖廟之一。往來海峽的船員出航前都會來這裡祈求平安，連施琅攻台後也上奏為媽祖請封。' },
+    { id: 'wu_sha', name: '吳沙開蘭', place: '噶瑪蘭（宜蘭）', era: '1796 年・清朝前期', cities: ['噶瑪蘭'], events: ['wu_sha'], hint: '經歷吳沙入墾或佔領噶瑪蘭',
+      text: '吳沙率領漳、泉、粵三籍移民越過三貂嶺進入蘭陽平原，築土圍開墾，是宜蘭開發的起點。' },
+    { id: 'hengchun', name: '恆春古城', place: '恆春', era: '1875 年・清朝後期', cities: ['恆春'], events: ['hengchun_city'], hint: '經歷恆春築城',
+      text: '牡丹社事件後，清廷在瑯嶠築城設縣，取名「恆春」。四座城門至今仍大致完整，是台灣保存最好的清代城池之一。' },
+    { id: 'eternal', name: '億載金城', place: '台南安平', era: '1876 年・清朝後期', events: ['eternal_fort'], hint: '經歷億載金城事件',
+      text: '沈葆楨聘請法國工程師設計的西式砲台，四角突出、外繞護城河，安放英國阿姆斯壯大砲，是台灣第一座近代砲台。' },
+    { id: 'mackay', name: '偕醫館', place: '淡水', era: '1879 年・清朝後期', events: ['mackay', 'mackay_hospital'], hint: '讓馬偕來台',
+      text: '馬偕在淡水開設的西式醫館，是北台灣最早的西醫院。他替上萬人拔過牙，也用奎寧治療瘧疾。' },
+    { id: 'hobe', name: '滬尾砲台', place: '淡水', era: '1886 年・清朝後期', events: ['tamsui'], hint: '經歷滬尾之役',
+      text: '清法戰爭時孫開華在滬尾擊退法軍。戰後劉銘傳在此興建新式砲台，門額題著「北門鎖鑰」。' },
+    { id: 'railway', name: '台灣第一條鐵路', place: '雞籠－新竹', era: '1891 年・清朝後期', events: ['province'], hint: '台灣建省（之後可在城市「建設」鐵路）',
+      text: '劉銘傳主持興建，從雞籠經台北通到新竹。機關車「騰雲號」如今還保存在台北的博物館。' },
+    { id: 'wushe', name: '霧社事件紀念碑', place: '埔里・霧社', era: '1930 年・日治時期', events: ['wushe', 'wushe_rise'], hint: '經歷霧社事件',
+      text: '紀念莫那魯道與賽德克族人反抗日本統治的地方。這場起事讓殖民政府不得不檢討「理蕃」政策。' },
+    { id: 'jianan', name: '嘉南大圳', place: '台南・烏山頭', era: '1930 年・日治時期', events: ['jianan'], hint: '經歷嘉南大圳完工',
+      text: '以烏山頭水庫為中心的灌溉系統，讓嘉南平原從看天田變成穀倉。工程師八田與一的銅像至今仍坐在水庫旁。' },
+  ];
+  TK.WORLD = { cities, roads, SEA, STATS, aptitude, looks, PRODUCTS, MAINLAND, MOUNTAIN, TRAITS, SITES };
+
+  // 古蹟解鎖紀錄：存在瀏覽器（localStorage），讀寫失敗時只記在記憶體
+  const SITE_KEY = 'taiwan.sites.v1';
+  let siteMem = null;
+  function siteLoad() {
+    if (siteMem) return siteMem;
+    try { siteMem = JSON.parse(globalThis.localStorage.getItem(SITE_KEY) || '[]'); } catch (e) { siteMem = []; }
+    if (!Array.isArray(siteMem)) siteMem = [];
+    return siteMem;
+  }
+  TK.Sites = {
+    unlocked: () => siteLoad().slice(),
+    count: () => siteLoad().length,
+    // 檢查目前局面，回傳新解鎖的古蹟
+    check(s) {
+      if (!s || !s.player) return [];
+      const got = siteLoad();
+      const done = s.events_done || {};
+      const fresh = SITES.filter((x) => !got.includes(x.id) &&
+        ((x.cities || []).some((c) => s.cities[c] && s.cities[c].owner === s.player) || (x.events || []).some((e) => done[e] !== undefined)));
+      if (fresh.length) {
+        for (const x of fresh) got.push(x.id);
+        try { globalThis.localStorage.setItem(SITE_KEY, JSON.stringify(got)); } catch (e) { /* 忽略 */ }
+      }
+      return fresh;
+    },
+  };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -1167,7 +1298,8 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
   const W = TK.WORLD;
 
   const COL = { zheng: '#2f8a57', voc: '#e07b24', qing: '#c8a200', dongning: '#2f8a57', lin: '#8e44ad', zhuang: '#c0392b',
-    minzhu: '#2e6fd8', japan: '#b0303a', paiwan: '#7a5230', seediq: '#8e2c48' };
+    minzhu: '#2e6fd8', japan: '#b0303a', paiwan: '#7a5230', seediq: '#8e2c48',
+    spain: '#6a4c93', zhilong: '#1f8a8a', ming: '#c0392b', dadu: '#7a5230', france: '#2e6fd8' };
 
   // 兵種組成：依比例產生（城市的第三個欄位，例如荷蘭軍以鳥銃與砲為主）
   const mix = (n, r) => {
@@ -1317,6 +1449,14 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
           lines: [['陳永華', '開闢之初，更要興學。建聖廟，設學校，讓台灣的子弟也能讀書應試。'], ['', '1666 年，台南孔廟落成，後人稱為「全台首學」。']],
         },
         {
+          id: 'dongning_coup', title: '東寧之變', scene: 'night',
+          cond: { from: [1681, 1], alive: ['zheng'], general_faction: { 鄭經: 'zheng' } },
+          effects: [{ do: 'die', general: '鄭經' }, { do: 'loyalty', faction: 'zheng', amount: -10 }],
+          lines: [['', '1681 年初，從閩南退回台灣的鄭經病逝。'],
+            ['', '他生前立長子鄭克臧為監國。鄭經死後不久，權臣馮錫範與鄭氏宗親發動政變，殺死鄭克臧，改立年僅十二歲的鄭克塽。'],
+            ['', '東寧從此人心離散，兩年後在澎湖海戰中敗給施琅。']],
+        },
+        {
           id: 'sanfan', title: '三藩之亂', scene: 'camp',
           cond: { from: [1674, 4], alive: ['zheng', 'qing'] },
           effects: [{ do: 'relation', a: 'zheng', b: 'qing', state: 'war' }, { do: 'loyalty', faction: 'qing', amount: -5 }],
@@ -1411,6 +1551,7 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
     {
       id: '1786', title: '林爽文事件', year: 1786, month: 12, tag: '天地會起事・諸羅之圍',
       desc: '1786 年冬，台灣知府派兵搜捕天地會，在彰化大里杙一帶焚燒村莊。天地會首領林爽文決定起事，接連攻下彰化縣城與竹塹；南路的莊大田在鳳山響應。台灣的清軍兵力分散，只能固守府城、諸羅與鹿港，等待對岸的援軍。',
+      flags: { ban: ['qing'] },
       factions: [['lin', '天地會', '林爽文'], ['zhuang', '南路天地會', '莊大田', '莊錫舍'], ['qing', '清廷', '常青']],
       cities: {
         彰化: ['lin', 16000], 新竹: ['lin', 6000],
@@ -1505,11 +1646,13 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
     {
       id: '1895', title: '乙未戰爭', year: 1895, month: 5, tag: '台灣民主國・抗日',
       desc: '甲午戰敗，清廷在馬關條約中把台灣、澎湖割讓給日本，日軍已先佔領澎湖；對岸的閩南不在這場戰爭的範圍內。消息傳到台灣，士紳群情激憤，決定成立「台灣民主國」，推巡撫唐景崧為總統，以藍地黃虎旗為國旗。黑旗軍名將劉永福坐鎮台南，新竹一帶的客家子弟也正在組織義勇。',
+      flags: { ports: true, build: ['japan'] },
       factions: [['minzhu', '台灣民主國', '唐景崧', '劉永福'], ['japan', '日本', '樺山資紀', '北白川宮能久']],
       cities: {
-        艋舺: ['minzhu', 14000, mix(14000, { tank: 0.35, art: 0.1 })], 雞籠: ['minzhu', 7000, mix(7000, { tank: 0.3, art: 0.2 })], 淡水: ['minzhu', 5000],
-        新竹: ['minzhu', 5000], 彰化: ['minzhu', 7000], 鹿港: ['minzhu', 4000], 諸羅: ['minzhu', 6000],
-        台南: ['minzhu', 15000, mix(15000, { tank: 0.35, art: 0.1 })], 打狗: ['minzhu', 7000], 恆春: ['minzhu', 3000], 噶瑪蘭: ['minzhu', 4000],
+        艋舺: ['minzhu', 14000, Object.assign(mix(14000, { tank: 0.35, art: 0.1 }), { rail: true, telegraph: true, machine: true })],
+        雞籠: ['minzhu', 7000, Object.assign(mix(7000, { tank: 0.3, art: 0.2 }), { rail: true })], 淡水: ['minzhu', 5000],
+        新竹: ['minzhu', 5000, { rail: true }], 彰化: ['minzhu', 7000], 鹿港: ['minzhu', 4000], 諸羅: ['minzhu', 6000],
+        台南: ['minzhu', 15000, Object.assign(mix(15000, { tank: 0.35, art: 0.1 }), { telegraph: true })], 打狗: ['minzhu', 7000], 恆春: ['minzhu', 3000], 噶瑪蘭: ['minzhu', 4000],
         埔里: ['minzhu', 2500], 花蓮: ['minzhu', 2500], 卑南: ['minzhu', 2500],
         澎湖: ['japan', 14000, mix(14000, { tank: 0.45, art: 0.15, navy: 0.35 })],
         // 對岸屬於清朝，割台後不在爭霸範圍內
@@ -1519,7 +1662,7 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
         minzhu: { 艋舺: '唐景崧 林維源', 新竹: '丘逢甲', 彰化: '林朝棟 黎景嵩', 台南: '劉永福 吳彭年' },
         japan: { 澎湖: '樺山資紀 北白川宮能久 川村景明 山根信成 比志島義輝' },
       },
-      free: { 新竹: '吳湯興 姜紹祖 徐驤', 澎湖: '乃木希典', 艋舺: '廖添丁' },
+      free: { 新竹: '吳湯興 姜紹祖 徐驤 羅福星', 澎湖: '乃木希典', 艋舺: '廖添丁' },
       strategists: { minzhu: '丘逢甲', japan: '川村景明' },
       relations: [['minzhu', 'japan', 'war']],
       events: [
@@ -1633,6 +1776,8 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
     {
       id: '1874', title: '牡丹社事件', year: 1874, month: 5, tag: '日軍出兵・沈葆楨來台',
       desc: '1871 年，一艘琉球船在颱風中漂到恆春半島，上岸的船民有五十多人在牡丹社一帶遇害。三年後，日本以此為由，派西鄉從道率三千六百人在瑯嶠的社寮登陸，準備攻打牡丹社、高士佛社等排灣族部落。清廷急派船政大臣沈葆楨來台籌防。這個劇本只在台灣南部進行：恆春是日軍登陸的瑯嶠平原，卑南代表南部山區的部落。',
+      flags: { ban: ['qing'], ports: true },
+      native: ['paiwan'],
       factions: [['paiwan', '瑯嶠諸社', '阿祿古', '朱雷'], ['japan', '日本', '西鄉從道', '谷干城'], ['qing', '清廷', '沈葆楨']],
       cities: {
         恆春: ['japan', 5000, mix(5000, { tank: 0.6, art: 0.15, navy: 0.15 })],
@@ -1740,6 +1885,8 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
     {
       id: '1930', title: '霧社事件', year: 1930, month: 10, tag: '賽德克族抗日',
       desc: '日本統治台灣已經三十五年。中部山區的霧社，賽德克族人長年被派去搬運木材、修築道路，工資被剋扣，族人的傳統也被禁止。馬赫坡社的頭目莫那・魯道，暗中聯絡了附近六個部落。這個劇本只在台灣中部進行，埔里代表霧社山區。',
+      flags: { ports: true, build: ['japan'] },
+      native: ['seediq'],
       factions: [['seediq', '賽德克', '莫那魯道', '達多莫那', '巴索莫那'], ['japan', '台灣總督府', '石塚英藏', '鎌田彌彥']],
       cities: {
         埔里: ['seediq', 5000, { defense: 1500 }],
@@ -1754,7 +1901,7 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
         seediq: { 埔里: '莫那魯道 達多莫那 巴索莫那' },
         japan: { 艋舺: '石塚英藏 水越幸一', 彰化: '鎌田彌彥' },
       },
-      free: { 彰化: '鐵木瓦力斯' },
+      free: { 彰化: '鐵木瓦力斯 林獻堂', 艋舺: '蔣渭水' },
       strategists: { japan: '水越幸一' },
       relations: [['seediq', 'japan', 'war']],
       skipLocal: ['wushe'],
@@ -1832,11 +1979,318 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
         },
       ],
     },
+    // ==================== 1626 荷西爭台 ====================
+    {
+      id: '1626', title: '荷西爭台', year: 1626, month: 5, tag: '大航海時代・荷蘭與西班牙',
+      desc: '大航海時代，台灣成了東亞貿易的十字路口。荷蘭東印度公司兩年前在台南的大員築起熱蘭遮城；西班牙人從馬尼拉北上，正在雞籠的社寮島登陸。台灣海峽上，海商鄭芝龍以笨港為根據地，船隊縱橫閩粵沿海；中部的大肚王國則統領著數十個部落。荷蘭、西班牙、海商、明朝與原住民，誰能掌握這座島？',
+      factions: [['voc', '荷蘭', '韋特', '奴易茲', '普特曼斯'], ['spain', '西班牙', '瓦德斯', '波提里奧'], ['zhilong', '鄭芝龍', '鄭芝龍', '鄭鴻逵'],
+        ['ming', '明', '熊文燦'], ['dadu', '大肚王國', '甘仔轄']],
+      native: ['dadu'],
+      flags: { ports: true },
+      cities: {
+        台南: ['voc', 5000, Object.assign(mix(5000, DUTCH), { defense: 700 })],
+        雞籠: ['spain', 3500, Object.assign(mix(3500, { tank: 0.4, art: 0.3, navy: 0.15 }), { defense: 600 })],
+        諸羅: ['zhilong', 7000, mix(7000, FLEET)], 金門: ['zhilong', 7000, mix(7000, FLEET)], 銅山: ['zhilong', 5000, mix(5000, FLEET)],
+        福州: [null, 16000, LOCK], 泉州: [null, 12000, LOCK], 漳州: [null, 10000, LOCK], 廈門: ['ming', 9000, mix(9000, { navy: 0.3 })],
+        彰化: ['dadu', 6000, { defense: 300 }], 鹿港: ['dadu', 3000],
+        淡水: [null, 2000], 澎湖: [null, 2000], 打狗: [null, 3000], 新竹: [null, 3000], 艋舺: [null, 3000], 噶瑪蘭: [null, 3000],
+        埔里: [null, 3000], 花蓮: [null, 2500], 卑南: [null, 2500], 恆春: [null, 2500],
+      },
+      people: {
+        voc: { 台南: '韋特 奴易茲 普特曼斯 拉摩提斯 甘治士' },
+        spain: { 雞籠: '瓦德斯 波提里奧 艾斯奇維' },
+        zhilong: { 諸羅: '鄭芝龍 鄭芝虎', 金門: '鄭鴻逵 鄭芝豹' },
+        ming: { 廈門: '熊文燦 俞咨皋 鄒維璉' },
+        dadu: { 彰化: '甘仔轄' },
+      },
+      free: { 台南: '濱田彌兵衛 郭懷一', 銅山: '劉香', 金門: '鄭成功' },
+      loyalty: { 奴易茲: 70 },
+      strategists: { voc: '甘治士', spain: '艾斯奇維' },
+      relations: [['zhilong', 'ming', 'war'], ['voc', 'zhilong', 'truce', 24], ['voc', 'spain', 'war'], ['voc', 'dadu', 'war'], ['spain', 'dadu', 'war']],
+      events: [
+        {
+          id: 'santissima', title: '西班牙人到雞籠', scene: 'river',
+          cond: { from: [1626, 5], alive: ['spain'] },
+          effects: [{ do: 'loyalty', faction: 'spain', amount: 5 }],
+          lines: [['瓦德斯', '從馬尼拉北上的船隊已經進入雞籠港。在社寮島上築城，就叫聖薩爾瓦多。'],
+            ['艾斯奇維', '這裡可以保護往來日本與中國的商船，也是傳教的好地方。'],
+            ['', '西班牙人在台灣北部住了十六年，留下了「三貂角」（Santiago）等地名。']],
+        },
+        {
+          id: 'nuyts', title: '奴易茲到任', scene: 'palace',
+          cond: { from: [1627, 6], alive: ['voc'], general_faction: { 奴易茲: 'voc' } },
+          effects: [{ do: 'set_ruler', faction: 'voc', general: '奴易茲' }],
+          lines: [['奴易茲', '公司派我來當福爾摩沙長官。中國的生絲、日本的白銀，都要經過大員。'],
+            ['', '新任長官性格高傲，與日本商人、中國海商的關係都很緊張。']],
+        },
+        {
+          id: 'santo_domingo', title: '聖多明哥城', scene: 'castle',
+          cond: { from: [1628, 8], alive: ['spain'] },
+          effects: [{ do: 'give_city', city: '淡水', faction: 'spain', units: { inf: 1200, tank: 800, art: 400 } }],
+          lines: [['波提里奧', '淡水河口可以通往內陸，在這裡築一座城，叫聖多明哥。'],
+            ['', '這座城後來被荷蘭人重建，又被英國人租用作領事館，就是今天淡水的「紅毛城」。']],
+        },
+        {
+          id: 'hamada', title: '濱田彌兵衛事件', scene: 'night',
+          cond: { from: [1628, 6], alive: ['voc'], general_faction: { 奴易茲: 'voc', 普特曼斯: 'voc' } },
+          effects: [{ do: 'set_ruler', faction: 'voc', general: '普特曼斯' }, { do: 'exile', general: '奴易茲', city: '台南' }, { do: 'gold', faction: 'voc', amount: -400 },
+            { do: 'reveal', general: '濱田彌兵衛' }],
+          lines: [['濱田彌兵衛', '荷蘭人要我們日本商船繳稅，還扣押我們的貨物！'],
+            ['', '1628 年，日本朱印船船長濱田彌兵衛率眾闖入長官官邸，挾持了奴易茲。'],
+            ['奴易茲', '……放開我！我答應你們的條件！'], ['', '事件後，荷蘭與日本的貿易中斷多年。奴易茲被公司召回問罪，由普特曼斯接任長官。']],
+        },
+        {
+          id: 'zhilong_ming', title: '鄭芝龍受撫', scene: 'palace',
+          cond: { from: [1628, 9], alive: ['zhilong', 'ming'], general_faction: { 鄭芝龍: 'zhilong' } },
+          effects: [], chooser: 'zhilong', aiChoice: 0,
+          lines: [['熊文燦', '鄭芝龍船多人眾，官兵剿不勝剿。不如招撫他，讓他替朝廷守海。'],
+            ['鄭芝龍', '當海盜終究不是長久之計。只是……受了朝廷的官，就得聽朝廷的話。'], ['', '要接受明朝的招撫嗎？']],
+          choices: [
+            { label: '接受招撫', desc: '依照史實：成為明朝的海防游擊，與明結盟，取得廈門',
+              effects: [{ do: 'relation', a: 'zhilong', b: 'ming', state: 'alliance' }, { do: 'seize', city: '廈門', faction: 'zhilong' }, { do: 'loyalty', faction: 'zhilong', amount: 5 }],
+              lines: [['', '鄭芝龍接受招撫，以官方身分討伐其他海盜，逐漸壟斷了東南沿海的貿易。'], ['鄭芝龍', '從今以後，海上的船都要掛鄭家的令旗。']] },
+            { label: '繼續縱橫海上', desc: '不受招撫，與明朝為敵',
+              effects: [{ do: 'troops', city: '金門', unit: 'navy', amount: 3000, faction: 'zhilong' }],
+              lines: [['鄭芝龍', '海上是我的天下，用不著朝廷封官。']] },
+          ],
+        },
+        {
+          id: 'madou', title: '麻豆溪事件', scene: 'river',
+          cond: { from: [1629, 7], alive: ['voc'], owns: { voc: ['台南'] } },
+          effects: [{ do: 'troops_scale', city: '台南', mult: 0.85 }],
+          lines: [['', '一隊荷蘭士兵到麻豆社追捕漢人海盜，回程渡溪時，背著他們過河的麻豆社人突然發難。'],
+            ['', '六十多名荷蘭士兵全數喪生。荷蘭人此後花了好幾年，才讓台南附近的平埔族各社歸附。']],
+        },
+        {
+          id: 'liaoluo', title: '料羅灣海戰', scene: 'fire',
+          cond: { from: [1633, 10], alive: ['voc', 'zhilong'], chose: { zhilong_ming: 0 } },
+          effects: [{ do: 'troops_scale', city: '台南', mult: 0.8 }, { do: 'loyalty', faction: 'zhilong', amount: 10 }, { do: 'relation', a: 'voc', b: 'zhilong', state: 'truce', months: 24 }],
+          lines: [['普特曼斯', '中國不肯開放貿易，那就用大砲打開！聯合海盜劉香，進攻廈門。'],
+            ['鄭芝龍', '在金門料羅灣迎戰！用火船衝進他們的艦隊！'],
+            ['', '荷蘭艦隊大敗。此後荷蘭人不再以武力威脅中國沿海，改與鄭芝龍合作貿易。']],
+        },
+        {
+          id: 'liuxiang_dies', title: '劉香之死', scene: 'fire',
+          cond: { from: [1635, 4], alive: ['zhilong'], general_faction: { 鄭芝龍: 'zhilong' } },
+          effects: [{ do: 'die', general: '劉香' }, { do: 'loyalty', faction: 'zhilong', amount: 5 }],
+          lines: [['', '鄭芝龍在廣東田尾洋圍攻海盜劉香。劉香兵敗，引火自焚。'], ['鄭芝龍', '東南的海上，再也沒有人能和鄭家爭了。']],
+        },
+        {
+          id: 'fujian_power', title: '海上長城', scene: 'river',
+          cond: { from: [1636, 3], alive: ['zhilong', 'ming'], ai: ['ming'], chose: { zhilong_ming: 0 }, general_faction: { 鄭芝龍: 'zhilong' } },
+          effects: [{ do: 'absorb', faction: 'ming', into: 'zhilong' }],
+          lines: [['熊文燦', '閩海的防務，就全託付給鄭將軍了。'],
+            ['', '平定劉香之後，鄭芝龍升任福建總兵，閩南沿海的水師與城池實際上都由鄭家掌握。往來東洋的商船，都要買鄭家的令旗才能平安航行。']],
+        },
+        {
+          id: 'xiaolongtian', title: '平埔各社歸附', scene: 'camp',
+          cond: { from: [1635, 12], alive: ['voc'], owns: { voc: ['台南'] } },
+          effects: [{ do: 'seize', city: '打狗', faction: 'voc' }, { do: 'city_add', city: '台南', field: 'order', amount: 8 }],
+          lines: [['普特曼斯', '新港社已經和我們結盟。這次聯合他們出兵，讓麻豆社與南方各社歸附。'],
+            ['甘治士', '我會學習他們的語言，用羅馬字教他們讀書。'], ['', '傳教士用羅馬字拼寫西拉雅語，這種文字後來被稱為「新港文書」，一直用到十九世紀。']],
+        },
+        {
+          id: 'keelung_1642', title: '雞籠之戰', scene: 'castle',
+          cond: { from: [1642, 8], alive: ['voc', 'spain'], owns: { spain: ['雞籠'] } },
+          effects: [{ do: 'relation', a: 'voc', b: 'spain', state: 'war' }, { do: 'troops_scale', city: '雞籠', mult: 0.45 }],
+          lines: [['', '西班牙在馬尼拉的兵力吃緊，雞籠的守軍只剩幾百人。'], ['拉摩提斯', '奉長官之命，率艦隊北上，拿下聖薩爾瓦多城！'],
+            ['波提里奧', '……援軍不會來了。']],
+        },
+        {
+          id: 'spain_out', title: '西班牙撤出', scene: 'river',
+          cond: { from: [1642, 9], alive: ['voc', 'spain'], ai: ['spain'] },
+          effects: [{ do: 'absorb', faction: 'spain', into: 'voc' }],
+          lines: [['', '馬尼拉無力再支援北台灣，西班牙守軍向荷蘭投降，據點全部交給荷蘭人。'], ['', '荷蘭人統治了台灣西部與北部，直到 1662 年被鄭成功逐出。']],
+        },
+        {
+          id: 'dadu_pact', title: '大肚王與荷蘭', scene: 'palace',
+          cond: { from: [1645, 4], alive: ['voc', 'dadu'], ai: ['dadu'], general_faction: { 甘仔轄: 'dadu' } },
+          effects: [{ do: 'relation', a: 'voc', b: 'dadu', state: 'alliance' }],
+          lines: [['甘仔轄', '荷蘭人的火槍很厲害。只要他們不干涉我們各社的事，可以和他們往來。'],
+            ['', '大肚王國與荷蘭締約，名義上歸附，實際上仍保有很大的自主權。']],
+        },
+        {
+          id: 'chenggong_joins', title: '國姓爺', scene: 'palace',
+          cond: { from: [1645, 6], alive: ['zhilong'], general_free: ['鄭成功'] },
+          effects: [{ do: 'join', general: '鄭成功', faction: 'zhilong', force: true }],
+          lines: [['', '鄭芝龍的長子鄭森在南京國子監讀書。南明隆武帝很賞識他，賜姓朱、改名成功，人稱「國姓爺」。'],
+            ['鄭成功', '父親，大明還沒有亡。孩兒願意為國效力。']],
+        },
+        {
+          id: 'zhilong_qing', title: '鄭芝龍降清', scene: 'night',
+          cond: { from: [1646, 11], alive: ['zhilong'], general_faction: { 鄭芝龍: 'zhilong', 鄭成功: 'zhilong' } },
+          effects: [{ do: 'set_ruler', faction: 'zhilong', general: '鄭成功' }, { do: 'exile', general: '鄭芝龍', city: '福州' },
+            { do: 'loyalty', faction: 'zhilong', amount: 10 }],
+          lines: [['鄭芝龍', '大勢已去。清朝答應讓我做閩粵總督，我們鄭家還是能保有這片海。'],
+            ['鄭成功', '從來只聽說父親教兒子要忠，沒聽說教兒子投降的。父親若一定要去，孩兒只能穿上素服送行。'],
+            ['', '鄭芝龍北上降清，從此被軟禁在北京。鄭成功在烈嶼起兵，接掌了鄭家的船隊。']],
+        },
+        {
+          id: 'koxinga_fleet', title: '鄭成功東征', scene: 'river',
+          cond: { from: [1661, 3], alive: ['zhilong', 'voc'], owns: { voc: ['台南'] }, general_faction: { 鄭成功: 'zhilong' } },
+          effects: [{ do: 'troops', city: '金門', unit: 'inf', amount: 15000, faction: 'zhilong' }, { do: 'troops', city: '金門', unit: 'navy', amount: 8000, faction: 'zhilong' },
+            { do: 'relation', a: 'voc', b: 'zhilong', state: 'war' }],
+          lines: [['鄭成功', '北伐南京失利，廈門、金門太小，養不起這麼多兵。台灣沃野千里，是霸王的根基。'],
+            ['', '鄭成功率領兩萬五千大軍、數百艘戰船，從金門料羅灣出發，目標是荷蘭人的大員。']],
+        },
+        {
+          id: 'guo_huaiyi', title: '郭懷一事件', scene: 'night',
+          cond: { from: [1652, 9], alive: ['voc'], owns: { voc: ['台南'] } },
+          effects: [{ do: 'city_add', city: '台南', field: 'order', amount: -20 }, { do: 'troops_scale', city: '台南', mult: 0.85 }, { do: 'die', general: '郭懷一' }],
+          lines: [['郭懷一', '荷蘭人的人頭稅越收越重，我們辛苦開墾的田，收成都被拿走了！'],
+            ['', '1652 年，漢人農民在郭懷一領導下起事，圍攻赤崁的普羅民遮城。荷蘭人聯合原住民鎮壓，起事的農民死傷數千人。'],
+            ['', '事件之後，荷蘭人在赤崁加築城堡，就是今天的赤崁樓。']],
+        },
+      ],
+    },
+    // ==================== 1884 清法戰爭 ====================
+    {
+      id: '1884', title: '清法戰爭', year: 1884, month: 10, tag: '劉銘傳・滬尾之役',
+      desc: '清朝與法國為了越南開戰。八月，法國艦隊在福州馬尾擊沉福建水師；十月一日，法軍攻下基隆。督辦台灣軍務的劉銘傳決定「撤基隆、保滬尾」，把兵力集中在淡水，保護台北府城。法國遠東艦隊司令孤拔的下一個目標，是淡水河口的滬尾。',
+      factions: [['qing', '清廷', '劉銘傳', '左宗棠'], ['france', '法國', '孤拔', '李士卑斯']],
+      flags: { ports: true, build: ['qing'] },
+      cities: {
+        雞籠: ['france', 15000, Object.assign(mix(15000, { tank: 0.5, art: 0.2, navy: 0.3 }), { defense: 650, train: 85, gold: 6000, food: 60000 })],
+        淡水: ['qing', 7000, mix(7000, { tank: 0.4, art: 0.2 })], 艋舺: ['qing', 12000, mix(12000, { tank: 0.35, art: 0.15 })],
+        新竹: ['qing', 5000], 噶瑪蘭: ['qing', 3000], 彰化: ['qing', 5000], 鹿港: ['qing', 3000], 諸羅: ['qing', 4000],
+        台南: ['qing', 9000, mix(9000, { tank: 0.3, art: 0.15 })], 打狗: ['qing', 4000, mix(4000, { navy: 0.25 })], 恆春: ['qing', 2000],
+        澎湖: ['qing', 5000, mix(5000, { art: 0.2, navy: 0.2 })],
+        福州: ['qing', 16000, mix(16000, { tank: 0.3, art: 0.15 })], 泉州: ['qing', 8000], 漳州: ['qing', 7000], 廈門: ['qing', 8000], 金門: ['qing', 4000], 銅山: ['qing', 4000],
+        埔里: ['qing', 1500], 花蓮: ['qing', 1500], 卑南: ['qing', 2000],
+      },
+      people: {
+        qing: { 艋舺: '劉銘傳 曹志忠 章高元 李彤恩 林朝棟', 淡水: '孫開華', 台南: '劉璈', 福州: '左宗棠 楊岳斌' },
+        france: { 雞籠: '孤拔 李士卑斯' },
+      },
+      free: { 淡水: '馬偕' },
+      strategists: { qing: '劉璈' },
+      relations: [['qing', 'france', 'war']],
+      skipLocal: ['sino_french'],
+      events: [
+        {
+          id: 'tamsui', title: '滬尾之役', scene: 'field',
+          cond: { from: [1884, 10], alive: ['qing', 'france'], owns: { qing: ['淡水'] }, general_faction: { 孫開華: 'qing' } },
+          effects: [{ do: 'troops_scale', city: '雞籠', mult: 0.8 }, { do: 'loyalty', faction: 'qing', amount: 8 }, { do: 'loyalty_of', generals: ['孫開華'], value: 100 }],
+          lines: [['李士卑斯', '艦砲轟擊之後，陸戰隊在沙崙海灘登陸，拿下滬尾砲台！'],
+            ['孫開華', '等他們走進樹林再打！伏兵兩翼包抄！'],
+            ['', '法軍在海岸的灌木林中迷失方向，被清軍與土勇三面夾擊，傷亡慘重，退回船上。'], ['劉銘傳', '滬尾保住了，台北府城就保住了。']],
+        },
+        {
+          id: 'blockade', title: '封鎖台灣', scene: 'river',
+          cond: { from: [1884, 10], after: ['tamsui'], alive: ['france'] },
+          effects: [{ do: 'flag', key: 'blockade', value: true }, { do: 'gold', faction: 'qing', amount: -600 }],
+          lines: [['孤拔', '攻不下淡水，就封鎖整個台灣海峽。沒有船能進出，看他們撐得了多久。'],
+            ['', '法國艦隊宣布封鎖台灣西部各港口。港口不能通商，糧餉與援軍只能冒險偷渡。']],
+        },
+        {
+          id: 'mackay_hospital', title: '偕醫館', scene: 'camp',
+          cond: { from: [1884, 11], alive: ['qing'], general_free: ['馬偕'] },
+          effects: [{ do: 'join', general: '馬偕', faction: 'qing', force: true }, { do: 'relocate', general: '馬偕', city: '淡水' }],
+          lines: [['馬偕', '滬尾的傷兵，不分是誰，都抬到偕醫館來。'], ['', '加拿大籍的馬偕牧師在淡水行醫十多年，戰時救治了許多受傷的士兵。']],
+        },
+        {
+          id: 'yang_yuebin', title: '偷渡援軍', scene: 'night',
+          cond: { from: [1885, 1], alive: ['qing'], general_faction: { 楊岳斌: 'qing' } },
+          effects: [{ do: 'troops', city: '艋舺', unit: 'inf', amount: 5000, faction: 'qing' }, { do: 'relocate', general: '楊岳斌', city: '艋舺' }],
+          lines: [['左宗棠', '台灣被封鎖，也要想辦法把兵送過去。派楊岳斌率軍，從泉州趁夜偷渡。'], ['楊岳斌', '漁船、商船都用上，分批過海。']],
+        },
+        {
+          id: 'yuemei', title: '月眉山之戰', scene: 'rain',
+          cond: { from: [1885, 3], alive: ['qing', 'france'], owns: { france: ['雞籠'] } },
+          effects: [{ do: 'troops', city: '雞籠', unit: 'tank', amount: 3000, faction: 'france' }, { do: 'troops_scale', city: '艋舺', mult: 0.9 }],
+          lines: [['', '法國援軍抵達基隆，在冬雨中進攻月眉山、獅球嶺一帶的清軍陣地。'], ['曹志忠', '陣地丟了，就在後面再挖一道壕溝。不能讓他們下到台北！'],
+            ['', '雙方在基隆河谷對峙，誰也無法前進。']],
+        },
+        {
+          id: 'penghu_1885', title: '澎湖之役', scene: 'fire',
+          cond: { from: [1885, 3], alive: ['qing', 'france'], owns: { qing: ['澎湖'] }, general_faction: { 孤拔: 'france' } },
+          effects: [{ do: 'troops_scale', city: '澎湖', mult: 0.4 }, { do: 'seize', city: '澎湖', faction: 'france' }, { do: 'relocate', general: '孤拔', city: '澎湖' }],
+          lines: [['孤拔', '基隆打不下來，就拿下澎湖。這裡的港口，可以作為艦隊的基地。'], ['', '法軍攻佔澎湖的媽宮。']],
+        },
+        {
+          id: 'courbet_dies', title: '孤拔病逝', scene: 'night',
+          cond: { from: [1885, 6], alive: ['france'], general_faction: { 孤拔: 'france' } },
+          effects: [{ do: 'die', general: '孤拔' }],
+          lines: [['', '1885 年 6 月，孤拔在澎湖的旗艦上病逝。'], ['李士卑斯', '……北京那邊，也傳來議和的消息了。']],
+        },
+        {
+          id: 'tianjin', title: '中法新約', scene: 'palace',
+          cond: { from: [1885, 6], alive: ['france', 'qing'] },
+          effects: [], chooser: 'france', aiChoice: 0,
+          lines: [['', '清朝與法國在天津簽訂和約：清朝承認法國對越南的保護權，法軍撤出基隆與澎湖。'], ['', '要依約撤兵嗎？']],
+          choices: [
+            { label: '依約撤兵', desc: '依照史實：法軍撤出台灣，基隆與澎湖交還清朝（本勢力退出戰場）',
+              effects: [{ do: 'flag', key: 'blockade', value: false }, { do: 'withdraw', faction: 'france', to: 'qing', garrison: 3000 }],
+              lines: [['', '法軍撤離。戰後清廷了解台灣的重要，同年決定讓台灣單獨建省。']] },
+            { label: '繼續作戰', desc: '不理會和約，繼續佔領（士氣大跌）',
+              effects: [{ do: 'loyalty', faction: 'france', amount: -15 }],
+              lines: [['李士卑斯', '巴黎的政治家可以議和，但我們流的血不能白流。']] },
+          ],
+        },
+      ],
+    },
   ];
 
   /* 地方事件：每個劇本都會加入，依日期觸發（from／until 限定在當月前後，晚開局的劇本不會補發）。
    * 只影響民心等數值，以文字演出。 */
   const LOCAL = [
+    {
+      id: 'ban_start', title: '渡台禁令', scene: 'palace',
+      cond: { from: [1684, 4], until: [1684, 6] },
+      effects: [{ do: 'flag', key: 'ban', add: 'qing' }],
+      lines: [['', '台灣納入清朝版圖後，清廷擔心台灣再成為反清的據點，頒布渡台禁令：要渡台的人必須申請許可，不准攜帶家眷。'],
+        ['', '儘管如此，仍有許多閩粵移民冒險「偷渡」，橫越人稱「黑水溝」的台灣海峽。'], ['', '（清廷從閩南運兵到台澎，一次有上限；台澎人口成長變慢。）']],
+    },
+    {
+      id: 'open_ports', title: '開港通商', scene: 'river',
+      cond: { from: [1860, 6], until: [1860, 8] },
+      effects: [{ do: 'flag', key: 'ports', value: true }],
+      lines: [['', '依照天津條約，台灣陸續開放淡水、雞籠、安平、打狗四個港口，西方商行紛紛設立。'],
+        ['', '北部的茶、南部的糖、山區的樟腦，成為台灣最重要的出口品。'], ['', '（港口城從此可以執行「通商」，擁有越多產茶、糖、樟腦的城，收入越多。）']],
+    },
+    {
+      id: 'ryukyu', title: '琉球漂流民', scene: 'rain',
+      cond: { from: [1871, 11], until: [1871, 12] },
+      effects: [],
+      lines: [['', '一艘琉球的進貢船在颱風中漂到恆春半島東岸，六十多名船民上岸。'],
+        ['', '他們誤入高士佛社的領域，語言不通、發生衝突，五十多人遇害，倖存者由漢人收留送回。這件事成了三年後日本出兵的藉口。']],
+    },
+    {
+      id: 'mackay', title: '馬偕來台', scene: 'river',
+      cond: { from: [1872, 3], until: [1872, 5] },
+      effects: [{ do: 'reveal', general: '馬偕' }],
+      lines: [['馬偕', '我寧願燒盡，不願朽壞。這裡就是我的家了。'],
+        ['', '加拿大長老教會的馬偕牧師在淡水登岸。他學台語、娶台灣妻子，一邊傳教，一邊替人拔牙、治療瘧疾，並創辦了偕醫館與理學堂大書院。']],
+    },
+    {
+      id: 'ban_lifted', title: '取消渡台禁令', scene: 'palace',
+      cond: { from: [1875, 1], until: [1875, 3] },
+      effects: [{ do: 'flag', key: 'ban', value: [] }],
+      lines: [['沈葆楨', '台灣要防外患，就要有人。請朝廷廢除渡台禁令，招募移民開墾。'],
+        ['', '施行將近兩百年的渡台禁令正式取消，清廷還在廈門、汕頭設招墾局，鼓勵移民來台。'], ['', '（運兵到台澎不再有上限，人口成長恢復。）']],
+    },
+    {
+      id: 'luofuxing', title: '苗栗事件', scene: 'night',
+      cond: { from: [1913, 10], until: [1913, 12] },
+      effects: [{ do: 'city_add', city: '新竹', field: 'order', amount: -10 }, { do: 'reveal', general: '羅福星' }],
+      lines: [['羅福星', '我在南洋讀書，也參加過革命。台灣人不該一直被殖民統治。'],
+        ['', '羅福星祕密聯絡苗栗一帶的群眾，計畫起事，事跡敗露後被捕，次年就義，年僅二十九歲。日本當局一共逮捕了九百多人。']],
+    },
+    {
+      id: 'culture', title: '台灣文化協會', scene: 'palace',
+      cond: { from: [1921, 10], until: [1921, 12] },
+      effects: [{ do: 'city_add', city: '艋舺', field: 'order', amount: 5 }],
+      lines: [['蔣渭水', '台灣人得了「知識的營養不良症」，要開藥方，就是教育與文化。'],
+        ['林獻堂', '我們不用武力，而是辦講習會、讀報社、演文化劇，讓大家知道自己的權利。'],
+        ['', '台灣文化協會成立，並推動「台灣議會設置請願運動」，前後請願十五次。']],
+    },
+    {
+      id: 'jianan', title: '嘉南大圳', scene: 'field',
+      cond: { from: [1930, 4], until: [1930, 6] },
+      effects: [{ do: 'city_add', city: '台南', field: 'farm', amount: 150 }, { do: 'city_add', city: '諸羅', field: 'farm', amount: 150 }],
+      lines: [['', '費時十年的嘉南大圳完工。烏山頭水庫的水經由一萬多公里的水道，灌溉嘉南平原十五萬甲農田。'],
+        ['', '原本「看天田」的平原，從此可以三年輪作稻、甘蔗與雜糧。']],
+    },
     {
       id: 'zhu_yigui', title: '朱一貴事件', scene: 'camp',
       cond: { from: [1721, 4], until: [1721, 6] },
@@ -1871,8 +2325,9 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
     {
       id: 'province', title: '台灣建省', scene: 'palace',
       cond: { from: [1885, 10], until: [1885, 12] },
-      effects: [{ do: 'city_add', city: '艋舺', field: 'commerce', amount: 60 }],
-      lines: [['', '清廷把台灣從福建分出來，單獨建省，由劉銘傳擔任首任巡撫。'], ['', '劉銘傳在台北興建鐵路、架設電報、設立機器局，台灣的近代化從此展開。']],
+      effects: [{ do: 'city_add', city: '艋舺', field: 'commerce', amount: 60 }, { do: 'flag', key: 'build', add: 'qing' }],
+      lines: [['', '清廷把台灣從福建分出來，單獨建省，由劉銘傳擔任首任巡撫。'], ['', '劉銘傳在台北興建鐵路、架設電報、設立機器局，台灣的近代化從此展開。'],
+        ['', '（清廷的城市從此可以執行「建設」：鐵路、電報、機器局。）']],
     },
     {
       id: 'jiaobanian', title: '噍吧哖事件', scene: 'night',
@@ -1933,10 +2388,10 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
       if (!r || r.faction !== id) throw new Error(`劇本 ${d.title}：${name} 的首領 ${ruler} 不在勢力中`);
       r.ruler = true;
       r.loyalty = 100;
-      return { id, name, ruler, color: COL[id], heirs: heirs.filter((h) => generals.some((g) => g.name === h && g.faction === id)), strategist: (d.strategists || {})[id] || null };
+      return { id, name, ruler, color: COL[id], native: (d.native || []).includes(id), heirs: heirs.filter((h) => generals.some((g) => g.name === h && g.faction === id)), strategist: (d.strategists || {})[id] || null };
     });
     for (const f of factions) if (!cities.some((c) => c.owner === f.id)) throw new Error(`劇本 ${d.title}：${f.name} 沒有城`);
-    return { id: d.id, tag: d.tag, title: d.title, year: d.year, month: d.month, desc: d.desc, aptitude: W.aptitude,
+    return { id: d.id, tag: d.tag, title: d.title, year: d.year, month: d.month, desc: d.desc, aptitude: W.aptitude, flags: d.flags || {},
       factions, cities, roads: W.roads, generals, relations: d.relations || [], events: (d.events || []).concat(LOCAL.filter((e) => !(d.skipLocal || []).includes(e.id))).map((e) => Object.assign({ historical: true }, e)) };
   }
 
@@ -2028,6 +2483,7 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
       harvest_mult: 1,
       pending: [],
       scenario: sc.id || '190',
+      flags: JSON.parse(JSON.stringify(sc.flags || {})),
     };
     for (const f of sc.factions) s.factions[f.id] = Object.assign({ alive: true }, f);
     for (const c of sc.cities) { s.cities[c.id] = c; mixOf(c); }
@@ -2208,8 +2664,13 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
   function upkeep(c) { return Math.floor(c.troops / T.economy.upkeepPer); }
   // 一城可養的兵力上限：人口的 12%（至少 15000）
   function troopCap(city) { return Math.max(T.economy.troopCapMin, Math.floor(city.pop * T.economy.troopCapPop)); }
+  // 徵兵費用（每千兵）：機器局城的鳥銃兵、砲兵打折
+  function draftCost(city, type) {
+    const base = UNITS[type || 'inf'].cost;
+    return city.machine && (type === 'tank' || type === 'art') ? Math.round(base * T.build.machineDiscount) : base;
+  }
   function maxDraft(s, city, g, type) {
-    const cost = UNITS[type || 'inf'].cost;
+    const cost = draftCost(city, type || 'inf');
     if (!canDraft(city, type || 'inf')) return 0;
     return Math.max(0, Math.min(g.cha * 100, Math.floor(city.gold * 1000 / cost), Math.floor(city.pop / 5), troopCap(city) - city.troops));
   }
@@ -2244,6 +2705,49 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
     if (!s.difficulty) s.difficulty = 'normal';
     if (!s.harvest_mult) s.harvest_mult = 1;
     if (!s.scenario) s.scenario = '190';
+    if (!s.flags) s.flags = {};
+  }
+
+  // ---------- 台灣特有規則 ----------
+  const W = () => TK.WORLD || {};
+  const BUILDS = {
+    railway: { label: '鐵路', key: 'rail', desc: '兩座有鐵路的城之間移動不耗行動' },
+    telegraph: { label: '電報', key: 'telegraph', desc: '守城時戰力提高' },
+    machine: { label: '機器局', key: 'machine', desc: '可徵鳥銃兵，鳥銃兵與砲兵徵兵打折' },
+  };
+  function canBuild(s, fid) { return !!(s.flags && (s.flags.build || []).includes(fid)); }
+  // 城市的物產（茶、糖、樟腦）
+  function productsOf(cityId) {
+    const P = W().PRODUCTS || {};
+    return Object.keys(P).filter((k) => P[k].includes(cityId));
+  }
+  // 通商報價：港口城、已開港、未遭封鎖；收入依商業與勢力擁有的物產
+  function exportQuote(s, city, g) {
+    if (!city.port) return { ok: false, msg: `${city.name}不是港口` };
+    if (!s.flags || !s.flags.ports) return { ok: false, msg: '尚未開港通商' };
+    if (s.flags.blockade) return { ok: false, msg: '港口遭到封鎖' };
+    if (city.exportedAt === s.year * 12 + s.month) return { ok: false, msg: `${city.name}本月已經通商過了` };
+    const owned = citiesOf(s, city.owner);
+    const goods = [];
+    for (const c of owned) for (const p of productsOf(c.id)) goods.push(`${c.name}${p}`);
+    const pol = g ? g.pol : 50;
+    const gold = Math.round((city.commerce * T.export.perCommerce + goods.length * T.export.perProduct) * (1 + (pol - 50) * T.export.polBonus));
+    return { ok: true, gold: Math.max(0, gold), goods };
+  }
+  // 渡台禁令：受禁令的勢力從閩南運兵到台澎時，一次的上限
+  function banLimit(s, fid, fromId, toId) {
+    const M = W().MAINLAND || [];
+    if (!s.flags || !(s.flags.ban || []).includes(fid)) return Infinity;
+    return M.includes(fromId) && !M.includes(toId) ? T.ban.maxTroops : Infinity;
+  }
+  function isMountainDefense(s, city, atkFaction) {
+    if (!(W().MOUNTAIN || []).includes(city.id) || !city.owner) return false;
+    const d = s.factions[city.owner], a = s.factions[atkFaction];
+    return !!(d && d.native && !(a && a.native));
+  }
+  // 時代分期（依年份）
+  function era(year) {
+    return year < 1662 ? '荷西時期' : year < 1684 ? '明鄭時期' : year < 1860 ? '清朝前期' : year < 1895 ? '清朝後期' : '日治時期';
   }
 
   // 回傳 {ok, msg}
@@ -2283,7 +2787,7 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
         const max = maxDraft(s, city, g, type);
         if (amt < 100) return fail('徵兵數至少 100');
         if (amt > max) return fail(`最多可徵 ${max}`);
-        city.gold -= Math.ceil(amt * UNITS[type].cost / 1000);
+        city.gold -= Math.ceil(amt * draftCost(city, type) / 1000);
         city.pop -= amt;
         addUnits(city, { [type]: amt }, 20);
         city.order = Math.max(0, city.order - Math.ceil(amt / 2000));
@@ -2358,6 +2862,28 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
         }
         return fail('未知的交易');
       }
+      case 'export': {
+        const q = exportQuote(s, city, g);
+        if (!q.ok) return fail(q.msg);
+        city.gold += q.gold;
+        city.exportedAt = s.year * 12 + s.month;
+        g.acted = true;
+        return ok(`${g.name}在${city.name}通商，輸出${q.goods.length ? `茶、糖、樟腦等 ${q.goods.length} 處物產` : '雜貨'}，得金 ${q.gold}`);
+      }
+      case 'build': {
+        const b = BUILDS[cmd.kind];
+        if (!b) return fail('未知的建設');
+        if (!canBuild(s, fid)) return fail('還不能進行近代化建設');
+        if (city.commerce < T.build.minCommerce) return fail(`商業需達 ${T.build.minCommerce} 才能建設`);
+        if (city[b.key]) return fail(`${city.name}已經有${b.label}了`);
+        const cost = T.build[cmd.kind];
+        if (city.gold < cost) return fail('金不足');
+        city.gold -= cost;
+        city[b.key] = true;
+        if (cmd.kind === 'machine') city.arsenal = true;
+        g.acted = true;
+        return ok(`${g.name}在${city.name}興建${b.label}：${b.desc}`);
+      }
       case 'reward': {
         const t = s.generals[cmd.target];
         if (!t || t.faction !== fid || t.city !== city.id || t.status !== 'active') return fail('找不到武將');
@@ -2397,13 +2923,16 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
           return fail('兵、金或糧數量不正確');
         }
         const troops = unitsTotal(units);
+        const lim = banLimit(s, fid, city.id, dest.id);
+        if (troops > lim) return fail(`渡台禁令：一次最多運兵 ${lim} 到台澎`);
         mixOf(dest);
         takeUnits(city, units);
         addUnits(dest, units, city.train);
         city.gold -= gold; dest.gold += gold;
         city.food -= food; dest.food += food;
-        for (const m of movers) { m.city = dest.id; m.acted = true; }
-        return ok(`${movers.map((m) => m.name).join('、')}率兵 ${troops} 移動至${dest.name}`);
+        const rail = !!(city.rail && dest.rail);
+        for (const m of movers) { m.city = dest.id; if (!rail) m.acted = true; }
+        return ok(`${movers.map((m) => m.name).join('、')}率兵 ${troops} ${rail ? '搭火車' : ''}移動至${dest.name}`);
       }
       case 'attack': {
         const target = s.cities[cmd.target];
@@ -2421,6 +2950,8 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
         if (!units) return fail('兵力不足');
         const troops = unitsTotal(units);
         if (troops < 1000) return fail('出陣兵力至少 1000');
+        const lim = banLimit(s, fid, city.id, target.id);
+        if (troops > lim) return fail(`渡台禁令：一次最多運兵 ${lim} 到台澎`);
         const foodNeed = Math.ceil(troops / 10);
         if (city.food < foodNeed) return fail(`軍糧不足（需 ${foodNeed}）`);
         city.food -= foodNeed;
@@ -2512,6 +3043,9 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
     let bonusD = mD * aptD * (wD || 1);
     bonusA *= powerMult(s, atk.faction);
     bonusD *= powerMult(s, defOwner);
+    if (city.telegraph && defOwner) bonusD *= T.build.telegraphDefense;
+    const mountain = isMountainDefense(s, city, atk.faction);
+    if (mountain) bonusD *= T.terrain.mountainNative;
     const ctx = {
       city, atk, defOwner, defGens, A, D, aUnits, dUnits, fA, fD,
       bonusA, bonusD,
@@ -2528,6 +3062,7 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
     ctx.frames = [{ a: ctx.A0, d: ctx.D0, ev: null }];
     const domA = LAND.reduce((b, k) => (fA[k] > fA[b] ? k : b), 'inf');
     const domD = LAND.reduce((b, k) => (fD[k] > fD[b] ? k : b), 'inf');
+    if (mountain) ctx.lines.push(`${ctx.dName}熟悉山林地形，守軍戰力大增`);
     if (mA > 1.06) ctx.lines.push(`兵種相剋：${ctx.aName}的${UNITS[domA].name}佔上風`);
     else if (mD > 1.06) ctx.lines.push(`兵種相剋：守軍的${UNITS[domD].name}佔上風`);
     ctx.ahero = atk.generals.slice().sort((a, b) => b.war - a.war)[0] || null;
@@ -2816,7 +3351,12 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
         c.order = Math.max(0, c.order - 5);
         addLog(s, `${c.name}缺糧，${lost} 兵逃散`, 'warn', [c.owner]);
       }
-      c.pop = Math.max(10000, Math.round(c.pop * (1 + (c.order - 40) / 20000)));
+      // 人口成長：渡台禁令期間台澎減半；有行醫人物（馬偕）的城額外成長、民心上升
+      let growth = (c.order - 40) / 20000;
+      if ((s.flags.ban || []).length && !(W().MAINLAND || []).includes(c.id) && growth > 0) growth *= T.ban.popGrowth;
+      const doc = Object.values(s.generals).some((g) => g.city === c.id && g.status === 'active' && (W().TRAITS || {})[g.name] === 'doctor');
+      if (doc) { growth += T.doctor.pop; c.order = Math.min(100, c.order + T.doctor.order); }
+      c.pop = Math.max(10000, Math.round(c.pop * (1 + growth)));
       if (c.train > 50 && c.troops > 0 && rand(s) < 0.3) c.train -= 1;
     }
     if (s.month === 7) s.harvest_mult = 1;
@@ -2859,7 +3399,7 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
     destroyFaction, DIFFICULTY, diff, tradeQuote, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
     MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
-    maxDraft, recruitChance, powerOf, rand, rint, pick, clamp,
+    maxDraft, draftCost, recruitChance, BUILDS, canBuild, productsOf, exportQuote, banLimit, isMountainDefense, era, powerOf, rand, rint, pick, clamp,
     UNITS, UNIT_KEYS, LAND, BEATS, FACILITY, APT_MULT, matchup, canDraft, emptyUnits, unitWeight, aptitude, mixOf, scaleMix, unitsTotal, mixName, fractions,
   };
 })(globalThis.TK = globalThis.TK || {});
@@ -2981,6 +3521,19 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
           const amt = Math.min(q.max, monthly * 4, Math.floor((city.gold - 300) * 100 / q.buy));
           if (amt >= 500) Eng.exec(s, fid, { type: 'trade', city: city.id, general: tr.id, mode: 'buy', amount: amt });
         }
+      }
+
+      // 通商：港口城每月派政務最高的武將輸出物產
+      if (Eng.exportQuote && city.port) {
+        const tr = idle(s, city.id, fid).sort((a, b) => b.pol - a.pol)[0];
+        if (tr && Eng.exportQuote(s, city, tr).ok) Eng.exec(s, fid, { type: 'export', city: city.id, general: tr.id });
+      }
+      // 建設：錢夠時依序蓋電報（前線）、鐵路、機器局
+      if (Eng.canBuild && Eng.canBuild(s, fid) && city.commerce >= TK.TUNING.build.minCommerce) {
+        const B = TK.TUNING.build;
+        const kind = (threatTo(s, city) > 0 && !city.telegraph) ? 'telegraph' : !city.rail ? 'railway' : !city.machine ? 'machine' : null;
+        const tr = kind && idle(s, city.id, fid)[0];
+        if (tr && city.gold > B[kind] + 1500) Eng.exec(s, fid, { type: 'build', kind, city: city.id, general: tr.id });
       }
 
       // 俘虜：登用或釋放
@@ -3423,6 +3976,10 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
     for (const n of cond.general_dead || []) if (!s.generals[n] || s.generals[n].status !== 'dead') return false;
     // 某個抉擇事件選了指定的選項
     for (const [id, idx] of Object.entries(cond.chose || {})) if ((s.event_choice || {})[id] !== idx) return false;
+    // 只在指定勢力由電腦操控時發生（吞併類事件不吃掉玩家）
+    for (const f of cond.ai || []) if (f === s.player) return false;
+    // 旗標條件：例如 { ports: true }
+    for (const [k, v] of Object.entries(cond.flag || {})) if (!!(s.flags || {})[k] !== v) return false;
     if (cond.chance && E().rand(s) >= cond.chance) return false;
     return true;
   }
@@ -3549,6 +4106,15 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
         break;
       }
       case 'rename': if (alive(s, e.faction)) s.factions[e.faction].name = e.name; break;
+      case 'flag': {
+        // 遊戲旗標：ports 開港、blockade 封鎖、ban 渡台禁令（勢力清單）、build 可建設的勢力
+        s.flags = s.flags || {};
+        if (e.add) s.flags[e.key] = [...new Set((s.flags[e.key] || []).concat(e.add))];
+        else if (e.remove) s.flags[e.key] = (s.flags[e.key] || []).filter((x) => x !== e.remove);
+        else s.flags[e.key] = e.value;
+        break;
+      }
+      case 'reveal': { const g = s.generals[e.general]; if (g && g.status === 'free') g.hidden = false; break; }
       case 'absorb': if (alive(s, e.faction) && alive(s, e.into)) D().absorb(s, e.into, e.faction); break;
       case 'seize': {
         // 城池易主：原守將退往本國其他城
@@ -3740,6 +4306,77 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
       bio: '台灣守備隊司令官，霧社事件時指揮軍隊進入山區鎮壓。' },
     水越幸一: { zi: '', home: '日本', life: '',
       bio: '霧社事件時的台中州知事，霧社屬於他的轄區。' },
+
+    // ---------- 荷西時期（1626 劇本） ----------
+    韋特: { zi: '', home: '荷蘭', life: '？－？',
+      bio: '荷蘭東印度公司在大員的第二任長官（1625－1627）。任內把據點從澎湖移到大員，並開始興建熱蘭遮城與赤崁的市街。' },
+    奴易茲: { zi: '', home: '荷蘭', life: '1598－1655',
+      bio: '大員長官（1627－1629）。因向日本商人課稅與濱田彌兵衛衝突，反被挾持，事件後遭公司撤職，送往日本關押多年。' },
+    普特曼斯: { zi: '', home: '荷蘭', life: '1597－1654',
+      bio: '大員長官（1629－1636）。曾與鄭芝龍在金門料羅灣交戰失利，之後轉而通商；任內出兵征服麻豆等西拉雅村社。' },
+    拉摩提斯: { zi: '', home: '荷蘭', life: '？－？',
+      bio: '荷蘭東印度公司的軍官。1642 年率艦隊北上雞籠，攻下西班牙人的聖薩爾瓦多城，結束西班牙在北台灣十六年的統治。' },
+    甘治士: { zi: '', home: '荷蘭', life: '1597－1647',
+      bio: '荷蘭改革宗教會派到台灣的第一位牧師，住在新港社學習西拉雅語，記錄當地的風俗，並開始用羅馬字書寫原住民語言。' },
+    瓦德斯: { zi: '', home: '西班牙', life: '？－？',
+      bio: '西班牙駐菲律賓的將領。1626 年率艦隊繞過台灣東岸到達雞籠，命名為「至聖三位一體」，興建聖薩爾瓦多城。' },
+    波提里奧: { zi: '', home: '西班牙', life: '？－？',
+      bio: '西班牙駐雞籠的最後一任長官。馬尼拉抽走大部分兵力後，他以數百人據守聖薩爾瓦多城，1642 年向荷蘭軍投降。' },
+    艾斯奇維: { zi: '', home: '西班牙', life: '？－1633',
+      bio: '道明會傳教士，在淡水、雞籠一帶向巴賽人傳教，編寫了淡水語與巴賽語的辭典與教義書，後來在前往日本途中去世。' },
+    鄭芝龍: { zi: '飛黃', home: '福建南安', life: '1604－1661',
+      bio: '早年往來澳門、日本與台灣經商，成為縱橫東海的海商集團首領。1628 年接受明朝招撫，後來掌握閩海貿易；1646 年降清，被帶往北京，終遭處死。' },
+    鄭芝虎: { zi: '', home: '福建南安', life: '？－1635',
+      bio: '鄭芝龍的弟弟，以勇猛著稱。1635 年隨兄長圍剿海盜劉香，在廣東海面的激戰中落水身亡。' },
+    鄭鴻逵: { zi: '', home: '福建南安', life: '1613－1657',
+      bio: '鄭芝龍的弟弟，本名芝鳳，曾考中武進士。鄭芝龍降清後他沒有跟隨，轉而支持姪子鄭成功抗清。' },
+    鄭芝豹: { zi: '', home: '福建南安', life: '？－？',
+      bio: '鄭芝龍的弟弟，協助管理家族的船隊與貿易。鄭芝龍降清時他也跟著北上，晚年留在清朝。' },
+    劉香: { zi: '', home: '福建', life: '？－1635',
+      bio: '明末閩粵沿海的海盜首領，原本與鄭芝龍同屬一個海商集團。鄭芝龍受招撫後兩人反目，1635 年在廣東田尾遠洋被鄭軍擊敗，自焚而死。' },
+    熊文燦: { zi: '', home: '四川瀘州', life: '？－1640',
+      bio: '明末福建巡撫，以招撫為主要手段，成功招降鄭芝龍並利用他平定沿海海盜。後來調任兵部，招撫張獻忠失敗被處死。' },
+    俞咨皋: { zi: '', home: '福建晉江', life: '？－？',
+      bio: '名將俞大猷之子，明末任福建總兵。曾與荷蘭人交涉，促成荷蘭東印度公司退出澎湖、轉往大員。' },
+    鄒維璉: { zi: '', home: '江西新昌', life: '？－1635',
+      bio: '明末福建巡撫，主張以武力對付荷蘭人。1633 年命鄭芝龍出兵，在金門料羅灣擊敗普特曼斯的艦隊。' },
+    甘仔轄: { zi: '', home: '台灣中部', life: '？－？',
+      bio: '荷蘭文獻中記載的大肚王國領袖，統轄大肚溪流域二十多個村社。荷蘭人多次出兵後，他才與東印度公司締約，但仍保有相當的自主。' },
+    濱田彌兵衛: { zi: '', home: '日本長崎', life: '？－？',
+      bio: '替長崎代官末次平藏經營朱印船的船長。1628 年因荷蘭人課稅與扣押問題，率眾在大員挾持長官奴易茲，史稱「濱田彌兵衛事件」。' },
+    郭懷一: { zi: '', home: '福建', life: '？－1652',
+      bio: '在赤崁一帶開墾的漢人農民領袖。1652 年因不滿荷蘭人的重稅與勒索，聚眾起事攻打赤崁，被荷蘭軍與原住民聯軍鎮壓身亡。' },
+    // ---------- 清法戰爭（1884 劇本） ----------
+    劉銘傳: { zi: '省三', home: '安徽合肥', life: '1836－1896',
+      bio: '淮軍將領。清法戰爭時以巡撫銜督辦台灣軍務，戰後成為台灣建省後的首任巡撫，興建鐵路、架設電報、設機器局，推動清丈田畝與新式教育。' },
+    孫開華: { zi: '賡堂', home: '湖南慈利', life: '1840－1893',
+      bio: '湘軍出身的將領，駐防淡水。1884 年法軍在滬尾登陸時，他率部與當地鄉勇迎戰，將法軍擊退，是清法戰爭中清軍少見的勝仗。' },
+    曹志忠: { zi: '', home: '湖南', life: '？－？',
+      bio: '清法戰爭時駐守雞籠一帶的將領，在獅球嶺、月眉山與法軍反覆攻防，牽制法軍無法南下台北。' },
+    章高元: { zi: '鼎臣', home: '安徽合肥', life: '1843－1912',
+      bio: '淮軍將領，隨劉銘傳來台，清法戰爭時參與基隆防務。後來調往山東，甲午戰後曾駐守膠州灣。' },
+    劉璈: { zi: '', home: '湖南岳陽', life: '？－1889',
+      bio: '台灣兵備道，經營南部防務多年。清法戰爭時與劉銘傳意見不合，戰後遭劉銘傳彈劾，被革職流放。' },
+    李彤恩: { zi: '', home: '浙江', life: '？－？',
+      bio: '劉銘傳的幕僚，負責淡水的營務。他力主加強滬尾防守，曾因此受到彈劾，滬尾之役的勝利證明了他的判斷。' },
+    左宗棠: { zi: '季高', home: '湖南湘陰', life: '1812－1885',
+      bio: '晚清重臣，曾平定陝甘、收復新疆。清法戰爭時以欽差大臣督辦福建軍務，負責調度援台兵力，戰爭結束後不久病逝於福州。' },
+    楊岳斌: { zi: '厚庵', home: '湖南善化', life: '1822－1890',
+      bio: '湘軍水師名將，原名楊載福。清法戰爭時以老將身分奉命援台，率軍偷渡法軍封鎖線，在卑南登陸北上。' },
+    孤拔: { zi: '', home: '法國', life: '1827－1885',
+      bio: '法國遠東艦隊司令。1884 年在馬尾海戰擊毀福建水師，接著攻佔基隆、封鎖台灣，次年攻佔澎湖後病逝於馬公港的旗艦上。' },
+    李士卑斯: { zi: '', home: '法國', life: '1838－1897',
+      bio: '孤拔麾下的海軍將領。1884 年先砲擊基隆，十月指揮艦隊進攻淡水，陸戰隊在滬尾登陸後被孫開華擊退。' },
+    // ---------- 其他人物 ----------
+    馬偕: { zi: '', home: '加拿大', life: '1844－1901',
+      bio: '加拿大長老教會牧師，1872 年在淡水登岸，在北台灣傳教近三十年。他學台語、娶台灣妻子，開設偕醫館與理學堂大書院，替上萬人拔過牙。',
+      tale: '相傳他拔牙時一手扶住病人的頭，一手用自製的鉗子，片刻就好，鄉民稱他「偕牧師」。' },
+    羅福星: { zi: '', home: '廣東鎮平', life: '1886－1914',
+      bio: '生於印尼，曾在苗栗讀書，後來加入同盟會。1912 年回到台灣祕密組織抗日，1913 年事跡敗露被捕，次年在台北就義。' },
+    林獻堂: { zi: '灌園', home: '台中霧峰', life: '1881－1956',
+      bio: '霧峰林家的領袖，主張以非武力的方式爭取台灣人的權利。他資助台灣文化協會，領導長達十四年的台灣議會設置請願運動。' },
+    蔣渭水: { zi: '', home: '宜蘭', life: '1890－1931',
+      bio: '醫師出身，在台北大稻埕開設大安醫院。1921 年發起台灣文化協會，寫下〈臨床講義〉，後來創立台灣民眾黨。' },
   };
 })(globalThis.TK = globalThis.TK || {});
 
@@ -3766,17 +4403,18 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
     return {
       format: FORMAT, version: VERSION,
       id: sc.id, title: sc.title, year: sc.year, month: sc.month, tag: sc.tag || '', desc: sc.desc || '',
-      factions: sc.factions.map((f) => ({ id: f.id, name: f.name, ruler: f.ruler, color: f.color, heirs: f.heirs || [], strategist: f.strategist || null })),
+      factions: sc.factions.map((f) => ({ id: f.id, name: f.name, ruler: f.ruler, color: f.color, heirs: f.heirs || [], strategist: f.strategist || null, ...(f.native ? { native: true } : {}) })),
       cities: sc.cities.map((c) => {
         const o = { id: c.id, x: c.x, y: c.y, owner: c.owner, troops: c.troops, gold: c.gold, food: c.food, pop: c.pop,
           farm: c.farm, commerce: c.commerce, defense: c.defense, order: c.order, train: c.train };
-        for (const k of ['arsenal', 'airfield', 'port']) if (c[k]) o[k] = true;
+        for (const k of ['arsenal', 'airfield', 'port', 'rail', 'telegraph', 'machine', 'locked']) if (c[k]) o[k] = true;
         return o;
       }),
       roads: sc.roads,
       generals: sc.generals.map((g) => ({ name: g.name, faction: g.faction, city: g.city, lead: g.lead, war: g.war, int: g.int, pol: g.pol, cha: g.cha,
         loyalty: g.loyalty, status: g.status })),
       relations: sc.relations || [],
+      flags: sc.flags || {},
       aptitude: apt,
       events: sc.events || [],
       bios,
@@ -3841,7 +4479,7 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
       title: d.title, year: d.year, month: d.month, tag: d.tag || '自訂劇本', desc: d.desc || '',
       aptitude: Object.assign({}, (TK.WORLD && TK.WORLD.aptitude) || {}, d.aptitude || {}),
       factions: factions.map((f) => ({ id: f.id, name: f.name, ruler: f.ruler, color: f.color || '#888888',
-        heirs: (f.heirs || []).filter((h) => generals.some((g) => g.name === h && g.faction === f.id)), strategist: f.strategist || null })),
+        heirs: (f.heirs || []).filter((h) => generals.some((g) => g.name === h && g.faction === f.id)), strategist: f.strategist || null, native: !!f.native })),
       cities: cities.map((c) => Object.assign({ name: c.id, gold: 800, food: 8000, pop: 300000, farm: 400, commerce: 400, defense: 400, order: 60, train: 40 }, c,
         { owner: c.owner || null })),
       roads: roads.map((r) => [r[0], r[1]]),
@@ -3852,6 +4490,7 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
           status: g.faction ? 'active' : 'free', hidden: !g.faction, ruler: !!(fac && fac.ruler === g.name) };
       }),
       relations: d.relations || [],
+      flags: (d.flags && typeof d.flags === 'object' && !Array.isArray(d.flags)) ? d.flags : {},
       events: (d.events || []).map((e) => Object.assign({ historical: true }, e)),
       bios: d.bios || {},
     };
@@ -4918,25 +5557,53 @@ function svg(g, color, mode, t) {
   <script>
 /* portraits/manifest.js */
 (function (TK) { TK.PORTRAIT_FILES = {"_通用君主":"portraits/_%E9%80%9A%E7%94%A8%E5%90%9B%E4%B8%BB.jpg?v=ad737f59","_通用君主_head":"portraits/_%E9%80%9A%E7%94%A8%E5%90%9B%E4%B8%BB_head.jpg?v=f2bd0e21","_通用文官":"portraits/_%E9%80%9A%E7%94%A8%E6%96%87%E5%AE%98.jpg?v=a8d501d5","_通用文官_head":"portraits/_%E9%80%9A%E7%94%A8%E6%96%87%E5%AE%98_head.jpg?v=ba259b51","_通用武將":"portraits/_%E9%80%9A%E7%94%A8%E6%AD%A6%E5%B0%87.jpg?v=f6d90712","_通用武將_head":"portraits/_%E9%80%9A%E7%94%A8%E6%AD%A6%E5%B0%87_head.jpg?v=cb383da6"}; })(globalThis.TK = globalThis.TK || {});
-/* 系列肖像 */
+</script>
+  <script>
+/* portraits/looks.js */
+/* 系列肖像：沒有插畫的人物，以內建肖像繪製器加上各自的長相特徵（來源 games/art/looks.json）。 */
 (function drawProfiles(TK, profiles) {
-  const files = TK.PORTRAIT_FILES;
-  for (const [name, {color, ...traits}] of Object.entries(profiles)) {
-    if (files[name]) continue;
-    const person = { name };
-    const style = { ...TK.Portrait.traits(person), ...traits };
-    // 讓內建肖像的冷灰底色接近遊戲的暖紙色。
-    const svg = TK.Anime.svg(person, color, 'full', style)
-      .replace('#eef2f8', '#fff2d9').replace('#b9c6d8', '#c4ac8c');
-    // 原本的小框會切到下巴。以同一張半身像取出較大的正方形。
-    const head = svg.replace('width="200" height="250" viewBox="0 0 200 250"',
-      'width="148" height="148" viewBox="26 24 148 148"');
-    const uri = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
-    files[name] = uri(svg);
-    files[name + '_head'] ||= uri(head);
-  }
-})(globalThis.TK, {"鄭成功":{"color":"#31594c","hat":"helmet","beard":"mustache","eyes":"fierce"},"揆一":{"color":"#623e2f","hat":"brim","beard":"goatee","hair":"red","eyes":"sly"},"李率泰":{"color":"#5a4360","hat":"scholar","beard":"long","eyes":"calm","hair":"grey","age":"old"},"何斌":{"color":"#42576b","hat":"scholar","robe":true,"beard":"short","eyes":"calm","weapon":"scroll"},"周全斌":{"color":"#3d6457","hat":"helmet","beard":"short","eyes":"fierce","jaw":"square"},"施琅":{"color":"#613731","hat":"helmet","beard":"full","eyes":"calm","skin":"tan"},"莫那魯道":{"color":"#713b2e","hat":"headband","band":"#a12a20","beard":"none","skin":"tan","eyes":"fierce","robe":true,"weapon":"none"},"鄭克塽":{"color":"#336252","hat":"crown","robe":true,"beard":"none","age":"young","eyes":"calm","skin":"fair","fringe":"part","weapon":"none"},"姚啟聖":{"color":"#51455c","hat":"none","robe":true,"beard":"long","eyes":"sly","hair":"grey","age":"old","fringe":"swept","weapon":"scroll"},"林爽文":{"color":"#783829","hat":"headband","band":"#a22f27","robe":true,"beard":"none","eyes":"fierce","fringe":"spiky","weapon":"none"},"莊大田":{"color":"#345b54","hat":"headband","band":"#315854","robe":true,"beard":"full","eyes":"calm","jaw":"square","skin":"tan","fringe":"part","weapon":"none"},"常青":{"color":"#4c4758","hat":"none","robe":true,"beard":"short","eyes":"fierce","age":"old","hair":"grey","fringe":"swept","weapon":"scroll"},"阿祿古":{"color":"#514035","hat":"headband","band":"#1f1f1f","robe":true,"beard":"none","eyes":"calm","jaw":"square","fringe":"swept","weapon":"none"},"西鄉從道":{"color":"#344a5a","hat":"none","robe":true,"beard":"mustache","eyes":"fierce","fat":true,"fringe":"part","weapon":"none"},"沈葆楨":{"color":"#3a5061","hat":"none","robe":true,"beard":"long","eyes":"calm","age":"old","hair":"grey","fringe":"swept","weapon":"none"},"唐景崧":{"color":"#3d5752","hat":"none","robe":true,"beard":"goatee","eyes":"calm","fringe":"part","weapon":"none"},"樺山資紀":{"color":"#30394d","hat":"none","robe":true,"beard":"full","eyes":"fierce","age":"old","hair":"grey","jaw":"square","fringe":"swept","weapon":"none"},"石塚英藏":{"color":"#393d4a","hat":"none","robe":true,"beard":"mustache","eyes":"calm","age":"old","hair":"grey","fringe":"part","weapon":"none"}});
-/* 肖像結束 */
+    const files = TK.PORTRAIT_FILES = TK.PORTRAIT_FILES || {};
+    if (!TK.Anime || !TK.Portrait) return;
+    for (const [name, { color, ...traits }] of Object.entries(profiles)) {
+      if (files[name]) continue; // 日後加入同名插畫時，以插畫優先
+      const person = { name };
+      const style = { ...TK.Portrait.traits(person), ...traits };
+      // 讓內建肖像的冷灰底色接近遊戲的暖紙色
+      const svg = TK.Anime.svg(person, color, 'full', style)
+        .replace('#eef2f8', '#fff2d9').replace('#b9c6d8', '#c4ac8c');
+      // 原本的小框會切到下巴，改從同一張半身像取較大的正方形
+      const head = svg.replace('width="200" height="250" viewBox="0 0 200 250"',
+        'width="148" height="148" viewBox="26 24 148 148"');
+      const uri = (s) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+      files[name] = uri(svg);
+      files[name + '_head'] = files[name + '_head'] || uri(head);
+    }
+  })(globalThis.TK = globalThis.TK || {}, {
+  "鄭成功": {"color":"#31594c","hat":"helmet","beard":"mustache","eyes":"fierce"},
+  "揆一": {"color":"#623e2f","hat":"brim","beard":"goatee","hair":"red","eyes":"sly"},
+  "李率泰": {"color":"#5a4360","hat":"scholar","beard":"long","eyes":"calm","hair":"grey","age":"old"},
+  "何斌": {"color":"#42576b","hat":"scholar","robe":true,"beard":"short","eyes":"calm","weapon":"scroll"},
+  "周全斌": {"color":"#3d6457","hat":"helmet","beard":"short","eyes":"fierce","jaw":"square"},
+  "施琅": {"color":"#613731","hat":"helmet","beard":"full","eyes":"calm","skin":"tan"},
+  "莫那魯道": {"color":"#713b2e","hat":"headband","band":"#a12a20","beard":"none","skin":"tan","eyes":"fierce","robe":true,"weapon":"none"},
+  "鄭克塽": {"color":"#336252","hat":"crown","robe":true,"beard":"none","age":"young","eyes":"calm","skin":"fair","fringe":"part","weapon":"none"},
+  "姚啟聖": {"color":"#51455c","hat":"none","robe":true,"beard":"long","eyes":"sly","hair":"grey","age":"old","fringe":"swept","weapon":"scroll"},
+  "林爽文": {"color":"#783829","hat":"headband","band":"#a22f27","robe":true,"beard":"none","eyes":"fierce","fringe":"spiky","weapon":"none"},
+  "莊大田": {"color":"#345b54","hat":"headband","band":"#315854","robe":true,"beard":"full","eyes":"calm","jaw":"square","skin":"tan","fringe":"part","weapon":"none"},
+  "常青": {"color":"#4c4758","hat":"none","robe":true,"beard":"short","eyes":"fierce","age":"old","hair":"grey","fringe":"swept","weapon":"scroll"},
+  "阿祿古": {"color":"#514035","hat":"headband","band":"#1f1f1f","robe":true,"beard":"none","eyes":"calm","jaw":"square","fringe":"swept","weapon":"none"},
+  "西鄉從道": {"color":"#344a5a","hat":"none","robe":true,"beard":"mustache","eyes":"fierce","fat":true,"fringe":"part","weapon":"none"},
+  "沈葆楨": {"color":"#3a5061","hat":"none","robe":true,"beard":"long","eyes":"calm","age":"old","hair":"grey","fringe":"swept","weapon":"none"},
+  "唐景崧": {"color":"#3d5752","hat":"none","robe":true,"beard":"goatee","eyes":"calm","fringe":"part","weapon":"none"},
+  "樺山資紀": {"color":"#30394d","hat":"none","robe":true,"beard":"full","eyes":"fierce","age":"old","hair":"grey","jaw":"square","fringe":"swept","weapon":"none"},
+  "石塚英藏": {"color":"#393d4a","hat":"none","robe":true,"beard":"mustache","eyes":"calm","age":"old","hair":"grey","fringe":"part","weapon":"none"},
+  "韋特": {"color":"#d0762a","hat":"brim","beard":"mustache","hair":"brown","eyes":"calm","weapon":"none"},
+  "瓦德斯": {"color":"#5b3f6e","hat":"brim","beard":"goatee","hair":"brown","eyes":"fierce","jaw":"square"},
+  "鄭芝龍": {"color":"#2d6c66","hat":"headband","band":"#1f4d49","beard":"mustache","eyes":"sly","skin":"tan","weapon":"none"},
+  "熊文燦": {"color":"#8a3a33","hat":"scholar","robe":true,"beard":"long","eyes":"calm","age":"old","hair":"grey","weapon":"scroll"},
+  "甘仔轄": {"color":"#6a4b32","hat":"headband","band":"#8c2f24","robe":true,"beard":"none","eyes":"fierce","skin":"tan","fringe":"spiky","weapon":"none"},
+});
+
 </script>
   <script>
 /* sprites/manifest.js */
@@ -4944,7 +5611,11 @@ function svg(g, color, mode, t) {
 </script>
   <script>
 /* scenes/manifest.js */
-(function (TK) { TK.SCENE_FILES = {"duel_day":"scenes/duel_day.jpg?v=01826629","duel_dusk":"scenes/duel_dusk.jpg?v=423747a2","field_mountain":"scenes/field_mountain.jpg?v=175afc6f","field_plain":"scenes/field_plain.jpg?v=c04512d6","field_river":"scenes/field_river.jpg?v=73f9b875","field_snow":"scenes/field_snow.jpg?v=35b2f254","wall":"scenes/wall.png?v=ff102bbf","wall_damaged":"scenes/wall_damaged.png?v=4b076879","luermen":"scenes/luermen.jpg?v=f1d62b9d"}; })(globalThis.TK = globalThis.TK || {});
+(function (TK) { TK.SCENE_FILES = {"coast":"scenes/coast.jpg?v=4ad43d06","duel_day":"scenes/duel_day.jpg?v=01826629","duel_dusk":"scenes/duel_dusk.jpg?v=423747a2","field_mountain":"scenes/field_mountain.jpg?v=175afc6f","field_plain":"scenes/field_plain.jpg?v=c04512d6","field_river":"scenes/field_river.jpg?v=73f9b875","field_snow":"scenes/field_snow.jpg?v=35b2f254","luermen":"scenes/luermen.jpg?v=f1d62b9d","wall":"scenes/wall.png?v=ff102bbf","wall_damaged":"scenes/wall_damaged.png?v=4b076879"}; })(globalThis.TK = globalThis.TK || {});
+</script>
+  <script>
+/* audio/manifest.js */
+(function (TK) { TK.MUSIC_FILES = {"battle":"audio/battle.m4a?v=11bb1a7d","domestic":"audio/domestic.m4a?v=9f4793a0","event":"audio/event.m4a?v=368f5806","tense":"audio/tense.m4a?v=8dc43a39","title":"audio/title.m4a?v=123809a4"}; })(globalThis.TK = globalThis.TK || {});
 </script>
   <script>
 /* js/mapview.js */
@@ -5603,13 +6274,26 @@ function svg(g, color, mode, t) {
 </script>
   <script>
 /* js/music.js */
-/* 背景音樂：以 WebAudio 即時合成的原創中國風配樂（五聲音階：宮商角徵羽）。
- * 不使用任何外部音檔；旋律由各曲固定的種子依規則生成，每次播放都一樣。
+/* 背景音樂：優先懶載入外部音檔（TK.MUSIC_FILES，由 build.js 產生）做無縫循環與淡入淡出；
+ * 單檔離線版或音檔載入失敗時，自動降級回內建 WebAudio 五聲音階合成器。
  * 曲目：title 標題、domestic 內政、battle 戰鬥、event 事件、tense 緊張（火攻、夜襲、暴雨等場面）。 */
 (function (TK) {
   'use strict';
-  let ctx = null, master = null, on = true, current = null, timer = null;
+  let ctx = null, master = null, on = true, current = null, ducked = false;
+  let timer = null;          // 內建合成器排程器
+  let activeSource = null;   // 目前播放中的 AudioBufferSourceNode
+  let playToken = 0;         // 防止非同步下載完成時切錯曲目
+  // 解碼後的音樂很佔記憶體（每首 25～55 MB），只保留最近用到的 KEEP 首；
+  // 壓縮檔（每首約 1 MB）則全部留著，換回來時只要重新解碼、不必再下載。
+  const KEEP = 2;
+  const bufferCache = {};    // url -> AudioBuffer（或 false 代表載入失敗）
+  const recent = [];         // 解碼快取的使用順序（最新的在最後）
+  const rawCache = {};       // url -> Promise<ArrayBuffer | null>（壓縮檔）
+  const loadingMap = {};     // url -> Promise<AudioBuffer | null>
+
   try { on = localStorage.getItem('taiwan.music') !== '0'; } catch (e) { /* 用預設值 */ }
+
+  const targetGain = () => (ducked ? 0.18 : 0.55);
 
   // 取得共用的 AudioContext（js/audio.js）；換了新的 context 就重接輸出節點
   function ac() {
@@ -5618,18 +6302,94 @@ function svg(g, color, mode, t) {
     if (c !== ctx) {
       ctx = c;
       master = ctx.createGain();
-      master.gain.value = 0.55;
+      master.gain.value = targetGain();
       master.connect(ctx.destination);
     }
     return ctx;
   }
 
+  // ---------- 外部音檔載入與播放 ----------
+  function trackUrl(name) {
+    return (TK.MUSIC_FILES && TK.MUSIC_FILES[name]) || '';
+  }
+
+  // 記下最近使用；超過 KEEP 首就釋放最舊的解碼資料（載入失敗的標記不算）
+  function touch(url) {
+    const i = recent.indexOf(url);
+    if (i >= 0) recent.splice(i, 1);
+    recent.push(url);
+    while (recent.length > KEEP) delete bufferCache[recent.shift()];
+  }
+
+  // 只下載壓縮檔，不解碼（不需要 AudioContext，可在使用者點擊前先抓）
+  function fetchRaw(url) {
+    if (!url || typeof fetch !== 'function') return Promise.resolve(null);
+    if (!rawCache[url]) {
+      rawCache[url] = fetch(url)
+        .then((res) => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.arrayBuffer(); })
+        .catch(() => { delete rawCache[url]; return null; });
+    }
+    return rawCache[url];
+  }
+
+  function loadBuffer(url) {
+    if (!url || typeof fetch !== 'function') return Promise.resolve(null);
+    if (bufferCache[url] !== undefined) { if (bufferCache[url]) touch(url); return Promise.resolve(bufferCache[url] || null); }
+    if (loadingMap[url]) return loadingMap[url];
+
+    const c = ac();
+    if (!c) return Promise.resolve(null);
+
+    loadingMap[url] = fetchRaw(url)
+      .then((arr) => {
+        if (!arr) throw new Error('下載失敗');
+        const curCtx = ac();
+        if (!curCtx) return null;
+        // decodeAudioData 會清空傳入的資料，所以傳副本，壓縮檔留著下次用
+        return curCtx.decodeAudioData(arr.slice(0));
+      })
+      .then((buf) => {
+        bufferCache[url] = buf || false;
+        if (buf) touch(url);
+        delete loadingMap[url];
+        return buf || null;
+      })
+      .catch(() => {
+        bufferCache[url] = false;
+        delete loadingMap[url];
+        return null;
+      });
+
+    return loadingMap[url];
+  }
+
+  function playBuffer(buf) {
+    const c = ac();
+    if (!c || !master) return false;
+    try {
+      const src = c.createBufferSource();
+      const g = c.createGain();
+      const t = c.currentTime;
+      src.buffer = buf;
+      src.loop = true;
+      // 0.6 秒淡入，切曲時聽感較自然
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(1.0, t + 0.6);
+      src.connect(g).connect(master);
+      src.start(t);
+      activeSource = src;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // ---------- 內建合成器（離線或無音檔時自動降級使用） ----------
   const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
   const PENTA = [0, 2, 4, 7, 9]; // 宮商角徵羽
   function scaleNote(root, deg) { const o = Math.floor(deg / 5), i = ((deg % 5) + 5) % 5; return root + o * 12 + PENTA[i]; }
   function rng(seed) { let x = seed >>> 0 || 1; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
-  // ---------- 樂器 ----------
   // 撥弦（似古箏）：三角波＋快速衰減，略帶泛音
   function pluck(t, note, dur, vol) {
     const c = ctx, f = midi(note);
@@ -5704,7 +6464,6 @@ function svg(g, color, mode, t) {
     }
   }
 
-  // ---------- 曲目 ----------
   // 每首曲：速度（每拍秒數）、調（MIDI 根音）、每小節拍數、主奏樂器、伴奏型態
   const TRACKS = {
     title: { beat: 0.42, root: 62, seed: 11, lead: 'flute', bars: 8, drone: true, pluck: 'arp', drum: 'slow', gongEvery: 8 },
@@ -5714,7 +6473,6 @@ function svg(g, color, mode, t) {
     tense: { beat: 0.3, root: 56, seed: 53, lead: 'pluck', bars: 4, drone: true, pluck: 'ostinato', drum: 'heart', rest: 0.2 },
   };
 
-  // 依種子生成一段旋律（每小節 4 拍；音符為 [音階度數, 拍數]，null 代表休止）
   function compose(tr) {
     const r = rng(tr.seed);
     const phrase = [];
@@ -5727,7 +6485,6 @@ function svg(g, color, mode, t) {
         else {
           deg += [-2, -1, -1, 0, 1, 1, 2, 3][Math.floor(r() * 8)];
           deg = Math.max(2, Math.min(11, deg));
-          // 每兩小節結尾回到宮或徵，聽起來比較完整
           if (left === len && bar % 2 === 1) deg = r() < 0.5 ? 5 : 8;
           phrase.push([deg, len]);
         }
@@ -5737,8 +6494,7 @@ function svg(g, color, mode, t) {
     return phrase;
   }
 
-  // 排程器：每 50ms 檢查一次，提前 0.3 秒排入下一批音符
-  function start(name) {
+  function startSynth(name) {
     const tr = TRACKS[name];
     if (!tr || !ac()) return;
     clearInterval(timer);
@@ -5749,7 +6505,6 @@ function svg(g, color, mode, t) {
     timer = setInterval(() => {
       if (!ctx) return;
       const ahead = ctx.currentTime + 0.3;
-      // 伴奏：以小節為單位
       while (nextBar < ahead) {
         const t = nextBar, b = barIdx;
         if (tr.drone && b % 2 === 0) drone(t, tr.root - 12, barLen * 2, 0.035);
@@ -5761,7 +6516,6 @@ function svg(g, color, mode, t) {
         if (tr.gongEvery && b % tr.gongEvery === 0) gong(t, 0.05);
         nextBar += barLen; barIdx++;
       }
-      // 主旋律
       while (noteTime < ahead) {
         const [deg, len] = phrase[noteIdx];
         const dur = len * tr.beat;
@@ -5776,32 +6530,79 @@ function svg(g, color, mode, t) {
     }, 50);
   }
 
+  // ---------- 播放與停止 ----------
+  function start(name) {
+    if (!TRACKS[name] || !ac()) return;
+    const token = ++playToken;
+    const url = trackUrl(name);
+
+    if (!url || bufferCache[url] === false) {
+      startSynth(name);
+      return;
+    }
+
+    if (bufferCache[url]) {
+      touch(url);
+      if (!playBuffer(bufferCache[url])) startSynth(name);
+      return;
+    }
+
+    loadBuffer(url).then((buf) => {
+      if (token !== playToken || !on || current !== name) return;
+      if (buf && playBuffer(buf)) return;
+      startSynth(name);
+    });
+  }
+
   function stop() {
+    playToken++;
     clearInterval(timer); timer = null;
+    const oldSrc = activeSource;
+    activeSource = null;
+
     if (master && ctx && ctx.state !== 'closed') {
       try {
-        // 淡出後換新的輸出節點，避免已排程的音符繼續響
+        // 淡出後換新的輸出節點，避免已排程的音符或舊曲繼續響
         const old = master, t = ctx.currentTime;
-        old.gain.setValueAtTime(old.gain.value, t);
-        old.gain.linearRampToValueAtTime(0.0001, t + 0.4);
-        setTimeout(() => old.disconnect(), 500);
+        old.gain.cancelScheduledValues(t);
+        old.gain.setValueAtTime(Math.max(0.0001, old.gain.value), t);
+        old.gain.linearRampToValueAtTime(0.0001, t + 0.45);
+        setTimeout(() => {
+          try { if (oldSrc) oldSrc.stop(); } catch (e) { /* 已停止 */ }
+          try { old.disconnect(); } catch (e) { /* 已斷開 */ }
+        }, 500);
         master = ctx.createGain();
-        master.gain.value = 0.55;
+        master.gain.value = targetGain();
         master.connect(ctx.destination);
       } catch (e) { /* 舊的 context 已失效，下次 ac() 會重接 */ }
+    } else if (oldSrc) {
+      try { oldSrc.stop(); } catch (e) { /* 已停止 */ }
     }
   }
+
+  const isPlaying = () => !!(timer || activeSource);
 
   const M = {
     TRACKS: Object.keys(TRACKS),
     play(name) {
-      if (current === name && timer) return;
+      if (current === name && isPlaying()) return;
       current = name;
       stop();
       if (on) start(name);
     },
     // 說話時壓低音樂
-    duck(down) { if (master && ctx) master.gain.setTargetAtTime(down ? 0.18 : 0.55, ctx.currentTime, 0.15); },
+    duck(down) {
+      ducked = !!down;
+      if (master && ctx) master.gain.setTargetAtTime(targetGain(), ctx.currentTime, 0.15);
+    },
+    // 預先下載（不解碼）之後可能用到的曲子，例如標題畫面時先抓內政與戰鬥曲
+    prefetch(names) {
+      const go = () => { for (const n of names) fetchRaw(trackUrl(n)); };
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 4000 });
+      else setTimeout(go, 1500);
+    },
+    // 目前的播放方式：'file' 音檔、'synth' 內建合成器、null 沒有播放（聲音診斷與測試用）
+    mode: () => (activeSource ? 'file' : timer ? 'synth' : null),
     current: () => current,
     isOn: () => on,
     toggle() {
@@ -5811,10 +6612,17 @@ function svg(g, color, mode, t) {
       return on;
     },
     // 手機瀏覽器要在使用者點擊後才能發聲
-    unlock() { if (on && current && !timer) { const c = current; current = null; M.play(c); } else ac(); },
+    unlock() { if (on && current && !isPlaying()) { const c = current; current = null; M.play(c); } else ac(); },
   };
   // 使用者第一次點畫面（或音訊被中斷後重建）時，開始播放目前該播的曲子
-  if (TK.Audio) TK.Audio.onReady(() => { if (on && current) { clearInterval(timer); timer = null; const c = current; current = null; M.play(c); } });
+  if (TK.Audio) {
+    TK.Audio.onReady(() => {
+      if (on && current) {
+        stop();
+        const c = current; current = null; M.play(c);
+      }
+    });
+  }
   TK.Music = M;
 })(globalThis.TK = globalThis.TK || {});
 
@@ -6072,7 +6880,7 @@ function svg(g, color, mode, t) {
   const MENU_ICON = {
     內政: 'domestic', 軍事: 'military', 人事: 'personnel', 外交: 'diplo', 情報: 'info', 系統: 'system', 結束本月: 'endturn',
     開墾: 'farm', 商業: 'commerce', 巡察: 'order', 築城: 'defense', 訓練: 'train',
-    徵兵: 'draft', 出征: 'attack', 移動: 'move', 搜索: 'search', 交易: 'commerce', 送禮: 'reward', 登用: 'recruit', 賞賜: 'reward', 俘虜: 'prisoner', 任命: 'appoint', 軍師: 'info', 太守: 'city',
+    徵兵: 'draft', 出征: 'attack', 移動: 'move', 搜索: 'search', 交易: 'commerce', 送禮: 'reward', 登用: 'recruit', 賞賜: 'reward', 俘虜: 'prisoner', 任命: 'appoint', 軍師: 'info', 太守: 'city', 通商: 'gold', 建設: 'defense', 古蹟圖鑑: 'info',
   };
   const UNIT_BY_NAME = { 刀牌兵: 'inf', 鳥銃兵: 'tank', 砲兵: 'art', 水師: 'navy' };
   function svgNode(str) {
@@ -6333,7 +7141,7 @@ function svg(g, color, mode, t) {
     closeAll();
     S = null;
     TK.SCENARIO = TK.SCENARIOS ? TK.SCENARIOS[0] : TK.SCENARIO;
-    if (TK.Music) TK.Music.play('title');
+    if (TK.Music) { TK.Music.play('title'); TK.Music.prefetch(['domestic', 'battle']); }
     $('game').classList.add('hidden');
     $('title').classList.remove('hidden');
     const auto = meta(AUTO_KEY);
@@ -6341,6 +7149,7 @@ function svg(g, color, mode, t) {
       { label: '新遊戲', act: chooseScenario },
       { label: '繼續遊戲', hint: auto, off: !auto, act: () => loadKey(AUTO_KEY) },
       { label: '讀取存檔', act: () => slotMenu(false) },
+      ...(TK.WORLD && TK.WORLD.SITES ? [{ label: '古蹟圖鑑', hint: `${TK.Sites.count()}／${TK.WORLD.SITES.length}`, act: sitesWin }] : []),
       ...(TK.Mod ? [{ label: '自訂劇本', hint: 'MOD', act: modMenu }] : []),
       { label: `音效：${SND.isMuted() ? '關' : '開'}`, act: () => { SND.toggle(); showTitle(); } },
       { label: `音樂：${TK.Music && TK.Music.isOn() ? '開' : '關'}`, act: () => { if (TK.Music) TK.Music.toggle(); showTitle(); } },
@@ -6606,6 +7415,7 @@ function svg(g, color, mode, t) {
   // ---------- 主畫面繪製 ----------
   function render() {
     if (!S) return;
+    if (TK.Sites && !S.over) for (const x of TK.Sites.check(S)) E.addLog(S, `【古蹟圖鑑】解鎖「${x.name}」（${x.place}）`, 'info', [S.player]);
     renderStatus();
     renderMap();
     renderCity();
@@ -6637,7 +7447,7 @@ function svg(g, color, mode, t) {
     const btn = (label, title, act, cls) => h('button', { class: 'tb ' + (cls || ''), title, onclick: (e) => { e.stopPropagation(); if (busy && cls !== 'snd') return; SND.ok(); act(); } }, label);
     $('status').replaceChildren(
       h('div', { class: 'brand' }, '群雄並起'),
-      h('div', { class: 'date' }, h('small', {}, `${S.year}年`), h('b', {}, MONTHS[S.month - 1]), h('span', { class: 'season' }, SEASON(S.month))),
+      h('div', { class: 'date' }, E.era ? h('span', { class: 'era', title: '時代分期' }, E.era(S.year)) : null, h('small', {}, `${S.year}年`), h('b', {}, MONTHS[S.month - 1]), h('span', { class: 'season' }, SEASON(S.month))),
       h('div', { class: 'fac' }, h('span', { class: 'seal', style: `background:${f.color}` }, sealChar(f.ruler)), f.name),
       h('div', { class: 'resources' },
         res('city', p.cities, '城數'), res('troops', fmtW(p.troops), '兵力'), res('gold', fmtW(p.gold), '金'), res('food', fmtW(p.food), '糧'), res('general', p.generals, '武將')),
@@ -6702,11 +7512,21 @@ function svg(g, color, mode, t) {
         res('pop', '人口', fmtW(c.pop))),
       h('div', { class: 'mixrow' }, UK.map((k) => h('span', { class: 'mixchip' }, svgNode(TK.Icons.unit(k, color(c.owner))), E.UNITS[k].short, h('b', {}, fmtW(mix[k]))))),
       h('div', { class: 'cbars' }, CITY_BARS.map(bar)),
+      cityTags(c),
       h('div', { class: 'sec' }, `麾下武將（${gens.length}）`),
       gens.length ? h('div', { class: 'gcards' }, gens.map((g) => genCard(g, mine))) : h('div', { class: 'dim', style: 'padding:4px 2px' }, '無人駐守'),
       ...(free.length || pris.length ? [h('div', { class: 'sec' }, '城中人物'),
         h('div', { class: 'others' }, ...free.map((g) => h('span', { class: 'ochip', onclick: () => generalDetail(g) }, face(g, 'head', 0, 0, 'mini'), g.name, h('small', {}, '在野'))),
           ...pris.map((g) => h('span', { class: 'ochip pris', onclick: () => generalDetail(g) }, face(g, 'head', 0, 0, 'mini'), g.name, h('small', {}, '俘虜'))))] : []));
+  }
+
+  // 城市的物產與近代建設
+  function cityTags(c) {
+    const tags = [];
+    if (E.productsOf) for (const p of E.productsOf(c.id)) tags.push(h('span', { class: 'ctag prod', title: '開港後，擁有物產的勢力通商收入較多' }, p));
+    if (E.BUILDS) for (const k of Object.keys(E.BUILDS)) if (c[E.BUILDS[k].key]) tags.push(h('span', { class: 'ctag bld', title: E.BUILDS[k].desc }, E.BUILDS[k].label));
+    if (c.port) tags.push(h('span', { class: 'ctag port', title: '港口：可建水師' + (S.flags && S.flags.ports ? '、可通商' : '') }, '港口'));
+    return tags.length ? h('div', { class: 'ctags' }, tags) : null;
   }
 
   // 武將卡片：頭像、身分、能力長條（1～100）、兵種適性；點一下看詳細
@@ -6743,6 +7563,13 @@ function svg(g, color, mode, t) {
       items.push({ label: '移動', off: busy || !idle || !adj.some((id) => S.cities[id].owner === S.player), why: !idle ? why : '沒有相鄰的我方城市。', act: () => moveFlow(c) });
       items.push({ label: '搜索', off: busy || !idle, why, act: () => pickGeneral(c, 'int', '搜索：選擇武將', (g) => run({ type: 'search', city: c.id, general: g.id }, g, searchSpeech)) });
       items.push({ label: '交易', hint: '買賣軍糧', off: busy || !idle || c.commerce < TK.TUNING.trade.minCommerce, why: !idle ? why : `商業需達 ${TK.TUNING.trade.minCommerce} 才能交易。`, act: () => tradeFlow(c) });
+      if (c.port && S.flags && S.flags.ports) {
+        const q = E.exportQuote(S, c, null);
+        items.push({ label: '通商', hint: q.ok ? `約金${q.gold}` : '', off: busy || !idle || !q.ok, why: !idle ? why : q.msg + '。', act: () => exportFlow(c) });
+      }
+      if (E.canBuild && E.canBuild(S, S.player)) {
+        items.push({ label: '建設', hint: '鐵路・電報', off: busy || !idle || c.commerce < TK.TUNING.build.minCommerce, why: !idle ? why : `商業需達 ${TK.TUNING.build.minCommerce} 才能建設。`, act: () => buildFlow(c) });
+      }
       items.push({ label: '登用', off: busy || !idle || !cand.length, why: cand.length ? why : '城中沒有可登用的人才，先搜索看看吧。', act: () => recruitFlow(c, cand) });
       items.push({ label: '賞賜', hint: '金100', off: busy || c.gold < 100 || !hasNonRuler, why: c.gold < 100 ? '金不足。' : '沒有可以賞賜的武將。', act: () => rewardFlow(c) });
       items.push({ label: '任命', hint: '軍師・太守', off: busy, act: () => appointMenu(c) });
@@ -6849,6 +7676,38 @@ function svg(g, color, mode, t) {
         }, (v) => run({ type: 'trade', city: c.id, general: g.id, mode: 'sell', amount: v }, g, () => `賣出了糧 ${fmt(v)}，得到金 ${Math.floor(v * q.sell / 100)}。`)) },
       ], null, { center: true, width: 520, shade: true });
     });
+  }
+
+  // 通商：選政務高的武將輸出茶、糖、樟腦
+  function exportFlow(c) {
+    pickGeneral(c, 'pol', '通商：選擇負責的武將（政務越高，收入越多）', (g) => {
+      run({ type: 'export', city: c.id, general: g.id }, g, (n, r) => `貨物都裝上洋行的船了。${r.msg.replace(/^.*?通商，/, '')}。`);
+    }, { info: () => { const q = E.exportQuote(S, c, null); return q.ok ? `本勢力物產：${q.goods.length ? q.goods.join('、') : '無'}` : q.msg; } });
+  }
+  // 建設：鐵路、電報、機器局
+  function buildFlow(c) {
+    const T = TK.TUNING.build;
+    menuWin(`${c.name}・近代化建設`, Object.keys(E.BUILDS).map((k) => {
+      const b = E.BUILDS[k];
+      const has = !!c[b.key];
+      return { label: b.label, hint: has ? '已建' : `金${T[k]}｜${b.desc}`, off: has || c.gold < T[k], why: has ? `${c.name}已經有${b.label}了。` : '金不足。',
+        act: () => pickGeneral(c, 'pol', `建設${b.label}：選擇負責的武將`, (g) => run({ type: 'build', kind: k, city: c.id, general: g.id }, g, () => `${b.label}完工了！${b.desc}。`)),
+      };
+    }), null, { center: true, width: 620, shade: true });
+  }
+
+  // 古蹟圖鑑：在劇本中佔領城市或經歷事件即可解鎖
+  function sitesWin() {
+    const SITES = TK.WORLD.SITES;
+    const got = TK.Sites.unlocked();
+    const cards = SITES.map((x) => {
+      const on = got.includes(x.id);
+      return h('div', { class: 'site' + (on ? '' : ' locked') },
+        h('div', { class: 'site-name' }, on ? x.name : '？？？', h('small', {}, x.place)),
+        h('div', { class: 'site-era dim' }, x.era),
+        h('div', { class: 'site-text' }, on ? x.text : `解鎖方式：${x.hint}`));
+    });
+    infoWin(`古蹟圖鑑（${got.length}／${SITES.length}）`, h('div', { class: 'sites' }, cards), { width: 760 });
   }
 
   function devAct(c, type) {
@@ -7586,34 +8445,35 @@ function svg(g, color, mode, t) {
       const wall = h('div', { class: 'bwall' + (wallArt ? ' art' : '') }, wallArt ? h('img', { src: wallArt, alt: '' }) : null,
         h('span', { class: 'bflag', style: `background:${r.def.faction ? dCol : '#8a7a5c'}` }, r.def.faction ? TK.surname(S.factions[r.def.faction].ruler) : '守'));
       const field = h('div', { class: 'battlefield' + (fieldArt ? ' art' : '') + (wallArt ? ' walled' : ''), style: fieldArt ? `background-image:url("${fieldArt}")` : '' }, h('div', { class: 'bsky' }), wall, UA.wrap, UD.wrap, fx);
-/* 系列戰場 */
-(function arrangeField(field, city, modern) {
-  const wall = field.querySelector('.bwall');
-  if (modern) {
-    wall.classList.add('factory');
-    if (city && city.defense < 300) wall.classList.add('damaged');
-    for (const part of ['chimney', 'shed', 'depot']) {
-      const building = document.createElement('div');
-      building.className = part;
-      wall.prepend(building);
-    }
-  }
-  if (!city?.port && !field.querySelector('.u-navy')) return;
-  field.classList.add('coast');
-  for (const army of field.querySelectorAll('.units')) {
-    const ships = army.querySelectorAll('.u-navy');
-    if (!ships.length) continue;
-    const fleet = document.createElement('div');
-    fleet.className = 'fleet';
-    const rows = Math.ceil(ships.length / 11);
-    fleet.style.setProperty('--rows', rows);
-    fleet.style.setProperty('--cols', Math.ceil(ships.length / rows));
-    fleet.append(...ships);
-    army.append(fleet);
-  }
-})(field, cityObj, false);
-/* 戰場結束 */
-      const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${r.city || ''}攻防戰`), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl, duelEl,
+      /* 系列戰場 */
+      if (TK.SCENE_FILES && TK.SCENE_FILES.coast) field.style.setProperty('--coast', `url("${TK.SCENE_FILES.coast}")`);
+      (function arrangeField(field, city, modern) {
+        const wall = field.querySelector('.bwall');
+        if (modern) {
+          wall.classList.add('factory');
+          if (city && city.defense < 300) wall.classList.add('damaged');
+          for (const part of ['chimney', 'shed', 'depot']) {
+            const building = document.createElement('div');
+            building.className = part;
+            wall.prepend(building);
+          }
+        }
+        if (!city?.port && !field.querySelector('.u-navy')) return;
+        field.classList.add('coast');
+        for (const army of field.querySelectorAll('.units')) {
+          const ships = army.querySelectorAll('.u-navy');
+          if (!ships.length) continue;
+          const fleet = document.createElement('div');
+          fleet.className = 'fleet';
+          const rows = Math.ceil(ships.length / 11);
+          fleet.style.setProperty('--rows', rows);
+          fleet.style.setProperty('--cols', Math.ceil(ships.length / rows));
+          fleet.append(...ships);
+          army.append(fleet);
+        }
+      })(field, cityObj, false);
+      /* 戰場結束 */
+            const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${r.city || ''}攻防戰`), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl, duelEl,
         h('div', { class: 'info', style: 'text-align:right' }, '點一下或 Enter：略過'));
       const shade = h('div', { class: 'shade' });
       $('layer').append(shade, box);
@@ -7839,13 +8699,13 @@ function svg(g, color, mode, t) {
 
   bind();
   // 供自動測試直接播放戰鬥畫面
-  TK.UI = { playBattle, rulerCaptiveFlow, state: () => S };
+  TK.UI = { playBattle, rulerCaptiveFlow, state: () => S, selectCity: (id) => selectCity(id) };
   const start = () => showTitle();
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('24px Kai'), document.fonts.load('16px Body')]).then(start, start);
   else start();
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
-<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">美術預覽版</div>
+<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/12/14 22:46</div>
 </body>
 </html>

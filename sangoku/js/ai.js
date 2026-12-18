@@ -192,6 +192,23 @@
       const c = s.cities[g.city];
       if (c && c.owner === fid && c.gold >= 600) Eng.exec(s, fid, { type: 'reward', city: c.id, target: g.id });
     }
+    giveTreasure(s, fid);
+  }
+
+  // 賞賜寶物：君主用不上的兵器、名馬、兵書，每月最多賞一件給忠誠偏低、最用得上的部將（印璽君主自己留著）
+  function giveTreasure(s, fid) {
+    const TR = TK.Treasures, f = s.factions[fid], lord = f && s.generals[f.ruler];
+    if (!TR || !lord || !(lord.items || []).length) return;
+    const below = TK.TUNING.treasure.aiGiveBelow;
+    for (const name of lord.items) {
+      const kind = (TR.BY[name] || {}).kind;
+      if (!kind || kind === 'seal') continue;
+      const key = kind === 'book' ? 'int' : 'war';
+      if (lord[key] >= 85) continue; // 君主自己就是猛將或智將，留著用
+      const t = Object.values(s.generals).filter((g) => g.faction === fid && g.status === 'active' && !g.ruler && g.loyalty < below)
+        .sort((a, b) => b[key] - a[key])[0];
+      if (t && t[key] >= 70) { E().exec(s, fid, { type: 'reward', target: t.id, item: name }); return; }
+    }
   }
 
   // 挖角：找相鄰敵城裡最容易說動的武將
