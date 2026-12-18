@@ -917,7 +917,7 @@
     D.troops = Math.max(0, D.troops - lossD);
     city.defense = Math.max(0, city.defense - rint(s, T.battle.wallWearMin, T.battle.wallWearMax));
     // tac：良機的類型、哪一方、成敗（畫面依此播放計略動畫）
-    ctx.frames.push(tac ? { a: A.troops, d: D.troops, ev, kind, tac } : { a: A.troops, d: D.troops, ev, kind });
+    ctx.frames.push({ round, a: A.troops, d: D.troops, ev, kind, ...(tac ? { tac } : {}) });
 
     if (D.troops <= 0) ctx.result = 'win';
     else if (A.troops <= 0) ctx.result = 'lose';

@@ -27,10 +27,10 @@ if (fs.existsSync(portraitDir)) {
 fs.writeFileSync(path.join(portraitDir, 'manifest.js'),
   '/* 由 build.js 自動產生：列出 portraits/ 資料夾中可用的武將插畫。請勿手動編輯。 */\n'
   + `(function (TK) { TK.PORTRAIT_FILES = ${JSON.stringify(files, null, 2)}; })(globalThis.TK = globalThis.TK || {});\n`);
-console.log(`插畫：${Object.keys(files).filter((n) => !n.endsWith('_head')).length} 位`);
+console.log(`插畫：${Object.keys(files).filter((n) => !n.endsWith('_head') && !n.startsWith('烽火_')).length} 組原版，另有烽火版 ${Object.keys(files).filter(n => n.startsWith('烽火_') && !n.endsWith('_head')).length} 位`);
 
 // ---------- 事件背景插圖 ----------
-// scenes/<事件id>.jpg（由 tools/import_scenes.py 產生）；網頁版用到才下載，單檔版不內嵌（改用內建背景，避免檔案太大）
+// 網頁版用到才下載，單檔版只內嵌戰場、城牆及單挑插畫。
 const sceneDir = path.join(root, 'scenes');
 fs.mkdirSync(sceneDir, { recursive: true });
 const sceneFiles = {};
@@ -113,8 +113,12 @@ function bundle(portraits) {
       code = `(function (TK) { TK.MUSIC_FILES = ${JSON.stringify(map)}; })(globalThis.TK = globalThis.TK || {});`;
     } else if (src === 'scenes/manifest.js') {
       const map = {};
-      if (portraits !== 'inline') for (const [id, rel] of Object.entries(sceneFiles)) {
-        map[id] = `${rel}?v=${crypto.createHash('md5').update(fs.readFileSync(path.join(root, rel))).digest('hex').slice(0, 8)}`;
+      for (const [id, rel] of Object.entries(sceneFiles)) {
+        if (portraits === 'inline' && !/^(field_|wall$|wall_damaged$|duel_)/.test(id)) continue;
+        const buf = fs.readFileSync(path.join(root, rel));
+        map[id] = portraits === 'inline'
+          ? `data:${MIME[path.extname(rel).toLowerCase()]};base64,${buf.toString('base64')}`
+          : `${rel}?v=${crypto.createHash('md5').update(buf).digest('hex').slice(0, 8)}`;
       }
       code = `(function (TK) { TK.SCENE_FILES = ${JSON.stringify(map)}; })(globalThis.TK = globalThis.TK || {});`;
     } else if (src === 'sprites/manifest.js') {

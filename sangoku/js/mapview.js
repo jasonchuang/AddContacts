@@ -1,22 +1,25 @@
-/* 地圖（與 Godot 版 world_map.gd 相同畫法）：紙底、海岸、勢力領土、河流、山脈、道路、城池與名牌。
- * 世界座標 1000×720，畫布以 2 倍解析度繪製。地形為本作原創。 */
+/* 大地圖：底圖快取山水與疆界，選城時只需重畫道路、城池與標記。
+ * 世界座標 1000×720，畫布以 2 至 3 倍解析度繪製。地形為本作原創。 */
 (function (TK) {
   'use strict';
 
-  const COAST = [[930, -10], [950, 70], [985, 150], [952, 228], [990, 296], [958, 352], [978, 420], [938, 472], [962, 525], [992, 596], [958, 655], [985, 730]];
+  const COAST = [[923, -100], [930, -10], [950, 70], [985, 150], [952, 228], [990, 296], [958, 352], [978, 420], [938, 472], [962, 525], [992, 596], [958, 655], [985, 730], [1000, 820]];
   const RIVERS = [
-    { name: '黃河', label: [455, 302], pts: [[-10, 252], [60, 238], [120, 232], [180, 244], [230, 262], [290, 276], [330, 284], [380, 298], [430, 310], [470, 312], [520, 295], [560, 270], [610, 252], [660, 242], [700, 238], [750, 250], [790, 258], [840, 252], [900, 242], [940, 230], [960, 222]] },
-    { name: '長江', label: [262, 622], pts: [[40, 515], [100, 530], [150, 548], [210, 568], [270, 590], [330, 594], [380, 592], [430, 598], [480, 606], [520, 612], [570, 606], [610, 598], [660, 584], [720, 560], [760, 554], [800, 552], [860, 548], [920, 550], [975, 552]] },
+    { name: '黃河', label: [432, 279], pts: [[-10, 252], [60, 238], [120, 232], [180, 244], [230, 262], [290, 276], [330, 284], [380, 298], [430, 310], [470, 312], [520, 295], [560, 270], [610, 252], [660, 242], [700, 238], [750, 250], [790, 258], [840, 252], [900, 242], [940, 230], [960, 222]] },
+    { name: '長江', label: [252, 626], pts: [[-10, 492], [40, 515], [100, 530], [150, 548], [210, 568], [270, 590], [330, 594], [380, 592], [430, 598], [480, 606], [520, 612], [570, 606], [610, 598], [660, 584], [720, 560], [760, 554], [800, 552], [860, 548], [920, 550], [975, 552]] },
     { name: '', pts: [[330, 450], [390, 480], [450, 520], [520, 545], [600, 568]] },
     { name: '', pts: [[535, 330], [575, 365], [640, 410]] },
   ];
+  // 山腳位置、山勢寬高。山脈沿空白處延伸，給城名和要道留白。
   const MOUNTAINS = [
-    [600, 160, 60, 46], [628, 128, 44, 34], [585, 252, 40, 30], [470, 205, 52, 38], [445, 250, 40, 30],
-    [295, 400, 70, 52], [350, 392, 52, 40], [425, 405, 62, 46], [262, 480, 58, 44], [292, 528, 46, 34],
-    [110, 470, 56, 42], [88, 545, 62, 46], [95, 330, 64, 48], [65, 120, 60, 44], [250, 120, 56, 40], [300, 160, 40, 28],
-    [700, 112, 46, 32], [640, 650, 46, 30], [780, 640, 44, 30], [470, 690, 40, 26],
+    [58, 133, 147, 69], [169, 114, 125, 47], [277, 145, 172, 80], [346, 180, 111, 44],
+    [490, 84, 120, 33], [615, 148, 97, 68], [719, 93, 91, 39], [474, 226, 112, 50],
+    [399, 276, 130, 43], [578, 252, 74, 32], [99, 325, 159, 60],
+    [292, 407, 115, 46], [413, 420, 137, 42], [232, 495, 132, 67], [260, 526, 95, 32],
+    [61, 474, 168, 82], [97, 564, 146, 50], [65, 663, 146, 61], [306, 701, 184, 71],
+    [449, 698, 77, 32], [803, 657, 139, 57], [899, 466, 98, 45], [887, 207, 104, 55],
   ];
-  const PAPER = '#efe5cf', INK = '#1f1a14', INK2 = '#3b332a', RIVER = '61,134,166', GOLD = '#b8892c', RED = '#b23a2c';
+  const PAPER = '#f3e6c6', INK = '#362b21', GOLD = '#ffe096';
   const FONT = '"Kai", "Body", "Kaiti TC", "DFKai-SB", serif';
 
   // 姓氏（印章、旗號用）：複姓取兩字，其餘取第一個字
@@ -34,265 +37,364 @@
 
   let view = { s: 1, ox: 0, oy: 0, W: 0, H: 0 };
   const P = (p) => [view.ox + p[0] * view.s, view.oy + p[1] * view.s];
-
-  function smooth(ctx, pts) {
-    const q = pts.map(P);
-    ctx.beginPath();
-    ctx.moveTo(q[0][0], q[0][1]);
-    for (let i = 0; i < q.length - 1; i++) {
-      const p0 = q[Math.max(i - 1, 0)], p1 = q[i], p2 = q[i + 1], p3 = q[Math.min(i + 2, q.length - 1)];
-      ctx.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]);
+  function gradient(g, y, end, ...colors) {
+    const paint = g.createLinearGradient(0, y, 0, end);
+    colors.forEach((c, i) => paint.addColorStop(i / (colors.length - 1), c));
+    return paint;
+  }
+  function paint(g, path, fill, line, width = 1) {
+    if (fill) { g.fillStyle = fill; g.fill(path); }
+    if (line) { g.lineWidth = width; g.strokeStyle = line; g.stroke(path); }
+  }
+  function circle(x, y, r) {
+    const p = new Path2D();
+    p.arc(x, y, r, 0, 2 * Math.PI);
+    return p;
+  }
+  function curve(pts) {
+    const path = new Path2D();
+    path.moveTo(...pts[0]);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[Math.max(i - 1, 0)], b = pts[i], c = pts[i + 1], d = pts[Math.min(i + 2, pts.length - 1)];
+      path.bezierCurveTo(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6,
+        c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, ...c);
     }
+    return path;
   }
 
-  // ---------- 領土與國界 ----------
-  const STEP = 2;                 // 格子大小（世界座標）
-  const GW = 1000 / STEP, GH = 720 / STEP;
-  const REACH = 125;              // 離最近的城超過此距離即為荒野
-  function coastX(y) {
-    for (let i = 0; i < COAST.length - 1; i++) {
-      const [x0, y0] = COAST[i], [x1, y1] = COAST[i + 1];
-      if (y >= y0 && y <= y1) return x0 + (x1 - x0) * (y - y0) / (y1 - y0 || 1);
-    }
-    return COAST[COAST.length - 1][0];
-  }
-  // 最近城的格子（城的位置不變，算一次即可）
-  let gridCache = null;
-  function cityGrid(cities) {
-    const key = cities.map((c) => c.id + c.x + ',' + c.y).join('|');
-    if (gridCache && gridCache.key === key) return gridCache;
-    const idx = new Int16Array(GW * GH).fill(-1);
-    for (let gy = 0; gy < GH; gy++) {
-      const y = gy * STEP + STEP / 2, cx = coastX(y);
-      for (let gx = 0; gx < GW; gx++) {
-        const x = gx * STEP + STEP / 2;
-        if (x > cx - 2) continue; // 海
-        let best = -1, bd = REACH * REACH;
-        for (let i = 0; i < cities.length; i++) {
-          const dx = cities[i].x - x, dy = cities[i].y - y, d = dx * dx + dy * dy;
-          if (d < bd) { bd = d; best = i; }
+  // 以兩城的中垂線裁切城域。與原先格網相同，只著色距最近城 125 以內的土地。
+  const REACH = 125;
+  function territory(g, cities, color) {
+    const borders = new Path2D(), provinces = new Path2D();
+    // 在相同位置套用相同起伏，兩側疆界才能吻合。
+    const bend = (x, y) => [
+      x + 6 * Math.sin(y / 21 + x / 32) + 2 * Math.sin(y / 6 - x / 11),
+      y + 6 * Math.cos(x / 23 - y / 34) + 2 * Math.cos(x / 7 + y / 9),
+    ];
+    for (const c of cities) {
+      if (!c.owner) continue;
+      let points = Array.from({ length: 72 }, (_, i) => {
+        const t = i * Math.PI / 36;
+        return [c.x + REACH * Math.cos(t), c.y + REACH * Math.sin(t)];
+      });
+      for (const other of cities) {
+        const dx = other.x - c.x, dy = other.y - c.y;
+        if (c === other || Math.hypot(dx, dy) >= REACH * 2) continue;
+        const side = ([x, y]) => dx * (x - c.x - dx / 2) + dy * (y - c.y - dy / 2);
+        const clipped = [];
+        let a = points[points.length - 1];
+        for (const b of points) {
+          const u = side(a), v = side(b);
+          if ((u > 0) !== (v > 0)) {
+            const k = u / (u - v);
+            clipped.push([a[0] + k * (b[0] - a[0]), a[1] + k * (b[1] - a[1])]);
+          }
+          if (v <= 0) clipped.push(b);
+          a = b;
         }
-        idx[gy * GW + gx] = best;
+        points = clipped;
+      }
+      const area = new Path2D();
+      let a = points[points.length - 1];
+      area.moveTo(...bend(...a));
+      for (const b of points) {
+        const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2;
+        const dist = Math.hypot(c.x - x, c.y - y);
+        const same = cities.some(o => o !== c && o.owner === c.owner && Math.abs(Math.hypot(o.x - x, o.y - y) - dist) < 0.01);
+        const line = same ? provinces : borders;
+        line.moveTo(...bend(...a));
+        const steps = Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) / 3);
+        for (let i = 1; i <= steps; i++) {
+          const pt = bend(a[0] + (b[0] - a[0]) * i / steps, a[1] + (b[1] - a[1]) * i / steps);
+          area.lineTo(...pt); line.lineTo(...pt);
+        }
+        a = b;
+      }
+      const fc = color(c.owner);
+      const wash = g.createRadialGradient(c.x, c.y, 5, c.x, c.y, REACH);
+      wash.addColorStop(0, rgba(fc, .43)); wash.addColorStop(1, rgba(fc, .21));
+      paint(g, area, wash);
+    }
+    paint(g, provinces, null, '#76543448', 1.2);
+    paint(g, borders, null, '#fffae3c9', 4.2);
+    paint(g, borders, null, '#634929c4', 1.45);
+  }
+
+  // 遠山、近景岩壁與松林。亂數只決定筆觸，與遊戲的亂數分離。
+  function mountains(g, rand) {
+    function grove(x, y, count, size) {
+      for (let i = 0; i < count; i++) {
+        const h = (0.4 + rand() * 0.7) * size;
+        const px = x + (rand() - .5) * count * 3, py = y + rand() * 9;
+        g.fillStyle = 'rgba(35,65,48,' + (.24 + rand() * .46) + ')';
+        g.fillRect(px, py - h, .8, h);
+        for (let j = 0; j < 3; j++) {
+          const top = py - h + h * j * .22, w = h * (.17 + .05 * j);
+          g.beginPath(); g.moveTo(px, top); g.lineTo(px - w, top + h * .48);
+          g.lineTo(px + w, top + h * .42); g.fill();
+        }
       }
     }
-    gridCache = { key, idx };
-    return gridCache;
-  }
-  // 領土圖層：依歸屬組合快取，歸屬或畫布大小改變才重畫
-  let layerCache = null;
-  function territoryLayer(state, color, W, H) {
-    const cities = Object.values(state.cities);
-    const sig = W + 'x' + H + ':' + cities.map((c) => c.owner || '-').join(',') + ':' + cities.map((c) => (c.owner ? color(c.owner) : '')).join(',');
-    if (layerCache && layerCache.sig === sig) return layerCache.canvas;
-    const { idx } = cityGrid(cities);
-    const own = (gx, gy) => {
-      if (gx < 0 || gy < 0 || gx >= GW || gy >= GH) return undefined;
-      const i = idx[gy * GW + gx];
-      return i < 0 ? (gx * STEP > coastX(gy * STEP) - 2 ? undefined : null) : (cities[i].owner || null);
-    };
-    const cityOf = (gx, gy) => (gx < 0 || gy < 0 || gx >= GW || gy >= GH ? -2 : idx[gy * GW + gx]);
-    // 底色：小圖填色後放大（平滑）
-    const small = document.createElement('canvas');
-    small.width = GW; small.height = GH;
-    const sc = small.getContext('2d');
-    const img = sc.createImageData(GW, GH);
-    const rgb = {};
-    for (const c of cities) if (c.owner && !rgb[c.owner]) { const n = parseInt(color(c.owner).slice(1), 16); rgb[c.owner] = [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
-    for (let k = 0; k < GW * GH; k++) {
-      const i = idx[k];
-      if (i < 0 || !cities[i].owner) continue;
-      const c = rgb[cities[i].owner];
-      img.data[k * 4] = c[0]; img.data[k * 4 + 1] = c[1]; img.data[k * 4 + 2] = c[2]; img.data[k * 4 + 3] = 72;
-    }
-    sc.putImageData(img, 0, 0);
-    const cv = (layerCache && layerCache.canvas) || document.createElement('canvas');
-    cv.width = W; cv.height = H;
-    const g = cv.getContext('2d');
-    g.clearRect(0, 0, W, H);
-    g.imageSmoothingEnabled = true;
-    const [ox, oy] = P([0, 0]), [ex, ey] = P([1000, 720]);
-    g.drawImage(small, ox, oy, ex - ox, ey - oy);
-    // 邊界線段：國界（不同勢力或荒野）與州界（同勢力不同城）
-    const nation = new Path2D(), prov = new Path2D();
-    const seg = (path, x0, y0, x1, y1) => { const a = P([x0, y0]), b = P([x1, y1]); path.moveTo(a[0], a[1]); path.lineTo(b[0], b[1]); };
-    for (let gy = 0; gy < GH; gy++) {
-      for (let gx = 0; gx < GW; gx++) {
-        const me = own(gx, gy);
-        if (me === undefined) continue;
-        for (const [dx, dy] of [[1, 0], [0, 1]]) {
-          const ot = own(gx + dx, gy + dy);
-          if (ot === undefined) continue; // 海岸由海岸線負責
-          const x = (gx + dx) * STEP, y = (gy + dy) * STEP;
-          const line = dx ? [x, gy * STEP, x, (gy + 1) * STEP] : [gx * STEP, y, (gx + 1) * STEP, y];
-          if (me !== ot) { if (me || ot) seg(nation, ...line); }
-          else if (me && cityOf(gx, gy) !== cityOf(gx + dx, gy + dy)) seg(prov, ...line);
+    for (const [cx, y, w, height] of MOUNTAINS) {
+      for (let i = 0; i < 7; i++) {
+        const x = cx + (i % 3 - 1) * w * .28 + w * (rand() - .5) * .24;
+        const base = y - (i < 3 ? .18 : 0) * height;
+        const h = height * (i === 4 ? 1 : .34 + rand() * .45);
+        const width = w * (.21 + rand() * .15);
+        const top = [x, base - h];
+        const slope = dir => {
+          const pts = [top];
+          for (let n = 1; n <= 8; n++) {
+            const k = n / 8;
+            pts.push([x + dir * width * (k * k * .62 + k * .38 + (rand() - .5) * .13), base - h * (1 - k)]);
+          }
+          return pts;
+        };
+        const left = slope(-1), right = slope(1);
+        const ridge = [top, [x - 3, base - h * .7], [x + 3, base - h * .58], [x - width * .24, base]];
+        g.globalAlpha = i < 3 ? .46 : .88;
+        paint(g, curve([...left.reverse(), ...right.slice(1)]),
+          gradient(g, top[1], base, h > 48 ? '#fffbeb' : '#dfddbe', '#85988a', '#92a28c13'),
+          gradient(g, top[1], base, '#304d46', '#47574900'), 1.3);
+        paint(g, curve([...right.reverse(), ...ridge.slice(1)]), gradient(g, top[1], base, '#476163', '#335854aa', '#34574b00'));
+        for (let j = 1; j < 7; j++) {
+          const [px, py] = left[j];
+          paint(g, curve([[px, py], [px + 4, py + 3], [px - rand() * 6, py + h * .25]]), null, '#3548374d', .9);
         }
       }
+      g.globalAlpha = 1;
+      grove(cx + w * .18, y - 7, Math.floor(w / 6), height * .26);
     }
-    const s = view.s;
-    g.lineCap = 'round'; g.lineJoin = 'round';
-    g.strokeStyle = 'rgba(70,58,44,.22)'; g.lineWidth = 1.1 * s; g.stroke(prov);
-    g.strokeStyle = 'rgba(248,241,223,.75)'; g.lineWidth = 5 * s; g.stroke(nation);
-    g.strokeStyle = 'rgba(58,44,30,.78)'; g.lineWidth = 2.2 * s; g.stroke(nation);
-    layerCache = { sig, canvas: cv };
-    return cv;
+    for (const [x, y] of [[193, 169], [274, 244], [182, 394], [372, 493], [425, 533], [618, 51],
+      [746, 370], [787, 441], [787, 521], [916, 373], [741, 694], [140, 684]]) grove(x, y, 12, 15);
   }
 
-  // opts: {selected, hovered, targets, blink, color(fid), legend, player}
+  function water(g, rand) {
+    const coast = curve(COAST);
+    coast.lineTo(1200, 850); coast.lineTo(1200, -120); coast.closePath();
+    paint(g, coast, gradient(g, 0, 720, '#609195', '#a3c8ba', '#548991'), '#fff3cd', 6);
+    g.save(); g.clip(coast);
+    paint(g, coast, null, '#d4e4c680', 32);
+    paint(g, coast, null, '#fffeebaa', 10);
+    for (let i = 0; i < 300; i++) {
+      const x = 920 + rand() * 115, y = -50 + rand() * 820;
+      paint(g, curve([[x, y], [x + 6, y - 2], [x + 12, y], [x + 18, y - 1]]), null, '#fffce675', 1);
+    }
+    g.restore();
+    paint(g, coast, null, '#4e6f66', 1.5);
+    for (const river of RIVERS) {
+      const path = curve(river.pts), k = river.name ? 1 : .48;
+      paint(g, path, null, '#927a4644', 14 * k);
+      paint(g, path, null, '#fff4ca', 11 * k);
+      paint(g, path, null, '#387882', 8 * k);
+      paint(g, path, null, '#75b0b0', 5 * k);
+      g.setLineDash([13, 4, 3, 17, 9, 19]);
+      paint(g, path, null, '#e8ffea', 1.3 * k);
+      g.setLineDash([]);
+      if (river.name) {
+        g.font = 'bold 21px ' + FONT;
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.strokeStyle = PAPER; g.lineWidth = 4; g.strokeText(river.name, ...river.label);
+        g.fillStyle = '#305e69'; g.fillText(river.name, ...river.label);
+      }
+    }
+    // 東海帆影
+    g.save(); g.translate(975, 475);
+    paint(g, new Path2D('M-15 0 Q0 4 14 -1 L8 5 H-9 Z M-2 0 V-29 M7 0 V-19'), '#683e28', INK);
+    paint(g, new Path2D('M-2 -27 Q-16 -19 -13 -3 L-2 -5 Z M7 -18 Q15 -12 13 -4 L7 -4 Z'), '#fff3c8', '#795632');
+    paint(g, new Path2D('M-2 -29 L-11 -30 L-2 -25'), '#a44029');
+    g.restore();
+  }
+
+  let layerCache;
+  function landscape(cities, color) {
+    const { W, H, s, ox, oy } = view;
+    const key = [W, H, ...cities.map(c => [c.x, c.y, c.owner, c.owner && color(c.owner)])].join('|');
+    if (layerCache && layerCache.key === key) return layerCache.canvas;
+    const canvas = layerCache ? layerCache.canvas : document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const g = canvas.getContext('2d');
+    let seed = 190;
+    const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+    g.setTransform(s, 0, 0, s, ox, oy);
+    g.lineJoin = g.lineCap = 'round';
+    g.fillStyle = gradient(g, 0, 720, '#dcc694', '#f8edce', '#e1dfb9', '#c4cda5');
+    g.fillRect(-ox / s, -oy / s, W / s, H / s);
+    for (let i = 0; i < 220; i++) {
+      const x = rand() * 1000, y = rand() * 720, r = 20 + rand() * 74;
+      const cloud = g.createRadialGradient(x, y, 0, x, y, r);
+      cloud.addColorStop(0, i % 2 ? '#fffbe269' : '#77653424'); cloud.addColorStop(1, '#eee7b600');
+      g.fillStyle = cloud; g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    territory(g, cities, color);
+    mountains(g, rand);
+    water(g, rand);
+    // 紙紋和卷邊只疊在地景，城名保持清晰。
+    for (let i = 0; i < 23000; i++) {
+      g.fillStyle = i % 2 ? '#fff8db52' : '#513a1b1c';
+      g.fillRect(rand() * 1000, rand() * 720, .5 + rand() * 2, .85);
+    }
+    const edge = g.createRadialGradient(500, 360, 343, 500, 360, 628);
+    edge.addColorStop(0, '#71401900'); edge.addColorStop(1, '#6f401e4d');
+    g.fillStyle = edge; g.fillRect(-ox / s, -oy / s, W / s, H / s);
+    layerCache = { key, canvas };
+    return canvas;
+  }
+
+  function roads(g, state, opts) {
+    const normal = new Path2D(), connected = new Path2D(), attack = new Path2D();
+    for (const [a, b] of state.roads) {
+      const from = state.cities[a], to = state.cities[b];
+      const next = opts.selected === a ? b : opts.selected === b ? a : null;
+      const path = !next ? normal : opts.targets.includes(next) ? attack : connected;
+      const dx = to.x - from.x, dy = to.y - from.y;
+      path.moveTo(from.x, from.y);
+      path.quadraticCurveTo(from.x + dx / 2 - dy * .12, from.y + dy / 2 + dx * .12, to.x, to.y);
+    }
+    paint(g, normal, null, '#ffefcaaf', 4);
+    g.setLineDash([4, 4]); paint(g, normal, null, '#6b4a31c7', 1.8); g.setLineDash([]);
+    for (const [path, ink] of [[connected, '#81501a'], [attack, '#a4311a']]) {
+      paint(g, path, null, '#fff1b4', 7);
+      paint(g, path, null, ink, 4);
+      g.setLineDash([3, 8]); paint(g, path, null, '#ffdb74', 2); g.setLineDash([]);
+    }
+  }
+
+  // 城門、城垛及起翹的屋簷。君主駐城多一層樓。
+  const wall = new Path2D('M-21 13 L-18 -4 H-14 V-1 H-10 V-4 H10 V-1 H14 V-4 H18 L21 13 Z');
+  const tiles = new Path2D('M-15 -11 Q-8 -10 -4 -17 H4 Q8 -10 15 -11 Q11 -7 0 -8 Q-11 -7 -15 -11 Z');
+  const gate = new Path2D('M-5 13 V7 A5 5 0 0 1 5 7 V13 Z');
+  const banner = new Path2D('M14 -34 Q24 -38 35 -34 V-13 Q24 -17 14 -13 Z');
+  const swords = new Path2D('M-7 7 L7 -7 M-7 -7 L7 7 M-7 2 L-2 7 M2 7 L7 2');
+  function castle(g, fc, capital) {
+    g.fillStyle = '#47321e55'; g.beginPath(); g.ellipse(0, 13, 24, 4, 0, 0, 7); g.fill();
+    for (let i = 0; i <= (capital ? 1 : 0); i++) {
+      g.save();
+      if (i) { g.translate(0, -10); g.scale(.73, .85); }
+      g.fillStyle = INK; g.fillRect(-9, -10, 18, 10);
+      g.fillStyle = '#ffd98b';
+      for (const x of [-7, -2, 3]) g.fillRect(x, -7, 3.5, 4);
+      paint(g, tiles, gradient(g, -17, -8, fc || '#8c8071', fc ? darken(fc, .64) : '#4a4338'), INK, 1.5);
+      paint(g, new Path2D('M-14 -11 Q0 -7 14 -11'), null, capital ? GOLD : '#fbe8c2', 1);
+      g.restore();
+    }
+    paint(g, wall, gradient(g, 0, 13, '#eed7ac', '#8c765b'), INK, 1.4);
+    paint(g, new Path2D('M-17 3 H17 M-19 8 H18 M-12 3 V8 M12 3 V8 M-15 8 V13 M15 8 V13'), null, '#5d422976');
+    paint(g, gate, '#30241d', '#ffefc0', 1.2);
+  }
+  function badge(g, x, y, text) {
+    g.save(); g.translate(x, y);
+    paint(g, circle(0, 0, 12), text ? '#ffcf63' : '#ae3620', '#612618', 1.5);
+    paint(g, circle(0, 0, 10.5), null, '#fff2ba');
+    if (text) {
+      g.fillStyle = '#612b13'; g.font = 'bold 15px ' + FONT; g.fillText(text, 0, .5);
+    } else paint(g, swords, null, '#fffbe0', 2.5);
+    g.restore();
+  }
+
+  function city(g, c, state, opts, capital, compact) {
+    const fc = c.owner && opts.color(c.owner), mine = fc && c.owner === opts.player;
+    const selected = c.id === opts.selected, hovered = c.id === opts.hovered;
+    g.save(); g.translate(c.x, c.y);
+    if (selected || hovered) {
+      paint(g, circle(0, 0, 31), selected ? '#fff4b69e' : '#fff9dfaa', selected ? '#834917' : '#fffce0', 5);
+      if (selected) {
+        paint(g, circle(0, 0, 31), null, opts.blink ? '#fff9b1' : '#ffcb47', 3.5);
+        const pointer = c.y < 80 ? 'M-42 -7 V7 L-32 0 Z' : 'M-7 -42 H7 L0 -32 Z';
+        paint(g, new Path2D(pointer), GOLD, '#6c4013', 1.8);
+      }
+    }
+    castle(g, fc, fc && capital);
+    if (fc) {
+      const surname = TK.surname(state.factions[c.owner].ruler);
+      g.save();
+      // 直向版的城名較高，旗頂要讓出上方名牌的位置。
+      if (compact) g.translate(0, 9);
+      paint(g, new Path2D('M14 -36 V-4'), null, INK, 2.5);
+      paint(g, circle(14, -36, 2.4), GOLD, INK);
+      paint(g, banner, darken(fc, .28), '#ffedbd', 1.5);
+      paint(g, new Path2D('M15 -32 Q24 -35 34 -32'), null, fc, 3);
+      g.fillStyle = '#fffae7'; g.font = 'bold ' + (surname.length > 1 ? 10 : 15) + 'px ' + FONT;
+      g.fillText(surname, 24.5, -23);
+      g.restore();
+    }
+    const emperor = state.emperor && !state.emperor.abdicated && state.emperor.city === c.id;
+    if (emperor) badge(g, -22, compact ? -16 : -22, '天');
+    if (opts.targets.includes(c.id)) badge(g, emperor ? -40 : -21, emperor ? 1 : compact ? -16 : -21);
+
+    // 小螢幕優先保留城名的可讀性，名牌的實際範圍同時用於點選。
+    const fontSize = compact ? 24 : 17;
+    g.font = 'bold ' + fontSize + 'px ' + FONT;
+    const width = g.measureText(c.name).width + (compact ? 8 : 16), h = fontSize + 6;
+    const x = -width / 2, y = 15;
+    const plate = new Path2D();
+    plate.roundRect(x, y, width, h, 4);
+    const bg = fc ? gradient(g, y, y + h, darken(fc, .34), darken(fc, .63)) : '#fff1cf';
+    paint(g, plate, bg, selected || mine ? '#743f12' : '#644a34', selected || mine ? 5 : 1.4);
+    if (selected || mine) paint(g, plate, null, '#ffda70', 3);
+    g.fillStyle = fc ? '#fffbea' : INK; g.fillText(c.name, 0, y + h / 2 + .4);
+    view.labels.set(c.id, [c.x + x, c.y + y, width, h]);
+    g.restore();
+  }
+
+  function legend(g, state, opts, compact) {
+    const alive = Object.values(state.factions).filter(f => f.alive);
+    if (!alive.length) return;
+    g.save();
+    const size = compact ? 23 : 16;
+    g.font = 'bold ' + size + 'px ' + FONT;
+    const names = alive.map(f => compact || alive.length > 11 ? f.name.replace(/軍$/, '') : f.name);
+    const widths = names.map(name => g.measureText(name).width + size + 15);
+    const total = widths.reduce((a, b) => a + b, 12);
+    g.translate(9, 5 - view.oy / view.s);
+    g.scale(Math.min(1, 960 / total), compact && total > 750 ? .85 : 1);
+    const bar = new Path2D();
+    bar.roundRect(0, 0, total, size + 13, 5);
+    paint(g, bar, '#382e24ed', '#ffdfa0', 1.5);
+    let x = 10;
+    alive.forEach((f, i) => {
+      const r = size * .4, y = (size + 13) / 2;
+      g.save(); g.translate(x + r, y); g.rotate(Math.PI / 4);
+      g.fillStyle = f.color; g.fillRect(-r, -r, 2 * r, 2 * r);
+      g.strokeStyle = '#fff0bd'; g.lineWidth = 1.2; g.strokeRect(-r, -r, 2 * r, 2 * r); g.restore();
+      g.textAlign = 'left'; g.fillStyle = f.id === opts.player ? GOLD : '#fff4db';
+      g.fillText(names[i], x + size + 4, y + .5);
+      x += widths[i];
+    });
+    g.restore();
+  }
+
   function render(canvas, state, opts) {
     const r = canvas.getBoundingClientRect();
-    const dpr = 2;
+    const compact = r.width < 625;
+    const dpr = compact ? Math.min(3, Math.max(2, window.devicePixelRatio)) : 2;
     const W = Math.max(400, Math.round((r.width || 838) * dpr)), H = Math.max(300, Math.round((r.height || 592) * dpr));
     if (canvas.width !== W) canvas.width = W;
     if (canvas.height !== H) canvas.height = H;
     const s = Math.min(W / 1000, H / 720);
-    view = { s, ox: (W - 1000 * s) / 2, oy: (H - 720 * s) / 2, W, H };
-    const ctx = canvas.getContext('2d');
-    const color = opts.color;
-    const cities = Object.values(state.cities);
-    const byId = state.cities;
-
-    ctx.fillStyle = PAPER;
-    ctx.fillRect(0, 0, W, H);
-
-    // 海
-    smooth(ctx, COAST);
-    ctx.lineTo(W + 10, H + 10); ctx.lineTo(W + 10, -10); ctx.closePath();
-    ctx.fillStyle = '#9fb6b4'; ctx.fill();
-    smooth(ctx, COAST);
-    ctx.strokeStyle = 'rgba(41,36,26,.55)'; ctx.lineWidth = 2.5 * s + 1; ctx.stroke();
-    ctx.strokeStyle = 'rgba(61,89,96,.45)'; ctx.lineWidth = 1.2 * s;
-    for (let i = 0; i < 24; i++) {
-      const [x, y] = P([985 - ((i * 37) % 26), 30 + i * 28]);
-      ctx.beginPath(); ctx.arc(x + 6 * s, y, 6 * s, Math.PI, 2 * Math.PI); ctx.stroke();
-    }
-
-    // 勢力領土：每塊土地歸最近的城（離城太遠的是荒野），同勢力的城連成一片，
-    // 不同勢力之間畫出國界線，同勢力城與城之間畫淡淡的州界。
-    ctx.drawImage(territoryLayer(state, color, W, H), 0, 0);
-
-    // 河流
-    for (const rv of RIVERS) {
-      const main = !!rv.name;
-      for (const [st, w] of [[`rgba(${RIVER},.25)`, main ? 16 : 7], [`rgba(${RIVER},.9)`, main ? 5 : 2.6], ['rgba(199,230,240,.9)', main ? 1.4 : 0.8]]) {
-        smooth(ctx, rv.pts); ctx.strokeStyle = st; ctx.lineWidth = w * s; ctx.stroke();
-      }
-      if (main && rv.label) {
-        const [x, y] = P(rv.label);
-        ctx.font = `bold ${Math.round(22 * s + 6)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.lineWidth = 6; ctx.strokeStyle = PAPER; ctx.strokeText(rv.name, x, y);
-        ctx.fillStyle = '#2c6f8c'; ctx.fillText(rv.name, x, y);
-      }
-    }
-
-    // 山脈
-    for (const [x, y, w, hh] of MOUNTAINS) {
-      for (const [k, f] of [[-0.32, 0.65], [0, 1], [0.3, 0.72]]) {
-        const px = x + w * k, ph = hh * f, pw = w * 0.45;
-        const a = P([px - pw, y]), t = P([px, y - ph]), b = P([px + pw, y]);
-        ctx.fillStyle = 'rgba(92,82,69,.38)'; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...t); ctx.lineTo(...b); ctx.fill();
-        ctx.fillStyle = 'rgba(51,43,36,.22)'; ctx.beginPath(); ctx.moveTo(...t); ctx.lineTo(...b); ctx.lineTo(...P([px + pw * 0.1, y])); ctx.fill();
-        ctx.fillStyle = 'rgba(245,237,217,.85)'; ctx.beginPath(); ctx.moveTo(...P([px - pw * 0.25, y - ph * 0.72])); ctx.lineTo(...t); ctx.lineTo(...P([px + pw * 0.25, y - ph * 0.72])); ctx.fill();
-        ctx.strokeStyle = 'rgba(41,33,26,.5)'; ctx.lineWidth = 1.2 * s; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...t); ctx.lineTo(...b); ctx.stroke();
-      }
-    }
-
-    // 道路
-    ctx.setLineDash([2 * s, 6 * s + 2]);
-    ctx.lineCap = 'butt';
-    for (const [a, b] of state.roads) {
-      ctx.strokeStyle = 'rgba(107,90,69,.6)'; ctx.lineWidth = 2 * s;
-      ctx.beginPath(); ctx.moveTo(...P([byId[a].x, byId[a].y])); ctx.lineTo(...P([byId[b].x, byId[b].y])); ctx.stroke();
-    }
-    ctx.setLineDash([]);
-
-    // 城市
-    const S2 = Math.max(0.8, s);
-    const rulerCity = {};
-    for (const g of Object.values(state.generals)) if (g.ruler && g.status === 'active') rulerCity[g.city] = true;
-    for (const c of cities) {
-      const [x, y] = P([c.x, c.y]);
-      const fc = c.owner ? color(c.owner) : '#a39a8a';
-      const ink = c.owner ? darken(fc, 0.55) : '#7d756a';
-      const Q = (dx, dy) => [x + dx * S2, y + dy * S2];
-      if (c.id === opts.hovered) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(x, y, 26 * S2, 0, 7); ctx.fill(); }
-      if (c.id === opts.selected) {
-        ctx.strokeStyle = opts.blink ? RED : '#e0604c'; ctx.lineWidth = 3 * S2;
-        ctx.beginPath(); ctx.arc(x, y, 30 * S2, 0, 7); ctx.stroke();
-      }
-      // 城池剪影
-      ctx.fillStyle = ink;
-      ctx.beginPath(); ctx.moveTo(...Q(-19, 13)); ctx.lineTo(...Q(-16, -1)); ctx.lineTo(...Q(16, -1)); ctx.lineTo(...Q(19, 13)); ctx.fill();
-      for (const bx of [-16, -8, 4, 12]) ctx.fillRect(...Q(bx, -5), 4 * S2, 4 * S2);
-      ctx.fillRect(...Q(-8, -12), 16 * S2, 9 * S2);
-      ctx.beginPath(); ctx.moveTo(...Q(-15, -11)); ctx.lineTo(...Q(0, -19)); ctx.lineTo(...Q(15, -11)); ctx.fill();
-      if (rulerCity[c.id] && c.owner) {
-        ctx.fillRect(...Q(-5, -25), 10 * S2, 7 * S2);
-        ctx.beginPath(); ctx.moveTo(...Q(-11, -24)); ctx.lineTo(...Q(0, -31)); ctx.lineTo(...Q(11, -24)); ctx.fill();
-      }
-      ctx.fillStyle = PAPER; ctx.fillRect(...Q(-4, 6), 8 * S2, 7 * S2);
-      // 勢力印章
-      if (c.owner) {
-        const [sx, sy] = Q(13, -33);
-        ctx.fillStyle = fc; ctx.fillRect(sx, sy, 18 * S2, 18 * S2);
-        ctx.strokeStyle = 'rgba(245,237,217,.95)'; ctx.lineWidth = 1.2 * S2; ctx.strokeRect(sx + 2 * S2, sy + 2 * S2, 14 * S2, 14 * S2);
-        const ruler = state.factions[c.owner].ruler;
-        const sn = TK.surname(ruler);
-        ctx.fillStyle = '#f6eedb'; ctx.font = `bold ${Math.round((sn.length > 1 ? 7.5 : 12) * S2)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(sn, sx + 9 * S2, sy + 9.5 * S2);
-      }
-      // 天子所在：左上角的金色「天」字圓章
-      if (state.emperor && !state.emperor.abdicated && state.emperor.city === c.id) {
-        const [ex, ey] = Q(-22, -26);
-        ctx.fillStyle = '#d8b13a'; ctx.beginPath(); ctx.arc(ex, ey, 10 * S2, 0, 7); ctx.fill();
-        ctx.strokeStyle = '#7a5a10'; ctx.lineWidth = 1.5 * S2; ctx.stroke();
-        ctx.fillStyle = '#5a3e08'; ctx.font = `bold ${Math.round(12 * S2)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('天', ex, ey + 0.5 * S2);
-      }
-      // 名牌
-      ctx.font = `bold ${Math.round(15 * S2)}px ${FONT}`;
-      const w = ctx.measureText(c.name).width + 14 * S2;
-      const [px, py] = Q(0, 17);
-      const mine = c.owner && c.owner === opts.player;
-      ctx.fillStyle = c.owner ? fc : 'rgba(242,235,214,.95)';
-      ctx.fillRect(px - w / 2, py, w, 22 * S2);
-      ctx.strokeStyle = mine ? GOLD : c.owner ? 'rgba(245,237,217,.95)' : '#7d756a';
-      ctx.lineWidth = (mine ? 2.5 : 1) * S2;
-      ctx.strokeRect(px - w / 2, py, w, 22 * S2);
-      ctx.fillStyle = c.owner ? '#fcf7ea' : INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(c.name, px, py + 11.5 * S2);
-      // 可進攻目標
-      if (opts.targets.includes(c.id)) {
-        const [tx, ty] = Q(0, -44);
-        ctx.strokeStyle = opts.blink ? RED : '#e0604c'; ctx.lineWidth = 3.5 * S2; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(tx - 7 * S2, ty - 7 * S2); ctx.lineTo(tx + 7 * S2, ty + 7 * S2);
-        ctx.moveTo(tx + 7 * S2, ty - 7 * S2); ctx.lineTo(tx - 7 * S2, ty + 7 * S2); ctx.stroke();
-      }
-    }
-
-    // 圖例
-    if (opts.legend !== false) {
-      // 左上角圖例（加紙底，避免蓋住城名）
-      const alive = Object.values(state.factions).filter((f) => f.alive);
-      ctx.font = `${Math.round(14 * 2)}px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-      const total = alive.reduce((a, f) => a + 46 + ctx.measureText(f.name).width, 0);
-      ctx.fillStyle = 'rgba(248,241,223,.85)'; ctx.fillRect(10, 10, total + 22, 50);
-      ctx.strokeStyle = 'rgba(59,51,42,.3)'; ctx.lineWidth = 2; ctx.strokeRect(10, 10, total + 22, 50);
-      let lx = 12 * 2;
-      const ly = 10 + 42;
-      for (const f of alive) {
-        if (!f.alive) continue;
-        ctx.fillStyle = f.color; ctx.fillRect(lx, ly - 22, 22, 22);
-        ctx.fillStyle = f.id === opts.player ? '#8a2a1f' : INK2;
-        ctx.fillText(f.name, lx + 30, ly - 3);
-        lx += 46 + ctx.measureText(f.name).width;
-      }
-    }
+    view = { s, ox: (W - 1000 * s) / 2, oy: (H - 720 * s) / 2, W, H, labels: new Map() };
+    const g = canvas.getContext('2d'), cities = Object.values(state.cities);
+    g.drawImage(landscape(cities, opts.color), 0, 0);
+    g.save();
+    g.setTransform(s, 0, 0, s, view.ox, view.oy);
+    g.lineJoin = g.lineCap = 'round';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (opts.showRoads !== false) roads(g, state, opts);
+    const capitals = new Set(Object.values(state.generals).filter(v => v.ruler && v.status === 'active').map(v => v.city));
+    for (const c of cities) city(g, c, state, opts, capitals.has(c.id), compact);
+    if (opts.legend !== false) legend(g, state, opts, compact);
+    g.restore();
   }
 
   function cityAt(state, canvas, clientX, clientY) {
     const r = canvas.getBoundingClientRect();
     const x = (clientX - r.left) * canvas.width / r.width, y = (clientY - r.top) * canvas.height / r.height;
+    const wx = (x - view.ox) / view.s, wy = (y - view.oy) / view.s;
+    if (view.labels) {
+      for (const [id, [lx, ly, w, h]] of view.labels) {
+        if (wx >= lx && wx <= lx + w && wy >= ly && wy <= ly + h) return id;
+      }
+    }
     let best = null, bd = 30 * Math.max(0.8, view.s);
     for (const c of Object.values(state.cities)) {
       const [cx, cy] = P([c.x, c.y + 4]);

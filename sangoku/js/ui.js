@@ -17,6 +17,7 @@
   let rootKey = null;
   let battleKey = null;
   let rootMenu = null;
+  let cityRoster = false;
 
   // ---------- 小工具 ----------
   function h(tag, attrs, ...kids) {
@@ -60,16 +61,17 @@
     if (was !== mobile && S) render();
   }
 
-  // ---------- 像素頭像 ----------
+  // ---------- 武將肖像 ----------
+  let portraitSet = store('qunxiong.portraitSet') === 'original' ? 'original' : 'fenghuo';
   const faceCache = new Map();
-  // 頭像網址：有插畫就直接用插畫（JPG），否則用程式繪製的 SVG。
+  // 頭像網址：有插畫就直接用插畫（JPG／WebP），否則用程式繪製的 SVG。
   // 不再經過 canvas 轉成 PNG：手機（尤其 iPhone Safari）同時解碼大量大圖時會超過記憶體上限而變成空白。
   // 裁切交給 CSS 的 object-fit: cover。
   function faceURL(g, mode) {
     const col = color(g.faction || g.formerFaction);
     const key = `${g.id}|${col}|${mode}|${g.ruler ? 1 : 0}`; // 繼位成為君主時換成君主頭像
     if (!faceCache.has(key)) {
-      const art = PT.art && PT.art(g, mode);
+      const art = PT.art && PT.art(g, mode, portraitSet);
       faceCache.set(key, Promise.resolve(art || 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(PT.svg(g, col, mode))));
     }
     return faceCache.get(key);
@@ -221,6 +223,7 @@
     m.render = () => {
       ul.replaceChildren(...items.map((it, i) => h('li', {
         class: (i === m.index ? 'sel ' : '') + (it.off ? 'off' : ''),
+        'data-group': it.group, title: it.off ? (busy ? '處理中' : it.why) : it.hint,
         // 滑鼠移入只換醒目標示、不重畫：重畫會把正要點的元素換掉，造成要點兩次（#20 #27）
         onpointerenter: (e) => { if (e.pointerType === 'mouse' && m.index !== i) { m.index = i; [...ul.children].forEach((li, k) => li.classList.toggle('sel', k === i)); } },
         onclick: () => { m.index = i; m.choose(); },
@@ -280,7 +283,7 @@
     // 多選時，「決定」是固定在視窗底部的按鈕
     const decide = opts.multi ? h('button', { class: 'act primary', onclick: () => { win.index = rows.length; choose(); } }) : null;
     if (decide) el.append(h('div', { class: 'win-foot' }, decide, h('button', { class: 'act', onclick: () => win.onKey({ key: 'Escape' }) }, '取消')));
-    const total = rows.length + (opts.multi ? 1 : 0);
+    let total = rows.length + (opts.multi ? 1 : 0);
     // 排序：點欄位標題排序，再點一次反向（數字先由大到小，文字由小到大）
     const sort = { col: -1, dir: 1 };
     const cellText = (v) => (v == null ? '' : typeof v === 'object' ? (v.textContent || '') : String(v));
@@ -292,16 +295,17 @@
       if (/^-?\d+(\.\d+)?萬/.test(t)) n *= 10000;
       return n;
     };
+    const compareRows = (a, b) => {
+      const x = cellVal(a, sort.col), y = cellVal(b, sort.col);
+      const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'zh-Hant');
+      return c * sort.dir;
+    };
     const sortBy = (ci) => {
       const cur = rows[win.index];
       const marked = [...win.marks].map((i) => rows[i]);
       if (sort.col === ci) sort.dir = -sort.dir;
       else { sort.col = ci; sort.dir = typeof cellVal(rows[0] || { cells: [] }, ci) === 'number' ? -1 : 1; }
-      rows.sort((a, b) => {
-        const x = cellVal(a, ci), y = cellVal(b, ci);
-        const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'zh-Hant');
-        return c * sort.dir;
-      });
+      rows.sort(compareRows);
       win.index = Math.max(0, rows.indexOf(cur));
       win.marks = new Set(marked.map((r) => rows.indexOf(r)));
       SND.cursor();
@@ -324,11 +328,37 @@
         decide.disabled = !win.marks.size;
       }
       table.replaceChildren(head, ...trs);
+      if (!rows.length) table.append(h('tr', {}, h('td', { colspan: cols.length, class: 'empty-list' }, '查無武將，請調整搜尋條件')));
       const selTr = table.querySelectorAll('tr')[win.index + 1];
-      if (selTr && selTr.scrollIntoView) selTr.scrollIntoView({ block: 'nearest' });
+      if (selTr && selTr.scrollIntoView && !el.querySelector('.roster-tools :focus')) selTr.scrollIntoView({ block: 'nearest' });
       if (side && rows[win.index]) side.replaceChildren(opts.side(rows[win.index]));
       if (info) info.textContent = rows[win.index] ? opts.info(rows[win.index], win) : '';
     };
+    if (opts.roster) {
+      el.classList.add('roster');
+      const all = rows.slice();
+      const query = h('input', { type: 'search', placeholder: '姓名、城市或特技', 'aria-label': '搜尋武將' });
+      const status = h('select', { 'aria-label': '行動狀態' }, ['全部武將', '未行動', '已行動'].map(t => h('option', {}, t)));
+      const count = h('span', { class: 'dim', 'aria-live': 'polite' }, all.length + ' 人');
+      const filter = () => {
+        const q = query.value.trim();
+        rows = all.filter(({ g }) => [g.name, g.city, g.skill].some(v => (v || '').includes(q))
+          && (!status.selectedIndex || !!g.acted === (status.selectedIndex === 2)));
+        if (sort.col >= 0) rows.sort(compareRows);
+        win.index = 0; total = rows.length; scroller.scrollTop = 0;
+        count.textContent = total + ' 人';
+        render();
+      };
+      query.oninput = status.onchange = filter;
+      const clear = h('button', { onclick: () => { query.value = ''; status.selectedIndex = 0; filter(); } }, '清除');
+      const tools = h('div', { class: 'roster-tools', onkeydown: e => {
+        e.stopPropagation();
+        if (e.isComposing) return;
+        if (e.key === 'Escape') { e.preventDefault(); e.target.blur(); }
+        if (e.key === 'Enter' && e.target === query && total) { e.preventDefault(); query.blur(); choose(); }
+      } }, query, status, clear, count, h('small', {}, '點欄名排序'));
+      scroller.before(tools);
+    }
     // 滑鼠移入：只換醒目標示與側欄，不重建表格、不捲動（否則點擊會落空，要點兩次）
     const hover = () => {
       table.querySelectorAll('tr').forEach((tr, k) => { if (k) tr.classList.toggle('sel', k - 1 === win.index); });
@@ -358,6 +388,7 @@
       onPick(r, win.index);
     };
     win.onKey = (e) => {
+      if (!total && e.key !== 'Escape') return false;
       if (e.key === 'ArrowDown') { win.index = (win.index + 1) % total; SND.cursor(); render(); }
       else if (e.key === 'ArrowUp') { win.index = (win.index - 1 + total) % total; SND.cursor(); render(); }
       else if (e.key === 'PageDown') { win.index = Math.min(total - 1, win.index + 8); render(); }
@@ -460,6 +491,7 @@
 
   // ---------- 鍵盤 ----------
   document.addEventListener('keydown', (e) => {
+    if (e.isComposing || (e.target instanceof HTMLButtonElement && ['Enter', ' '].includes(e.key))) return;
     if (e.repeat && (e.key === 'Enter' || e.key === ' ')) return;
     if (battleKey) { if (battleKey(e)) e.preventDefault(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && advanceMsg()) { e.preventDefault(); return; }
@@ -468,6 +500,55 @@
     if ((e.key === 'm' || e.key === 'M') && S && !stack.length && !e.ctrlKey && !e.metaKey) { toggleMsg(); e.preventDefault(); return; }
     if (rootKey && !busy && rootKey(e)) e.preventDefault();
   });
+
+  // 畫冊沿用遊戲的取圖方式，列傳與小頭像可同時比對。
+  function portraitBook() {
+    const roster = new Map();
+    for (const sc of TK.SCENARIOS || [TK.SCENARIO]) {
+      for (const g of sc.generals) {
+        if (TK.PORTRAIT_FILES['烽火_' + g.name]) roster.set(g.name, g);
+      }
+    }
+    const names = [...roster.keys()];
+    if (!names.length) return toast('沒有可比較的肖像');
+    let index = Math.max(0, names.indexOf('周瑜'));
+    const title = h('strong', { 'aria-live': 'polite' });
+    const pair = h('div', { class: 'book-pair' });
+    const list = h('div', { class: 'book-list' }, names.map((n, i) =>
+      h('button', { onclick: () => draw(i) }, n)));
+    const draw = i => {
+      index = (i + names.length) % names.length;
+      const g = roster.get(names[index]);
+      title.textContent = g.name;
+      [...list.children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === index)));
+      pair.replaceChildren(...['original', 'fenghuo'].map(style => {
+        const label = style === 'original' ? '原版' : '烽火版';
+        const button = h('button', { class: 'book-choice', 'aria-pressed': String(style === portraitSet),
+          onclick: () => {
+            portraitSet = style;
+            faceCache.clear();
+            const saved = store('qunxiong.portraitSet', style);
+            showTitle();
+            toast('已套用' + label + '肖像' + (saved ? '' : '（僅本次有效）'));
+          } },
+          h('img', { class: 'book-art', src: PT.art(g, 'full', style), alt: label + g.name }),
+          h('span', {}, h('img', { src: PT.art(g, 'head', style), alt: '' }),
+            (style === portraitSet ? '✓ ' : '') + label));
+        return button;
+      }));
+    };
+    const step = (delta, label) => h('button', { 'aria-label': label, onclick: () => draw(index + delta) }, delta < 0 ? '‹' : '›');
+    const el = h('div', { class: 'win book', role: 'dialog', 'aria-label': '武將畫冊' },
+      h('div', { class: 'book-head' }, step(-1, '上一位'), title, step(1, '下一位')),
+      pair, list, h('div', { class: 'book-note' }, '點圖套用整套肖像，其他武將沿用原版'));
+    draw(index);
+    pushWin({ el, onKey(e) {
+      if (e.key === 'Escape') popWin();
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') draw(index + (e.key === 'ArrowLeft' ? -1 : 1));
+      else return false;
+      return true;
+    } }, { center: true, shade: true });
+  }
 
   // ---------- 標題 ----------
   function showTitle() {
@@ -486,6 +567,7 @@
       { label: '更多遊戲', hint: '楚漢・台灣・明末…', act: () => { location.href = 'https://jasonchuang.github.io/AddContacts/games/'; } },
       { label: `音效：${SND.isMuted() ? '關' : '開'}`, act: () => { SND.toggle(); showTitle(); } },
       { label: `音樂：${TK.Music && TK.Music.isOn() ? '開' : '關'}`, act: () => { if (TK.Music) TK.Music.toggle(); showTitle(); } },
+      { label: '武將畫冊', hint: portraitSet === 'original' ? '原版' : '烽火版', act: portraitBook },
       { label: '聲音診斷', act: soundCheck },
     ];
     const m = makeMenu(items, (it) => it.act());
@@ -685,6 +767,8 @@
 
   function enterGame() {
     holdStatus = false;
+    cityRoster = false;
+    setMobileView('all');
     closeAll();
     if (TK.Music) TK.Music.play('domestic');
     $('title').classList.add('hidden');
@@ -694,7 +778,10 @@
     selected = cap ? cap.id : Object.keys(S.cities)[0];
     rootMenu = null;
     render();
-    rootKey = (e) => { if (e.key === 'e' || e.key === 'E') { endMonth(); return true; } return rootMenu && rootMenu.onKey(e); };
+    rootKey = (e) => {
+      if (e.key === 'e' || e.key === 'E') { endMonth(); return true; }
+      return $('cmd-win').offsetWidth && rootMenu && rootMenu.onKey(e);
+    };
   }
 
   // ---------- 主畫面繪製 ----------
@@ -717,6 +804,28 @@
     if (S) render();
   }
   applyMsgPref();
+  // 手機可單看地圖或專心下令，總覽則同時保留兩區。
+  const views = h('nav', { class: 'mobile-views', 'aria-label': '切換畫面' },
+    [['all', '總覽'], ['map', '地圖'], ['cmd', '指令']].map(([key, label]) =>
+      h('button', { 'data-view': key, onclick: () => {
+        setMobileView(key);
+        document.body.scrollTop = 0;
+        renderMap();
+      } }, label)));
+  $('map-win').before(views);
+  function setMobileView(key) {
+    $('game').dataset.view = key;
+    for (const btn of views.children) btn.setAttribute('aria-pressed', String(btn.dataset.view === key));
+  }
+  let showRoads = store('qunxiong.roads') !== '0';
+  const roadBtn = h('button', { class: 'road-toggle', 'aria-pressed': String(showRoads), onclick: () => {
+    showRoads = !showRoads;
+    store('qunxiong.roads', showRoads ? '1' : '0');
+    roadBtn.setAttribute('aria-pressed', String(showRoads));
+    roadBtn.textContent = showRoads ? '隱藏道路' : '顯示道路';
+    renderMap();
+  } }, showRoads ? '隱藏道路' : '顯示道路');
+  $('map-win').append(roadBtn);
   // 訊息框右上角的「×」隱藏；隱藏後地圖左下角出現「訊息」按鈕可以叫回來
   $('msg-win').append(h('button', { class: 'msg-hide', title: '隱藏訊息框（M）', onclick: (e) => { e.stopPropagation(); toggleMsg(); } }, '×'));
   $('map-win').append(h('button', { class: 'msg-show', title: '顯示訊息框（M）', onclick: (e) => { e.stopPropagation(); toggleMsg(); } }, '訊息 ▴'));
@@ -758,7 +867,8 @@
   }
 
   function renderMap(ghost) {
-    MV.render($('map'), ghost || S, { selected, hovered, targets: attackTargets(), blink, color, player: S.player });
+    if (!$('map').offsetWidth) return;
+    MV.render($('map'), ghost || S, { selected, hovered, targets: attackTargets(), blink, color, player: S.player, showRoads });
   }
 
   // ---------- 地圖動畫：行軍、城池易手 ----------
@@ -858,6 +968,17 @@
     const free = E.generalsIn(S, c.id, (g) => g.status === 'free' && !g.hidden);
     const pris = E.generalsIn(S, c.id, (g) => g.status === 'prisoner');
     const gov = c.owner ? E.governorOf(S, c) : null;
+    const idle = gens.filter(g => !g.acted).length;
+    const tabs = h('div', { class: 'city-tabs' },
+      ['城況', '武將 ' + gens.length].map((title, i) => h('button', {
+        'aria-pressed': String(cityRoster === !!i), onclick: () => { cityRoster = !!i; renderCity(); },
+      }, title)),
+      mine ? h('span', { class: idle ? 'green' : 'dim' }, '未行動 ' + idle + ' 人') : null);
+    const officers = !gens.length ? h('div', { class: 'dim' }, '無人駐守')
+      : cityRoster ? h('div', { class: 'gcards' }, gens.map(g => genCard(g, mine)))
+      : h('div', { class: 'officer-strip' }, gens.map(g =>
+        h('button', { title: g.name, class: mine && g.acted ? 'acted' : '', onclick: () => generalDetail(g) },
+          face(g, 'head', 0, 0, 'mini'), g.name)));
     const bar = ([k, label, max, col]) => h('div', { class: 'cbar' },
       svgNode(TK.Icons.icon(k)), h('span', { class: 'lbl' }, label),
       h('span', { class: 'track' }, h('i', { style: `width:${Math.min(100, 100 * c[k] / max)}%;background:${col}` })),
@@ -872,12 +993,11 @@
         res('troops', '兵', mine ? h('span', { title: '可養兵力上限（人口的 12%）' }, fmtW(c.troops), h('small', { class: 'dim' }, `／${fmtW(E.troopCap(c))}`)) : fmtW(c.troops)),
         res('pop', '人口', fmtW(c.pop))),
       h('div', { class: 'mixrow' }, UK.map((k) => h('span', { class: 'mixchip' }, svgNode(TK.Icons.unit(k, color(c.owner))), E.UNITS[k].short, h('b', {}, fmtW(mix[k]))))),
-      h('div', { class: 'cbars' }, CITY_BARS.map(bar)),
-      h('div', { class: 'sec' }, `麾下武將（${gens.length}）`),
-      gens.length ? h('div', { class: 'gcards' }, gens.map((g) => genCard(g, mine))) : h('div', { class: 'dim', style: 'padding:4px 2px' }, '無人駐守'),
+      tabs, h('div', { class: 'city-body' },
+      cityRoster ? null : h('div', { class: 'cbars' }, CITY_BARS.map(bar)), officers,
       ...(free.length || pris.length ? [h('div', { class: 'sec' }, '城中人物'),
         h('div', { class: 'others' }, ...free.map((g) => h('span', { class: 'ochip', onclick: () => generalDetail(g) }, face(g, 'head', 0, 0, 'mini'), g.name, h('small', {}, '在野'))),
-          ...pris.map((g) => h('span', { class: 'ochip pris', onclick: () => generalDetail(g) }, face(g, 'head', 0, 0, 'mini'), g.name, h('small', {}, '俘虜'))))] : []));
+          ...pris.map((g) => h('span', { class: 'ochip pris', onclick: () => generalDetail(g) }, face(g, 'head', 0, 0, 'mini'), g.name, h('small', {}, '俘虜'))))] : [])));
   }
 
   // 武將卡片：頭像、身分、能力長條（1～100）、兵種適性；點一下看詳細
@@ -933,12 +1053,26 @@
     items.push({ label: '外交', off: busy || !!S.over, act: diplomacyFlow });
     items.push({ label: '情報', act: () => infoMenu(c) });
     items.push({ label: '系統', act: systemMenu });
-    const keep = rootMenu ? rootMenu.index : 0;
-    rootMenu = makeMenu(items, (it) => it.act(), { cols: 5 });
-    rootMenu.index = Math.min(keep, items.length - 1);
+    const groups = [
+      ['內政', '開墾', '商業', '巡察', '築城', '交易'],
+      ['軍事', '徵兵', '訓練', '出征', '移動', '犒賞'],
+      ['人事', '搜索', '登用', '挖角', '賞賜', '任命'],
+      ['政務', '俘虜', '霸業', '外交', '情報', '系統'],
+    ];
+    const lineup = groups.flatMap(([group, ...labels]) => {
+      const row = labels.map(label => items.find(it => it.label === label)).filter(Boolean);
+      if (row.length) row[0].group = group;
+      return row;
+    });
+    for (const it of items) if (!lineup.includes(it)) lineup.push(it);
+    const keep = rootMenu && rootMenu.items[rootMenu.index]?.label;
+    rootMenu = makeMenu(lineup, (it) => it.act(), { cols: Math.min(5, lineup.length) });
+    const retained = lineup.findIndex(it => it.label === keep);
+    if (retained >= 0) rootMenu.index = retained;
     rootMenu.ul.classList.add('tiles');
     rootMenu.render();
-    $('cmd-win').replaceChildren(h('h3', {}, mine ? `${c.name}・指令` : `${c ? c.name : ''}・他國城市`), rootMenu.ul);
+    $('cmd-win').replaceChildren(h('h3', {}, c.name + '・' + (mine ? '指令' : c.owner ? E.factionName(S, c.owner) : '空城'),
+      mine ? h('button', { class: 'delegate-link', disabled: busy, onclick: () => delegateFlow(c) }, c.delegate ? '委任中' : '委任管理') : null), rootMenu.ul);
     const et = document.querySelector('#status .endturn');
     if (et) et.disabled = busy || !!S.over;
   }
@@ -1244,6 +1378,15 @@
         setAll(true, back); say(null, back.length ? `已委任 ${back.map((x) => x.name).join('、')}。` : '目前沒有不與敵接壤的後方城市。');
       } },
       { label: '全部收回', act: () => { setAll(false, E.citiesOf(S, S.player)); say(null, '所有城市改由主公親自下令。'); } },
+      ...[true, false].map(on => {
+        const cities = E.citiesOf(S, S.player).filter(x => !!x.delegate !== on);
+        const label = on ? '批次委任' : '批次收回';
+        return { label, hint: cities.length + ' 城可選', off: !cities.length, why: '沒有符合條件的城市。', act: () =>
+          tableWin(label, ['城市', '太守', '未行動', '兵力'].map(label => ({ label })),
+            cities.map(x => ({ city: x, cells: [x.name, E.governorOf(S, x)?.name || '空缺', E.officers(S, x.id).filter(g => !g.acted).length, fmtW(x.troops)] })),
+            picked => { setAll(on, picked.map(r => r.city)); toast(label + '完成，共 ' + picked.length + ' 城'); },
+            { center: true, width: 660, multi: true, maxH: 420 }) };
+      }),
     ], null, { x: 620, y: 300, width: 340 });
   }
 
@@ -1394,7 +1537,7 @@
         h('div', { class: 'stats' }, stat('統率', g.lead), stat('武力', g.war), stat('智略', g.int), stat('政務', g.pol), stat('魅力', g.cha), g.status === 'active' && !g.ruler ? stat('忠誠', g.loyalty) : null),
         h('div', { class: 'apt' }, UK.map((k) => h('span', {}, `${E.UNITS[k].name}`, h('b', { class: `g-${E.aptitude(g, k)}` }, E.aptitude(g, k))))),
         g.skill ? h('div', { class: 'skill-line' }, h('b', {}, `特技・${g.skill}`), '　', E.skillDesc(g.skill)) : null,
-        bioBlock(g))), { x: 220, y: 140, width: 760 });
+        bioBlock(g))), { center: true, width: 760 });
   }
 
   // 列傳（js/bios.js）
@@ -1416,7 +1559,7 @@
   function allGenerals() {
     const list = Object.values(S.generals).filter((g) => g.faction === S.player && g.status === 'active')
       .sort((a, b) => (a.city > b.city ? 1 : a.city < b.city ? -1 : b.lead - a.lead));
-    tableWin('我方武將', genCols(null, ['所在', '槍', '騎', '弩']), genRows(list, { extra: (g) => [g.city, ...UK.map((k) => E.aptitude(g, k))] }), (r) => generalDetail(r.g), { width: 1040, x: 120, maxH: 540 });
+    tableWin('我方武將', genCols(null, ['所在', '槍', '騎', '弩', '行動']), genRows(list, { extra: (g) => [g.city, ...UK.map((k) => E.aptitude(g, k)), g.acted ? '已行動' : '未行動'] }), (r) => generalDetail(r.g), { width: 1040, center: true, maxH: 520, roster: true });
   }
 
   function myCities() {
@@ -1451,6 +1594,7 @@
       { label: '讀檔', act: () => slotMenu(false) },
       { label: `音效：${SND.isMuted() ? '關' : '開'}`, act: () => { SND.toggle(); popWin(); } },
       { label: `音樂：${TK.Music && TK.Music.isOn() ? '開' : '關'}`, act: () => { if (TK.Music) TK.Music.toggle(); popWin(); systemMenu(); } },
+      { label: `地圖配樂：${TK.Music.mapTheme()}`, act: () => { TK.Music.switchMapTheme(); popWin(); systemMenu(); } },
       ...(TK.Voice && TK.Voice.available() ? [{ label: `事件語音：${TK.Voice.isOn() ? '開' : '關'}`, act: () => { TK.Voice.toggle(); popWin(); systemMenu(); } }] : []),
       { label: `其他勢力的劇情：${evFull() ? '完整演出' : '只看摘要'}`, hint: '與我軍無關的歷史事件', act: () => { store(EVFULL_KEY, evFull() ? '0' : '1'); popWin(); systemMenu(); } },
       { label: '聲音診斷', hint: '沒有聲音時用', act: soundCheck },
@@ -1952,6 +2096,7 @@
   function playBattle(r, live) {
     return new Promise((resolve) => {
       closeAll();
+      $('toast')?.classList.remove('show');
       if (TK.Music) TK.Music.play('battle');
       const aCol = color(r.atk.faction), dCol = color(r.def.faction);
       const side = (info, right) => {
@@ -2014,13 +2159,15 @@
       // 快轉鈕：演出中按下直接打完；打完後變成「繼續」，按下回到地圖（手機沒有 Esc，一定要有按鈕）
       const ffBtn = h('button', { class: 'btn-ff', onclick: (e) => { e.stopPropagation(); if (done) close(); else finish(); } }, '快轉 ▶▶');
       const ffHint = h('span', { class: 'dim' }, 'Esc：快轉　');
-      const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${r.city || ''}攻防戰`), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl, duelEl,
+      const roundLabel = h('span', { class: 'round-label' }, '整軍');
+      const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${r.city || ''}攻防戰`, roundLabel), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl, duelEl,
         h('div', { class: 'info bskip' }, ffHint, ffBtn));
       const shade = h('div', { class: 'shade' });
       $('layer').append(shade, box);
       // 點戰場不會快轉（容易誤觸）；快轉只能按「快轉」或 Esc
 
       const apply = (f) => {
+        if (f.round) roundLabel.textContent = '第 ' + f.round + ' 回合';
         const setSide = (U, cur, init, ui) => {
           const alive = init > 0 ? Math.ceil(U.n * cur / init) : 0;
           U.units.forEach((u, i) => {
@@ -2115,6 +2262,7 @@
       const runPhase = (order) => {
         awaiting = false;
         orderBar.classList.add('hidden');
+        box.scrollTop = 0;
         SND.ok();
         // 單挑只打單挑與第一回合，之後再請玩家下令（不會一路自動打完）
         const rounds = order === 'duel' ? 1 : TK.TUNING.battle.phaseRounds;
@@ -2127,7 +2275,7 @@
       };
       const showOrders = () => {
         awaiting = true;
-        const A0 = live.A0, cur = live.A.troops, foe = live.D.troops;
+        roundLabel.textContent = '第 ' + (live.round + 1) + ' 回合';
         const opts = ['normal', 'assault', 'hold', 'scheme', ...(live.round === 0 && live.canDuel ? ['duel'] : []), 'retreat'];
         // 良機：這一段若出現火攻或伏兵的機會，多一個醒目的按鈕（不用就錯過了）
         offer = E.battleOffer(S, live);
@@ -2136,15 +2284,16 @@
           onclick: (e) => { e.stopPropagation(); runPhase(offer.type); },
         }, h('b', {}, `${{ fire: '🔥', flood: '🌊' }[offer.type] || '⚔'} ${offer.label}（${offer.who}）`), h('small', {}, `良機！成功率約 ${Math.round(offer.hit * 100)}%・按 7`)) : null;
         orderBar.replaceChildren(
-          h('div', { class: 'otitle' }, live.round === 0 ? '開戰！請下令' : `第 ${live.round} 回合　我軍 ${fmt(cur)}（${Math.round(100 * cur / A0)}%）・敵軍 ${fmt(foe)}`,
+          h('div', { class: 'otitle' }, '請下令',
             offer ? h('span', { class: 'ochance' }, { fire: `　${offer.who}察覺風向有利，可以火攻！`, flood: `　${offer.who}見江水暴漲、敵軍屯於低地，可以決堤水攻！` }[offer.type] || `　${offer.who}發現一處隱蔽山谷，可以設伏！`) : null),
           ...(offerBtn ? [offerBtn] : []),
           h('div', { class: 'obtns' }, ...opts.map((k) => h('button', {
             class: 'obtn o-' + k, title: E.ORDERS[k].desc,
             onclick: (e) => { e.stopPropagation(); runPhase(k); },
-          }, h('b', {}, k === 'duel' ? `${E.ORDERS[k].label}（${live.ahero.name}）` : E.ORDERS[k].label), h('small', {}, E.ORDERS[k].desc)))),
+          }, h('b', {}, h('kbd', {}, ['normal', 'assault', 'hold', 'scheme', 'duel', 'retreat'].indexOf(k) + 1), k === 'duel' ? `${E.ORDERS[k].label}（${live.ahero.name}）` : E.ORDERS[k].label), h('small', {}, E.ORDERS[k].desc)))),
           h('button', { class: 'oauto', onclick: (e) => { e.stopPropagation(); finish(); } }, '快轉 ▶▶（交給部將自動打完）'));
         orderBar.classList.remove('hidden');
+        box.scrollTop = 0;
       };
       let closed = false;
       const close = () => {
@@ -2165,6 +2314,8 @@
         orderBar.classList.add('hidden');
         if (live) { while (!live.result) E.battleRound(S, live, 'normal'); endLive(); }
         apply(r.frames[r.frames.length - 1]);
+        roundLabel.textContent = '戰報';
+        box.scrollTop = 0;
         const me = S.player, atkWon = r.result === 'win';
         let text, good = true;
         if (r.atk.faction === me) { text = atkWon ? '勝利' : r.retreated ? '撤退' : '敗退'; good = atkWon; }
@@ -2226,6 +2377,7 @@
         timer = setTimeout(step, delay);
       };
       battleKey = (e) => {
+        if (e.key === 'Escape') { finish(); return true; }
         if (awaiting) {
           const keys = { 1: 'normal', 2: 'assault', 3: 'hold', 4: 'scheme', 5: 'duel', 6: 'retreat' };
           if (e.key === '7' && offer) { runPhase(offer.type); return true; }
@@ -2233,7 +2385,6 @@
           if (e.key === 'Enter' || e.key === ' ') { runPhase('normal'); return true; }
           return false;
         }
-        if (e.key === 'Escape') { finish(); return true; }
         return e.key === 'Enter' || e.key === ' '; // 演出中按 Enter 不快轉，以免連按誤觸
       };
       apply(r.frames[0]);

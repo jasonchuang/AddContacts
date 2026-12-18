@@ -11,6 +11,8 @@
   const loadingMap = {};     // url -> Promise<AudioBuffer | null>
 
   try { on = localStorage.getItem('qunxiong.music') !== '0'; } catch (e) { /* 用預設值 */ }
+  let landscape = true;
+  try { landscape = localStorage.getItem('qunxiong.mapMusic') !== 'original'; } catch (e) { /* 用預設值 */ }
 
   const targetGain = () => (ducked ? 0.18 : 0.55);
 
@@ -165,6 +167,81 @@
     }
   }
 
+  // 《江山入畫》：每行四小節，空小節留給撥弦。旋律以 MIDI 音高、拍數交替記譜，0 休止。
+  const MELODY = [
+    [], [], [69, 1.5, 71, .5, 74, 2], [76, 1, 74, 2, 71, 1],
+    [69, 3, 66, 1], [64, 1.5, 66, .5, 69, 1], [66, 3], [],
+    [0, 1, 66, 1, 69, 1, 71, 1], [74, 2.5, 76, .5, 78, 1], [76, 2, 74, 1, 71, 1], [69, 3],
+    [71, 1.5, 74, .5, 71, 1, 69, 1], [66, 2, 64, 1], [62, 3.5], [],
+    [], [69, 1, 71, 1, 74, 2], [78, 3, 76, 1], [74, 1, 71, 1, 69, 1.5],
+    [66, 1, 69, 1, 71, 2], [76, 2.5, 74, .5, 71, 1], [69, 3], [],
+    [74, 2, 71, 1, 69, 1], [66, 1.5, 69, .5, 71, 2], [69, 1, 66, 1, 64, 2], [],
+    [0, 1, 62, 1, 64, 1, 66, 1], [69, 2, 66, 1, 64, 1], [62, 3.5], [],
+  ];
+  const CHORDS = {
+    D: [38, 45, 54, 57, 64], B: [35, 42, 50, 54, 57],
+    G: [31, 38, 47, 50, 57], A: [33, 40, 52, 57, 59],
+  };
+  const HARMONY = 'DGBADAGD' + 'BDGABGDD' + 'GBDABGAA' + 'GBDAGADD';
+  function startLandscape() {
+    const c = ctx, beat = 60 / 72;
+    const strings = c.createGain(), wind = c.createGain();
+    // 近處的琴和稍遠的笛聲各居一側，單次回聲保留尾韻。
+    for (const [bus, pan] of [[strings, -.23], [wind, .17]]) {
+      const stereo = c.createStereoPanner(), echo = c.createDelay(), level = c.createGain();
+      // 兩個聲部一起提高約 9.5 dB，讓地圖與網頁版其他曲目的音量接近。
+      bus.gain.value = 3;
+      stereo.pan.value = pan; echo.delayTime.value = beat * .75; level.gain.value = .16;
+      bus.connect(stereo).connect(master);
+      bus.connect(echo).connect(level).connect(master);
+    }
+    const wave = harmonics => c.createPeriodicWave(new Float32Array(harmonics.length), new Float32Array(harmonics));
+    const silk = wave([0, 1, .45, .22, .09, .05, .02]), bamboo = wave([0, 1, .12, .055, .019]);
+    function note(t, pitch, dur, volume, bus) {
+      const o = c.createOscillator(), gain = c.createGain(), f = midi(pitch);
+      const breath = bus === wind;
+      o.setPeriodicWave(breath ? bamboo : silk);
+      o.frequency.setValueAtTime(breath ? f * .985 : f, t);
+      o.frequency.linearRampToValueAtTime(f, t + .09);
+      const a = gain.gain;
+      a.setValueAtTime(0, t);
+      a.linearRampToValueAtTime(volume, t + (breath ? .14 : .012));
+      if (breath) {
+        const lfo = c.createOscillator(), depth = c.createGain();
+        lfo.frequency.value = 4.7; depth.gain.value = f * .003;
+        lfo.connect(depth).connect(o.frequency); lfo.start(t); lfo.stop(t + dur);
+        a.linearRampToValueAtTime(volume * .74, t + dur * .7);
+        a.linearRampToValueAtTime(0, t + dur);
+      } else {
+        a.exponentialRampToValueAtTime(.0001, t + dur);
+      }
+      o.connect(gain).connect(bus); o.start(t); o.stop(t + dur);
+    }
+    let next = c.currentTime + .06, bar = 0;
+    function schedule() {
+      // 分頁恢復時跳過已經錯過的小節，避免一次補播。
+      if (next < c.currentTime) next = c.currentTime + .06;
+      if (next > c.currentTime + .6) return;
+      const chord = CHORDS[HARMONY[bar]], melody = MELODY[bar];
+      const pattern = bar % 2 ? [0, 2, 3, 1, 2] : [0, 1, 2, 4, 3];
+      pattern.forEach((index, i) => {
+        note(next + [0, .75, 1.5, 2, 3][i] * beat, chord[index], i ? 2.5 : 4, i ? .085 : .14, strings);
+      });
+      if (!melody.length) {
+        [3, 4, 2].forEach((index, i) => note(next + (2.5 + i * .5) * beat, chord[index] + 12, 2.2, .065, strings));
+      }
+      let t = next;
+      for (let i = 0; i < melody.length; i += 2) {
+        const dur = melody[i + 1] * beat;
+        if (melody[i]) note(t, melody[i], dur * .97, .082, wind);
+        t += dur;
+      }
+      next += 4 * beat; bar = (bar + 1) % MELODY.length;
+    }
+    schedule();
+    timer = setInterval(schedule, 150);
+  }
+
   // 每首曲：速度（每拍秒數）、調（MIDI 根音）、每小節拍數、主奏樂器、伴奏型態
   const TRACKS = {
     title: { beat: 0.42, root: 62, seed: 11, lead: 'flute', bars: 8, drone: true, pluck: 'arp', drum: 'slow', gongEvery: 8 },
@@ -235,6 +312,10 @@
   function start(name) {
     if (!TRACKS[name] || !ac()) return;
     const token = ++playToken;
+    if (name === 'domestic' && landscape) {
+      startLandscape();
+      return;
+    }
     const url = trackUrl(name);
 
     if (!url || bufferCache[url] === false) {
@@ -296,6 +377,12 @@
       if (master && ctx) master.gain.setTargetAtTime(targetGain(), ctx.currentTime, 0.15);
     },
     current: () => current,
+    mapTheme: () => landscape ? '江山入畫' : '原版',
+    switchMapTheme() {
+      landscape = !landscape;
+      try { localStorage.setItem('qunxiong.mapMusic', landscape ? 'landscape' : 'original'); } catch (e) { /* 僅本次有效 */ }
+      if (current === 'domestic') { stop(); if (on) start(current); }
+    },
     isOn: () => on,
     toggle() {
       on = !on;

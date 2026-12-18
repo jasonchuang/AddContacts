@@ -511,9 +511,8 @@ body.mobile .win-foot .act { font-size: 17px; white-space: nowrap; padding: 0 8p
 #city-win .mixrow { display: flex; gap: 12px; }
 
 /* ---------- 戰鬥指令列 ---------- */
-.battle .orders { position: absolute; left: 20px; right: 20px; bottom: 66px; z-index: 6; box-sizing: border-box; max-width: calc(100% - 40px); padding: 12px 14px; border-radius: 10px; background: rgba(248,241,223,.97); border: 2px solid var(--red); box-shadow: 0 8px 26px rgba(0,0,0,.3); animation: orders-in .25s ease-out both; }
+.battle .orders { margin-top: 8px; padding: 8px 12px; border-radius: 10px; border: 1px solid #b08a59; background: #ede0c5; }
 /* 下令列從下方滑入（不用放大的 pop，放大時會撐出橫向捲軸） */
-@keyframes orders-in { from { transform: translateY(16px); opacity: 0 } to { transform: none; opacity: 1 } }
 .battle .orders .otitle { font-family: Kai, Body; font-size: 22px; color: var(--red); margin-bottom: 8px; }
 .battle .orders .obtns { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .battle .orders .obtn { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; overflow-wrap: anywhere; padding: 8px 6px; border: 1px solid var(--line); border-radius: 8px; background: #fbf6ea; cursor: pointer; font: inherit; color: var(--ink); }
@@ -535,7 +534,6 @@ body.mobile .win-foot .act { font-size: 17px; white-space: nowrap; padding: 0 8p
 .battle .orders .o-assault b { color: #c0392b; } .battle .orders .o-hold b { color: #2f6db0; } .battle .orders .o-scheme b { color: #7b4fb0; }
 .battle .orders .o-duel b { color: #c97a10; } .battle .orders .o-retreat b { color: #5a5a5a; }
 .battle .orders .oauto { margin-top: 8px; width: 100%; height: 34px; border: 0; background: transparent; color: var(--dim); font: inherit; cursor: pointer; text-decoration: underline; }
-body.mobile .battle .orders { left: 6px; right: 6px; bottom: 6px; padding: 8px; position: fixed; max-width: calc(100vw - 12px); }
 body.mobile .battle .orders .otitle { font-size: 16px; }
 body.mobile .battle .orders .obtns { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 body.mobile .battle .orders .obtn b { font-size: 18px; }
@@ -946,6 +944,139 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
   opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* 武將畫冊 */
+.title-menu { gap: 7px; }
+body.mobile #title { min-height: max(620px, 100dvh); }
+#layer .win.book { width: 666px; padding: 17px 28px 15px; background: #f6efdd; color: #39291f; text-align: center; }
+.book button { cursor: pointer; font: inherit; color: inherit; border: 0; background: none; padding: 0; }
+.book .book-head { display: flex; align-items: center; justify-content: center; gap: 22px; font: 32px/48px Kai, Body; margin-bottom: 9px; }
+.book-head strong { letter-spacing: .14em; padding-left: .14em; }
+.book-head button { width: 44px; font: 32px/40px serif; color: var(--red); }
+.book-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.book .book-choice { border: 1px solid #ab9273; background: #fff9ed; border-radius: 6px; overflow: hidden; min-width: 0; }
+.book .book-choice[aria-pressed=true] { border-color: #992c1c; box-shadow: 0 0 0 2px #992c1c; }
+.book-art { display: block; width: 100%; aspect-ratio: 4/5; }
+.book-choice span { display: flex; align-items: center; justify-content: center; padding: 7px 0; gap: 10px; font: bold 20px Kai, Body; }
+.book-choice span img { width: 46px; height: 46px; border-radius: 50%; }
+.book-list { display: grid; grid-template-columns: repeat(7,1fr); gap: 6px; margin: 18px 0 10px; }
+.book-list button { font: 17px/36px Body; border: 1px solid #bba889; border-radius: 4px; }
+.book-list button[aria-pressed=true], .book-choice[aria-pressed=true] span { background: #992c1c; color: #fff9ed; }
+.book-note { font: 15px/22px Body; color: #675240; }
+.book button:focus-visible, .book button:hover { outline: 2px solid #b58a43; outline-offset: 1px; }
+body.mobile #layer .win.book { width: min(94vw, 520px); padding: 12px; max-height: 94dvh; overflow-y: auto; }
+body.mobile .book-pair { gap: 10px; }
+body.mobile .book-choice span { font-size: 16px; gap: 5px; }
+body.mobile .book-choice span img { width: 32px; height: 32px; }
+body.mobile .book-list { grid-template-columns: repeat(4,1fr); gap: 5px; }
+body.mobile .book-list button { font-size: 15px; }
+body.mobile .book-note { font-size: 13px; }
+.book > .win-x { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; font-size: 21px; color: #795f46; border-radius: 50%; }
+.book .book-head::before { content: '武將畫冊'; position: absolute; left: 22px; font: 18px Kai, Body; color: #8f3025; letter-spacing: .12em; }
+body.mobile .book .book-head::before { display: none; }
+body.mobile .book .book-head { gap: 6px; font-size: 26px; }
+
+/* 城況與武將共用資源摘要，只捲動分頁內容。 */
+#city-win { display: flex; flex-direction: column; overflow: hidden; }
+.city-tabs, .mobile-views { display: flex; align-items: center; gap: 6px; }
+.city-tabs { border-bottom: 1px solid #cbb894; margin: 2px 0 10px; padding-bottom: 6px; }
+.city-tabs span { margin-left: auto; font-size: 14px; }
+.city-tabs button, .mobile-views button, .delegate-link, .roster-tools button, .road-toggle {
+  font: inherit; font-size: 15px; line-height: 22px; border-radius: 6px; border: 1px solid #cfba93;
+  background: #fffaed; color: #67472d; padding: 4px 14px; cursor: pointer;
+}
+.city-tabs button[aria-pressed=true], .mobile-views button[aria-pressed=true] { background: #873622; border-color: #81321e; color: #fff9e6; }
+.city-body { min-height: 0; overflow-y: auto; padding: 0 2px 4px; }
+.city-body .cbar { line-height: 24px; }
+.officer-strip { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 5px; margin-top: 10px; }
+.officer-strip button { display: grid; justify-items: center; gap: 4px; border: 0; background: transparent; font: 15px/20px Kai, Body; color: var(--ink); cursor: pointer; }
+.officer-strip button:hover { color: var(--red); }
+.officer-strip .acted { opacity: .55; }
+.officer-strip .face { height: 42px; width: 42px; border-radius: 50%; }
+.delegate-link { margin-left: auto; padding: 2px 10px; font-size: 14px; }
+#cmd-win h3 { margin-bottom: 9px; }
+#cmd-win .tiles { padding-left: 39px; gap: 6px; }
+#cmd-win .tiles li { height: 49px; border-top: 1px solid #dacbb4; border-radius: 6px; }
+#cmd-win .tiles li[data-group]::before {
+  content: attr(data-group); position: absolute; display: grid; place-items: center;
+  left: -40px; width: 31px; height: 100%; border-radius: 5px; writing-mode: vertical-rl;
+  letter-spacing: 2px; font: 14px Body; background: #eee1c4; color: #705327; pointer-events: none;
+}
+#cmd-win .tiles li[data-group="內政"]::before { background: #dee8d5; color: #375b39; }
+#cmd-win .tiles li[data-group="軍事"]::before { background: #f3dcd1; color: #953b2b; }
+#cmd-win .tiles li[data-group="人事"]::before { background: #dce4ec; color: #405976; }
+#cmd-win .tiles li.off { opacity: 1; background: #f3ead8; color: #92836d; }
+#cmd-win .tiles li.off .mi { opacity: .45; filter: grayscale(.7); }
+#cmd-win .tiles li.sel { box-shadow: inset 0 0 0 1px #b15535; background: #fff1db; }
+#cmd-win .tiles li.sel.off { background: #f3ead8; }
+.road-toggle { position: absolute; bottom: 9px; left: 10px; background: #392e23e6; color: #fff2cd; padding: 3px 10px; font-size: 14px; }
+.mobile-views { display: none; }
+body.mobile .mobile-views { display: flex; order: 1; position: sticky; top: 0; z-index: 5; padding: 4px 6px; background: var(--paper); }
+body.mobile .mobile-views button { flex: 1; min-height: 36px; }
+body.mobile #game[data-view=cmd] #map-win, body.mobile #game[data-view=map] #cmd-win { display: none; }
+body.mobile #game #cmd-win h3 { display: flex; font-size: 16px; margin: 0 0 6px; }
+body.mobile #cmd-win .menu.tiles { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 4px; padding-left: 33px; }
+body.mobile #cmd-win .menu.tiles li { height: 49px; font-size: 14px; }
+body.mobile #cmd-win .tiles li[data-group]::before { left: -34px; width: 28px; }
+body.mobile #cmd-win .menu.tiles .mi { width: 22px; height: 22px; }
+body.mobile .city-body { overflow: visible; }
+body.mobile .city-head { flex-wrap: wrap; gap: 4px; }
+body.mobile .road-toggle { padding: 2px 6px; font-size: 12px; bottom: 4px; left: 4px; }
+body.mobile #city-win .mixrow { flex-wrap: wrap; }
+body.mobile .cres { font-size: 14px; gap: 3px; flex-wrap: wrap; }
+
+/* 武將名冊 */
+.roster-tools { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; }
+.roster-tools input, .roster-tools select { padding: 6px 10px; border: 1px solid #cbb894; border-radius: 6px; font: 16px/22px Body; color: var(--ink); background: #fffcf2; }
+.roster-tools input { width: 270px; min-width: 0; user-select: text; }
+.roster-tools small { margin-left: auto; color: var(--dim); }
+.roster .grid .empty-list { text-align: center; height: 90px; }
+body.mobile .roster-tools { flex-wrap: wrap; gap: 5px; }
+body.mobile .roster-tools input { flex: 1 0 44%; }
+body.mobile .roster-tools select, body.mobile .roster-tools button { padding: 6px; }
+body.mobile .win.pop.roster .tscroll { overflow-x: auto !important; }
+body.mobile .roster .grid tr > :first-child { position: sticky; left: 0; background: var(--panel); z-index: 2; }
+body.mobile .roster .grid tr.sel > :first-child { background: #f1dac6; }
+
+/* 下令與戰場各自佔一區，短螢幕可上下捲動。 */
+body:not(.mobile) .win.battle { top: 14px; height: 772px; padding: 14px 20px; }
+.win.battle .btitle { justify-content: center; letter-spacing: .12em; }
+.battle .round-label { font: 16px/24px Body; letter-spacing: 0; color: #fff3cd; background: #483424; padding: 1px 12px; border-radius: 6px; }
+.win.battle .top { grid-template-columns: 1fr 72px 1fr; }
+.win.battle .side { padding: 8px 12px; background: #fffaf0; border: 1px solid #dacbb4; border-radius: 8px; }
+.win.battle .side > div:last-child { min-width: 0; }
+.win.battle .troops { font-size: 34px; line-height: 36px; }
+body:not(.mobile) .win.battle .obtns { grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); }
+.win.battle .orders .otitle { font-size: 18px; line-height: 22px; margin-bottom: 6px; }
+.win.battle .orders .ochance { font: 15px Body; }
+.win.battle .orders .obtn { padding: 5px; }
+.win.battle .orders .obtn b { font-size: 18px; }
+.win.battle .orders kbd { font: 13px Body; color: #725235; padding: 0 5px; border: 1px solid #d5b991; border-radius: 4px; margin-right: 5px; }
+.win.battle .orders .oauto { margin: 4px 0 0; height: 26px; font-size: 15px; }
+.win.battle:has(.orders:not(.hidden)) .bevent { display: none; }
+.win.battle .bskip { position: absolute; top: 3px; right: 14px; margin: 0; }
+.win.battle .bskip .btn-ff.primary { background: var(--red); color: white; }
+body.mobile .win.battle .top { grid-template-columns: minmax(0,1fr) 22px minmax(0,1fr); }
+body.mobile .win.battle .btitle { justify-content: flex-start; font-size: 18px; letter-spacing: 0; gap: 5px; }
+body.mobile .win.battle .round-label { font-size: 13px; padding: 0 5px; }
+body.mobile .win.battle .bskip { right: 7px; top: 5px; }
+body.mobile .win.battle .bskip .dim, body.mobile .orders kbd { display: none; }
+body.mobile .win.battle .side { display: block; padding: 5px; }
+body.mobile .win.battle .side .face { float: left; width: 38px; height: 38px; margin-right: 4px; }
+body.mobile .win.battle .side.right .face { float: right; margin: 0 0 0 4px; }
+body.mobile .win.battle .side .dim { line-height: 17px; }
+body.mobile .win.battle .troops { font-size: 24px; line-height: 26px; }
+body.mobile .win.battle .mixline { clear: both; gap: 2px; }
+body.mobile .win.battle .orders { padding: 6px; }
+body.mobile .win.battle .orders .obtn b { font-size: 15px; }
+body.mobile .win.battle .orders .ochance { font-size: 13px; }
+body.mobile .win.battle .orders .o-chance { gap: 4px; }
+body.mobile .win.battle .orders .obtn small { font-size: 12px; line-height: 15px; }
+body.mobile .win.battle .battlefield { --ms: .45; }
+body.mobile .win.battle .battlefield .units { column-gap: 1px; }
+body.mobile .win.battle .orders .oauto { height: 36px; }
+body.mobile .win.battle .vs { font-size: 20px; }
+body.mobile .win.battle .orders { margin-bottom: env(safe-area-inset-bottom); }
 
 </style>
 </head>
@@ -3672,7 +3803,7 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
     D.troops = Math.max(0, D.troops - lossD);
     city.defense = Math.max(0, city.defense - rint(s, T.battle.wallWearMin, T.battle.wallWearMax));
     // tac：良機的類型、哪一方、成敗（畫面依此播放計略動畫）
-    ctx.frames.push(tac ? { a: A.troops, d: D.troops, ev, kind, tac } : { a: A.troops, d: D.troops, ev, kind });
+    ctx.frames.push({ round, a: A.troops, d: D.troops, ev, kind, ...(tac ? { tac } : {}) });
 
     if (D.troops <= 0) ctx.result = 'win';
     else if (A.troops <= 0) ctx.result = 'lose';
@@ -5477,6 +5608,39 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
 (function (TK) {
   'use strict';
   TK.BIOS = {
+    // 各劇本開局君主。事蹟見《後漢書》卷六十九、七十一及《三國志》魏、蜀、吳書。
+    何進: { zi: '遂高', home: '南陽郡宛縣', life: '？－189',
+      bio: '妹妹入宮成為皇后，何進也逐漸掌握兵權。黃巾起事時任大將軍，守衛京師。靈帝去世後，他與袁紹謀誅宦官，召董卓等人領兵入京向太后施壓。外軍還沒到，他已在宮中遇害。' },
+    張角: { home: '鉅鹿郡', life: '？－184',
+      bio: '自號大賢良師，以符水治病，派弟子四處傳道，把各地信眾編為三十六方。起事的計畫洩漏後，他與弟弟張寶、張梁提前舉兵，以黃巾為記。官軍進攻廣宗時，張角已經病故。' },
+    陶謙: { zi: '恭祖', home: '丹楊郡', life: '132－194',
+      bio: '出任徐州刺史，擊敗境內黃巾軍。中原戰亂時，許多流民來到徐州避難。曹操兩度東征，陶謙向田楷求援，劉備隨軍來救。陶謙病重時囑咐糜竺，徐州的安危只能託付劉備。' },
+    劉繇: { zi: '正禮', home: '東萊郡牟平縣', life: '享年四十二',
+      bio: '年輕時曾救回遭劫持的叔父。朝廷任命他為揚州刺史時，州治壽春已被袁術占據，他便渡江駐守曲阿。孫策攻入江東，劉繇兵敗退往豫章，後來擊破占據當地的笮融。' },
+    李傕: { zi: '稚然', home: '北地郡', life: '？－198',
+      bio: '董卓死後，部眾一度打算各自散去。李傕採納賈詡的計策，與郭汜等人沿途收兵，攻入長安，趕走呂布。後來兩人爭權，李傕劫持天子，郭汜扣押公卿，長安陷入混戰。' },
+    張濟: { home: '武威郡祖厲縣', life: '？－196',
+      bio: '曾隨李傕、郭汜攻入長安，後來領兵駐守弘農。李傕和郭汜交戰時，張濟從陝縣趕來調停，促成天子東行。後因軍中缺糧，南下進攻穰城，中箭身亡，部眾由族子張繡接掌。' },
+    劉璋: { zi: '季玉', home: '江夏郡竟陵縣', life: '？－220',
+      bio: '父親劉焉去世後，益州官吏推舉劉璋接掌州政。為防備漢中的張魯，他聽從張松、法正的建議，迎劉備入蜀。兩軍後來反目，成都被圍，劉璋不願百姓再受戰禍，開城投降。' },
+    張魯: { zi: '公祺', home: '沛國豐縣', life: '生卒年未詳',
+      bio: '承襲祖父張陵的教法，在漢中設祭酒治理地方，沿路設置義舍，備米肉供旅人取用。曹操攻破陽平關時，左右想燒掉府庫，張魯卻命人封存，自己退往巴中，後來歸降曹操。' },
+    張繡: { home: '武威郡祖厲縣', life: '？－207',
+      bio: '接掌張濟的部眾後屯兵宛城，與劉表結盟。曹操南征時，張繡先降又反，夜襲曹營，曹昂、典韋等人戰死。官渡之戰前，袁紹也來招攬，他卻採納賈詡的建議，再度投向曹操。' },
+    韓遂: { zi: '文約', home: '金城郡', life: '？－215',
+      bio: '原名韓約，長年領兵活動於涼州，與馬騰時而結盟、時而交兵。潼關之戰與馬超等人合兵抗曹。曹操與他在陣前談起舊事，又送來一封多處塗改的書信，使聯軍諸將彼此生疑。' },
+    曹丕: { zi: '子桓', home: '沛國譙縣', life: '187－226',
+      bio: '曹操之子，與弟弟曹植同以文才聞名。繼位魏王後，接受漢獻帝禪讓，建立魏國，史稱魏文帝。在位期間推行九品官人法，多次率軍南征。著有《典論》，其中〈論文〉品評當時名家。' },
+    曹叡: { zi: '元仲', home: '沛國譙縣', life: '卒於239年',
+      bio: '曹丕之子，史稱魏明帝。諸葛亮首次北伐，隴右三郡響應蜀軍，曹叡親赴長安坐鎮，派張郃迎擊。後命司馬懿遠征遼東。病重時把年幼的曹芳託付給曹爽和司馬懿。' },
+    劉禪: { zi: '公嗣', home: '涿郡涿縣', life: '207－271',
+      bio: '劉備之子，小名阿斗。十七歲即位，軍國大事多交給諸葛亮，後又倚重蔣琬、費禕。魏軍伐蜀，姜維仍在劍閣拒敵，鄧艾卻已繞道陰平逼近成都。劉禪決定出降，後遷居洛陽，封安樂公。' },
+    公孫淵: { zi: '文懿', home: '遼東郡襄平縣', life: '？－238',
+      bio: '公孫康之子，奪取叔父公孫恭的權位，掌握遼東。他曾遣使通吳，卻又斬殺前來冊封的吳使，將首級送往魏國。後自立為燕王。司馬懿圍攻襄平，公孫淵與兒子突圍時被殺。' },
+    曹爽: { zi: '昭伯', home: '沛國譙縣', life: '？－249',
+      bio: '曹真之子，與司馬懿同受魏明帝遺命，輔佐曹芳。他任用何晏、鄧颺等人，曾率大軍進攻漢中，因糧運困難退兵。陪曹芳出城祭掃高平陵時，司馬懿控制洛陽，曹爽交出兵權後被殺。' },
+    姜維: { zi: '伯約', home: '天水郡冀縣', life: '202－264',
+      bio: '原為魏國天水郡吏。諸葛亮出祁山時，太守疑他有異心，閉城不納，姜維遂投奔蜀軍。後多次領軍北伐，魏軍大舉入蜀時據守劍閣。成都投降後，他試圖借鍾會之兵復國，死於成都兵變。' },
     // ---------- 群雄 ----------
     曹操: { zi: '孟德', home: '沛國譙縣', life: '155－220',
       bio: '少年任俠放蕩，被許劭評為「治世之能臣，亂世之奸雄」。陳留起兵討伐董卓，之後迎漢獻帝定都許縣，挾天子以令諸侯，又推行屯田養兵。官渡一戰擊敗袁紹，統一北方；南下時在赤壁受挫。晚年封魏王，死後兒子曹丕代漢稱帝，追尊為魏武帝。也是建安文學的代表詩人。',
@@ -5565,6 +5729,9 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
     周瑜: { zi: '公瑾', home: '廬江舒縣', life: '175－210',
       bio: '與孫策同年，自幼結為好友，幫助孫策平定江東。赤壁之戰任主帥，採用黃蓋的火攻之計，大破曹操水軍；之後攻下江陵。正準備西取益州時，病逝於巴丘，年僅三十六歲。他精通音律，人說「曲有誤，周郎顧」。',
       tale: '被諸葛亮三次算計，臨終嘆道：「既生瑜，何生亮！」' },
+    太史慈: { zi: '子義', home: '東萊郡黃縣', life: '166－206',
+      bio: '孔融受困都昌，太史慈連日出城練箭，待圍兵鬆懈便縱馬突圍，向劉備求援。後在神亭與孫策交手，奪得孫策的頭盔，自己也被搶走手戟。歸順孫策後任建昌都尉，抵禦劉磐。',
+      tale: '太史慈出營招集劉繇舊部，約好隔日正午回來。眾將都說他一去不返，孫策卻備酒等候，太史慈果然如約而至。' },
     魯肅: { zi: '子敬', home: '臨淮東城', life: '172－217',
       bio: '家境富裕而樂善好施，曾指著一倉米送給周瑜。投奔孫權後提出鼎足江東、再圖天下的戰略。曹操南下時力主抗戰，促成孫劉聯盟。周瑜死後接掌兵權，主張把荊州借給劉備共同抗曹，曾與關羽單刀相會談判。',
       tale: '演義中被寫成忠厚老實、常被諸葛亮捉弄的老好人，與史書中的戰略家形象差很多。' },
@@ -6539,9 +6706,13 @@ function svg(g, color, mode, t) {
     if (c === '軍師' || c === '文官' || (g.war < 60 && g.int + g.pol > g.lead + g.war)) return '文官';
     return '武將';
   }
-  function art(g, mode) {
+  function art(g, mode, set = 'fenghuo') {
     const files = TK.PORTRAIT_FILES || {};
     const pick = (name) => (mode === 'head' && files[name + '_head']) || files[name] || null;
+    if (set === 'fenghuo') {
+      const image = pick('烽火_' + g.name);
+      if (image) return image;
+    }
     return pick(g.name) || pick('_通用' + genericKind(g));
   }
 
@@ -6551,7 +6722,7 @@ function svg(g, color, mode, t) {
 </script>
   <script>
 /* portraits/manifest.js */
-(function (TK) { TK.PORTRAIT_FILES = {"_通用君主":"portraits/_%E9%80%9A%E7%94%A8%E5%90%9B%E4%B8%BB.jpg?v=ad737f59","_通用君主_head":"portraits/_%E9%80%9A%E7%94%A8%E5%90%9B%E4%B8%BB_head.jpg?v=f2bd0e21","_通用文官":"portraits/_%E9%80%9A%E7%94%A8%E6%96%87%E5%AE%98.jpg?v=a8d501d5","_通用文官_head":"portraits/_%E9%80%9A%E7%94%A8%E6%96%87%E5%AE%98_head.jpg?v=ba259b51","_通用武將":"portraits/_%E9%80%9A%E7%94%A8%E6%AD%A6%E5%B0%87.jpg?v=f6d90712","_通用武將_head":"portraits/_%E9%80%9A%E7%94%A8%E6%AD%A6%E5%B0%87_head.jpg?v=cb383da6","于禁":"portraits/%E4%BA%8E%E7%A6%81.jpg?v=72634cbb","于禁_head":"portraits/%E4%BA%8E%E7%A6%81_head.jpg?v=7f0b9f5d","典韋":"portraits/%E5%85%B8%E9%9F%8B.jpg?v=688fe58f","典韋_head":"portraits/%E5%85%B8%E9%9F%8B_head.jpg?v=c8831c18","劉備":"portraits/%E5%8A%89%E5%82%99.jpg?v=9811b051","劉備_head":"portraits/%E5%8A%89%E5%82%99_head.jpg?v=8b0a7fa5","劉表":"portraits/%E5%8A%89%E8%A1%A8.jpg?v=793a615f","劉表_head":"portraits/%E5%8A%89%E8%A1%A8_head.jpg?v=11cf10ca","呂布":"portraits/%E5%91%82%E5%B8%83.jpg?v=5a69aee5","呂布_head":"portraits/%E5%91%82%E5%B8%83_head.jpg?v=23f5a48f","呂蒙":"portraits/%E5%91%82%E8%92%99.jpg?v=2af71373","呂蒙_head":"portraits/%E5%91%82%E8%92%99_head.jpg?v=435debea","周泰":"portraits/%E5%91%A8%E6%B3%B0.jpg?v=24d23c6e","周泰_head":"portraits/%E5%91%A8%E6%B3%B0_head.jpg?v=f7146a53","周瑜":"portraits/%E5%91%A8%E7%91%9C.jpg?v=220f7751","周瑜_head":"portraits/%E5%91%A8%E7%91%9C_head.jpg?v=78a90688","夏侯惇":"portraits/%E5%A4%8F%E4%BE%AF%E6%83%87.jpg?v=bff8bb4b","夏侯惇_head":"portraits/%E5%A4%8F%E4%BE%AF%E6%83%87_head.jpg?v=e85e7aa3","夏侯淵":"portraits/%E5%A4%8F%E4%BE%AF%E6%B7%B5.jpg?v=ec72b5d8","夏侯淵_head":"portraits/%E5%A4%8F%E4%BE%AF%E6%B7%B5_head.jpg?v=8311446f","太史慈":"portraits/%E5%A4%AA%E5%8F%B2%E6%85%88.jpg?v=2dfb1b1a","太史慈_head":"portraits/%E5%A4%AA%E5%8F%B2%E6%85%88_head.jpg?v=a25d4851","孫乾":"portraits/%E5%AD%AB%E4%B9%BE.jpg?v=83de5954","孫乾_head":"portraits/%E5%AD%AB%E4%B9%BE_head.jpg?v=9729206e","孫堅":"portraits/%E5%AD%AB%E5%A0%85.jpg?v=d1681ae4","孫堅_head":"portraits/%E5%AD%AB%E5%A0%85_head.jpg?v=dcc9379a","孫權":"portraits/%E5%AD%AB%E6%AC%8A.jpg?v=f5826e98","孫權_head":"portraits/%E5%AD%AB%E6%AC%8A_head.jpg?v=921d3a7a","孫策":"portraits/%E5%AD%AB%E7%AD%96.jpg?v=af3c404a","孫策_head":"portraits/%E5%AD%AB%E7%AD%96_head.jpg?v=55e3d9a4","審配":"portraits/%E5%AF%A9%E9%85%8D.jpg?v=00b7311d","審配_head":"portraits/%E5%AF%A9%E9%85%8D_head.jpg?v=fcd582de","張允":"portraits/%E5%BC%B5%E5%85%81.jpg?v=71b9b06a","張允_head":"portraits/%E5%BC%B5%E5%85%81_head.jpg?v=e7f16c8e","張遼":"portraits/%E5%BC%B5%E9%81%BC.jpg?v=58e0cf42","張遼_head":"portraits/%E5%BC%B5%E9%81%BC_head.jpg?v=5ab7f408","張郃":"portraits/%E5%BC%B5%E9%83%83.jpg?v=9c28cf49","張郃_head":"portraits/%E5%BC%B5%E9%83%83_head.jpg?v=44a5c466","張飛":"portraits/%E5%BC%B5%E9%A3%9B.jpg?v=d9699519","張飛_head":"portraits/%E5%BC%B5%E9%A3%9B_head.jpg?v=c8c1a9a6","徐晃":"portraits/%E5%BE%90%E6%99%83.jpg?v=2780b4c2","徐晃_head":"portraits/%E5%BE%90%E6%99%83_head.jpg?v=35d00358","徐榮":"portraits/%E5%BE%90%E6%A6%AE.jpg?v=4b66cab8","徐榮_head":"portraits/%E5%BE%90%E6%A6%AE_head.jpg?v=7cd33c80","文聘":"portraits/%E6%96%87%E8%81%98.jpg?v=f6c26788","文聘_head":"portraits/%E6%96%87%E8%81%98_head.jpg?v=293f3478","文醜":"portraits/%E6%96%87%E9%86%9C.jpg?v=4068c629","文醜_head":"portraits/%E6%96%87%E9%86%9C_head.jpg?v=f4cc138a","曹仁":"portraits/%E6%9B%B9%E4%BB%81.jpg?v=2e359b47","曹仁_head":"portraits/%E6%9B%B9%E4%BB%81_head.jpg?v=96d82ae3","曹操":"portraits/%E6%9B%B9%E6%93%8D.jpg?v=7e9d27db","曹操_head":"portraits/%E6%9B%B9%E6%93%8D_head.jpg?v=66e29eac","曹洪":"portraits/%E6%9B%B9%E6%B4%AA.jpg?v=e571cd91","曹洪_head":"portraits/%E6%9B%B9%E6%B4%AA_head.jpg?v=4f3b6df4","李傕":"portraits/%E6%9D%8E%E5%82%95.jpg?v=b22fa9a8","李傕_head":"portraits/%E6%9D%8E%E5%82%95_head.jpg?v=e91040b7","李儒":"portraits/%E6%9D%8E%E5%84%92.jpg?v=27789133","李儒_head":"portraits/%E6%9D%8E%E5%84%92_head.jpg?v=bdde1135","李典":"portraits/%E6%9D%8E%E5%85%B8.jpg?v=01b04049","李典_head":"portraits/%E6%9D%8E%E5%85%B8_head.jpg?v=6648d8e1","樂進":"portraits/%E6%A8%82%E9%80%B2.jpg?v=0d5b7b14","樂進_head":"portraits/%E6%A8%82%E9%80%B2_head.jpg?v=049d7db8","沮授":"portraits/%E6%B2%AE%E6%8E%88.jpg?v=e120018d","沮授_head":"portraits/%E6%B2%AE%E6%8E%88_head.jpg?v=d83a4361","牛輔":"portraits/%E7%89%9B%E8%BC%94.jpg?v=cb538f94","牛輔_head":"portraits/%E7%89%9B%E8%BC%94_head.jpg?v=65549018","甘寧":"portraits/%E7%94%98%E5%AF%A7.jpg?v=8389d746","甘寧_head":"portraits/%E7%94%98%E5%AF%A7_head.jpg?v=bf3889fb","田豐":"portraits/%E7%94%B0%E8%B1%90.jpg?v=1406861f","田豐_head":"portraits/%E7%94%B0%E8%B1%90_head.jpg?v=516beacc","程昱":"portraits/%E7%A8%8B%E6%98%B1.jpg?v=1de02b52","程昱_head":"portraits/%E7%A8%8B%E6%98%B1_head.jpg?v=7a363624","程普":"portraits/%E7%A8%8B%E6%99%AE.jpg?v=4d3af7d6","程普_head":"portraits/%E7%A8%8B%E6%99%AE_head.jpg?v=19a18d81","荀彧":"portraits/%E8%8D%80%E5%BD%A7.jpg?v=fa240517","荀彧_head":"portraits/%E8%8D%80%E5%BD%A7_head.jpg?v=7d17e211","荀攸":"portraits/%E8%8D%80%E6%94%B8.jpg?v=12ff47b0","荀攸_head":"portraits/%E8%8D%80%E6%94%B8_head.jpg?v=391b0992","華雄":"portraits/%E8%8F%AF%E9%9B%84.jpg?v=6c4a0c3b","華雄_head":"portraits/%E8%8F%AF%E9%9B%84_head.jpg?v=43050847","董卓":"portraits/%E8%91%A3%E5%8D%93.jpg?v=e17657f7","董卓_head":"portraits/%E8%91%A3%E5%8D%93_head.jpg?v=1335ab48","蒯良":"portraits/%E8%92%AF%E8%89%AF.jpg?v=bfaa9a98","蒯良_head":"portraits/%E8%92%AF%E8%89%AF_head.jpg?v=bdbdd020","蒯越":"portraits/%E8%92%AF%E8%B6%8A.jpg?v=32c66c46","蒯越_head":"portraits/%E8%92%AF%E8%B6%8A_head.jpg?v=b3fcc017","蔡瑁":"portraits/%E8%94%A1%E7%91%81.jpg?v=1aad26b5","蔡瑁_head":"portraits/%E8%94%A1%E7%91%81_head.jpg?v=d49cbd7d","袁紹":"portraits/%E8%A2%81%E7%B4%B9.jpg?v=f1d6584f","袁紹_head":"portraits/%E8%A2%81%E7%B4%B9_head.jpg?v=3da22aaf","許褚":"portraits/%E8%A8%B1%E8%A4%9A.jpg?v=92a6d71c","許褚_head":"portraits/%E8%A8%B1%E8%A4%9A_head.jpg?v=4bced624","諸葛亮":"portraits/%E8%AB%B8%E8%91%9B%E4%BA%AE.jpg?v=cf613884","諸葛亮_head":"portraits/%E8%AB%B8%E8%91%9B%E4%BA%AE_head.jpg?v=55610100","賈詡":"portraits/%E8%B3%88%E8%A9%A1.jpg?v=d878257c","賈詡_head":"portraits/%E8%B3%88%E8%A9%A1_head.jpg?v=bb48e851","趙雲":"portraits/%E8%B6%99%E9%9B%B2.jpg?v=9ca2a2d8","趙雲_head":"portraits/%E8%B6%99%E9%9B%B2_head.jpg?v=9998de76","郭嘉":"portraits/%E9%83%AD%E5%98%89.jpg?v=a801e0f5","郭嘉_head":"portraits/%E9%83%AD%E5%98%89_head.jpg?v=9bfbf83f","郭汜":"portraits/%E9%83%AD%E6%B1%9C.jpg?v=126ec8dd","郭汜_head":"portraits/%E9%83%AD%E6%B1%9C_head.jpg?v=6e80f788","關羽":"portraits/%E9%97%9C%E7%BE%BD.jpg?v=0941145c","關羽_head":"portraits/%E9%97%9C%E7%BE%BD_head.jpg?v=5ab2ad03","陸遜":"portraits/%E9%99%B8%E9%81%9C.jpg?v=e459f5cc","陸遜_head":"portraits/%E9%99%B8%E9%81%9C_head.jpg?v=512e8bd4","韓當":"portraits/%E9%9F%93%E7%95%B6.jpg?v=ecfe7376","韓當_head":"portraits/%E9%9F%93%E7%95%B6_head.jpg?v=2efc8f97","顏良":"portraits/%E9%A1%8F%E8%89%AF.jpg?v=83c6e5ee","顏良_head":"portraits/%E9%A1%8F%E8%89%AF_head.jpg?v=d750b221","馬岱":"portraits/%E9%A6%AC%E5%B2%B1.jpg?v=9930ff61","馬岱_head":"portraits/%E9%A6%AC%E5%B2%B1_head.jpg?v=a066eddc","馬超":"portraits/%E9%A6%AC%E8%B6%85.jpg?v=9f6239b4","馬超_head":"portraits/%E9%A6%AC%E8%B6%85_head.jpg?v=328027bc","高覽":"portraits/%E9%AB%98%E8%A6%BD.jpg?v=d0eadda2","高覽_head":"portraits/%E9%AB%98%E8%A6%BD_head.jpg?v=58026a9a","高順":"portraits/%E9%AB%98%E9%A0%86.jpg?v=2d8b4f3a","高順_head":"portraits/%E9%AB%98%E9%A0%86_head.jpg?v=35956548","魏延":"portraits/%E9%AD%8F%E5%BB%B6.jpg?v=dcc31236","魏延_head":"portraits/%E9%AD%8F%E5%BB%B6_head.jpg?v=6b335caa","魯肅":"portraits/%E9%AD%AF%E8%82%85.jpg?v=b03a54f9","魯肅_head":"portraits/%E9%AD%AF%E8%82%85_head.jpg?v=8fcae814","黃忠":"portraits/%E9%BB%83%E5%BF%A0.jpg?v=46ac13ed","黃忠_head":"portraits/%E9%BB%83%E5%BF%A0_head.jpg?v=8fe01efc","黃祖":"portraits/%E9%BB%83%E7%A5%96.jpg?v=cf584966","黃祖_head":"portraits/%E9%BB%83%E7%A5%96_head.jpg?v=cb7b7f25","黃蓋":"portraits/%E9%BB%83%E8%93%8B.jpg?v=b85fb305","黃蓋_head":"portraits/%E9%BB%83%E8%93%8B_head.jpg?v=43951998","龐德":"portraits/%E9%BE%90%E5%BE%B7.jpg?v=004e45e5","龐德_head":"portraits/%E9%BE%90%E5%BE%B7_head.jpg?v=e9e35afd","龐統":"portraits/%E9%BE%90%E7%B5%B1.jpg?v=806834c7","龐統_head":"portraits/%E9%BE%90%E7%B5%B1_head.jpg?v=d5ca7b9f"}; })(globalThis.TK = globalThis.TK || {});
+(function (TK) { TK.PORTRAIT_FILES = {"_通用君主":"portraits/_%E9%80%9A%E7%94%A8%E5%90%9B%E4%B8%BB.jpg?v=ad737f59","_通用君主_head":"portraits/_%E9%80%9A%E7%94%A8%E5%90%9B%E4%B8%BB_head.jpg?v=f2bd0e21","_通用文官":"portraits/_%E9%80%9A%E7%94%A8%E6%96%87%E5%AE%98.jpg?v=a8d501d5","_通用文官_head":"portraits/_%E9%80%9A%E7%94%A8%E6%96%87%E5%AE%98_head.jpg?v=ba259b51","_通用武將":"portraits/_%E9%80%9A%E7%94%A8%E6%AD%A6%E5%B0%87.jpg?v=f6d90712","_通用武將_head":"portraits/_%E9%80%9A%E7%94%A8%E6%AD%A6%E5%B0%87_head.jpg?v=cb383da6","于禁":"portraits/%E4%BA%8E%E7%A6%81.jpg?v=72634cbb","于禁_head":"portraits/%E4%BA%8E%E7%A6%81_head.jpg?v=7f0b9f5d","典韋":"portraits/%E5%85%B8%E9%9F%8B.jpg?v=688fe58f","典韋_head":"portraits/%E5%85%B8%E9%9F%8B_head.jpg?v=c8831c18","劉備":"portraits/%E5%8A%89%E5%82%99.jpg?v=9811b051","劉備_head":"portraits/%E5%8A%89%E5%82%99_head.jpg?v=8b0a7fa5","劉表":"portraits/%E5%8A%89%E8%A1%A8.jpg?v=793a615f","劉表_head":"portraits/%E5%8A%89%E8%A1%A8_head.jpg?v=11cf10ca","呂布":"portraits/%E5%91%82%E5%B8%83.jpg?v=5a69aee5","呂布_head":"portraits/%E5%91%82%E5%B8%83_head.jpg?v=23f5a48f","呂蒙":"portraits/%E5%91%82%E8%92%99.jpg?v=2af71373","呂蒙_head":"portraits/%E5%91%82%E8%92%99_head.jpg?v=435debea","周泰":"portraits/%E5%91%A8%E6%B3%B0.jpg?v=24d23c6e","周泰_head":"portraits/%E5%91%A8%E6%B3%B0_head.jpg?v=f7146a53","周瑜":"portraits/%E5%91%A8%E7%91%9C.jpg?v=220f7751","周瑜_head":"portraits/%E5%91%A8%E7%91%9C_head.jpg?v=78a90688","夏侯惇":"portraits/%E5%A4%8F%E4%BE%AF%E6%83%87.jpg?v=bff8bb4b","夏侯惇_head":"portraits/%E5%A4%8F%E4%BE%AF%E6%83%87_head.jpg?v=e85e7aa3","夏侯淵":"portraits/%E5%A4%8F%E4%BE%AF%E6%B7%B5.jpg?v=ec72b5d8","夏侯淵_head":"portraits/%E5%A4%8F%E4%BE%AF%E6%B7%B5_head.jpg?v=8311446f","太史慈":"portraits/%E5%A4%AA%E5%8F%B2%E6%85%88.jpg?v=2dfb1b1a","太史慈_head":"portraits/%E5%A4%AA%E5%8F%B2%E6%85%88_head.jpg?v=a25d4851","孫乾":"portraits/%E5%AD%AB%E4%B9%BE.jpg?v=83de5954","孫乾_head":"portraits/%E5%AD%AB%E4%B9%BE_head.jpg?v=9729206e","孫堅":"portraits/%E5%AD%AB%E5%A0%85.jpg?v=d1681ae4","孫堅_head":"portraits/%E5%AD%AB%E5%A0%85_head.jpg?v=dcc9379a","孫權":"portraits/%E5%AD%AB%E6%AC%8A.jpg?v=f5826e98","孫權_head":"portraits/%E5%AD%AB%E6%AC%8A_head.jpg?v=921d3a7a","孫策":"portraits/%E5%AD%AB%E7%AD%96.jpg?v=af3c404a","孫策_head":"portraits/%E5%AD%AB%E7%AD%96_head.jpg?v=55e3d9a4","審配":"portraits/%E5%AF%A9%E9%85%8D.jpg?v=00b7311d","審配_head":"portraits/%E5%AF%A9%E9%85%8D_head.jpg?v=fcd582de","張允":"portraits/%E5%BC%B5%E5%85%81.jpg?v=71b9b06a","張允_head":"portraits/%E5%BC%B5%E5%85%81_head.jpg?v=e7f16c8e","張遼":"portraits/%E5%BC%B5%E9%81%BC.jpg?v=58e0cf42","張遼_head":"portraits/%E5%BC%B5%E9%81%BC_head.jpg?v=5ab7f408","張郃":"portraits/%E5%BC%B5%E9%83%83.jpg?v=9c28cf49","張郃_head":"portraits/%E5%BC%B5%E9%83%83_head.jpg?v=44a5c466","張飛":"portraits/%E5%BC%B5%E9%A3%9B.jpg?v=d9699519","張飛_head":"portraits/%E5%BC%B5%E9%A3%9B_head.jpg?v=c8c1a9a6","徐晃":"portraits/%E5%BE%90%E6%99%83.jpg?v=2780b4c2","徐晃_head":"portraits/%E5%BE%90%E6%99%83_head.jpg?v=35d00358","徐榮":"portraits/%E5%BE%90%E6%A6%AE.jpg?v=4b66cab8","徐榮_head":"portraits/%E5%BE%90%E6%A6%AE_head.jpg?v=7cd33c80","文聘":"portraits/%E6%96%87%E8%81%98.jpg?v=f6c26788","文聘_head":"portraits/%E6%96%87%E8%81%98_head.jpg?v=293f3478","文醜":"portraits/%E6%96%87%E9%86%9C.jpg?v=4068c629","文醜_head":"portraits/%E6%96%87%E9%86%9C_head.jpg?v=f4cc138a","曹仁":"portraits/%E6%9B%B9%E4%BB%81.jpg?v=2e359b47","曹仁_head":"portraits/%E6%9B%B9%E4%BB%81_head.jpg?v=96d82ae3","曹操":"portraits/%E6%9B%B9%E6%93%8D.jpg?v=7e9d27db","曹操_head":"portraits/%E6%9B%B9%E6%93%8D_head.jpg?v=66e29eac","曹洪":"portraits/%E6%9B%B9%E6%B4%AA.jpg?v=e571cd91","曹洪_head":"portraits/%E6%9B%B9%E6%B4%AA_head.jpg?v=4f3b6df4","李傕":"portraits/%E6%9D%8E%E5%82%95.jpg?v=b22fa9a8","李傕_head":"portraits/%E6%9D%8E%E5%82%95_head.jpg?v=e91040b7","李儒":"portraits/%E6%9D%8E%E5%84%92.jpg?v=27789133","李儒_head":"portraits/%E6%9D%8E%E5%84%92_head.jpg?v=bdde1135","李典":"portraits/%E6%9D%8E%E5%85%B8.jpg?v=01b04049","李典_head":"portraits/%E6%9D%8E%E5%85%B8_head.jpg?v=6648d8e1","樂進":"portraits/%E6%A8%82%E9%80%B2.jpg?v=0d5b7b14","樂進_head":"portraits/%E6%A8%82%E9%80%B2_head.jpg?v=049d7db8","沮授":"portraits/%E6%B2%AE%E6%8E%88.jpg?v=e120018d","沮授_head":"portraits/%E6%B2%AE%E6%8E%88_head.jpg?v=d83a4361","烽火_劉備":"portraits/%E7%83%BD%E7%81%AB_%E5%8A%89%E5%82%99.webp?v=aa290c9f","烽火_劉備_head":"portraits/%E7%83%BD%E7%81%AB_%E5%8A%89%E5%82%99_head.webp?v=1deb27da","烽火_呂布":"portraits/%E7%83%BD%E7%81%AB_%E5%91%82%E5%B8%83.webp?v=b3d3521a","烽火_呂布_head":"portraits/%E7%83%BD%E7%81%AB_%E5%91%82%E5%B8%83_head.webp?v=4ee324cf","烽火_周瑜":"portraits/%E7%83%BD%E7%81%AB_%E5%91%A8%E7%91%9C.webp?v=b90bdac4","烽火_周瑜_head":"portraits/%E7%83%BD%E7%81%AB_%E5%91%A8%E7%91%9C_head.webp?v=f4c9a516","烽火_姜維":"portraits/%E7%83%BD%E7%81%AB_%E5%A7%9C%E7%B6%AD.webp?v=d92cc4b4","烽火_姜維_head":"portraits/%E7%83%BD%E7%81%AB_%E5%A7%9C%E7%B6%AD_head.webp?v=c04e5966","烽火_孫權":"portraits/%E7%83%BD%E7%81%AB_%E5%AD%AB%E6%AC%8A.webp?v=f9e8db32","烽火_孫權_head":"portraits/%E7%83%BD%E7%81%AB_%E5%AD%AB%E6%AC%8A_head.webp?v=ea604383","烽火_張飛":"portraits/%E7%83%BD%E7%81%AB_%E5%BC%B5%E9%A3%9B.webp?v=c7811e7c","烽火_張飛_head":"portraits/%E7%83%BD%E7%81%AB_%E5%BC%B5%E9%A3%9B_head.webp?v=49d0b7cd","烽火_曹操":"portraits/%E7%83%BD%E7%81%AB_%E6%9B%B9%E6%93%8D.webp?v=5a230e35","烽火_曹操_head":"portraits/%E7%83%BD%E7%81%AB_%E6%9B%B9%E6%93%8D_head.webp?v=3171a731","烽火_董卓":"portraits/%E7%83%BD%E7%81%AB_%E8%91%A3%E5%8D%93.webp?v=fa0d6b34","烽火_董卓_head":"portraits/%E7%83%BD%E7%81%AB_%E8%91%A3%E5%8D%93_head.webp?v=af8ed2ae","烽火_袁紹":"portraits/%E7%83%BD%E7%81%AB_%E8%A2%81%E7%B4%B9.webp?v=c593b20f","烽火_袁紹_head":"portraits/%E7%83%BD%E7%81%AB_%E8%A2%81%E7%B4%B9_head.webp?v=b2ce8648","烽火_諸葛亮":"portraits/%E7%83%BD%E7%81%AB_%E8%AB%B8%E8%91%9B%E4%BA%AE.webp?v=5f29e2c7","烽火_諸葛亮_head":"portraits/%E7%83%BD%E7%81%AB_%E8%AB%B8%E8%91%9B%E4%BA%AE_head.webp?v=92d31df5","烽火_趙雲":"portraits/%E7%83%BD%E7%81%AB_%E8%B6%99%E9%9B%B2.webp?v=3d393831","烽火_趙雲_head":"portraits/%E7%83%BD%E7%81%AB_%E8%B6%99%E9%9B%B2_head.webp?v=21af0e70","烽火_關羽":"portraits/%E7%83%BD%E7%81%AB_%E9%97%9C%E7%BE%BD.webp?v=190922c1","烽火_關羽_head":"portraits/%E7%83%BD%E7%81%AB_%E9%97%9C%E7%BE%BD_head.webp?v=b06d0d0c","烽火_馬超":"portraits/%E7%83%BD%E7%81%AB_%E9%A6%AC%E8%B6%85.webp?v=9786ab2e","烽火_馬超_head":"portraits/%E7%83%BD%E7%81%AB_%E9%A6%AC%E8%B6%85_head.webp?v=770529cf","烽火_黃忠":"portraits/%E7%83%BD%E7%81%AB_%E9%BB%83%E5%BF%A0.webp?v=18391963","烽火_黃忠_head":"portraits/%E7%83%BD%E7%81%AB_%E9%BB%83%E5%BF%A0_head.webp?v=6e955191","牛輔":"portraits/%E7%89%9B%E8%BC%94.jpg?v=cb538f94","牛輔_head":"portraits/%E7%89%9B%E8%BC%94_head.jpg?v=65549018","甘寧":"portraits/%E7%94%98%E5%AF%A7.jpg?v=8389d746","甘寧_head":"portraits/%E7%94%98%E5%AF%A7_head.jpg?v=bf3889fb","田豐":"portraits/%E7%94%B0%E8%B1%90.jpg?v=1406861f","田豐_head":"portraits/%E7%94%B0%E8%B1%90_head.jpg?v=516beacc","程昱":"portraits/%E7%A8%8B%E6%98%B1.jpg?v=1de02b52","程昱_head":"portraits/%E7%A8%8B%E6%98%B1_head.jpg?v=7a363624","程普":"portraits/%E7%A8%8B%E6%99%AE.jpg?v=4d3af7d6","程普_head":"portraits/%E7%A8%8B%E6%99%AE_head.jpg?v=19a18d81","荀彧":"portraits/%E8%8D%80%E5%BD%A7.jpg?v=fa240517","荀彧_head":"portraits/%E8%8D%80%E5%BD%A7_head.jpg?v=7d17e211","荀攸":"portraits/%E8%8D%80%E6%94%B8.jpg?v=12ff47b0","荀攸_head":"portraits/%E8%8D%80%E6%94%B8_head.jpg?v=391b0992","華雄":"portraits/%E8%8F%AF%E9%9B%84.jpg?v=6c4a0c3b","華雄_head":"portraits/%E8%8F%AF%E9%9B%84_head.jpg?v=43050847","董卓":"portraits/%E8%91%A3%E5%8D%93.jpg?v=e17657f7","董卓_head":"portraits/%E8%91%A3%E5%8D%93_head.jpg?v=1335ab48","蒯良":"portraits/%E8%92%AF%E8%89%AF.jpg?v=bfaa9a98","蒯良_head":"portraits/%E8%92%AF%E8%89%AF_head.jpg?v=bdbdd020","蒯越":"portraits/%E8%92%AF%E8%B6%8A.jpg?v=32c66c46","蒯越_head":"portraits/%E8%92%AF%E8%B6%8A_head.jpg?v=b3fcc017","蔡瑁":"portraits/%E8%94%A1%E7%91%81.jpg?v=1aad26b5","蔡瑁_head":"portraits/%E8%94%A1%E7%91%81_head.jpg?v=d49cbd7d","袁紹":"portraits/%E8%A2%81%E7%B4%B9.jpg?v=f1d6584f","袁紹_head":"portraits/%E8%A2%81%E7%B4%B9_head.jpg?v=3da22aaf","許褚":"portraits/%E8%A8%B1%E8%A4%9A.jpg?v=92a6d71c","許褚_head":"portraits/%E8%A8%B1%E8%A4%9A_head.jpg?v=4bced624","諸葛亮":"portraits/%E8%AB%B8%E8%91%9B%E4%BA%AE.jpg?v=cf613884","諸葛亮_head":"portraits/%E8%AB%B8%E8%91%9B%E4%BA%AE_head.jpg?v=55610100","賈詡":"portraits/%E8%B3%88%E8%A9%A1.jpg?v=d878257c","賈詡_head":"portraits/%E8%B3%88%E8%A9%A1_head.jpg?v=bb48e851","趙雲":"portraits/%E8%B6%99%E9%9B%B2.jpg?v=9ca2a2d8","趙雲_head":"portraits/%E8%B6%99%E9%9B%B2_head.jpg?v=9998de76","郭嘉":"portraits/%E9%83%AD%E5%98%89.jpg?v=a801e0f5","郭嘉_head":"portraits/%E9%83%AD%E5%98%89_head.jpg?v=9bfbf83f","郭汜":"portraits/%E9%83%AD%E6%B1%9C.jpg?v=126ec8dd","郭汜_head":"portraits/%E9%83%AD%E6%B1%9C_head.jpg?v=6e80f788","關羽":"portraits/%E9%97%9C%E7%BE%BD.jpg?v=0941145c","關羽_head":"portraits/%E9%97%9C%E7%BE%BD_head.jpg?v=5ab2ad03","陸遜":"portraits/%E9%99%B8%E9%81%9C.jpg?v=e459f5cc","陸遜_head":"portraits/%E9%99%B8%E9%81%9C_head.jpg?v=512e8bd4","韓當":"portraits/%E9%9F%93%E7%95%B6.jpg?v=ecfe7376","韓當_head":"portraits/%E9%9F%93%E7%95%B6_head.jpg?v=2efc8f97","顏良":"portraits/%E9%A1%8F%E8%89%AF.jpg?v=83c6e5ee","顏良_head":"portraits/%E9%A1%8F%E8%89%AF_head.jpg?v=d750b221","馬岱":"portraits/%E9%A6%AC%E5%B2%B1.jpg?v=9930ff61","馬岱_head":"portraits/%E9%A6%AC%E5%B2%B1_head.jpg?v=a066eddc","馬超":"portraits/%E9%A6%AC%E8%B6%85.jpg?v=9f6239b4","馬超_head":"portraits/%E9%A6%AC%E8%B6%85_head.jpg?v=328027bc","高覽":"portraits/%E9%AB%98%E8%A6%BD.jpg?v=d0eadda2","高覽_head":"portraits/%E9%AB%98%E8%A6%BD_head.jpg?v=58026a9a","高順":"portraits/%E9%AB%98%E9%A0%86.jpg?v=2d8b4f3a","高順_head":"portraits/%E9%AB%98%E9%A0%86_head.jpg?v=35956548","魏延":"portraits/%E9%AD%8F%E5%BB%B6.jpg?v=dcc31236","魏延_head":"portraits/%E9%AD%8F%E5%BB%B6_head.jpg?v=6b335caa","魯肅":"portraits/%E9%AD%AF%E8%82%85.jpg?v=b03a54f9","魯肅_head":"portraits/%E9%AD%AF%E8%82%85_head.jpg?v=8fcae814","黃忠":"portraits/%E9%BB%83%E5%BF%A0.jpg?v=46ac13ed","黃忠_head":"portraits/%E9%BB%83%E5%BF%A0_head.jpg?v=8fe01efc","黃祖":"portraits/%E9%BB%83%E7%A5%96.jpg?v=cf584966","黃祖_head":"portraits/%E9%BB%83%E7%A5%96_head.jpg?v=cb7b7f25","黃蓋":"portraits/%E9%BB%83%E8%93%8B.jpg?v=b85fb305","黃蓋_head":"portraits/%E9%BB%83%E8%93%8B_head.jpg?v=43951998","龐德":"portraits/%E9%BE%90%E5%BE%B7.jpg?v=004e45e5","龐德_head":"portraits/%E9%BE%90%E5%BE%B7_head.jpg?v=e9e35afd","龐統":"portraits/%E9%BE%90%E7%B5%B1.jpg?v=806834c7","龐統_head":"portraits/%E9%BE%90%E7%B5%B1_head.jpg?v=d5ca7b9f"}; })(globalThis.TK = globalThis.TK || {});
 </script>
   <script>
 /* sprites/manifest.js */
@@ -6567,25 +6738,28 @@ function svg(g, color, mode, t) {
 </script>
   <script>
 /* js/mapview.js */
-/* 地圖（與 Godot 版 world_map.gd 相同畫法）：紙底、海岸、勢力領土、河流、山脈、道路、城池與名牌。
- * 世界座標 1000×720，畫布以 2 倍解析度繪製。地形為本作原創。 */
+/* 大地圖：底圖快取山水與疆界，選城時只需重畫道路、城池與標記。
+ * 世界座標 1000×720，畫布以 2 至 3 倍解析度繪製。地形為本作原創。 */
 (function (TK) {
   'use strict';
 
-  const COAST = [[930, -10], [950, 70], [985, 150], [952, 228], [990, 296], [958, 352], [978, 420], [938, 472], [962, 525], [992, 596], [958, 655], [985, 730]];
+  const COAST = [[923, -100], [930, -10], [950, 70], [985, 150], [952, 228], [990, 296], [958, 352], [978, 420], [938, 472], [962, 525], [992, 596], [958, 655], [985, 730], [1000, 820]];
   const RIVERS = [
-    { name: '黃河', label: [455, 302], pts: [[-10, 252], [60, 238], [120, 232], [180, 244], [230, 262], [290, 276], [330, 284], [380, 298], [430, 310], [470, 312], [520, 295], [560, 270], [610, 252], [660, 242], [700, 238], [750, 250], [790, 258], [840, 252], [900, 242], [940, 230], [960, 222]] },
-    { name: '長江', label: [262, 622], pts: [[40, 515], [100, 530], [150, 548], [210, 568], [270, 590], [330, 594], [380, 592], [430, 598], [480, 606], [520, 612], [570, 606], [610, 598], [660, 584], [720, 560], [760, 554], [800, 552], [860, 548], [920, 550], [975, 552]] },
+    { name: '黃河', label: [432, 279], pts: [[-10, 252], [60, 238], [120, 232], [180, 244], [230, 262], [290, 276], [330, 284], [380, 298], [430, 310], [470, 312], [520, 295], [560, 270], [610, 252], [660, 242], [700, 238], [750, 250], [790, 258], [840, 252], [900, 242], [940, 230], [960, 222]] },
+    { name: '長江', label: [252, 626], pts: [[-10, 492], [40, 515], [100, 530], [150, 548], [210, 568], [270, 590], [330, 594], [380, 592], [430, 598], [480, 606], [520, 612], [570, 606], [610, 598], [660, 584], [720, 560], [760, 554], [800, 552], [860, 548], [920, 550], [975, 552]] },
     { name: '', pts: [[330, 450], [390, 480], [450, 520], [520, 545], [600, 568]] },
     { name: '', pts: [[535, 330], [575, 365], [640, 410]] },
   ];
+  // 山腳位置、山勢寬高。山脈沿空白處延伸，給城名和要道留白。
   const MOUNTAINS = [
-    [600, 160, 60, 46], [628, 128, 44, 34], [585, 252, 40, 30], [470, 205, 52, 38], [445, 250, 40, 30],
-    [295, 400, 70, 52], [350, 392, 52, 40], [425, 405, 62, 46], [262, 480, 58, 44], [292, 528, 46, 34],
-    [110, 470, 56, 42], [88, 545, 62, 46], [95, 330, 64, 48], [65, 120, 60, 44], [250, 120, 56, 40], [300, 160, 40, 28],
-    [700, 112, 46, 32], [640, 650, 46, 30], [780, 640, 44, 30], [470, 690, 40, 26],
+    [58, 133, 147, 69], [169, 114, 125, 47], [277, 145, 172, 80], [346, 180, 111, 44],
+    [490, 84, 120, 33], [615, 148, 97, 68], [719, 93, 91, 39], [474, 226, 112, 50],
+    [399, 276, 130, 43], [578, 252, 74, 32], [99, 325, 159, 60],
+    [292, 407, 115, 46], [413, 420, 137, 42], [232, 495, 132, 67], [260, 526, 95, 32],
+    [61, 474, 168, 82], [97, 564, 146, 50], [65, 663, 146, 61], [306, 701, 184, 71],
+    [449, 698, 77, 32], [803, 657, 139, 57], [899, 466, 98, 45], [887, 207, 104, 55],
   ];
-  const PAPER = '#efe5cf', INK = '#1f1a14', INK2 = '#3b332a', RIVER = '61,134,166', GOLD = '#b8892c', RED = '#b23a2c';
+  const PAPER = '#f3e6c6', INK = '#362b21', GOLD = '#ffe096';
   const FONT = '"Kai", "Body", "Kaiti TC", "DFKai-SB", serif';
 
   // 姓氏（印章、旗號用）：複姓取兩字，其餘取第一個字
@@ -6603,265 +6777,364 @@ function svg(g, color, mode, t) {
 
   let view = { s: 1, ox: 0, oy: 0, W: 0, H: 0 };
   const P = (p) => [view.ox + p[0] * view.s, view.oy + p[1] * view.s];
-
-  function smooth(ctx, pts) {
-    const q = pts.map(P);
-    ctx.beginPath();
-    ctx.moveTo(q[0][0], q[0][1]);
-    for (let i = 0; i < q.length - 1; i++) {
-      const p0 = q[Math.max(i - 1, 0)], p1 = q[i], p2 = q[i + 1], p3 = q[Math.min(i + 2, q.length - 1)];
-      ctx.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]);
+  function gradient(g, y, end, ...colors) {
+    const paint = g.createLinearGradient(0, y, 0, end);
+    colors.forEach((c, i) => paint.addColorStop(i / (colors.length - 1), c));
+    return paint;
+  }
+  function paint(g, path, fill, line, width = 1) {
+    if (fill) { g.fillStyle = fill; g.fill(path); }
+    if (line) { g.lineWidth = width; g.strokeStyle = line; g.stroke(path); }
+  }
+  function circle(x, y, r) {
+    const p = new Path2D();
+    p.arc(x, y, r, 0, 2 * Math.PI);
+    return p;
+  }
+  function curve(pts) {
+    const path = new Path2D();
+    path.moveTo(...pts[0]);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[Math.max(i - 1, 0)], b = pts[i], c = pts[i + 1], d = pts[Math.min(i + 2, pts.length - 1)];
+      path.bezierCurveTo(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6,
+        c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, ...c);
     }
+    return path;
   }
 
-  // ---------- 領土與國界 ----------
-  const STEP = 2;                 // 格子大小（世界座標）
-  const GW = 1000 / STEP, GH = 720 / STEP;
-  const REACH = 125;              // 離最近的城超過此距離即為荒野
-  function coastX(y) {
-    for (let i = 0; i < COAST.length - 1; i++) {
-      const [x0, y0] = COAST[i], [x1, y1] = COAST[i + 1];
-      if (y >= y0 && y <= y1) return x0 + (x1 - x0) * (y - y0) / (y1 - y0 || 1);
-    }
-    return COAST[COAST.length - 1][0];
-  }
-  // 最近城的格子（城的位置不變，算一次即可）
-  let gridCache = null;
-  function cityGrid(cities) {
-    const key = cities.map((c) => c.id + c.x + ',' + c.y).join('|');
-    if (gridCache && gridCache.key === key) return gridCache;
-    const idx = new Int16Array(GW * GH).fill(-1);
-    for (let gy = 0; gy < GH; gy++) {
-      const y = gy * STEP + STEP / 2, cx = coastX(y);
-      for (let gx = 0; gx < GW; gx++) {
-        const x = gx * STEP + STEP / 2;
-        if (x > cx - 2) continue; // 海
-        let best = -1, bd = REACH * REACH;
-        for (let i = 0; i < cities.length; i++) {
-          const dx = cities[i].x - x, dy = cities[i].y - y, d = dx * dx + dy * dy;
-          if (d < bd) { bd = d; best = i; }
+  // 以兩城的中垂線裁切城域。與原先格網相同，只著色距最近城 125 以內的土地。
+  const REACH = 125;
+  function territory(g, cities, color) {
+    const borders = new Path2D(), provinces = new Path2D();
+    // 在相同位置套用相同起伏，兩側疆界才能吻合。
+    const bend = (x, y) => [
+      x + 6 * Math.sin(y / 21 + x / 32) + 2 * Math.sin(y / 6 - x / 11),
+      y + 6 * Math.cos(x / 23 - y / 34) + 2 * Math.cos(x / 7 + y / 9),
+    ];
+    for (const c of cities) {
+      if (!c.owner) continue;
+      let points = Array.from({ length: 72 }, (_, i) => {
+        const t = i * Math.PI / 36;
+        return [c.x + REACH * Math.cos(t), c.y + REACH * Math.sin(t)];
+      });
+      for (const other of cities) {
+        const dx = other.x - c.x, dy = other.y - c.y;
+        if (c === other || Math.hypot(dx, dy) >= REACH * 2) continue;
+        const side = ([x, y]) => dx * (x - c.x - dx / 2) + dy * (y - c.y - dy / 2);
+        const clipped = [];
+        let a = points[points.length - 1];
+        for (const b of points) {
+          const u = side(a), v = side(b);
+          if ((u > 0) !== (v > 0)) {
+            const k = u / (u - v);
+            clipped.push([a[0] + k * (b[0] - a[0]), a[1] + k * (b[1] - a[1])]);
+          }
+          if (v <= 0) clipped.push(b);
+          a = b;
         }
-        idx[gy * GW + gx] = best;
+        points = clipped;
+      }
+      const area = new Path2D();
+      let a = points[points.length - 1];
+      area.moveTo(...bend(...a));
+      for (const b of points) {
+        const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2;
+        const dist = Math.hypot(c.x - x, c.y - y);
+        const same = cities.some(o => o !== c && o.owner === c.owner && Math.abs(Math.hypot(o.x - x, o.y - y) - dist) < 0.01);
+        const line = same ? provinces : borders;
+        line.moveTo(...bend(...a));
+        const steps = Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) / 3);
+        for (let i = 1; i <= steps; i++) {
+          const pt = bend(a[0] + (b[0] - a[0]) * i / steps, a[1] + (b[1] - a[1]) * i / steps);
+          area.lineTo(...pt); line.lineTo(...pt);
+        }
+        a = b;
+      }
+      const fc = color(c.owner);
+      const wash = g.createRadialGradient(c.x, c.y, 5, c.x, c.y, REACH);
+      wash.addColorStop(0, rgba(fc, .43)); wash.addColorStop(1, rgba(fc, .21));
+      paint(g, area, wash);
+    }
+    paint(g, provinces, null, '#76543448', 1.2);
+    paint(g, borders, null, '#fffae3c9', 4.2);
+    paint(g, borders, null, '#634929c4', 1.45);
+  }
+
+  // 遠山、近景岩壁與松林。亂數只決定筆觸，與遊戲的亂數分離。
+  function mountains(g, rand) {
+    function grove(x, y, count, size) {
+      for (let i = 0; i < count; i++) {
+        const h = (0.4 + rand() * 0.7) * size;
+        const px = x + (rand() - .5) * count * 3, py = y + rand() * 9;
+        g.fillStyle = 'rgba(35,65,48,' + (.24 + rand() * .46) + ')';
+        g.fillRect(px, py - h, .8, h);
+        for (let j = 0; j < 3; j++) {
+          const top = py - h + h * j * .22, w = h * (.17 + .05 * j);
+          g.beginPath(); g.moveTo(px, top); g.lineTo(px - w, top + h * .48);
+          g.lineTo(px + w, top + h * .42); g.fill();
+        }
       }
     }
-    gridCache = { key, idx };
-    return gridCache;
-  }
-  // 領土圖層：依歸屬組合快取，歸屬或畫布大小改變才重畫
-  let layerCache = null;
-  function territoryLayer(state, color, W, H) {
-    const cities = Object.values(state.cities);
-    const sig = W + 'x' + H + ':' + cities.map((c) => c.owner || '-').join(',') + ':' + cities.map((c) => (c.owner ? color(c.owner) : '')).join(',');
-    if (layerCache && layerCache.sig === sig) return layerCache.canvas;
-    const { idx } = cityGrid(cities);
-    const own = (gx, gy) => {
-      if (gx < 0 || gy < 0 || gx >= GW || gy >= GH) return undefined;
-      const i = idx[gy * GW + gx];
-      return i < 0 ? (gx * STEP > coastX(gy * STEP) - 2 ? undefined : null) : (cities[i].owner || null);
-    };
-    const cityOf = (gx, gy) => (gx < 0 || gy < 0 || gx >= GW || gy >= GH ? -2 : idx[gy * GW + gx]);
-    // 底色：小圖填色後放大（平滑）
-    const small = document.createElement('canvas');
-    small.width = GW; small.height = GH;
-    const sc = small.getContext('2d');
-    const img = sc.createImageData(GW, GH);
-    const rgb = {};
-    for (const c of cities) if (c.owner && !rgb[c.owner]) { const n = parseInt(color(c.owner).slice(1), 16); rgb[c.owner] = [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
-    for (let k = 0; k < GW * GH; k++) {
-      const i = idx[k];
-      if (i < 0 || !cities[i].owner) continue;
-      const c = rgb[cities[i].owner];
-      img.data[k * 4] = c[0]; img.data[k * 4 + 1] = c[1]; img.data[k * 4 + 2] = c[2]; img.data[k * 4 + 3] = 72;
-    }
-    sc.putImageData(img, 0, 0);
-    const cv = (layerCache && layerCache.canvas) || document.createElement('canvas');
-    cv.width = W; cv.height = H;
-    const g = cv.getContext('2d');
-    g.clearRect(0, 0, W, H);
-    g.imageSmoothingEnabled = true;
-    const [ox, oy] = P([0, 0]), [ex, ey] = P([1000, 720]);
-    g.drawImage(small, ox, oy, ex - ox, ey - oy);
-    // 邊界線段：國界（不同勢力或荒野）與州界（同勢力不同城）
-    const nation = new Path2D(), prov = new Path2D();
-    const seg = (path, x0, y0, x1, y1) => { const a = P([x0, y0]), b = P([x1, y1]); path.moveTo(a[0], a[1]); path.lineTo(b[0], b[1]); };
-    for (let gy = 0; gy < GH; gy++) {
-      for (let gx = 0; gx < GW; gx++) {
-        const me = own(gx, gy);
-        if (me === undefined) continue;
-        for (const [dx, dy] of [[1, 0], [0, 1]]) {
-          const ot = own(gx + dx, gy + dy);
-          if (ot === undefined) continue; // 海岸由海岸線負責
-          const x = (gx + dx) * STEP, y = (gy + dy) * STEP;
-          const line = dx ? [x, gy * STEP, x, (gy + 1) * STEP] : [gx * STEP, y, (gx + 1) * STEP, y];
-          if (me !== ot) { if (me || ot) seg(nation, ...line); }
-          else if (me && cityOf(gx, gy) !== cityOf(gx + dx, gy + dy)) seg(prov, ...line);
+    for (const [cx, y, w, height] of MOUNTAINS) {
+      for (let i = 0; i < 7; i++) {
+        const x = cx + (i % 3 - 1) * w * .28 + w * (rand() - .5) * .24;
+        const base = y - (i < 3 ? .18 : 0) * height;
+        const h = height * (i === 4 ? 1 : .34 + rand() * .45);
+        const width = w * (.21 + rand() * .15);
+        const top = [x, base - h];
+        const slope = dir => {
+          const pts = [top];
+          for (let n = 1; n <= 8; n++) {
+            const k = n / 8;
+            pts.push([x + dir * width * (k * k * .62 + k * .38 + (rand() - .5) * .13), base - h * (1 - k)]);
+          }
+          return pts;
+        };
+        const left = slope(-1), right = slope(1);
+        const ridge = [top, [x - 3, base - h * .7], [x + 3, base - h * .58], [x - width * .24, base]];
+        g.globalAlpha = i < 3 ? .46 : .88;
+        paint(g, curve([...left.reverse(), ...right.slice(1)]),
+          gradient(g, top[1], base, h > 48 ? '#fffbeb' : '#dfddbe', '#85988a', '#92a28c13'),
+          gradient(g, top[1], base, '#304d46', '#47574900'), 1.3);
+        paint(g, curve([...right.reverse(), ...ridge.slice(1)]), gradient(g, top[1], base, '#476163', '#335854aa', '#34574b00'));
+        for (let j = 1; j < 7; j++) {
+          const [px, py] = left[j];
+          paint(g, curve([[px, py], [px + 4, py + 3], [px - rand() * 6, py + h * .25]]), null, '#3548374d', .9);
         }
       }
+      g.globalAlpha = 1;
+      grove(cx + w * .18, y - 7, Math.floor(w / 6), height * .26);
     }
-    const s = view.s;
-    g.lineCap = 'round'; g.lineJoin = 'round';
-    g.strokeStyle = 'rgba(70,58,44,.22)'; g.lineWidth = 1.1 * s; g.stroke(prov);
-    g.strokeStyle = 'rgba(248,241,223,.75)'; g.lineWidth = 5 * s; g.stroke(nation);
-    g.strokeStyle = 'rgba(58,44,30,.78)'; g.lineWidth = 2.2 * s; g.stroke(nation);
-    layerCache = { sig, canvas: cv };
-    return cv;
+    for (const [x, y] of [[193, 169], [274, 244], [182, 394], [372, 493], [425, 533], [618, 51],
+      [746, 370], [787, 441], [787, 521], [916, 373], [741, 694], [140, 684]]) grove(x, y, 12, 15);
   }
 
-  // opts: {selected, hovered, targets, blink, color(fid), legend, player}
+  function water(g, rand) {
+    const coast = curve(COAST);
+    coast.lineTo(1200, 850); coast.lineTo(1200, -120); coast.closePath();
+    paint(g, coast, gradient(g, 0, 720, '#609195', '#a3c8ba', '#548991'), '#fff3cd', 6);
+    g.save(); g.clip(coast);
+    paint(g, coast, null, '#d4e4c680', 32);
+    paint(g, coast, null, '#fffeebaa', 10);
+    for (let i = 0; i < 300; i++) {
+      const x = 920 + rand() * 115, y = -50 + rand() * 820;
+      paint(g, curve([[x, y], [x + 6, y - 2], [x + 12, y], [x + 18, y - 1]]), null, '#fffce675', 1);
+    }
+    g.restore();
+    paint(g, coast, null, '#4e6f66', 1.5);
+    for (const river of RIVERS) {
+      const path = curve(river.pts), k = river.name ? 1 : .48;
+      paint(g, path, null, '#927a4644', 14 * k);
+      paint(g, path, null, '#fff4ca', 11 * k);
+      paint(g, path, null, '#387882', 8 * k);
+      paint(g, path, null, '#75b0b0', 5 * k);
+      g.setLineDash([13, 4, 3, 17, 9, 19]);
+      paint(g, path, null, '#e8ffea', 1.3 * k);
+      g.setLineDash([]);
+      if (river.name) {
+        g.font = 'bold 21px ' + FONT;
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.strokeStyle = PAPER; g.lineWidth = 4; g.strokeText(river.name, ...river.label);
+        g.fillStyle = '#305e69'; g.fillText(river.name, ...river.label);
+      }
+    }
+    // 東海帆影
+    g.save(); g.translate(975, 475);
+    paint(g, new Path2D('M-15 0 Q0 4 14 -1 L8 5 H-9 Z M-2 0 V-29 M7 0 V-19'), '#683e28', INK);
+    paint(g, new Path2D('M-2 -27 Q-16 -19 -13 -3 L-2 -5 Z M7 -18 Q15 -12 13 -4 L7 -4 Z'), '#fff3c8', '#795632');
+    paint(g, new Path2D('M-2 -29 L-11 -30 L-2 -25'), '#a44029');
+    g.restore();
+  }
+
+  let layerCache;
+  function landscape(cities, color) {
+    const { W, H, s, ox, oy } = view;
+    const key = [W, H, ...cities.map(c => [c.x, c.y, c.owner, c.owner && color(c.owner)])].join('|');
+    if (layerCache && layerCache.key === key) return layerCache.canvas;
+    const canvas = layerCache ? layerCache.canvas : document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const g = canvas.getContext('2d');
+    let seed = 190;
+    const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+    g.setTransform(s, 0, 0, s, ox, oy);
+    g.lineJoin = g.lineCap = 'round';
+    g.fillStyle = gradient(g, 0, 720, '#dcc694', '#f8edce', '#e1dfb9', '#c4cda5');
+    g.fillRect(-ox / s, -oy / s, W / s, H / s);
+    for (let i = 0; i < 220; i++) {
+      const x = rand() * 1000, y = rand() * 720, r = 20 + rand() * 74;
+      const cloud = g.createRadialGradient(x, y, 0, x, y, r);
+      cloud.addColorStop(0, i % 2 ? '#fffbe269' : '#77653424'); cloud.addColorStop(1, '#eee7b600');
+      g.fillStyle = cloud; g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    territory(g, cities, color);
+    mountains(g, rand);
+    water(g, rand);
+    // 紙紋和卷邊只疊在地景，城名保持清晰。
+    for (let i = 0; i < 23000; i++) {
+      g.fillStyle = i % 2 ? '#fff8db52' : '#513a1b1c';
+      g.fillRect(rand() * 1000, rand() * 720, .5 + rand() * 2, .85);
+    }
+    const edge = g.createRadialGradient(500, 360, 343, 500, 360, 628);
+    edge.addColorStop(0, '#71401900'); edge.addColorStop(1, '#6f401e4d');
+    g.fillStyle = edge; g.fillRect(-ox / s, -oy / s, W / s, H / s);
+    layerCache = { key, canvas };
+    return canvas;
+  }
+
+  function roads(g, state, opts) {
+    const normal = new Path2D(), connected = new Path2D(), attack = new Path2D();
+    for (const [a, b] of state.roads) {
+      const from = state.cities[a], to = state.cities[b];
+      const next = opts.selected === a ? b : opts.selected === b ? a : null;
+      const path = !next ? normal : opts.targets.includes(next) ? attack : connected;
+      const dx = to.x - from.x, dy = to.y - from.y;
+      path.moveTo(from.x, from.y);
+      path.quadraticCurveTo(from.x + dx / 2 - dy * .12, from.y + dy / 2 + dx * .12, to.x, to.y);
+    }
+    paint(g, normal, null, '#ffefcaaf', 4);
+    g.setLineDash([4, 4]); paint(g, normal, null, '#6b4a31c7', 1.8); g.setLineDash([]);
+    for (const [path, ink] of [[connected, '#81501a'], [attack, '#a4311a']]) {
+      paint(g, path, null, '#fff1b4', 7);
+      paint(g, path, null, ink, 4);
+      g.setLineDash([3, 8]); paint(g, path, null, '#ffdb74', 2); g.setLineDash([]);
+    }
+  }
+
+  // 城門、城垛及起翹的屋簷。君主駐城多一層樓。
+  const wall = new Path2D('M-21 13 L-18 -4 H-14 V-1 H-10 V-4 H10 V-1 H14 V-4 H18 L21 13 Z');
+  const tiles = new Path2D('M-15 -11 Q-8 -10 -4 -17 H4 Q8 -10 15 -11 Q11 -7 0 -8 Q-11 -7 -15 -11 Z');
+  const gate = new Path2D('M-5 13 V7 A5 5 0 0 1 5 7 V13 Z');
+  const banner = new Path2D('M14 -34 Q24 -38 35 -34 V-13 Q24 -17 14 -13 Z');
+  const swords = new Path2D('M-7 7 L7 -7 M-7 -7 L7 7 M-7 2 L-2 7 M2 7 L7 2');
+  function castle(g, fc, capital) {
+    g.fillStyle = '#47321e55'; g.beginPath(); g.ellipse(0, 13, 24, 4, 0, 0, 7); g.fill();
+    for (let i = 0; i <= (capital ? 1 : 0); i++) {
+      g.save();
+      if (i) { g.translate(0, -10); g.scale(.73, .85); }
+      g.fillStyle = INK; g.fillRect(-9, -10, 18, 10);
+      g.fillStyle = '#ffd98b';
+      for (const x of [-7, -2, 3]) g.fillRect(x, -7, 3.5, 4);
+      paint(g, tiles, gradient(g, -17, -8, fc || '#8c8071', fc ? darken(fc, .64) : '#4a4338'), INK, 1.5);
+      paint(g, new Path2D('M-14 -11 Q0 -7 14 -11'), null, capital ? GOLD : '#fbe8c2', 1);
+      g.restore();
+    }
+    paint(g, wall, gradient(g, 0, 13, '#eed7ac', '#8c765b'), INK, 1.4);
+    paint(g, new Path2D('M-17 3 H17 M-19 8 H18 M-12 3 V8 M12 3 V8 M-15 8 V13 M15 8 V13'), null, '#5d422976');
+    paint(g, gate, '#30241d', '#ffefc0', 1.2);
+  }
+  function badge(g, x, y, text) {
+    g.save(); g.translate(x, y);
+    paint(g, circle(0, 0, 12), text ? '#ffcf63' : '#ae3620', '#612618', 1.5);
+    paint(g, circle(0, 0, 10.5), null, '#fff2ba');
+    if (text) {
+      g.fillStyle = '#612b13'; g.font = 'bold 15px ' + FONT; g.fillText(text, 0, .5);
+    } else paint(g, swords, null, '#fffbe0', 2.5);
+    g.restore();
+  }
+
+  function city(g, c, state, opts, capital, compact) {
+    const fc = c.owner && opts.color(c.owner), mine = fc && c.owner === opts.player;
+    const selected = c.id === opts.selected, hovered = c.id === opts.hovered;
+    g.save(); g.translate(c.x, c.y);
+    if (selected || hovered) {
+      paint(g, circle(0, 0, 31), selected ? '#fff4b69e' : '#fff9dfaa', selected ? '#834917' : '#fffce0', 5);
+      if (selected) {
+        paint(g, circle(0, 0, 31), null, opts.blink ? '#fff9b1' : '#ffcb47', 3.5);
+        const pointer = c.y < 80 ? 'M-42 -7 V7 L-32 0 Z' : 'M-7 -42 H7 L0 -32 Z';
+        paint(g, new Path2D(pointer), GOLD, '#6c4013', 1.8);
+      }
+    }
+    castle(g, fc, fc && capital);
+    if (fc) {
+      const surname = TK.surname(state.factions[c.owner].ruler);
+      g.save();
+      // 直向版的城名較高，旗頂要讓出上方名牌的位置。
+      if (compact) g.translate(0, 9);
+      paint(g, new Path2D('M14 -36 V-4'), null, INK, 2.5);
+      paint(g, circle(14, -36, 2.4), GOLD, INK);
+      paint(g, banner, darken(fc, .28), '#ffedbd', 1.5);
+      paint(g, new Path2D('M15 -32 Q24 -35 34 -32'), null, fc, 3);
+      g.fillStyle = '#fffae7'; g.font = 'bold ' + (surname.length > 1 ? 10 : 15) + 'px ' + FONT;
+      g.fillText(surname, 24.5, -23);
+      g.restore();
+    }
+    const emperor = state.emperor && !state.emperor.abdicated && state.emperor.city === c.id;
+    if (emperor) badge(g, -22, compact ? -16 : -22, '天');
+    if (opts.targets.includes(c.id)) badge(g, emperor ? -40 : -21, emperor ? 1 : compact ? -16 : -21);
+
+    // 小螢幕優先保留城名的可讀性，名牌的實際範圍同時用於點選。
+    const fontSize = compact ? 24 : 17;
+    g.font = 'bold ' + fontSize + 'px ' + FONT;
+    const width = g.measureText(c.name).width + (compact ? 8 : 16), h = fontSize + 6;
+    const x = -width / 2, y = 15;
+    const plate = new Path2D();
+    plate.roundRect(x, y, width, h, 4);
+    const bg = fc ? gradient(g, y, y + h, darken(fc, .34), darken(fc, .63)) : '#fff1cf';
+    paint(g, plate, bg, selected || mine ? '#743f12' : '#644a34', selected || mine ? 5 : 1.4);
+    if (selected || mine) paint(g, plate, null, '#ffda70', 3);
+    g.fillStyle = fc ? '#fffbea' : INK; g.fillText(c.name, 0, y + h / 2 + .4);
+    view.labels.set(c.id, [c.x + x, c.y + y, width, h]);
+    g.restore();
+  }
+
+  function legend(g, state, opts, compact) {
+    const alive = Object.values(state.factions).filter(f => f.alive);
+    if (!alive.length) return;
+    g.save();
+    const size = compact ? 23 : 16;
+    g.font = 'bold ' + size + 'px ' + FONT;
+    const names = alive.map(f => compact || alive.length > 11 ? f.name.replace(/軍$/, '') : f.name);
+    const widths = names.map(name => g.measureText(name).width + size + 15);
+    const total = widths.reduce((a, b) => a + b, 12);
+    g.translate(9, 5 - view.oy / view.s);
+    g.scale(Math.min(1, 960 / total), compact && total > 750 ? .85 : 1);
+    const bar = new Path2D();
+    bar.roundRect(0, 0, total, size + 13, 5);
+    paint(g, bar, '#382e24ed', '#ffdfa0', 1.5);
+    let x = 10;
+    alive.forEach((f, i) => {
+      const r = size * .4, y = (size + 13) / 2;
+      g.save(); g.translate(x + r, y); g.rotate(Math.PI / 4);
+      g.fillStyle = f.color; g.fillRect(-r, -r, 2 * r, 2 * r);
+      g.strokeStyle = '#fff0bd'; g.lineWidth = 1.2; g.strokeRect(-r, -r, 2 * r, 2 * r); g.restore();
+      g.textAlign = 'left'; g.fillStyle = f.id === opts.player ? GOLD : '#fff4db';
+      g.fillText(names[i], x + size + 4, y + .5);
+      x += widths[i];
+    });
+    g.restore();
+  }
+
   function render(canvas, state, opts) {
     const r = canvas.getBoundingClientRect();
-    const dpr = 2;
+    const compact = r.width < 625;
+    const dpr = compact ? Math.min(3, Math.max(2, window.devicePixelRatio)) : 2;
     const W = Math.max(400, Math.round((r.width || 838) * dpr)), H = Math.max(300, Math.round((r.height || 592) * dpr));
     if (canvas.width !== W) canvas.width = W;
     if (canvas.height !== H) canvas.height = H;
     const s = Math.min(W / 1000, H / 720);
-    view = { s, ox: (W - 1000 * s) / 2, oy: (H - 720 * s) / 2, W, H };
-    const ctx = canvas.getContext('2d');
-    const color = opts.color;
-    const cities = Object.values(state.cities);
-    const byId = state.cities;
-
-    ctx.fillStyle = PAPER;
-    ctx.fillRect(0, 0, W, H);
-
-    // 海
-    smooth(ctx, COAST);
-    ctx.lineTo(W + 10, H + 10); ctx.lineTo(W + 10, -10); ctx.closePath();
-    ctx.fillStyle = '#9fb6b4'; ctx.fill();
-    smooth(ctx, COAST);
-    ctx.strokeStyle = 'rgba(41,36,26,.55)'; ctx.lineWidth = 2.5 * s + 1; ctx.stroke();
-    ctx.strokeStyle = 'rgba(61,89,96,.45)'; ctx.lineWidth = 1.2 * s;
-    for (let i = 0; i < 24; i++) {
-      const [x, y] = P([985 - ((i * 37) % 26), 30 + i * 28]);
-      ctx.beginPath(); ctx.arc(x + 6 * s, y, 6 * s, Math.PI, 2 * Math.PI); ctx.stroke();
-    }
-
-    // 勢力領土：每塊土地歸最近的城（離城太遠的是荒野），同勢力的城連成一片，
-    // 不同勢力之間畫出國界線，同勢力城與城之間畫淡淡的州界。
-    ctx.drawImage(territoryLayer(state, color, W, H), 0, 0);
-
-    // 河流
-    for (const rv of RIVERS) {
-      const main = !!rv.name;
-      for (const [st, w] of [[`rgba(${RIVER},.25)`, main ? 16 : 7], [`rgba(${RIVER},.9)`, main ? 5 : 2.6], ['rgba(199,230,240,.9)', main ? 1.4 : 0.8]]) {
-        smooth(ctx, rv.pts); ctx.strokeStyle = st; ctx.lineWidth = w * s; ctx.stroke();
-      }
-      if (main && rv.label) {
-        const [x, y] = P(rv.label);
-        ctx.font = `bold ${Math.round(22 * s + 6)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.lineWidth = 6; ctx.strokeStyle = PAPER; ctx.strokeText(rv.name, x, y);
-        ctx.fillStyle = '#2c6f8c'; ctx.fillText(rv.name, x, y);
-      }
-    }
-
-    // 山脈
-    for (const [x, y, w, hh] of MOUNTAINS) {
-      for (const [k, f] of [[-0.32, 0.65], [0, 1], [0.3, 0.72]]) {
-        const px = x + w * k, ph = hh * f, pw = w * 0.45;
-        const a = P([px - pw, y]), t = P([px, y - ph]), b = P([px + pw, y]);
-        ctx.fillStyle = 'rgba(92,82,69,.38)'; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...t); ctx.lineTo(...b); ctx.fill();
-        ctx.fillStyle = 'rgba(51,43,36,.22)'; ctx.beginPath(); ctx.moveTo(...t); ctx.lineTo(...b); ctx.lineTo(...P([px + pw * 0.1, y])); ctx.fill();
-        ctx.fillStyle = 'rgba(245,237,217,.85)'; ctx.beginPath(); ctx.moveTo(...P([px - pw * 0.25, y - ph * 0.72])); ctx.lineTo(...t); ctx.lineTo(...P([px + pw * 0.25, y - ph * 0.72])); ctx.fill();
-        ctx.strokeStyle = 'rgba(41,33,26,.5)'; ctx.lineWidth = 1.2 * s; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...t); ctx.lineTo(...b); ctx.stroke();
-      }
-    }
-
-    // 道路
-    ctx.setLineDash([2 * s, 6 * s + 2]);
-    ctx.lineCap = 'butt';
-    for (const [a, b] of state.roads) {
-      ctx.strokeStyle = 'rgba(107,90,69,.6)'; ctx.lineWidth = 2 * s;
-      ctx.beginPath(); ctx.moveTo(...P([byId[a].x, byId[a].y])); ctx.lineTo(...P([byId[b].x, byId[b].y])); ctx.stroke();
-    }
-    ctx.setLineDash([]);
-
-    // 城市
-    const S2 = Math.max(0.8, s);
-    const rulerCity = {};
-    for (const g of Object.values(state.generals)) if (g.ruler && g.status === 'active') rulerCity[g.city] = true;
-    for (const c of cities) {
-      const [x, y] = P([c.x, c.y]);
-      const fc = c.owner ? color(c.owner) : '#a39a8a';
-      const ink = c.owner ? darken(fc, 0.55) : '#7d756a';
-      const Q = (dx, dy) => [x + dx * S2, y + dy * S2];
-      if (c.id === opts.hovered) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(x, y, 26 * S2, 0, 7); ctx.fill(); }
-      if (c.id === opts.selected) {
-        ctx.strokeStyle = opts.blink ? RED : '#e0604c'; ctx.lineWidth = 3 * S2;
-        ctx.beginPath(); ctx.arc(x, y, 30 * S2, 0, 7); ctx.stroke();
-      }
-      // 城池剪影
-      ctx.fillStyle = ink;
-      ctx.beginPath(); ctx.moveTo(...Q(-19, 13)); ctx.lineTo(...Q(-16, -1)); ctx.lineTo(...Q(16, -1)); ctx.lineTo(...Q(19, 13)); ctx.fill();
-      for (const bx of [-16, -8, 4, 12]) ctx.fillRect(...Q(bx, -5), 4 * S2, 4 * S2);
-      ctx.fillRect(...Q(-8, -12), 16 * S2, 9 * S2);
-      ctx.beginPath(); ctx.moveTo(...Q(-15, -11)); ctx.lineTo(...Q(0, -19)); ctx.lineTo(...Q(15, -11)); ctx.fill();
-      if (rulerCity[c.id] && c.owner) {
-        ctx.fillRect(...Q(-5, -25), 10 * S2, 7 * S2);
-        ctx.beginPath(); ctx.moveTo(...Q(-11, -24)); ctx.lineTo(...Q(0, -31)); ctx.lineTo(...Q(11, -24)); ctx.fill();
-      }
-      ctx.fillStyle = PAPER; ctx.fillRect(...Q(-4, 6), 8 * S2, 7 * S2);
-      // 勢力印章
-      if (c.owner) {
-        const [sx, sy] = Q(13, -33);
-        ctx.fillStyle = fc; ctx.fillRect(sx, sy, 18 * S2, 18 * S2);
-        ctx.strokeStyle = 'rgba(245,237,217,.95)'; ctx.lineWidth = 1.2 * S2; ctx.strokeRect(sx + 2 * S2, sy + 2 * S2, 14 * S2, 14 * S2);
-        const ruler = state.factions[c.owner].ruler;
-        const sn = TK.surname(ruler);
-        ctx.fillStyle = '#f6eedb'; ctx.font = `bold ${Math.round((sn.length > 1 ? 7.5 : 12) * S2)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(sn, sx + 9 * S2, sy + 9.5 * S2);
-      }
-      // 天子所在：左上角的金色「天」字圓章
-      if (state.emperor && !state.emperor.abdicated && state.emperor.city === c.id) {
-        const [ex, ey] = Q(-22, -26);
-        ctx.fillStyle = '#d8b13a'; ctx.beginPath(); ctx.arc(ex, ey, 10 * S2, 0, 7); ctx.fill();
-        ctx.strokeStyle = '#7a5a10'; ctx.lineWidth = 1.5 * S2; ctx.stroke();
-        ctx.fillStyle = '#5a3e08'; ctx.font = `bold ${Math.round(12 * S2)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('天', ex, ey + 0.5 * S2);
-      }
-      // 名牌
-      ctx.font = `bold ${Math.round(15 * S2)}px ${FONT}`;
-      const w = ctx.measureText(c.name).width + 14 * S2;
-      const [px, py] = Q(0, 17);
-      const mine = c.owner && c.owner === opts.player;
-      ctx.fillStyle = c.owner ? fc : 'rgba(242,235,214,.95)';
-      ctx.fillRect(px - w / 2, py, w, 22 * S2);
-      ctx.strokeStyle = mine ? GOLD : c.owner ? 'rgba(245,237,217,.95)' : '#7d756a';
-      ctx.lineWidth = (mine ? 2.5 : 1) * S2;
-      ctx.strokeRect(px - w / 2, py, w, 22 * S2);
-      ctx.fillStyle = c.owner ? '#fcf7ea' : INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(c.name, px, py + 11.5 * S2);
-      // 可進攻目標
-      if (opts.targets.includes(c.id)) {
-        const [tx, ty] = Q(0, -44);
-        ctx.strokeStyle = opts.blink ? RED : '#e0604c'; ctx.lineWidth = 3.5 * S2; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(tx - 7 * S2, ty - 7 * S2); ctx.lineTo(tx + 7 * S2, ty + 7 * S2);
-        ctx.moveTo(tx + 7 * S2, ty - 7 * S2); ctx.lineTo(tx - 7 * S2, ty + 7 * S2); ctx.stroke();
-      }
-    }
-
-    // 圖例
-    if (opts.legend !== false) {
-      // 左上角圖例（加紙底，避免蓋住城名）
-      const alive = Object.values(state.factions).filter((f) => f.alive);
-      ctx.font = `${Math.round(14 * 2)}px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-      const total = alive.reduce((a, f) => a + 46 + ctx.measureText(f.name).width, 0);
-      ctx.fillStyle = 'rgba(248,241,223,.85)'; ctx.fillRect(10, 10, total + 22, 50);
-      ctx.strokeStyle = 'rgba(59,51,42,.3)'; ctx.lineWidth = 2; ctx.strokeRect(10, 10, total + 22, 50);
-      let lx = 12 * 2;
-      const ly = 10 + 42;
-      for (const f of alive) {
-        if (!f.alive) continue;
-        ctx.fillStyle = f.color; ctx.fillRect(lx, ly - 22, 22, 22);
-        ctx.fillStyle = f.id === opts.player ? '#8a2a1f' : INK2;
-        ctx.fillText(f.name, lx + 30, ly - 3);
-        lx += 46 + ctx.measureText(f.name).width;
-      }
-    }
+    view = { s, ox: (W - 1000 * s) / 2, oy: (H - 720 * s) / 2, W, H, labels: new Map() };
+    const g = canvas.getContext('2d'), cities = Object.values(state.cities);
+    g.drawImage(landscape(cities, opts.color), 0, 0);
+    g.save();
+    g.setTransform(s, 0, 0, s, view.ox, view.oy);
+    g.lineJoin = g.lineCap = 'round';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (opts.showRoads !== false) roads(g, state, opts);
+    const capitals = new Set(Object.values(state.generals).filter(v => v.ruler && v.status === 'active').map(v => v.city));
+    for (const c of cities) city(g, c, state, opts, capitals.has(c.id), compact);
+    if (opts.legend !== false) legend(g, state, opts, compact);
+    g.restore();
   }
 
   function cityAt(state, canvas, clientX, clientY) {
     const r = canvas.getBoundingClientRect();
     const x = (clientX - r.left) * canvas.width / r.width, y = (clientY - r.top) * canvas.height / r.height;
+    const wx = (x - view.ox) / view.s, wy = (y - view.oy) / view.s;
+    if (view.labels) {
+      for (const [id, [lx, ly, w, h]] of view.labels) {
+        if (wx >= lx && wx <= lx + w && wy >= ly && wy <= ly + h) return id;
+      }
+    }
     let best = null, bd = 30 * Math.max(0.8, view.s);
     for (const c of Object.values(state.cities)) {
       const [cx, cy] = P([c.x, c.y + 4]);
@@ -7254,6 +7527,8 @@ function svg(g, color, mode, t) {
   const loadingMap = {};     // url -> Promise<AudioBuffer | null>
 
   try { on = localStorage.getItem('qunxiong.music') !== '0'; } catch (e) { /* 用預設值 */ }
+  let landscape = true;
+  try { landscape = localStorage.getItem('qunxiong.mapMusic') !== 'original'; } catch (e) { /* 用預設值 */ }
 
   const targetGain = () => (ducked ? 0.18 : 0.55);
 
@@ -7408,6 +7683,81 @@ function svg(g, color, mode, t) {
     }
   }
 
+  // 《江山入畫》：每行四小節，空小節留給撥弦。旋律以 MIDI 音高、拍數交替記譜，0 休止。
+  const MELODY = [
+    [], [], [69, 1.5, 71, .5, 74, 2], [76, 1, 74, 2, 71, 1],
+    [69, 3, 66, 1], [64, 1.5, 66, .5, 69, 1], [66, 3], [],
+    [0, 1, 66, 1, 69, 1, 71, 1], [74, 2.5, 76, .5, 78, 1], [76, 2, 74, 1, 71, 1], [69, 3],
+    [71, 1.5, 74, .5, 71, 1, 69, 1], [66, 2, 64, 1], [62, 3.5], [],
+    [], [69, 1, 71, 1, 74, 2], [78, 3, 76, 1], [74, 1, 71, 1, 69, 1.5],
+    [66, 1, 69, 1, 71, 2], [76, 2.5, 74, .5, 71, 1], [69, 3], [],
+    [74, 2, 71, 1, 69, 1], [66, 1.5, 69, .5, 71, 2], [69, 1, 66, 1, 64, 2], [],
+    [0, 1, 62, 1, 64, 1, 66, 1], [69, 2, 66, 1, 64, 1], [62, 3.5], [],
+  ];
+  const CHORDS = {
+    D: [38, 45, 54, 57, 64], B: [35, 42, 50, 54, 57],
+    G: [31, 38, 47, 50, 57], A: [33, 40, 52, 57, 59],
+  };
+  const HARMONY = 'DGBADAGD' + 'BDGABGDD' + 'GBDABGAA' + 'GBDAGADD';
+  function startLandscape() {
+    const c = ctx, beat = 60 / 72;
+    const strings = c.createGain(), wind = c.createGain();
+    // 近處的琴和稍遠的笛聲各居一側，單次回聲保留尾韻。
+    for (const [bus, pan] of [[strings, -.23], [wind, .17]]) {
+      const stereo = c.createStereoPanner(), echo = c.createDelay(), level = c.createGain();
+      // 兩個聲部一起提高約 9.5 dB，讓地圖與網頁版其他曲目的音量接近。
+      bus.gain.value = 3;
+      stereo.pan.value = pan; echo.delayTime.value = beat * .75; level.gain.value = .16;
+      bus.connect(stereo).connect(master);
+      bus.connect(echo).connect(level).connect(master);
+    }
+    const wave = harmonics => c.createPeriodicWave(new Float32Array(harmonics.length), new Float32Array(harmonics));
+    const silk = wave([0, 1, .45, .22, .09, .05, .02]), bamboo = wave([0, 1, .12, .055, .019]);
+    function note(t, pitch, dur, volume, bus) {
+      const o = c.createOscillator(), gain = c.createGain(), f = midi(pitch);
+      const breath = bus === wind;
+      o.setPeriodicWave(breath ? bamboo : silk);
+      o.frequency.setValueAtTime(breath ? f * .985 : f, t);
+      o.frequency.linearRampToValueAtTime(f, t + .09);
+      const a = gain.gain;
+      a.setValueAtTime(0, t);
+      a.linearRampToValueAtTime(volume, t + (breath ? .14 : .012));
+      if (breath) {
+        const lfo = c.createOscillator(), depth = c.createGain();
+        lfo.frequency.value = 4.7; depth.gain.value = f * .003;
+        lfo.connect(depth).connect(o.frequency); lfo.start(t); lfo.stop(t + dur);
+        a.linearRampToValueAtTime(volume * .74, t + dur * .7);
+        a.linearRampToValueAtTime(0, t + dur);
+      } else {
+        a.exponentialRampToValueAtTime(.0001, t + dur);
+      }
+      o.connect(gain).connect(bus); o.start(t); o.stop(t + dur);
+    }
+    let next = c.currentTime + .06, bar = 0;
+    function schedule() {
+      // 分頁恢復時跳過已經錯過的小節，避免一次補播。
+      if (next < c.currentTime) next = c.currentTime + .06;
+      if (next > c.currentTime + .6) return;
+      const chord = CHORDS[HARMONY[bar]], melody = MELODY[bar];
+      const pattern = bar % 2 ? [0, 2, 3, 1, 2] : [0, 1, 2, 4, 3];
+      pattern.forEach((index, i) => {
+        note(next + [0, .75, 1.5, 2, 3][i] * beat, chord[index], i ? 2.5 : 4, i ? .085 : .14, strings);
+      });
+      if (!melody.length) {
+        [3, 4, 2].forEach((index, i) => note(next + (2.5 + i * .5) * beat, chord[index] + 12, 2.2, .065, strings));
+      }
+      let t = next;
+      for (let i = 0; i < melody.length; i += 2) {
+        const dur = melody[i + 1] * beat;
+        if (melody[i]) note(t, melody[i], dur * .97, .082, wind);
+        t += dur;
+      }
+      next += 4 * beat; bar = (bar + 1) % MELODY.length;
+    }
+    schedule();
+    timer = setInterval(schedule, 150);
+  }
+
   // 每首曲：速度（每拍秒數）、調（MIDI 根音）、每小節拍數、主奏樂器、伴奏型態
   const TRACKS = {
     title: { beat: 0.42, root: 62, seed: 11, lead: 'flute', bars: 8, drone: true, pluck: 'arp', drum: 'slow', gongEvery: 8 },
@@ -7478,6 +7828,10 @@ function svg(g, color, mode, t) {
   function start(name) {
     if (!TRACKS[name] || !ac()) return;
     const token = ++playToken;
+    if (name === 'domestic' && landscape) {
+      startLandscape();
+      return;
+    }
     const url = trackUrl(name);
 
     if (!url || bufferCache[url] === false) {
@@ -7539,6 +7893,12 @@ function svg(g, color, mode, t) {
       if (master && ctx) master.gain.setTargetAtTime(targetGain(), ctx.currentTime, 0.15);
     },
     current: () => current,
+    mapTheme: () => landscape ? '江山入畫' : '原版',
+    switchMapTheme() {
+      landscape = !landscape;
+      try { localStorage.setItem('qunxiong.mapMusic', landscape ? 'landscape' : 'original'); } catch (e) { /* 僅本次有效 */ }
+      if (current === 'domestic') { stop(); if (on) start(current); }
+    },
     isOn: () => on,
     toggle() {
       on = !on;
@@ -7653,6 +8013,7 @@ function svg(g, color, mode, t) {
   let rootKey = null;
   let battleKey = null;
   let rootMenu = null;
+  let cityRoster = false;
 
   // ---------- 小工具 ----------
   function h(tag, attrs, ...kids) {
@@ -7696,16 +8057,17 @@ function svg(g, color, mode, t) {
     if (was !== mobile && S) render();
   }
 
-  // ---------- 像素頭像 ----------
+  // ---------- 武將肖像 ----------
+  let portraitSet = store('qunxiong.portraitSet') === 'original' ? 'original' : 'fenghuo';
   const faceCache = new Map();
-  // 頭像網址：有插畫就直接用插畫（JPG），否則用程式繪製的 SVG。
+  // 頭像網址：有插畫就直接用插畫（JPG／WebP），否則用程式繪製的 SVG。
   // 不再經過 canvas 轉成 PNG：手機（尤其 iPhone Safari）同時解碼大量大圖時會超過記憶體上限而變成空白。
   // 裁切交給 CSS 的 object-fit: cover。
   function faceURL(g, mode) {
     const col = color(g.faction || g.formerFaction);
     const key = `${g.id}|${col}|${mode}|${g.ruler ? 1 : 0}`; // 繼位成為君主時換成君主頭像
     if (!faceCache.has(key)) {
-      const art = PT.art && PT.art(g, mode);
+      const art = PT.art && PT.art(g, mode, portraitSet);
       faceCache.set(key, Promise.resolve(art || 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(PT.svg(g, col, mode))));
     }
     return faceCache.get(key);
@@ -7857,6 +8219,7 @@ function svg(g, color, mode, t) {
     m.render = () => {
       ul.replaceChildren(...items.map((it, i) => h('li', {
         class: (i === m.index ? 'sel ' : '') + (it.off ? 'off' : ''),
+        'data-group': it.group, title: it.off ? (busy ? '處理中' : it.why) : it.hint,
         // 滑鼠移入只換醒目標示、不重畫：重畫會把正要點的元素換掉，造成要點兩次（#20 #27）
         onpointerenter: (e) => { if (e.pointerType === 'mouse' && m.index !== i) { m.index = i; [...ul.children].forEach((li, k) => li.classList.toggle('sel', k === i)); } },
         onclick: () => { m.index = i; m.choose(); },
@@ -7916,7 +8279,7 @@ function svg(g, color, mode, t) {
     // 多選時，「決定」是固定在視窗底部的按鈕
     const decide = opts.multi ? h('button', { class: 'act primary', onclick: () => { win.index = rows.length; choose(); } }) : null;
     if (decide) el.append(h('div', { class: 'win-foot' }, decide, h('button', { class: 'act', onclick: () => win.onKey({ key: 'Escape' }) }, '取消')));
-    const total = rows.length + (opts.multi ? 1 : 0);
+    let total = rows.length + (opts.multi ? 1 : 0);
     // 排序：點欄位標題排序，再點一次反向（數字先由大到小，文字由小到大）
     const sort = { col: -1, dir: 1 };
     const cellText = (v) => (v == null ? '' : typeof v === 'object' ? (v.textContent || '') : String(v));
@@ -7928,16 +8291,17 @@ function svg(g, color, mode, t) {
       if (/^-?\d+(\.\d+)?萬/.test(t)) n *= 10000;
       return n;
     };
+    const compareRows = (a, b) => {
+      const x = cellVal(a, sort.col), y = cellVal(b, sort.col);
+      const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'zh-Hant');
+      return c * sort.dir;
+    };
     const sortBy = (ci) => {
       const cur = rows[win.index];
       const marked = [...win.marks].map((i) => rows[i]);
       if (sort.col === ci) sort.dir = -sort.dir;
       else { sort.col = ci; sort.dir = typeof cellVal(rows[0] || { cells: [] }, ci) === 'number' ? -1 : 1; }
-      rows.sort((a, b) => {
-        const x = cellVal(a, ci), y = cellVal(b, ci);
-        const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'zh-Hant');
-        return c * sort.dir;
-      });
+      rows.sort(compareRows);
       win.index = Math.max(0, rows.indexOf(cur));
       win.marks = new Set(marked.map((r) => rows.indexOf(r)));
       SND.cursor();
@@ -7960,11 +8324,37 @@ function svg(g, color, mode, t) {
         decide.disabled = !win.marks.size;
       }
       table.replaceChildren(head, ...trs);
+      if (!rows.length) table.append(h('tr', {}, h('td', { colspan: cols.length, class: 'empty-list' }, '查無武將，請調整搜尋條件')));
       const selTr = table.querySelectorAll('tr')[win.index + 1];
-      if (selTr && selTr.scrollIntoView) selTr.scrollIntoView({ block: 'nearest' });
+      if (selTr && selTr.scrollIntoView && !el.querySelector('.roster-tools :focus')) selTr.scrollIntoView({ block: 'nearest' });
       if (side && rows[win.index]) side.replaceChildren(opts.side(rows[win.index]));
       if (info) info.textContent = rows[win.index] ? opts.info(rows[win.index], win) : '';
     };
+    if (opts.roster) {
+      el.classList.add('roster');
+      const all = rows.slice();
+      const query = h('input', { type: 'search', placeholder: '姓名、城市或特技', 'aria-label': '搜尋武將' });
+      const status = h('select', { 'aria-label': '行動狀態' }, ['全部武將', '未行動', '已行動'].map(t => h('option', {}, t)));
+      const count = h('span', { class: 'dim', 'aria-live': 'polite' }, all.length + ' 人');
+      const filter = () => {
+        const q = query.value.trim();
+        rows = all.filter(({ g }) => [g.name, g.city, g.skill].some(v => (v || '').includes(q))
+          && (!status.selectedIndex || !!g.acted === (status.selectedIndex === 2)));
+        if (sort.col >= 0) rows.sort(compareRows);
+        win.index = 0; total = rows.length; scroller.scrollTop = 0;
+        count.textContent = total + ' 人';
+        render();
+      };
+      query.oninput = status.onchange = filter;
+      const clear = h('button', { onclick: () => { query.value = ''; status.selectedIndex = 0; filter(); } }, '清除');
+      const tools = h('div', { class: 'roster-tools', onkeydown: e => {
+        e.stopPropagation();
+        if (e.isComposing) return;
+        if (e.key === 'Escape') { e.preventDefault(); e.target.blur(); }
+        if (e.key === 'Enter' && e.target === query && total) { e.preventDefault(); query.blur(); choose(); }
+      } }, query, status, clear, count, h('small', {}, '點欄名排序'));
+      scroller.before(tools);
+    }
     // 滑鼠移入：只換醒目標示與側欄，不重建表格、不捲動（否則點擊會落空，要點兩次）
     const hover = () => {
       table.querySelectorAll('tr').forEach((tr, k) => { if (k) tr.classList.toggle('sel', k - 1 === win.index); });
@@ -7994,6 +8384,7 @@ function svg(g, color, mode, t) {
       onPick(r, win.index);
     };
     win.onKey = (e) => {
+      if (!total && e.key !== 'Escape') return false;
       if (e.key === 'ArrowDown') { win.index = (win.index + 1) % total; SND.cursor(); render(); }
       else if (e.key === 'ArrowUp') { win.index = (win.index - 1 + total) % total; SND.cursor(); render(); }
       else if (e.key === 'PageDown') { win.index = Math.min(total - 1, win.index + 8); render(); }
@@ -8096,6 +8487,7 @@ function svg(g, color, mode, t) {
 
   // ---------- 鍵盤 ----------
   document.addEventListener('keydown', (e) => {
+    if (e.isComposing || (e.target instanceof HTMLButtonElement && ['Enter', ' '].includes(e.key))) return;
     if (e.repeat && (e.key === 'Enter' || e.key === ' ')) return;
     if (battleKey) { if (battleKey(e)) e.preventDefault(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && advanceMsg()) { e.preventDefault(); return; }
@@ -8104,6 +8496,55 @@ function svg(g, color, mode, t) {
     if ((e.key === 'm' || e.key === 'M') && S && !stack.length && !e.ctrlKey && !e.metaKey) { toggleMsg(); e.preventDefault(); return; }
     if (rootKey && !busy && rootKey(e)) e.preventDefault();
   });
+
+  // 畫冊沿用遊戲的取圖方式，列傳與小頭像可同時比對。
+  function portraitBook() {
+    const roster = new Map();
+    for (const sc of TK.SCENARIOS || [TK.SCENARIO]) {
+      for (const g of sc.generals) {
+        if (TK.PORTRAIT_FILES['烽火_' + g.name]) roster.set(g.name, g);
+      }
+    }
+    const names = [...roster.keys()];
+    if (!names.length) return toast('沒有可比較的肖像');
+    let index = Math.max(0, names.indexOf('周瑜'));
+    const title = h('strong', { 'aria-live': 'polite' });
+    const pair = h('div', { class: 'book-pair' });
+    const list = h('div', { class: 'book-list' }, names.map((n, i) =>
+      h('button', { onclick: () => draw(i) }, n)));
+    const draw = i => {
+      index = (i + names.length) % names.length;
+      const g = roster.get(names[index]);
+      title.textContent = g.name;
+      [...list.children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === index)));
+      pair.replaceChildren(...['original', 'fenghuo'].map(style => {
+        const label = style === 'original' ? '原版' : '烽火版';
+        const button = h('button', { class: 'book-choice', 'aria-pressed': String(style === portraitSet),
+          onclick: () => {
+            portraitSet = style;
+            faceCache.clear();
+            const saved = store('qunxiong.portraitSet', style);
+            showTitle();
+            toast('已套用' + label + '肖像' + (saved ? '' : '（僅本次有效）'));
+          } },
+          h('img', { class: 'book-art', src: PT.art(g, 'full', style), alt: label + g.name }),
+          h('span', {}, h('img', { src: PT.art(g, 'head', style), alt: '' }),
+            (style === portraitSet ? '✓ ' : '') + label));
+        return button;
+      }));
+    };
+    const step = (delta, label) => h('button', { 'aria-label': label, onclick: () => draw(index + delta) }, delta < 0 ? '‹' : '›');
+    const el = h('div', { class: 'win book', role: 'dialog', 'aria-label': '武將畫冊' },
+      h('div', { class: 'book-head' }, step(-1, '上一位'), title, step(1, '下一位')),
+      pair, list, h('div', { class: 'book-note' }, '點圖套用整套肖像，其他武將沿用原版'));
+    draw(index);
+    pushWin({ el, onKey(e) {
+      if (e.key === 'Escape') popWin();
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') draw(index + (e.key === 'ArrowLeft' ? -1 : 1));
+      else return false;
+      return true;
+    } }, { center: true, shade: true });
+  }
 
   // ---------- 標題 ----------
   function showTitle() {
@@ -8122,6 +8563,7 @@ function svg(g, color, mode, t) {
       { label: '更多遊戲', hint: '楚漢・台灣・明末…', act: () => { location.href = '../games/preview/index.html'; } },
       { label: `音效：${SND.isMuted() ? '關' : '開'}`, act: () => { SND.toggle(); showTitle(); } },
       { label: `音樂：${TK.Music && TK.Music.isOn() ? '開' : '關'}`, act: () => { if (TK.Music) TK.Music.toggle(); showTitle(); } },
+      { label: '武將畫冊', hint: portraitSet === 'original' ? '原版' : '烽火版', act: portraitBook },
       { label: '聲音診斷', act: soundCheck },
     ];
     const m = makeMenu(items, (it) => it.act());
@@ -8321,6 +8763,8 @@ function svg(g, color, mode, t) {
 
   function enterGame() {
     holdStatus = false;
+    cityRoster = false;
+    setMobileView('all');
     closeAll();
     if (TK.Music) TK.Music.play('domestic');
     $('title').classList.add('hidden');
@@ -8330,7 +8774,10 @@ function svg(g, color, mode, t) {
     selected = cap ? cap.id : Object.keys(S.cities)[0];
     rootMenu = null;
     render();
-    rootKey = (e) => { if (e.key === 'e' || e.key === 'E') { endMonth(); return true; } return rootMenu && rootMenu.onKey(e); };
+    rootKey = (e) => {
+      if (e.key === 'e' || e.key === 'E') { endMonth(); return true; }
+      return $('cmd-win').offsetWidth && rootMenu && rootMenu.onKey(e);
+    };
   }
 
   // ---------- 主畫面繪製 ----------
@@ -8353,6 +8800,28 @@ function svg(g, color, mode, t) {
     if (S) render();
   }
   applyMsgPref();
+  // 手機可單看地圖或專心下令，總覽則同時保留兩區。
+  const views = h('nav', { class: 'mobile-views', 'aria-label': '切換畫面' },
+    [['all', '總覽'], ['map', '地圖'], ['cmd', '指令']].map(([key, label]) =>
+      h('button', { 'data-view': key, onclick: () => {
+        setMobileView(key);
+        document.body.scrollTop = 0;
+        renderMap();
+      } }, label)));
+  $('map-win').before(views);
+  function setMobileView(key) {
+    $('game').dataset.view = key;
+    for (const btn of views.children) btn.setAttribute('aria-pressed', String(btn.dataset.view === key));
+  }
+  let showRoads = store('qunxiong.roads') !== '0';
+  const roadBtn = h('button', { class: 'road-toggle', 'aria-pressed': String(showRoads), onclick: () => {
+    showRoads = !showRoads;
+    store('qunxiong.roads', showRoads ? '1' : '0');
+    roadBtn.setAttribute('aria-pressed', String(showRoads));
+    roadBtn.textContent = showRoads ? '隱藏道路' : '顯示道路';
+    renderMap();
+  } }, showRoads ? '隱藏道路' : '顯示道路');
+  $('map-win').append(roadBtn);
   // 訊息框右上角的「×」隱藏；隱藏後地圖左下角出現「訊息」按鈕可以叫回來
   $('msg-win').append(h('button', { class: 'msg-hide', title: '隱藏訊息框（M）', onclick: (e) => { e.stopPropagation(); toggleMsg(); } }, '×'));
   $('map-win').append(h('button', { class: 'msg-show', title: '顯示訊息框（M）', onclick: (e) => { e.stopPropagation(); toggleMsg(); } }, '訊息 ▴'));
@@ -8394,7 +8863,8 @@ function svg(g, color, mode, t) {
   }
 
   function renderMap(ghost) {
-    MV.render($('map'), ghost || S, { selected, hovered, targets: attackTargets(), blink, color, player: S.player });
+    if (!$('map').offsetWidth) return;
+    MV.render($('map'), ghost || S, { selected, hovered, targets: attackTargets(), blink, color, player: S.player, showRoads });
   }
 
   // ---------- 地圖動畫：行軍、城池易手 ----------
@@ -8494,6 +8964,17 @@ function svg(g, color, mode, t) {
     const free = E.generalsIn(S, c.id, (g) => g.status === 'free' && !g.hidden);
     const pris = E.generalsIn(S, c.id, (g) => g.status === 'prisoner');
     const gov = c.owner ? E.governorOf(S, c) : null;
+    const idle = gens.filter(g => !g.acted).length;
+    const tabs = h('div', { class: 'city-tabs' },
+      ['城況', '武將 ' + gens.length].map((title, i) => h('button', {
+        'aria-pressed': String(cityRoster === !!i), onclick: () => { cityRoster = !!i; renderCity(); },
+      }, title)),
+      mine ? h('span', { class: idle ? 'green' : 'dim' }, '未行動 ' + idle + ' 人') : null);
+    const officers = !gens.length ? h('div', { class: 'dim' }, '無人駐守')
+      : cityRoster ? h('div', { class: 'gcards' }, gens.map(g => genCard(g, mine)))
+      : h('div', { class: 'officer-strip' }, gens.map(g =>
+        h('button', { title: g.name, class: mine && g.acted ? 'acted' : '', onclick: () => generalDetail(g) },
+          face(g, 'head', 0, 0, 'mini'), g.name)));
     const bar = ([k, label, max, col]) => h('div', { class: 'cbar' },
       svgNode(TK.Icons.icon(k)), h('span', { class: 'lbl' }, label),
       h('span', { class: 'track' }, h('i', { style: `width:${Math.min(100, 100 * c[k] / max)}%;background:${col}` })),
@@ -8508,12 +8989,11 @@ function svg(g, color, mode, t) {
         res('troops', '兵', mine ? h('span', { title: '可養兵力上限（人口的 12%）' }, fmtW(c.troops), h('small', { class: 'dim' }, `／${fmtW(E.troopCap(c))}`)) : fmtW(c.troops)),
         res('pop', '人口', fmtW(c.pop))),
       h('div', { class: 'mixrow' }, UK.map((k) => h('span', { class: 'mixchip' }, svgNode(TK.Icons.unit(k, color(c.owner))), E.UNITS[k].short, h('b', {}, fmtW(mix[k]))))),
-      h('div', { class: 'cbars' }, CITY_BARS.map(bar)),
-      h('div', { class: 'sec' }, `麾下武將（${gens.length}）`),
-      gens.length ? h('div', { class: 'gcards' }, gens.map((g) => genCard(g, mine))) : h('div', { class: 'dim', style: 'padding:4px 2px' }, '無人駐守'),
+      tabs, h('div', { class: 'city-body' },
+      cityRoster ? null : h('div', { class: 'cbars' }, CITY_BARS.map(bar)), officers,
       ...(free.length || pris.length ? [h('div', { class: 'sec' }, '城中人物'),
         h('div', { class: 'others' }, ...free.map((g) => h('span', { class: 'ochip', onclick: () => generalDetail(g) }, face(g, 'head', 0, 0, 'mini'), g.name, h('small', {}, '在野'))),
-          ...pris.map((g) => h('span', { class: 'ochip pris', onclick: () => generalDetail(g) }, face(g, 'head', 0, 0, 'mini'), g.name, h('small', {}, '俘虜'))))] : []));
+          ...pris.map((g) => h('span', { class: 'ochip pris', onclick: () => generalDetail(g) }, face(g, 'head', 0, 0, 'mini'), g.name, h('small', {}, '俘虜'))))] : [])));
   }
 
   // 武將卡片：頭像、身分、能力長條（1～100）、兵種適性；點一下看詳細
@@ -8569,12 +9049,26 @@ function svg(g, color, mode, t) {
     items.push({ label: '外交', off: busy || !!S.over, act: diplomacyFlow });
     items.push({ label: '情報', act: () => infoMenu(c) });
     items.push({ label: '系統', act: systemMenu });
-    const keep = rootMenu ? rootMenu.index : 0;
-    rootMenu = makeMenu(items, (it) => it.act(), { cols: 5 });
-    rootMenu.index = Math.min(keep, items.length - 1);
+    const groups = [
+      ['內政', '開墾', '商業', '巡察', '築城', '交易'],
+      ['軍事', '徵兵', '訓練', '出征', '移動', '犒賞'],
+      ['人事', '搜索', '登用', '挖角', '賞賜', '任命'],
+      ['政務', '俘虜', '霸業', '外交', '情報', '系統'],
+    ];
+    const lineup = groups.flatMap(([group, ...labels]) => {
+      const row = labels.map(label => items.find(it => it.label === label)).filter(Boolean);
+      if (row.length) row[0].group = group;
+      return row;
+    });
+    for (const it of items) if (!lineup.includes(it)) lineup.push(it);
+    const keep = rootMenu && rootMenu.items[rootMenu.index]?.label;
+    rootMenu = makeMenu(lineup, (it) => it.act(), { cols: Math.min(5, lineup.length) });
+    const retained = lineup.findIndex(it => it.label === keep);
+    if (retained >= 0) rootMenu.index = retained;
     rootMenu.ul.classList.add('tiles');
     rootMenu.render();
-    $('cmd-win').replaceChildren(h('h3', {}, mine ? `${c.name}・指令` : `${c ? c.name : ''}・他國城市`), rootMenu.ul);
+    $('cmd-win').replaceChildren(h('h3', {}, c.name + '・' + (mine ? '指令' : c.owner ? E.factionName(S, c.owner) : '空城'),
+      mine ? h('button', { class: 'delegate-link', disabled: busy, onclick: () => delegateFlow(c) }, c.delegate ? '委任中' : '委任管理') : null), rootMenu.ul);
     const et = document.querySelector('#status .endturn');
     if (et) et.disabled = busy || !!S.over;
   }
@@ -8880,6 +9374,15 @@ function svg(g, color, mode, t) {
         setAll(true, back); say(null, back.length ? `已委任 ${back.map((x) => x.name).join('、')}。` : '目前沒有不與敵接壤的後方城市。');
       } },
       { label: '全部收回', act: () => { setAll(false, E.citiesOf(S, S.player)); say(null, '所有城市改由主公親自下令。'); } },
+      ...[true, false].map(on => {
+        const cities = E.citiesOf(S, S.player).filter(x => !!x.delegate !== on);
+        const label = on ? '批次委任' : '批次收回';
+        return { label, hint: cities.length + ' 城可選', off: !cities.length, why: '沒有符合條件的城市。', act: () =>
+          tableWin(label, ['城市', '太守', '未行動', '兵力'].map(label => ({ label })),
+            cities.map(x => ({ city: x, cells: [x.name, E.governorOf(S, x)?.name || '空缺', E.officers(S, x.id).filter(g => !g.acted).length, fmtW(x.troops)] })),
+            picked => { setAll(on, picked.map(r => r.city)); toast(label + '完成，共 ' + picked.length + ' 城'); },
+            { center: true, width: 660, multi: true, maxH: 420 }) };
+      }),
     ], null, { x: 620, y: 300, width: 340 });
   }
 
@@ -9030,7 +9533,7 @@ function svg(g, color, mode, t) {
         h('div', { class: 'stats' }, stat('統率', g.lead), stat('武力', g.war), stat('智略', g.int), stat('政務', g.pol), stat('魅力', g.cha), g.status === 'active' && !g.ruler ? stat('忠誠', g.loyalty) : null),
         h('div', { class: 'apt' }, UK.map((k) => h('span', {}, `${E.UNITS[k].name}`, h('b', { class: `g-${E.aptitude(g, k)}` }, E.aptitude(g, k))))),
         g.skill ? h('div', { class: 'skill-line' }, h('b', {}, `特技・${g.skill}`), '　', E.skillDesc(g.skill)) : null,
-        bioBlock(g))), { x: 220, y: 140, width: 760 });
+        bioBlock(g))), { center: true, width: 760 });
   }
 
   // 列傳（js/bios.js）
@@ -9052,7 +9555,7 @@ function svg(g, color, mode, t) {
   function allGenerals() {
     const list = Object.values(S.generals).filter((g) => g.faction === S.player && g.status === 'active')
       .sort((a, b) => (a.city > b.city ? 1 : a.city < b.city ? -1 : b.lead - a.lead));
-    tableWin('我方武將', genCols(null, ['所在', '槍', '騎', '弩']), genRows(list, { extra: (g) => [g.city, ...UK.map((k) => E.aptitude(g, k))] }), (r) => generalDetail(r.g), { width: 1040, x: 120, maxH: 540 });
+    tableWin('我方武將', genCols(null, ['所在', '槍', '騎', '弩', '行動']), genRows(list, { extra: (g) => [g.city, ...UK.map((k) => E.aptitude(g, k)), g.acted ? '已行動' : '未行動'] }), (r) => generalDetail(r.g), { width: 1040, center: true, maxH: 520, roster: true });
   }
 
   function myCities() {
@@ -9087,6 +9590,7 @@ function svg(g, color, mode, t) {
       { label: '讀檔', act: () => slotMenu(false) },
       { label: `音效：${SND.isMuted() ? '關' : '開'}`, act: () => { SND.toggle(); popWin(); } },
       { label: `音樂：${TK.Music && TK.Music.isOn() ? '開' : '關'}`, act: () => { if (TK.Music) TK.Music.toggle(); popWin(); systemMenu(); } },
+      { label: `地圖配樂：${TK.Music.mapTheme()}`, act: () => { TK.Music.switchMapTheme(); popWin(); systemMenu(); } },
       ...(TK.Voice && TK.Voice.available() ? [{ label: `事件語音：${TK.Voice.isOn() ? '開' : '關'}`, act: () => { TK.Voice.toggle(); popWin(); systemMenu(); } }] : []),
       { label: `其他勢力的劇情：${evFull() ? '完整演出' : '只看摘要'}`, hint: '與我軍無關的歷史事件', act: () => { store(EVFULL_KEY, evFull() ? '0' : '1'); popWin(); systemMenu(); } },
       { label: '聲音診斷', hint: '沒有聲音時用', act: soundCheck },
@@ -9588,6 +10092,7 @@ function svg(g, color, mode, t) {
   function playBattle(r, live) {
     return new Promise((resolve) => {
       closeAll();
+      $('toast')?.classList.remove('show');
       if (TK.Music) TK.Music.play('battle');
       const aCol = color(r.atk.faction), dCol = color(r.def.faction);
       const side = (info, right) => {
@@ -9650,13 +10155,15 @@ function svg(g, color, mode, t) {
       // 快轉鈕：演出中按下直接打完；打完後變成「繼續」，按下回到地圖（手機沒有 Esc，一定要有按鈕）
       const ffBtn = h('button', { class: 'btn-ff', onclick: (e) => { e.stopPropagation(); if (done) close(); else finish(); } }, '快轉 ▶▶');
       const ffHint = h('span', { class: 'dim' }, 'Esc：快轉　');
-      const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${r.city || ''}攻防戰`), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl, duelEl,
+      const roundLabel = h('span', { class: 'round-label' }, '整軍');
+      const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${r.city || ''}攻防戰`, roundLabel), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl, duelEl,
         h('div', { class: 'info bskip' }, ffHint, ffBtn));
       const shade = h('div', { class: 'shade' });
       $('layer').append(shade, box);
       // 點戰場不會快轉（容易誤觸）；快轉只能按「快轉」或 Esc
 
       const apply = (f) => {
+        if (f.round) roundLabel.textContent = '第 ' + f.round + ' 回合';
         const setSide = (U, cur, init, ui) => {
           const alive = init > 0 ? Math.ceil(U.n * cur / init) : 0;
           U.units.forEach((u, i) => {
@@ -9751,6 +10258,7 @@ function svg(g, color, mode, t) {
       const runPhase = (order) => {
         awaiting = false;
         orderBar.classList.add('hidden');
+        box.scrollTop = 0;
         SND.ok();
         // 單挑只打單挑與第一回合，之後再請玩家下令（不會一路自動打完）
         const rounds = order === 'duel' ? 1 : TK.TUNING.battle.phaseRounds;
@@ -9763,7 +10271,7 @@ function svg(g, color, mode, t) {
       };
       const showOrders = () => {
         awaiting = true;
-        const A0 = live.A0, cur = live.A.troops, foe = live.D.troops;
+        roundLabel.textContent = '第 ' + (live.round + 1) + ' 回合';
         const opts = ['normal', 'assault', 'hold', 'scheme', ...(live.round === 0 && live.canDuel ? ['duel'] : []), 'retreat'];
         // 良機：這一段若出現火攻或伏兵的機會，多一個醒目的按鈕（不用就錯過了）
         offer = E.battleOffer(S, live);
@@ -9772,15 +10280,16 @@ function svg(g, color, mode, t) {
           onclick: (e) => { e.stopPropagation(); runPhase(offer.type); },
         }, h('b', {}, `${{ fire: '🔥', flood: '🌊' }[offer.type] || '⚔'} ${offer.label}（${offer.who}）`), h('small', {}, `良機！成功率約 ${Math.round(offer.hit * 100)}%・按 7`)) : null;
         orderBar.replaceChildren(
-          h('div', { class: 'otitle' }, live.round === 0 ? '開戰！請下令' : `第 ${live.round} 回合　我軍 ${fmt(cur)}（${Math.round(100 * cur / A0)}%）・敵軍 ${fmt(foe)}`,
+          h('div', { class: 'otitle' }, '請下令',
             offer ? h('span', { class: 'ochance' }, { fire: `　${offer.who}察覺風向有利，可以火攻！`, flood: `　${offer.who}見江水暴漲、敵軍屯於低地，可以決堤水攻！` }[offer.type] || `　${offer.who}發現一處隱蔽山谷，可以設伏！`) : null),
           ...(offerBtn ? [offerBtn] : []),
           h('div', { class: 'obtns' }, ...opts.map((k) => h('button', {
             class: 'obtn o-' + k, title: E.ORDERS[k].desc,
             onclick: (e) => { e.stopPropagation(); runPhase(k); },
-          }, h('b', {}, k === 'duel' ? `${E.ORDERS[k].label}（${live.ahero.name}）` : E.ORDERS[k].label), h('small', {}, E.ORDERS[k].desc)))),
+          }, h('b', {}, h('kbd', {}, ['normal', 'assault', 'hold', 'scheme', 'duel', 'retreat'].indexOf(k) + 1), k === 'duel' ? `${E.ORDERS[k].label}（${live.ahero.name}）` : E.ORDERS[k].label), h('small', {}, E.ORDERS[k].desc)))),
           h('button', { class: 'oauto', onclick: (e) => { e.stopPropagation(); finish(); } }, '快轉 ▶▶（交給部將自動打完）'));
         orderBar.classList.remove('hidden');
+        box.scrollTop = 0;
       };
       let closed = false;
       const close = () => {
@@ -9801,6 +10310,8 @@ function svg(g, color, mode, t) {
         orderBar.classList.add('hidden');
         if (live) { while (!live.result) E.battleRound(S, live, 'normal'); endLive(); }
         apply(r.frames[r.frames.length - 1]);
+        roundLabel.textContent = '戰報';
+        box.scrollTop = 0;
         const me = S.player, atkWon = r.result === 'win';
         let text, good = true;
         if (r.atk.faction === me) { text = atkWon ? '勝利' : r.retreated ? '撤退' : '敗退'; good = atkWon; }
@@ -9862,6 +10373,7 @@ function svg(g, color, mode, t) {
         timer = setTimeout(step, delay);
       };
       battleKey = (e) => {
+        if (e.key === 'Escape') { finish(); return true; }
         if (awaiting) {
           const keys = { 1: 'normal', 2: 'assault', 3: 'hold', 4: 'scheme', 5: 'duel', 6: 'retreat' };
           if (e.key === '7' && offer) { runPhase(offer.type); return true; }
@@ -9869,7 +10381,6 @@ function svg(g, color, mode, t) {
           if (e.key === 'Enter' || e.key === ' ') { runPhase('normal'); return true; }
           return false;
         }
-        if (e.key === 'Escape') { finish(); return true; }
         return e.key === 'Enter' || e.key === ' '; // 演出中按 Enter 不快轉，以免連按誤觸
       };
       apply(r.frames[0]);
@@ -9929,6 +10440,6 @@ function svg(g, color, mode, t) {
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
-<style>@keyframes pvfade{to{opacity:0;visibility:hidden}}</style><div style="position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:9999;padding:1px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:11px;opacity:.85;pointer-events:none;animation:pvfade .8s 6s forwards">預覽版 2026/12/14 20:10</div>
+<style>@keyframes pvfade{to{opacity:0;visibility:hidden}}</style><div style="position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:9999;padding:1px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:11px;opacity:.85;pointer-events:none;animation:pvfade .8s 6s forwards">預覽版 2026/12/18 00:10</div>
 </body>
 </html>

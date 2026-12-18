@@ -1113,6 +1113,9 @@ test('漢中之戰：定軍山斬夏侯淵 → 空營計 → 雞肋（楊修死�
 
 test('列傳：每一篇都對應到劇本中的武將，且欄位完整', () => {
   const names = new Set();
+  for (const sc of TK.SCENARIOS) for (const f of sc.factions) {
+    assert(TK.BIOS[f.ruler], `${sc.title} 的君主 ${f.ruler} 缺少列傳`);
+  }
   for (const sc of TK.SCENARIOS) for (const g of sc.generals || []) names.add(g.name);
   for (const [n, b] of Object.entries(TK.BIOS)) {
     assert(names.has(n), `列傳 ${n} 不在任何劇本`);

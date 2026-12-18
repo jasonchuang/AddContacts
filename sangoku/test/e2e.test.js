@@ -13,7 +13,7 @@ const SHOTS = path.join(__dirname, 'e2e-shots');
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // ---------- 靜態檔案伺服器（模擬 GitHub Pages） ----------
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
 function serve() {
   return new Promise((resolve) => {
     const srv = http.createServer((req, res) => {
@@ -24,7 +24,7 @@ function serve() {
       res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
       fs.createReadStream(f).pipe(res);
     });
-    srv.listen(0, () => resolve(srv));
+    srv.listen(0, '127.0.0.1', () => resolve(srv));
   });
 }
 
@@ -47,8 +47,8 @@ async function open(browser, base, mobile) {
   return { ctx, p };
 }
 // 新遊戲：第一個劇本（190）、指定勢力、自由模式、中等難度，按到可以下指令為止
-async function newGame(p, faction) {
-  await ui.setup(p, faction, '自由模式');
+async function newGame(p, faction, scenario) {
+  await ui.setup(p, faction, '自由模式', scenario);
   for (let i = 0; i < 60; i++) {
     if (await p.$('#cmd-win li:has-text("開墾"):not(.off)') && !(await p.$('.scene'))) return;
     await p.keyboard.press('Enter');
@@ -110,6 +110,138 @@ test('開新局：標題畫面不下載頭像，開局後可以下指令，沒�
   await shot(p, '01-開局');
   assert(!p.errors.length, p.errors.join('\n'));
   await ctx.close();
+});
+
+test('大地圖：桌機與手機都能點選城樓和名牌，切換配樂後重開仍記住選擇', async (b, base) => {
+  for (const mobile of [false, true]) {
+    const { ctx, p } = await open(b, base, mobile);
+    await newGame(p, '劉備軍');
+    assert(await p.evaluate(() => document.body.classList.contains('mobile')) === mobile, '版面不符');
+    if (mobile) await shot(p, '01m-大地圖');
+    const misses = await p.evaluate(() => {
+      const map = document.querySelector('#map'), state = TK.UI.state();
+      return Object.values(state.cities).filter(c => [0, 35].some(dy => {
+        const pos = TK.MapView.toScreen(map, c.x, c.y + dy);
+        return TK.MapView.cityAt(state, map, ...pos) !== c.id;
+      })).map(c => c.id);
+    });
+    assert(!misses.length, '城樓或名牌無法點選：' + misses.join('、'));
+    for (const name of ['北海', '平原']) {
+      const point = await p.evaluate(n => {
+        const c = TK.UI.state().cities[n];
+        return TK.MapView.toScreen(document.querySelector('#map'), c.x, c.y + 30);
+      }, name);
+      if (mobile) await p.touchscreen.tap(...point);
+      else await p.mouse.click(...point);
+      assert(await p.textContent('#city-win .city-head .name') === name, '選城失敗：' + name);
+    }
+    await ui.cmd(p, '系統');
+    await p.click('#layer li:has-text("地圖配樂：江山入畫")', { timeout: 3000 });
+    await p.waitForSelector('#layer li:has-text("地圖配樂：原版")', { timeout: 3000 });
+    await p.reload();
+    assert(await p.evaluate(() => TK.Music.mapTheme()) === '原版', '未記住配樂');
+    assert(!p.errors.length, p.errors.join('\n'));
+    await ctx.close();
+  }
+});
+
+test('城市管理：切換畫面、搜尋未行動武將、勾選多城委任及收回', async (b, base) => {
+  for (const mobile of [false, true]) {
+    const { ctx, p } = await open(b, base, mobile);
+    try {
+      await newGame(p, '曹操軍', '宛城之戰');
+      await p.click('.road-toggle');
+      assert(await p.textContent('.road-toggle') === '顯示道路', '道路未隱藏');
+      if (mobile) {
+        await p.click('button[data-view=map]');
+        assert(!await p.isVisible('#cmd-win'), '地圖模式仍顯示指令');
+        await p.click('button[data-view=cmd]');
+        assert(!await p.isVisible('#map-win'), '指令模式仍顯示地圖');
+      }
+      await p.click('.city-tabs button:has-text("武將")');
+      assert(await p.isVisible('.gcard'), '沒有切換到武將卡片');
+      await ui.cmd(p, '情報', '我方武將');
+      await p.fill('.roster-tools input', '不存在');
+      assert(await p.isVisible('.empty-list'), '無結果時缺少提示');
+      await p.fill('.roster-tools input', '許昌');
+      await p.selectOption('.roster-tools select', { label: '未行動' });
+      await p.click('.roster th:nth-child(3)');
+      const rows = await p.$$eval('.roster tr:has(td)', trs => trs.map(tr => [...tr.cells].map(td => td.textContent)));
+      assert(rows.length > 1 && rows.every((r, i) => r[7] === '許昌' && r[11] === '未行動' && (!i || +r[2] <= +rows[i-1][2])), '武將篩選或排序錯誤');
+      await p.fill('.roster-tools input', '曹操');
+      await p.keyboard.press('Enter');
+      await p.waitForSelector('.detail');
+      for (let i = 0; i < 3; i++) await p.keyboard.press('Escape');
+      for (const label of ['批次委任', '批次收回']) {
+        await p.click('.delegate-link');
+        await p.click(`.win.pop li:has-text("${label}")`);
+        await p.click('.win.pop:last-child tr:nth-child(2)');
+        await p.click('.win.pop:last-child tr:nth-child(3)');
+        await p.click('.win-foot .act.primary');
+        const n = await p.evaluate(() => Object.values(TK.UI.state().cities).filter(c => c.delegate).length);
+        assert(n === (label === '批次委任' ? 2 : 0), label + '城數錯誤');
+      }
+      assert(!p.errors.length, p.errors.join('\n'));
+    } finally { await ctx.close(); }
+  }
+});
+
+test('太史慈列傳：宛城之戰能從孫策軍的武將情報看到生平與演義', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await newGame(p, '孫策軍', '宛城之戰');
+  await openGeneral(p, '太史慈');
+  const bio = await p.textContent('.detail .bio', { timeout: 3000 });
+  assert(['字子義', '東萊郡黃縣', '都昌', '演義'].every(t => bio.includes(t)), '太史慈列傳不完整');
+  await p.waitForFunction(() => document.querySelector('.detail img.face')?.naturalWidth > 0, null, { timeout: 3000 });
+  assert(await p.$eval('.detail .bio', el => el.getBoundingClientRect().bottom <= innerHeight), '列傳超出視窗');
+  await shot(p, '02b-太史慈列傳');
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
+test('武將畫冊：桌機與手機能比對肖像、切換版本，重開後沿用選擇', async (b, base) => {
+  const names = Object.keys(require('../art/fenghuo.json'));
+  for (const mobile of [false, true]) {
+    const { ctx, p } = await open(b, base, mobile);
+    try {
+      const album = p.locator('.title-menu li:has-text("武將畫冊")');
+      await album.click();
+      const tabs = p.locator('.book-list button');
+      assert(await tabs.count() === names.length, '畫冊名單不完整');
+      for (const name of ['周瑜', ...names.filter(n => n !== '周瑜')]) {
+        await tabs.filter({ hasText: name }).click();
+        const valid = await p.locator('.book').evaluate(async (el, who) => {
+          const imgs = [...el.querySelectorAll('.book-choice img')];
+          await Promise.all(imgs.map(i => i.decode()));
+          const box = el.getBoundingClientRect();
+          return box.left >= 0 && box.right <= innerWidth + 1 && el.scrollWidth <= el.clientWidth + 1 &&
+            el.querySelector('strong').textContent === who && imgs.length === 4 &&
+            imgs[2].naturalWidth === 480 && imgs[2].naturalHeight === 600 &&
+            imgs[3].naturalWidth === 256 && imgs[3].naturalHeight === 256 &&
+            imgs[2].src !== imgs[0].src && imgs[3].src !== imgs[1].src;
+        }, name);
+        assert(valid, name + ' 的畫冊排版或圖檔有誤');
+        if (name === '周瑜') await shot(p, mobile ? 'book-mobile' : 'book');
+      }
+      await p.keyboard.press('Escape');
+      assert(await p.locator('.book').count() === 0, '無法退出畫冊');
+      for (const style of ['原版', '烽火版']) {
+        await album.click();
+        await p.locator('.book-choice').filter({ hasText: style }).click();
+        await p.reload();
+        assert((await album.innerText()).includes(style), '未記住' + style);
+        await p.click('.title-menu li:has-text("新遊戲")');
+        await p.click('.scard:has-text("群雄割據")');
+        const src = await p.locator('.fcard:has-text("劉備軍") img.fc-face').evaluate(async img => {
+          await img.decode();
+          return decodeURIComponent(img.getAttribute('src')).split('?')[0];
+        });
+        assert(src.endsWith(style === '原版' ? '/劉備_head.jpg' : '/烽火_劉備_head.webp'), '選將圖未切換');
+        await p.reload();
+      }
+      assert(!p.errors.length, p.errors.join('\n'));
+    } finally { await ctx.close(); }
+  }
 });
 
 test('武將列傳：關羽的詳細畫面有列傳與立繪', async (b, base) => {
@@ -607,6 +739,8 @@ test('試玩回報（#27）：197 曹操攻宛，單挑後仍可下令、兵種�
     p.evaluate(() => { TK.UI.testBattle('許昌', '宛', ['曹操', '許褚'], 15600); });
     await p.waitForSelector('.orders:not(.hidden)', { timeout: 15000 });
     // 兵種數合計＝總兵數
+    await shot(p, mobile ? '20m-軍令' : '20-軍令');
+    assert(await p.evaluate(() => document.querySelector('.orders').getBoundingClientRect().top >= document.querySelector('.battlefield').getBoundingClientRect().bottom), '軍令遮住戰場');
     const sums = await p.evaluate(() => [...document.querySelectorAll('.win.battle .side')].map((sd) => {
       const n = (t) => { const m = t.replace(/,/g, '').match(/([\d.]+)(萬)?/); return m ? Math.round(parseFloat(m[1]) * (m[2] ? 10000 : 1)) : 0; };
       const parts = [...sd.querySelectorAll('.mixline .chip')].reduce((a, c) => a + n(c.textContent), 0);
@@ -644,12 +778,12 @@ test('試玩回報（#27）：197 曹操攻宛，單挑後仍可下令、兵種�
 
 (async () => {
   const srv = await serve();
-  const base = `http://localhost:${srv.address().port}`;
+  const base = `http://127.0.0.1:${srv.address().port}`;
   if (!fs.existsSync(path.join(repo, PAGE.replace(/^\//, ''), PAGE.endsWith('/') ? 'index.html' : ''))) {
     console.error(`找不到 ${PAGE}，請先執行 node sangoku/build.js`);
     process.exit(1);
   }
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(fs.existsSync(chromium.executablePath()) ? {} : { channel: 'chrome' });
   let failed = 0;
   for (const t of tests) {
     const t0 = Date.now();

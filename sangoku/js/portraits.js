@@ -426,9 +426,13 @@
     if (c === '軍師' || c === '文官' || (g.war < 60 && g.int + g.pol > g.lead + g.war)) return '文官';
     return '武將';
   }
-  function art(g, mode) {
+  function art(g, mode, set = 'fenghuo') {
     const files = TK.PORTRAIT_FILES || {};
     const pick = (name) => (mode === 'head' && files[name + '_head']) || files[name] || null;
+    if (set === 'fenghuo') {
+      const image = pick('烽火_' + g.name);
+      if (image) return image;
+    }
     return pick(g.name) || pick('_通用' + genericKind(g));
   }
 

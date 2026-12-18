@@ -500,9 +500,8 @@ body.mobile .win-foot .act { font-size: 17px; white-space: nowrap; padding: 0 8p
 #city-win .mixrow { display: flex; gap: 12px; }
 
 /* ---------- 戰鬥指令列 ---------- */
-.battle .orders { position: absolute; left: 20px; right: 20px; bottom: 66px; z-index: 6; box-sizing: border-box; max-width: calc(100% - 40px); padding: 12px 14px; border-radius: 10px; background: rgba(248,241,223,.97); border: 2px solid var(--red); box-shadow: 0 8px 26px rgba(0,0,0,.3); animation: orders-in .25s ease-out both; }
+.battle .orders { margin-top: 8px; padding: 8px 12px; border-radius: 10px; border: 1px solid #b08a59; background: #ede0c5; }
 /* 下令列從下方滑入（不用放大的 pop，放大時會撐出橫向捲軸） */
-@keyframes orders-in { from { transform: translateY(16px); opacity: 0 } to { transform: none; opacity: 1 } }
 .battle .orders .otitle { font-family: Kai, Body; font-size: 22px; color: var(--red); margin-bottom: 8px; }
 .battle .orders .obtns { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .battle .orders .obtn { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; overflow-wrap: anywhere; padding: 8px 6px; border: 1px solid var(--line); border-radius: 8px; background: #fbf6ea; cursor: pointer; font: inherit; color: var(--ink); }
@@ -524,7 +523,6 @@ body.mobile .win-foot .act { font-size: 17px; white-space: nowrap; padding: 0 8p
 .battle .orders .o-assault b { color: #c0392b; } .battle .orders .o-hold b { color: #2f6db0; } .battle .orders .o-scheme b { color: #7b4fb0; }
 .battle .orders .o-duel b { color: #c97a10; } .battle .orders .o-retreat b { color: #5a5a5a; }
 .battle .orders .oauto { margin-top: 8px; width: 100%; height: 34px; border: 0; background: transparent; color: var(--dim); font: inherit; cursor: pointer; text-decoration: underline; }
-body.mobile .battle .orders { left: 6px; right: 6px; bottom: 6px; padding: 8px; position: fixed; max-width: calc(100vw - 12px); }
 body.mobile .battle .orders .otitle { font-size: 16px; }
 body.mobile .battle .orders .obtns { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 body.mobile .battle .orders .obtn b { font-size: 18px; }
@@ -935,3 +933,136 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
   opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* 武將畫冊 */
+.title-menu { gap: 7px; }
+body.mobile #title { min-height: max(620px, 100dvh); }
+#layer .win.book { width: 666px; padding: 17px 28px 15px; background: #f6efdd; color: #39291f; text-align: center; }
+.book button { cursor: pointer; font: inherit; color: inherit; border: 0; background: none; padding: 0; }
+.book .book-head { display: flex; align-items: center; justify-content: center; gap: 22px; font: 32px/48px Kai, Body; margin-bottom: 9px; }
+.book-head strong { letter-spacing: .14em; padding-left: .14em; }
+.book-head button { width: 44px; font: 32px/40px serif; color: var(--red); }
+.book-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.book .book-choice { border: 1px solid #ab9273; background: #fff9ed; border-radius: 6px; overflow: hidden; min-width: 0; }
+.book .book-choice[aria-pressed=true] { border-color: #992c1c; box-shadow: 0 0 0 2px #992c1c; }
+.book-art { display: block; width: 100%; aspect-ratio: 4/5; }
+.book-choice span { display: flex; align-items: center; justify-content: center; padding: 7px 0; gap: 10px; font: bold 20px Kai, Body; }
+.book-choice span img { width: 46px; height: 46px; border-radius: 50%; }
+.book-list { display: grid; grid-template-columns: repeat(7,1fr); gap: 6px; margin: 18px 0 10px; }
+.book-list button { font: 17px/36px Body; border: 1px solid #bba889; border-radius: 4px; }
+.book-list button[aria-pressed=true], .book-choice[aria-pressed=true] span { background: #992c1c; color: #fff9ed; }
+.book-note { font: 15px/22px Body; color: #675240; }
+.book button:focus-visible, .book button:hover { outline: 2px solid #b58a43; outline-offset: 1px; }
+body.mobile #layer .win.book { width: min(94vw, 520px); padding: 12px; max-height: 94dvh; overflow-y: auto; }
+body.mobile .book-pair { gap: 10px; }
+body.mobile .book-choice span { font-size: 16px; gap: 5px; }
+body.mobile .book-choice span img { width: 32px; height: 32px; }
+body.mobile .book-list { grid-template-columns: repeat(4,1fr); gap: 5px; }
+body.mobile .book-list button { font-size: 15px; }
+body.mobile .book-note { font-size: 13px; }
+.book > .win-x { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; font-size: 21px; color: #795f46; border-radius: 50%; }
+.book .book-head::before { content: '武將畫冊'; position: absolute; left: 22px; font: 18px Kai, Body; color: #8f3025; letter-spacing: .12em; }
+body.mobile .book .book-head::before { display: none; }
+body.mobile .book .book-head { gap: 6px; font-size: 26px; }
+
+/* 城況與武將共用資源摘要，只捲動分頁內容。 */
+#city-win { display: flex; flex-direction: column; overflow: hidden; }
+.city-tabs, .mobile-views { display: flex; align-items: center; gap: 6px; }
+.city-tabs { border-bottom: 1px solid #cbb894; margin: 2px 0 10px; padding-bottom: 6px; }
+.city-tabs span { margin-left: auto; font-size: 14px; }
+.city-tabs button, .mobile-views button, .delegate-link, .roster-tools button, .road-toggle {
+  font: inherit; font-size: 15px; line-height: 22px; border-radius: 6px; border: 1px solid #cfba93;
+  background: #fffaed; color: #67472d; padding: 4px 14px; cursor: pointer;
+}
+.city-tabs button[aria-pressed=true], .mobile-views button[aria-pressed=true] { background: #873622; border-color: #81321e; color: #fff9e6; }
+.city-body { min-height: 0; overflow-y: auto; padding: 0 2px 4px; }
+.city-body .cbar { line-height: 24px; }
+.officer-strip { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 5px; margin-top: 10px; }
+.officer-strip button { display: grid; justify-items: center; gap: 4px; border: 0; background: transparent; font: 15px/20px Kai, Body; color: var(--ink); cursor: pointer; }
+.officer-strip button:hover { color: var(--red); }
+.officer-strip .acted { opacity: .55; }
+.officer-strip .face { height: 42px; width: 42px; border-radius: 50%; }
+.delegate-link { margin-left: auto; padding: 2px 10px; font-size: 14px; }
+#cmd-win h3 { margin-bottom: 9px; }
+#cmd-win .tiles { padding-left: 39px; gap: 6px; }
+#cmd-win .tiles li { height: 49px; border-top: 1px solid #dacbb4; border-radius: 6px; }
+#cmd-win .tiles li[data-group]::before {
+  content: attr(data-group); position: absolute; display: grid; place-items: center;
+  left: -40px; width: 31px; height: 100%; border-radius: 5px; writing-mode: vertical-rl;
+  letter-spacing: 2px; font: 14px Body; background: #eee1c4; color: #705327; pointer-events: none;
+}
+#cmd-win .tiles li[data-group="內政"]::before { background: #dee8d5; color: #375b39; }
+#cmd-win .tiles li[data-group="軍事"]::before { background: #f3dcd1; color: #953b2b; }
+#cmd-win .tiles li[data-group="人事"]::before { background: #dce4ec; color: #405976; }
+#cmd-win .tiles li.off { opacity: 1; background: #f3ead8; color: #92836d; }
+#cmd-win .tiles li.off .mi { opacity: .45; filter: grayscale(.7); }
+#cmd-win .tiles li.sel { box-shadow: inset 0 0 0 1px #b15535; background: #fff1db; }
+#cmd-win .tiles li.sel.off { background: #f3ead8; }
+.road-toggle { position: absolute; bottom: 9px; left: 10px; background: #392e23e6; color: #fff2cd; padding: 3px 10px; font-size: 14px; }
+.mobile-views { display: none; }
+body.mobile .mobile-views { display: flex; order: 1; position: sticky; top: 0; z-index: 5; padding: 4px 6px; background: var(--paper); }
+body.mobile .mobile-views button { flex: 1; min-height: 36px; }
+body.mobile #game[data-view=cmd] #map-win, body.mobile #game[data-view=map] #cmd-win { display: none; }
+body.mobile #game #cmd-win h3 { display: flex; font-size: 16px; margin: 0 0 6px; }
+body.mobile #cmd-win .menu.tiles { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 4px; padding-left: 33px; }
+body.mobile #cmd-win .menu.tiles li { height: 49px; font-size: 14px; }
+body.mobile #cmd-win .tiles li[data-group]::before { left: -34px; width: 28px; }
+body.mobile #cmd-win .menu.tiles .mi { width: 22px; height: 22px; }
+body.mobile .city-body { overflow: visible; }
+body.mobile .city-head { flex-wrap: wrap; gap: 4px; }
+body.mobile .road-toggle { padding: 2px 6px; font-size: 12px; bottom: 4px; left: 4px; }
+body.mobile #city-win .mixrow { flex-wrap: wrap; }
+body.mobile .cres { font-size: 14px; gap: 3px; flex-wrap: wrap; }
+
+/* 武將名冊 */
+.roster-tools { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; }
+.roster-tools input, .roster-tools select { padding: 6px 10px; border: 1px solid #cbb894; border-radius: 6px; font: 16px/22px Body; color: var(--ink); background: #fffcf2; }
+.roster-tools input { width: 270px; min-width: 0; user-select: text; }
+.roster-tools small { margin-left: auto; color: var(--dim); }
+.roster .grid .empty-list { text-align: center; height: 90px; }
+body.mobile .roster-tools { flex-wrap: wrap; gap: 5px; }
+body.mobile .roster-tools input { flex: 1 0 44%; }
+body.mobile .roster-tools select, body.mobile .roster-tools button { padding: 6px; }
+body.mobile .win.pop.roster .tscroll { overflow-x: auto !important; }
+body.mobile .roster .grid tr > :first-child { position: sticky; left: 0; background: var(--panel); z-index: 2; }
+body.mobile .roster .grid tr.sel > :first-child { background: #f1dac6; }
+
+/* 下令與戰場各自佔一區，短螢幕可上下捲動。 */
+body:not(.mobile) .win.battle { top: 14px; height: 772px; padding: 14px 20px; }
+.win.battle .btitle { justify-content: center; letter-spacing: .12em; }
+.battle .round-label { font: 16px/24px Body; letter-spacing: 0; color: #fff3cd; background: #483424; padding: 1px 12px; border-radius: 6px; }
+.win.battle .top { grid-template-columns: 1fr 72px 1fr; }
+.win.battle .side { padding: 8px 12px; background: #fffaf0; border: 1px solid #dacbb4; border-radius: 8px; }
+.win.battle .side > div:last-child { min-width: 0; }
+.win.battle .troops { font-size: 34px; line-height: 36px; }
+body:not(.mobile) .win.battle .obtns { grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); }
+.win.battle .orders .otitle { font-size: 18px; line-height: 22px; margin-bottom: 6px; }
+.win.battle .orders .ochance { font: 15px Body; }
+.win.battle .orders .obtn { padding: 5px; }
+.win.battle .orders .obtn b { font-size: 18px; }
+.win.battle .orders kbd { font: 13px Body; color: #725235; padding: 0 5px; border: 1px solid #d5b991; border-radius: 4px; margin-right: 5px; }
+.win.battle .orders .oauto { margin: 4px 0 0; height: 26px; font-size: 15px; }
+.win.battle:has(.orders:not(.hidden)) .bevent { display: none; }
+.win.battle .bskip { position: absolute; top: 3px; right: 14px; margin: 0; }
+.win.battle .bskip .btn-ff.primary { background: var(--red); color: white; }
+body.mobile .win.battle .top { grid-template-columns: minmax(0,1fr) 22px minmax(0,1fr); }
+body.mobile .win.battle .btitle { justify-content: flex-start; font-size: 18px; letter-spacing: 0; gap: 5px; }
+body.mobile .win.battle .round-label { font-size: 13px; padding: 0 5px; }
+body.mobile .win.battle .bskip { right: 7px; top: 5px; }
+body.mobile .win.battle .bskip .dim, body.mobile .orders kbd { display: none; }
+body.mobile .win.battle .side { display: block; padding: 5px; }
+body.mobile .win.battle .side .face { float: left; width: 38px; height: 38px; margin-right: 4px; }
+body.mobile .win.battle .side.right .face { float: right; margin: 0 0 0 4px; }
+body.mobile .win.battle .side .dim { line-height: 17px; }
+body.mobile .win.battle .troops { font-size: 24px; line-height: 26px; }
+body.mobile .win.battle .mixline { clear: both; gap: 2px; }
+body.mobile .win.battle .orders { padding: 6px; }
+body.mobile .win.battle .orders .obtn b { font-size: 15px; }
+body.mobile .win.battle .orders .ochance { font-size: 13px; }
+body.mobile .win.battle .orders .o-chance { gap: 4px; }
+body.mobile .win.battle .orders .obtn small { font-size: 12px; line-height: 15px; }
+body.mobile .win.battle .battlefield { --ms: .45; }
+body.mobile .win.battle .battlefield .units { column-gap: 1px; }
+body.mobile .win.battle .orders .oauto { height: 36px; }
+body.mobile .win.battle .vs { font-size: 20px; }
+body.mobile .win.battle .orders { margin-bottom: env(safe-area-inset-bottom); }
