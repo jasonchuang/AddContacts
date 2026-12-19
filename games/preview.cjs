@@ -25,23 +25,16 @@ function replace(text, pattern, fn) {
   return text.replace(pattern, fn);
 }
 
-// 使用原遊戲內建的肖像繪製器。日後加入同名插畫時，仍然以插畫優先。
-function drawProfiles(TK, profiles) {
-  const files = TK.PORTRAIT_FILES;
-  for (const [name, {color, ...traits}] of Object.entries(profiles)) {
-    if (files[name]) continue;
-    const person = { name };
-    const style = { ...TK.Portrait.traits(person), ...traits };
-    // 讓內建肖像的冷灰底色接近遊戲的暖紙色。
-    const svg = TK.Anime.svg(person, color, 'full', style)
-      .replace('#eef2f8', '#fff2d9').replace('#b9c6d8', '#c4ac8c');
-    // 原本的小框會切到下巴。以同一張半身像取出較大的正方形。
-    const head = svg.replace('width="200" height="250" viewBox="0 0 200 250"',
-      'width="148" height="148" viewBox="26 24 148 148"');
-    const uri = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
-    files[name] = uri(svg);
-    files[name + '_head'] ||= uri(head);
+// 同一套肖像程式同時提供各分支及預覽站，嵌在人物資源清單之後。
+function portraits(html, game) {
+  const src = require('./portraits.cjs').source(game);
+  const marker = '/* portraits/looks.js */';
+  if (html.includes(marker)) {
+    return replace(html, /\/\* portraits\/looks\.js \*\/[\s\S]*?(?=<\/script>)/, () => marker + '\n' + src);
   }
+  html = html.replace(/\/\* 系列肖像 \*\/[\s\S]*?\/\* 肖像結束 \*\/\n/, '');
+  return replace(html, /\/\* portraits\/manifest.js \*\/\n[^\n]+\n/, block =>
+    block + '/* 系列肖像 */\n' + src + '/* 肖像結束 */\n');
 }
 
 const covers = { sanguo: 'scenes/chibi_fire.jpg?v=' + hash(fs.readFileSync(path.join(docs, 'preview/scenes/chibi_fire.jpg'))) };
@@ -55,6 +48,7 @@ for (const [game, [event, base]] of Object.entries(openings)) {
     const m = html.match(/TK\.SCENE_FILES = (\{[^\n]*?\});/);
     const files = m ? JSON.parse(m[1]) : {};
     if (!files[event]) throw new Error(game + ' 的預覽版缺少開場圖 ' + event);
+    html = portraits(html, game);
     covers[game] = files[event];
     versions[game] = hash(html);
     if (original !== html) fs.writeFileSync(index, html);
@@ -82,12 +76,8 @@ for (const [game, [event, base]] of Object.entries(openings)) {
     files[event] = covers[game];
     return 'TK.SCENE_FILES = ' + JSON.stringify(files) + ';';
   });
-  if (looks[game]) {
-    const tag = '/* 系列肖像 */';
-    html = html.replace(/\/\* 系列肖像 \*\/[\s\S]*?\/\* 肖像結束 \*\/\n/, '');
-    html = replace(html, /\/\* portraits\/manifest.js \*\/\n[^\n]+\n/, block =>
-      block + tag + '\n(' + drawProfiles + ')(globalThis.TK, ' + JSON.stringify(looks[game]) + ');\n/* 肖像結束 */\n');
-  } else {
+  html = portraits(html, game);
+  if (!looks[game]) {
     html = replace(html, /TK\.PORTRAIT_FILES = (\{[^\n]*?\});/, (_, json) => {
       const files = JSON.parse(json);
       for (const name of Object.keys({...frames, ...crops})) {

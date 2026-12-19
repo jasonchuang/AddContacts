@@ -13,6 +13,41 @@ const shots = path.resolve(__dirname, '../sangoku/test/e2e-shots');
 const scenario = { taiwan: '鄭成功攻台' };
 const events = { sanguo:'locusts', chuhan:'shaqiu', zhanguo:'shangdang', minguo:'wuchang', kangzhan:'mukden', mingmo:'busan', taiwan:'luermen' };
 
+// 逐款按姓名去重，使用遊戲的實際取圖函式。分批解碼避免同時持有上百張大圖。
+async function checkPortraits(p, game) {
+  const totals = await p.evaluate(async () => {
+    const people = new Map(TK.SCENARIOS.flatMap(sc => sc.generals.map(g => [g.name,g])));
+    const seen = new Set();
+    let vector = 0;
+    const decode = async g => {
+      const full = TK.Portrait.art(g,'full'), head = TK.Portrait.art(g,'head');
+      if (!full || !head || decodeURIComponent(head).includes('_通用')) throw Error(g.name + ' 缺少專屬頭像');
+      if (seen.has(head)) throw Error(g.name + ' 重複頭像');
+      seen.add(head);
+      const drawn = full.startsWith('data:image/svg');
+      if (drawn) {
+        vector++;
+        if (decodeURIComponent(full).split('<defs>')[1] !== decodeURIComponent(head).split('<defs>')[1])
+          throw Error(g.name + ' 半身像與頭像底稿不同');
+      }
+      for (const src of [head,full]) {
+        const image = new Image();
+        image.src = src;
+        try { await image.decode(); } catch { throw Error(g.name + ' 肖像解碼失敗'); }
+        if (drawn && (src === head ? image.naturalWidth !== image.naturalHeight : image.naturalWidth * 5 !== image.naturalHeight * 4))
+          throw Error(g.name + ' 肖像比例不符');
+      }
+    };
+    const all = [...people.values()];
+    for (let i=0; i<all.length; i+=6) await Promise.all(all.slice(i,i+6).map(decode));
+    return { total: people.size, vector, original: people.size - vector };
+  });
+  assert.ok(totals.total > 0);
+  if (game === 'kangzhan') assert.ok(totals.original >= 101, '烽火原有肖像被覆蓋');
+  if (game === 'minguo') assert.ok(totals.original >= 72, '民國原有肖像被覆蓋');
+  console.log(game, '內建人物', totals);
+}
+
 async function finishOpening(p) {
   for (let i = 0; i < 55; i++) {
     if (await p.locator('#status .endturn:enabled').count() && !await p.locator('.scene:visible, #layer .win:visible').count()) break;
@@ -201,6 +236,7 @@ async function check(browser, width) {
       await p.locator('.title-menu li:has-text("更多遊戲")').click();
       await p.waitForURL(hub);
       await p.goto(url);
+      if (game !== 'sanguo' && width === 1280) await checkPortraits(p, game);
       await p.locator('.title-menu li:has-text("新遊戲")').click();
       if (looks[game]) await laterRulers(p, shot);
       await (scenario[game] ? p.locator('.scard', { hasText: scenario[game] }) : p.locator('.scard')).first().click();

@@ -78,30 +78,9 @@ if (battle) {
   write(ui, code);
 }
 
-// 4) 向量肖像（沒有插畫的人物，用內建肖像繪製器配上各自的特徵）
-if (looks[game]) {
-  const draw = function drawProfiles(TK, profiles) {
-    const files = TK.PORTRAIT_FILES = TK.PORTRAIT_FILES || {};
-    if (!TK.Anime || !TK.Portrait) return;
-    for (const [name, { color, ...traits }] of Object.entries(profiles)) {
-      if (files[name]) continue; // 日後加入同名插畫時，以插畫優先
-      const person = { name };
-      const style = { ...TK.Portrait.traits(person), ...traits };
-      // 讓內建肖像的冷灰底色接近遊戲的暖紙色
-      const svg = TK.Anime.svg(person, color, 'full', style)
-        .replace('#eef2f8', '#fff2d9').replace('#b9c6d8', '#c4ac8c');
-      // 原本的小框會切到下巴，改從同一張半身像取較大的正方形
-      const head = svg.replace('width="200" height="250" viewBox="0 0 200 250"',
-        'width="148" height="148" viewBox="26 24 148 148"');
-      const uri = (s) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
-      files[name] = uri(svg);
-      files[name + '_head'] = files[name + '_head'] || uri(head);
-    }
-  };
-  const body = Object.entries(looks[game]).map(([n, v]) => `  ${JSON.stringify(n)}: ${JSON.stringify(v)},`).join('\n');
-  write(path.join(root, 'portraits/looks.js'),
-    '/* 系列肖像：沒有插畫的人物，以內建肖像繪製器加上各自的長相特徵（來源 games/art/looks.json）。 */\n'
-    + `(${draw.toString()})(globalThis.TK = globalThis.TK || {}, {\n${body}\n});\n`);
+// 4) 六款共用肖像，優先保留每款專屬圖檔。
+{
+  write(path.join(root, 'portraits/looks.js'), require('./portraits.cjs').source(game));
   const idx = path.join(root, 'index.html');
   let html = read(idx);
   if (!html.includes('portraits/looks.js')) {
