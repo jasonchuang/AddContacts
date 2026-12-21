@@ -283,6 +283,23 @@ test('被俘的君主：只能斬首或釋放（Esc 關不掉），斬首後對�
   await ctx.close();
 });
 
+test('演出出錯不卡死：月底結算丟出錯誤時，「結束本月」仍可再按，遊戲繼續 #32', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await newGame(p, '趙');
+  const m0 = await p.evaluate(() => TK.UI.state().month);
+  // 讓下一次月底結算在推進月份後丟出錯誤（模擬演出或事件出錯）
+  await p.evaluate(() => {
+    const E = TK.Engine, orig = E.endTurn;
+    E.endTurn = function (...a) { E.endTurn = orig; orig.apply(this, a); throw new Error('測試用：月底演出出錯'); };
+  });
+  await p.click('#status .endturn');
+  await p.waitForFunction(() => !document.querySelector('#status .endturn').disabled, null, { timeout: 5000 });
+  assert(await p.evaluate((m) => TK.UI.state().month !== m, m0), '出錯的那個月份沒有前進');
+  await ui.endMonth(p); // 之後照常結束本月
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
 test('結束本月：月份前進、自動存檔、武將行動次數重置', async (b, base) => {
   const { ctx, p } = await open(b, base);
   await newGame(p, '趙');
