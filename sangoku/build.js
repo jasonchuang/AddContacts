@@ -95,13 +95,22 @@ console.log(`士兵圖：${Object.keys(spriteCfg).length ? Object.keys(spriteCfg
 // portraits：'inline' 把插畫轉成 data URI 內嵌（下載的單檔版，離線可看）；
 //            'url' 只放網址，圖檔另外放在網站上，瀏覽器顯示到哪張才下載哪張（GitHub Pages 版，開啟快）
 const crypto = require('crypto');
+const hash = (buf) => crypto.createHash('md5').update(buf).digest('hex').slice(0, 8);
 function bundle(portraits) {
   let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  // 樣式：字型檔轉成 data URI 內嵌
+  // 樣式：單檔版把字型檔轉成 data URI 內嵌；網站版（url）字型另外放 fonts/，網頁本身小很多，字型也能被瀏覽器快取 #33
   let css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
-  css = css.replace(/url\("(fonts\/[\w.-]+\.woff2)"\)/g, (_, f) =>
-    `url("data:font/woff2;base64,${fs.readFileSync(path.join(root, f)).toString('base64')}")`);
-  html = html.replace(/<link rel="stylesheet" href="style\.css">/, () => `<style>\n${css}\n</style>`);
+  const fontsUsed = [];
+  css = css.replace(/url\("(fonts\/[\w.-]+\.woff2)"\)/g, (_, f) => {
+    const buf = fs.readFileSync(path.join(root, f));
+    if (portraits === 'inline') return `url("data:font/woff2;base64,${buf.toString('base64')}")`;
+    const u = `${f}?v=${hash(buf)}`;
+    fontsUsed.push(u);
+    return `url("${u}")`;
+  });
+  // 網站版：先告訴瀏覽器馬上下載字型（不必等樣式解析完才發現要用）
+  const preload = fontsUsed.map((u) => `<link rel="preload" href="${u}" as="font" type="font/woff2" crossorigin>\n`).join('');
+  html = html.replace(/<link rel="stylesheet" href="style\.css">/, () => `${preload}<style>\n${css}\n</style>`);
 
   html = html.replace(/<script src="((?:js|portraits|sprites|scenes|audio)\/[\w.]+)"><\/script>/g, (_, src) => {
     let code;
@@ -122,7 +131,15 @@ function bundle(portraits) {
       }
       code = `(function (TK) { TK.SCENE_FILES = ${JSON.stringify(map)}; })(globalThis.TK = globalThis.TK || {});`;
     } else if (src === 'sprites/manifest.js') {
-      code = spriteManifest((f) => `data:${MIME[path.extname(f).toLowerCase()]};base64,${fs.readFileSync(path.join(spriteDir, f)).toString('base64')}`);
+      if (portraits === 'inline') {
+        code = spriteManifest((f) => `data:${MIME[path.extname(f).toLowerCase()]};base64,${fs.readFileSync(path.join(spriteDir, f)).toString('base64')}`);
+      } else {
+        // 網站版：士兵圖另外放 sprites/，開局後閒置時先下載，第一場戰鬥就不必等 #33
+        const urls = spriteFiles(spriteCfg).map((f) => `sprites/${f}?v=${hash(fs.readFileSync(path.join(spriteDir, f)))}`);
+        const byFile = Object.fromEntries(spriteFiles(spriteCfg).map((f, i) => [f, urls[i]]));
+        code = spriteManifest((f) => byFile[f]) +
+          `\n(function (u) { if (typeof window === 'undefined' || !u.length) return; window.addEventListener('load', () => setTimeout(() => u.forEach((x) => { new Image().src = x; }), 4000)); })(${JSON.stringify(urls)});`;
+      }
     } else if (src === 'portraits/manifest.js') {
       const map = {};
       for (const [name, rel] of Object.entries(files)) {
@@ -138,7 +155,7 @@ function bundle(portraits) {
     return `<script>\n/* ${src} */\n${code.replace(/<\/script/gi, '<\\/script')}\n</script>`;
   });
 
-  if (/src="(js|portraits|sprites|scenes|audio)\//.test(html) || /href="style\.css"/.test(html) || /url\("fonts\//.test(html)) throw new Error('仍有未內嵌的檔案');
+  if (/src="(js|portraits|sprites|scenes|audio)\//.test(html) || /href="style\.css"/.test(html) || (portraits === 'inline' && /url\("fonts\//.test(html))) throw new Error('仍有未內嵌的檔案');
   return html;
 }
 const size = (str) => { const kb = Buffer.byteLength(str) / 1024; return kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb.toFixed(0) + ' KB'; };
@@ -169,6 +186,14 @@ const siteAudio = path.join(site, 'audio');
 fs.rmSync(siteAudio, { recursive: true, force: true });
 fs.mkdirSync(siteAudio, { recursive: true });
 for (const rel of Object.values(audioFiles)) fs.copyFileSync(path.join(root, rel), path.join(site, rel));
+// 字型與士兵圖：網站版另外放，不內嵌進網頁 #33
+for (const dir of ['fonts', 'sprites']) {
+  const to = path.join(site, dir);
+  fs.rmSync(to, { recursive: true, force: true });
+  fs.mkdirSync(to, { recursive: true });
+}
+for (const f of fs.readdirSync(path.join(root, 'fonts')).filter((f) => f.endsWith('.woff2') || f.endsWith('.txt'))) fs.copyFileSync(path.join(root, 'fonts', f), path.join(site, 'fonts', f));
+for (const f of spriteFiles(spriteCfg)) fs.copyFileSync(path.join(spriteDir, f), path.join(site, 'sprites', f));
 let web = bundle('url');
 if (!release) {
   // 預覽版的「更多遊戲」也留在預覽站，單檔版及正式版仍連到正式大廳。

@@ -28,7 +28,7 @@
   header p { margin: 10px 0 0; color: var(--ink2); }
   main {
     max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px;
-    display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   }
   .game {
     background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
@@ -69,25 +69,25 @@
 <script>
   // 每套遊戲：路徑、自動存檔鍵、封面、時代、劇本
   const GAMES = [
-    { id: 'sanguo', name: '三國 逐鹿中原', path: '../', key: 'qunxiong.auto.v1', cover: '../scenes/chibi_fire.jpg', era: '184–249',
+    { id: 'sanguo', name: '三國 逐鹿中原', path: '../', key: 'qunxiong.auto.v1', cover: '../scenes/chibi_fire.jpg?v=dbb7be7f', era: '184–249',
       desc: '黃巾之亂到高平陵之變。曹操、劉備、孫權、司馬懿，群雄割據、三分天下。',
       scen: ['黃巾之亂', '群雄割據', '呂布奪兗州', '宛城之戰', '官渡之戰', '赤壁之戰', '出師表', '高平陵之變'] },
-    { id: 'chuhan', name: '楚漢相爭', path: '../chuhan/', key: 'chuhan.auto.v1', cover: '../chuhan/scenes/field_river.jpg', era: '前210–前202',
+    { id: 'chuhan', name: '楚漢相爭', path: '../chuhan/', key: 'chuhan.auto.v1', cover: '../chuhan/scenes/shaqiu.jpg?v=1c800055', era: '前210–前202',
       desc: '始皇駕崩、陳勝吳廣揭竿而起，群雄並起亡秦；鴻門宴之後，劉邦與項羽爭奪天下，韓信北伐、垓下決戰。',
       scen: ['沙丘之變', '鉅鹿之戰', '漢王之國', '韓信北伐', '垓下之戰'] },
-    { id: 'zhanguo', name: '戰國 七雄爭霸', path: '../zhanguo/', key: 'zhanguo.auto.v1', cover: '../zhanguo/scenes/field_plain.jpg', era: '前260–前224',
+    { id: 'zhanguo', name: '戰國 七雄爭霸', path: '../zhanguo/', key: 'zhanguo.auto.v1', cover: '../zhanguo/scenes/shangdang.jpg?v=f3a100eb', era: '前260–前224',
       desc: '長平之戰後，秦與六國的最後角力。合縱連橫，名將輩出。',
       scen: ['長平之戰', '信陵君合縱', '李牧守趙', '王翦滅楚'] },
-    { id: 'minguo', name: '民國 群雄並起', path: '../minguo/', key: 'minguo.auto.v1', cover: '../minguo/scenes/field_mountain.jpg', era: '1911–1928',
+    { id: 'minguo', name: '民國 群雄並起', path: '../minguo/', key: 'minguo.auto.v1', cover: '../minguo/scenes/wuchang.jpg?v=3945512f', era: '1911–1928',
       desc: '武昌起義推翻滿清、孫中山建立中華民國；袁世凱稱帝之後，北洋各系與南方政府分合爭戰，直到北伐統一。',
       scen: ['辛亥革命', '護國戰爭', '府院之爭', '直皖戰爭', '直奉大戰', '國民革命軍北伐', '東北易幟'] },
-    { id: 'kangzhan', name: '烽火 十四年', path: '../kangzhan/', key: 'kangzhan.auto.v1', cover: '../kangzhan/scenes/field_snow.jpg', era: '1931–1945',
+    { id: 'kangzhan', name: '烽火 十四年', path: '../kangzhan/', key: 'kangzhan.auto.v1', cover: '../kangzhan/scenes/mukden.jpg?v=78587056', era: '1931–1945',
       desc: '從九一八事變到抗戰勝利，十四年的烽火與堅持。',
       scen: ['九一八事變', '長城抗戰', '西安事變', '七七事變', '台兒莊與武漢', '相持階段'] },
-    { id: 'mingmo', name: '明末 天下', path: '../mingmo/', key: 'mingmo.auto.v1', cover: '../mingmo/scenes/duel_dusk.jpg', era: '1592–1683',
+    { id: 'mingmo', name: '明末 天下', path: '../mingmo/', key: 'mingmo.auto.v1', cover: '../mingmo/scenes/busan.jpg?v=f7c05043', era: '1592–1683',
       desc: '豐臣秀吉出兵朝鮮、李舜臣與明軍東征；努爾哈赤崛起，薩爾滸、寧遠、松錦；李自成攻破北京、吳三桂衝冠一怒，直到三藩之亂。',
       scen: ['壬辰倭亂', '後金建國', '薩爾滸之戰', '寧遠之戰', '己巳之變', '松錦之戰', '甲申之變', '三藩之亂'] },
-    { id: 'taiwan', name: '台灣 風雲', path: '../taiwan/', key: 'taiwan.auto.v1', cover: '../taiwan/scenes/field_river.jpg', era: '1626–1930',
+    { id: 'taiwan', name: '台灣 風雲', path: '../taiwan/', key: 'taiwan.auto.v1', cover: '../taiwan/scenes/luermen.jpg?v=f1d62b9d', era: '1626–1930',
       desc: '荷蘭與西班牙爭台、鄭成功渡海、施琅攻澎湖、林爽文起事、牡丹社事件、清法戰爭的滬尾之役、乙未年的台灣民主國、霧社事件，還有義賊廖添丁。開港通商、建鐵路電報，收集古蹟圖鑑。',
       scen: ['荷西爭台', '鄭成功攻台', '澎湖海戰', '林爽文事件', '牡丹社事件', '清法戰爭', '乙未戰爭', '霧社事件'] },
   ];
@@ -101,7 +101,7 @@
     } catch (e) { return ''; }
   }
   // 版本號：每次發布改一下，網址不同就不會讀到瀏覽器裡的舊版快取
-  const VER = '20261214a';
+  const VER = '20261221a';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   document.getElementById('list').innerHTML = GAMES.map((g) => {
     const sv = saveInfo(g.key);
