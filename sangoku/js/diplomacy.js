@@ -61,7 +61,13 @@
     return Object.values(s.factions).filter((f) => f.alive && f.id !== fid && stateOf(s, fid, f.id) === 'war').map((f) => f.id);
   }
 
-  function chance(s, fid, target, action, envoy) {
+  // 獻寶：同盟、停戰時可以附上本國武將持有的寶物，提高成功率；成功才送出
+  function offerable(s, fid, item) {
+    if (!item || !TK.Treasures) return null;
+    const g = TK.Treasures.holderOf(s, item);
+    return g && g.faction === fid && g.status === 'active' ? g : null;
+  }
+  function chance(s, fid, target, action, envoy, item) {
     const r = rel(s, fid, target);
     const ratio = power(s, fid) / Math.max(1, power(s, target));
     let p = 0;
@@ -89,6 +95,7 @@
     }
     // 挾天子以令諸侯
     if (TK.Emperor && ['alliance', 'truce', 'surrender'].includes(action)) p += TK.Emperor.diploBonus(s, fid);
+    if (item && (action === 'alliance' || action === 'truce') && offerable(s, fid, item)) p += TK.TUNING.treasure.offerBonus;
     if (action === 'surrender' && p <= 0) return 0; // 勸降沒有保底機率
     return Math.max(0.02, Math.min(0.85, p));
   }
@@ -117,7 +124,9 @@
     if (g.acted) return { ok: false, msg: `${g.name}本月已行動` };
     const city = s.cities[g.city];
     if (city.gold < a.cost) return { ok: false, msg: `金不足（需 ${a.cost}）` };
-    const p = chance(s, fid, target, cmd.action, g);
+    const item = (cmd.action === 'alliance' || cmd.action === 'truce') && offerable(s, fid, cmd.item) ? cmd.item : null;
+    if (cmd.item && !item) return { ok: false, msg: '這件寶物不在我方手上' };
+    const p = chance(s, fid, target, cmd.action, g, item);
     if (p <= 0) return { ok: false, msg: `目前無法${a.label}` };
     city.gold -= a.cost;
     g.acted = true;
@@ -149,7 +158,7 @@
     }
     if (E().rand(s) >= p) {
       r.rel -= 5;
-      const msg = `${g.name}出使${tname}，${a.label}遭到拒絕。`;
+      const msg = `${g.name}出使${tname}，${a.label}遭到拒絕。${item ? `（${item}原物帶回）` : ''}`;
       E().addLog(s, msg, 'info', [fid, target]);
       return { ok: true, msg, success: false };
     }
@@ -160,9 +169,14 @@
       s.surrenders = s.surrenders || {};
       (s.surrenders[fid] = s.surrenders[fid] || []).push(s.year * 12 + s.month);
     }
-    const msg = `${g.name}出使${tname}，${a.label}成功！`;
+    let gift = '';
+    if (item) {
+      const lord = s.generals[s.factions[target].ruler];
+      if (lord && lord.status === 'active') { TK.Treasures.give(s, item, lord); gift = `（獻上${item}，歸${lord.name}所有）`; }
+    }
+    const msg = `${g.name}出使${tname}，${a.label}成功！${gift}`;
     E().addLog(s, msg, 'major', [fid, target]);
-    return { ok: true, msg, success: true };
+    return { ok: true, msg, success: true, item };
   }
 
   function monthTick(s) {

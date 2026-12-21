@@ -295,7 +295,9 @@ test('挖角與忠誠：低忠誠的鄰城武將較容易說動；成功後加�
   }
   assert(joined && t.city === c.id, '挖角成功後加入並移到本城');
   // 忠誠自然下降
-  const g = Object.values(s.generals).find((x) => x.faction === 'cao' && x.status === 'active' && !x.ruler);
+  // 野心（統武智平均）越高越容易下降：挑最有野心的武將，避免結果受亂數順序影響
+  const amb = (x) => x.lead + x.war + x.int;
+  const g = Object.values(s.generals).filter((x) => x.faction === 'cao' && x.status === 'active' && !x.ruler).sort((a, b) => amb(b) - amb(a))[0];
   g.loyalty = 100;
   for (let i = 0; i < 120; i++) E.monthEnd(s);
   assert(g.loyalty < 100 || g.status !== 'active', '十年內忠誠應有變動');
@@ -1121,6 +1123,54 @@ test('列傳：每一篇都對應到劇本中的武將，且欄位完整', () =>
     assert(names.has(n), `列傳 ${n} 不在任何劇本`);
     assert(b.bio && b.bio.length > 20 && b.life !== undefined && b.home, `列傳 ${n} 欄位不完整`);
   }
+});
+
+test('寶物劇情：名馬突圍到最近的我方城；寶物傳聞每件只傳一次；獻寶提高同盟成功率，成功才送出', () => {
+  const T = TK.Treasures, D = TK.Diplomacy;
+  // 傳聞
+  const s = E.newGame('cao', 3);
+  const lost = Object.values(s.lostItems).flat();
+  assert(lost.length > 0, '開局應有無主寶物');
+  const r0 = TK.TUNING.treasure.rumorChance; TK.TUNING.treasure.rumorChance = 1;
+  const seen = [];
+  for (let i = 0; i < lost.length + 3; i++) { const r = T.rumor(s); if (r) { assert(s.lostItems[r.city].includes(r.name)); seen.push(r.name); } }
+  TK.TUNING.treasure.rumorChance = r0;
+  assert(seen.length === lost.length && new Set(seen).size === seen.length, `每件只傳一次：${seen}`);
+  // 獻寶
+  const other = Object.values(s.factions).find((f) => f.alive && f.id !== 'cao' && D.stateOf(s, 'cao', f.id) !== 'war' && D.stateOf(s, 'cao', f.id) !== 'alliance');
+  const envoy = E.officers(s, s.generals[s.factions.cao.ruler].city)[0];
+  const item = (s.generals[s.factions.cao.ruler].items || [])[0];
+  assert(item, '曹操應持有寶物');
+  const p0 = D.chance(s, 'cao', other.id, 'alliance', envoy), p1 = D.chance(s, 'cao', other.id, 'alliance', envoy, item);
+  assert(p1 > p0, `獻寶應提高成功率 ${p0} → ${p1}`);
+  assert(D.chance(s, 'cao', other.id, 'alliance', envoy, '方天畫戟') === p0, '不在我方的寶物不加成');
+  s.cities[envoy.city].gold = 99999;
+  let ok = false;
+  for (let i = 0; i < 60 && !ok; i++) {
+    envoy.acted = false;
+    const holder = T.holderOf(s, item);
+    const r = E.exec(s, 'cao', { type: 'diplo', action: 'alliance', target: other.id, general: envoy.id, item });
+    if (r.success) { ok = true; assert(T.holderOf(s, item).name === other.ruler, '成功後寶物歸對方君主'); }
+    else assert(T.holderOf(s, item) === holder, '失敗原物帶回');
+    if (!ok) D.setState ? D.setState(s, 'cao', other.id, 'neutral') : 0;
+  }
+  assert(ok, '多試幾次應能結盟');
+  // 名馬突圍：被圍的城四周沒有我方城，騎赤兔的武將奔往最近的我方城
+  const s2 = E.newGame('cao', 5);
+  const lb = s2.generals['呂布'];
+  assert(lb && T.horseOf(lb) === '赤兔馬', '呂布騎赤兔');
+  const fid = lb.faction, home = s2.cities[lb.city];
+  const mine = E.citiesOf(s2, fid).filter((c) => c.id !== home.id);
+  for (const n of E.neighbors(s2, home.id)) if (s2.cities[n].owner === fid) s2.cities[n].owner = 'cao';
+  const far = E.citiesOf(s2, fid).filter((c) => c.id !== home.id);
+  if (!far.length) { const any = Object.values(s2.cities).find((c) => c.owner === 'cao' && !E.neighbors(s2, home.id).includes(c.id) && c.id !== home.id); any.owner = fid; }
+  lb.ruler = false;
+  const atkCity = E.neighbors(s2, home.id).find((n) => s2.cities[n].owner === 'cao');
+  const res = E.battle(s2, { faction: 'cao', from: atkCity, generals: [], troops: 999999, train: 100, units: E.scaleMix({ spear: 1, cav: 0, xbow: 0 }, 999999) }, home.id);
+  assert(s2.cities[home.id].owner === 'cao', '大軍應攻下城');
+  assert(lb.status === 'active' && s2.cities[lb.city].owner === fid && !E.neighbors(s2, home.id).includes(lb.city), `呂布應突圍到遠方的我方城：${lb.status} ${lb.city}`);
+  assert(res.lines.some((l) => l.includes('赤兔馬')), '記錄提到赤兔馬');
+  void mine;
 });
 
 test('SPEC.md 的數值表與 tuning.js 一致，且每個數值都有說明', () => {

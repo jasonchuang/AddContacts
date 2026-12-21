@@ -144,6 +144,26 @@
     return name;
   }
 
+  // 寶物傳聞：每月有機會傳出一件無主寶物在哪座城（每件只傳一次），讓玩家知道該去哪裡搜索
+  function rumor(s) {
+    const X = T().treasure;
+    const known = s.rumored || (s.rumored = []);
+    const cand = [];
+    for (const [city, list] of Object.entries(s.lostItems || {})) for (const n of list) if (!known.includes(n)) cand.push([n, city]);
+    if (!cand.length || E().rand(s) >= X.rumorChance) return null;
+    const [name, city] = E().pick(s, cand);
+    known.push(name);
+    const owner = s.cities[city].owner;
+    const tip = { weapon: '有人在市集見到一把不凡的兵器', horse: '附近的牧人說見過一匹神駿的野馬', book: '有位老儒收藏著一卷古書', seal: '有人夜裡看見井中透出五色光' }[BY[name].kind];
+    const msg = `傳聞：${city}${tip}，似乎是「${name}」。${owner === s.player ? '派智略高的武將搜索看看。' : ''}`;
+    E().addLog(s, msg, 'info', s.player ? [s.player] : []);
+    return { name, city, msg };
+  }
+  // 名馬突圍：城破時沒有鄰近的我方城可逃，騎名馬的武將仍能衝出重圍，逃到最近的我方城
+  function horseOf(g) {
+    return (g.items || []).find((n) => BY[n] && BY[n].kind === 'horse' && bonusOf(n).escape) || null;
+  }
+
   // 舊存檔：依劇本補上寶物（只補一次）
   function ensure(s) {
     if (s.itemsSet) return;
@@ -152,5 +172,5 @@
     s.itemsSet = true;
   }
 
-  TK.Treasures = { LIST, BY, KIND, place, perks, merge, bonusOf, desc, give, drop, holderOf, placeOf, seize, bequeath, tidy, search, ensure };
+  TK.Treasures = { LIST, BY, KIND, place, perks, merge, bonusOf, desc, give, drop, holderOf, placeOf, seize, bequeath, tidy, search, ensure, rumor, horseOf };
 })(globalThis.TK = globalThis.TK || {});

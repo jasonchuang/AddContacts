@@ -1335,6 +1335,8 @@ body.mobile .win.battle .orders { margin-bottom: env(safe-area-inset-bottom); }
       searchIntDiv: 400,       // 再加上 智略/此值（智略 100 → +25%）
       rewardLoyalty: 25,       // 賞賜寶物時忠誠上升
       aiGiveBelow: 75,         // 電腦君主把寶物賞給忠誠低於此值的武將
+      offerBonus: 0.25,        // 外交同盟、停戰時獻上寶物，成功率加此值（成功才送出）
+      rumorChance: 0.05,       // 每月有此機率傳出某件無主寶物的下落（每件只傳一次）
     },
     // ---------- 世界：隨機事件、包圍網、犒賞 ----------
     world: {
@@ -3919,9 +3921,14 @@ body.mobile .win.battle .orders { margin-bottom: env(safe-area-inset-bottom); }
     if (oldOwner) {
       const escapes = neighbors(s, city.id).filter((id) => s.cities[id].owner === oldOwner);
       for (const g of defenders) {
+        const horse = TK.Treasures ? TK.Treasures.horseOf(g) : null;
         if (escapes.length && (g.ruler || (skillOf(g) || {}).escape || rand(s) < 0.5 + g.war / 400)) {
           g.city = pick(s, escapes);
-          lines.push(`${g.name}逃往${g.city}`);
+          lines.push(horse ? `${g.name}騎著${horse}衝出重圍，逃往${g.city}` : `${g.name}逃往${g.city}`);
+        } else if (horse && nearestRefuge(s, city.id, oldOwner)) {
+          // 名馬突圍：四周沒有我方城，仍能憑名馬殺出一條路，奔往最近的我方城
+          g.city = nearestRefuge(s, city.id, oldOwner);
+          lines.push(`${g.name}騎著${horse}殺出重圍，千里奔回${g.city}`);
         } else {
           g.status = 'prisoner';
           g.formerFaction = oldOwner;
@@ -4108,11 +4115,28 @@ body.mobile .win.battle .orders { margin-bottom: env(safe-area-inset-bottom); }
     return fired;
   }
 
+  // 依道路找最近的某勢力城（名馬突圍用）；沒有就回傳 null
+  function nearestRefuge(s, from, fid) {
+    const seen = new Set([from]);
+    let q = [from];
+    while (q.length) {
+      const next = [];
+      for (const id of q) for (const n of neighbors(s, id)) {
+        if (seen.has(n)) continue;
+        seen.add(n);
+        if (s.cities[n].owner === fid) return n;
+        next.push(n);
+      }
+      q = next;
+    }
+    return null;
+  }
+
   function monthEnd(s) {
     if (s.player && s.stats) s.stats.peakCities = Math.max(s.stats.peakCities || 0, citiesOf(s, s.player).length);
     for (const fid of Object.keys(s.factions)) aiSettleRulers(s, fid);
     loyaltyTick(s);
-    if (TK.Treasures) TK.Treasures.tidy(s);
+    if (TK.Treasures) { TK.Treasures.tidy(s); TK.Treasures.rumor(s); }
     for (const c of Object.values(s.cities)) {
       if (!c.owner) {
         // 無主城緩慢恢復守軍
@@ -4633,7 +4657,13 @@ body.mobile .win.battle .orders { margin-bottom: env(safe-area-inset-bottom); }
     return Object.values(s.factions).filter((f) => f.alive && f.id !== fid && stateOf(s, fid, f.id) === 'war').map((f) => f.id);
   }
 
-  function chance(s, fid, target, action, envoy) {
+  // 獻寶：同盟、停戰時可以附上本國武將持有的寶物，提高成功率；成功才送出
+  function offerable(s, fid, item) {
+    if (!item || !TK.Treasures) return null;
+    const g = TK.Treasures.holderOf(s, item);
+    return g && g.faction === fid && g.status === 'active' ? g : null;
+  }
+  function chance(s, fid, target, action, envoy, item) {
     const r = rel(s, fid, target);
     const ratio = power(s, fid) / Math.max(1, power(s, target));
     let p = 0;
@@ -4661,6 +4691,7 @@ body.mobile .win.battle .orders { margin-bottom: env(safe-area-inset-bottom); }
     }
     // 挾天子以令諸侯
     if (TK.Emperor && ['alliance', 'truce', 'surrender'].includes(action)) p += TK.Emperor.diploBonus(s, fid);
+    if (item && (action === 'alliance' || action === 'truce') && offerable(s, fid, item)) p += TK.TUNING.treasure.offerBonus;
     if (action === 'surrender' && p <= 0) return 0; // 勸降沒有保底機率
     return Math.max(0.02, Math.min(0.85, p));
   }
@@ -4689,7 +4720,9 @@ body.mobile .win.battle .orders { margin-bottom: env(safe-area-inset-bottom); }
     if (g.acted) return { ok: false, msg: `${g.name}本月已行動` };
     const city = s.cities[g.city];
     if (city.gold < a.cost) return { ok: false, msg: `金不足（需 ${a.cost}）` };
-    const p = chance(s, fid, target, cmd.action, g);
+    const item = (cmd.action === 'alliance' || cmd.action === 'truce') && offerable(s, fid, cmd.item) ? cmd.item : null;
+    if (cmd.item && !item) return { ok: false, msg: '這件寶物不在我方手上' };
+    const p = chance(s, fid, target, cmd.action, g, item);
     if (p <= 0) return { ok: false, msg: `目前無法${a.label}` };
     city.gold -= a.cost;
     g.acted = true;
@@ -4721,7 +4754,7 @@ body.mobile .win.battle .orders { margin-bottom: env(safe-area-inset-bottom); }
     }
     if (E().rand(s) >= p) {
       r.rel -= 5;
-      const msg = `${g.name}出使${tname}，${a.label}遭到拒絕。`;
+      const msg = `${g.name}出使${tname}，${a.label}遭到拒絕。${item ? `（${item}原物帶回）` : ''}`;
       E().addLog(s, msg, 'info', [fid, target]);
       return { ok: true, msg, success: false };
     }
@@ -4732,9 +4765,14 @@ body.mobile .win.battle .orders { margin-bottom: env(safe-area-inset-bottom); }
       s.surrenders = s.surrenders || {};
       (s.surrenders[fid] = s.surrenders[fid] || []).push(s.year * 12 + s.month);
     }
-    const msg = `${g.name}出使${tname}，${a.label}成功！`;
+    let gift = '';
+    if (item) {
+      const lord = s.generals[s.factions[target].ruler];
+      if (lord && lord.status === 'active') { TK.Treasures.give(s, item, lord); gift = `（獻上${item}，歸${lord.name}所有）`; }
+    }
+    const msg = `${g.name}出使${tname}，${a.label}成功！${gift}`;
     E().addLog(s, msg, 'major', [fid, target]);
-    return { ok: true, msg, success: true };
+    return { ok: true, msg, success: true, item };
   }
 
   function monthTick(s) {
@@ -5828,6 +5866,26 @@ body.mobile .win.battle .orders { margin-bottom: env(safe-area-inset-bottom); }
     return name;
   }
 
+  // 寶物傳聞：每月有機會傳出一件無主寶物在哪座城（每件只傳一次），讓玩家知道該去哪裡搜索
+  function rumor(s) {
+    const X = T().treasure;
+    const known = s.rumored || (s.rumored = []);
+    const cand = [];
+    for (const [city, list] of Object.entries(s.lostItems || {})) for (const n of list) if (!known.includes(n)) cand.push([n, city]);
+    if (!cand.length || E().rand(s) >= X.rumorChance) return null;
+    const [name, city] = E().pick(s, cand);
+    known.push(name);
+    const owner = s.cities[city].owner;
+    const tip = { weapon: '有人在市集見到一把不凡的兵器', horse: '附近的牧人說見過一匹神駿的野馬', book: '有位老儒收藏著一卷古書', seal: '有人夜裡看見井中透出五色光' }[BY[name].kind];
+    const msg = `傳聞：${city}${tip}，似乎是「${name}」。${owner === s.player ? '派智略高的武將搜索看看。' : ''}`;
+    E().addLog(s, msg, 'info', s.player ? [s.player] : []);
+    return { name, city, msg };
+  }
+  // 名馬突圍：城破時沒有鄰近的我方城可逃，騎名馬的武將仍能衝出重圍，逃到最近的我方城
+  function horseOf(g) {
+    return (g.items || []).find((n) => BY[n] && BY[n].kind === 'horse' && bonusOf(n).escape) || null;
+  }
+
   // 舊存檔：依劇本補上寶物（只補一次）
   function ensure(s) {
     if (s.itemsSet) return;
@@ -5836,7 +5894,7 @@ body.mobile .win.battle .orders { margin-bottom: env(safe-area-inset-bottom); }
     s.itemsSet = true;
   }
 
-  TK.Treasures = { LIST, BY, KIND, place, perks, merge, bonusOf, desc, give, drop, holderOf, placeOf, seize, bequeath, tidy, search, ensure };
+  TK.Treasures = { LIST, BY, KIND, place, perks, merge, bonusOf, desc, give, drop, holderOf, placeOf, seize, bequeath, tidy, search, ensure, rumor, horseOf };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -9971,7 +10029,7 @@ function svg(g, color, mode, t) {
               genRows(envoys.sort((x, y) => D.chance(S, S.player, fid, k, y) - D.chance(S, S.player, fid, k, x)), {
                 extra: (g) => [g.city, `${Math.round(D.chance(S, S.player, fid, k, g) * 100)}%`],
                 off: (g) => S.cities[g.city].gold < a.cost, why: '使者所在城的金不足。',
-              }), (r2) => sendEnvoy(fid, k, r2.g), { side: genSide, width: 960, x: 160 });
+              }), (r2) => offerFlow(fid, k, r2.g), { side: genSide, width: 960, x: 160 });
           },
         };
       }), null, { x: 560, y: 260, width: 420 });
@@ -9998,8 +10056,20 @@ function svg(g, color, mode, t) {
       }, { side: genSide, width: 900, x: 180 });
   }
 
-  function sendEnvoy(fid, action, g) {
-    const r = E.exec(S, S.player, { type: 'diplo', action, target: fid, general: g.id });
+  // 獻寶：同盟、停戰時可以附上我方的寶物（成功才送出，失敗原物帶回）
+  function offerFlow(fid, action, g) {
+    const D = TK.Diplomacy;
+    const items = (action === 'alliance' || action === 'truce') && TK.Treasures
+      ? Object.values(S.generals).filter((x) => x.faction === S.player && x.status === 'active').flatMap((x) => (x.items || []).map((n) => ({ n, x }))) : [];
+    if (!items.length) { sendEnvoy(fid, action, g); return; }
+    const pct = (item) => `${Math.round(D.chance(S, S.player, fid, action, g, item) * 100)}%`;
+    menuWin(`要附上寶物嗎？（成功才送出）`, [{ label: '不附寶物', hint: pct(null), act: () => sendEnvoy(fid, action, g) }]
+      .concat(items.map(({ n, x }) => ({ label: `獻上${n}`, hint: `${x.name}・${pct(n)}`, act: () => sendEnvoy(fid, action, g, n) }))),
+    null, { x: 560, y: 220, width: 440 });
+  }
+
+  function sendEnvoy(fid, action, g, item) {
+    const r = E.exec(S, S.player, { type: 'diplo', action, target: fid, general: g.id, item: item || undefined });
     closeAll();
     render();
     if (!r.ok) { SND.error(); say(null, r.msg); return; }

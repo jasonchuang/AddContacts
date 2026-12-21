@@ -1700,7 +1700,7 @@
               genRows(envoys.sort((x, y) => D.chance(S, S.player, fid, k, y) - D.chance(S, S.player, fid, k, x)), {
                 extra: (g) => [g.city, `${Math.round(D.chance(S, S.player, fid, k, g) * 100)}%`],
                 off: (g) => S.cities[g.city].gold < a.cost, why: '使者所在城的金不足。',
-              }), (r2) => sendEnvoy(fid, k, r2.g), { side: genSide, width: 960, x: 160 });
+              }), (r2) => offerFlow(fid, k, r2.g), { side: genSide, width: 960, x: 160 });
           },
         };
       }), null, { x: 560, y: 260, width: 420 });
@@ -1727,8 +1727,20 @@
       }, { side: genSide, width: 900, x: 180 });
   }
 
-  function sendEnvoy(fid, action, g) {
-    const r = E.exec(S, S.player, { type: 'diplo', action, target: fid, general: g.id });
+  // 獻寶：同盟、停戰時可以附上我方的寶物（成功才送出，失敗原物帶回）
+  function offerFlow(fid, action, g) {
+    const D = TK.Diplomacy;
+    const items = (action === 'alliance' || action === 'truce') && TK.Treasures
+      ? Object.values(S.generals).filter((x) => x.faction === S.player && x.status === 'active').flatMap((x) => (x.items || []).map((n) => ({ n, x }))) : [];
+    if (!items.length) { sendEnvoy(fid, action, g); return; }
+    const pct = (item) => `${Math.round(D.chance(S, S.player, fid, action, g, item) * 100)}%`;
+    menuWin(`要附上寶物嗎？（成功才送出）`, [{ label: '不附寶物', hint: pct(null), act: () => sendEnvoy(fid, action, g) }]
+      .concat(items.map(({ n, x }) => ({ label: `獻上${n}`, hint: `${x.name}・${pct(n)}`, act: () => sendEnvoy(fid, action, g, n) }))),
+    null, { x: 560, y: 220, width: 440 });
+  }
+
+  function sendEnvoy(fid, action, g, item) {
+    const r = E.exec(S, S.player, { type: 'diplo', action, target: fid, general: g.id, item: item || undefined });
     closeAll();
     render();
     if (!r.ok) { SND.error(); say(null, r.msg); return; }

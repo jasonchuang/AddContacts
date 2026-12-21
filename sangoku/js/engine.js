@@ -1012,9 +1012,14 @@
     if (oldOwner) {
       const escapes = neighbors(s, city.id).filter((id) => s.cities[id].owner === oldOwner);
       for (const g of defenders) {
+        const horse = TK.Treasures ? TK.Treasures.horseOf(g) : null;
         if (escapes.length && (g.ruler || (skillOf(g) || {}).escape || rand(s) < 0.5 + g.war / 400)) {
           g.city = pick(s, escapes);
-          lines.push(`${g.name}逃往${g.city}`);
+          lines.push(horse ? `${g.name}騎著${horse}衝出重圍，逃往${g.city}` : `${g.name}逃往${g.city}`);
+        } else if (horse && nearestRefuge(s, city.id, oldOwner)) {
+          // 名馬突圍：四周沒有我方城，仍能憑名馬殺出一條路，奔往最近的我方城
+          g.city = nearestRefuge(s, city.id, oldOwner);
+          lines.push(`${g.name}騎著${horse}殺出重圍，千里奔回${g.city}`);
         } else {
           g.status = 'prisoner';
           g.formerFaction = oldOwner;
@@ -1201,11 +1206,28 @@
     return fired;
   }
 
+  // 依道路找最近的某勢力城（名馬突圍用）；沒有就回傳 null
+  function nearestRefuge(s, from, fid) {
+    const seen = new Set([from]);
+    let q = [from];
+    while (q.length) {
+      const next = [];
+      for (const id of q) for (const n of neighbors(s, id)) {
+        if (seen.has(n)) continue;
+        seen.add(n);
+        if (s.cities[n].owner === fid) return n;
+        next.push(n);
+      }
+      q = next;
+    }
+    return null;
+  }
+
   function monthEnd(s) {
     if (s.player && s.stats) s.stats.peakCities = Math.max(s.stats.peakCities || 0, citiesOf(s, s.player).length);
     for (const fid of Object.keys(s.factions)) aiSettleRulers(s, fid);
     loyaltyTick(s);
-    if (TK.Treasures) TK.Treasures.tidy(s);
+    if (TK.Treasures) { TK.Treasures.tidy(s); TK.Treasures.rumor(s); }
     for (const c of Object.values(s.cities)) {
       if (!c.owner) {
         // 無主城緩慢恢復守軍

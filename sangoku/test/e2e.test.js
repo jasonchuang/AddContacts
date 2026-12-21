@@ -103,7 +103,7 @@ function assert(c, msg) { if (!c) throw new Error(msg); }
 
 // ---------- 測試 ----------
 const tests = [];
-const test = (name, fn) => tests.push({ name, fn });
+const test = (name, fn) => { if (!process.env.ONLY || name.includes(process.env.ONLY)) tests.push({ name, fn }); };
 
 test('開新局：標題畫面不下載頭像，開局後可以下指令，沒有 JS 錯誤', async (b, base) => {
   const { ctx, p } = await open(b, base);
@@ -288,6 +288,34 @@ test('寶物（#31）：關羽詳細畫面有青龍偃月刀；劉備可以把�
   assert(rows.length === await p.evaluate(() => TK.Treasures.LIST.length), '圖鑑列數不對');
   assert(rows.some((r) => r.includes('傳國玉璽') && r.includes('傳聞在洛陽')), '傳國玉璽的下落不對');
   await shot(p, '24-寶物圖鑑');
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
+test('獻寶：外交同盟時可以附上寶物，成功率提高；成功後寶物歸對方君主', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await newGame(p, '劉備軍');
+  // 找一個非交戰、非同盟的勢力，讓使者所在城有錢
+  const target = await p.evaluate(() => {
+    const S = TK.UI.state(), D = TK.Diplomacy;
+    const f = Object.values(S.factions).find((x) => x.alive && x.id !== S.player && !['war', 'alliance'].includes(D.stateOf(S, S.player, x.id)));
+    for (const c of Object.values(S.cities)) if (c.owner === S.player) c.gold = 9999;
+    TK.TUNING.treasure.offerBonus = 1; // 測試用：獻寶必定成功
+    return f.name;
+  });
+  await ui.cmd(p, '外交');
+  await p.click(`#layer table tr:has-text("${target}")`);
+  await p.click('#layer li:has-text("同盟")');
+  // 選使者：最上層的視窗（底下還有勢力表）
+  await p.waitForFunction(() => document.querySelectorAll('#layer .win table').length >= 2);
+  await p.locator('#layer .win').last().locator('table tr:has(td)').first().click();
+  await p.waitForSelector('#layer li:has-text("獻上的盧")');
+  await shot(p, '25-獻寶');
+  await p.click('#layer li:has-text("獻上的盧")');
+  await p.waitForTimeout(400);
+  const r = await p.evaluate((t) => { const S = TK.UI.state(); const f = Object.values(S.factions).find((x) => x.name === t);
+    return { holder: TK.Treasures.holderOf(S, '的盧').name, ruler: f.ruler, st: TK.Diplomacy.stateOf(S, S.player, f.id) }; }, target);
+  assert(r.st === 'alliance' && r.holder === r.ruler, `獻寶結盟後的盧應歸${r.ruler}：${JSON.stringify(r)}`);
   assert(!p.errors.length, p.errors.join('\n'));
   await ctx.close();
 });
