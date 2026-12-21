@@ -975,7 +975,33 @@
         s.over = { result: 'unified', faction: alive[0].id };
       }
     }
+    if (!s.over) deadlineEnd(s, alive);
     return s.over;
+  }
+
+  // 時代結算：劇本有 deadline 時（例：1626 荷西爭台到 1662 年 2 月），到期由「擁有關鍵城、城數最多」的勢力稱霸，
+  // 避免勢力隔著海峽僵持到永遠。關鍵城不在任何存活勢力手上時，只比城數。
+  function deadlineInfo(s) {
+    const sc = (TK.SCENARIOS || []).find((x) => x.id === s.scenario) || TK.SCENARIO;
+    return sc && sc.deadline ? sc.deadline : null;
+  }
+  function deadlineLeader(s, alive) {
+    const dl = deadlineInfo(s);
+    if (!dl) return null;
+    const keyOwner = s.cities[dl.key] ? s.cities[dl.key].owner : null;
+    const ranked = alive.map((f) => ({ id: f.id, n: citiesOf(s, f.id).length, key: f.id === keyOwner ? 1 : 0 }))
+      .sort((a, b) => b.key - a.key || b.n - a.n);
+    return ranked[0] ? ranked[0].id : null;
+  }
+  function deadlineEnd(s, alive) {
+    const dl = deadlineInfo(s);
+    if (!dl || s.year * 12 + s.month < dl.date[0] * 12 + dl.date[1]) return;
+    const top = deadlineLeader(s, alive);
+    const name = top ? s.factions[top].name : '';
+    if (s.player && s.factions[s.player]) {
+      s.over = { result: top === s.player ? 'win' : 'lose', deadline: true, faction: top };
+      addLog(s, top === s.player ? `${dl.title}：${name}稱霸台海！` : `${dl.title}：${name}稱霸台海，我軍未能稱霸。`, 'major', [s.player]);
+    } else if (top) s.over = { result: 'unified', faction: top, deadline: true };
   }
 
   function powerOf(s, fid) {
@@ -992,7 +1018,7 @@
   TK.Engine = {
     duel,
     destroyFaction, DIFFICULTY, diff, tradeQuote, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
-    MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, ensure,
+    MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, deadlineInfo, deadlineLeader, battle, rulerDies, capturedRulers, settleRuler, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
     maxDraft, draftCost, recruitChance, BUILDS, canBuild, productsOf, exportQuote, banLimit, isMountainDefense, era, powerOf, rand, rint, pick, clamp,
     UNITS, UNIT_KEYS, LAND, BEATS, FACILITY, APT_MULT, matchup, canDraft, emptyUnits, unitWeight, aptitude, mixOf, scaleMix, unitsTotal, mixName, fractions,

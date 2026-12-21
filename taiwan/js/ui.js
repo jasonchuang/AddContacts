@@ -693,6 +693,7 @@
       // 開場對話不擋住操作（不必先點掉訊息才能下指令）
       if (adv && adv !== ruler) say(adv, '大帥，請在地圖上點選城市，再按右下的指令按鈕；武將卡片可以點開看詳細資料。', { wait: true });
       await playEvents(opening);
+    }).catch((e) => console.error(e)).then(() => { // 演出出錯也不能卡死：記下錯誤後照樣繼續
       busy = false;
       render();
     });
@@ -940,7 +941,7 @@
     closeAll();
     render();
     if (r.battle) {
-      playBattle(r.battle).then(() => { render(); rulerCaptiveFlow(checkOver); });
+      playBattle(r.battle).catch((e) => console.error(e)).then(() => { render(); rulerCaptiveFlow(checkOver); }); // 演出出錯也不能卡死：記下錯誤後照樣繼續
       return r;
     }
     if (r.live) {
@@ -950,7 +951,7 @@
         atk: { faction: ctx.atk.faction, name: ctx.aName, commander: ctx.aCmd, generals: ctx.atk.generals.map((g) => g.name), troops: ctx.A0, units: ctx.aUnits },
         def: { faction: ctx.defOwner, name: ctx.dName, commander: ctx.dCmd, generals: ctx.defGens.map((g) => g.name), troops: ctx.D0, units: ctx.dUnits },
       };
-      playBattle(view, ctx).then(() => { render(); rulerCaptiveFlow(checkOver); });
+      playBattle(view, ctx).catch((e) => console.error(e)).then(() => { render(); rulerCaptiveFlow(checkOver); }); // 演出出錯也不能卡死：記下錯誤後照樣繼續
       return r;
     }
     const gain = (r.msg.match(/\+(\d+)/) || [])[1];
@@ -1523,6 +1524,13 @@
   function tips() {
     const out = strategistAdvice();
     const mine = E.citiesOf(S, S.player);
+    // 時代結算倒數：每年正月提醒；最後一年每月提醒目前誰領先
+    const dl = E.deadlineInfo(S);
+    if (dl) {
+      const left = dl.date[0] * 12 + dl.date[1] - (S.year * 12 + S.month);
+      const lead = E.deadlineLeader(S, Object.values(S.factions).filter((f) => f.alive));
+      if (left > 0 && (left <= 12 || S.month === 1)) out.push(`距離${dl.date[0]}年${dl.date[1]}月「${dl.title}」還有 ${left} 個月，目前領先的是${E.factionName(S, lead)}（擁有${dl.key}者優先，再比城數）。`);
+    }
     if (S.month === 8) out.push('秋收已過，各城的糧倉都充實了。');
     for (const c of mine) {
       if (c.troops > 0 && c.food < c.troops / TK.TUNING.economy.foodPer * 3) { out.push(`${c.name}的糧食只夠撐三個月，請盡快運糧或開墾。`); break; }
@@ -1556,18 +1564,21 @@
     const battles = [];
     E.onBattle = (r) => { if (r.atk.faction === S.player || r.def.faction === S.player) battles.push(r); };
     let fired = [];
-    try { fired = E.endTurn(S) || []; } finally { E.onBattle = null; }
-    store(AUTO_KEY, JSON.stringify(S));
-    if (S.cities[selected].owner !== S.player) {
-      const c = E.citiesOf(S, S.player)[0];
-      if (c) selected = c.id;
-    }
-    render();
-    await banner();
-    for (const r of battles.slice(0, 3)) await playBattle(r);
-    if (battles.length > 3) say(null, `另有 ${battles.length - 3} 場戰事，詳見記錄。`);
-    await playEvents(fired);
-    if (!S.over) await proposals();
+    // 演出出錯也不能卡死：月底結算或演出任何一步出錯，都要解除忙碌狀態，不讓「結束本月」從此按不動
+    try {
+      try { fired = E.endTurn(S) || []; } finally { E.onBattle = null; }
+      store(AUTO_KEY, JSON.stringify(S));
+      if (!S.cities[selected] || S.cities[selected].owner !== S.player) {
+        const c = E.citiesOf(S, S.player)[0];
+        if (c) selected = c.id;
+      }
+      render();
+      await banner();
+      for (const r of battles.slice(0, 3)) await playBattle(r);
+      if (battles.length > 3) say(null, `另有 ${battles.length - 3} 場戰事，詳見記錄。`);
+      await playEvents(fired);
+      if (!S.over) await proposals();
+    } catch (e) { console.error(e); }
     busy = false;
     render();
     if (checkOver()) return;
@@ -1580,8 +1591,11 @@
     const win = S.over.result === 'win';
     if (win) SND.win(); else SND.lose();
     const ruler = S.generals[S.factions[S.player].ruler];
-    say(ruler, win ? '天下終於平定了。從今以後，百姓可以安居樂業了。' : '……大勢已去。只恨未能完成大業。');
-    menuWin(win ? '天下統一' : '勢力覆滅', [{ label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }], null, { center: true, width: 440, shade: true });
+    const dl = S.over.deadline ? E.deadlineInfo(S) : null; // 時代結算（例：1662 大員易主）
+    const top = dl && S.over.faction ? E.factionName(S, S.over.faction) : '';
+    say(ruler, dl ? (win ? '大員在我們手中，台海的貿易從此由我們作主！' : `${dl.title}……台海的霸權落到了${top}手上。`)
+      : win ? '天下終於平定了。從今以後，百姓可以安居樂業了。' : '……大勢已去。只恨未能完成大業。');
+    menuWin(dl ? (win ? '稱霸台海' : `${top}稱霸`) : win ? '天下統一' : '勢力覆滅', [{ label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }], null, { center: true, width: 440, shade: true });
     return true;
   }
 

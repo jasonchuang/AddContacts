@@ -454,6 +454,27 @@ test('列傳：每一篇都對應到劇本中的武將，且欄位完整', () =>
   }
 });
 
+test('1626 時代結算：到 1662 年 2 月，擁有台南且城數最多者稱霸；擁有台南優先於城數', () => {
+  TK.SCENARIO = TK.SCENARIOS.find((x) => x.id === '1626');
+  const s = E.newGame('zhilong', 7);
+  assert(E.deadlineInfo(s) && E.deadlineInfo(s).key === '台南');
+  s.year = 1662; s.month = 1;
+  assert(!E.checkEnd(s), '還沒到期就結束了');
+  s.month = 2;
+  // 鄭芝龍城數較多，但台南在荷蘭手上 → 荷蘭稱霸，玩家（鄭芝龍）落敗
+  assert(s.cities.台南.owner === 'voc');
+  let o = E.checkEnd(s);
+  assert(o && o.result === 'lose' && o.deadline && o.faction === 'voc', JSON.stringify(o));
+  // 拿下台南 → 稱霸
+  s.over = null; s.cities.台南.owner = 'zhilong';
+  o = E.checkEnd(s);
+  assert(o && o.result === 'win' && o.faction === 'zhilong', JSON.stringify(o));
+  // 其他劇本沒有時代結算
+  TK.SCENARIO = TK.SCENARIOS.find((x) => x.id === '1661');
+  const s2 = E.newGame('zheng', 7);
+  assert(!E.deadlineInfo(s2));
+});
+
 test('SPEC.md 的數值表與 tuning.js 一致，且每個數值都有說明', () => {
   const r = require('../tools/spec_tables.js').run(true);
   assert(!r.missing.length, `沒有說明的數值：${r.missing.join('、')}`);

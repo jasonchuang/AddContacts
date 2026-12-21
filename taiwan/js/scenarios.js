@@ -690,11 +690,13 @@
     // ==================== 1626 荷西爭台 ====================
     {
       id: '1626', title: '荷西爭台', year: 1626, month: 5, tag: '大航海時代・荷蘭與西班牙',
-      desc: '大航海時代，台灣成了東亞貿易的十字路口。荷蘭東印度公司兩年前在台南的大員築起熱蘭遮城；西班牙人從馬尼拉北上，正在雞籠的社寮島登陸。台灣海峽上，海商鄭芝龍以笨港為根據地，船隊縱橫閩粵沿海；中部的大肚王國則統領著數十個部落。荷蘭、西班牙、海商、明朝與原住民，誰能掌握這座島？',
+      desc: '大航海時代，台灣成了東亞貿易的十字路口。荷蘭東印度公司兩年前在台南的大員築起熱蘭遮城；西班牙人從馬尼拉北上，正在雞籠的社寮島登陸。台灣海峽上，海商鄭芝龍以笨港為根據地，船隊縱橫閩粵沿海；中部的大肚王國則統領著數十個部落。荷蘭、西班牙、海商、明朝與原住民，誰能掌握這座島？（勝利：統一全部城池；或到 1662 年 2 月時，擁有台南（大員）且城數最多。）',
       factions: [['voc', '荷蘭', '韋特', '奴易茲', '普特曼斯'], ['spain', '西班牙', '瓦德斯', '波提里奧'], ['zhilong', '鄭芝龍', '鄭芝龍', '鄭鴻逵'],
         ['ming', '明', '熊文燦'], ['dadu', '大肚王國', '甘仔轄']],
       native: ['dadu'],
       flags: { ports: true },
+      // 時代結算：鄭成功東征、荷蘭人撤離大員的 1662 年 2 月，擁有台南（大員）且城數最多者稱霸台海
+      deadline: { date: [1662, 2], key: '台南', title: '大員易主' },
       cities: {
         台南: ['voc', 5000, Object.assign(mix(5000, DUTCH), { defense: 700 })],
         雞籠: ['spain', 3500, Object.assign(mix(3500, { tank: 0.4, art: 0.3, navy: 0.15 }), { defense: 600 })],
@@ -1099,7 +1101,7 @@
       return { id, name, ruler, color: COL[id], native: (d.native || []).includes(id), heirs: heirs.filter((h) => generals.some((g) => g.name === h && g.faction === id)), strategist: (d.strategists || {})[id] || null };
     });
     for (const f of factions) if (!cities.some((c) => c.owner === f.id)) throw new Error(`劇本 ${d.title}：${f.name} 沒有城`);
-    return { id: d.id, tag: d.tag, title: d.title, year: d.year, month: d.month, desc: d.desc, aptitude: W.aptitude, flags: d.flags || {},
+    return { id: d.id, tag: d.tag, title: d.title, year: d.year, month: d.month, desc: d.desc, aptitude: W.aptitude, flags: d.flags || {}, deadline: d.deadline || null,
       factions, cities, roads: W.roads, generals, relations: d.relations || [], events: (d.events || []).concat(LOCAL.filter((e) => !(d.skipLocal || []).includes(e.id))).map((e) => Object.assign({ historical: true }, e)) };
   }
 

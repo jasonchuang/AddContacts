@@ -1982,11 +1982,13 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
     // ==================== 1626 荷西爭台 ====================
     {
       id: '1626', title: '荷西爭台', year: 1626, month: 5, tag: '大航海時代・荷蘭與西班牙',
-      desc: '大航海時代，台灣成了東亞貿易的十字路口。荷蘭東印度公司兩年前在台南的大員築起熱蘭遮城；西班牙人從馬尼拉北上，正在雞籠的社寮島登陸。台灣海峽上，海商鄭芝龍以笨港為根據地，船隊縱橫閩粵沿海；中部的大肚王國則統領著數十個部落。荷蘭、西班牙、海商、明朝與原住民，誰能掌握這座島？',
+      desc: '大航海時代，台灣成了東亞貿易的十字路口。荷蘭東印度公司兩年前在台南的大員築起熱蘭遮城；西班牙人從馬尼拉北上，正在雞籠的社寮島登陸。台灣海峽上，海商鄭芝龍以笨港為根據地，船隊縱橫閩粵沿海；中部的大肚王國則統領著數十個部落。荷蘭、西班牙、海商、明朝與原住民，誰能掌握這座島？（勝利：統一全部城池；或到 1662 年 2 月時，擁有台南（大員）且城數最多。）',
       factions: [['voc', '荷蘭', '韋特', '奴易茲', '普特曼斯'], ['spain', '西班牙', '瓦德斯', '波提里奧'], ['zhilong', '鄭芝龍', '鄭芝龍', '鄭鴻逵'],
         ['ming', '明', '熊文燦'], ['dadu', '大肚王國', '甘仔轄']],
       native: ['dadu'],
       flags: { ports: true },
+      // 時代結算：鄭成功東征、荷蘭人撤離大員的 1662 年 2 月，擁有台南（大員）且城數最多者稱霸台海
+      deadline: { date: [1662, 2], key: '台南', title: '大員易主' },
       cities: {
         台南: ['voc', 5000, Object.assign(mix(5000, DUTCH), { defense: 700 })],
         雞籠: ['spain', 3500, Object.assign(mix(3500, { tank: 0.4, art: 0.3, navy: 0.15 }), { defense: 600 })],
@@ -2391,7 +2393,7 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
       return { id, name, ruler, color: COL[id], native: (d.native || []).includes(id), heirs: heirs.filter((h) => generals.some((g) => g.name === h && g.faction === id)), strategist: (d.strategists || {})[id] || null };
     });
     for (const f of factions) if (!cities.some((c) => c.owner === f.id)) throw new Error(`劇本 ${d.title}：${f.name} 沒有城`);
-    return { id: d.id, tag: d.tag, title: d.title, year: d.year, month: d.month, desc: d.desc, aptitude: W.aptitude, flags: d.flags || {},
+    return { id: d.id, tag: d.tag, title: d.title, year: d.year, month: d.month, desc: d.desc, aptitude: W.aptitude, flags: d.flags || {}, deadline: d.deadline || null,
       factions, cities, roads: W.roads, generals, relations: d.relations || [], events: (d.events || []).concat(LOCAL.filter((e) => !(d.skipLocal || []).includes(e.id))).map((e) => Object.assign({ historical: true }, e)) };
   }
 
@@ -3380,7 +3382,33 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
         s.over = { result: 'unified', faction: alive[0].id };
       }
     }
+    if (!s.over) deadlineEnd(s, alive);
     return s.over;
+  }
+
+  // 時代結算：劇本有 deadline 時（例：1626 荷西爭台到 1662 年 2 月），到期由「擁有關鍵城、城數最多」的勢力稱霸，
+  // 避免勢力隔著海峽僵持到永遠。關鍵城不在任何存活勢力手上時，只比城數。
+  function deadlineInfo(s) {
+    const sc = (TK.SCENARIOS || []).find((x) => x.id === s.scenario) || TK.SCENARIO;
+    return sc && sc.deadline ? sc.deadline : null;
+  }
+  function deadlineLeader(s, alive) {
+    const dl = deadlineInfo(s);
+    if (!dl) return null;
+    const keyOwner = s.cities[dl.key] ? s.cities[dl.key].owner : null;
+    const ranked = alive.map((f) => ({ id: f.id, n: citiesOf(s, f.id).length, key: f.id === keyOwner ? 1 : 0 }))
+      .sort((a, b) => b.key - a.key || b.n - a.n);
+    return ranked[0] ? ranked[0].id : null;
+  }
+  function deadlineEnd(s, alive) {
+    const dl = deadlineInfo(s);
+    if (!dl || s.year * 12 + s.month < dl.date[0] * 12 + dl.date[1]) return;
+    const top = deadlineLeader(s, alive);
+    const name = top ? s.factions[top].name : '';
+    if (s.player && s.factions[s.player]) {
+      s.over = { result: top === s.player ? 'win' : 'lose', deadline: true, faction: top };
+      addLog(s, top === s.player ? `${dl.title}：${name}稱霸台海！` : `${dl.title}：${name}稱霸台海，我軍未能稱霸。`, 'major', [s.player]);
+    } else if (top) s.over = { result: 'unified', faction: top, deadline: true };
   }
 
   function powerOf(s, fid) {
@@ -3397,7 +3425,7 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
   TK.Engine = {
     duel,
     destroyFaction, DIFFICULTY, diff, tradeQuote, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
-    MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, ensure,
+    MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, deadlineInfo, deadlineLeader, battle, rulerDies, capturedRulers, settleRuler, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
     maxDraft, draftCost, recruitChance, BUILDS, canBuild, productsOf, exportQuote, banLimit, isMountainDefense, era, powerOf, rand, rint, pick, clamp,
     UNITS, UNIT_KEYS, LAND, BEATS, FACILITY, APT_MULT, matchup, canDraft, emptyUnits, unitWeight, aptitude, mixOf, scaleMix, unitsTotal, mixName, fractions,
@@ -7394,6 +7422,7 @@ function svg(g, color, mode, t) {
       // 開場對話不擋住操作（不必先點掉訊息才能下指令）
       if (adv && adv !== ruler) say(adv, '大帥，請在地圖上點選城市，再按右下的指令按鈕；武將卡片可以點開看詳細資料。', { wait: true });
       await playEvents(opening);
+    }).catch((e) => console.error(e)).then(() => { // 演出出錯也不能卡死：記下錯誤後照樣繼續
       busy = false;
       render();
     });
@@ -7641,7 +7670,7 @@ function svg(g, color, mode, t) {
     closeAll();
     render();
     if (r.battle) {
-      playBattle(r.battle).then(() => { render(); rulerCaptiveFlow(checkOver); });
+      playBattle(r.battle).catch((e) => console.error(e)).then(() => { render(); rulerCaptiveFlow(checkOver); }); // 演出出錯也不能卡死：記下錯誤後照樣繼續
       return r;
     }
     if (r.live) {
@@ -7651,7 +7680,7 @@ function svg(g, color, mode, t) {
         atk: { faction: ctx.atk.faction, name: ctx.aName, commander: ctx.aCmd, generals: ctx.atk.generals.map((g) => g.name), troops: ctx.A0, units: ctx.aUnits },
         def: { faction: ctx.defOwner, name: ctx.dName, commander: ctx.dCmd, generals: ctx.defGens.map((g) => g.name), troops: ctx.D0, units: ctx.dUnits },
       };
-      playBattle(view, ctx).then(() => { render(); rulerCaptiveFlow(checkOver); });
+      playBattle(view, ctx).catch((e) => console.error(e)).then(() => { render(); rulerCaptiveFlow(checkOver); }); // 演出出錯也不能卡死：記下錯誤後照樣繼續
       return r;
     }
     const gain = (r.msg.match(/\+(\d+)/) || [])[1];
@@ -8224,6 +8253,13 @@ function svg(g, color, mode, t) {
   function tips() {
     const out = strategistAdvice();
     const mine = E.citiesOf(S, S.player);
+    // 時代結算倒數：每年正月提醒；最後一年每月提醒目前誰領先
+    const dl = E.deadlineInfo(S);
+    if (dl) {
+      const left = dl.date[0] * 12 + dl.date[1] - (S.year * 12 + S.month);
+      const lead = E.deadlineLeader(S, Object.values(S.factions).filter((f) => f.alive));
+      if (left > 0 && (left <= 12 || S.month === 1)) out.push(`距離${dl.date[0]}年${dl.date[1]}月「${dl.title}」還有 ${left} 個月，目前領先的是${E.factionName(S, lead)}（擁有${dl.key}者優先，再比城數）。`);
+    }
     if (S.month === 8) out.push('秋收已過，各城的糧倉都充實了。');
     for (const c of mine) {
       if (c.troops > 0 && c.food < c.troops / TK.TUNING.economy.foodPer * 3) { out.push(`${c.name}的糧食只夠撐三個月，請盡快運糧或開墾。`); break; }
@@ -8257,18 +8293,21 @@ function svg(g, color, mode, t) {
     const battles = [];
     E.onBattle = (r) => { if (r.atk.faction === S.player || r.def.faction === S.player) battles.push(r); };
     let fired = [];
-    try { fired = E.endTurn(S) || []; } finally { E.onBattle = null; }
-    store(AUTO_KEY, JSON.stringify(S));
-    if (S.cities[selected].owner !== S.player) {
-      const c = E.citiesOf(S, S.player)[0];
-      if (c) selected = c.id;
-    }
-    render();
-    await banner();
-    for (const r of battles.slice(0, 3)) await playBattle(r);
-    if (battles.length > 3) say(null, `另有 ${battles.length - 3} 場戰事，詳見記錄。`);
-    await playEvents(fired);
-    if (!S.over) await proposals();
+    // 演出出錯也不能卡死：月底結算或演出任何一步出錯，都要解除忙碌狀態，不讓「結束本月」從此按不動
+    try {
+      try { fired = E.endTurn(S) || []; } finally { E.onBattle = null; }
+      store(AUTO_KEY, JSON.stringify(S));
+      if (!S.cities[selected] || S.cities[selected].owner !== S.player) {
+        const c = E.citiesOf(S, S.player)[0];
+        if (c) selected = c.id;
+      }
+      render();
+      await banner();
+      for (const r of battles.slice(0, 3)) await playBattle(r);
+      if (battles.length > 3) say(null, `另有 ${battles.length - 3} 場戰事，詳見記錄。`);
+      await playEvents(fired);
+      if (!S.over) await proposals();
+    } catch (e) { console.error(e); }
     busy = false;
     render();
     if (checkOver()) return;
@@ -8281,8 +8320,11 @@ function svg(g, color, mode, t) {
     const win = S.over.result === 'win';
     if (win) SND.win(); else SND.lose();
     const ruler = S.generals[S.factions[S.player].ruler];
-    say(ruler, win ? '天下終於平定了。從今以後，百姓可以安居樂業了。' : '……大勢已去。只恨未能完成大業。');
-    menuWin(win ? '天下統一' : '勢力覆滅', [{ label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }], null, { center: true, width: 440, shade: true });
+    const dl = S.over.deadline ? E.deadlineInfo(S) : null; // 時代結算（例：1662 大員易主）
+    const top = dl && S.over.faction ? E.factionName(S, S.over.faction) : '';
+    say(ruler, dl ? (win ? '大員在我們手中，台海的貿易從此由我們作主！' : `${dl.title}……台海的霸權落到了${top}手上。`)
+      : win ? '天下終於平定了。從今以後，百姓可以安居樂業了。' : '……大勢已去。只恨未能完成大業。');
+    menuWin(dl ? (win ? '稱霸台海' : `${top}稱霸`) : win ? '天下統一' : '勢力覆滅', [{ label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }], null, { center: true, width: 440, shade: true });
     return true;
   }
 
