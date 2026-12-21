@@ -616,6 +616,7 @@
       // 開場對話不擋住操作（不必先點掉訊息才能下指令）
       if (adv && adv !== ruler) say(adv, '大王，請在地圖上點選城市，再按右下的指令按鈕；武將卡片可以點開看詳細資料。', { wait: true });
       await playEvents(opening);
+    }).catch((e) => console.error(e)).then(() => { // 演出出錯也不能卡死：記下錯誤後照樣繼續
       busy = false;
       render();
     });
@@ -851,7 +852,7 @@
     closeAll();
     render();
     if (r.battle) {
-      playBattle(r.battle).then(() => { render(); rulerCaptiveFlow(checkOver); });
+      playBattle(r.battle).catch((e) => console.error(e)).then(() => { render(); rulerCaptiveFlow(checkOver); }); // 演出出錯也不能卡死：記下錯誤後照樣繼續
       return r;
     }
     if (r.live) {
@@ -861,7 +862,7 @@
         atk: { faction: ctx.atk.faction, name: ctx.aName, commander: ctx.aCmd, generals: ctx.atk.generals.map((g) => g.name), troops: ctx.A0, units: ctx.aUnits },
         def: { faction: ctx.defOwner, name: ctx.dName, commander: ctx.dCmd, generals: ctx.defGens.map((g) => g.name), troops: ctx.D0, units: ctx.dUnits },
       };
-      playBattle(view, ctx).then(() => { render(); rulerCaptiveFlow(checkOver); });
+      playBattle(view, ctx).catch((e) => console.error(e)).then(() => { render(); rulerCaptiveFlow(checkOver); }); // 演出出錯也不能卡死：記下錯誤後照樣繼續
       return r;
     }
     const gain = (r.msg.match(/\+(\d+)/) || [])[1];
@@ -1434,18 +1435,21 @@
     const battles = [];
     E.onBattle = (r) => { if (r.atk.faction === S.player || r.def.faction === S.player) battles.push(r); };
     let fired = [];
-    try { fired = E.endTurn(S) || []; } finally { E.onBattle = null; }
-    store(AUTO_KEY, JSON.stringify(S));
-    if (S.cities[selected].owner !== S.player) {
-      const c = E.citiesOf(S, S.player)[0];
-      if (c) selected = c.id;
-    }
-    render();
-    await banner();
-    for (const r of battles.slice(0, 3)) await playBattle(r);
-    if (battles.length > 3) say(null, `另有 ${battles.length - 3} 場戰事，詳見記錄。`);
-    await playEvents(fired);
-    if (!S.over) await proposals();
+    // 演出出錯也不能卡死：月底結算或演出任何一步出錯，都要解除忙碌狀態，不讓「結束本月」從此按不動
+    try {
+      try { fired = E.endTurn(S) || []; } finally { E.onBattle = null; }
+      store(AUTO_KEY, JSON.stringify(S));
+      if (!S.cities[selected] || S.cities[selected].owner !== S.player) {
+        const c = E.citiesOf(S, S.player)[0];
+        if (c) selected = c.id;
+      }
+      render();
+      await banner();
+      for (const r of battles.slice(0, 3)) await playBattle(r);
+      if (battles.length > 3) say(null, `另有 ${battles.length - 3} 場戰事，詳見記錄。`);
+      await playEvents(fired);
+      if (!S.over) await proposals();
+    } catch (e) { console.error(e); }
     busy = false;
     render();
     if (checkOver()) return;
