@@ -88,6 +88,7 @@
     addLog(s, sc.id && sc.id !== '190' ? `${s.year}年，${sc.title}。${sc.desc}` : `${s.year}年，天下大亂，群雄並起。`, 'sys');
     // 玩家選了尚未起兵的勢力：開局就舉事
     if (s.factions[playerFaction] && s.factions[playerFaction].dormant && TK.Events) TK.Events.rise(s, playerFaction);
+    if (TK.Treasures) TK.Treasures.place(s);
     return s;
   }
 
@@ -296,6 +297,7 @@
     if (!s.difficulty) s.difficulty = 'normal';
     if (!s.harvest_mult) s.harvest_mult = 1;
     if (!s.scenario) s.scenario = '190';
+    if (TK.Treasures) TK.Treasures.ensure(s);
   }
 
   // 回傳 {ok, msg}
@@ -344,6 +346,9 @@
       }
       case 'search': {
         g.acted = true;
+        // 寶物：城中有無主寶物時先找寶物
+        const item = TK.Treasures ? TK.Treasures.search(s, g, city) : null;
+        if (item) return ok(`${g.name}在${city.name}找到了寶物「${item}」！`);
         const hidden = generalsIn(s, city.id, (x) => x.status === 'free' && x.hidden);
         if (hidden.length && rand(s) < 0.25 + g.int / 200) {
           const f = pick(s, hidden);
@@ -563,6 +568,8 @@
     let bonusA = mA * aptA * (wA || 1);
     let bonusD = mD * aptD * (wD || 1);
     bonusA *= powerMult(s, atk.faction);
+    // 寶物：兵書、印信等提高出征／守城戰力（取部隊中倍率最高的一位）
+    if (TK.Treasures) { bonusA *= TK.Treasures.sideMult(atk.generals, 'atk'); bonusD *= TK.Treasures.sideMult(defGens, 'def'); }
     bonusD *= powerMult(s, defOwner);
     const ctx = {
       city, atk, defOwner, defGens, A, D, aUnits, dUnits, fA, fD,
@@ -594,7 +601,9 @@
     if (ctx.dueled || !ctx.canDuel) return;
     ctx.dueled = true;
     const { ahero, dhero, A, D } = ctx;
-    const d = duel(s, ahero, dhero);
+    // 寶物：兵器、名馬加單挑武力
+    const duelBonus = (g) => (TK.Treasures ? TK.Treasures.duelBonus(g) : 0);
+    const d = duel(s, Object.assign({}, ahero, { war: ahero.war + duelBonus(ahero) }), Object.assign({}, dhero, { war: dhero.war + duelBonus(dhero) }));
     const winner = d.winner === 'a' ? ahero : dhero, loser = d.winner === 'a' ? dhero : ahero;
     ctx.lines.push(`單挑！${ahero.name} 對 ${dhero.name}，${d.bouts.length}回合後${winner.name}擊退了${loser.name}`);
     // 勝方士氣大振，敗方軍心動搖
@@ -728,15 +737,23 @@
 
     if (oldOwner) {
       const escapes = neighbors(s, city.id).filter((id) => s.cities[id].owner === oldOwner);
+      const TR = TK.Treasures;
       for (const g of defenders) {
-        if (escapes.length && (g.ruler || rand(s) < 0.5 + g.war / 400)) {
+        const horse = TR ? TR.horseOf(g) : null;
+        const far = horse && !escapes.length ? TR.refuge(s, city.id, oldOwner) : null;
+        if (escapes.length && (g.ruler || (TR && TR.canEscape(g)) || rand(s) < 0.5 + g.war / 400)) {
           g.city = pick(s, escapes);
-          lines.push(`${g.name}逃往${g.city}`);
+          lines.push(horse ? `${g.name}騎著${horse}衝出重圍，逃往${g.city}` : `${g.name}逃往${g.city}`);
+        } else if (far) {
+          // 名馬突圍：四周沒有我方城，仍能奔往依道路最近的我方城
+          g.city = far;
+          lines.push(`${g.name}騎著${horse}殺出重圍，千里奔回${g.city}`);
         } else {
           g.status = 'prisoner';
           g.formerFaction = oldOwner;
           g.faction = null;
           lines.push(`${g.name}被俘`);
+          if (TR) TR.seize(s, g, atk.faction, city.id, lines);
         }
       }
     }
@@ -836,6 +853,7 @@
   }
 
   function monthEnd(s) {
+    if (TK.Treasures) TK.Treasures.tidy(s);
     for (const fid of Object.keys(s.factions)) aiSettleRulers(s, fid);
     for (const c of Object.values(s.cities)) {
       if (!c.owner) {

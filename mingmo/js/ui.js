@@ -1141,6 +1141,7 @@
     items.push({ label: '我方武將', act: allGenerals });
     items.push({ label: '我方城市', act: myCities });
     items.push({ label: '勢力一覽', act: factionList });
+    if (TK.Treasures) items.push({ label: '寶物圖鑑', act: treasureList });
     items.push({ label: '記錄', act: logWin });
     menuWin('情報', items, null, SUB);
   }
@@ -1155,7 +1156,25 @@
         h('div', {}, `${where}・${PT.classLabel(g, t)}・${g.city || ''}`),
         h('div', { class: 'stats' }, stat('統率', g.lead), stat('武力', g.war), stat('智略', g.int), stat('政務', g.pol), stat('魅力', g.cha), g.status === 'active' && !g.ruler ? stat('忠誠', g.loyalty) : null),
         h('div', { class: 'apt' }, UK.map((k) => h('span', {}, `${E.UNITS[k].name}`, h('b', { class: `g-${E.aptitude(g, k)}` }, E.aptitude(g, k))))),
-        bioBlock(g))), { x: 220, y: 140, width: 760 });
+        itemBlock(g), bioBlock(g))), { x: 220, y: 140, width: 760 });
+  }
+
+  // 寶物欄（js/treasures.js）
+  function itemBlock(g) {
+    const TR = TK.Treasures;
+    if (!TR || !g.items || !g.items.length) return null;
+    return h('div', { class: 'items' }, h('b', {}, '寶物'),
+      ...g.items.map((n) => h('div', { class: 'item' }, h('span', { class: 'iname' }, `${n}`), h('span', { class: 'dim' }, `（${TR.KIND[TR.BY[n].kind]}）${TR.desc(n)}`))));
+  }
+  // 寶物圖鑑：每件寶物的下落與效果
+  function treasureList() {
+    const TR = TK.Treasures;
+    tableWin('寶物圖鑑', [{ label: '寶物' }, { label: '類別' }, { label: '下落' }, { label: '效果' }],
+      TR.LIST.map((t) => {
+        const g = TR.holderOf(S, t.name), at = TR.placeOf(S, t.name);
+        const where = g ? `${g.name}${g.status === 'active' ? `（${E.factionName(S, g.faction)}）` : ''}` : at ? `傳聞在${at}` : '下落不明';
+        return { g, cells: [t.name, TR.KIND[t.kind], where, TR.desc(t.name)] };
+      }), (r) => { if (r.g) generalDetail(r.g); }, { width: 980, x: 150, maxH: 540 });
   }
 
   // 列傳（js/bios.js）

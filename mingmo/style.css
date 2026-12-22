@@ -893,3 +893,8 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
 .battlefield .factory.damaged .chimney { height: 65%; }
 .battlefield .factory.damaged .shed { clip-path: polygon(0 30%,25% 12%,46% 39%,54% 22%,61% 28%,86% 0,100% 0,100% 100%,0 100%); }
 /* 戰場結束 */
+
+/* 寶物欄 */
+.detail .items { margin: 8px 0 4px; padding: 6px 10px; border: 1px solid var(--line, #c8b48a); border-radius: 6px; background: rgba(255, 248, 225, .6); }
+.detail .items .item { margin-top: 2px; }
+.detail .items .iname { font-weight: bold; color: #8a3b12; }
