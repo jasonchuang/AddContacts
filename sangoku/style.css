@@ -311,6 +311,10 @@ table.grid tr.sel td.hl { color: var(--hi); }
 .battle .duel .fighter.right.down { transform: translateY(40px) rotate(12deg); }
 .battle .duel .fighter.victor .dbody { animation: victory .5s ease-out 2; }
 .battle .duel .dfx { position: absolute; inset: 0; pointer-events: none; }
+.battle .duel .dimpact { position: absolute; z-index: 2; left: 50%; top: 54%; width: min(42vw, 460px); height: 14px; border-radius: 100%; background: linear-gradient(90deg, transparent, rgba(255,244,197,.25) 12%, #fff5cf 48%, #fff 52%, #ffcf77 76%, transparent); box-shadow: 0 0 12px 4px rgba(255,211,119,.75), 0 0 34px 9px rgba(224,79,34,.42); transform: translate(-50%,-50%) rotate(-19deg) scaleX(.08); animation: duelSlash .42s cubic-bezier(.12,.7,.2,1) forwards; }
+.battle .duel .dimpact.reverse { transform: translate(-50%,-50%) rotate(19deg) scaleX(.08); animation-name: duelSlashReverse; }
+.battle .duel .dimpact.crit { height: 21px; box-shadow: 0 0 17px 6px rgba(255,238,169,.95), 0 0 42px 12px rgba(234,95,34,.6); }
+.battle .duel.duel-shake { animation: duelShake .28s linear; }
 .battle .duel .dpop { position: absolute; top: 34%; font-family: Kai, Body; font-size: 40px; color: var(--red); text-shadow: 0 2px 0 #fff, 0 0 6px #fff; animation: popUp .8s ease-out forwards; }
 .battle .duel .dpop.crit { font-size: 52px; color: #d8761a; }
 .battle .duel .dpop.miss { color: #5a6a7a; }
@@ -319,6 +323,9 @@ table.grid tr.sel td.hl { color: var(--hi); }
 @keyframes hitShake { 0%,100% { transform: none; filter: none; } 20% { transform: translateX(-12px); filter: brightness(1.8) sepia(1) hue-rotate(-30deg) saturate(4); } 40% { transform: translateX(10px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
 @keyframes dodgeL { 0%,100% { transform: none; } 50% { transform: translate(-40px,-10px); } }
 @keyframes dodgeR { 0%,100% { transform: none; } 50% { transform: translate(40px,-10px); } }
+@keyframes duelSlash { 0% { opacity: 0; transform: translate(-50%,-50%) rotate(-19deg) scaleX(.08); } 38% { opacity: 1; transform: translate(-50%,-50%) rotate(-19deg) scaleX(1); } 100% { opacity: 0; transform: translate(-50%,-50%) rotate(-19deg) scaleX(1.14); } }
+@keyframes duelSlashReverse { 0% { opacity: 0; transform: translate(-50%,-50%) rotate(19deg) scaleX(.08); } 38% { opacity: 1; transform: translate(-50%,-50%) rotate(19deg) scaleX(1); } 100% { opacity: 0; transform: translate(-50%,-50%) rotate(19deg) scaleX(1.14); } }
+@keyframes duelShake { 0%,100% { translate: 0 0; } 25% { translate: -5px 1px; } 50% { translate: 5px -1px; } 75% { translate: -3px 0; } }
 @keyframes victory { 0%,100% { transform: none; } 50% { transform: translateY(-24px); } }
 @keyframes popUp { 0% { opacity: 0; transform: translateY(10px) scale(.6); } 20% { opacity: 1; transform: scale(1.15); } 100% { opacity: 0; transform: translateY(-60px); } }
 

@@ -2099,8 +2099,11 @@
           later(800, () => pop.remove());
           if (b.dmg) {
             def.body.classList.add('hit'); SND.clash(); if (b.crit) later(90, SND.clash);
-            // 兵器交擊的火花（兩人中間）
-            if (mounted) { const sp = h('div', { class: 'dspark' + (b.crit ? ' crit' : '') }); fx.append(sp); later(450, () => sp.remove()); }
+            // 交鋒時加入斬擊光痕與火花，沿用原本戰鬥結果與傷害數值。
+            const impact = h('div', { class: 'dimpact' + (b.crit ? ' crit' : '') + (b.who === 'd' ? ' reverse' : '') });
+            fx.append(impact); later(460, () => impact.remove());
+            const sp = h('div', { class: 'dspark' + (b.crit ? ' crit' : '') }); fx.append(sp); later(450, () => sp.remove());
+            if (b.crit) { el.classList.remove('duel-shake'); void el.offsetWidth; el.classList.add('duel-shake'); later(320, () => el.classList.remove('duel-shake')); }
           }
           else { def.body.classList.add('dodge'); SND.cursor(); }
           A.hp.style.width = b.hpA + '%';
