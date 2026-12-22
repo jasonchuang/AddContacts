@@ -348,6 +348,32 @@ test('演出出錯不卡死：月底結算丟出錯誤時，「結束本月」�
   await ctx.close();
 });
 
+test('寶物：持有人的詳細畫面有寶物欄；情報的寶物圖鑑列出每件寶物的下落與效果', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await newGame(p, '天地會');
+  const who = await p.evaluate(() => {
+    const S = TK.UI.state();
+    const g = Object.values(S.generals).find((x) => x.faction === S.player && x.status === 'active' && (x.items || []).length);
+    return g ? { name: g.name, item: g.items[0] } : null;
+  });
+  if (who) {
+    await openGeneral(p, who.name);
+    const items = await p.textContent('.detail .items');
+    assert(items && items.includes(who.item), `${who.name}的寶物欄不對：${items}`);
+    await shot(p, '30-寶物欄');
+    for (let i = 0; i < 3; i++) await p.keyboard.press('Escape');
+  }
+  await p.click('#cmd-win li:has-text("情報")');
+  await p.click('#layer li:has-text("寶物圖鑑")');
+  await p.waitForSelector('#layer table tr:has(td)');
+  const rows = await p.$$eval('#layer table tr:has(td)', (a) => a.map((r) => r.textContent));
+  assert(rows.length === await p.evaluate(() => TK.Treasures.LIST.length), '圖鑑列數不對');
+  assert(rows.every((r) => /戰力|單挑|突圍/.test(r)), '每件寶物都要有效果說明');
+  await shot(p, '31-寶物圖鑑');
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
 test('結束本月：月份前進、自動存檔、武將行動次數重置', async (b, base) => {
   const { ctx, p } = await open(b, base);
   await newGame(p, '天地會');

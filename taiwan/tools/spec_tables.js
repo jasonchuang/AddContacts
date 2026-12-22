@@ -92,6 +92,9 @@ const DOCS = [
     [['relMax'], '送禮最多把友好度提到此值'],
     [['chaBonus'], '使者魅力每高於 50 一點，效果提高多少'],
   ] },
+  { key: 'treasure', title: '寶物規則', rows: [
+    [['searchBase', 'searchIntDiv'], '搜索時找到城中無主寶物的機率：基本值＋智略/此值'],
+  ] },
   { key: 'recruit', title: '登用', rows: [
     [['freeBase', 'freeCha', 'freeMax'], '在野武將：成功率＝基礎＋魅力/100×係數，上限'],
     [['prisonerBase', 'prisonerCha', 'prisonerMax'], '俘虜（再扣忠誠）'],
@@ -135,6 +138,14 @@ function generate(T) {
     lines.push('');
   }
   // 難易度
+  // 寶物（誰持有見 js/treasures.js）
+  lines.push('### 寶物 `treasures`', '', '效果：duel 單挑武力加值、atk 出征戰力倍率、def 守城戰力倍率、escape 城破時必定突圍。一支部隊取倍率最高的一位。', '');
+  lines.push('| 寶物 | 效果 |', '|---|---|');
+  for (const [name, k] of Object.entries(T.treasures)) {
+    Object.keys(k).forEach((f) => documented.add(`treasures.${name}.${f}`));
+    lines.push(`| ${name} | ${fmt(k)} |`);
+  }
+  lines.push('');
   lines.push('### 難易度 `difficulty`', '');
   lines.push('| | 玩家收入 | 玩家戰力 | 電腦收入 | 電腦戰力 | 電腦出兵門檻 aiAggro | 登用加成 |', '|---|---|---|---|---|---|---|');
   for (const [k, d] of Object.entries(T.difficulty)) {
