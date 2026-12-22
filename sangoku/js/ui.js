@@ -878,6 +878,19 @@
   function renderMap(ghost) {
     if (!$('map').offsetWidth) return;
     MV.render($('map'), ghost || S, { selected, hovered, targets: attackTargets(), blink, color, player: S.player, showRoads });
+    seasonFx();
+  }
+  // 地圖上飄落的雪花、花瓣、落葉（#42）：換季才重建；夏天不飄；系統「減少動態」時由 CSS 關掉
+  function seasonFx() {
+    const win = $('map-win'), sea = MV.seasonOf ? MV.seasonOf(S.month) : 'spring';
+    if (win.dataset.season === sea) return;
+    win.dataset.season = sea;
+    let fx = win.querySelector('.season-fx');
+    if (!fx) { fx = h('div', { class: 'season-fx', 'aria-hidden': 'true' }); win.append(fx); }
+    const n = { winter: 30, spring: 16, autumn: 18 }[sea] || 0;
+    fx.replaceChildren(...Array.from({ length: n }, (_, i) => h('i', {
+      style: `left:${(i * 37 + 11) % 100}%;animation-delay:${-((i * 1.9) % 14).toFixed(1)}s;animation-duration:${9 + (i * 5) % 8}s;--dx:${(i % 5 - 2) * 22}px;--s:${0.7 + (i % 4) * 0.15}`,
+    })));
   }
 
   // ---------- 地圖動畫：行軍、城池易手 ----------

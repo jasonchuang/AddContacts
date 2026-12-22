@@ -120,19 +120,41 @@
     paint(g, borders, null, '#634929c4', 1.45);
   }
 
+  // 四季配色（#42）：依遊戲月份換地面、林木、水色；冬季山頂積雪、北方覆雪
+  const SEASONS = {
+    spring: { ground: ['#e4d9aa', '#fcf7e2', '#e8f0c8', '#cbdfae'], tree: [62, 118, 66], dots: 1100, bloom: ['#f4aabd', '#f8c7d2', '#ee93ab'], water: ['#5c9a9b', '#a6d0bd', '#538d92'], river: ['#3d7f86', '#7fb8b2'] },
+    summer: { ground: ['#bfc287', '#e2ecb8', '#b3d492', '#86b278'], tree: [18, 70, 36], water: ['#4b8ea2', '#90c7c7', '#447f96'], river: ['#2f7487', '#6db1bb'] },
+    autumn: { ground: ['#e2bd82', '#f8e6bd', '#ecd09c', '#d3ae78'], tree: [120, 70, 32], leaves: ['#c9572e', '#dc9a2b', '#b8401f', '#e0b23c'], dots: 700, water: ['#62908f', '#abc5b0', '#58878a'], river: ['#3f7a7e', '#86b2ab'] },
+    winter: { ground: ['#d6cfbd', '#f2efe7', '#e4e6e0', '#ccd3cf'], tree: [38, 60, 56], water: ['#7a9ea6', '#c6dad8', '#6d939a'], river: ['#6f9aa1', '#c7dfde'], snow: true },
+  };
+  const seasonOf = (month) => ['spring', 'summer', 'autumn', 'winter'][Math.floor(((month || 1) - 1) / 3)] || 'spring';
+  let SEA = SEASONS.spring;
+
   // 遠山、近景岩壁與松林。亂數只決定筆觸，與遊戲的亂數分離。
   function mountains(g, rand) {
     function grove(x, y, count, size) {
       for (let i = 0; i < count; i++) {
         const h = (0.4 + rand() * 0.7) * size;
         const px = x + (rand() - .5) * count * 3, py = y + rand() * 9;
-        g.fillStyle = 'rgba(35,65,48,' + (.24 + rand() * .46) + ')';
+        const [tr, tg, tb] = SEA.tree, a = .24 + rand() * .46;
+        // 秋天一部分樹轉紅、轉黃；其餘照季節的樹色
+        const leaf = SEA.leaves && rand() < .55 ? SEA.leaves[Math.floor(rand() * SEA.leaves.length)] : null;
+        g.fillStyle = 'rgba(' + tr + ',' + tg + ',' + tb + ',' + a + ')';
         g.fillRect(px, py - h, .8, h);
+        if (leaf) { g.globalAlpha = Math.min(1, a + .25); g.fillStyle = leaf; }
         for (let j = 0; j < 3; j++) {
           const top = py - h + h * j * .22, w = h * (.17 + .05 * j);
           g.beginPath(); g.moveTo(px, top); g.lineTo(px - w, top + h * .48);
           g.lineTo(px + w, top + h * .42); g.fill();
         }
+        if (leaf) g.globalAlpha = 1;
+        // 春天：樹梢開花
+        if (SEA.bloom && rand() < .45) {
+          g.fillStyle = SEA.bloom[Math.floor(rand() * SEA.bloom.length)];
+          for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(px + (rand() - .5) * h * .5, py - h * (.35 + rand() * .55), .9 + rand() * 1.3, 0, 7); g.fill(); }
+        }
+        // 冬天：樹上積雪
+        if (SEA.snow) { g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(px - h * .12, py - h * .98, h * .24, 1.1); }
       }
     }
     for (const [cx, y, w, height] of MOUNTAINS) {
@@ -153,8 +175,10 @@
         const left = slope(-1), right = slope(1);
         const ridge = [top, [x - 3, base - h * .7], [x + 3, base - h * .58], [x - width * .24, base]];
         g.globalAlpha = i < 3 ? .46 : .88;
-        paint(g, curve([...left.reverse(), ...right.slice(1)]),
-          gradient(g, top[1], base, h > 48 ? '#fffbeb' : '#dfddbe', '#85988a', '#92a28c13'),
+        // 冬季：每座山頂都積雪，積雪線較低
+        const peak = SEA.snow ? gradient(g, top[1], base, '#ffffff', '#f2f5f2', '#a9b8b0', '#92a28c13')
+          : gradient(g, top[1], base, h > 48 ? '#fffbeb' : '#dfddbe', '#85988a', '#92a28c13');
+        paint(g, curve([...left.reverse(), ...right.slice(1)]), peak,
           gradient(g, top[1], base, '#304d46', '#47574900'), 1.3);
         paint(g, curve([...right.reverse(), ...ridge.slice(1)]), gradient(g, top[1], base, '#476163', '#335854aa', '#34574b00'));
         for (let j = 1; j < 7; j++) {
@@ -172,7 +196,7 @@
   function water(g, rand) {
     const coast = curve(COAST);
     coast.lineTo(1200, 850); coast.lineTo(1200, -120); coast.closePath();
-    paint(g, coast, gradient(g, 0, 720, '#609195', '#a3c8ba', '#548991'), '#fff3cd', 6);
+    paint(g, coast, gradient(g, 0, 720, ...SEA.water), '#fff3cd', 6);
     g.save(); g.clip(coast);
     paint(g, coast, null, '#d4e4c680', 32);
     paint(g, coast, null, '#fffeebaa', 10);
@@ -186,8 +210,8 @@
       const path = curve(river.pts), k = river.name ? 1 : .48;
       paint(g, path, null, '#927a4644', 14 * k);
       paint(g, path, null, '#fff4ca', 11 * k);
-      paint(g, path, null, '#387882', 8 * k);
-      paint(g, path, null, '#75b0b0', 5 * k);
+      paint(g, path, null, SEA.river[0], 8 * k);
+      paint(g, path, null, SEA.river[1], 5 * k);
       g.setLineDash([13, 4, 3, 17, 9, 19]);
       paint(g, path, null, '#e8ffea', 1.3 * k);
       g.setLineDash([]);
@@ -207,18 +231,19 @@
   }
 
   let layerCache;
-  function landscape(cities, color) {
+  function landscape(cities, color, season) {
     const { W, H, s, ox, oy } = view;
-    const key = [W, H, ...cities.map(c => [c.x, c.y, c.owner, c.owner && color(c.owner)])].join('|');
+    const key = [W, H, season, ...cities.map(c => [c.x, c.y, c.owner, c.owner && color(c.owner)])].join('|');
     if (layerCache && layerCache.key === key) return layerCache.canvas;
     const canvas = layerCache ? layerCache.canvas : document.createElement('canvas');
     canvas.width = W; canvas.height = H;
     const g = canvas.getContext('2d');
+    SEA = SEASONS[season] || SEASONS.spring;
     let seed = 190;
     const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
     g.setTransform(s, 0, 0, s, ox, oy);
     g.lineJoin = g.lineCap = 'round';
-    g.fillStyle = gradient(g, 0, 720, '#dcc694', '#f8edce', '#e1dfb9', '#c4cda5');
+    g.fillStyle = gradient(g, 0, 720, ...SEA.ground);
     g.fillRect(-ox / s, -oy / s, W / s, H / s);
     for (let i = 0; i < 220; i++) {
       const x = rand() * 1000, y = rand() * 720, r = 20 + rand() * 74;
@@ -229,6 +254,7 @@
     territory(g, cities, color);
     mountains(g, rand);
     water(g, rand);
+    seasonal(g, rand);
     // 紙紋和卷邊只疊在地景，城名保持清晰。
     for (let i = 0; i < 23000; i++) {
       g.fillStyle = i % 2 ? '#fff8db52' : '#513a1b1c';
@@ -239,6 +265,29 @@
     g.fillStyle = edge; g.fillRect(-ox / s, -oy / s, W / s, H / s);
     layerCache = { key, canvas };
     return canvas;
+  }
+
+  // 季節點綴：冬季北方覆雪、春季飄花、秋季落葉（畫在地景層，城名不受影響）
+  function seasonal(g, rand) {
+    if (SEA.snow) {
+      const wash = g.createLinearGradient(0, 0, 0, 470);
+      wash.addColorStop(0, 'rgba(255,255,255,.42)'); wash.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = wash; g.fillRect(0, -40, 930, 510);
+      for (let i = 0; i < 2600; i++) {
+        const x = rand() * 930, y = Math.pow(rand(), 1.6) * 560;
+        g.fillStyle = 'rgba(255,255,255,' + (.45 + rand() * .5) + ')';
+        g.fillRect(x, y, .8 + rand() * 1.6, .8 + rand() * 1.2);
+      }
+    }
+    const dots = SEA.bloom || SEA.leaves;
+    if (dots) {
+      for (let i = 0; i < (SEA.dots || 520); i++) {
+        g.fillStyle = dots[Math.floor(rand() * dots.length)];
+        g.globalAlpha = .35 + rand() * .45;
+        g.beginPath(); g.ellipse(rand() * 920, rand() * 720, 1 + rand() * 1.6, .6 + rand() * .9, rand() * 3, 0, 7); g.fill();
+      }
+      g.globalAlpha = 1;
+    }
   }
 
   function roads(g, state, opts) {
@@ -374,7 +423,7 @@
     const s = Math.min(W / 1000, H / 720);
     view = { s, ox: (W - 1000 * s) / 2, oy: (H - 720 * s) / 2, W, H, labels: new Map() };
     const g = canvas.getContext('2d'), cities = Object.values(state.cities);
-    g.drawImage(landscape(cities, opts.color), 0, 0);
+    g.drawImage(landscape(cities, opts.color, opts.season || seasonOf(state.month)), 0, 0);
     g.save();
     g.setTransform(s, 0, 0, s, view.ox, view.oy);
     g.lineJoin = g.lineCap = 'round';
@@ -411,5 +460,5 @@
     return [r.left + px * r.width / canvas.width, r.top + py * r.height / canvas.height];
   }
 
-  TK.MapView = { render, cityAt, toScreen };
+  TK.MapView = { render, cityAt, toScreen, seasonOf };
 })(globalThis.TK = globalThis.TK || {});

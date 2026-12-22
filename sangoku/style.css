@@ -1145,3 +1145,18 @@ body.mobile .mp-code { gap: 8px; flex-wrap: wrap; }
 body.mobile .mp-code small { white-space: nowrap; }
 body.mobile .mp-code b { font-size: 26px; letter-spacing: 3px; }
 body.mobile .mp-code button { white-space: nowrap; padding: 4px 10px; font-size: 14px; }
+
+/* ---------- 地圖四季（#42）：飄落的雪花、花瓣、落葉 ---------- */
+.season-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+.season-fx i { position: absolute; top: -4%; width: 6px; height: 6px; opacity: .85; animation: season-fall linear infinite; transform: scale(var(--s)); }
+#map-win[data-season=winter] .season-fx i { width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 3px rgba(255, 255, 255, .9), 0 0 1px rgba(80, 90, 100, .5); }
+#map-win[data-season=spring] .season-fx i { width: 8px; height: 5px; border-radius: 70% 0 70% 0; background: #f4a9bc; }
+#map-win[data-season=autumn] .season-fx i { width: 9px; height: 6px; border-radius: 0 75% 0 75%; background: #d4702c; }
+#map-win[data-season=autumn] .season-fx i:nth-child(3n) { background: #e0a93a; }
+#map-win[data-season=autumn] .season-fx i:nth-child(4n) { background: #b8401f; }
+@keyframes season-fall {
+  0% { top: -4%; transform: translateX(0) rotate(0) scale(var(--s)); }
+  50% { transform: translateX(var(--dx)) rotate(270deg) scale(var(--s)); }
+  100% { top: 104%; transform: translateX(calc(var(--dx) * -.4)) rotate(540deg) scale(var(--s)); }
+}
+@media (prefers-reduced-motion: reduce) { .season-fx { display: none; } }
