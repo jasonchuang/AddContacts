@@ -32,6 +32,12 @@
       chargeIntoSpear: 1.25,   // 騎兵衝上槍陣時我方損失倍率
     },
     // ---------- 單挑 ----------
+    // ---------- 寶物（清單與持有人見 js/treasures.js） ----------
+    treasures: { 太阿劍: { duel: 3, atk: 1.04 }, 徐夫人匕首: { duel: 6 }, 和氏璧: { def: 1.08 }, 孫子兵法: { atk: 1.06 }, 尉繚子: { atk: 1.04, def: 1.04 } },
+    treasure: {
+      searchBase: 0.15,        // 搜索時找到城中無主寶物的基本機率
+      searchIntDiv: 400,       // 再加上 智略/此值
+    },
     duel: {
       autoChance: 0.6,         // 電腦戰鬥中，雙方猛將夠強時自動單挑的機率
       moraleLoss: 0.15,        // 單挑落敗方兵力損失

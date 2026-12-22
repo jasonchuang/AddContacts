@@ -2,7 +2,7 @@
 'use strict';
 const assert = require('assert');
 const path = require('path');
-for (const f of ['tuning.js', 'data.js', 'scenarios.js', 'engine.js', 'ai.js', 'diplomacy.js', 'events.js', 'bios.js']) require(path.join(__dirname, '..', 'js', f));
+for (const f of ['tuning.js', 'data.js', 'scenarios.js', 'engine.js', 'treasures.js', 'ai.js', 'diplomacy.js', 'events.js', 'bios.js']) require(path.join(__dirname, '..', 'js', f));
 const E = TK.Engine, D = TK.Diplomacy, EV = TK.Events;
 let passed = 0;
 function test(name, fn) { try { fn(); passed++; console.log('ok  -', name); } catch (e) { console.error('FAIL-', name); throw e; } }
@@ -208,6 +208,58 @@ test('列傳：每一篇都對應到劇本中的武將，且欄位完整', () =>
     assert(names.has(n), `列傳 ${n} 不在任何劇本`);
     assert(b.bio && b.bio.length > 20 && b.life !== undefined && b.home, `列傳 ${n} 欄位不完整`);
   }
+});
+
+test('寶物：每件寶物至少在一個劇本登場；持有人在世；被俘歸對方君主；去世傳給君主；搜索找得到；效果算進單挑與戰力', () => {
+  const TR = TK.Treasures;
+  const seen = new Set();
+  for (const sc of TK.SCENARIOS) {
+    TK.SCENARIO = sc;
+    const s = E.newGame(null, 11);
+    for (const t of TR.LIST) {
+      const g = TR.holderOf(s, t.name), at = TR.placeOf(s, t.name);
+      if (g) { assert(g.status !== 'dead', `${sc.title}：${t.name}的持有人${g.name}已去世`); seen.add(t.name); }
+      if (at) { assert(s.cities[at], `${t.name}放在不存在的城 ${at}`); seen.add(t.name); }
+      assert(!(g && at), `${t.name}同時有人持有又在城中`);
+    }
+  }
+  const miss = TR.LIST.filter((t) => !seen.has(t.name)).map((t) => t.name);
+  assert(!miss.length, `沒有在任何劇本登場的寶物：${miss}`);
+  // 找一個有人持有寶物的劇本來測流轉
+  let s, g, item;
+  for (const sc of TK.SCENARIOS.slice().reverse()) { // 後期劇本的勢力都已起兵
+    TK.SCENARIO = sc; s = E.newGame(null, 12);
+    g = Object.values(s.generals).find((x) => x.status === 'active' && !x.ruler && (x.items || []).length);
+    if (g) { item = g.items[0]; break; }
+  }
+  assert(g, '找不到持有寶物的非君主武將');
+  assert(TR.desc(item).length > 0, '寶物要有效果說明');
+  const k = TR.bonusOf(item);
+  if (k.duel) assert(TR.duelBonus(g) >= k.duel);
+  if (k.atk) assert(TR.sideMult([g], 'atk') >= k.atk);
+  // 被俘：歸俘虜方君主
+  const foe = Object.values(s.factions).find((f) => f.alive && f.id !== g.faction && E.citiesOf(s, f.id).length && s.generals[f.ruler] && s.generals[f.ruler].status === 'active');
+  TR.seize(s, g, foe.id, g.city, []);
+  assert(TR.holderOf(s, item).name === foe.ruler, '被俘後寶物應歸對方君主');
+  // 去世：傳給原勢力君主
+  const lord = s.generals[foe.ruler];
+  const other = Object.values(s.generals).find((x) => x.status === 'active' && x.faction === foe.id && !x.ruler);
+  if (other) {
+    TR.give(s, item, other);
+    other.status = 'dead';
+    TR.tidy(s);
+    assert(TR.holderOf(s, item) === lord, '去世後寶物應傳給君主');
+  }
+  // 搜索：城中無主寶物必定找到（機率調成 1）
+  const city = Object.values(s.cities).find((c) => c.owner === lord.faction);
+  TR.drop(s, item, city.id);
+  const b0 = TK.TUNING.treasure.searchBase; TK.TUNING.treasure.searchBase = 1;
+  assert(TR.search(s, lord, city) === item && TR.holderOf(s, item) === lord, '搜索應找到寶物');
+  TK.TUNING.treasure.searchBase = b0;
+  // 舊存檔：沒有 itemsSet 時補上
+  delete s.itemsSet; for (const x of Object.values(s.generals)) delete x.items; s.lostItems = {};
+  E.ensure(s);
+  assert(s.itemsSet && Object.values(s.generals).some((x) => (x.items || []).length) || Object.keys(s.lostItems).length, '舊存檔應補上寶物');
 });
 
 test('SPEC.md 的數值表與 tuning.js 一致，且每個數值都有說明', () => {

@@ -724,6 +724,11 @@ body.nomsg #msg-win { display: none !important; }
 body.nomsg #map-win .msg-show { display: block; }
 body.nomsg:not(.mobile) #map-win, body.nomsg:not(.mobile) #map { height: 722px; }
 
+/* 寶物欄 */
+.detail .items { margin: 8px 0 4px; padding: 6px 10px; border: 1px solid var(--line, #c8b48a); border-radius: 6px; background: rgba(255, 248, 225, .6); }
+.detail .items .item { margin-top: 2px; }
+.detail .items .iname { font-weight: bold; color: #8a3b12; }
+
 </style>
 </head>
 <body>
@@ -805,6 +810,12 @@ body.nomsg:not(.mobile) #map-win, body.nomsg:not(.mobile) #map { height: 722px; 
       chargeIntoSpear: 1.25,   // 騎兵衝上槍陣時我方損失倍率
     },
     // ---------- 單挑 ----------
+    // ---------- 寶物（清單與持有人見 js/treasures.js） ----------
+    treasures: { 太阿劍: { duel: 3, atk: 1.04 }, 徐夫人匕首: { duel: 6 }, 和氏璧: { def: 1.08 }, 孫子兵法: { atk: 1.06 }, 尉繚子: { atk: 1.04, def: 1.04 } },
+    treasure: {
+      searchBase: 0.15,        // 搜索時找到城中無主寶物的基本機率
+      searchIntDiv: 400,       // 再加上 智略/此值
+    },
     duel: {
       autoChance: 0.6,         // 電腦戰鬥中，雙方猛將夠強時自動單挑的機率
       moraleLoss: 0.15,        // 單挑落敗方兵力損失
@@ -1385,6 +1396,7 @@ body.nomsg:not(.mobile) #map-win, body.nomsg:not(.mobile) #map { height: 722px; 
       if (TK.Diplomacy && s.factions[a] && s.factions[b]) TK.Diplomacy.setState(s, a, b, st, months || (st === 'truce' ? 12 : 0));
     }
     addLog(s, `${yearText(s.year)}年，${sc.title}。${sc.desc}`, 'sys');
+    if (TK.Treasures) TK.Treasures.place(s);
     return s;
   }
 
@@ -1596,6 +1608,7 @@ body.nomsg:not(.mobile) #map-win, body.nomsg:not(.mobile) #map { height: 722px; 
     if (!s.difficulty) s.difficulty = 'normal';
     if (!s.harvest_mult) s.harvest_mult = 1;
     if (!s.scenario) s.scenario = '190';
+    if (TK.Treasures) TK.Treasures.ensure(s);
   }
 
   // 回傳 {ok, msg}
@@ -1643,6 +1656,9 @@ body.nomsg:not(.mobile) #map-win, body.nomsg:not(.mobile) #map { height: 722px; 
       }
       case 'search': {
         g.acted = true;
+        // 寶物：城中有無主寶物時先找寶物
+        const item = TK.Treasures ? TK.Treasures.search(s, g, city) : null;
+        if (item) return ok(`${g.name}在${city.name}找到了寶物「${item}」！`);
         const hidden = generalsIn(s, city.id, (x) => x.status === 'free' && x.hidden);
         if (hidden.length && rand(s) < 0.25 + g.int / 200) {
           const f = pick(s, hidden);
@@ -1931,6 +1947,8 @@ body.nomsg:not(.mobile) #map-win, body.nomsg:not(.mobile) #map { height: 722px; 
     const fewA = !!fewSkill && atk.troops < city.troops;
     if (fewA) bonusA *= fewSkill.few;
     bonusA *= powerMult(s, atk.faction);
+    // 寶物：兵書、印信等提高出征／守城戰力（取部隊中倍率最高的一位）
+    if (TK.Treasures) { bonusA *= TK.Treasures.sideMult(atk.generals, 'atk'); bonusD *= TK.Treasures.sideMult(defGens, 'def'); }
     bonusD *= powerMult(s, defOwner);
     const ctx = {
       city, atk, defOwner, defGens, A, D, aUnits, dUnits, fA, fD,
@@ -1968,7 +1986,7 @@ body.nomsg:not(.mobile) #map-win, body.nomsg:not(.mobile) #map { height: 722px; 
     if (ctx.dueled || !ctx.canDuel) return;
     ctx.dueled = true;
     const { ahero, dhero, A, D } = ctx;
-    const duelBonus = (g) => skillsOf([g]).reduce((t, k) => t + (k.duel || 0), 0);
+    const duelBonus = (g) => skillsOf([g]).reduce((t, k) => t + (k.duel || 0), 0) + (TK.Treasures ? TK.Treasures.duelBonus(g) : 0);
     const d = duel(s, Object.assign({}, ahero, { war: ahero.war + duelBonus(ahero) }), Object.assign({}, dhero, { war: dhero.war + duelBonus(dhero) }));
     const winner = d.winner === 'a' ? ahero : dhero, loser = d.winner === 'a' ? dhero : ahero;
     ctx.lines.push(`單挑！${ahero.name} 對 ${dhero.name}，${d.bouts.length}回合後${winner.name}擊退了${loser.name}`);
@@ -2097,15 +2115,23 @@ body.nomsg:not(.mobile) #map-win, body.nomsg:not(.mobile) #map { height: 722px; 
 
     if (oldOwner) {
       const escapes = neighbors(s, city.id).filter((id) => s.cities[id].owner === oldOwner);
+      const TR = TK.Treasures;
       for (const g of defenders) {
-        if (escapes.length && (g.ruler || rand(s) < 0.5 + g.war / 400)) {
+        const horse = TR ? TR.horseOf(g) : null;
+        const far = horse && !escapes.length ? TR.refuge(s, city.id, oldOwner) : null;
+        if (escapes.length && (g.ruler || (TR && TR.canEscape(g)) || rand(s) < 0.5 + g.war / 400)) {
           g.city = pick(s, escapes);
-          lines.push(`${g.name}逃往${g.city}`);
+          lines.push(horse ? `${g.name}騎著${horse}衝出重圍，逃往${g.city}` : `${g.name}逃往${g.city}`);
+        } else if (far) {
+          // 名馬突圍：四周沒有我方城，仍能奔往依道路最近的我方城
+          g.city = far;
+          lines.push(`${g.name}騎著${horse}殺出重圍，千里奔回${g.city}`);
         } else {
           g.status = 'prisoner';
           g.formerFaction = oldOwner;
           g.faction = null;
           lines.push(`${g.name}被俘`);
+          if (TR) TR.seize(s, g, atk.faction, city.id, lines);
         }
       }
     }
@@ -2205,6 +2231,7 @@ body.nomsg:not(.mobile) #map-win, body.nomsg:not(.mobile) #map { height: 722px; 
   }
 
   function monthEnd(s) {
+    if (TK.Treasures) TK.Treasures.tidy(s);
     for (const fid of Object.keys(s.factions)) aiSettleRulers(s, fid);
     for (const c of Object.values(s.cities)) {
       if (!c.owner) {
@@ -2284,6 +2311,145 @@ body.nomsg:not(.mobile) #map-win, body.nomsg:not(.mobile) #map { height: 722px; 
     maxDraft, recruitChance, powerOf, rand, rint, pick, clamp,
     UNITS, UNIT_KEYS, BEATS, APT_MULT, matchup, aptitude, mixOf, scaleMix, unitsTotal, mixName, fractions,
   };
+})(globalThis.TK = globalThis.TK || {});
+
+</script>
+  <script>
+/* js/treasures.js */
+/* 寶物：戰國名人的兵器、名馬、兵書與印信。名稱與典故取自史書與傳說（公有領域）；加成數值只寫在 tuning.js 的 treasures。
+ * 狀態：武將身上的 g.items（寶物名稱陣列）；無主寶物放在 s.lostItems[城]，可以用「搜索」找到。
+ * 不碰 DOM，引擎、電腦代打、單元測試都會載入。 */
+(function (TK) {
+  'use strict';
+  // holders：開局時依序找第一位在劇本中、尚未去世的人物；city：沒有人持有時寶物下落的城
+  const LIST = [
+    {"name": "太阿劍", "kind": "weapon", "holders": ["嬴稷", "嬴政"], "desc": "楚國名劍，李斯〈諫逐客書〉說秦王「服太阿之劍」。"},
+    {"name": "徐夫人匕首", "kind": "weapon", "holders": ["荊軻"], "desc": "燕太子丹以百金買下的趙國匕首，淬了毒；荊軻藏在督亢地圖裡，圖窮匕見。"},
+    {"name": "和氏璧", "kind": "seal", "holders": ["趙丹"], "city": "邯鄲", "desc": "藺相如完璧歸趙的那塊美玉，秦昭王曾說願以十五城交換。"},
+    {"name": "孫子兵法", "kind": "book", "holders": [], "city": "臨淄", "desc": "十三篇兵法，「知己知彼，百戰不殆」。"},
+    {"name": "尉繚子", "kind": "book", "holders": ["尉繚"], "desc": "尉繚入秦獻策，主張以財貨離間六國君臣。"},
+  ];
+  const KIND = {"weapon": "兵器", "book": "兵書", "seal": "寶玉"};
+  const BY = {};
+  for (const t of LIST) BY[t.name] = t;
+
+  const E = () => TK.Engine;
+  const T = () => TK.TUNING;
+  function bonusOf(name) { return (T().treasures || {})[name] || {}; }
+  function holderOf(s, name) {
+    for (const g of Object.values(s.generals)) if (g.items && g.items.includes(name)) return g;
+    return null;
+  }
+  function placeOf(s, name) {
+    for (const [city, list] of Object.entries(s.lostItems || {})) if (list.includes(name)) return city;
+    return null;
+  }
+  function detach(s, name) {
+    const g = holderOf(s, name);
+    if (g) g.items = g.items.filter((n) => n !== name);
+    for (const list of Object.values(s.lostItems || {})) { const i = list.indexOf(name); if (i >= 0) list.splice(i, 1); }
+  }
+  function give(s, name, g) {
+    if (!BY[name] || !g) return false;
+    detach(s, name);
+    g.items = (g.items || []).concat(name);
+    return true;
+  }
+  function drop(s, name, city) {
+    detach(s, name);
+    if (!city || !s.cities[city]) return;
+    s.lostItems = s.lostItems || {};
+    (s.lostItems[city] = s.lostItems[city] || []).push(name);
+  }
+
+  // 開局分配：依序找第一位在劇本中、尚未去世的持有人；沒有就放在指定的城（可以搜索到）
+  function place(s) {
+    s.lostItems = {};
+    for (const g of Object.values(s.generals)) g.items = [];
+    for (const t of LIST) {
+      const who = t.holders.map((n) => s.generals[n]).find((g) => g && g.status !== 'dead');
+      if (who) give(s, t.name, who);
+      else if (t.city) drop(s, t.name, t.city);
+    }
+    s.itemsSet = true;
+  }
+  function ensure(s) { if (!s.itemsSet) place(s); }
+
+  // 效果：duel 單挑武力加值、escape 城破必定突圍、atk 出征戰力倍率、def 守城戰力倍率
+  function effOf(g) {
+    const out = {};
+    for (const n of (g && g.items) || []) {
+      for (const [k, v] of Object.entries(bonusOf(n))) {
+        if (k === 'atk' || k === 'def') out[k] = (out[k] || 1) * v;
+        else if (k === 'escape') out[k] = 1;
+        else out[k] = (out[k] || 0) + v;
+      }
+    }
+    return out;
+  }
+  function duelBonus(g) { return effOf(g).duel || 0; }
+  // 一支部隊（最多三將）取寶物倍率最高的一位
+  function sideMult(gens, key) { return Math.max(1, ...(gens || []).map((g) => effOf(g)[key] || 1)); }
+  function horseOf(g) { return ((g && g.items) || []).find((n) => BY[n].kind === 'horse' && bonusOf(n).escape) || null; }
+  function canEscape(g) { return !!effOf(g).escape; }
+  function desc(name) {
+    const k = bonusOf(name), p = [];
+    if (k.duel) p.push(`單挑武力 +${k.duel}`);
+    if (k.atk) p.push(`出征戰力 +${Math.round((k.atk - 1) * 100)}%`);
+    if (k.def) p.push(`守城戰力 +${Math.round((k.def - 1) * 100)}%`);
+    if (k.escape) p.push('城破時必定突圍');
+    return p.join('、');
+  }
+
+  // 武將被俘：寶物歸俘虜他的勢力君主；君主不在就留在城中
+  function seize(s, g, fid, city, lines) {
+    if (!g.items || !g.items.length) return;
+    const f = s.factions[fid], lord = f && f.alive ? s.generals[f.ruler] : null;
+    for (const n of g.items.slice()) {
+      if (lord && lord.status === 'active') { give(s, n, lord); if (lines) lines.push(`${lord.name}得到了${g.name}的${n}`); }
+      else drop(s, n, city);
+    }
+  }
+  // 去世的持有人：寶物傳給原勢力的君主（君主自己去世則傳給繼任者），沒有就留在城中
+  function tidy(s) {
+    for (const g of Object.values(s.generals)) {
+      if (!g.items || !g.items.length || g.status !== 'dead') continue;
+      const f = s.factions[g.faction] || s.factions[g.formerFaction];
+      const heir = f && f.alive ? s.generals[f.ruler] : null;
+      const city = (heir && heir.city) || (Object.values(s.cities).find((c) => c.owner === g.faction) || {}).id || Object.keys(s.cities)[0];
+      for (const n of g.items.slice()) {
+        if (heir && heir.status === 'active' && heir !== g) give(s, n, heir); else drop(s, n, city);
+      }
+    }
+  }
+  // 搜索：城中有無主寶物時，有機會找到
+  function search(s, g, city) {
+    const list = (s.lostItems || {})[city.id];
+    if (!list || !list.length) return null;
+    const X = T().treasure;
+    if (E().rand(s) >= X.searchBase + g.int / X.searchIntDiv) return null;
+    const name = list[0];
+    give(s, name, g);
+    return name;
+  }
+  // 依道路找最近的某勢力城（名馬突圍用）
+  function refuge(s, from, fid) {
+    const seen = new Set([from]);
+    let q = [from];
+    while (q.length) {
+      const next = [];
+      for (const id of q) for (const n of E().neighbors(s, id)) {
+        if (seen.has(n)) continue;
+        seen.add(n);
+        if (s.cities[n].owner === fid) return n;
+        next.push(n);
+      }
+      q = next;
+    }
+    return null;
+  }
+
+  TK.Treasures = { LIST, BY, KIND, bonusOf, holderOf, placeOf, give, drop, place, ensure, effOf, duelBonus, sideMult, horseOf, canEscape, desc, seize, tidy, search, refuge };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -6164,6 +6330,7 @@ function svg(g, color, mode, t) {
     items.push({ label: '我方武將', act: allGenerals });
     items.push({ label: '我方城市', act: myCities });
     items.push({ label: '勢力一覽', act: factionList });
+    if (TK.Treasures) items.push({ label: '寶物圖鑑', act: treasureList });
     items.push({ label: '記錄', act: logWin });
     menuWin('情報', items, null, SUB);
   }
@@ -6178,7 +6345,25 @@ function svg(g, color, mode, t) {
         h('div', {}, `${where}・${PT.classLabel(g, t)}・${g.city || ''}`),
         h('div', { class: 'stats' }, stat('統率', g.lead), stat('武力', g.war), stat('智略', g.int), stat('政務', g.pol), stat('魅力', g.cha), g.status === 'active' && !g.ruler ? stat('忠誠', g.loyalty) : null),
         h('div', { class: 'apt' }, UK.map((k) => h('span', {}, `${E.UNITS[k].name}`, h('b', { class: `g-${E.aptitude(g, k)}` }, E.aptitude(g, k))))),
-        bioBlock(g))), { x: 220, y: 140, width: 760 });
+        itemBlock(g), bioBlock(g))), { x: 220, y: 140, width: 760 });
+  }
+
+  // 寶物欄（js/treasures.js）
+  function itemBlock(g) {
+    const TR = TK.Treasures;
+    if (!TR || !g.items || !g.items.length) return null;
+    return h('div', { class: 'items' }, h('b', {}, '寶物'),
+      ...g.items.map((n) => h('div', { class: 'item' }, h('span', { class: 'iname' }, `${n}`), h('span', { class: 'dim' }, `（${TR.KIND[TR.BY[n].kind]}）${TR.desc(n)}`))));
+  }
+  // 寶物圖鑑：每件寶物的下落與效果
+  function treasureList() {
+    const TR = TK.Treasures;
+    tableWin('寶物圖鑑', [{ label: '寶物' }, { label: '類別' }, { label: '下落' }, { label: '效果' }],
+      TR.LIST.map((t) => {
+        const g = TR.holderOf(S, t.name), at = TR.placeOf(S, t.name);
+        const where = g ? `${g.name}${g.status === 'active' ? `（${E.factionName(S, g.faction)}）` : ''}` : at ? `傳聞在${at}` : '下落不明';
+        return { g, cells: [t.name, TR.KIND[t.kind], where, TR.desc(t.name)] };
+      }), (r) => { if (r.g) generalDetail(r.g); }, { width: 980, x: 150, maxH: 540 });
   }
 
   // 列傳（js/bios.js）
