@@ -717,3 +717,8 @@ body.nomsg:not(.mobile) #map-win, body.nomsg:not(.mobile) #map { height: 722px; 
 /* 直式畫面優先保留燭火、城樓或帆船，避免畫面中央的柱子佔滿螢幕。 */
 body.mobile .scene-bg[style*="scenes/shaqiu."] { background-position: 77% center; }
 /* 開場焦點結束 */
+
+/* 寶物欄 */
+.detail .items { margin: 8px 0 4px; padding: 6px 10px; border: 1px solid var(--line, #c8b48a); border-radius: 6px; background: rgba(255, 248, 225, .6); }
+.detail .items .item { margin-top: 2px; }
+.detail .items .iname { font-weight: bold; color: #8a3b12; }
