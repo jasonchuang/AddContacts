@@ -244,9 +244,10 @@ function drawHUD(s,r,view,dt,overview){
    veil.addColorStop(0,'#0b151e00');veil.addColorStop(1,'#08131cbb');
    g.fillStyle=veil;g.fillRect(W/2-249,H-90,498,90);
    if(!s.duel)label('1 西翼　2 東翼　3 跟隨　0 自動',W/2,H-57,15,gold);
+   else if(s.script)label('觀戰中　按 Esc 或空白鍵跳過',W/2,H-57,15,gold);
    else label('空白鍵 '+(p.mounted?'衝鋒':'閃避')+'　紅圈轉金時閃避，再按右鍵反擊',W/2,H-57,15,gold);
-   label('E 上下馬　左鍵 連擊　右鍵 重擊　Q 絕技　R 轉向　C 特寫　P 暫停',W/2,H-30,15);
- }else label(s.duel?'E 上下馬　左鍵 連擊　右鍵 重擊　Q 絕技　P 暫停':'E 上下馬　1–3 軍令　P 暫停',W*.58,H-31,14);
+   if(!s.script)label('E 上下馬　左鍵 連擊　右鍵 重擊　Q 絕技　R 轉向　C 特寫　P 暫停',W/2,H-30,15);
+ }else label(s.script?'觀戰中　按 Esc 或空白鍵跳過':s.duel?'E 上下馬　左鍵 連擊　右鍵 重擊　Q 絕技　P 暫停':'E 上下馬　1–3 軍令　P 暫停',W*.58,H-31,14);
  if(overview)drawMap(W/2,H/2,true);
  g.restore();
 }

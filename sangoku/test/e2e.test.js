@@ -798,6 +798,53 @@ test('新手上手：劇本與勢力有新手推薦；劇情可全部略過；�
   await ctx.close();
 });
 
+test('3D 觀戰（#36）：桌機單挑時開啟 3D 一騎討場，劇本與三國算好的回合一致；演完接著打；載入失敗改回平面單挑', async (b, base) => {
+  for (const mode of ['ok', 'error']) {
+    const { ctx, p } = await open(b, base, false);
+    // 無頭瀏覽器沒有 WebGL 2：強制開啟，3D 場景用替身頁面（真正的 3D 由 duel3d/test 測）
+    await ctx.addInitScript(() => { window.__duel3dForce = true; });
+    const asked = [];
+    await ctx.route('**/duel3d/preview/**', (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname.endsWith('duel.js')) return route.fulfill({ status: 200, contentType: 'text/javascript', body: '' });
+      asked.push(url.searchParams);
+      const reply = mode === 'ok'
+        ? "parent.postMessage({type:'duel3d-ready'},'*');setTimeout(()=>parent.postMessage({type:'duel3d-close'},'*'),400)"
+        : "parent.postMessage({type:'duel3d-error',message:'test'},'*')";
+      return route.fulfill({ status: 200, contentType: 'text/html', body: `<!doctype html><meta charset="utf-8"><body style="background:#123">替身<script>${reply}</script>` });
+    });
+    await p.reload();
+    await p.waitForSelector('.title-menu li');
+    await ui.setup(p, '曹操軍', '歷史劇本', '宛城之戰');
+    for (let i = 0; i < 80; i++) {
+      if (await p.$('#cmd-win li:has-text("開墾"):not(.off)') && !(await p.$('.scene'))) break;
+      await p.keyboard.press('Enter');
+      await p.waitForTimeout(150);
+    }
+    await p.evaluate(() => { const S = TK.UI.state(); S.relations = {}; TK.Diplomacy.setState(S, 'cao', 'zhangxiu', 'war'); TK.UI.render(); });
+    p.evaluate(() => { TK.UI.testBattle('許昌', '宛', ['曹操', '許褚'], 15600); });
+    await p.waitForSelector('.orders:not(.hidden)', { timeout: 15000 });
+    assert(/3D 觀戰：開/.test(await p.innerText('.btn-3d')), '戰鬥畫面沒有 3D 觀戰開關');
+    await p.click('.obtn.o-duel');
+    if (mode === 'ok') {
+      await p.waitForSelector('.duel3d iframe', { timeout: 5000 });
+      await shot(p, '32-3D觀戰');
+      await p.waitForSelector('.duel3d', { state: 'detached', timeout: 10000 });
+      const q = asked[0];
+      assert(q && ['許褚', '曹操'].includes(q.get('a')) && q.get('b'), '3D 觀戰的我方武將不對：' + (q && q.toString()));
+      assert(/^[ad]\d+!?(\.[ad]\d+!?)*$/.test(q.get('watch')) && /^[ad]$/.test(q.get('w')), '3D 觀戰劇本格式不對：' + q.toString());
+      assert(!(await p.$('.duel:not(.hidden)')), '3D 演完不該再播平面單挑');
+    } else {
+      // 載入失敗：改回平面單挑
+      await p.waitForSelector('.duel:not(.hidden)', { timeout: 8000 });
+      assert(!(await p.$('.duel3d')), '載入失敗後 3D 畫面沒有關掉');
+    }
+    await p.waitForSelector('.orders:not(.hidden), .stamp:not(.hidden)', { timeout: 30000 });
+    assert(!p.errors.length, p.errors.join('\n'));
+    await ctx.close();
+  }
+});
+
 test('試玩回報（#27）：197 曹操攻宛，單挑後仍可下令、兵種數合計等於總兵數、戰後有「繼續」按鈕、沒有橫向捲軸', async (b, base) => {
   for (const mobile of [false, true]) {
     const { ctx, p } = await open(b, base, mobile);
@@ -807,6 +854,8 @@ test('試玩回報（#27）：197 曹操攻宛，單挑後仍可下令、兵種�
       await p.keyboard.press('Enter');
       await p.waitForTimeout(150);
     }
+    // 這個測試看的是平面單挑：關掉 3D 觀戰（3D 另有測試）
+    await p.evaluate(() => localStorage.setItem('sangoku.duel3d', '0'));
     // 直接從許昌出征宛：曹操＋許褚（單挑一定能選）
     await p.evaluate(() => { const S = TK.UI.state(); S.relations = {}; TK.Diplomacy.setState(S, 'cao', 'zhangxiu', 'war'); TK.UI.render(); });
     p.evaluate(() => { TK.UI.testBattle('許昌', '宛', ['曹操', '許褚'], 15600); });

@@ -159,7 +159,7 @@ function pause(){
  dialog('暫停',s.kills+' 擊破　／　'+clock(s.time),[['繼續戰鬥',resume],['重新出陣',start],['返回選將',home]],true);
 }
 function resume(){
- mode='play';$('overlay').hidden=true;last=performance.now();lock();audio?.resume();
+ mode='play';$('overlay').hidden=true;last=performance.now();if(!DUEL.watch)lock();audio?.resume();
 }
 function start(){
  $('chapters').hidden=true;
@@ -170,7 +170,8 @@ function start(){
    s=duelBattle(DUEL);fx.length=0; // 一騎討場：只留兩位武將
    Object.assign(view,{yaw:0,pitch:s.depot?.39:s.flood?.29:.205,zoom:s.depot?7.6:s.flood?6.9:5.95});scene=battlefield(r,s);effects=combatFX(r,s);
    $('home').hidden=true;resume();beep(160,43,.74,.2);
- }catch(e){mode='error';dialog('無法出陣',e.message,[['返回',home]])}
+   if(DUEL.watch)duelPost({type:'duel3d-ready'});
+ }catch(e){mode='error';duelPost({type:'duel3d-error',message:e.message});dialog('無法出陣',e.message,[['返回',home]])} // 外層收到 error 會改用平面單挑
 }
 $('start').onclick=start;
 function finish(){
@@ -190,6 +191,8 @@ addEventListener('keydown',e=>{
  if(e.metaKey||e.ctrlKey||e.altKey)return;
  let k=e.code;
  if(k==='KeyM'&&!e.repeat)toggleSound();
+ // 觀戰：玩家不操作，Esc 或空白鍵跳過
+ if(DUEL.watch){if(!e.repeat&&(k==='Escape'||k==='Space'||k==='Enter'))duelSkip();e.preventDefault();return}
  if(mode==='photo'){
    if(e.repeat)return;
    if(k==='KeyS')savePhoto();
@@ -226,6 +229,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>keys.delete(e.code));
 canvas.oncontextmenu=e=>e.preventDefault();
 canvas.onmousedown=e=>{
+ if(DUEL.watch)return; // 觀戰不操作
  if(mode!=='play')return;
  if(!document.pointerLockElement)lock();
  if(e.button===0){mouse=true;action='light'}
@@ -243,9 +247,10 @@ addEventListener('mousemove',e=>{
 canvas.onwheel=e=>{
  if(mode==='photo'){photoView.zoom=clamp(photoView.zoom+Math.sign(e.deltaY)*.27,1.08,11);return}
  view.zoom=clamp(view.zoom+Math.sign(e.deltaY)*.5,4.1,9)};
-document.addEventListener('pointerlockchange',()=>{if(mode==='play'&&!document.pointerLockElement)pause()});
-addEventListener('blur',pause);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+// 觀戰不因失去焦點而暫停（嵌在三國畫面裡，焦點常在外層）
+document.addEventListener('pointerlockchange',()=>{if(mode==='play'&&!document.pointerLockElement&&!DUEL.watch)pause()});
+addEventListener('blur',()=>{if(!DUEL.watch)pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!DUEL.watch)pause()});
 function drawScene(camera){
  scene();
  const cs=cos(camera.yaw),sn=sin(camera.yaw);
@@ -284,16 +289,17 @@ function loop(now){
  if(mode==='play'){
    const held=k=>Number(keys.has(k)),x=held('KeyD')-held('KeyA'),z=held('KeyW')-held('KeyS');
    view.yaw+=(held('ArrowRight')-held('ArrowLeft'))*dt*2.8;
-   const input={action,follow:held('KeyG'),light:mouse||held('KeyJ'),dir:view.yaw+atan2(x,z),mag:hypot(x,z)};
+   const input=s.script?duelDirect(s,dt):{action,follow:held('KeyG'),light:mouse||held('KeyJ'),dir:view.yaw+atan2(x,z),mag:hypot(x,z)};
    action='';
    for(let remain=dt;remain>0;remain-=1/90){s.tick(min(1/90,remain),input);input.action=''}
-   events();drawScene(view);drawHUD(s,r,view,dt,held('Tab'));
+   // 測試用：window.__noRender 時只跑遊戲邏輯不繪圖（GitHub 的機器用軟體繪圖很慢）
+   if(!window.__noRender){events();drawScene(view);drawHUD(s,r,view,dt,held('Tab'))}
    if(s.win||s.lost)finish();
  }
  music.sync();
  requestAnimationFrame(loop);
 }
-Promise.all([$('earth').decode(),$('sky').decode(),$('brocade').decode(),$('materials').decode(),$('faces').decode(),$('lords').decode(),$('river').decode()]).then(()=>{$('start').disabled=false;duelIntro()}).catch(()=>{ $('record').textContent='材質載入失敗，請重新開啟離線版'; });
+Promise.all([$('earth').decode(),$('sky').decode(),$('brocade').decode(),$('materials').decode(),$('faces').decode(),$('lords').decode(),$('river').decode()]).then(()=>{$('start').disabled=false;duelIntro()}).catch(()=>{ $('record').textContent='材質載入失敗，請重新開啟離線版';duelPost({type:'duel3d-error',message:'材質載入失敗'}); });
 requestAnimationFrame(loop);
 
 // ---------- 一騎討場 ----------
@@ -301,18 +307,26 @@ requestAnimationFrame(loop);
 function duelIntro(){
  mode='intro';$('home').hidden=true;
  hero=Math.max(0,heroIndex(DUEL.a));stage=DUEL.field;
+ if(DUEL.watch){start();return} // 觀戰：直接開演（成功後送出 duel3d-ready）
  dialog(DUEL.a+'　對　'+DUEL.b,'一騎討：擊倒對方武將即勝。'+(DUEL.ride?'騎馬出陣，按 E 可下馬步戰。':'步行出陣，按 E 可上馬。'),[['開　戰',start]],true);
  $('subtitle').textContent='一騎討　◇　'+stages[stage][0];
 }
 function duelFinish(){
- mode='end';
+ mode='end';clearTimeout(duelTimer);
  const res=duelResult(s);duelPost(res);
  const win=res.winner==='a';
  const opts=[['再戰',start]];
  if(DUEL.embedded)opts.unshift(['返回戰場',()=>duelPost({type:'duel3d-close'})]);
+ if(DUEL.watch){opts[opts.length-1]=['重看',start];if(DUEL.embedded)duelTimer=setTimeout(()=>duelPost({type:'duel3d-close'}),DUEL_TUNING.closeDelay)}
  dialog(win?DUEL.a+' 勝！':DUEL.b+' 勝',(win?'擊倒了 ':'敗給了 ')+DUEL.b+'　／　'+clock(s.time)+'　／　剩餘體力 '+res.hpA+'%',opts);
  $('subtitle').textContent='一騎討　◇　'+stages[stage][0];
  beep(win?330:110,win?660:48,1.1,.14);
+}
+let duelTimer=0;
+// 觀戰跳過：直接關閉（勝負三國早已算好）
+function duelSkip(){
+ clearTimeout(duelTimer);
+ duelPost({type:'duel3d-close',skipped:mode!=='end'});
 }
 function duelQuit(){
  duelPost({type:'duel3d-quit',a:DUEL.a,b:DUEL.b});

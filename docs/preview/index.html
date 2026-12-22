@@ -1093,6 +1093,14 @@ body.mobile .win.battle .orders .oauto { height: 36px; }
 body.mobile .win.battle .vs { font-size: 20px; }
 body.mobile .win.battle .orders { margin-bottom: env(safe-area-inset-bottom); }
 
+/* 3D 觀戰：全畫面嵌入 duel3d/（烽火三國的 3D 一騎討場） */
+.duel3d { position: fixed; inset: 0; z-index: 200; background: #0d0a07; }
+.duel3d-frame { width: 100%; height: 100%; border: 0; display: block; }
+.duel3d-wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #e8d9b0; font-size: 20px; letter-spacing: 2px; pointer-events: none; }
+.duel3d-skip { position: absolute; right: 18px; bottom: 18px; padding: 6px 14px; background: rgba(20, 14, 8, .78); color: #f1e3bd; border: 1px solid #b08a4a; border-radius: 6px; cursor: pointer; font-size: 15px; }
+.duel3d-skip:hover { background: rgba(60, 40, 18, .9); }
+.btn-3d { margin-right: 10px; padding: 3px 10px; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 5px; cursor: pointer; opacity: .85; font-size: 13px; }
+
 </style>
 </head>
 <body>
@@ -10397,6 +10405,64 @@ function svg(g, color, mode, t) {
 
   // ---------- 戰鬥 ----------
 
+  // ---------- 3D 觀戰：把三國算好的單挑交給 3D 一騎討場（duel3d/，烽火三國）演出 ----------
+  // 只在桌機、瀏覽器支援 WebGL 2、找得到 duel3d/ 時提供；載入失敗或逾時就改回平面單挑。
+  // 位置：預覽版 docs/preview/ → ../duel3d/preview/；正式版 docs/ → duel3d/；開發時 sangoku/ → ../duel3d/
+  const DUEL3D_KEY = 'sangoku.duel3d';
+  const DUEL3D_WAIT = 25000; // 等 3D 場景載入的上限（毫秒），超過就改回平面單挑
+  const duel3dBase = () => {
+    if (location.protocol === 'file:') return null; // 單檔版沒有 3D
+    const p = location.pathname;
+    if (/\/preview\/(index\.html)?$/.test(p)) return '../duel3d/preview/';
+    if (/\/sangoku\/(index\.html)?$/.test(p)) return '../duel3d/';
+    return 'duel3d/';
+  };
+  let duel3dOk = null; // null：還沒檢查；true／false：可不可以用
+  function duel3dCheck() {
+    if (duel3dOk !== null) return Promise.resolve(duel3dOk);
+    const base = duel3dBase();
+    let gl = !!window.__duel3dForce; // 測試用：無頭瀏覽器沒有 WebGL 2
+    if (!gl) try { gl = !!document.createElement('canvas').getContext('webgl2'); } catch (e) { gl = false; }
+    if (!base || !gl || typeof fetch !== 'function') return Promise.resolve(duel3dOk = false);
+    return fetch(base + 'duel.js', { method: 'HEAD' }).then((r) => (duel3dOk = r.ok)).catch(() => (duel3dOk = false));
+  }
+  const duel3dOn = () => store(DUEL3D_KEY) !== '0';
+  const duel3dUsable = () => duel3dOk && duel3dOn() && !document.body.classList.contains('mobile');
+  // 播放 3D 觀戰；回傳 Promise：true＝演完（或跳過），false＝載入失敗要改回平面
+  function playDuel3D(f, setKey) {
+    return new Promise((resolve) => {
+      const name = (k) => (S.generals[f.duel[k]] || { name: f.duel[k] }).name;
+      const watch = f.bouts.map((b) => (b.who === 'a' ? 'a' : 'd') + b.dmg + (b.crit ? '!' : '')).join('.');
+      const q = new URLSearchParams({ a: name(0), b: name(1), watch, w: f.winner === 'a' ? 'a' : 'd' });
+      const frame = h('iframe', { class: 'duel3d-frame', src: duel3dBase() + '?' + q, allow: 'autoplay; fullscreen', title: '3D 觀戰' });
+      const wait = h('div', { class: 'duel3d-wait' }, `3D 觀戰載入中……　${name(0)} 對 ${name(1)}`);
+      let ended = false, ready = false;
+      const end = (ok) => {
+        if (ended) return;
+        ended = true;
+        clearTimeout(timer);
+        removeEventListener('message', onMsg);
+        wrap.remove();
+        setKey(null);
+        resolve(ok);
+      };
+      const skip = h('button', { class: 'duel3d-skip', onclick: (e) => { e.stopPropagation(); end(true); } }, '跳過 ▶▶');
+      const wrap = h('div', { class: 'duel3d' }, wait, frame, skip);
+      const onMsg = (e) => {
+        if (e.source !== frame.contentWindow) return;
+        const m = e.data || {};
+        if (m.type === 'duel3d-ready') { ready = true; clearTimeout(timer); wait.remove(); frame.focus(); }
+        else if (m.type === 'duel3d-close' || m.type === 'duel3d-quit') end(true);
+        else if (m.type === 'duel3d-error') end(false);
+      };
+      addEventListener('message', onMsg);
+      const timer = setTimeout(() => { if (!ready) end(false); }, DUEL3D_WAIT);
+      setKey((e) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { end(true); return true; } return false; });
+      document.body.append(wrap);
+    });
+  }
+  duel3dCheck();
+
   // ---------- 一騎討動畫：兩名武將立繪互相衝刺出招，體力條遞減，敗者倒下 ----------
   function playDuel(el, f, timers) {
     const later = (ms, fn) => timers.push(setTimeout(fn, ms));
@@ -10554,9 +10620,16 @@ function svg(g, color, mode, t) {
       // 快轉鈕：演出中按下直接打完；打完後變成「繼續」，按下回到地圖（手機沒有 Esc，一定要有按鈕）
       const ffBtn = h('button', { class: 'btn-ff', onclick: (e) => { e.stopPropagation(); if (done) close(); else finish(); } }, '快轉 ▶▶');
       const ffHint = h('span', { class: 'dim' }, 'Esc：快轉　');
+      // 3D 觀戰開關（可以用 3D 時才出現；記在瀏覽器裡）
+      const d3Btn = duel3dOk && !document.body.classList.contains('mobile') ? h('button', {
+        class: 'btn-3d', title: '單挑時用 3D 場景演出（烽火三國）',
+        onclick: (e) => { e.stopPropagation(); store(DUEL3D_KEY, duel3dOn() ? '0' : '1'); d3Btn.textContent = d3Label(); },
+      }) : null;
+      const d3Label = () => `3D 觀戰：${duel3dOn() ? '開' : '關'}`;
+      if (d3Btn) d3Btn.textContent = d3Label();
       const roundLabel = h('span', { class: 'round-label' }, '整軍');
       const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${r.city || ''}攻防戰`, roundLabel), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl, duelEl,
-        h('div', { class: 'info bskip' }, ffHint, ffBtn));
+        h('div', { class: 'info bskip' }, ...(d3Btn ? [d3Btn] : []), ffHint, ffBtn));
       const shade = h('div', { class: 'shade' });
       $('layer').append(shade, box);
       // 點戰場不會快轉（容易誤觸）；快轉只能按「快轉」或 Esc
@@ -10755,6 +10828,16 @@ function svg(g, color, mode, t) {
         let delay = 520;
         if (f.kind === 'duel') {
           say(null, `單挑！${f.ev}`);
+          if (duel3dUsable()) {
+            // 3D 觀戰：演完再接著打；載入失敗改回平面單挑
+            const keep = battleKey;
+            i++;
+            playDuel3D(f, (k) => { battleKey = k || keep; }).then((ok) => {
+              if (done) return;
+              timer = setTimeout(step, ok ? 200 : playDuel(duelEl, f, duelTimers) + 300);
+            });
+            return;
+          }
           delay = playDuel(duelEl, f, duelTimers) + 300;
         } else {
           const sfx = schemeFx(f);
@@ -10839,6 +10922,6 @@ function svg(g, color, mode, t) {
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
-<style>@keyframes pvfade{to{opacity:0;visibility:hidden}}</style><div style="position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:9999;padding:1px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:11px;opacity:.85;pointer-events:none;animation:pvfade .8s 6s forwards">預覽版 2026/12/22 08:48</div>
+<style>@keyframes pvfade{to{opacity:0;visibility:hidden}}</style><div style="position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:9999;padding:1px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:11px;opacity:.85;pointer-events:none;animation:pvfade .8s 6s forwards">預覽版 2026/12/22 12:21</div>
 </body>
 </html>

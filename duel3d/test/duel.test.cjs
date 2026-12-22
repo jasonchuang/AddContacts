@@ -28,14 +28,40 @@ async function test(name, fn) {
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${srv.address().port}${PAGE}`;
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
-  async function open(query, width = 1280, height = 800) {
+  async function open(query, width = 960, height = 600) {
     const p = await browser.newPage({ viewport: { width, height } });
+    p.setDefaultTimeout(120000);
     p.errors = []; p.missing = [];
     p.on('pageerror', (e) => p.errors.push(e.message));
     p.on('response', (r) => { if (r.status() >= 400) p.missing.push(r.url()); });
     await p.goto(base + query);
-    await p.waitForSelector('#overlay:not([hidden]) #options button', { timeout: 30000 });
+    if (!query.includes('watch=')) await p.waitForSelector('#overlay:not([hidden]) #options button', { timeout: 60000 });
     return p;
+  }
+  // 開戰後先停止繪圖，只跑遊戲邏輯（軟體繪圖很慢，尤其在 GitHub 的機器上）
+  async function fight(p) {
+    await p.evaluate(() => { window.__noRender = true; });
+    await p.click('#options button');
+    await p.waitForFunction(() => typeof s !== 'undefined' && s && s.duel && mode === 'play');
+  }
+  // 快轉遊戲時間（不等畫格）；觀戰時由劇本操作，否則不按任何鍵；回傳是否分出勝負
+  async function ff(p, seconds, prep) {
+    return p.evaluate(([sec, prepSrc]) => {
+      const prepFn = prepSrc ? new Function('return ' + prepSrc)() : null;
+      for (let t = 0; t < sec && !(s.win || s.lost); t += 1 / 90) {
+        if (prepFn) prepFn();
+        const input = s.script ? duelDirect(s, 1 / 90) : { action: '', light: false, follow: 0, dir: s.p.yaw, mag: 0 };
+        s.tick(1 / 90, input);
+      }
+      return s.win || s.lost;
+    }, [seconds, prep ? prep.toString() : null]);
+  }
+  // 截圖：暫時恢復繪圖
+  async function snap(p, name) {
+    await p.evaluate(() => { window.__noRender = false; });
+    await p.waitForTimeout(1500);
+    await p.screenshot({ path: path.join(SHOTS, name + '.png'), timeout: 120000 });
+    await p.evaluate(() => { window.__noRender = true; });
   }
 
   await test('開場：網址指定雙方武將，顯示對陣與「開戰」；材質用獨立 WebP，沒有缺檔', async () => {
@@ -50,51 +76,52 @@ async function test(name, fn) {
 
   await test('對峙：只有兩位武將；對手關羽用十四將模型；不會在本陣回血', async () => {
     const p = await open('?a=呂布&b=關羽');
-    await p.click('#options button');
-    await p.waitForTimeout(1500);
+    await fight(p);
+    await ff(p, 1);
     const st = await p.evaluate(() => ({ units: s.units.length, foe: s.boss && s.boss.name, look: s.boss && s.boss.look, me: s.p.name, hero: s.hero, duel: s.duel }));
     assert(st.duel && st.units === 1 && st.foe === '關羽' && st.look === 1 && st.me === '呂布' && st.hero === 10, JSON.stringify(st));
-    await p.screenshot({ path: path.join(SHOTS, '02-對峙.png') });
+    await snap(p, '02-對峙');
     // 拉近看對手正面
     await p.evaluate(() => { s.boss.cool = 99; s.boss.yaw = 0; s.p.x = s.boss.x - 3.2; s.p.z = s.boss.z + 6; s.p.yaw = bearing(s.p, s.boss); view.yaw = s.p.yaw + 0.42; view.zoom = 4.4; });
-    await p.waitForTimeout(600);
-    await p.screenshot({ path: path.join(SHOTS, '03-對手.png') });
+    await snap(p, '03-對手');
     assert(!p.errors.length, p.errors.join('\n'));
     await p.close();
   });
 
   await test('分出勝負：擊倒對手後送出結果（winner a），畫面顯示勝利與「再戰」', async () => {
     const p = await open('?a=張飛&b=呂布&ride=0');
-    await p.click('#options button');
-    await p.waitForTimeout(800);
-    // 走到對手面前連續重擊（測試用：先把對手體力調低）
-    await p.evaluate(() => { s.boss.hp = 60; s.p.x = s.boss.x; s.p.z = s.boss.z + 2.4; s.p.yaw = 0; view.yaw = 0; });
-    for (let i = 0; i < 40 && !(await p.evaluate(() => s.win || s.lost)); i++) { await p.keyboard.press('KeyK'); await p.waitForTimeout(250); }
-    await p.waitForSelector('#overlay:not([hidden])', { timeout: 10000 });
+    await fight(p);
+    // 走到對手面前連續重擊（測試用：先把對手體力調低、不讓他出手）
+    await p.evaluate(() => { s.boss.hp = 60; s.boss.cool = 99; s.p.x = s.boss.x; s.p.z = s.boss.z + 2.4; s.p.yaw = 0; });
+    const won = await p.evaluate(() => {
+      for (let t = 0; t < 20 && !s.win; t += 1 / 90) s.tick(1 / 90, { action: s.p.move ? '' : 'heavy', light: false, follow: 0, dir: Math.PI, mag: 0 });
+      return s.win;
+    });
+    assert(won, '重擊打不倒對手');
+    await p.evaluate(() => { window.__noRender = false; });
+    await p.waitForSelector('#overlay:not([hidden])');
     const msgs = await p.evaluate(() => window.__duelMessages || []);
     const r = msgs.find((m) => m.type === 'duel3d-result');
     assert(r && r.winner === 'a' && r.a === '張飛' && r.b === '呂布' && r.hpB === 0, JSON.stringify(msgs));
     assert((await p.textContent('#headline')).includes('張飛 勝'), await p.textContent('#headline'));
     assert(await p.$('#options button:has-text("再戰")'), '沒有再戰');
-    await p.screenshot({ path: path.join(SHOTS, '04-勝利.png') });
+    await p.screenshot({ path: path.join(SHOTS, '04-勝利.png'), timeout: 120000 });
     assert(!p.errors.length, p.errors.join('\n'));
     await p.close();
   });
 
   await test('落敗與離開：體力歸零送出 winner b；暫停選「離開」送出 duel3d-quit', async () => {
     const p = await open('?a=諸葛亮&b=董卓');
-    await p.click('#options button');
-    await p.waitForTimeout(500);
-    await p.evaluate(() => { s.p.hp = 1; s.p.x = s.boss.x; s.p.z = s.boss.z + 2; s.boss.cool = 0; window.__t0 = [s.time, performance.now()]; });
-    // 無頭模式用軟體繪圖，遊戲時間走得比較慢，等久一點
-    await p.waitForFunction(() => s.lost, null, { timeout: 90000 }).catch(async (e) => {
-      throw new Error(e.message + ' ' + JSON.stringify(await p.evaluate(() => ({ sim: s.time - __t0[0], real: (performance.now() - __t0[1]) / 1000, hp: s.p.hp, foe: [s.boss.x, s.boss.z, s.boss.wind, s.boss.cool, s.boss.target === s.p], me: [s.p.x, s.p.z], mode }))));
-    });
+    await fight(p);
+    await p.evaluate(() => { s.p.hp = 1; s.p.x = s.boss.x; s.p.z = s.boss.z + 2; s.boss.cool = 0; });
+    assert(await ff(p, 15) && await p.evaluate(() => s.lost), '對手沒有打倒玩家');
+    await p.evaluate(() => { window.__noRender = false; });
     await p.waitForSelector('#overlay:not([hidden])');
     let msgs = await p.evaluate(() => window.__duelMessages);
     assert(msgs.some((m) => m.type === 'duel3d-result' && m.winner === 'b'), JSON.stringify(msgs));
+    await p.evaluate(() => { window.__noRender = true; });
     await p.click('#options button:has-text("再戰")');
-    await p.waitForTimeout(500);
+    await p.waitForFunction(() => mode === 'play');
     await p.keyboard.press('Escape');
     await p.click('#options button:has-text("離開")');
     msgs = await p.evaluate(() => window.__duelMessages);
@@ -105,11 +132,42 @@ async function test(name, fn) {
 
   await test('不在十四將名單的武將也能上場（暫用通用造型）', async () => {
     const p = await open('?a=許褚&b=張繡');
-    await p.click('#options button');
-    await p.waitForTimeout(800);
+    await fight(p);
     const st = await p.evaluate(() => ({ me: s.p.name, cfg: s.config.name, foe: s.boss.name, look: s.boss.look }));
     assert(st.me === '許褚' && st.cfg === '許褚' && st.foe === '張繡' && st.look === -1, JSON.stringify(st));
-    await p.screenshot({ path: path.join(SHOTS, '05-名單外.png') });
+    await snap(p, '05-名單外');
+    assert(!p.errors.length, p.errors.join('\n'));
+    await p.close();
+  });
+
+  await test('觀戰：照劇本輪流出手，體力與三國算好的結果完全一致；擊倒時送出結果（勝方 a）', async () => {
+    // 我方 40＋35（會心）＋30＝105 → 第五回合擊倒；對方 10＋20 → 我方剩 70
+    const p = await open('?a=許褚&b=張繡&watch=a40.d10.a35!.d20.a30&w=a');
+    // 觀戰不顯示開場說明，直接開演
+    await p.waitForFunction(() => window.__duelMessages && window.__duelMessages.some((m) => m.type === 'duel3d-ready') && mode === 'play', null, { timeout: 60000 });
+    await p.evaluate(() => { window.__noRender = true; });
+    await ff(p, 2.5);
+    await snap(p, '06-觀戰');
+    assert(await ff(p, 60), '劇本演不完');
+    await p.evaluate(() => { window.__noRender = false; });
+    await p.waitForFunction(() => (window.__duelMessages || []).some((m) => m.type === 'duel3d-result'));
+    const st = await p.evaluate(() => ({ r: window.__duelMessages.find((m) => m.type === 'duel3d-result'), hpA: s.p.hp, hpB: s.boss.hp, bouts: s.script.i }));
+    assert(st.r.winner === 'a' && st.hpA === 70 && st.hpB === 0, JSON.stringify(st));
+    await p.screenshot({ path: path.join(SHOTS, '07-觀戰結束.png'), timeout: 120000 });
+    assert(!p.errors.length, p.errors.join('\n'));
+    await p.close();
+  });
+
+  await test('觀戰：沒人倒下時照三國判定體力多的一方勝（勝方 d）；按 Esc 跳過送出 duel3d-close', async () => {
+    const p = await open('?a=關羽&b=呂布&watch=a10.d30.a0.d30&w=d');
+    await p.waitForFunction(() => typeof s !== 'undefined' && s && s.script && mode === 'play', null, { timeout: 60000 });
+    await p.evaluate(() => { window.__noRender = true; });
+    assert(await ff(p, 60), '劇本演不完');
+    await p.waitForFunction(() => (window.__duelMessages || []).some((m) => m.type === 'duel3d-result'));
+    const st = await p.evaluate(() => ({ r: window.__duelMessages.find((m) => m.type === 'duel3d-result'), hpA: s.p.hp, hpB: s.boss.hp }));
+    assert(st.r.winner === 'b' && st.hpA === 40 && st.hpB === 90, JSON.stringify(st));
+    await p.keyboard.press('Escape');
+    assert(await p.evaluate(() => window.__duelMessages.some((m) => m.type === 'duel3d-close')), '跳過沒有送出 duel3d-close');
     assert(!p.errors.length, p.errors.join('\n'));
     await p.close();
   });

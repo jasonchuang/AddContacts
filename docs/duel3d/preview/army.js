@@ -142,7 +142,9 @@ function armies(s,rand,spawn,event,travel,confine,factor){
  function damage(v,amount,a){
    if(!v.hp)return;
    if(v===p){
-     if(s.safe>0)return;
+     // 觀戰：傷害照三國算好的劇本
+     if(s.script){const d=s.script.take(p);if(d==null)return;amount=d}
+     else if(s.safe>0)return;
      p.hp=max(0,p.hp-(s.shield?Math.ceil(amount*.4):amount));s.red=.38;s.safe=.49;s.quake=.115;p.flinch=.24;
      p.lean=sin(a-p.yaw);p.vx=sin(a)*5;p.vz=-cos(a)*5;
      s.rage=min(100,s.rage+7);event('ouch',p);
