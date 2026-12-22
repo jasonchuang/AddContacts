@@ -871,7 +871,7 @@ test('線上單挑（#40）：建立單挑房間、兩人各選武將、開始�
   await ctx.addInitScript(() => { window.__duel3dForce = true; });
   const asked = [];
   // 3D 場用替身：a 方回報勝利、b 方回報落敗
-  await ctx.route('**/duel3d/preview/**', (route) => {
+  await ctx.route('**/duel3d/**', (route) => {
     const url = new URL(route.request().url());
     if (url.pathname.endsWith('duel.js')) return route.fulfill({ status: 200, contentType: 'text/javascript', body: '' });
     asked.push(Object.fromEntries(url.searchParams));
@@ -946,7 +946,7 @@ test('3D 觀戰／親自出戰（#36）：單挑時開啟 3D 一騎討場；觀�
     // 無頭瀏覽器沒有 WebGL 2：強制開啟，3D 場景用替身頁面（真正的 3D 由 duel3d/test 測）
     await ctx.addInitScript(() => { window.__duel3dForce = true; });
     const asked = [];
-    await ctx.route('**/duel3d/preview/**', (route) => {
+    await ctx.route('**/duel3d/**', (route) => {
       const url = new URL(route.request().url());
       if (url.pathname.endsWith('duel.js')) return route.fulfill({ status: 200, contentType: 'text/javascript', body: '' });
       asked.push(url.searchParams);
