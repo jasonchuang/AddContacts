@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>烽火三國 ｜ 版本對照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081216;color:#fbe5bd;font-family:"Songti TC","Noto Serif TC",serif;display:grid;min-height:100svh;align-content:center;justify-items:center}
+main{width:min(95vw,120vh,1440px)}header,footer{display:flex;align-items:center;justify-content:space-between;gap:.75em;flex-wrap:wrap}
+h1{font:600 clamp(19px,3vw,32px) "Kaiti TC",serif;letter-spacing:.12em;margin:.6em 0}
+p{font:14px system-ui;color:#c1c9c6}
+a{color:#f2ce86;text-decoration:none;border-bottom:1px solid #bf995058;padding:.3em 0}
+figure{position:relative;margin:0;aspect-ratio:8/5;overflow:hidden;--x:50%;isolation:isolate;outline:1px solid #f4c47a55}
+img,input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+img+img{clip-path:inset(0 0 0 var(--x))}input{opacity:0;cursor:ew-resize;z-index:4}
+figure:focus-within{outline:2px solid gold}
+b{position:absolute;left:var(--x);top:0;height:100%;width:2px;background:#ffdf9e;box-shadow:0 0 10px #000}
+b:before{content:"‹  ›";white-space:pre;position:absolute;top:50%;transform:translate(-47%,-50%);display:grid;place-content:center;width:44px;height:44px;border-radius:50%;background:#121d21dc;border:1px solid #ffdf9e;font:26px serif}
+nav{display:flex;gap:5px;margin:0 0 .8em;flex-wrap:wrap}
+button,select{font:15px system-ui;color:#dacdb3;background:#0d1d22;border:1px solid #b68b4a49;border-radius:4px;padding:7px 12px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#563321;color:#ffe4ad;border-color:#e4b46a}
+select{margin-left:auto}
+</style>
+<main><header><h1>烽火三國 ‧ 戰場對照</h1><a href="烽火三國.html">進入 6.5 版　↗</a></header>
+<nav aria-label="選擇戰場"><select aria-label="選擇左側版本"><option value="61">左側 6.1 動畫版</option><option value="6">左側 6.0 動畫版</option><option value="5">左側 5.0 寫實版</option></select></nav>
+<figure><img src="v6/redcliffs.jpg" alt="6.0 版赤壁"><img src="redcliffs.jpg" alt="6.5 版赤壁">
+<b></b><input type="range" min="0" max="100" value="50" aria-label="調整版本分界" oninput="this.parentElement.style.setProperty('--x',this.value+'%')"></figure>
+<footer><p>拖曳分隔線比較畫面，右側為 6.5 版</p><a href="gallery.html">十四將特寫</a><a href="v61/烽火三國.html">進入 6.1 版</a><a href="v6/烽火三國.html">進入 6.0 版</a><a href="v5/烽火三國.html">進入 5.0 版</a></footer>
+</main>
+<script>
+const scenes=[['虎牢關','battle'],['官渡口','quay'],['長坂坡','bridge'],['赤壁','redcliffs'],['合肥','hefei'],['定軍山','snow']];
+const menu=document.querySelector('nav'),version=menu.querySelector('select');
+let current=3;
+const buttons=scenes.map(([label],i)=>{
+ const button=document.createElement('button');button.textContent=label;
+ button.onclick=()=>{current=i;update()};
+ menu.insertBefore(button,version);return button;
+});
+function update(){
+ const [name,file]=scenes[current],v=version.value;
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===current));
+ const [before,after]=document.images;
+ before.alt=(v==='61'?'6.1':v+'.0')+' 版'+name;before.src='v'+v+'/'+file+'.jpg';
+ after.alt='6.5 版'+name;after.src=file+'.jpg';
+}
+version.onchange=update;update();
+</script></html>

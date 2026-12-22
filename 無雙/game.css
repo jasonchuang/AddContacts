@@ -1,0 +1,150 @@
+:root{color-scheme:dark;--gold:#efce8f;--line:#e9c58e69;--kai:"Kaiti TC","BiauKai","KaiTi","STKaiti","Songti TC","Noto Serif TC",serif;--unit:min(1vw,1.68vh)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:#0d171b;margin:0;overflow:hidden;user-select:none;font-family:"Songti TC","PMingLiU","Noto Serif TC",serif;color:#ffefd3}
+canvas,#home,.art,#shade,#overlay,#embers{position:fixed;inset:0;width:100%;height:100%}
+#hud,#embers{pointer-events:none}
+#field{cursor:crosshair}
+.art{background-size:cover;background-position:68% center;opacity:0;transition:opacity .55s}
+.art.current{opacity:1}
+#shade{background:linear-gradient(90deg,#0610159c,transparent 56%),linear-gradient(0deg,#080e10ad,transparent 26%,transparent 83%,#07101566),radial-gradient(ellipse at center,transparent 60%,#050c1066)}
+#embers i{position:absolute;width:3px;height:6px;background:#ffbe56;box-shadow:0 0 8px 1px #ff6a11;border-radius:100%;animation:rise 8s linear infinite}
+@keyframes rise{0%{opacity:0;transform:translate(0,0)}22%{opacity:.87}100%{opacity:0;transform:translate(18vw,-67vh) rotate(140deg)}}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;transition:.19s;touch-action:manipulation}
+button:focus-visible{outline:2px solid #fff3bc;outline-offset:4px}
+button:hover{color:#ffe39f;text-shadow:0 0 14px #ffe39f88}
+main{position:absolute;top:3%;bottom:0;height:fit-content;margin-block:auto;left:7.5%;width:calc(var(--unit)*32);text-align:center;font-size:clamp(14px,1.25vw,23px)}
+.logo{width:134%;display:block;margin-left:-17%;margin-bottom:calc(var(--unit)*2.3);mix-blend-mode:screen;filter:saturate(.69) brightness(1.08);transform:rotate(-4deg)}
+.caption{display:flex;align-items:center;gap:1.2em;letter-spacing:.3em;color:#e2c294;font-size:.88em}
+.caption i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#d5a763);position:relative}
+.caption i:after{content:"";width:6px;height:6px;background:#e0bd85;transform:rotate(45deg);position:absolute;right:0;top:-3px}
+.caption i+i{transform:rotate(180deg)}
+#roster{display:flex;gap:5%;margin:5% 0 6%}
+#roster button{width:30%;aspect-ratio:1.06;border:1px solid #abb2a577;position:relative;background-size:315%;background-position:80% 23%;filter:saturate(.46) brightness(.73)}
+.art:first-child,#roster button:nth-child(1){background-image:url(assets/cel-zhao.png)}
+.art:nth-child(2),#roster button:nth-child(2){background-image:url(assets/cel-guan.png)}
+.art:nth-child(3),#roster button:nth-child(3){background-image:url(assets/cel-zhang.png)}
+#roster button:hover{filter:none}
+#roster span{position:absolute;bottom:0;left:0;width:100%;padding:21% 0 5%;background:linear-gradient(transparent,#060c11ed);font: bold 1.22em var(--kai);letter-spacing:.14em;text-shadow:1px 1px 3px #000}
+#roster button.selected{filter:none;border-color:#ffd384;outline:1px solid #fdd08a;outline-offset:4px;box-shadow:0 0 24px #ff9b334f}
+#roster button.selected:after{content:"";position:absolute;top:-.48em;left:calc(50% - .32em);width:.64em;height:.64em;background:#f8d28b;transform:rotate(45deg);border:1px solid #714724}
+.settings{display:flex;align-items:center;border-block:1px solid var(--line);padding:2% 0;background:linear-gradient(90deg,transparent,#02070869,transparent);margin-bottom:6%}
+#stage{flex:1;letter-spacing:.09em}
+#prev,#next{font:1.5em serif;color:var(--gold);padding:0 .57em}
+#hard{width:30%;border-left:1px solid var(--line);color:var(--gold);letter-spacing:.1em}
+#hard:after{content:"⌄";margin-left:.46em;font-size:.84em}
+.primary{background:linear-gradient(90deg,#89502a,#c18e4e 5%,#f3d296 50%,#c18e4e 95%,#885028);box-shadow:0 4px 24px #06090b70,inset 0 0 0 2px #533516aa,inset 0 0 0 3px #f8daa1;color:#25170c;font-weight:700;letter-spacing:.18em}
+.primary:hover{filter:brightness(1.16);color:#2b1405}
+#start{width:100%;font: bold 1.51em var(--kai);padding:3.1% 0}
+#record{margin-top:4%;font-size:.82em;color:#d3b890;letter-spacing:.16em;min-height:1.5em}
+aside{position:absolute;right:5%;bottom:9%;writing-mode:vertical-rl;display:flex;align-items:flex-start;text-shadow:2px 3px 10px #030202}
+aside b{font: bold calc(var(--unit)*4.7) var(--kai);letter-spacing:.11em}
+aside span{font:calc(var(--unit)*1.4) var(--kai);letter-spacing:.2em;padding:.5em .23em;border:1px solid #eaa07599;background:#8d2d20e0}
+#tools{position:absolute;top:3.8%;right:3.2%;display:flex;font-size:clamp(14px,1.12vw,20px);text-shadow:0 1px 4px #000}
+#tools button{padding:.15em 1.2em;letter-spacing:.08em;text-shadow:0 1px 5px #000}
+#tools button+button{border-left:1px solid var(--line)}
+#overlay{background:#040b10b8;display:grid;place-items:center;backdrop-filter:blur(6px)}
+article{max-height:94vh;overflow:auto;width:min(92vw,590px);padding:32px 35px;text-align:center;background:linear-gradient(140deg,#212b2dee,#111a1eee);border-block:1px solid #c79d62;box-shadow:0 15px 65px #0008}
+h1{font: bold 44px var(--kai);letter-spacing:.19em;margin:.34em auto .46em;color:var(--gold)}
+#subtitle{letter-spacing:.32em;color:#c8ad87}
+#how,#bodytext{line-height:2.2;font:16px/2.28 system-ui,sans-serif;color:#efe4d0}
+#how p{line-height:1.85;color:#e6c58d;font-size:.93em}
+kbd{font:14px system-ui,sans-serif;border:1px solid #c8ad8777;padding:3px 7px;border-radius:3px;color:#f4d391}
+#options{display:flex;justify-content:center;gap:14px;margin-top:22px}
+#options button{border:1px solid var(--line);padding:.65em 1.15em;letter-spacing:.08em}
+@media(max-aspect-ratio:6/5){main{left:6%;width:44vw}.art{background-position:62% center}aside{right:3%}}
+@media(max-width:720px){main{width:54vw}#tools{font-size:12px}.settings{font-size:.9em}article{padding:16px}#how{font-size:13px}}
+#edition{position:absolute;bottom:3.1%;left:3%;font:13px "Songti TC",serif;letter-spacing:.21em;color:#e6cc9ccc}
+#photo{position:fixed;left:50%;bottom:4%;transform:translateX(-50%);white-space:nowrap;background:#0a1116be;color:#ecd5a8;padding:12px 24px;border-block:1px solid #c8ad8794;pointer-events:none}
+#deployment{display:flex;margin:0 0 5%;border-bottom:1px solid var(--line);padding-bottom:3%;font-size:.93em}
+#deployment button{width:55%;letter-spacing:.06em;color:var(--gold)}
+#deployment button+button{width:45%;border-left:1px solid var(--line)}
+#deployment button:hover{color:white}
+#deployment button::after{content:'⌄';padding-left:.55em}
+.settings{margin-bottom:3%}
+.logo{width:121%;margin-left:-10.5%;margin-bottom:calc(var(--unit)*1.8)}
+#roster{margin:4% 0 5%}
+@media(max-height:680px){main{font-size:14px}.logo{width:108%;margin-left:-4%}#record{margin-top:1%}}
+.art:nth-child(4),#roster button:nth-child(4){background-image:url(assets/cel-ma.png)}
+.art:nth-child(5),#roster button:nth-child(5){background-image:url(assets/cel-huang.png)}
+.art:nth-child(6),#roster button:nth-child(6){background-image:url(assets/cel-jiang.png)}
+#roster{display:grid;grid-template-columns:repeat(6,1fr);gap:2.3%;margin:4% 0 3%}
+#roster button{width:100%;aspect-ratio:.61;background-size:auto 229%;background-position:75% 18%}
+#roster span{font-size:1em;letter-spacing:.06em}
+#roster button.selected{outline-offset:2px}
+#brief,#talent{font-size:.88em;letter-spacing:.05em;text-shadow:0 2px 4px #000}
+#talent{margin:0 0 4%;color:#ffdd9c}
+#brief{color:#f8efe2}
+main{width:calc(var(--unit)*35);left:6.5%;font-size:clamp(13px,calc(var(--unit)*1.29),23px)}
+.logo{width:112%;margin-left:-6%}
+#roster button:nth-child(3){background-position:71% 19%}
+#roster button:nth-child(5){background-position:67% 20%}
+#roster button:nth-child(4){background-position:72% 19%}
+#roster button:nth-child(6){background-position:72% 19%}
+#deployment button{min-width:0}
+#chapters{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0}
+#chapters button{font-size:16px;padding:13px 0;border:1px solid #e8c18e52;background:#121d20;color:#e6d9c8}
+#chapters button:hover,#chapters button[aria-pressed=true]{border-color:#efca83;color:#ffda94;background:#563321}
+#chapters[hidden]+#chapterStory{display:none}
+#chapterStory{border-block:1px solid var(--line);padding:18px 8px;text-align:left}
+#chapterTitle{font: bold 24px var(--kai);color:var(--gold);letter-spacing:.13em}
+#chapterText{font-size:17px;line-height:1.9;margin:9px 0}
+#objective{font:15px/1.6 system-ui;color:#80dcca}
+#bodytext{white-space:pre-line}
+#stage{letter-spacing:.035em}
+#stage:hover{text-decoration:underline;text-underline-offset:6px}
+#shade{background:linear-gradient(90deg,#102f3bc4,#102f3b68 37%,transparent 57%),linear-gradient(0deg,#092b3d77,transparent 23%,transparent 82%,#19485c50)}
+#roster button{background-size:auto 192%;filter:saturate(.8) brightness(.85);background-position:78% 17%}
+#roster button:nth-child(2){background-position:81% 16%}
+#roster button:nth-child(3){background-position:83% 13%}
+#roster button:nth-child(4){background-position:77% 14%}
+#roster button:nth-child(5){background-position:75% 17%}
+#roster button:nth-child(6){background-position:81% 15%}
+#roster button.selected,#roster button:hover{filter:none}
+#roster span{background:linear-gradient(transparent,#112d3ad6)}
+#tools{padding:.52em .3em;background:#102e3fa8;border:1px solid #f7dc9a50;border-radius:5px}
+#tools button{padding:.15em .9em}
+#music{color:#ffe39a}
+#embers i{width:6px;height:11px;border-radius:90% 4%;background:#ffdd81;box-shadow:none}
+.primary{background:linear-gradient(105deg,#f5c876,#ffebaf,#f4c77c);color:#123241}
+article{background:linear-gradient(140deg,#244557f7,#12313cf7)}
+#edition,#record{color:#f9e4c0}
+#musicNotice{position:fixed;top:6%;left:50%;transform:translateX(-50%);pointer-events:none;background:#12313bed;border-block:1px solid var(--gold);padding:10px 24px;color:#ffedc0;z-index:10;letter-spacing:.08em}
+#roster button:nth-child(5){background-position:78% 17%}
+
+/* Two rows of seven portraits. */
+#roster{grid-template-columns:repeat(14,minmax(0,1fr));gap:calc(var(--unit)*.73) 1.24%;margin:3.1% 0 2.4%}
+#roster button{grid-column:span 2;aspect-ratio:.84}
+#roster button:nth-child(13) span{font-size:.89em;letter-spacing:0}
+#roster span{font-size:1em;letter-spacing:.06em;padding-top:12%}
+.logo{width:93%;margin:0 auto 1.5%}
+main{top:1%;width:min(39vw,60vh)}
+#talent{margin:0 0 2%}
+#deployment{margin-bottom:3%}
+#record{margin-top:2%}
+@media(max-height:680px){.logo{width:83%}#roster button{aspect-ratio:.98}#edition{font-size:11px;bottom:1.5%}}
+.art:nth-child(7),#roster button:nth-child(7){background-image:url(assets/cel-yuan.png)}
+.art:nth-child(8),#roster button:nth-child(8){background-image:url(assets/cel-cao.png)}
+.art:nth-child(9),#roster button:nth-child(9){background-image:url(assets/cel-sun.png)}
+.art:nth-child(10),#roster button:nth-child(10){background-image:url(assets/cel-dong.png)}
+.art:nth-child(11),#roster button:nth-child(11){background-image:url(assets/cel-lu.png)}
+#roster button:nth-child(1){background-position:81% 15%}
+#roster button:nth-child(2){background-position:85% 15%}
+#roster button:nth-child(3){background-position:87% 15%}
+#roster button:nth-child(4){background-position:80% 15%}
+#roster button:nth-child(5){background-position:78% 15%}
+#roster button:nth-child(6){background-position:85% 15%}
+#roster button:nth-child(7){background-position:85% 15%}
+#roster button:nth-child(8){background-position:87% 15%}
+#roster button:nth-child(9){background-position:81% 15%}
+#roster button:nth-child(10){background-position:86% 15%}
+#roster button:nth-child(11){background-position:88% 15%}
+.art:nth-child(12),#roster button:nth-child(12){background-image:url(assets/cel-liu.png)}
+#roster button:nth-child(12){background-position:84% 16%}
+.art:nth-child(13),#roster button:nth-child(13){background-image:url(assets/cel-liang.png)}
+#roster button:nth-child(13){background-position:84% 16%}
+.art:nth-child(14),#roster button:nth-child(14){background-image:url(assets/cel-zhou.png)}
+#roster button:nth-child(14){background-position:84% 16%}
+#chapters button{white-space:nowrap}
+@media(max-width:650px){#chapters button{font-size:13px}}
+@media(max-height:730px){#chapters{margin:12px 0;gap:6px}#chapters button{padding:9px 0}#chapterStory{padding:12px 6px}}

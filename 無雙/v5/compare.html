@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>烽火三國 ｜ 版本對照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081216;color:#fbe5bd;font-family:"Songti TC","Noto Serif TC",serif;display:grid;min-height:100svh;align-content:center;justify-items:center}
+main{width:min(95vw,134vh,1440px)}header,footer{display:flex;align-items:center;justify-content:space-between;gap:.75em;flex-wrap:wrap}
+h1{font:600 clamp(19px,3vw,32px) "Kaiti TC",serif;letter-spacing:.12em;margin:.6em 0}
+p{font:14px system-ui;color:#c1c9c6}
+a{color:#f2ce86;text-decoration:none;border-bottom:1px solid #bf995058;padding:.3em 0}
+figure{position:relative;margin:0;aspect-ratio:8/5;overflow:hidden;--x:50%;isolation:isolate;outline:1px solid #f4c47a55}
+img,input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+img+img{clip-path:inset(0 0 0 var(--x))}input{opacity:0;cursor:ew-resize;z-index:4}
+figure:focus-within{outline:2px solid gold}
+b{position:absolute;left:var(--x);top:0;height:100%;width:2px;background:#ffdf9e;box-shadow:0 0 10px #000}
+b:before{content:"‹  ›";white-space:pre;position:absolute;top:50%;transform:translate(-47%,-50%);display:grid;place-content:center;width:44px;height:44px;border-radius:50%;background:#121d21dc;border:1px solid #ffdf9e;font:26px serif}
+span{position:absolute;bottom:3%;background:#071215dc;border:1px solid #dfbc84a6;padding:.55em 1em;letter-spacing:.09em}
+span:first-of-type{left:2%}span:last-of-type{right:2%}
+</style>
+<main><header><h1>烽火三國 ‧ 版本對照</h1><a href="烽火三國.html">進入 5.0 版　↗</a></header>
+<figure><img src="../v4/zhao.jpg" alt="4.0 版烽火三國"><img src="zhao.jpg" alt="5.0 版烽火三國">
+<b></b><input type="range" min="0" max="100" value="50" aria-label="調整版本分界" oninput="this.parentElement.style.setProperty('--x',this.value+'%')"></figure>
+<footer><p>左側 4.0　／　右側 5.0　　拖曳分隔線查看差異</p><a href="gallery.html">六將特寫</a><a href="chapters.jpg">選擇劇本</a><a href="snow.jpg">定軍山</a><a href="../v4/烽火三國.html">進入 4.0 版</a></footer>
+</main></html>

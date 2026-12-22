@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>烽火三國 ｜ 亂世征戰</title>
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<canvas id="field"></canvas><canvas id="hud"></canvas>
+<section id="home">
+  <div class="art"></div>
+  <div class="art"></div>
+  <div class="art"></div>
+  <div id="shade"></div><div id="embers"></div>
+  <main>
+    <img class="logo" src="assets/title.png" alt="烽火三國">
+    <div class="caption"><i></i>選擇武將<i></i></div>
+    <div id="roster">
+      <button><span>趙雲</span></button><button><span>關羽</span></button><button><span>張飛</span></button>
+    </div>
+    <div class="settings">
+      <button id="prev" aria-label="上一關">‹</button><button id="stage"></button><button id="next" aria-label="下一關">›</button>
+      <button id="hard"></button>
+    </div>
+    <button id="start" disabled class="primary">出　陣</button>
+    <div id="record"></div>
+  </main>
+  <aside><b id="name"></b><span id="style"></span></aside>
+  <div id="tools"><button id="help">操作指南</button><button id="sound">音效　開</button><button id="full">全螢幕</button></div>
+</section>
+<div id="overlay" hidden>
+  <article>
+   <div id="subtitle"></div><h1 id="headline"></h1>
+   <div id="bodytext"></div>
+   <div id="how">
+    <div><kbd>W A S D</kbd> 移動　<kbd>滑鼠</kbd> 轉向　<kbd>滾輪</kbd> 拉近或拉遠</div>
+    <div><kbd>左鍵 / J</kbd> 連擊，可長按　<kbd>右鍵 / K</kbd> 重擊</div>
+    <div><kbd>空白鍵</kbd> 閃避　<kbd>Q</kbd> 戰意滿時施放絕技</div>
+    <div><kbd>← →</kbd> 轉向　<kbd>R</kbd> 面向目標　<kbd>P / Esc</kbd> 暫停</div>
+    <div><kbd>M</kbd> 音效　<kbd>F</kbd> 全螢幕</div>
+    <p>擊敗兩翼守將後走進旗圈，奪營可回復體力。<br>兩營攻下後，擊敗城門前的主將即可過關。<br>紅圈擴大時準備閃避，連擊途中接重擊可提升威力。</p>
+   </div>
+   <div id="options"></div>
+  </article>
+</div>
+<div hidden><img id="brocade" alt=""><img id="earth" alt=""><img id="sky" alt=""></div>
+<script src="textures.js"></script><script src="battle.js"></script>
+<script src="renderer.js"></script><script src="world.js"></script>
+<script src="fighters.js"></script><script src="interface.js"></script><script src="game.js"></script>
+</body></html>

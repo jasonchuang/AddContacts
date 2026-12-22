@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>烽火三國 ｜ 武將圖鑑</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#21343b,#081012 77%);color:#f3d8a1;min-height:100vh;font-family:"Songti TC",serif;display:grid;place-items:center}
+main{width:min(92vw,113vh,1200px);padding:3vh 0}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #b89b6266;margin-bottom:2vh;padding-bottom:1.7vh}
+h1{margin:0;font:600 clamp(19px,3.6vh,42px) 'Kaiti TC',serif;letter-spacing:.12em}
+a{color:inherit;text-decoration:none}header a{padding:.55em 1em;border:1px solid #ab905f}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vh}
+section a{position:relative;display:block;border:1px solid #997d4e;overflow:hidden}
+img{display:block;width:100%;height:36vh;object-fit:cover;object-position:center 45%;transition:transform .3s}
+section a:hover img{transform:scale(1.045)}
+b{position:absolute;bottom:0;width:100%;left:0;background:linear-gradient(transparent,#060b0cee);padding:15% 6% 4%;display:flex;align-items:baseline;justify-content:space-between;font:600 clamp(18px,3.4vh,38px) 'Kaiti TC',serif;letter-spacing:.1em}
+small{font:normal clamp(12px,1.7vh,17px) 'Songti TC',serif;color:#f8e8d3;letter-spacing:.14em}
+footer{text-align:center;font-size:14px;margin-top:2vh;color:#d7cbb3;letter-spacing:.09em}
+@media(max-aspect-ratio:1/1){section{grid-template-columns:repeat(2,1fr)}img{height:46vw}small{display:none}header a{font-size:13px}}
+nav{display:flex;gap:.75em;margin-bottom:2vh}
+button{border:1px solid #a58456;padding:.6em 1em;color:#f6d799;background:transparent;cursor:pointer;font:inherit}
+button[aria-pressed=true]{background:#f1ce87;color:#182328}
+section a[hidden]{display:none}
+section.wide{grid-template-columns:repeat(2,1fr)}
+.wide img{height:auto;aspect-ratio:16/9}
+@media(min-aspect-ratio:1/1){section:not(.wide){grid-template-columns:repeat(4,1fr)}section:not(.wide) img{height:auto;aspect-ratio:7/8}}
+@media(max-aspect-ratio:1/1){section.wide{grid-template-columns:1fr}button{font-size:14px}}
+</style>
+<main><header><h1>烽火三國　武將圖鑑</h1><a href="烽火三國.html">進入遊戲 ↗</a></header>
+<nav><button aria-pressed="true">十四將特寫</button><button aria-pressed="false">新將騎戰</button><button aria-pressed="false">新將步戰</button></nav>
+<section>
+<a href="face-0.jpg"><img src="face-0.jpg" alt="趙雲"><b>趙雲<small>龍騰四海</small></b></a>
+<a href="face-1.jpg"><img src="face-1.jpg" alt="關羽"><b>關羽<small>青龍破陣</small></b></a>
+<a href="face-2.jpg"><img src="face-2.jpg" alt="張飛"><b>張飛<small>雷震長坂</small></b></a>
+<a href="face-3.jpg"><img src="face-3.jpg" alt="馬超"><b>馬超<small>疾風踏雪</small></b></a>
+<a href="face-4.jpg"><img src="face-4.jpg" alt="黃忠"><b>黃忠<small>千羽落霞</small></b></a>
+<a href="face-5.jpg"><img src="face-5.jpg" alt="姜維"><b>姜維<small>星落九霄</small></b></a>
+<a href="face-6.jpg"><img src="face-6.jpg" alt="袁紹"><b>袁紹<small>四世三公</small></b></a>
+<a href="face-7.jpg"><img src="face-7.jpg" alt="曹操"><b>曹操<small>倚天鎮軍</small></b></a>
+<a href="face-8.jpg"><img src="face-8.jpg" alt="孫權"><b>孫權<small>江潮連破</small></b></a>
+<a href="face-9.jpg"><img src="face-9.jpg" alt="董卓"><b>董卓<small>崩山裂地</small></b></a>
+<a href="face-10.jpg"><img src="face-10.jpg" alt="呂布"><b>呂布<small>飛戟震天</small></b></a>
+<a href="face-11.jpg"><img src="face-11.jpg" alt="劉備"><b>劉備<small>桃園同心</small></b></a>
+<a href="face-12.jpg"><img src="face-12.jpg" alt="諸葛亮"><b>諸葛亮<small>八陣長風</small></b></a>
+<a href="face-13.jpg"><img src="face-13.jpg" alt="周瑜"><b>周瑜<small>赤焰連營</small></b></a>
+</section><footer>遊戲實機特寫　·　戰場上按 C 看正面，按 V 返回戰鬥</footer>
+</main><script>
+const buttons=[...document.querySelectorAll('nav button')];
+buttons.forEach((button,mode)=>button.onclick=()=>{
+ buttons.forEach(b=>b.setAttribute('aria-pressed',b===button));
+ document.querySelector('section').classList.toggle('wide',mode!==0);
+ document.querySelectorAll('section a').forEach((a,i)=>{
+   a.hidden=mode!==0&&i<6;
+   if(a.hidden)return;
+   const src=mode?['yuan','cao','sun','dong','lu','liu','liang','zhou'][i-6]+(mode===1?'-ride.jpg':'-foot.jpg'):'face-'+i+'.jpg';
+   a.href=src;a.firstElementChild.src=src;
+ });
+});
+</script></html>

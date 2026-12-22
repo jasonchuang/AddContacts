@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>烽火三國 3.0 ｜ 鐵騎爭鋒</title>
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<canvas id="field"></canvas><canvas id="hud"></canvas>
+<section id="home">
+  <div class="art"></div>
+  <div class="art"></div>
+  <div class="art"></div>
+  <div id="shade"></div><div id="embers"></div>
+  <main>
+    <img class="logo" src="assets/title.png" alt="烽火三國">
+    <div class="caption"><i></i>選擇武將<i></i></div>
+    <div id="roster">
+      <button><span>趙雲</span></button><button><span>關羽</span></button><button><span>張飛</span></button>
+    </div>
+    <div class="settings">
+      <button id="prev" aria-label="上一關">‹</button><button id="stage"></button><button id="next" aria-label="下一關">›</button>
+      <button id="hard"></button>
+    </div>
+    <div id="deployment"><button id="size" title="切換開場兵力"></button><button id="ride" title="切換出陣方式"></button></div>
+    <button id="start" disabled class="primary">出　陣</button>
+    <div id="record"></div>
+  </main>
+  <aside><b id="name"></b><span id="style"></span></aside>
+  <div id="edition">鐵騎爭鋒　│　版本 3.0</div><div id="tools"><button id="help">操作指南</button><button id="sound">音效　開</button><button id="full">全螢幕</button></div>
+</section>
+<div id="photo" hidden>拖曳環視　滾輪縮放　↑ ↓ 調整高度　S 存圖　H 隱藏提示　V 返回</div>
+<div id="overlay" hidden>
+  <article>
+   <div id="subtitle"></div><h1 id="headline"></h1>
+   <div id="bodytext"></div>
+   <div id="how">
+    <div><kbd>W A S D</kbd> 移動　<kbd>滑鼠</kbd> 轉向　<kbd>滾輪</kbd> 拉近或拉遠</div>
+    <div><kbd>左鍵 / J</kbd> 連擊，可長按　<kbd>右鍵 / K</kbd> 重擊</div>
+    <div><kbd>E</kbd> 上下馬　<kbd>空白鍵</kbd> 衝鋒或閃避　<kbd>Q</kbd> 戰意滿時施放絕技</div>
+    <div><kbd>← →</kbd> 轉向　<kbd>R</kbd> 面向目標　<kbd>P / Esc</kbd> 暫停</div>
+    <div><kbd>1</kbd> 西營　<kbd>2</kbd> 東營　<kbd>3</kbd> 跟隨　<kbd>0</kbd> 分兵</div>
+    <div><kbd>M</kbd> 音效　<kbd>F</kbd> 全螢幕　<kbd>V</kbd> 拍照模式</div>
+    <p>藍軍為友軍。擊敗守將後入圈，或由友軍駐守奪營。<br>兩營攻下後，擊敗城門前的主將即可過關。<br>步戰時，紅圈轉金再閃避，接右鍵或 K 使出「回馬破陣」。</p>
+   </div>
+   <div id="options"></div>
+  </article>
+</div>
+<div hidden><img id="brocade" alt=""><img id="face" alt=""><img id="materials" alt=""><img id="earth" alt=""><img id="sky" alt=""></div>
+<script src="textures.js"></script><script src="army.js"></script><script src="battle.js"></script>
+<script src="rig.js"></script><script src="renderer.js"></script><script src="world.js"></script>
+<script src="cavalry.js"></script><script src="fighters.js"></script><script src="effects.js"></script><script src="interface.js"></script><script src="game.js"></script>
+</body></html>
