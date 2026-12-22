@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>烽火三國 ｜ 一騎討</title>
+<link rel="stylesheet" href="game.css?v=2e386d8d">
+</head>
+<body>
+<canvas id="field"></canvas><canvas id="hud"></canvas>
+<section id="home" hidden>
+  <div class="art"></div>
+  <div class="art"></div>
+  <div class="art"></div>
+  <div class="art"></div><div class="art"></div><div class="art"></div>
+  <div class="art"></div><div class="art"></div><div class="art"></div><div class="art"></div><div class="art"></div>
+  <div class="art"></div><div class="art"></div><div class="art"></div>
+  <div id="shade"></div><div id="embers"></div>
+  <main>
+    <div class="caption"><i></i>選擇武將<i></i></div>
+    <div id="roster">
+      <button><span>趙雲</span></button><button><span>關羽</span></button><button><span>張飛</span></button>
+      <button><span>馬超</span></button><button><span>黃忠</span></button><button><span>姜維</span></button>
+      <button><span>袁紹</span></button><button><span>曹操</span></button><button><span>孫權</span></button><button><span>董卓</span></button><button><span>呂布</span></button>
+      <button><span>劉備</span></button><button><span>諸葛亮</span></button><button><span>周瑜</span></button>
+    </div>
+    <div id="talent"></div>
+    <div class="settings">
+      <button id="prev" aria-label="上一關">‹</button><button id="stage" title="選擇劇本與閱讀戰前故事"></button><button id="next" aria-label="下一關">›</button>
+      <button id="hard"></button>
+    </div>
+    <div id="brief"></div>
+    <div id="deployment"><button id="size" title="切換開場兵力"></button><button id="ride" title="切換出陣方式"></button></div>
+    <button id="start" disabled class="primary">出　陣</button>
+    <div id="record"></div>
+  </main>
+  <aside><b id="name"></b><span id="style"></span></aside>
+  <div id="edition">風起雲端　│　版本 6.5</div><div id="tools"><button id="help">操作指南</button><button id="music">♫ 播放音樂</button><button id="sound">音效　開</button><button id="full">全螢幕</button></div>
+</section>
+<div id="musicNotice" hidden role="status"></div>
+<div id="photo" hidden>C 武將特寫　拖曳環視　滾輪縮放　↑ ↓ 調整高度　S 存圖　H 隱藏提示　V 返回</div>
+<div id="overlay" hidden>
+  <article>
+   <div id="subtitle"></div><h1 id="headline"></h1>
+   <nav id="chapters" hidden aria-label="九場戰役"></nav>
+   <section id="chapterStory"><b id="chapterTitle"></b><p id="chapterText"></p><span id="objective"></span></section>
+   <div id="bodytext"></div>
+   <div id="how">
+    <div><kbd>W A S D</kbd> 移動　<kbd>滑鼠</kbd> 轉向　<kbd>滾輪</kbd> 拉近或拉遠</div>
+    <div><kbd>左鍵 / J</kbd> 連擊，可長按　<kbd>右鍵 / K</kbd> 重擊</div>
+    <div><kbd>E</kbd> 上下馬　<kbd>空白鍵</kbd> 衝鋒或閃避　<kbd>Q</kbd> 戰意滿時施放絕技</div>
+    <div><kbd>← →</kbd> 轉向　<kbd>R</kbd> 對準目標　<kbd>G</kbd> 按住隨車　<kbd>P / Esc</kbd> 暫停</div>
+    <div><kbd>1</kbd> 西翼　<kbd>2</kbd> 東翼　<kbd>3</kbd> 跟隨　<kbd>0</kbd> 分兵</div>
+    <div><kbd>B</kbd> 音樂　<kbd>M</kbd> 音效　<kbd>F</kbd> 全螢幕　<kbd>V</kbd> 拍照　<kbd>C</kbd> 武將特寫</div>
+    <p>按住 Tab 查看戰況。T 看我軍本陣，Y 看敵軍本陣。<br><span id="orders"></span><br>步戰時，紅圈轉金再閃避，接右鍵或 K 使出「回馬破陣」。</p>
+   </div>
+   <div id="options"></div>
+  </article>
+</div>
+<div hidden><img id="brocade" alt=""><img id="river" alt=""><img id="lords" alt=""><img id="faces" alt=""><img id="materials" alt=""><img id="earth" alt=""><img id="sky" alt=""></div>
+<script>
+// 網頁版：材質讀獨立的 WebP 檔，不內嵌 base64
+for(const k of ['earth','sky','brocade','materials','faces','lords','river'])document.getElementById(k).src='assets/'+k+'.webp?v=c1e10582';
+</script><script src="missions.js?v=dfc1f3af"></script><script src="army.js?v=8a704525"></script><script src="battle.js?v=07a61f6c"></script><script src="duel.js?v=8b58b417"></script>
+<script src="rig.js?v=5575fd2b"></script><script src="renderer.js?v=e5090801"></script><script src="world.js?v=ef68d50c"></script>
+<script src="cavalry.js?v=feb72b15"></script><script src="fighters.js?v=2a4c3625"></script><script src="effects.js?v=43795084"></script><script src="interface.js?v=b1eec79b"></script><script src="music.js?v=892a2596"></script><script src="game.js?v=97f6d1a3"></script>
+</body></html>

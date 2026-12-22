@@ -38,6 +38,12 @@ node sangoku/test/e2e.test.js             # 畫面測試（Playwright），測�
 - 新增 js 檔要同時加到 `sangoku/index.html`、`test/engine.test.js`、`tools/playtest.js`（若不碰 DOM）。
 - 只推到被指定的分支；不要自己開 PR。
 
+## 3D 一騎討（duel3d/）
+
+- `duel3d/` 是 3D 單挑場，來源是 `dynasty-warriors` 分支的「烽火三國」（`無雙/`，commit fd5d306），只取原始碼與用到的素材（材質轉 WebP）。整合計畫與進度見 Issue #36 與 `duel3d/README.md`。
+- 改了 `duel3d/` 後：`node duel3d/build.cjs`（輸出 `docs/duel3d/preview/`）→ `node duel3d/test/duel.test.cjs /docs/duel3d/preview/`。
+- 介面上用「烽火三國」「3D 單挑」，不要出現「無雙」（光榮商標）。
+
 ## 素材
 
 - 頭像素材包（zip）一律用 `python3 sangoku/tools/import_bundle.py <zip...>` 驗收：先不加 `--apply` 產生對照圖 `art/review/review.jpg` 給使用者確認，確認後再 `--apply`。腳本會擋下不在名單、標示待重畫、圖上有名字標籤、重複的圖。

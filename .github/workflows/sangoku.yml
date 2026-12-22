@@ -2,9 +2,9 @@
 name: sangoku
 on:
   push:
-    paths: ['sangoku/**', 'docs/**', 'games/**', '.github/workflows/sangoku.yml']
+    paths: ['sangoku/**', 'docs/**', 'games/**', 'duel3d/**', '.github/workflows/sangoku.yml']
   pull_request:
-    paths: ['sangoku/**', 'docs/**', 'games/**', '.github/workflows/sangoku.yml']
+    paths: ['sangoku/**', 'docs/**', 'games/**', 'duel3d/**', '.github/workflows/sangoku.yml']
   workflow_dispatch:
 
 jobs:
@@ -37,10 +37,15 @@ jobs:
       - name: 美術預覽測試（七款遊戲的封面、第一幕、肖像，桌機與手機寬度）
         run: node games/preview.test.cjs
 
+      - name: 一騎討場測試（3D，SwiftShader 軟體繪圖）
+        run: node duel3d/test/duel.test.cjs /docs/duel3d/preview/
+
       - name: 上傳截圖
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: e2e-shots
-          path: sangoku/test/e2e-shots/
+          path: |
+            sangoku/test/e2e-shots/
+            duel3d/test/shots/
           if-no-files-found: ignore
