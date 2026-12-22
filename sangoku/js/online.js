@@ -365,21 +365,23 @@
     if (!S || !p || p.faction !== c.fid || !S.factions[c.fid] || !S.factions[c.fid].alive) r = { ok: false, msg: '無法執行：不是你的勢力' };
     else if (S.over) r = { ok: false, msg: '遊戲已經結束了。' };
     else {
-      const cmd = Object.assign({}, c.cmd, { interactive: false });
+      const cmd = Object.assign({}, unpack(c.cmd), { interactive: false });
       try { r = E.exec(S, c.fid, cmd); } catch (e) { console.error(e); r = { ok: false, msg: '指令出錯：' + e.message }; }
       if (r.ok && !r.battle && !r.live) E.addLog(S, r.msg, 'info', [c.fid]);
     }
-    Net.set(`rooms/${room.code}/replies/${c.uid}/${c.id}`, { ok: !!r.ok, msg: r.msg || '', battle: r.battle ? jsonSafe(r.battle) : null });
+    Net.set(`rooms/${room.code}/replies/${c.uid}/${c.id}`, { ok: !!r.ok, msg: r.msg || '', battle: r.battle ? JSON.stringify(jsonSafe(r.battle)) : null });
     if (!K.busy()) K.render();
     publish(true);
   }
+  // 指令、戰報整包轉成文字傳送（Firebase 會丟掉空陣列、空物件，也不接受 undefined）
+  const unpack = (v) => (typeof v === 'string' ? JSON.parse(v) : v);
   // 非房主：把指令送給房主，結果稍後回來
   function guestExec(cmd) {
     const id = Math.random().toString(36).slice(2, 10);
     const clean = jsonSafe(cmd) || {};
     delete clean.interactive;
     const base = `rooms/${room.code}`;
-    Net.push(`${base}/cmds`, { uid: me.uid, fid: room.fid, id, cmd: clean });
+    Net.push(`${base}/cmds`, { uid: me.uid, fid: room.fid, id, cmd: JSON.stringify(clean) });
     let off = null;
     const t = setTimeout(() => { if (off) off(); K.toast('房主沒有回應，指令可能沒有執行。'); }, NT().replyWaitMs);
     off = Net.on(`${base}/replies/${me.uid}/${id}`, (r) => {
@@ -387,7 +389,7 @@
       off(); clearTimeout(t);
       Net.remove(`${base}/replies/${me.uid}/${id}`);
       if (!r.ok) { K.SND.error(); K.toast(r.msg); K.say(null, r.msg); return; }
-      if (r.battle) { room.battles = (room.battles || []).concat([r.battle]); playQueued(); } else K.say(null, r.msg);
+      if (r.battle) { room.battles = (room.battles || []).concat([unpack(r.battle)]); playQueued(); } else K.say(null, r.msg);
     });
     return { ok: true, pending: true, msg: '指令已送給房主……' };
   }
@@ -412,7 +414,7 @@
       try {
         await K.banner();
         const mine = (news && news.key === monthKey(S) && news.battles && news.battles[room.fid]) || [];
-        for (const r of mine.slice(0, 3)) await K.playBattle(r);
+        for (const r of mine.slice(0, 3)) await K.playBattle(unpack(r));
       } catch (e) { console.error(e); }
       K.setBusy(false);
       K.render();
@@ -464,7 +466,7 @@
     const battles = {};
     for (const r of all) {
       for (const f of new Set([r.atk.faction, r.def.faction])) {
-        if (f && f !== S.player && humans.includes(f)) (battles[f] = battles[f] || []).push(jsonSafe(r));
+        if (f && f !== S.player && humans.includes(f)) (battles[f] = battles[f] || []).push(JSON.stringify(jsonSafe(r)));
       }
     }
     Net.set(`rooms/${room.code}/news`, { key: monthKey(S), battles }).then(() => publish(true));
@@ -496,6 +498,7 @@
     const opp = players[1 - mine][1], my = players[mine][1];
     const war = (n) => (duelHeroes().find((g) => g.name === n) || { war: 85 }).war;
     const q = new URLSearchParams({ a: my.hero, b: opp.hero, wa: war(my.hero), wb: war(opp.hero), online: room.code, side: mine === 0 ? 'a' : 'b', round: room.info.round, uid: me.uid, ride: '1' });
+    if (Net.mode() === 'local') q.set('net', 'local'); // 3D 場用同一種連線模式
     K.closeAll();
     K.duel3dCheck().then((ok) => {
       if (!ok) { K.toast('這台裝置不能使用 3D 單挑（需要桌機與 WebGL 2）'); return; }

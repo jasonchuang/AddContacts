@@ -233,7 +233,7 @@ async function test(name, fn) {
   // 線上對戰：同一個瀏覽器的兩個分頁（共用 localStorage＝本機測試模式的連線後端）
   async function duo(code) {
     const ctx = await browser.newContext({ viewport: { width: 960, height: 600 } });
-    await ctx.addInitScript(() => { window.__noRender = true; });
+    await ctx.addInitScript(() => { window.__noRender = true; window.__netLocal = true; }); // 本機測試模式，不連正式資料庫
     const pages = [];
     for (const [side, a, b, w] of [['a', '呂布', '關羽', 100], ['b', '關羽', '呂布', 97]]) {
       const p = await ctx.newPage();

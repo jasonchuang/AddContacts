@@ -147,7 +147,7 @@
 
 ## 多人連線（#37～#40）
 
-- **後端**：`js/net.js`（`TK.Net`）。`js/netconfig.js` 填了 Firebase 設定就用 Firebase（Realtime Database＋Authentication，免費方案即可）；留 `null` 時是「本機測試模式」：資料放 localStorage，同一個瀏覽器開兩個分頁、用不同名字登入就能自己測試。資料庫規則在 `firebase/database.rules.json`。
+- **後端**：`js/net.js`（`TK.Net`）。`js/netconfig.js` 填了 Firebase 設定就用 Firebase（Realtime Database＋Authentication，免費方案即可）；留 `null` 時是「本機測試模式」：資料放 localStorage，同一個瀏覽器開兩個分頁、用不同名字登入就能自己測試。資料庫規則在 `firebase/database.rules.json`。Firebase 專案：`sangoku-online`（資料庫在新加坡）。自動測試一律用本機測試模式（`window.__netLocal`），網址加 `?net=local` 也可以強制本機模式，不碰正式資料庫。指令與戰報整包轉成文字傳送（Firebase 會丟掉空陣列、不接受 undefined）。
 - **帳號（#37）**：標題畫面「登入」。Firebase 模式可用 Google 或訪客登入；本機測試模式輸入名字。登入後存檔選單多一格「雲端存檔」，另一台裝置登入同一帳號可讀回。
 - **排行榜（#37）**：統一天下時記錄「統一花費、評價、難易度」，每位玩家每個勢力只留最快的一筆；標題畫面「排行榜」依劇本查看前 `boardSize` 名。
 - **房間（#38）**：標題畫面「多人連線」→ 建立房間（選劇本）或建立單挑房間 → 把 6 碼房號（不用 0、1、I、O）或邀請連結（`?room=房號`）傳給朋友 →「輸入房號加入」。等候室顯示成員與在線狀態，各選一個勢力（已被選的不能選）；房主按「開始」。最多 `maxPlayers` 人。

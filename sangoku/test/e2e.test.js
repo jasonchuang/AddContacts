@@ -1064,6 +1064,9 @@ test('試玩回報（#27）：197 曹操攻宛，單挑後仍可下令、兵種�
     process.exit(1);
   }
   const browser = await chromium.launch(fs.existsSync(chromium.executablePath()) ? {} : { channel: 'chrome' });
+  // 多人連線一律用本機測試模式（不連正式的 Firebase 資料庫）
+  const newCtx = browser.newContext.bind(browser);
+  browser.newContext = async (o) => { const c = await newCtx(o); await c.addInitScript(() => { window.__netLocal = true; }); return c; };
   let failed = 0;
   for (const t of tests) {
     const t0 = Date.now();

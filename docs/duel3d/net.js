@@ -115,10 +115,11 @@
     return {
       kind: 'firebase', fb, auth,
       get: (p) => ref(p).get().then((s) => s.val()),
-      set: (p, v) => ref(p).set(v === undefined ? null : v),
-      update: (p, o) => ref(p).update(o),
+      // 寫入前先去掉 undefined（Firebase 遇到 undefined 會直接報錯）
+      set: (p, v) => ref(p).set(clone(v)),
+      update: (p, o) => ref(p).update(clone(o)),
       remove: (p) => ref(p).remove(),
-      push: (p, v) => { const r = ref(p).push(); return r.set(v).then(() => r.key); },
+      push: (p, v) => { const r = ref(p).push(); return r.set(clone(v)).then(() => r.key); },
       on: (p, cb) => { const r = ref(p); const fn = (s) => cb(s.val()); r.on('value', fn); return () => r.off('value', fn); },
       presence: (p) => {
         const r = ref(p);
@@ -131,6 +132,13 @@
     };
   }
 
+  // 有 Firebase 設定就連線；自動測試（window.__netLocal）或網址加 ?net=local 時改用本機測試模式（不碰正式資料庫）
+  function useFirebase() {
+    const cfg = TK.NET_CONFIG;
+    if (!cfg || !cfg.apiKey || globalThis.__netLocal) return false;
+    try { if (/[?&]net=local\b/.test(globalThis.location.search)) return false; } catch (e) { /* 沒有網址（node） */ }
+    return true;
+  }
   // ---- 對外介面 ----
   let backend = null, pending = null, me = null;
   const Net = {
@@ -138,13 +146,13 @@
     ready() {
       if (backend) return Promise.resolve(backend);
       if (pending) return pending;
-      const cfg = TK.NET_CONFIG;
-      pending = (cfg && cfg.apiKey ? firebaseBackend(cfg) : Promise.resolve(localBackend(globalThis.localStorage, globalThis)))
+      const cfg = useFirebase() ? TK.NET_CONFIG : null;
+      pending = (cfg ? firebaseBackend(cfg) : Promise.resolve(localBackend(globalThis.localStorage, globalThis)))
         .then((b) => { backend = b; return b; })
         .catch((e) => { pending = null; throw e; });
       return pending;
     },
-    mode: () => (TK.NET_CONFIG && TK.NET_CONFIG.apiKey ? 'firebase' : 'local'),
+    mode: () => (useFirebase() ? 'firebase' : 'local'),
     modeLabel: () => (Net.mode() === 'firebase' ? '線上' : '本機測試模式'),
     user: () => me,
     // 登入：kind＝google（只有 Firebase）或 guest（訪客）；name＝顯示名稱（本機測試模式用名字區分玩家）

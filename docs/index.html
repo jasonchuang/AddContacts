@@ -6125,7 +6125,7 @@ body.mobile .mp-code button { white-space: nowrap; padding: 4px 10px; font-size:
 /* js/netconfig.js */
 'use strict';
 // ---------- 連線設定（Firebase） ----------
-// 留 null 時使用「本機測試模式」：資料只存在這個瀏覽器，開兩個分頁、用不同名字登入就能測試多人房間。
+// 設為 null 時使用「本機測試模式」：資料只存在這個瀏覽器，開兩個分頁、用不同名字登入就能測試多人房間。
 // 要上線時：
 //   1. 到 Firebase 主控台建立專案，啟用 Authentication（Google 與「匿名」）與 Realtime Database。
 //   2. 在「專案設定 → 一般 → 你的應用程式」新增網頁應用程式，把 firebaseConfig 的內容貼到下面。
@@ -6133,7 +6133,15 @@ body.mobile .mp-code button { white-space: nowrap; padding: 4px 10px; font-size:
 //   4. Authentication → 設定 → 已授權網域，加入 jasonchuang.github.io。
 // 這些值不是密碼（本來就會公開在網頁上），資料安全靠資料庫規則。
 (function (TK) {
-  TK.NET_CONFIG = null;
+  TK.NET_CONFIG = {
+    apiKey: 'AIzaSyBD750HrW_WsQeGwz33ZhBXWqz21HPp9ds',
+    authDomain: 'sangoku-online.firebaseapp.com',
+    databaseURL: 'https://sangoku-online-default-rtdb.asia-southeast1.firebasedatabase.app',
+    projectId: 'sangoku-online',
+    storageBucket: 'sangoku-online.firebasestorage.app',
+    messagingSenderId: '516136224014',
+    appId: '1:516136224014:web:3aff7da3c5349e0c5b435f',
+  };
   // 例：
   // TK.NET_CONFIG = {
   //   apiKey: 'AIza…', authDomain: 'xxx.firebaseapp.com', databaseURL: 'https://xxx-default-rtdb.asia-southeast1.firebasedatabase.app',
@@ -6261,10 +6269,11 @@ body.mobile .mp-code button { white-space: nowrap; padding: 4px 10px; font-size:
     return {
       kind: 'firebase', fb, auth,
       get: (p) => ref(p).get().then((s) => s.val()),
-      set: (p, v) => ref(p).set(v === undefined ? null : v),
-      update: (p, o) => ref(p).update(o),
+      // 寫入前先去掉 undefined（Firebase 遇到 undefined 會直接報錯）
+      set: (p, v) => ref(p).set(clone(v)),
+      update: (p, o) => ref(p).update(clone(o)),
       remove: (p) => ref(p).remove(),
-      push: (p, v) => { const r = ref(p).push(); return r.set(v).then(() => r.key); },
+      push: (p, v) => { const r = ref(p).push(); return r.set(clone(v)).then(() => r.key); },
       on: (p, cb) => { const r = ref(p); const fn = (s) => cb(s.val()); r.on('value', fn); return () => r.off('value', fn); },
       presence: (p) => {
         const r = ref(p);
@@ -6277,6 +6286,13 @@ body.mobile .mp-code button { white-space: nowrap; padding: 4px 10px; font-size:
     };
   }
 
+  // 有 Firebase 設定就連線；自動測試（window.__netLocal）或網址加 ?net=local 時改用本機測試模式（不碰正式資料庫）
+  function useFirebase() {
+    const cfg = TK.NET_CONFIG;
+    if (!cfg || !cfg.apiKey || globalThis.__netLocal) return false;
+    try { if (/[?&]net=local\b/.test(globalThis.location.search)) return false; } catch (e) { /* 沒有網址（node） */ }
+    return true;
+  }
   // ---- 對外介面 ----
   let backend = null, pending = null, me = null;
   const Net = {
@@ -6284,13 +6300,13 @@ body.mobile .mp-code button { white-space: nowrap; padding: 4px 10px; font-size:
     ready() {
       if (backend) return Promise.resolve(backend);
       if (pending) return pending;
-      const cfg = TK.NET_CONFIG;
-      pending = (cfg && cfg.apiKey ? firebaseBackend(cfg) : Promise.resolve(localBackend(globalThis.localStorage, globalThis)))
+      const cfg = useFirebase() ? TK.NET_CONFIG : null;
+      pending = (cfg ? firebaseBackend(cfg) : Promise.resolve(localBackend(globalThis.localStorage, globalThis)))
         .then((b) => { backend = b; return b; })
         .catch((e) => { pending = null; throw e; });
       return pending;
     },
-    mode: () => (TK.NET_CONFIG && TK.NET_CONFIG.apiKey ? 'firebase' : 'local'),
+    mode: () => (useFirebase() ? 'firebase' : 'local'),
     modeLabel: () => (Net.mode() === 'firebase' ? '線上' : '本機測試模式'),
     user: () => me,
     // 登入：kind＝google（只有 Firebase）或 guest（訪客）；name＝顯示名稱（本機測試模式用名字區分玩家）
@@ -11683,21 +11699,23 @@ function svg(g, color, mode, t) {
     if (!S || !p || p.faction !== c.fid || !S.factions[c.fid] || !S.factions[c.fid].alive) r = { ok: false, msg: '無法執行：不是你的勢力' };
     else if (S.over) r = { ok: false, msg: '遊戲已經結束了。' };
     else {
-      const cmd = Object.assign({}, c.cmd, { interactive: false });
+      const cmd = Object.assign({}, unpack(c.cmd), { interactive: false });
       try { r = E.exec(S, c.fid, cmd); } catch (e) { console.error(e); r = { ok: false, msg: '指令出錯：' + e.message }; }
       if (r.ok && !r.battle && !r.live) E.addLog(S, r.msg, 'info', [c.fid]);
     }
-    Net.set(`rooms/${room.code}/replies/${c.uid}/${c.id}`, { ok: !!r.ok, msg: r.msg || '', battle: r.battle ? jsonSafe(r.battle) : null });
+    Net.set(`rooms/${room.code}/replies/${c.uid}/${c.id}`, { ok: !!r.ok, msg: r.msg || '', battle: r.battle ? JSON.stringify(jsonSafe(r.battle)) : null });
     if (!K.busy()) K.render();
     publish(true);
   }
+  // 指令、戰報整包轉成文字傳送（Firebase 會丟掉空陣列、空物件，也不接受 undefined）
+  const unpack = (v) => (typeof v === 'string' ? JSON.parse(v) : v);
   // 非房主：把指令送給房主，結果稍後回來
   function guestExec(cmd) {
     const id = Math.random().toString(36).slice(2, 10);
     const clean = jsonSafe(cmd) || {};
     delete clean.interactive;
     const base = `rooms/${room.code}`;
-    Net.push(`${base}/cmds`, { uid: me.uid, fid: room.fid, id, cmd: clean });
+    Net.push(`${base}/cmds`, { uid: me.uid, fid: room.fid, id, cmd: JSON.stringify(clean) });
     let off = null;
     const t = setTimeout(() => { if (off) off(); K.toast('房主沒有回應，指令可能沒有執行。'); }, NT().replyWaitMs);
     off = Net.on(`${base}/replies/${me.uid}/${id}`, (r) => {
@@ -11705,7 +11723,7 @@ function svg(g, color, mode, t) {
       off(); clearTimeout(t);
       Net.remove(`${base}/replies/${me.uid}/${id}`);
       if (!r.ok) { K.SND.error(); K.toast(r.msg); K.say(null, r.msg); return; }
-      if (r.battle) { room.battles = (room.battles || []).concat([r.battle]); playQueued(); } else K.say(null, r.msg);
+      if (r.battle) { room.battles = (room.battles || []).concat([unpack(r.battle)]); playQueued(); } else K.say(null, r.msg);
     });
     return { ok: true, pending: true, msg: '指令已送給房主……' };
   }
@@ -11730,7 +11748,7 @@ function svg(g, color, mode, t) {
       try {
         await K.banner();
         const mine = (news && news.key === monthKey(S) && news.battles && news.battles[room.fid]) || [];
-        for (const r of mine.slice(0, 3)) await K.playBattle(r);
+        for (const r of mine.slice(0, 3)) await K.playBattle(unpack(r));
       } catch (e) { console.error(e); }
       K.setBusy(false);
       K.render();
@@ -11782,7 +11800,7 @@ function svg(g, color, mode, t) {
     const battles = {};
     for (const r of all) {
       for (const f of new Set([r.atk.faction, r.def.faction])) {
-        if (f && f !== S.player && humans.includes(f)) (battles[f] = battles[f] || []).push(jsonSafe(r));
+        if (f && f !== S.player && humans.includes(f)) (battles[f] = battles[f] || []).push(JSON.stringify(jsonSafe(r)));
       }
     }
     Net.set(`rooms/${room.code}/news`, { key: monthKey(S), battles }).then(() => publish(true));
@@ -11814,6 +11832,7 @@ function svg(g, color, mode, t) {
     const opp = players[1 - mine][1], my = players[mine][1];
     const war = (n) => (duelHeroes().find((g) => g.name === n) || { war: 85 }).war;
     const q = new URLSearchParams({ a: my.hero, b: opp.hero, wa: war(my.hero), wb: war(opp.hero), online: room.code, side: mine === 0 ? 'a' : 'b', round: room.info.round, uid: me.uid, ride: '1' });
+    if (Net.mode() === 'local') q.set('net', 'local'); // 3D 場用同一種連線模式
     K.closeAll();
     K.duel3dCheck().then((ok) => {
       if (!ok) { K.toast('這台裝置不能使用 3D 單挑（需要桌機與 WebGL 2）'); return; }
