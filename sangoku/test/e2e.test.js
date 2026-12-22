@@ -49,6 +49,12 @@ async function open(browser, base, mobile) {
   return { ctx, p };
 }
 // 新遊戲：第一個劇本（190）、指定勢力、自由模式、中等難度，按到可以下指令為止
+// 連按 Enter 看完劇情，直到條件成立；以時間為上限（GitHub 的機器較慢，按固定次數可能還沒演完）
+async function pressUntil(p, done, ms = 20000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end && !(await done())) { await p.keyboard.press('Enter'); await p.waitForTimeout(150); }
+}
+
 async function newGame(p, faction, scenario) {
   await ui.setup(p, faction, '自由模式', scenario);
   for (let i = 0; i < 60; i++) {
@@ -708,10 +714,10 @@ test('呂布奪兗州：可選 194 劇本扮演曹操；俘虜呂布時演出白
   });
   await p.waitForSelector('.scene');
   await shot(p, '17-白門樓');
-  for (let i = 0; i < 30 && !(await p.$('.win.choice')); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(150); }
+  await pressUntil(p, () => p.$('.win.choice'));
   assert(await p.$('.win.choice li:has-text("斬呂布")'), '沒有白門樓抉擇');
   await p.click('.win.choice li:has-text("斬呂布")');
-  for (let i = 0; i < 40 && !(await p.evaluate(() => window.__done)); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(150); }
+  await pressUntil(p, () => p.evaluate(() => window.__done));
   const r = await p.evaluate(() => { const S = TK.UI.state(); return { lubu: S.generals['呂布'].status, zl: S.generals['張遼'].faction, done: window.__done }; });
   assert(r.done && r.lubu === 'dead' && r.zl === 'cao', JSON.stringify(r));
   assert(!p.errors.length, p.errors.join('\n'));
@@ -735,11 +741,11 @@ test('高平陵之變：可選 248 劇本扮演司馬氏；249 年正月由玩�
     S.events_done.lisheng = 0; S.event_choice = { lisheng: 0 };
   });
   await p.click('#status .endturn');
-  for (let i = 0; i < 60 && !(await p.$('.win.choice')); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(150); }
+  await pressUntil(p, () => p.$('.win.choice'));
   assert(await p.$('.win.choice li:has-text("發動政變")'), '沒有高平陵之變抉擇');
   await shot(p, '18-高平陵之變');
   await p.click('.win.choice li:has-text("發動政變")');
-  for (let i = 0; i < 40 && (await p.$('.scene')); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(150); }
+  await pressUntil(p, async () => !(await p.$('.scene')));
   const r = await p.evaluate(() => { const S = TK.UI.state(); return { ly: S.cities['洛陽'].owner, holder: TK.Emperor.holder(S) }; });
   assert(r.ly === 'sima' && r.holder === 'sima', JSON.stringify(r));
   assert(!p.errors.length, p.errors.join('\n'));
