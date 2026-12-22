@@ -18,7 +18,7 @@ const heroes=[
   talent:'絕技後攻速提升六秒',weapon:'江東戰刀',size:1.09,coat:0xb16c35,faceWidth:.285,accent:0x53f0e3},
  {name:'董卓',style:'西涼霸主',skill:'崩山裂地',speed:6.6,rate:.84,reach:4.52,power:1.56,hp:320,cloth:0x562147,steel:0x8a6546,
   talent:'絕技命中吸取體力',weapon:'破山鉞',size:1.175,coat:0x534030,faceWidth:.333,accent:0xe594ff},
- {name:'呂布',style:'飛將無雙',skill:'飛戟震天',speed:8.15,rate:1.02,reach:4.95,power:1.36,hp:275,cloth:0xad1825,steel:0x4a4146,
+ {name:'呂布',style:'天下飛將',skill:'飛戟震天',speed:8.15,rate:1.02,reach:4.95,power:1.36,hp:275,cloth:0xad1825,steel:0x4a4146,
   talent:'大範圍絕技，末擊威力高',weapon:'方天畫戟',size:1.18,coat:0xad3f24,faceWidth:.3,accent:0xff5941},
  {name:'劉備',style:'仁德之主',skill:'桃園同心',speed:8.35,rate:1.24,reach:4.1,power:1.12,hp:265,cloth:0x167648,steel:0x8ba990,
   talent:'絕技護身，六秒內減傷',weapon:'雙股劍',size:1.11,coat:0xe8dec6,faceWidth:.296,accent:0x67ffc2},
