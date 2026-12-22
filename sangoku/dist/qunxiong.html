@@ -11410,7 +11410,25 @@ function svg(g, color, mode, t) {
       K.toast(`歡迎，${me.name}`);
       if (!state()) K.showTitle();
       if (then) then();
-    } catch (e) { K.SND.error(); K.toast('登入失敗：' + e.message); }
+    } catch (e) {
+      console.error(e);
+      K.SND.error();
+      const why = loginError(e);
+      K.toast('登入失敗：' + why);
+      K.say(null, '登入失敗：' + why + '（' + (e.code || e.message) + '）');
+    }
+  }
+  // Firebase 的錯誤代碼 → 中文說明（告訴設定的人要去哪裡改）
+  function loginError(e) {
+    const c = String(e.code || e.message || '');
+    if (/unauthorized-domain/.test(c)) return '這個網址還沒授權。請到 Firebase 主控台 → Authentication → 設定 → 已授權網域，加入 ' + location.hostname;
+    if (/operation-not-allowed|admin-restricted-operation/.test(c)) return '這種登入方式還沒啟用。請到 Firebase 主控台 → Authentication → 登入方式，啟用「匿名」與「Google」';
+    if (/configuration-not-found/.test(c)) return 'Authentication 還沒開始使用。請到 Firebase 主控台 → Authentication 按「開始使用」，再啟用「匿名」與「Google」';
+    if (/popup-blocked/.test(c)) return '瀏覽器擋住了登入視窗，請允許這個網站的彈出式視窗後再試一次';
+    if (/popup-closed|cancelled-popup/.test(c)) return '登入視窗被關掉了';
+    if (/network-request-failed|無法載入/.test(c)) return '連不上 Firebase，請檢查網路';
+    if (/PERMISSION_DENIED|permission/i.test(c)) return '資料庫拒絕寫入。請到 Firebase 主控台 → Realtime Database → 規則，貼上 sangoku/firebase/database.rules.json 的內容並按「發布」';
+    return e.message || c;
   }
   function accountMenu() {
     if (!me) { loginMenu(null); return; }
