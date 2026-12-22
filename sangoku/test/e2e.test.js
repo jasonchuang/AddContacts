@@ -212,7 +212,7 @@ test('武將畫冊：桌機與手機能比對肖像、切換版本，重開後�
   for (const mobile of [false, true]) {
     const { ctx, p } = await open(b, base, mobile);
     try {
-      const album = p.locator('.title-menu li:has-text("武將畫冊")');
+      const album = p.locator('.title-menu li:has-text("畫冊")');
       await album.click();
       const tabs = p.locator('.book-list button');
       assert(await tabs.count() === names.length, '畫冊名單不完整');

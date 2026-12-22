@@ -222,7 +222,7 @@
     const m = { ul, items, index: Math.max(0, items.findIndex((x) => !x.off)) };
     m.render = () => {
       ul.replaceChildren(...items.map((it, i) => h('li', {
-        class: (i === m.index ? 'sel ' : '') + (it.off ? 'off' : ''),
+        class: (i === m.index ? 'sel ' : '') + (it.off ? 'off ' : '') + (it.cls || ''),
         'data-group': it.group, title: it.off ? (busy ? '處理中' : it.why) : it.hint,
         // 滑鼠移入只換醒目標示、不重畫：重畫會把正要點的元素換掉，造成要點兩次（#20 #27）
         onpointerenter: (e) => { if (e.pointerType === 'mouse' && m.index !== i) { m.index = i; [...ul.children].forEach((li, k) => li.classList.toggle('sel', k === i)); } },
@@ -566,17 +566,18 @@
     $('title').classList.remove('hidden');
     const auto = meta(AUTO_KEY);
     const items = [
-      { label: '新遊戲', act: chooseScenario },
-      { label: '繼續遊戲', hint: auto, off: !auto, act: () => loadKey(AUTO_KEY) },
-      { label: '讀取存檔', act: () => slotMenu(false) },
+      // 分三區：主要（大按鈕）、連線（方塊，online.js 加入）、其他（一排小按鈕）；cls 決定版面位置（style.css 的 .title-menu）
+      { label: '新遊戲', hint: '選劇本與君主', cls: 't-main t-new', act: chooseScenario },
+      { label: '繼續遊戲', hint: auto || '沒有自動存檔', off: !auto, why: '還沒有自動存檔，先開始新遊戲吧。', cls: 't-main t-half', act: () => loadKey(AUTO_KEY) },
+      { label: '讀取存檔', cls: 't-main t-half', act: () => slotMenu(false) },
       // 其他遊戲（楚漢、台灣、明末…）在網站的遊戲大廳
-      { label: '更多遊戲', hint: '楚漢・台灣・明末…', act: () => { location.href = 'https://jasonchuang.github.io/AddContacts/games/'; } },
-      { label: `音效：${SND.isMuted() ? '關' : '開'}`, act: () => { SND.toggle(); showTitle(); } },
-      { label: `音樂：${TK.Music && TK.Music.isOn() ? '開' : '關'}`, act: () => { if (TK.Music) TK.Music.toggle(); showTitle(); } },
-      { label: '武將畫冊', hint: portraitSet === 'original' ? '原版' : '烽火版', act: portraitBook },
-      { label: '聲音診斷', act: soundCheck },
+      { label: '更多遊戲', hint: '楚漢・台灣・明末…', cls: 't-tool t-wide', act: () => { location.href = 'https://jasonchuang.github.io/AddContacts/games/'; } },
+      { label: `畫冊：${portraitSet === 'original' ? '原版' : '烽火版'}`, hint: '武將畫冊', cls: 't-tool t-wide', act: portraitBook },
+      { label: `音效：${SND.isMuted() ? '關' : '開'}`, cls: 't-tool', act: () => { SND.toggle(); showTitle(); } },
+      { label: `音樂：${TK.Music && TK.Music.isOn() ? '開' : '關'}`, cls: 't-tool', act: () => { if (TK.Music) TK.Music.toggle(); showTitle(); } },
+      { label: '聲音診斷', hint: '沒有聲音時檢查', cls: 't-tool', act: soundCheck },
     ];
-    if (hooks.titleItems) hooks.titleItems(items); // 多人連線、排行榜、登入
+    if (hooks.titleItems) hooks.titleItems(items); // 多人連線、排行榜、登入（cls: t-online）
     const m = makeMenu(items, (it) => it.act());
     m.ul.classList.add('title-menu');
     $('title-menu').replaceChildren(m.ul);

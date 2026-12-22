@@ -183,6 +183,24 @@ table.grid tr.sel td.hl { color: var(--hi); }
 .title-menu li.sel .hint { color: rgba(255, 255, 255, .8); }
 .title-menu li.off { opacity: .45; }
 .title-menu li .mi { display: none; }
+/* 標題選單分三區（12 欄格線）：主要大按鈕、連線方塊、其他小按鈕 */
+#title .title-menu li { padding: 0 8px; line-height: 1.2; }   /* 不用一般選單的游標空間與固定行高（手機版會把字擠出去） */
+#title .title-menu li.sel::before { content: none; }
+#title .title-menu li .hint { float: none; }
+.title-menu { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; width: 580px; }
+.title-menu li { grid-column: span 12; min-width: 0; }
+.title-menu li.t-new { height: 62px; font-size: 30px; letter-spacing: .2em; border-width: 2px; border-color: rgba(59, 51, 42, .35); }
+.title-menu li.t-new .hint { letter-spacing: 0; }
+.title-menu li.t-half { grid-column: span 6; flex-direction: column; gap: 0; height: 58px; font-size: 22px; line-height: 1.15; }
+.title-menu li.t-half .hint, .title-menu li.t-online .hint { font-size: 13px; }
+.title-menu li.t-online { grid-column: span 4; flex-direction: column; gap: 0; height: 62px; border-radius: 14px; font-size: 21px; line-height: 1.2;
+  margin-top: 6px; background: rgba(255, 248, 232, .86); }
+.title-menu li.t-online .lbl, .title-menu li.t-half .lbl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 8px; }
+.title-menu li.t-tool { grid-column: span 2; height: 38px; border-radius: 19px; font-size: 15px; font-family: Body, sans-serif; margin-top: 6px; white-space: nowrap; }
+.title-menu li.t-tool.t-wide { grid-column: span 3; }
+.title-menu li.t-tool .hint { display: none; }
+/* 矮螢幕：標題字縮小，選單才放得下 */
+@media (max-height: 760px) { body:not(.mobile) .title-logo { font-size: 110px; line-height: 124px; } body:not(.mobile) .title-sub { margin-bottom: 20px; } }
 .title-foot { position: absolute; bottom: 16px; width: 100%; text-align: center; font-size: 16px; color: var(--dim); z-index: 1; }
 
 /* ---------- 卡片選擇畫面（劇本、君主） ---------- */
@@ -379,8 +397,13 @@ body.mobile .title-logo { font-size: 64px !important; line-height: 1.2 !importan
 body.mobile .title-seal { font-size: 18px; line-height: 21px; padding: 5px 6px; margin-top: 10px; }
 body.mobile .title-head { gap: 10px; }
 body.mobile .title-sub { font-size: 14px; letter-spacing: .2em; margin-bottom: 18px; }
-body.mobile .title-menu { width: 78vw; }
+body.mobile .title-menu { width: 92vw; gap: 8px; }
 body.mobile .title-menu li { font-size: 20px; height: 46px; }
+body.mobile .title-menu li.t-new { height: 54px; font-size: 24px; }
+body.mobile .title-menu li.t-half { height: 52px; font-size: 18px; }
+body.mobile .title-menu li.t-online { height: 56px; font-size: 17px; }
+body.mobile .title-menu li.t-online .hint, body.mobile .title-menu li.t-half .hint { font-size: 11px; }
+body.mobile .title-menu li.t-tool, body.mobile .title-menu li.t-tool.t-wide { grid-column: span 4; height: 36px; font-size: 14px; }
 body.mobile .t-sun { width: 150px; height: 150px; right: 20px; top: 60px; }
 body.mobile .t-birds { left: 20px; top: 70px; width: 140px; }
 body.mobile .title-foot { display: none; }
@@ -948,7 +971,6 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* 武將畫冊 */
-.title-menu { gap: 7px; }
 body.mobile #title { min-height: max(620px, 100dvh); }
 #layer .win.book { width: 666px; padding: 17px 28px 15px; background: #f6efdd; color: #39291f; text-align: center; }
 .book button { cursor: pointer; font: inherit; color: inherit; border: 0; background: none; padding: 0; }

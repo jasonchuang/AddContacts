@@ -50,25 +50,25 @@
   function titleItems(items) {
     const i = Math.max(0, items.findIndex((x) => x.label === '更多遊戲'));
     items.splice(i, 0,
-      { label: '多人連線', hint: Net.modeLabel(), act: () => needLogin(mpMenu) },
-      { label: '排行榜', hint: '各劇本最快統一', act: boardMenu },
-      { label: me ? `帳號：${me.name}` : '登入', hint: me ? '雲端存檔・排行榜' : Net.modeLabel(), act: accountMenu });
+      { label: '多人連線', hint: Net.mode() === 'local' ? '本機測試模式' : '和朋友一起玩', cls: 't-online', act: () => needLogin(mpMenu) },
+      { label: '排行榜', hint: '各劇本最快統一', cls: 't-online', act: boardMenu },
+      { label: me ? me.name : '登入', hint: me ? '帳號・雲端存檔' : (Net.mode() === 'local' ? '本機測試模式' : 'Google 帳號'), cls: 't-online', act: accountMenu });
   }
 
   // ---------- 帳號 ----------
   function needLogin(then) { if (me) then(); else loginMenu(then); }
   function loginMenu(then) {
     const local = Net.mode() === 'local';
-    const items = [];
-    if (!local) items.push({ label: 'Google 帳號登入', hint: '存檔與紀錄跟著帳號走', act: () => doLogin('google', null, then) });
-    items.push({
-      label: local ? '輸入名字登入' : '訪客登入',
-      hint: local ? '本機測試：不同名字＝不同玩家' : '不用帳號（換瀏覽器就找不回）',
-      act: () => ask('登入', '你的名字（顯示在房間與排行榜）', lsGet('tknet.name') || '').then((nm) => { if (nm) doLogin('guest', nm, then); }),
-    });
+    // 線上：只用 Google 帳號登入（存檔與紀錄跟著帳號走）；本機測試模式：輸入名字區分玩家
+    const items = local
+      ? [{
+        label: '輸入名字登入', hint: '本機測試：不同名字＝不同玩家',
+        act: () => ask('登入', '你的名字（顯示在房間與排行榜）', lsGet('tknet.name') || '').then((nm) => { if (nm) doLogin('guest', nm, then); }),
+      }]
+      : [{ label: 'Google 帳號登入', hint: '存檔與紀錄跟著帳號走', act: () => doLogin('google', null, then) }];
     const note = local
-      ? '尚未設定 Firebase，目前是「本機測試模式」：資料只存在這個瀏覽器。開兩個分頁、用不同名字登入，就能自己測試多人房間。'
-      : '登入後可以雲端存檔、上排行榜、開多人房間。';
+      ? '目前是「本機測試模式」：資料只存在這個瀏覽器。開兩個分頁、用不同名字登入，就能自己測試多人房間。'
+      : '用 Google 帳號登入後，可以雲端存檔、上排行榜、開多人房間。房間與排行榜上顯示你的 Google 名稱。';
     K.menuWin('登入', items, null, { center: true, width: 540, shade: true, info: K.h('div', { class: 'dim mp-note' }, note) });
   }
   async function doLogin(kind, name, then) {
@@ -91,8 +91,8 @@
   function loginError(e) {
     const c = String(e.code || e.message || '');
     if (/unauthorized-domain/.test(c)) return '這個網址還沒授權。請到 Firebase 主控台 → Authentication → 設定 → 已授權網域，加入 ' + location.hostname;
-    if (/operation-not-allowed|admin-restricted-operation/.test(c)) return '這種登入方式還沒啟用。請到 Firebase 主控台 → Authentication → 登入方式，啟用「匿名」與「Google」';
-    if (/configuration-not-found/.test(c)) return 'Authentication 還沒開始使用。請到 Firebase 主控台 → Authentication 按「開始使用」，再啟用「匿名」與「Google」';
+    if (/operation-not-allowed|admin-restricted-operation/.test(c)) return '這種登入方式還沒啟用。請到 Firebase 主控台 → Authentication → 登入方式，啟用「Google」';
+    if (/configuration-not-found/.test(c)) return 'Authentication 還沒開始使用。請到 Firebase 主控台 → Authentication 按「開始使用」，再啟用「Google」';
     if (/popup-blocked/.test(c)) return '瀏覽器擋住了登入視窗，請允許這個網站的彈出式視窗後再試一次';
     if (/popup-closed|cancelled-popup/.test(c)) return '登入視窗被關掉了';
     if (/network-request-failed|無法載入/.test(c)) return '連不上 Firebase，請檢查網路';
@@ -103,7 +103,7 @@
     if (!me) { loginMenu(null); return; }
     K.menuWin(`帳號：${me.name}`, [
       { label: '登出', act: async () => { await Net.signOut(); me = null; K.closeAll(); K.showTitle(); } },
-    ], null, { center: true, width: 460, shade: true, info: K.h('div', { class: 'dim mp-note' }, `${Net.modeLabel()}・${me.kind === 'google' ? 'Google 帳號' : '訪客'}`) });
+    ], null, { center: true, width: 460, shade: true, info: K.h('div', { class: 'dim mp-note' }, `${Net.modeLabel()}・${me.kind === 'google' ? 'Google 帳號' : '本機測試'}`) });
   }
   // 輸入框（名字、房號）
   function ask(title, label, value) {

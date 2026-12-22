@@ -196,6 +196,24 @@ table.grid tr.sel td.hl { color: var(--hi); }
 .title-menu li.sel .hint { color: rgba(255, 255, 255, .8); }
 .title-menu li.off { opacity: .45; }
 .title-menu li .mi { display: none; }
+/* 標題選單分三區（12 欄格線）：主要大按鈕、連線方塊、其他小按鈕 */
+#title .title-menu li { padding: 0 8px; line-height: 1.2; }   /* 不用一般選單的游標空間與固定行高（手機版會把字擠出去） */
+#title .title-menu li.sel::before { content: none; }
+#title .title-menu li .hint { float: none; }
+.title-menu { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; width: 580px; }
+.title-menu li { grid-column: span 12; min-width: 0; }
+.title-menu li.t-new { height: 62px; font-size: 30px; letter-spacing: .2em; border-width: 2px; border-color: rgba(59, 51, 42, .35); }
+.title-menu li.t-new .hint { letter-spacing: 0; }
+.title-menu li.t-half { grid-column: span 6; flex-direction: column; gap: 0; height: 58px; font-size: 22px; line-height: 1.15; }
+.title-menu li.t-half .hint, .title-menu li.t-online .hint { font-size: 13px; }
+.title-menu li.t-online { grid-column: span 4; flex-direction: column; gap: 0; height: 62px; border-radius: 14px; font-size: 21px; line-height: 1.2;
+  margin-top: 6px; background: rgba(255, 248, 232, .86); }
+.title-menu li.t-online .lbl, .title-menu li.t-half .lbl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 8px; }
+.title-menu li.t-tool { grid-column: span 2; height: 38px; border-radius: 19px; font-size: 15px; font-family: Body, sans-serif; margin-top: 6px; white-space: nowrap; }
+.title-menu li.t-tool.t-wide { grid-column: span 3; }
+.title-menu li.t-tool .hint { display: none; }
+/* 矮螢幕：標題字縮小，選單才放得下 */
+@media (max-height: 760px) { body:not(.mobile) .title-logo { font-size: 110px; line-height: 124px; } body:not(.mobile) .title-sub { margin-bottom: 20px; } }
 .title-foot { position: absolute; bottom: 16px; width: 100%; text-align: center; font-size: 16px; color: var(--dim); z-index: 1; }
 
 /* ---------- 卡片選擇畫面（劇本、君主） ---------- */
@@ -392,8 +410,13 @@ body.mobile .title-logo { font-size: 64px !important; line-height: 1.2 !importan
 body.mobile .title-seal { font-size: 18px; line-height: 21px; padding: 5px 6px; margin-top: 10px; }
 body.mobile .title-head { gap: 10px; }
 body.mobile .title-sub { font-size: 14px; letter-spacing: .2em; margin-bottom: 18px; }
-body.mobile .title-menu { width: 78vw; }
+body.mobile .title-menu { width: 92vw; gap: 8px; }
 body.mobile .title-menu li { font-size: 20px; height: 46px; }
+body.mobile .title-menu li.t-new { height: 54px; font-size: 24px; }
+body.mobile .title-menu li.t-half { height: 52px; font-size: 18px; }
+body.mobile .title-menu li.t-online { height: 56px; font-size: 17px; }
+body.mobile .title-menu li.t-online .hint, body.mobile .title-menu li.t-half .hint { font-size: 11px; }
+body.mobile .title-menu li.t-tool, body.mobile .title-menu li.t-tool.t-wide { grid-column: span 4; height: 36px; font-size: 14px; }
 body.mobile .t-sun { width: 150px; height: 150px; right: 20px; top: 60px; }
 body.mobile .t-birds { left: 20px; top: 70px; width: 140px; }
 body.mobile .title-foot { display: none; }
@@ -961,7 +984,6 @@ body.mobile .btn-ff { font-size: 13px; padding: 3px 10px; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* 武將畫冊 */
-.title-menu { gap: 7px; }
 body.mobile #title { min-height: max(620px, 100dvh); }
 #layer .win.book { width: 666px; padding: 17px 28px 15px; background: #f6efdd; color: #39291f; text-align: center; }
 .book button { cursor: pointer; font: inherit; color: inherit; border: 0; background: none; padding: 0; }
@@ -6127,7 +6149,7 @@ body.mobile .mp-code button { white-space: nowrap; padding: 4px 10px; font-size:
 // ---------- 連線設定（Firebase） ----------
 // 設為 null 時使用「本機測試模式」：資料只存在這個瀏覽器，開兩個分頁、用不同名字登入就能測試多人房間。
 // 要上線時：
-//   1. 到 Firebase 主控台建立專案，啟用 Authentication（Google 與「匿名」）與 Realtime Database。
+//   1. 到 Firebase 主控台建立專案，啟用 Authentication 的 Google 登入與 Realtime Database。
 //   2. 在「專案設定 → 一般 → 你的應用程式」新增網頁應用程式，把 firebaseConfig 的內容貼到下面。
 //   3. 把 sangoku/firebase/database.rules.json 的內容貼到 Realtime Database 的「規則」。
 //   4. Authentication → 設定 → 已授權網域，加入 jasonchuang.github.io。
@@ -8893,7 +8915,7 @@ function svg(g, color, mode, t) {
     const m = { ul, items, index: Math.max(0, items.findIndex((x) => !x.off)) };
     m.render = () => {
       ul.replaceChildren(...items.map((it, i) => h('li', {
-        class: (i === m.index ? 'sel ' : '') + (it.off ? 'off' : ''),
+        class: (i === m.index ? 'sel ' : '') + (it.off ? 'off ' : '') + (it.cls || ''),
         'data-group': it.group, title: it.off ? (busy ? '處理中' : it.why) : it.hint,
         // 滑鼠移入只換醒目標示、不重畫：重畫會把正要點的元素換掉，造成要點兩次（#20 #27）
         onpointerenter: (e) => { if (e.pointerType === 'mouse' && m.index !== i) { m.index = i; [...ul.children].forEach((li, k) => li.classList.toggle('sel', k === i)); } },
@@ -9237,17 +9259,18 @@ function svg(g, color, mode, t) {
     $('title').classList.remove('hidden');
     const auto = meta(AUTO_KEY);
     const items = [
-      { label: '新遊戲', act: chooseScenario },
-      { label: '繼續遊戲', hint: auto, off: !auto, act: () => loadKey(AUTO_KEY) },
-      { label: '讀取存檔', act: () => slotMenu(false) },
+      // 分三區：主要（大按鈕）、連線（方塊，online.js 加入）、其他（一排小按鈕）；cls 決定版面位置（style.css 的 .title-menu）
+      { label: '新遊戲', hint: '選劇本與君主', cls: 't-main t-new', act: chooseScenario },
+      { label: '繼續遊戲', hint: auto || '沒有自動存檔', off: !auto, why: '還沒有自動存檔，先開始新遊戲吧。', cls: 't-main t-half', act: () => loadKey(AUTO_KEY) },
+      { label: '讀取存檔', cls: 't-main t-half', act: () => slotMenu(false) },
       // 其他遊戲（楚漢、台灣、明末…）在網站的遊戲大廳
-      { label: '更多遊戲', hint: '楚漢・台灣・明末…', act: () => { location.href = '../games/preview/index.html'; } },
-      { label: `音效：${SND.isMuted() ? '關' : '開'}`, act: () => { SND.toggle(); showTitle(); } },
-      { label: `音樂：${TK.Music && TK.Music.isOn() ? '開' : '關'}`, act: () => { if (TK.Music) TK.Music.toggle(); showTitle(); } },
-      { label: '武將畫冊', hint: portraitSet === 'original' ? '原版' : '烽火版', act: portraitBook },
-      { label: '聲音診斷', act: soundCheck },
+      { label: '更多遊戲', hint: '楚漢・台灣・明末…', cls: 't-tool t-wide', act: () => { location.href = '../games/preview/index.html'; } },
+      { label: `畫冊：${portraitSet === 'original' ? '原版' : '烽火版'}`, hint: '武將畫冊', cls: 't-tool t-wide', act: portraitBook },
+      { label: `音效：${SND.isMuted() ? '關' : '開'}`, cls: 't-tool', act: () => { SND.toggle(); showTitle(); } },
+      { label: `音樂：${TK.Music && TK.Music.isOn() ? '開' : '關'}`, cls: 't-tool', act: () => { if (TK.Music) TK.Music.toggle(); showTitle(); } },
+      { label: '聲音診斷', hint: '沒有聲音時檢查', cls: 't-tool', act: soundCheck },
     ];
-    if (hooks.titleItems) hooks.titleItems(items); // 多人連線、排行榜、登入
+    if (hooks.titleItems) hooks.titleItems(items); // 多人連線、排行榜、登入（cls: t-online）
     const m = makeMenu(items, (it) => it.act());
     m.ul.classList.add('title-menu');
     $('title-menu').replaceChildren(m.ul);
@@ -11384,25 +11407,25 @@ function svg(g, color, mode, t) {
   function titleItems(items) {
     const i = Math.max(0, items.findIndex((x) => x.label === '更多遊戲'));
     items.splice(i, 0,
-      { label: '多人連線', hint: Net.modeLabel(), act: () => needLogin(mpMenu) },
-      { label: '排行榜', hint: '各劇本最快統一', act: boardMenu },
-      { label: me ? `帳號：${me.name}` : '登入', hint: me ? '雲端存檔・排行榜' : Net.modeLabel(), act: accountMenu });
+      { label: '多人連線', hint: Net.mode() === 'local' ? '本機測試模式' : '和朋友一起玩', cls: 't-online', act: () => needLogin(mpMenu) },
+      { label: '排行榜', hint: '各劇本最快統一', cls: 't-online', act: boardMenu },
+      { label: me ? me.name : '登入', hint: me ? '帳號・雲端存檔' : (Net.mode() === 'local' ? '本機測試模式' : 'Google 帳號'), cls: 't-online', act: accountMenu });
   }
 
   // ---------- 帳號 ----------
   function needLogin(then) { if (me) then(); else loginMenu(then); }
   function loginMenu(then) {
     const local = Net.mode() === 'local';
-    const items = [];
-    if (!local) items.push({ label: 'Google 帳號登入', hint: '存檔與紀錄跟著帳號走', act: () => doLogin('google', null, then) });
-    items.push({
-      label: local ? '輸入名字登入' : '訪客登入',
-      hint: local ? '本機測試：不同名字＝不同玩家' : '不用帳號（換瀏覽器就找不回）',
-      act: () => ask('登入', '你的名字（顯示在房間與排行榜）', lsGet('tknet.name') || '').then((nm) => { if (nm) doLogin('guest', nm, then); }),
-    });
+    // 線上：只用 Google 帳號登入（存檔與紀錄跟著帳號走）；本機測試模式：輸入名字區分玩家
+    const items = local
+      ? [{
+        label: '輸入名字登入', hint: '本機測試：不同名字＝不同玩家',
+        act: () => ask('登入', '你的名字（顯示在房間與排行榜）', lsGet('tknet.name') || '').then((nm) => { if (nm) doLogin('guest', nm, then); }),
+      }]
+      : [{ label: 'Google 帳號登入', hint: '存檔與紀錄跟著帳號走', act: () => doLogin('google', null, then) }];
     const note = local
-      ? '尚未設定 Firebase，目前是「本機測試模式」：資料只存在這個瀏覽器。開兩個分頁、用不同名字登入，就能自己測試多人房間。'
-      : '登入後可以雲端存檔、上排行榜、開多人房間。';
+      ? '目前是「本機測試模式」：資料只存在這個瀏覽器。開兩個分頁、用不同名字登入，就能自己測試多人房間。'
+      : '用 Google 帳號登入後，可以雲端存檔、上排行榜、開多人房間。房間與排行榜上顯示你的 Google 名稱。';
     K.menuWin('登入', items, null, { center: true, width: 540, shade: true, info: K.h('div', { class: 'dim mp-note' }, note) });
   }
   async function doLogin(kind, name, then) {
@@ -11425,8 +11448,8 @@ function svg(g, color, mode, t) {
   function loginError(e) {
     const c = String(e.code || e.message || '');
     if (/unauthorized-domain/.test(c)) return '這個網址還沒授權。請到 Firebase 主控台 → Authentication → 設定 → 已授權網域，加入 ' + location.hostname;
-    if (/operation-not-allowed|admin-restricted-operation/.test(c)) return '這種登入方式還沒啟用。請到 Firebase 主控台 → Authentication → 登入方式，啟用「匿名」與「Google」';
-    if (/configuration-not-found/.test(c)) return 'Authentication 還沒開始使用。請到 Firebase 主控台 → Authentication 按「開始使用」，再啟用「匿名」與「Google」';
+    if (/operation-not-allowed|admin-restricted-operation/.test(c)) return '這種登入方式還沒啟用。請到 Firebase 主控台 → Authentication → 登入方式，啟用「Google」';
+    if (/configuration-not-found/.test(c)) return 'Authentication 還沒開始使用。請到 Firebase 主控台 → Authentication 按「開始使用」，再啟用「Google」';
     if (/popup-blocked/.test(c)) return '瀏覽器擋住了登入視窗，請允許這個網站的彈出式視窗後再試一次';
     if (/popup-closed|cancelled-popup/.test(c)) return '登入視窗被關掉了';
     if (/network-request-failed|無法載入/.test(c)) return '連不上 Firebase，請檢查網路';
@@ -11437,7 +11460,7 @@ function svg(g, color, mode, t) {
     if (!me) { loginMenu(null); return; }
     K.menuWin(`帳號：${me.name}`, [
       { label: '登出', act: async () => { await Net.signOut(); me = null; K.closeAll(); K.showTitle(); } },
-    ], null, { center: true, width: 460, shade: true, info: K.h('div', { class: 'dim mp-note' }, `${Net.modeLabel()}・${me.kind === 'google' ? 'Google 帳號' : '訪客'}`) });
+    ], null, { center: true, width: 460, shade: true, info: K.h('div', { class: 'dim mp-note' }, `${Net.modeLabel()}・${me.kind === 'google' ? 'Google 帳號' : '本機測試'}`) });
   }
   // 輸入框（名字、房號）
   function ask(title, label, value) {
@@ -11869,6 +11892,6 @@ function svg(g, color, mode, t) {
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
-<style>@keyframes pvfade{to{opacity:0;visibility:hidden}}</style><div style="position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:9999;padding:1px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:11px;opacity:.85;pointer-events:none;animation:pvfade .8s 6s forwards">預覽版 2026/12/22 21:31</div>
+<style>@keyframes pvfade{to{opacity:0;visibility:hidden}}</style><div style="position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:9999;padding:1px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:11px;opacity:.85;pointer-events:none;animation:pvfade .8s 6s forwards">預覽版 2026/12/22 21:39</div>
 </body>
 </html>
