@@ -176,6 +176,7 @@ function armies(s,rand,spawn,event,travel,confine,factor){
  }
  function think(u,dt){
    if(u.duelist)return duelThink(s,u,dt,travel,damage); // 一騎討：對手用單挑 AI（duel.js）
+   if(u.remote)return duelRemote(s,u,dt,damage); // 線上對戰：對手由另一位玩家操作（duel.js）
    if(u.sapper){
      const a=atan2(s.depot.x-u.x,u.z-s.depot.z);
      u.yaw=a;

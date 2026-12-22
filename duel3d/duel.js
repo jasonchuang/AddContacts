@@ -7,6 +7,7 @@
 // 觀戰模式：watch＝三國算好的每回合結果（例：a23.d0.a41!，a／d 出手方、數字傷害、! 會心），w＝勝方 a／d。
 // 觀戰時玩家不操作，雙方照劇本輪流出手，體力以 100 為滿（與三國相同），演完自動送出 duel3d-close。
 // 親自出戰：wa／wb＝雙方武力（三國的數值），對手強弱依武力差換算；對手用單挑專用 AI（連擊、重擊、衝鋒、閃避、絕技）。
+// 線上對戰：online＝房號、side＝a／b、round＝第幾場。兩位玩家各自操作，透過 TK.Net（三國的連線模組）同步。
 
 // 手感數值（一騎討專用）
 const DUEL_TUNING={
@@ -40,6 +41,16 @@ const DUEL_TUNING={
    evadeTime:.36,evadeSpeed:9.5,
    breakStun:.55,     // 玩家重擊打斷對手蓄力時，對手僵直秒數
  },
+ // 線上對戰
+ online:{
+   sendMs:100,        // 每隔多久送出自己的位置與動作（毫秒）
+   helloMs:1000,      // 等待對手時，每隔多久報到一次
+   offlineMs:7000,    // 對手多久沒有消息就算離線（判勝）
+   dmgScale:.15,      // 打中真人對手時傷害打折（和打電腦時對手的體力倍數相當，一場約 30 秒以上）
+   lerp:12,           // 對手位置追上同步值的速度（越大越跟手、越會跳動）
+   snap:6,            // 對手位置差超過此距離就直接瞬移過去
+   finalMs:1500,      // 分出勝負後，最後一次同步要等多久才斷線（毫秒）
+ },
 };
 
 const DUEL=(()=>{
@@ -51,7 +62,8 @@ const DUEL=(()=>{
  const watch=q.get('watch')?q.get('watch').split('.').filter(Boolean).map(t=>({who:t[0]==='d'?'d':'a',dmg:parseInt(t.slice(1))||0,crit:t.endsWith('!')})):null;
  const war=(k)=>{const n=Number(q.get(k));return n>0?Math.min(120,n):DUEL_TUNING.war};
  return {a,b,ride:q.get('ride')!=='0',field,embedded:window.parent!==window,watch,winner:q.get('w')==='d'?'d':'a',
-   wa:war('wa'),wb:war('wb'),play:q.get('play')==='1'};
+   wa:war('wa'),wb:war('wb'),play:q.get('play')==='1'||!!q.get('online'),
+   online:q.get('online')||null,side:q.get('side')==='b'?'b':'a',round:q.get('round')||'1'};
 })();
 
 // 十四將的索引；不在名單時回傳 -1
@@ -83,7 +95,13 @@ function duelBattle(cfg){
  }
  s.units=[foe];s.zones=[];s.objectives=[];s.shots=[];
  s.boss=foe;s.chief=cfg.b;s.pursuit=true;
- if(!cfg.watch){foe.duelist=true;foe.ai=null;s.duelAI=ai}
+ if(!cfg.watch&&!cfg.online){foe.duelist=true;foe.ai=null;s.duelAI=ai}
+ if(cfg.online){
+   // 線上：對手由另一位玩家操作（位置、動作、體力都照同步資料）；a 方在 +z、b 方在 -z
+   const sg=cfg.side==='b'?-1:1;
+   Object.assign(foe,{remote:true,hp:100,max:100,cool:99,mounted:!!cfg.ride,ride:Number(cfg.ride),z:DUEL_TUNING.z-sg*gap/2,yaw:sg>0?Math.PI:0});
+   Object.assign(s.p,{z:DUEL_TUNING.z+sg*gap/2,yaw:sg>0?0:Math.PI});
+ }
  s.order='一騎討・'+cfg.b;s.message=cfg.a+' 對 '+cfg.b;s.notice=2.4;
  return s;
 }
@@ -246,4 +264,104 @@ function duelHurt(s,u,heavy){
    u.wind=0;st.move=null;u.stun=T.breakStun;st.rest=.4;s.message='打斷了 '+u.name+' 的攻勢';s.notice=.8;
  }
  return true;
+}
+
+// ---------- 線上對戰（兩位玩家各自操作） ----------
+// 自己在自己的畫面上是 s.p，對手是 foe（remote）。座標兩邊共用。
+// 同步：每 0.1 秒把自己的位置、動作、體力寫到 rooms/房號/duel/場次/a|b；
+// 打中對手時把傷害送到對方的 hits 信箱，由被打的一方扣血（閃避的無敵時間以被打的一方為準）。
+const DUEL_NET={state:null,seen:0,hits:[],got:{},started:false,offs:[],seq:0,sent:0,timer:0,lastMove:null,myMove:null,myMoveId:0,closed:false};
+function duelNetPath(sub){return 'rooms/'+DUEL.online+'/duel/'+DUEL.round+'/'+sub}
+function duelNetOther(){return DUEL.side==='a'?'b':'a'}
+// 報到並等待對手；兩邊都到了就呼叫 go（開戰）
+function duelOnlineJoin(go){
+ const N=window.TK&&TK.Net,T=DUEL_TUNING.online;
+ if(!N)return Promise.reject(new Error('找不到連線模組'));
+ return Promise.resolve(N.resume?N.resume():null).then(()=>{
+   const hello=()=>N.update(duelNetPath(DUEL.side),{hello:Date.now(),seq:++DUEL_NET.seq});
+   hello();DUEL_NET.timer=setInterval(()=>{if(!DUEL_NET.started)hello()},T.helloMs);
+   DUEL_NET.offs.push(N.on(duelNetPath(duelNetOther()),v=>{
+     if(!v||DUEL_NET.closed)return;
+     DUEL_NET.state=v;DUEL_NET.seen=Date.now();
+     if(!DUEL_NET.started){DUEL_NET.started=true;go()}
+   }));
+   DUEL_NET.offs.push(N.on(duelNetPath('hits/'+DUEL.side),v=>{
+     if(!v||DUEL_NET.closed)return;
+     for(const [k,h] of Object.entries(v)){
+       if(DUEL_NET.got[k])continue;
+       DUEL_NET.got[k]=1;DUEL_NET.hits.push(h);
+       N.remove(duelNetPath('hits/'+DUEL.side+'/'+k));
+     }
+   }));
+ });
+}
+function duelNetStop(){
+ DUEL_NET.closed=true;clearInterval(DUEL_NET.timer);
+ for(const off of DUEL_NET.offs)try{off()}catch(e){}
+ DUEL_NET.offs=[];
+}
+// 武力差換算的傷害倍率（攻擊方武力 − 被打方武力）
+function duelNetMult(att,vic){
+ const T=DUEL_TUNING.ai;
+ return Math.max(T.multMin,Math.min(T.multMax,1+(att-vic)*T.warMult));
+}
+// 送出自己的狀態
+function duelNetSend(s){
+ const p=s.p,r2=v=>Math.round(v*100)/100;
+ DUEL_NET.sent=Date.now();
+ if(p.move!==DUEL_NET.myMove){DUEL_NET.myMove=p.move;if(p.move)DUEL_NET.myMoveId++}
+ const m=p.move;
+ TK.Net.set(duelNetPath(DUEL.side),{x:r2(p.x),z:r2(p.z),yaw:r2(p.yaw),hp:Math.round(p.hp),max:Math.round(p.max),m:p.mounted?1:0,
+   mv:m?{id:DUEL_NET.myMoveId,type:m.type,n:m.n||0,spin:m.spin?1:0,duration:m.duration,impact:m.impact||0,t:r2(m.t)}:null,
+   seq:++DUEL_NET.seq});
+}
+// 自己打中對手（battle.js 的 hurt 呼叫）：傷害送給對方扣；回傳畫面上顯示的傷害（對方實際扣的量）
+function duelNetHit(s,u,damage,heavy){
+ TK.Net.push(duelNetPath('hits/'+duelNetOther()),{d:Math.round(damage),h:heavy?1:0});
+ return Math.max(1,Math.round(damage*DUEL_TUNING.online.dmgScale*duelNetMult(DUEL.wa,DUEL.wb)));
+}
+// 對手的每個畫格（army.think 呼叫）：先扣自己被打的血，再讓對手追上同步的位置與動作
+function duelRemote(s,u,dt,damage){
+ const st=DUEL_NET.state,T=DUEL_TUNING.online,p=s.p;
+ while(DUEL_NET.hits.length&&!s.lost){
+   const h=DUEL_NET.hits.shift();
+   damage(p,Math.max(1,Math.round(h.d*T.dmgScale*duelNetMult(DUEL.wb,DUEL.wa))),bearing(u,p));
+ }
+ if(s.lost||!st||st.x==null)return;
+ if(st.max){u.max=st.max;u.hp=Math.max(0,Math.min(st.max,st.hp))}
+ if(!u.hp){u.dying=.001;u.wind=0;u.swing=0;u.move=null;s.win=true;return}
+ const k=1-Math.exp(-T.lerp*dt),ox=u.x,oz=u.z,dx=st.x-u.x,dz=st.z-u.z;
+ if(dx*dx+dz*dz>T.snap*T.snap){u.x=st.x;u.z=st.z}else{u.x+=dx*k;u.z+=dz*k}
+ u.yaw+=wrap(st.yaw-u.yaw)*k;
+ const sp=Math.hypot(u.x-ox,u.z-oz)/Math.max(dt,1e-4);
+ u.pace=Math.min(1,sp/6);u.step+=dt*Math.min(18,sp*1.6);
+ u.mounted=!!st.m;u.ride=Math.max(0,Math.min(1,u.ride+(st.m?1:-1)*dt*3.3));
+ // 對方出新招：從同步到的進度開始播放（用那位武將自己的招式動作）
+ const mv=st.mv;
+ if(mv&&mv.id!==DUEL_NET.lastMove){
+   DUEL_NET.lastMove=mv.id;
+   u.move={type:mv.type,n:mv.n,spin:!!mv.spin,duration:mv.duration,impact:mv.impact,t:Math.min(mv.t||0,mv.duration*.8)};
+ }
+ if(u.move){u.move.t+=dt;if(u.move.t>=u.move.duration)u.move=null}
+}
+// 每個畫格（game.js 的 loop 呼叫）：送出狀態、判斷對手離線
+function duelOnlineTick(s){
+ const T=DUEL_TUNING.online;
+ if(s.win||s.lost||!DUEL_NET.started)return;
+ if(Date.now()-DUEL_NET.seen>T.offlineMs){
+   const foe=s.boss;foe.hp=0;foe.dying=.001;foe.move=null;s.win=true;s.reason='對手離線';
+   return;
+ }
+ if(Date.now()-DUEL_NET.sent>=T.sendMs)duelNetSend(s);
+}
+// 分出勝負：最後同步一次（讓對方看到自己倒下），稍後斷線
+function duelOnlineEnd(s){
+ if(DUEL_NET.closed)return;
+ if(DUEL_NET.started)duelNetSend(s);
+ setTimeout(duelNetStop,DUEL_TUNING.online.finalMs);
+}
+// 認輸離開
+function duelOnlineForfeit(){
+ if(s&&DUEL_NET.started&&!s.win&&!s.lost){s.p.hp=0;s.lost=true;s.reason='認輸';duelNetSend(s)}
+ duelNetStop();
 }

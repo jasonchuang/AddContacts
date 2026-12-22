@@ -492,6 +492,12 @@
   // ---------- 鍵盤 ----------
   document.addEventListener('keydown', (e) => {
     if (e.isComposing || (e.target instanceof HTMLButtonElement && ['Enter', ' '].includes(e.key))) return;
+    // 輸入框（名字、房號）：只處理 Enter 與 Esc，其他按鍵照常打字
+    if (e.target instanceof HTMLInputElement) {
+      const top = stack[stack.length - 1];
+      if ((e.key === 'Enter' || e.key === 'Escape') && top && top.onKey && top.onKey(e)) e.preventDefault();
+      return;
+    }
     if (e.repeat && (e.key === 'Enter' || e.key === ' ')) return;
     if (battleKey) { if (battleKey(e)) e.preventDefault(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && advanceMsg()) { e.preventDefault(); return; }
@@ -570,6 +576,7 @@
       { label: '武將畫冊', hint: portraitSet === 'original' ? '原版' : '烽火版', act: portraitBook },
       { label: '聲音診斷', act: soundCheck },
     ];
+    if (hooks.titleItems) hooks.titleItems(items); // 多人連線、排行榜、登入
     const m = makeMenu(items, (it) => it.act());
     m.ul.classList.add('title-menu');
     $('title-menu').replaceChildren(m.ul);
@@ -730,6 +737,7 @@
         },
       });
     }
+    if (hooks.slotItems) hooks.slotItems(items, saving); // 雲端存檔
     menuWin(saving ? '存檔' : '讀檔', items, null, { center: true, width: 640, shade: true });
   }
 
@@ -1124,9 +1132,14 @@
     train: (n) => `操練完成，士兵的訓練度上升了 ${n}。`,
   };
 
+  // 多人連線的掛鉤（js/online.js 設定）；沒有連線時都是空的
+  const hooks = {};
+  // 執行指令：多人連線的非房主由 hooks.exec 送給房主，回傳 { ok, pending, msg }
+  function execCmd(fid, cmd) { return (hooks.exec && hooks.exec(fid, cmd)) || E.exec(S, fid, cmd); }
   function run(cmd, speaker, speech) {
-    const r = E.exec(S, S.player, cmd);
+    const r = execCmd(S.player, cmd);
     if (!r.ok) { SND.error(); toast(r.msg); say(null, r.msg); return null; }
+    if (r.pending) { closeAll(); toast(r.msg); return r; } // 多人連線：已送給房主，結果稍後回來
     if (!r.battle && !r.live) E.addLog(S, r.msg, 'info', [S.player]);
     closeAll();
     render();
@@ -1427,7 +1440,7 @@
       { label: info.next ? info.label : '已登帝位', hint: info.next ? `${info.needCities} 城・金${info.needGold}` : '',
         off: busy || !info.ok, why: info.why || '已經是皇帝了。',
         act: () => {
-          const r = E.exec(S, me, { type: 'promote' });
+          const r = execCmd(me, { type: 'promote' });
           if (!r.ok) { SND.error(); say(null, r.msg); return; }
           closeAll(); render();
           const emperor = r.rank === 3, abd = r.kind === 'abdicate', usurp = r.kind === 'usurp';
@@ -1445,7 +1458,7 @@
       { label: canMove ? `遷都到${c.name}` : '遷都', hint: `金${HT.moveCost}`, off: busy || !canMove || cap.gold < HT.moveCost,
         why: !canMove ? '先在地圖上選擇要遷往的我方城市，再按遷都。' : `都城${cap.name}的金不足 ${HT.moveCost}。`,
         act: () => {
-          const r = E.exec(S, me, { type: 'capital', city: c.id });
+          const r = execCmd(me, { type: 'capital', city: c.id });
           if (!r.ok) { SND.error(); say(null, r.msg); return; }
           closeAll(); render();
           animMarch([{ from: r.from, to: r.to, color: fColor(me), kind: 'move' }]);
@@ -1464,7 +1477,7 @@
       return { note: `天子：${S.emperor.name}流離在${ec.name}，等待諸侯迎奉。`, items: [
         { label: '迎奉天子', hint: `金${ET.welcomeGold}`, off: busy || !w.ok, why: w.why + '。',
           act: () => {
-            const r = E.exec(S, me, { type: 'welcome' });
+            const r = execCmd(me, { type: 'welcome' });
             if (!r.ok) { SND.error(); say(null, r.msg); return; }
             closeAll(); render();
             animMarch([{ from: r.from, to: r.to, color: fColor(me), kind: 'move' }]);
@@ -1482,7 +1495,7 @@
       menuWin(kind === 'truce' ? '停戰詔：命誰停戰？' : '討逆詔：宣布誰為逆賊？', list.map((f) => ({
         label: f.name, hint: kind === 'truce' ? `服從率 ${pct(Em.obeyChance(S, me, f.id))}` : TK.Diplomacy.STATE_LABEL[TK.Diplomacy.stateOf(S, me, f.id)],
         act: () => {
-          const r = E.exec(S, me, { type: 'edict', kind, target: f.id });
+          const r = execCmd(me, { type: 'edict', kind, target: f.id });
           if (!r.ok) { SND.error(); say(null, r.msg); return; }
           closeAll(); render();
           playEvents([{ id: 'rand_edict', art: 'emperor', title: kind === 'truce' ? '停戰詔' : '討逆詔', scene: 'palace', local: true,
@@ -1717,7 +1730,7 @@
           { key: 'gold', label: '金', max: c.gold, init: Math.min(c.gold, 300) },
           { key: 'food', label: '糧', max: c.food, init: 0 },
         ], (v) => `友好度 +${D.giftGain(S, S.player, f.id, v.gold, v.food, g)}（目前 ${D.rel(S, S.player, f.id).rel}，送禮最多到 ${TK.TUNING.gift.relMax}）。友好度高，同盟與停戰較容易成功`, (v) => {
-          const res = E.exec(S, S.player, { type: 'diplo', action: 'gift', target: f.id, general: g.id, gold: v.gold, food: v.food });
+          const res = execCmd(S.player, { type: 'diplo', action: 'gift', target: f.id, general: g.id, gold: v.gold, food: v.food });
           closeAll(); render();
           if (!res.ok) { SND.error(); say(null, res.msg); return; }
           SND.win();
@@ -1740,7 +1753,7 @@
   }
 
   function sendEnvoy(fid, action, g, item) {
-    const r = E.exec(S, S.player, { type: 'diplo', action, target: fid, general: g.id, item: item || undefined });
+    const r = execCmd(S.player, { type: 'diplo', action, target: fid, general: g.id, item: item || undefined });
     closeAll();
     render();
     if (!r.ok) { SND.error(); say(null, r.msg); return; }
@@ -1984,8 +1997,9 @@
     return out.slice(0, 2);
   }
 
-  async function endMonth() {
+  async function endMonth(force) {
     if (busy || S.over) return;
+    if (!force && hooks.endMonth && hooks.endMonth()) return; // 多人連線：等所有玩家都結束這個月
     busy = true;
     closeAll();
     renderCmd();
@@ -1996,6 +2010,7 @@
     let fired = [];
     holdStatus = true;
     try { fired = E.endTurn(S) || []; } finally { E.onBattle = null; }
+    if (hooks.afterTurn) hooks.afterTurn(all); // 多人連線：房主把新局面與戰報傳給大家
     // 地圖上演出本月各勢力的行軍與攻城（同一座城只演一次，最多 8 場）
     const seen = new Set();
     const marches = all.filter((r) => !seen.has(r.city) && seen.add(r.city)).slice(0, 8).map((r) => ({
@@ -2038,6 +2053,7 @@
     const best = recs[key];
     const isNew = win && !r.partial && (!best || r.months < best.months);
     if (isNew) { recs[key] = { months: r.months, grade: r.grade, difficulty: S.difficulty }; store('qunxiong.records', JSON.stringify(recs)); }
+    if (hooks.over) hooks.over(win, r); // 排行榜
     const yy = (m) => `${Math.floor(m / 12)} 年 ${m % 12} 個月`;
     const cell = (k, v) => h('div', { class: 'rp-cell' }, h('small', {}, k), h('b', {}, v));
     const sc = (TK.SCENARIOS || []).find((x) => x.id === (S.scenario || '190'));
@@ -2615,6 +2631,21 @@
     return playLive(E.battleStart(S, atk, to, { interactive: true }));
   }
   TK.UI = { concernsPlayer: (ev) => concernsPlayer(ev), selectCity: (id) => selectCity(id), playBattle, testBattle, rulerCaptiveFlow, animMarch, ghostState, render: () => render(), state: () => S };
+  // 給 js/online.js（多人連線、帳號、排行榜）用的工具與掛鉤
+  TK.UI.hooks = hooks;
+  TK.UI.kit = {
+    h, toast, say, menuWin, pushWin, popWin, closeAll, cardsWin, face, svgNode, sealChar, fmtW, store, SND, banner, showTitle, enterGame,
+    endMonth: () => endMonth(true),
+    checkOver: () => checkOver(),
+    playBattle: (r) => playBattle(r),
+    openDuel3D: (params, play) => (duel3dOk ? openDuel3D(params, () => {}, play) : Promise.resolve({ ok: false })),
+    duel3dCheck: () => duel3dCheck(),
+    render: () => render(),
+    setState: (s) => { S = s; if (s && TK.scenarioById) TK.SCENARIO = TK.scenarioById(s.scenario); },
+    busy: () => busy, setBusy: (b) => { busy = b; renderCmd(); },
+    setRootKey: (fn) => { rootKey = fn; },
+    hideTitle: () => $('title').classList.add('hidden'),
+  };
   const start = () => showTitle();
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('24px Kai'), document.fonts.load('16px Body')]).then(start, start);
   else start();

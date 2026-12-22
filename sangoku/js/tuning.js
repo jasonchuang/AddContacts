@@ -225,6 +225,14 @@
       desertBelow: 35,         // 忠誠低於此值時可能出奔
       desert: 0.04,            // 出奔的每月機率
     },
+    // ---------- 多人連線 ----------
+    net: {
+      beatMs: 2000,            // 本機測試模式：在線心跳間隔（毫秒）
+      offlineMs: 7000,         // 本機測試模式：超過此時間沒心跳就算離線
+      replyWaitMs: 15000,      // 非房主下指令後，等房主回覆的上限（毫秒）
+      boardSize: 10,           // 排行榜每個劇本顯示前幾名
+      maxPlayers: 6,           // 一個房間最多幾位玩家
+    },
     // ---------- 難易度 ----------
     difficulty: {
       easy: { label: '容易', playerIncome: 1.2, aiIncome: 0.8, playerPower: 1.1, aiPower: 1, aiAggro: 1.15, recruit: 0.1 },

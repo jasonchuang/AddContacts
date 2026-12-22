@@ -230,6 +230,72 @@ async function test(name, fn) {
     await p.close();
   });
 
+  // 線上對戰：同一個瀏覽器的兩個分頁（共用 localStorage＝本機測試模式的連線後端）
+  async function duo(code) {
+    const ctx = await browser.newContext({ viewport: { width: 960, height: 600 } });
+    await ctx.addInitScript(() => { window.__noRender = true; });
+    const pages = [];
+    for (const [side, a, b, w] of [['a', '呂布', '關羽', 100], ['b', '關羽', '呂布', 97]]) {
+      const p = await ctx.newPage();
+      p.setDefaultTimeout(60000);
+      p.errors = [];
+      p.on('pageerror', (e) => p.errors.push(e.message));
+      await p.goto(base + `?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}&wa=${w}&wb=${197 - w}&online=${code}&side=${side}&round=1&uid=u${side}`);
+      // 第一位進場時應顯示「等待對手」
+      if (side === 'a') { await p.waitForSelector('#overlay:not([hidden]) #options button'); p.waitText = await p.textContent('#overlay'); }
+      pages.push(p);
+    }
+    return { ctx, A: pages[0], B: pages[1] };
+  }
+  const playing = (p) => p.waitForFunction(() => typeof s !== 'undefined' && s && s.duel && mode === 'play', null, { timeout: 30000 });
+
+  await test('線上對戰：兩人都進場才開戰；位置同步；打中對手由對方扣血；體力歸零兩邊同時分出勝負', async () => {
+    if (PAGE === '/duel3d/') { console.log('      （原始碼版沒有連線模組，略過；請測打包後的 /docs/duel3d/preview/）'); return; }
+    const { ctx, A, B } = await duo('T' + Date.now().toString(36).toUpperCase());
+    assert(/等待對手/.test(A.waitText), '沒有顯示等待對手：' + A.waitText);
+    await Promise.all([playing(A), playing(B)]);
+    // 雙方各在一邊、面對面
+    const pa = await A.evaluate(() => [s.p.z, s.boss.z, s.boss.remote]);
+    const pb = await B.evaluate(() => [s.p.z, s.boss.z]);
+    assert(pa[0] > 0 && pa[1] < 0 && pa[2] && pb[0] < 0 && pb[1] > 0, '開場位置不對：' + JSON.stringify([pa, pb]));
+    // 甲移動：乙畫面上的對手跟著移動
+    await A.evaluate(() => { s.p.x = 4; });
+    await B.waitForFunction(() => Math.abs(s.boss.x - 4) < .5, null, { timeout: 5000 });
+    // 甲打中乙：乙扣血、甲畫面上的對手體力同步下降
+    const hp0 = await B.evaluate(() => s.p.hp);
+    await A.evaluate(() => { s.safe = 0; duelNetHit(s, s.boss, 120, true); });
+    await B.waitForFunction((h) => s.p.hp < h, hp0, { timeout: 5000 });
+    await A.waitForFunction(() => s.boss.hp < s.boss.max, null, { timeout: 5000 });
+    // 乙體力見底再中一擊：乙輸、甲贏
+    await B.evaluate(() => { s.p.hp = 1; s.safe = 0; });
+    await A.evaluate(() => { duelNetHit(s, s.boss, 120, true); });
+    await B.waitForFunction(() => (window.__duelMessages || []).some((m) => m.type === 'duel3d-result'), null, { timeout: 8000 });
+    await A.waitForFunction(() => (window.__duelMessages || []).some((m) => m.type === 'duel3d-result'), null, { timeout: 8000 });
+    const ra = await A.evaluate(() => window.__duelMessages.find((m) => m.type === 'duel3d-result'));
+    const rb = await B.evaluate(() => window.__duelMessages.find((m) => m.type === 'duel3d-result'));
+    assert(ra.winner === 'a' && rb.winner === 'b', '勝負不一致：' + JSON.stringify([ra, rb]));
+    assert(/勝/.test(await A.textContent('#overlay')) && !/再戰/.test(await A.textContent('#overlay')), '結果畫面不對');
+    assert(!A.errors.length && !B.errors.length, A.errors.concat(B.errors).join('\n'));
+    await ctx.close();
+  });
+
+  await test('線上對戰：對手關掉分頁 7 秒後判勝；認輸離開時對手獲勝', async () => {
+    if (PAGE === '/duel3d/') return;
+    let { ctx, A, B } = await duo('U' + Date.now().toString(36).toUpperCase());
+    await Promise.all([playing(A), playing(B)]);
+    await B.close();
+    await A.waitForFunction(() => s.win, null, { timeout: 15000 });
+    assert((await A.evaluate(() => s.reason)) === '對手離線', '判勝原因不對');
+    await ctx.close();
+    ({ ctx, A, B } = await duo('V' + Date.now().toString(36).toUpperCase()));
+    await Promise.all([playing(A), playing(B)]);
+    await B.evaluate(() => duelQuit());
+    await A.waitForFunction(() => s.win, null, { timeout: 8000 });
+    const q = await B.evaluate(() => window.__duelMessages.map((m) => m.type));
+    assert(q.includes('duel3d-quit'), '認輸沒有送出 duel3d-quit');
+    await ctx.close();
+  });
+
   await browser.close(); srv.close();
   console.log(`\n${passed}/${passed + failed} 一騎討測試通過（截圖：duel3d/test/shots/）`);
   process.exit(failed ? 1 : 0);

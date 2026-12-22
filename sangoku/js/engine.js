@@ -38,6 +38,8 @@
     const winner = hpD <= 0 ? 'a' : hpA <= 0 ? 'd' : (hpA >= hpD ? 'a' : 'd');
     return { winner, bouts };
   }
+  // 多人連線：s.humans 列出所有由真人操作的勢力（房主是 s.player）；斷線的玩家會被移出，改由電腦代管
+  function isHuman(s, fid) { return !!fid && (fid === s.player || (s.humans || []).includes(fid)); }
   // 單挑用的武力（含特技加成），給 3D 親自出戰換算對手強弱
   function duelPower(g) { return g.war + ((skillOf(g) || {}).duel || 0); }
   function pick(s, arr) { return arr[Math.floor(rand(s) * arr.length)]; }
@@ -981,7 +983,7 @@
     lines.push(summary);
     for (const l of lines) addLog(s, l, 'battle', ctx.parties);
     if (gone) destroyFaction(s, gone);
-    if (result === 'win' && atk.faction !== s.player) aiSettleRulers(s, atk.faction);
+    if (result === 'win' && !isHuman(s, atk.faction)) aiSettleRulers(s, atk.faction);
     const res = {
       result, retreated: ctx.result === 'retreat', summary, lines, frames: ctx.frames, atkLoss: ctx.A0 - A.troops, defLoss: ctx.D0 - D.troops,
       city: city.id, from: atk.from,
@@ -1187,7 +1189,7 @@
     ensure(s);
     // 玩家委任的城：太守先代為處理本月內政
     if (s.player && s.factions[s.player] && s.factions[s.player].alive && TK.AI.delegate) TK.AI.delegate(s, s.player);
-    const order = Object.keys(s.factions).filter((id) => id !== s.player && s.factions[id].alive);
+    const order = Object.keys(s.factions).filter((id) => !isHuman(s, id) && s.factions[id].alive);
     // 打亂 AI 順序
     for (let i = order.length - 1; i > 0; i--) {
       const j = Math.floor(rand(s) * (i + 1));
@@ -1276,6 +1278,18 @@
   function checkEnd(s) {
     if (s.over) return s.over;
     const alive = Object.values(s.factions).filter((f) => f.alive);
+    // 多人連線：有人統一天下才結束（over.faction＝統一的勢力）；所有真人勢力都覆滅也結束。
+    // 個別玩家覆滅後留下來觀戰；勝負由各自的畫面依 over.faction 判斷
+    if (s.mp) {
+      const owner = Object.values(s.cities)[0].owner;
+      if (owner && Object.values(s.cities).every((c) => c.owner === owner)) {
+        s.over = { result: owner === s.player ? 'win' : 'lose', faction: owner };
+        addLog(s, `${s.factions[owner].name}統一天下！`, 'major', [owner]);
+      } else if (!(s.mp.humans || []).some((fid) => s.factions[fid] && s.factions[fid].alive)) {
+        s.over = { result: 'lose', faction: null };
+      }
+      return s.over;
+    }
     if (s.player && s.factions[s.player] && !s.factions[s.player].alive) {
       s.over = { result: 'lose' };
       addLog(s, '我軍覆滅……', 'major', [s.player]);
@@ -1302,7 +1316,7 @@
   }
 
   TK.Engine = {
-    duel, duelPower,
+    duel, duelPower, isHuman,
     destroyFaction, DIFFICULTY, diff, tradeQuote, stat, report, skillOf, skillDesc, skillDescOf, sideSkills, terrainOf, tacticChance, tacticHit, battleOffer, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
     MAX, DEV, newGame, reinforcePlan, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, poachChance, poachCost, freeHint, underdogTick, feastCost, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,

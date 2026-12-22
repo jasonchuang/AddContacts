@@ -798,6 +798,148 @@ test('新手上手：劇本與勢力有新手推薦；劇情可全部略過；�
   await ctx.close();
 });
 
+// 多人連線：同一個瀏覽器的兩個分頁（本機測試模式，資料放 localStorage）
+async function mpLogin(p, name) {
+  await p.click('.title-menu li:has-text("多人連線")');
+  await p.click('#layer li:has-text("輸入名字登入")');
+  await p.fill('.mp-input', name);
+  await p.click('.mp-ask button:has-text("確定")');
+  await p.waitForSelector('#layer h3:has-text("多人連線")');
+}
+async function mpPage(ctx, base) {
+  const p = await ctx.newPage();
+  p.errors = [];
+  p.on('pageerror', (e) => p.errors.push(e.message));
+  await p.goto(base + PAGE);
+  await p.waitForSelector('.title-menu li');
+  return p;
+}
+test('多人連線（#37 #38 #39）：建房、輸入房號加入、各選勢力、開始；非房主的指令由房主執行；所有人結束才換月', async (b, base) => {
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
+  const A = await mpPage(ctx, base), B = await mpPage(ctx, base);
+  await mpLogin(A, '甲');
+  await A.click('#layer li:has-text("建立房間")');
+  await A.click('#layer li:has-text("群雄割據")');
+  await A.waitForSelector('.mp-code b');
+  const code = await A.innerText('.mp-code b');
+  assert(/^[2-9A-HJ-NP-Z]{6}$/.test(code), '房號格式不對：' + code);
+  await mpLogin(B, '乙');
+  await B.click('#layer li:has-text("輸入房號加入")');
+  await B.fill('.mp-input', code);
+  await B.click('.mp-ask button:has-text("確定")');
+  await B.waitForSelector('.mp-code b');
+  // 雙方都看到彼此
+  await A.waitForFunction(() => document.querySelectorAll('.mp-players li').length === 2);
+  await A.click('.mp-choice:has-text("曹操軍")');
+  await B.waitForSelector('.mp-choice:has-text("曹操軍")[disabled]');
+  await B.click('.mp-choice:has-text("劉備軍")');
+  await A.waitForSelector('.mp-start:not([disabled])');
+  await shot(A, '34-多人等候室');
+  await A.click('.mp-start');
+  const dump = async () => JSON.stringify(await Promise.all([A, B].map((p) => p.evaluate(() => { const r = TK.Online.room(); return { game: !document.getElementById('game').classList.contains('hidden'), r: r && { playing: r.playing, status: r.info && r.info.status, host: r.isHost, rev: r.rev, entered: r.entered }, S: !!TK.UI.state() }; }))));
+  await A.waitForSelector('#cmd-win li', { timeout: 10000 }).catch(async (e) => { throw new Error(e.message.split('\n')[0] + ' ' + (await dump())); });
+  await B.waitForSelector('#cmd-win li', { timeout: 10000 }).catch(async (e) => { throw new Error(e.message.split('\n')[0] + ' ' + (await dump())); });
+  const sa = await A.evaluate(() => ({ p: TK.UI.state().player, humans: TK.UI.state().humans, m: TK.UI.state().month }));
+  const sb = await B.evaluate(() => ({ p: TK.UI.state().player, m: TK.UI.state().month }));
+  assert(sa.p !== sb.p && sa.humans.includes(sb.p) && sa.m === sb.m, '雙方的局面不對：' + JSON.stringify([sa, sb]));
+  for (const p of [A, B]) await pressUntil(p, async () => !!(await p.$('#cmd-win li:has-text("開墾"):not(.off)')) && !(await p.$('.scene')), 15000);
+  // 乙下指令：由房主執行，乙的城市內政上升
+  const before = await B.evaluate(() => { const S = TK.UI.state(); return Object.values(S.cities).filter((c) => c.owner === S.player).reduce((a, c) => a + c.farm, 0); });
+  await B.click('#cmd-win li:has-text("開墾")');
+  await B.waitForTimeout(300);
+  if (await B.$('#layer table tr:has(td)')) await B.click('#layer table tr:has(td) >> nth=0');
+  await B.waitForFunction((v) => { const S = TK.UI.state(); return Object.values(S.cities).filter((c) => c.owner === S.player).reduce((a, c) => a + c.farm, 0) > v; }, before, { timeout: 10000 });
+  await shot(B, '35-多人非房主');
+  // 只有甲結束：不換月；乙也結束：雙方都換月
+  await A.click('#status .endturn');
+  await A.waitForTimeout(800);
+  assert((await A.evaluate(() => TK.UI.state().month)) === sa.m, '乙還沒結束就換月了');
+  assert(/乙/.test(await A.innerText('.mp-bar')), '狀態列沒有顯示房間成員');
+  await B.click('#status .endturn');
+  for (const p of [A, B]) {
+    const end = Date.now() + 30000;
+    while (Date.now() < end && (await p.evaluate((m) => TK.UI.state().month === m, sa.m))) { await p.keyboard.press('Enter'); await p.waitForTimeout(200); }
+  }
+  const ma = await A.evaluate(() => TK.UI.state().month), mb = await B.evaluate(() => TK.UI.state().month);
+  assert(ma !== sa.m && ma === mb, `換月不同步：${sa.m} → 甲 ${ma}、乙 ${mb}`);
+  assert(!A.errors.length && !B.errors.length, A.errors.concat(B.errors).join('\n'));
+  await ctx.close();
+});
+
+test('線上單挑（#40）：建立單挑房間、兩人各選武將、開始後雙方都開啟 3D 場（帶房號與 a／b 方）；打完回到等候室', async (b, base) => {
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
+  await ctx.addInitScript(() => { window.__duel3dForce = true; });
+  const asked = [];
+  // 3D 場用替身：a 方回報勝利、b 方回報落敗
+  await ctx.route('**/duel3d/preview/**', (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith('duel.js')) return route.fulfill({ status: 200, contentType: 'text/javascript', body: '' });
+    asked.push(Object.fromEntries(url.searchParams));
+    const w = url.searchParams.get('side') === 'a' ? 'a' : 'b';
+    return route.fulfill({ status: 200, contentType: 'text/html', body: `<!doctype html><meta charset="utf-8"><body>替身<script>parent.postMessage({type:'duel3d-ready'},'*');setTimeout(()=>{parent.postMessage({type:'duel3d-result',winner:'${w}'},'*');parent.postMessage({type:'duel3d-close'},'*')},600)</script>` });
+  });
+  const A = await mpPage(ctx, base), B = await mpPage(ctx, base);
+  await mpLogin(A, '甲');
+  await A.click('#layer li:has-text("建立單挑房間")');
+  await A.waitForSelector('.mp-code b');
+  const code = await A.innerText('.mp-code b');
+  await mpLogin(B, '乙');
+  await B.click('#layer li:has-text("輸入房號加入")');
+  await B.fill('.mp-input', code);
+  await B.click('.mp-ask button:has-text("確定")');
+  await B.waitForSelector('.mp-choice');
+  await A.click('.mp-choice:has-text("呂布")');
+  await B.waitForSelector('.mp-choice:has-text("呂布")[disabled]');
+  await B.click('.mp-choice:has-text("關羽")');
+  await A.waitForSelector('.mp-start:not([disabled])');
+  await A.click('.mp-start');
+  await A.waitForFunction(() => /你贏了/.test(document.body.innerText), null, { timeout: 15000 });
+  await B.waitForFunction(() => /你輸了/.test(document.body.innerText), null, { timeout: 15000 });
+  const qa = asked.find((q) => q.side === 'a'), qb = asked.find((q) => q.side === 'b');
+  assert(qa && qb && qa.online === code && qb.online === code && qa.round === qb.round, '雙方的 3D 場參數不對：' + JSON.stringify(asked));
+  assert(qa.a === '呂布' && qa.b === '關羽' && qb.a === '關羽' && qb.b === '呂布', '雙方武將不對：' + JSON.stringify(asked));
+  await A.waitForSelector('.mp-start', { timeout: 8000 });
+  await B.waitForSelector('.mp-code b', { timeout: 8000 });
+  assert(!A.errors.length && !B.errors.length, A.errors.concat(B.errors).join('\n'));
+  await ctx.close();
+});
+
+test('帳號（#37）：登入後雲端存檔可在另一個分頁讀回；統一天下登上排行榜', async (b, base) => {
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
+  const p = await mpPage(ctx, base);
+  await newGame(p, '曹操軍');
+  await p.evaluate(() => { const S = TK.UI.state(); S.cities[Object.keys(S.cities)[0]].gold = 12345; });
+  await p.click('#status button:has-text("存檔")');
+  await p.click('#layer li:has-text("雲端存檔")');
+  await p.click('#layer li:has-text("輸入名字登入")');
+  await p.fill('.mp-input', '丙');
+  await p.click('.mp-ask button:has-text("確定")');
+  await p.waitForFunction(async () => TK.Online.me() && !!(await TK.Net.get('users/' + TK.Online.me().uid + '/save')), null, { timeout: 8000, polling: 300 });
+  // 另一個分頁用同一個名字登入讀回
+  const q = await mpPage(ctx, base);
+  await q.click('.title-menu li:has-text("讀取存檔")');
+  await q.click('#layer li:has-text("雲端存檔")');
+  await q.click('#layer li:has-text("輸入名字登入")');
+  await q.fill('.mp-input', '丙');
+  await q.click('.mp-ask button:has-text("確定")');
+  await q.waitForSelector('#cmd-win li', { timeout: 8000 });
+  assert((await q.evaluate(() => { const S = TK.UI.state(); return S.cities[Object.keys(S.cities)[0]].gold; })) === 12345, '雲端讀回的進度不對');
+  // 排行榜：統一天下
+  await q.evaluate(() => { const S = TK.UI.state(); for (const c of Object.values(S.cities)) c.owner = S.player; });
+  await q.click('#status .endturn');
+  await q.waitForFunction(() => /天下統一/.test(document.body.innerText), null, { timeout: 30000 }).catch(async () => { for (let i = 0; i < 40 && !(await q.evaluate(() => /天下統一/.test(document.body.innerText))); i++) { await q.keyboard.press('Enter'); await q.waitForTimeout(200); } });
+  await q.waitForTimeout(500);
+  const board = await q.evaluate(async () => Object.values((await TK.Net.get('boards/' + (TK.UI.state().scenario || '190'))) || {}));
+  assert(board.some((r) => r.name === '丙' && r.months >= 0), '排行榜沒有紀錄：' + JSON.stringify(board));
+  await q.click('#layer li:has-text("回到標題")');
+  await q.click('.title-menu li:has-text("排行榜")');
+  await q.click('#layer li:has-text("群雄割據")');
+  await q.waitForSelector('.mp-board tr.me');
+  await shot(q, '36-排行榜');
+  assert(!p.errors.length && !q.errors.length, p.errors.concat(q.errors).join('\n'));
+  await ctx.close();
+});
+
 test('3D 觀戰／親自出戰（#36）：單挑時開啟 3D 一騎討場；觀戰劇本與三國一致；親自打的勝負算進戰局；載入失敗改回平面單挑', async (b, base) => {
   for (const mode of ['ok', 'error', 'play']) {
     const { ctx, p } = await open(b, base, false);

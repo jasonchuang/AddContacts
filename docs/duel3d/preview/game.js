@@ -155,6 +155,7 @@ function pause(){
  if(mode==='photo'){$('photo').hidden=true;mode='play'}
 
  if(mode!=='play')return;mode='paused';
+ if(s.duel&&DUEL.online){dialog('暫停（對戰仍在進行）',DUEL.a+' 對 '+DUEL.b+'　／　'+clock(s.time)+'\n線上對戰不會暫停，對手仍可攻擊。',[['繼續',resume],['認輸離開',duelQuit]],true);return}
  if(s.duel){dialog('暫停',DUEL.a+' 對 '+DUEL.b+'　／　'+clock(s.time),[['繼續單挑',resume],...(DUEL.embedded&&DUEL.play?[]:[['重新開始',start]]),[DUEL.embedded?'離開（改由電腦決定勝負）':'離開',duelQuit]],true);return}
  dialog('暫停',s.kills+' 擊破　／　'+clock(s.time),[['繼續戰鬥',resume],['重新出陣',start],['返回選將',home]],true);
 }
@@ -168,7 +169,8 @@ function start(){
    if(!r)r=createRenderer(canvas);
 
    s=duelBattle(DUEL);fx.length=0; // 一騎討場：只留兩位武將
-   Object.assign(view,{yaw:0,pitch:s.depot?.39:s.flood?.29:.205,zoom:s.depot?7.6:s.flood?6.9:5.95});scene=battlefield(r,s);effects=combatFX(r,s);
+   Object.assign(view,{yaw:0,pitch:s.depot?.39:s.flood?.29:.205,zoom:s.depot?7.6:s.flood?6.9:5.95});
+   if(DUEL.online){view.yaw=s.p.yaw;s.message='開戰！';s.notice=1.4}scene=battlefield(r,s);effects=combatFX(r,s);
    $('home').hidden=true;resume();beep(160,43,.74,.2);
    if(DUEL.watch)duelPost({type:'duel3d-ready'});
  }catch(e){mode='error';duelPost({type:'duel3d-error',message:e.message});dialog('無法出陣',e.message,[['返回',home]])} // 外層收到 error 會改用平面單挑
@@ -248,9 +250,10 @@ canvas.onwheel=e=>{
  if(mode==='photo'){photoView.zoom=clamp(photoView.zoom+Math.sign(e.deltaY)*.27,1.08,11);return}
  view.zoom=clamp(view.zoom+Math.sign(e.deltaY)*.5,4.1,9)};
 // 觀戰不因失去焦點而暫停（嵌在三國畫面裡，焦點常在外層）
-document.addEventListener('pointerlockchange',()=>{if(mode==='play'&&!document.pointerLockElement&&!DUEL.watch)pause()});
-addEventListener('blur',()=>{if(!DUEL.watch)pause()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&!DUEL.watch)pause()});
+// 線上對戰也不因失去焦點而暫停（對戰不會停，跳出暫停選單反而擋住畫面）
+document.addEventListener('pointerlockchange',()=>{if(mode==='play'&&!document.pointerLockElement&&!DUEL.watch&&!DUEL.online)pause()});
+addEventListener('blur',()=>{if(!DUEL.watch&&!DUEL.online)pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!DUEL.watch&&!DUEL.online)pause()});
 function drawScene(camera){
  scene();
  const cs=cos(camera.yaw),sn=sin(camera.yaw);
@@ -286,12 +289,16 @@ function loop(now){
    ctx.clearRect(0,0,innerWidth,innerHeight);
    drawScene(photoView);
  }
- if(mode==='play'){
-   const held=k=>Number(keys.has(k)),x=held('KeyD')-held('KeyA'),z=held('KeyW')-held('KeyS');
+ // 線上對戰暫停時遊戲照跑（只是不接受操作）
+ const onlinePaused=DUEL.online&&mode==='paused'&&s&&!s.win&&!s.lost;
+ if(mode==='play'||onlinePaused){
+   const held=k=>Number(!onlinePaused&&keys.has(k)),x=held('KeyD')-held('KeyA'),z=held('KeyW')-held('KeyS');
    view.yaw+=(held('ArrowRight')-held('ArrowLeft'))*dt*2.8;
+   if(onlinePaused){action='';mouse=false}
    const input=s.script?duelDirect(s,dt):{action,follow:held('KeyG'),light:mouse||held('KeyJ'),dir:view.yaw+atan2(x,z),mag:hypot(x,z)};
    action='';
    for(let remain=dt;remain>0;remain-=1/90){s.tick(min(1/90,remain),input);input.action=''}
+   if(DUEL.online)duelOnlineTick(s);
    // 測試用：window.__noRender 時只跑遊戲邏輯不繪圖（GitHub 的機器用軟體繪圖很慢）
    if(!window.__noRender){events();drawScene(view);drawHUD(s,r,view,dt,held('Tab'))}
    if(s.win||s.lost)finish();
@@ -308,6 +315,14 @@ function duelIntro(){
  mode='intro';$('home').hidden=true;
  hero=Math.max(0,heroIndex(DUEL.a));stage=DUEL.field;
  if(DUEL.watch){start();return} // 觀戰：直接開演（成功後送出 duel3d-ready）
+ if(DUEL.online){
+   // 線上對戰：報到後等對手，兩邊都到了自動開戰
+   dialog(DUEL.a+'　對　'+DUEL.b,'線上對戰　第 '+DUEL.round+' 場\n等待對手進場……（對手是另一位玩家，不會暫停）\n滑鼠左鍵輕擊、右鍵重擊、空白鍵閃避、Q 絕技、E 上下馬。',[['離開',duelQuit]],true);
+   duelPost({type:'duel3d-ready'});
+   $('subtitle').textContent='線上一騎討　◇　'+stages[stage][0];
+   duelOnlineJoin(()=>{start()}).catch(e=>{mode='error';duelPost({type:'duel3d-error',message:e.message});dialog('無法連線',e.message,[['返回',duelQuit]])});
+   return;
+ }
  const tip=DUEL.play?'對手會連擊、重擊、衝鋒與閃避，看到紅圈轉金時按空白鍵閃避，再按右鍵反擊。':'';
  dialog(DUEL.a+'　對　'+DUEL.b,'一騎討：擊倒對方武將即勝。'+(DUEL.ride?'騎馬出陣，按 E 可下馬步戰。':'步行出陣，按 E 可上馬。')+tip,[['開　戰',start]],true);
  duelPost({type:'duel3d-ready'});
@@ -315,8 +330,14 @@ function duelIntro(){
 }
 function duelFinish(){
  mode='end';clearTimeout(duelTimer);
- const res=duelResult(s);duelPost(res);
+ if(DUEL.online)duelOnlineEnd(s);
+ const res=duelResult(s);if(s.reason)res.reason=s.reason;duelPost(res);
  const win=res.winner==='a';
+ if(DUEL.online){
+   dialog(win?DUEL.a+' 勝！':DUEL.b+' 勝',(s.reason?s.reason+'　／　':'')+(win?'擊倒了 ':'敗給了 ')+DUEL.b+'　／　'+clock(s.time)+'　／　剩餘體力 '+res.hpA+'%',[[DUEL.embedded?'返回等候室':'結束',()=>duelPost({type:'duel3d-close'})]]);
+   beep(win?330:110,win?660:48,1.1,.14);
+   return;
+ }
  const opts=[['再戰',start]];
  if(DUEL.embedded)opts.unshift(['返回戰場',()=>duelPost({type:'duel3d-close'})]);
  if(DUEL.embedded&&DUEL.play)opts.pop(); // 親自出戰：勝負算進三國的戰局，不能重打
@@ -332,6 +353,7 @@ function duelSkip(){
  duelPost({type:'duel3d-close',skipped:mode!=='end'});
 }
 function duelQuit(){
+ if(DUEL.online)duelOnlineForfeit();
  duelPost({type:'duel3d-quit',a:DUEL.a,b:DUEL.b});
- if(!DUEL.embedded)duelIntro();
+ if(!DUEL.embedded&&!DUEL.online)duelIntro();
 }

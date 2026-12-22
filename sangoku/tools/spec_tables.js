@@ -141,6 +141,12 @@ const DOCS = [
     [['feastPer'], '犒賞三軍：每此數量的兵花 1 金（至少 200），每城每月一次，不需武將'],
     [['feastTrain', 'feastOrder', 'feastLoyalty'], '犒賞效果：訓練、民心、城中武將忠誠'],
   ] },
+  { key: 'net', title: '多人連線', rows: [
+    [['beatMs', 'offlineMs'], '本機測試模式的在線心跳間隔、超過多久沒心跳算離線（毫秒；Firebase 用斷線偵測）'],
+    [['replyWaitMs'], '非房主下指令後，等房主回覆的上限（毫秒）'],
+    [['boardSize'], '排行榜每個劇本顯示前幾名'],
+    [['maxPlayers'], '一個房間最多幾位玩家'],
+  ] },
   { key: 'loyalty', title: '忠誠', rows: [
     [['driftBase'], '每月忠誠下降的基本機率'],
     [['driftAmbition'], '野心（統武智平均）每高於 60 一點，下降機率 +此值/100'],

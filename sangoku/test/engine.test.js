@@ -2,12 +2,20 @@
 'use strict';
 const assert = require('assert');
 const path = require('path');
-for (const f of ['tuning.js', 'data.js', 'scenarios.js', 'engine.js', 'ai.js', 'diplomacy.js', 'events.js', 'hegemony.js', 'emperor.js', 'treasures.js', 'bios.js']) require(path.join(__dirname, '..', 'js', f));
+for (const f of ['tuning.js', 'data.js', 'scenarios.js', 'engine.js', 'ai.js', 'diplomacy.js', 'events.js', 'hegemony.js', 'emperor.js', 'treasures.js', 'bios.js', 'netconfig.js', 'net.js']) require(path.join(__dirname, '..', 'js', f));
 const { Engine: E } = globalThis.TK;
 
 let passed = 0;
+const pendingTests = []; // 非同步的測試（回傳 Promise）最後一起等
 function test(name, fn) {
-  try { fn(); passed++; console.log('ok  -', name); } catch (e) { console.error('FAIL-', name); throw e; }
+  try {
+    const r = fn();
+    if (r && typeof r.then === 'function') {
+      pendingTests.push(r.then(() => { passed++; console.log('ok  -', name); }, (e) => { console.error('FAIL-', name); console.error(e); process.exitCode = 1; }));
+      return;
+    }
+    passed++; console.log('ok  -', name);
+  } catch (e) { console.error('FAIL-', name); throw e; }
 }
 
 function invariants(s) {
@@ -321,6 +329,62 @@ test('武將特技：每個特技都有說明；關羽威名讓敵軍開戰即�
   assert(ctx.D.troops < before + ctx.aid.reduce((a, x) => a + x.troops, 0), '敵軍膽寒減兵');
   const none = E.sideSkills([]);
   assert.strictEqual(none.atk, 1);
+});
+
+test('多人連線：本機測試後端可讀寫、監聽、推入；房號 6 碼不含易混淆字', async () => {
+  const mem = {}; const storage = { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; }, key: (i) => Object.keys(mem)[i], get length() { return Object.keys(mem).length; } };
+  const N = globalThis.TK.Net;
+  const b = N._local(storage, null);
+  await b.set('rooms/AB/info', { status: 'lobby' });
+  await b.update('rooms/AB/players', { u1: { name: '甲' }, u2: { name: '乙' } });
+  assert.deepStrictEqual(await b.get('rooms/AB/info'), { status: 'lobby' });
+  assert.strictEqual(Object.keys(await b.get('rooms/AB/players')).length, 2);
+  const seen = [];
+  const off = b.on('rooms/AB/info', (v) => seen.push(v && v.status));
+  await new Promise((r) => setTimeout(r, 5));
+  await b.update('rooms/AB/info', { status: 'play' });
+  await b.set('rooms/AB/players/u1/faction', 'cao'); // 別的路徑變了不會通知
+  const k = await b.push('rooms/AB/cmds', { x: 1 });
+  assert((await b.get('rooms/AB/cmds/' + k)).x === 1);
+  await b.remove('rooms/AB/cmds/' + k);
+  assert.strictEqual(await b.get('rooms/AB/cmds/' + k), null);
+  off();
+  await b.set('rooms/AB/info', { status: 'over' });
+  assert.deepStrictEqual(seen, ['lobby', 'play']);
+  // 整棵寫入後再改其中一個欄位：其他欄位不受影響
+  await b.set('rooms/CD', { info: { status: 'lobby', host: 'u1' }, players: { u1: { name: '甲' } } });
+  await b.set('rooms/CD/info/status', 'play');
+  assert.deepStrictEqual(await b.get('rooms/CD/info'), { status: 'play', host: 'u1' });
+  assert.deepStrictEqual(await b.get('rooms/CD/players/u1'), { name: '甲' });
+  await b.remove('rooms/CD');
+  assert.strictEqual(await b.get('rooms/CD'), null);
+  for (let i = 0; i < 50; i++) assert(/^[2-9A-HJ-NP-Z]{6}$/.test(N.roomCode()));
+});
+
+test('多人連線：真人勢力不由電腦行動；有人統一才結束（覆滅的玩家留下觀戰）', () => {
+  const s = E.newGame('liu', 4);
+  const other = Object.keys(s.factions).find((f) => f !== 'liu' && s.factions[f].alive);
+  s.mp = { code: 'TEST01', humans: ['liu', other] };
+  s.humans = ['liu', other];
+  assert(E.isHuman(s, other) && E.isHuman(s, 'liu'));
+  const gold = Object.values(s.cities).filter((c) => c.owner === other).map((c) => c.gold);
+  // 真人勢力沒有下指令時，電腦不會替他出兵或花錢（收入照算，所以只比「沒有出征」）
+  const before = Object.values(s.generals).filter((g) => g.faction === other).map((g) => g.city).join();
+  E.endTurn(s);
+  const after = Object.values(s.generals).filter((g) => g.faction === other).map((g) => g.city).join();
+  assert.strictEqual(before, after, '電腦不該移動真人勢力的武將');
+  assert(gold.length);
+  // 房主覆滅：遊戲不結束
+  for (const c of Object.values(s.cities)) if (c.owner === 'liu') c.owner = other;
+  s.factions.liu.alive = false;
+  s.over = null;
+  E.endTurn(s);
+  assert(!s.over || s.over.faction === other, '房主覆滅不該結束遊戲（除非已統一）');
+  // 有人統一
+  for (const c of Object.values(s.cities)) c.owner = other;
+  s.over = null;
+  E.endTurn(s);
+  assert(s.over && s.over.faction === other && s.over.result === 'lose');
 });
 
 test('親自出戰（3D）：單挑勝負照玩家打出的結果（duelForce），不擲骰；結果寫入戰報並影響兵力', () => {
@@ -1348,4 +1412,4 @@ test('事件背景：每個劇本事件（含抉擇後的演出）都有對應�
   assert(!missing.length, '沒有背景圖的事件：' + missing.join('、'));
 });
 
-console.log(`\n${passed} tests passed`);
+Promise.all(pendingTests).then(() => { if (!process.exitCode) console.log(`\n${passed} tests passed`); });

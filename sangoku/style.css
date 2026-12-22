@@ -1089,3 +1089,37 @@ body.mobile .win.battle .orders { margin-bottom: env(safe-area-inset-bottom); }
 .btn-3d { margin-right: 10px; padding: 3px 10px; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 5px; cursor: pointer; opacity: .85; font-size: 13px; }
 .battle .orders .o-duel3d { border-color: #c9a04a; background: linear-gradient(#fff8e6, #f6e3b4); }
 .battle .orders .o-duel3d b { color: #a3360f; }
+
+/* ---------- 多人連線、帳號、排行榜（js/online.js） ---------- */
+.mp-note { margin: 4px 0 10px; line-height: 1.6; }
+.mp-input { width: 100%; box-sizing: border-box; margin: 10px 0 4px; padding: 8px 10px; font-size: 18px; border: 1px solid #b89a63; border-radius: 6px; background: #fffaf0; color: #2a1d10; }
+.mp-win { max-height: 88vh; overflow-y: auto; }
+.mp-lobby { display: flex; flex-direction: column; gap: 10px; }
+.mp-code { display: flex; align-items: center; gap: 14px; }
+.mp-code small { color: #7a6a50; }
+.mp-code b { font-size: 34px; letter-spacing: 6px; color: #8c2a10; font-family: monospace; }
+.mp-players { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.mp-players li { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid #d8c49a; border-radius: 6px; background: #fffaf0; }
+.mp-players li.off { opacity: .55; }
+.mp-pick { margin-left: auto; color: #6a4a20; font-weight: bold; }
+.mp-dot { width: 9px; height: 9px; border-radius: 50%; background: #aaa; }
+.mp-dot.on { background: #3a9a4a; }
+.mp-choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.mp-choice { display: flex; flex-direction: column; align-items: flex-start; padding: 6px 10px; border: 2px solid var(--c); border-left-width: 8px; border-radius: 6px; background: #fffaf0; cursor: pointer; text-align: left; }
+.mp-choice.on { background: #f6e3b4; box-shadow: 0 0 0 2px #c9a04a inset; }
+.mp-choice:disabled { opacity: .4; cursor: not-allowed; }
+.mp-choice small { color: #7a6a50; }
+.mp-board { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+.mp-board th, .mp-board td { padding: 5px 8px; border-bottom: 1px solid #e2d3b0; text-align: left; }
+.mp-board tr.me td { background: #f6e3b4; font-weight: bold; }
+.mp-bar { position: fixed; top: 76px; right: 424px; z-index: 60; display: flex; gap: 10px; align-items: center; padding: 4px 12px; background: rgba(30, 20, 10, .85); color: #f1e3bd; border-radius: 16px; font-size: 13px; white-space: nowrap; pointer-events: none; }
+.mp-who { border-left: 4px solid var(--c); padding-left: 5px; }
+.mp-who small { margin-left: 4px; color: #e8c779; }
+.mp-warn { color: #ff9a7a; font-weight: bold; }
+body.mobile .mp-choices { grid-template-columns: repeat(2, 1fr); }
+body.mobile .mp-players { grid-template-columns: 1fr; }
+body.mobile .mp-bar { top: auto; right: auto; left: 50%; transform: translateX(-50%); bottom: 4px; font-size: 11px; max-width: 96vw; overflow: hidden; }
+body.mobile .mp-code { gap: 8px; flex-wrap: wrap; }
+body.mobile .mp-code small { white-space: nowrap; }
+body.mobile .mp-code b { font-size: 26px; letter-spacing: 3px; }
+body.mobile .mp-code button { white-space: nowrap; padding: 4px 10px; font-size: 14px; }

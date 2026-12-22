@@ -10,6 +10,16 @@ fs.mkdirSync(path.join(out, 'assets'), { recursive: true });
 let html = fs.readFileSync(path.join(src, 'index.html'), 'utf8');
 // js、css 加上 ?v=雜湊
 html = html.replace(/(src|href)="([\w.-]+\.(?:js|css))"/g, (_, attr, f) => { fs.copyFileSync(path.join(src, f), path.join(out, f)); return `${attr}="${f}?v=${hash(f)}"`; });
+// 線上對戰用三國的連線模組（js/netconfig.js、js/net.js）：複製過來，放在 duel.js 前面
+{
+  const js = path.join(src, '..', 'sangoku', 'js');
+  const tags = ['netconfig.js', 'net.js'].map((f) => {
+    const buf = fs.readFileSync(path.join(js, f));
+    fs.writeFileSync(path.join(out, f), buf);
+    return `<script src="${f}?v=${crypto.createHash('md5').update(buf).digest('hex').slice(0, 8)}"></script>`;
+  }).join('');
+  html = html.replace(/<script src="duel\.js/, tags + '<script src="duel.js');
+}
 // 素材：材質與立繪的網址也加上雜湊
 const assets = fs.readdirSync(path.join(src, 'assets'));
 for (const f of assets) fs.copyFileSync(path.join(src, 'assets', f), path.join(out, 'assets', f));

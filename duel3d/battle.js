@@ -138,6 +138,15 @@ function battle(hero=0,stage=0,hard=false,scale=300,mounted=false) {
    // 觀戰：傷害照三國算好的劇本（每回合只算一次，其餘的命中不扣血）
    if(s.script){const d=s.script.take(u);if(d==null)return;damage=d}
    if(u.duelist&&!duelHurt(s,u,heavy))return;
+   // 線上對戰：傷害送給對方扣血，這裡只演出被打中的樣子
+   if(u.remote){
+     const shown=duelNetHit(s,u,damage,heavy),ang=bearing(p,u);
+     u.flash=.095;u.flinch=heavy?.32:.21;u.lean=sin(ang-u.yaw);
+     s.chain++;s.peak=max(s.peak,s.chain);s.decay=2.6;
+     if(p.move?.type!=='ult')s.rage=min(100,s.rage+5);
+     event('hit',u,{damage:shown,heavy,rank:u.rank,angle:ang,y:u.lift+1.24});
+     return;
+   }
    const a=bearing(p,u);u.hp=max(0,u.hp-damage);u.flash=.095;
    const impulse=u.rank?force*.22:force;
    u.lean=sin(a-u.yaw+.63*u.id);
