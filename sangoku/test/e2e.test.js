@@ -940,7 +940,7 @@ test('帳號（#37）：登入後雲端存檔可在另一個分頁讀回；統�
   await ctx.close();
 });
 
-test('3D 觀戰／親自出戰（#36）：單挑時開啟 3D 一騎討場；觀戰劇本與三國一致；親自打的勝負算進戰局；載入失敗改回平面單挑', async (b, base) => {
+test('3D 單挑（#36）：「單挑」直接進 3D 親自操作，「交給電腦」改為 3D 觀戰；觀戰劇本與三國一致；親自打的勝負算進戰局；載入失敗改回平面單挑', async (b, base) => {
   for (const mode of ['ok', 'error', 'play']) {
     const { ctx, p } = await open(b, base, false);
     // 無頭瀏覽器沒有 WebGL 2：強制開啟，3D 場景用替身頁面（真正的 3D 由 duel3d/test 測）
@@ -969,11 +969,13 @@ test('3D 觀戰／親自出戰（#36）：單挑時開啟 3D 一騎討場；觀�
     await p.evaluate(() => { const S = TK.UI.state(); S.relations = {}; TK.Diplomacy.setState(S, 'cao', 'zhangxiu', 'war'); TK.UI.render(); });
     p.evaluate(() => { TK.UI.testBattle('許昌', '宛', ['曹操', '許褚'], 15600); });
     await p.waitForSelector('.orders:not(.hidden)', { timeout: 15000 });
-    assert(/3D 觀戰：開/.test(await p.innerText('.btn-3d')), '戰鬥畫面沒有 3D 觀戰開關');
+    assert(/3D 單挑：開/.test(await p.innerText('.btn-3d')), '戰鬥畫面沒有 3D 單挑開關');
     if (mode === 'play') {
-      assert(await p.$('.obtn.o-duel3d'), '沒有「親自出戰」按鈕');
+      // 單挑按鈕直接進 3D 親自操作（可以跑來跑去）；另有「單挑交給電腦」
+      assert(await p.$('.obtn.o-duel.o-duel3d'), '「單挑」沒有改成 3D 親自操作');
+      assert(await p.$('.obtn.o-duel-auto'), '沒有「單挑交給電腦」按鈕');
       await shot(p, '33-親自出戰按鈕');
-      await p.click('.obtn.o-duel3d');
+      await p.click('.obtn.o-duel');
       await p.waitForSelector('.duel3d iframe', { timeout: 5000 });
       await p.waitForSelector('.duel3d', { state: 'detached', timeout: 10000 });
       const q = asked[0];
@@ -981,7 +983,7 @@ test('3D 觀戰／親自出戰（#36）：單挑時開啟 3D 一騎討場；觀�
       // 玩家在 3D 輸了：戰報寫對方勝，不再播平面單挑
       await p.waitForFunction((foe) => document.querySelector('.win.battle').innerText.includes(foe + '勝'), q.get('b'), { timeout: 8000 });
       assert(!(await p.$('.duel:not(.hidden)')), '親自出戰後不該再播平面單挑');
-    } else await p.click('.obtn.o-duel');
+    } else await p.click('.obtn.o-duel-auto');
     if (mode === 'ok') {
       await p.waitForSelector('.duel3d iframe', { timeout: 5000 });
       await shot(p, '32-3D觀戰');

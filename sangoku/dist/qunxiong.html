@@ -10960,7 +10960,7 @@ function svg(g, color, mode, t) {
         class: 'btn-3d', title: '單挑時用 3D 場景演出（烽火三國）',
         onclick: (e) => { e.stopPropagation(); store(DUEL3D_KEY, duel3dOn() ? '0' : '1'); d3Btn.textContent = d3Label(); },
       }) : null;
-      const d3Label = () => `3D 觀戰：${duel3dOn() ? '開' : '關'}`;
+      const d3Label = () => `3D 單挑：${duel3dOn() ? '開' : '關'}`;
       if (d3Btn) d3Btn.textContent = d3Label();
       const roundLabel = h('span', { class: 'round-label' }, '整軍');
       const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${r.city || ''}攻防戰`, roundLabel), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl, duelEl,
@@ -11110,14 +11110,20 @@ function svg(g, color, mode, t) {
           h('div', { class: 'otitle' }, '請下令',
             offer ? h('span', { class: 'ochance' }, { fire: `　${offer.who}察覺風向有利，可以火攻！`, flood: `　${offer.who}見江水暴漲、敵軍屯於低地，可以決堤水攻！` }[offer.type] || `　${offer.who}發現一處隱蔽山谷，可以設伏！`) : null),
           ...(offerBtn ? [offerBtn] : []),
-          h('div', { class: 'obtns' }, ...opts.map((k) => h('button', {
-            class: 'obtn o-' + k, title: E.ORDERS[k].desc,
-            onclick: (e) => { e.stopPropagation(); runPhase(k); },
-          }, h('b', {}, h('kbd', {}, ['normal', 'assault', 'hold', 'scheme', 'duel', 'retreat'].indexOf(k) + 1), k === 'duel' ? `${E.ORDERS[k].label}（${live.ahero.name}）` : E.ORDERS[k].label), h('small', {}, E.ORDERS[k].desc))),
+          h('div', { class: 'obtns' }, ...opts.map((k) => {
+            // 單挑：桌機能用 3D 時直接進 3D 一騎討場自己操作（可以跑來跑去）；另有「交給電腦」照舊演出
+            const live3d = k === 'duel' && mySide();
+            const label = !live3d ? (k === 'duel' ? `${E.ORDERS[k].label}（${live.ahero.name}）` : E.ORDERS[k].label)
+              : `${E.ORDERS[k].label}（${(mySide() === 'a' ? live.ahero : live.dhero).name}）3D`;
+            return h('button', {
+              class: 'obtn o-' + k + (live3d ? ' o-duel3d' : ''), title: live3d ? '用 3D 親自操作武將單挑，打出的勝負算進戰局' : E.ORDERS[k].desc,
+              onclick: (e) => { e.stopPropagation(); if (live3d) playDuelLive(mySide()); else runPhase(k); },
+            }, h('b', {}, h('kbd', {}, ['normal', 'assault', 'hold', 'scheme', 'duel', 'retreat'].indexOf(k) + 1), label), h('small', {}, live3d ? '親自操作：跑來跑去自己打，勝負算進戰局' : E.ORDERS[k].desc));
+          }),
             ...(mySide() ? [h('button', {
-              class: 'obtn o-duel3d', title: '用 3D 親自操作武將單挑，打出的勝負算進戰局',
-              onclick: (e) => { e.stopPropagation(); playDuelLive(mySide()); },
-            }, h('b', {}, h('kbd', {}, 8), `親自出戰（${(mySide() === 'a' ? live.ahero : live.dhero).name}）`), h('small', {}, '3D 單挑：自己操作，勝負算進戰局'))] : [])),
+              class: 'obtn o-duel-auto', title: '照一般單挑由電腦決定勝負並演出',
+              onclick: (e) => { e.stopPropagation(); runPhase('duel'); },
+            }, h('b', {}, h('kbd', {}, 8), '單挑交給電腦'), h('small', {}, '不親自操作，看武將自己打'))] : [])),
           h('button', { class: 'oauto', onclick: (e) => { e.stopPropagation(); finish(); } }, '快轉 ▶▶（交給部將自動打完）'));
         orderBar.classList.remove('hidden');
         box.scrollTop = 0;
@@ -11225,7 +11231,8 @@ function svg(g, color, mode, t) {
         if (awaiting) {
           const keys = { 1: 'normal', 2: 'assault', 3: 'hold', 4: 'scheme', 5: 'duel', 6: 'retreat' };
           if (e.key === '7' && offer) { runPhase(offer.type); return true; }
-          if (e.key === '8' && mySide()) { playDuelLive(mySide()); return true; }
+          if (e.key === '5' && mySide()) { playDuelLive(mySide()); return true; }
+          if (e.key === '8' && mySide()) { runPhase('duel'); return true; }
           if (keys[e.key] && (keys[e.key] !== 'duel' || (live.round === 0 && live.canDuel))) { runPhase(keys[e.key]); return true; }
           if (e.key === 'Enter' || e.key === ' ') { runPhase('normal'); return true; }
           return false;
