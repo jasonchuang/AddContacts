@@ -128,8 +128,17 @@
     if (cmd.item && !item) return { ok: false, msg: '這件寶物不在我方手上' };
     const p = chance(s, fid, target, cmd.action, g, item);
     if (p <= 0) return { ok: false, msg: `目前無法${a.label}` };
+    // 多人連線（#43）：對方是另一位真人時不擲骰——勸降不行；同盟、停戰要等對方下個月初答覆
+    const asking = s.mp && E().isHuman(s, target) && ['alliance', 'truce', 'surrender'].includes(cmd.action);
+    if (asking && cmd.action === 'surrender') return { ok: false, msg: `${E().factionName(s, target)}由其他玩家操作，不能勸降` };
+    if (asking && (s.pending || []).some((x) => x.from === fid && x.to === target)) return { ok: false, msg: '使者已經派出，正在等待對方答覆' };
     city.gold -= a.cost;
     g.acted = true;
+    if (asking) {
+      s.pending = s.pending || [];
+      s.pending.push({ type: 'proposal', from: fid, to: target, kind: cmd.action, item, at: s.year * 12 + s.month });
+      return { ok: true, asked: true, msg: `${g.name}出使${E().factionName(s, target)}提議${a.label}，對方下個月初會答覆。` };
+    }
     const fname = E().factionName(s, fid), tname = E().factionName(s, target);
     const r = rel(s, fid, target);
     if (cmd.action === 'gift') {
@@ -191,7 +200,7 @@
     }
   }
 
-  // 電腦勢力的外交判斷；對玩家的提案放入 s.pending
+  // 電腦勢力的外交判斷；對玩家（多人連線時是每一位真人）的提案放入 s.pending，to＝要答覆的勢力
   function aiConsider(s, fid) {
     const myP = power(s, fid);
     for (const f of Object.values(s.factions)) {
@@ -204,9 +213,9 @@
         if (atWarWith(s, fid).some((e) => stateOf(s, other, e) === 'war' && power(s, e) > myP)) kind = 'alliance';
       }
       if (!kind) continue;
-      if (other === s.player) {
+      if (E().isHuman(s, other)) {
         s.pending = s.pending || [];
-        if (!s.pending.some((p) => p.from === fid)) s.pending.push({ type: 'proposal', from: fid, kind });
+        if (!s.pending.some((p) => p.from === fid && (p.to || s.player) === other)) s.pending.push({ type: 'proposal', from: fid, to: other, kind, at: s.year * 12 + s.month });
       } else if (E().rand(s) < 0.5) {
         setState(s, fid, other, kind, kind === 'truce' ? 12 : 0);
         E().addLog(s, `${E().factionName(s, fid)}與${E().factionName(s, other)}${kind === 'alliance' ? '締結同盟' : '停戰'}。`, 'info', [fid, other]);
@@ -214,19 +223,38 @@
     }
   }
 
+  // 要由這個勢力答覆的提案（舊存檔沒有 to，視為給玩家）
+  function proposalsFor(s, fid) { return (s.pending || []).filter((p) => (p.to || s.player) === fid); }
+  // 換月開始時清掉過期沒答覆的提案（at＝提出的月份；沒有 at 的舊資料保留）
+  function dropStale(s) {
+    if (s.pending) s.pending = s.pending.filter((p) => p.at === undefined || p.at >= s.year * 12 + s.month);
+  }
+  // 指令 {type:'respond', from, accept}：答覆提案
+  function answer(s, fid, cmd) {
+    const p = proposalsFor(s, fid).find((x) => x.from === cmd.from);
+    if (!p) return { ok: false, msg: '這個提議已經過期了' };
+    s.pending = s.pending.filter((x) => x !== p);
+    return { ok: true, msg: respond(s, p, !!cmd.accept) || '提議的勢力已經滅亡了' };
+  }
+
   function respond(s, p, accept) {
-    const fid = p.from;
+    const fid = p.from, me = p.to || s.player;
     if (!s.factions[fid] || !s.factions[fid].alive) return '';
     const label = p.kind === 'alliance' ? '同盟' : '停戰';
     if (accept) {
-      setState(s, fid, s.player, p.kind, p.kind === 'truce' ? 12 : 0);
+      setState(s, fid, me, p.kind, p.kind === 'truce' ? 12 : 0);
+      // 附上的寶物：成立時才送出（這段期間可能已經易主）
+      const lord = s.generals[s.factions[me].ruler];
+      if (p.item && lord && lord.status === 'active' && offerable(s, fid, p.item)) TK.Treasures.give(s, p.item, lord);
       const msg = `接受了${E().factionName(s, fid)}的${label}提議。`;
-      E().addLog(s, msg, 'major', [fid, s.player]);
+      // 記錄：提議的一方也看得到結果
+      E().addLog(s, s.mp ? `${E().factionName(s, me)}${msg}` : msg, 'major', [fid, me]);
       return msg;
     }
-    rel(s, fid, s.player).rel -= 10;
+    rel(s, fid, me).rel -= 10;
+    if (s.mp) E().addLog(s, `${E().factionName(s, me)}拒絕了${E().factionName(s, fid)}的${label}提議。`, 'major', [fid, me]);
     return `拒絕了${E().factionName(s, fid)}的${label}提議。`;
   }
 
-  TK.Diplomacy = { STATE_LABEL, ACTIONS, giftGain, rel, setState, stateOf, canAttack, onAttack, chance, exec, absorb, monthTick, aiConsider, respond, power, atWarWith };
+  TK.Diplomacy = { STATE_LABEL, ACTIONS, giftGain, rel, setState, stateOf, canAttack, onAttack, chance, exec, absorb, monthTick, aiConsider, respond, answer, proposalsFor, dropStale, power, atWarWith };
 })(globalThis.TK = globalThis.TK || {});

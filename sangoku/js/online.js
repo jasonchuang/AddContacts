@@ -26,10 +26,11 @@
   function init() {
     K = TK.UI.kit;
     const hk = TK.UI.hooks;
-    Net.resume().then((u) => { if (u) { me = u; if (!state()) K.showTitle(); } }).catch(() => {});
+    const resumed = Net.resume().then((u) => { if (u) { me = u; if (!state() && !room) K.showTitle(); } }).catch(() => {});
     hk.titleItems = titleItems;
     hk.slotItems = slotItems;
     hk.over = onOver;
+    hk.leave = () => { if (room) leaveRoom(false); }; // 回標題、讀檔：離開房間（房號留著，可再回來）
     // 多人連線：非房主的指令送給房主；房主自己執行後廣播
     hk.exec = (fid, cmd) => {
       if (!room || !room.playing) return null;
@@ -43,7 +44,8 @@
     if (!state() && title && !title.classList.contains('hidden')) K.showTitle();
     // 網址帶 ?room=房號：登入後直接加入
     const q = new URLSearchParams(location.search).get('room');
-    if (q) setTimeout(() => needLogin(() => joinRoom(q.toUpperCase())), 600);
+    // 等恢復登入的結果出來再決定要不要請人登入
+    if (q) Promise.all([resumed, new Promise((ok) => setTimeout(ok, 600))]).then(() => needLogin(() => joinRoom(q.toUpperCase())));
   }
 
   // ---------- 標題畫面 ----------
@@ -59,6 +61,8 @@
   function needLogin(then) { if (me) then(); else loginMenu(then); }
   function loginMenu(then) {
     const local = Net.mode() === 'local';
+    // 先載入連線套件：按下登入時才能馬上開視窗（等太久瀏覽器會當成彈出廣告擋掉）
+    if (!local) Net.ready().catch(() => {});
     // 線上：只用 Google 帳號登入（存檔與紀錄跟著帳號走）；本機測試模式：輸入名字區分玩家
     const items = local
       ? [{
@@ -68,7 +72,7 @@
       : [{ label: 'Google 帳號登入', hint: '存檔與紀錄跟著帳號走', act: () => doLogin('google', null, then) }];
     const note = local
       ? '目前是「本機測試模式」：資料只存在這個瀏覽器。開兩個分頁、用不同名字登入，就能自己測試多人房間。'
-      : '用 Google 帳號登入後，可以雲端存檔、上排行榜、開多人房間。房間與排行榜上顯示你的 Google 名稱。';
+      : '用 Google 帳號登入後，可以雲端存檔、上排行榜、開多人房間。第一次登入時請取一個暱稱，房間與排行榜只顯示暱稱，不顯示 Google 帳號的名字。';
     K.menuWin('登入', items, null, { center: true, width: 540, shade: true, info: K.h('div', { class: 'dim mp-note' }, note) });
   }
   async function doLogin(kind, name, then) {
@@ -76,6 +80,7 @@
       me = await Net.signIn(kind, name);
       lsSet('tknet.name', me.name);
       K.closeAll();
+      if (me.fresh) await rename('歡迎！取一個暱稱', '房間與排行榜上會公開顯示，不要用真實姓名');
       K.toast(`歡迎，${me.name}`);
       if (!state()) K.showTitle();
       if (then) then();
@@ -99,9 +104,16 @@
     if (/PERMISSION_DENIED|permission/i.test(c)) return '資料庫拒絕寫入。請到 Firebase 主控台 → Realtime Database → 規則，貼上 sangoku/firebase/database.rules.json 的內容並按「發布」';
     return e.message || c;
   }
+  // 改暱稱：取消就沿用原本的
+  async function rename(title, label) {
+    const nm = await ask(title, label, me.name);
+    if (!nm || nm === me.name) return;
+    try { me = await Net.rename(nm); } catch (e) { K.SND.error(); K.toast('改暱稱失敗：' + e.message); }
+  }
   function accountMenu() {
     if (!me) { loginMenu(null); return; }
     K.menuWin(`帳號：${me.name}`, [
+      { label: '改暱稱', hint: '房間與排行榜上顯示的名字', act: async () => { await rename('改暱稱', '新的暱稱（之後的紀錄與房間使用）'); K.closeAll(); K.showTitle(); } },
       { label: '登出', act: async () => { await Net.signOut(); me = null; K.closeAll(); K.showTitle(); } },
     ], null, { center: true, width: 460, shade: true, info: K.h('div', { class: 'dim mp-note' }, `${Net.modeLabel()}・${me.kind === 'google' ? 'Google 帳號' : '本機測試'}`) });
   }
@@ -132,14 +144,14 @@
   }
   async function showBoard(sc) {
     let rows = [];
-    try { rows = Object.values((await Net.get('boards/' + sc.id)) || {}); } catch (e) { K.toast('讀取失敗：' + e.message); return; }
+    try { rows = Object.entries((await Net.get('boards/' + sc.id)) || {}).map(([k, r]) => Object.assign({ mine: !!me && k.startsWith(me.uid + '_') }, r)); } catch (e) { K.toast('讀取失敗：' + e.message); return; }
     rows.sort((a, b) => a.months - b.months || a.at - b.at);
     rows = rows.slice(0, NT().boardSize);
     const diffLabel = (k) => (E.DIFFICULTY[k] || E.DIFFICULTY.normal).label;
     const body = rows.length
       ? K.h('table', { class: 'mp-board' },
         K.h('tr', {}, ...['名次', '玩家', '勢力', '統一花費', '評價', '難易度'].map((t) => K.h('th', {}, t))),
-        ...rows.map((r, i) => K.h('tr', { class: me && r.name === me.name ? 'me' : '' },
+        ...rows.map((r, i) => K.h('tr', { class: r.mine ? 'me' : '' },
           K.h('td', {}, String(i + 1)), K.h('td', {}, r.name), K.h('td', {}, r.fname), K.h('td', {}, yy(r.months)), K.h('td', {}, r.grade), K.h('td', {}, diffLabel(r.difficulty)))))
       : K.h('div', { class: 'dim mp-note' }, '還沒有人統一這個劇本。登入後統一天下，就會登上排行榜！');
     K.menuWin(`排行榜：${sc.year} ${sc.title}`, [{ label: '返回', act: () => K.popWin() }], null, { center: true, width: 680, shade: true, info: body });
@@ -181,7 +193,8 @@
       if (!v) { K.toast('雲端還沒有存檔。'); return; }
       const d = JSON.parse(v.data);
       if (!d || d.version !== 1) throw new Error('存檔格式不對');
-      K.setState(d);
+      if (room) leaveRoom(false);
+      K.setState(K.toSolo(d));
       K.enterGame();
       K.say(null, `從雲端讀取了 ${E.dateStr(d)} 的記錄。`);
     } catch (e) { K.SND.error(); K.toast('雲端讀檔失敗：' + e.message); }
@@ -262,6 +275,7 @@
     // 房主解散或我被移出
     if (room.info.status === 'lobby' && room.players && Object.keys(room.players).length && !room.players[me.uid]) { leaveRoom(true); K.toast('你已離開房間'); return; }
     if (room.info.status === 'lobby') { room.playing = false; renderLobby(); return; }
+    if (!room.players[me.uid]) return; // 玩家名單還沒讀到：先不開始，不然不知道自己是哪個勢力
     if (room.info.kind === 'duel') { duelChange(); return; }
     if (!room.playing) startPlaying();
     renderBar();
@@ -346,6 +360,7 @@
         K.setState(S);
         K.closeAll();
         K.enterGame();
+        welcome(S);
         room.offs.push(Net.on(`${base}/cmds`, (cmds) => { for (const [k, c] of Object.entries(cmds || {})) hostCmd(k, c); }));
         const t = setInterval(() => publish(), 1500);
         room.offs.push(() => clearInterval(t));
@@ -357,7 +372,7 @@
     } else {
       room.entered = false;
       room.offs.push(Net.on(`${base}/state`, (st) => applyState(st)));
-      const t = setInterval(() => { if (room && room.queued && !K.busy()) { const q = room.queued; room.queued = null; room.rev = 0; applyState(q); } }, 400);
+      const t = setInterval(() => { if (room && room.queued && !K.busy()) { const q = room.queued; room.queued = null; applyState(q); } }, 400);
       room.offs.push(() => clearInterval(t));
     }
   }
@@ -368,8 +383,9 @@
     const data = JSON.stringify(S);
     if (!force && data === room.sent) return;
     room.sent = data;
-    room.rev = Math.max(room.rev || 0, Date.now());
-    await Net.set(`rooms/${room.code}/state`, { rev: room.rev, data, by: me.uid });
+    room.rev = Math.max((room.rev || 0) + 1, Date.now()); // 一定比上一次大，非房主才不會漏掉
+    try { await Net.set(`rooms/${room.code}/state`, { rev: room.rev, data, by: me.uid }); }
+    catch (e) { console.error(e); if (room) room.sent = null; } // 沒送成功：下次定時再送
   }
   // 房主：執行非房主送來的指令
   function hostCmd(key, c) {
@@ -420,9 +436,10 @@
     const S = JSON.parse(st.data);
     const prev = state();
     S.player = room.fid;
+    S.stats = (S.mp.stats || {})[room.fid] || { startYear: S.stats && S.stats.startYear, startMonth: S.stats && S.stats.startMonth }; // 自己的戰績
     if (S.over) S.over.result = S.over.faction === room.fid ? 'win' : 'lose';
     K.setState(S);
-    if (!room.entered) { room.entered = true; K.closeAll(); K.enterGame(); renderBar(); return; }
+    if (!room.entered) { room.entered = true; K.closeAll(); K.enterGame(); renderBar(); welcome(S); return; }
     K.render();
     renderBar();
     // 換月：演出與自己有關的戰鬥
@@ -433,12 +450,21 @@
         await K.banner();
         const mine = (news && news.key === monthKey(S) && news.battles && news.battles[room.fid]) || [];
         for (const r of mine.slice(0, 3)) await K.playBattle(unpack(r));
+        if (mine.length > 3) K.say(null, `另有 ${mine.length - 3} 場戰事，詳見記錄。`);
+        if (room && !S.over) await K.proposals(); // 使者來訪：由本人決定
       } catch (e) { console.error(e); }
       K.setBusy(false);
+      if (!room) return;
       K.render();
     }
     if (S.over) K.checkOver();
     playQueued();
+  }
+  // 進入多人局：說明怎麼換月；有還沒答覆的使者就接著問
+  function welcome(S) {
+    const f = S.factions[room.fid];
+    K.say(f && S.generals[f.ruler], '多人對戰開始！各自下完指令後按「結束本月」，所有人都按了才會進入下個月。');
+    if (TK.Diplomacy.proposalsFor(S, room.fid).length) K.proposals();
   }
   async function playQueued() {
     if (!room || !room.battles || !room.battles.length || K.busy()) return;

@@ -293,12 +293,20 @@
     return 0;
   }
 
-  // ---------- 戰績（只記玩家）----------
-  function stat(s, fid, key, n) {
-    if (!s.player || fid !== s.player) return;
-    if (!s.stats) s.stats = { startYear: s.year, startMonth: s.month, peakCities: 0, partial: true };
-    s.stats[key] = (s.stats[key] || 0) + (n === undefined ? 1 : n);
+  // ---------- 戰績（只記玩家；多人連線時其他真人記在 s.mp.stats）----------
+  function statBox(s, fid) {
+    if (!s.player || !fid) return null;
+    if (fid === s.player) return s.stats || (s.stats = { startYear: s.year, startMonth: s.month, peakCities: 0, partial: true });
+    if (!s.mp || !(s.mp.humans || []).includes(fid)) return null;
+    const all = s.mp.stats || (s.mp.stats = {}), own = s.stats || {};
+    return all[fid] || (all[fid] = { startYear: own.startYear || s.year, startMonth: own.startMonth || s.month, peakCities: 0 });
   }
+  function stat(s, fid, key, n) {
+    const box = statBox(s, fid);
+    if (box) box[key] = (box[key] || 0) + (n === undefined ? 1 : n);
+  }
+  // 這一局由真人玩的勢力（單機只有玩家；多人連線含暫時離線的人）
+  function playersOf(s) { return s.mp ? [...new Set([s.player, ...(s.mp.humans || [])])].filter(Boolean) : s.player ? [s.player] : []; }
   // 結局報告：經過時間、戰績、評價（統一越快越高；困難加一級、容易減一級）
   function report(s) {
     const st = s.stats || {}, R = T.record;
@@ -348,6 +356,7 @@
     if (s.over) return fail('遊戲已結束');
     ensure(s);
     if (cmd.type === 'diplo') return TK.Diplomacy.exec(s, fid, cmd);
+    if (cmd.type === 'respond') return TK.Diplomacy.answer(s, fid, cmd);
     // 霸業：晉爵（在都城）、遷都（遷到 cmd.city）
     // 天子：勅命、迎奉
     if (cmd.type === 'edict' || cmd.type === 'welcome') {
@@ -847,8 +856,8 @@
     // 勝方士氣大振，敗方軍心動搖
     if (d.winner === 'a') D.troops = Math.round(D.troops * (1 - T.duel.moraleLoss));
     else A.troops = Math.round(A.troops * (1 - T.duel.moraleLoss));
-    if (ahero.faction === s.player) stat(s, s.player, d.winner === 'a' ? 'duelWin' : 'duelLose');
-    else if (dhero.faction === s.player) stat(s, s.player, d.winner === 'd' ? 'duelWin' : 'duelLose');
+    stat(s, ahero.faction, d.winner === 'a' ? 'duelWin' : 'duelLose');
+    stat(s, dhero.faction, d.winner === 'd' ? 'duelWin' : 'duelLose');
     ctx.frames.push({ a: A.troops, d: D.troops, ev: `${ahero.name} 對 ${dhero.name}，${winner.name}勝！${gearText}`, kind: 'duel', duel: [ahero.name, dhero.name], winner: d.winner, bouts: d.bouts, manual: !!d.manual });
   }
 
@@ -990,8 +999,8 @@
       atk: { faction: atk.faction, name: aName, commander: ctx.aCmd, generals: atk.generals.map((g) => g.name), troops: ctx.A0, units: ctx.aUnits },
       def: { faction: ctx.defOwner, name: ctx.dName, commander: ctx.dCmd, generals: ctx.defGens.map((g) => g.name), troops: ctx.D0, units: ctx.dUnits },
     };
-    if (atk.faction === s.player) { stat(s, s.player, result === 'win' ? 'atkWin' : 'atkLose'); stat(s, s.player, 'kills', ctx.D0 - D.troops); }
-    else if (ctx.defOwner && ctx.defOwner === s.player) { stat(s, s.player, result === 'win' ? 'defLose' : 'defWin'); stat(s, s.player, 'kills', ctx.A0 - A.troops); }
+    stat(s, atk.faction, result === 'win' ? 'atkWin' : 'atkLose'); stat(s, atk.faction, 'kills', ctx.D0 - D.troops);
+    if (ctx.defOwner) { stat(s, ctx.defOwner, result === 'win' ? 'defLose' : 'defWin'); stat(s, ctx.defOwner, 'kills', ctx.A0 - A.troops); }
     if (TK.Engine && typeof TK.Engine.onBattle === 'function') TK.Engine.onBattle(res);
     return res;
   }
@@ -1070,13 +1079,20 @@
     return `。聽說${f.name}${f.hidden ? '隱居' : '流落'}在${c.name}${c.owner ? `（${factionName(s, c.owner)}境內）` : ''}`;
   }
   // 弱勢翻盤：玩家只剩少數城時，在野名將偶爾慕名來投（#21）
+  // 多人連線：每位真人各自判定；演出只給這台的玩家看，其他人看記錄
   function underdogTick(s) {
-    const U = T.underdog, fid = s.player;
+    const fired = [];
+    for (const fid of playersOf(s)) { const ev = underdogFor(s, fid); if (fid === s.player) fired.push(...ev); }
+    return fired;
+  }
+  function underdogFor(s, fid) {
+    const U = T.underdog;
     if (!fid || !s.factions[fid] || !s.factions[fid].alive) return [];
     const mine = citiesOf(s, fid);
     if (!mine.length || mine.length > U.maxCities) return [];
     const now = s.year * 12 + s.month;
-    if (s.underdogAt && now - s.underdogAt < U.cooldown) return [];
+    const last = fid === s.player ? s.underdogAt : (s.mp.underdogAt || {})[fid];
+    if (last && now - last < U.cooldown) return [];
     if (rand(s) >= U.chance) return [];
     const f = Object.values(s.generals).filter((x) => x.status === 'free' && !x.ruler)
       .sort((a, b) => (b.lead + b.war + b.int + b.pol) - (a.lead + a.war + a.int + a.pol))[0];
@@ -1086,7 +1102,7 @@
     const was = s.cities[f.city] ? s.cities[f.city].name : '各地';
     joinFaction(f, fid, U.loyalty);
     Object.assign(f, { city: dest.id, hidden: false });
-    s.underdogAt = now;
+    if (fid === s.player) s.underdogAt = now; else (s.mp.underdogAt = s.mp.underdogAt || {})[fid] = now;
     addLog(s, `${f.name}從${was}慕名來投${factionName(s, fid)}！`, 'major', [fid]);
     return [{ id: 'rand_underdog', art: 'heroes', title: '慕名來投', scene: 'palace', local: true,
       lines: [['', `${f.name}聽說${factionName(s, fid)}以寡敵眾、仍不屈服，從${was}前來投奔。`], [f.name, '願效犬馬之勞，與主公共度難關！'], ['', `${f.name}加入了我軍，駐守${dest.name}。`]] }];
@@ -1187,8 +1203,9 @@
   function endTurn(s) {
     if (s.over) return [];
     ensure(s);
-    // 玩家委任的城：太守先代為處理本月內政
-    if (s.player && s.factions[s.player] && s.factions[s.player].alive && TK.AI.delegate) TK.AI.delegate(s, s.player);
+    if (TK.Diplomacy) TK.Diplomacy.dropStale(s);
+    // 玩家（多人連線時是每一位真人）委任的城：太守先代為處理本月內政
+    for (const id of Object.keys(s.factions)) if (isHuman(s, id) && s.factions[id].alive && TK.AI.delegate) TK.AI.delegate(s, id);
     const order = Object.keys(s.factions).filter((id) => !isHuman(s, id) && s.factions[id].alive);
     // 打亂 AI 順序
     for (let i = order.length - 1; i > 0; i--) {
@@ -1230,7 +1247,10 @@
   }
 
   function monthEnd(s) {
-    if (s.player && s.stats) s.stats.peakCities = Math.max(s.stats.peakCities || 0, citiesOf(s, s.player).length);
+    for (const fid of playersOf(s)) {
+      const box = fid === s.player ? s.stats : statBox(s, fid);
+      if (box) box.peakCities = Math.max(box.peakCities || 0, citiesOf(s, fid).length);
+    }
     for (const fid of Object.keys(s.factions)) aiSettleRulers(s, fid);
     loyaltyTick(s);
     if (TK.Treasures) { TK.Treasures.tidy(s); TK.Treasures.rumor(s); }
@@ -1247,7 +1267,7 @@
       if (s.month === 7) {
         const harvest = Math.round(c.farm * T.economy.harvestPerFarm * ord * (s.harvest_mult || 1) * incomeMult(s, c.owner));
         c.food += harvest;
-        if (c.owner === s.player) addLog(s, `${c.name}秋收，得糧 ${harvest}`, 'info', [c.owner]);
+        if (isHuman(s, c.owner)) addLog(s, `${c.name}秋收，得糧 ${harvest}`, 'info', [c.owner]);
       }
       // 軍餉：每 250 兵每月 1 金，付不出時部分士兵逃散
       const pay = upkeep(c);
@@ -1316,7 +1336,7 @@
   }
 
   TK.Engine = {
-    duel, duelPower, isHuman,
+    duel, duelPower, isHuman, playersOf,
     destroyFaction, DIFFICULTY, diff, tradeQuote, stat, report, skillOf, skillDesc, skillDescOf, sideSkills, terrainOf, tacticChance, tacticHit, battleOffer, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
     MAX, DEV, newGame, reinforcePlan, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, poachChance, poachCost, freeHint, underdogTick, feastCost, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,

@@ -109,7 +109,13 @@ function assert(c, msg) { if (!c) throw new Error(msg); }
 
 // ---------- 測試 ----------
 const tests = [];
-const test = (name, fn) => { if (!process.env.ONLY || name.includes(process.env.ONLY)) tests.push({ name, fn }); };
+const only = (process.env.ONLY || '').split(',').filter(Boolean); // 逗號分隔：只跑名稱含其中一個的
+const [shard, shards] = (process.env.SHARD || '1/1').split('/').map(Number); // SHARD=2/4：分四組同時跑時的第二組
+let seen = 0;
+const test = (name, fn) => {
+  if (only.length && !only.some((x) => name.includes(x))) return;
+  if (seen++ % shards === shard - 1) tests.push({ name, fn });
+};
 
 test('開新局：標題畫面不下載頭像，開局後可以下指令，沒有 JS 錯誤', async (b, base) => {
   const { ctx, p } = await open(b, base);
@@ -862,6 +868,60 @@ test('多人連線（#37 #38 #39）：建房、輸入房號加入、各選勢力
   }
   const ma = await A.evaluate(() => TK.UI.state().month), mb = await B.evaluate(() => TK.UI.state().month);
   assert(ma !== sa.m && ma === mb, `換月不同步：${sa.m} → 甲 ${ma}、乙 ${mb}`);
+  assert(!A.errors.length && !B.errors.length, A.errors.concat(B.errors).join('\n'));
+  await ctx.close();
+});
+
+test('多人連線（#43）：對方同意才結盟；非房主派使者不會先顯示結果；回標題後離開房間，單機照常換月，也能再回房間', async (b, base) => {
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
+  const A = await mpPage(ctx, base), B = await mpPage(ctx, base);
+  await mpLogin(A, '甲');
+  await A.click('#layer li:has-text("建立房間")');
+  await A.click('#layer li:has-text("群雄割據")');
+  await A.waitForSelector('.mp-code b');
+  const code = await A.innerText('.mp-code b');
+  await mpLogin(B, '乙');
+  await B.click('#layer li:has-text("輸入房號加入")');
+  await B.fill('.mp-input', code);
+  await B.click('.mp-ask button:has-text("確定")');
+  await A.waitForFunction(() => document.querySelectorAll('.mp-players li').length === 2);
+  await A.click('.mp-choice:has-text("曹操軍")');
+  await B.waitForSelector('.mp-choice:has-text("曹操軍")[disabled]');
+  await B.click('.mp-choice:has-text("劉備軍")');
+  await A.click('.mp-start:not([disabled])');
+  const ready = async (p) => { await p.waitForSelector('#cmd-win li', { timeout: 10000 }); await pressUntil(p, async () => !!(await p.$('#cmd-win li:has-text("開墾"):not(.off)')) && !(await p.$('.scene')), 15000); };
+  await Promise.all([ready(A), ready(B)]);
+  const box = await B.evaluate(() => { const r = document.querySelector('.mp-bar').getBoundingClientRect(); return [r.top, r.left, r.right]; });
+  assert(box[0] > 100 && box[2] < 866, '房間狀態列蓋到圖例或面板：' + box);
+  // 乙向甲提議同盟：先只說已送出，甲下個月初同意後才成立
+  const state = (p) => p.evaluate(() => TK.Diplomacy.stateOf(TK.UI.state(), 'liu', 'cao'));
+  const sentMsg = await B.evaluate(() => { const S = TK.UI.state(); const g = Object.values(S.generals).find((x) => x.faction === 'liu' && x.status === 'active'); return TK.UI.hooks.exec('liu', { type: 'diplo', action: 'alliance', target: 'cao', general: g.id }); });
+  assert(sentMsg.pending, '非房主的指令應該等房主回覆');
+  await A.waitForFunction(() => (TK.UI.state().pending || []).some((x) => x.from === 'liu' && x.to === 'cao'), null, { timeout: 8000 });
+  assert((await state(A)) !== 'alliance', '還沒答覆就結盟了');
+  await A.click('#status .endturn');
+  await B.click('#status .endturn');
+  const envoy = '#layer h3:has-text("劉備軍派使者前來")'; // 前面可能有劇情，先按過去
+  for (let i = 0; i < 150 && !(await A.$(envoy)); i++) { if (await A.$('.scene')) await A.keyboard.press('Enter'); await A.waitForTimeout(150); }
+  await A.waitForSelector(envoy, { timeout: 5000 });
+  await A.click('#layer li:has-text("接受")');
+  await B.waitForFunction(() => TK.Diplomacy.stateOf(TK.UI.state(), 'liu', 'cao') === 'alliance', null, { timeout: 15000 });
+  // 乙回標題 → 開單機：離開房間、照常換月、不蓋掉房間
+  await ready(B);
+  await B.click('#status button:has-text("標題")');
+  await B.click('#layer li:has-text("是")');
+  await B.waitForSelector('.title-menu li:has-text("新遊戲")');
+  assert(!(await B.evaluate(() => TK.Online.room())) && !(await B.$('.mp-bar')), '回標題後還在房間裡');
+  await newGame(B, '孫堅軍');
+  const m0 = await B.evaluate(() => TK.UI.state().month);
+  await B.click('#status .endturn');
+  await B.waitForFunction((m) => TK.UI.state().month !== m, m0, { timeout: 10000 });
+  // 再從標題回到房間
+  await B.reload();
+  await B.waitForSelector('.title-menu li:has-text("乙")');
+  await B.click('.title-menu li:has-text("多人連線")');
+  await B.click('#layer li:has-text("回到房間")');
+  await B.waitForFunction(() => TK.UI.state() && TK.UI.state().mp && TK.UI.state().player === 'liu', null, { timeout: 10000 });
   assert(!A.errors.length && !B.errors.length, A.errors.concat(B.errors).join('\n'));
   await ctx.close();
 });

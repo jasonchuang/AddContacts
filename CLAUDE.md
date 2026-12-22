@@ -35,6 +35,7 @@ node sangoku/test/e2e.test.js             # 畫面測試（Playwright），測�
   使用者說「發布」或「上線」後，才執行 `node sangoku/build.js --release` 更新正式版 `docs/index.html`，然後 commit、push。
 
 - 改畫面時用 Playwright（已安裝 Chromium）截圖確認，桌機與手機寬度（`body.mobile`）都要看。
+- 畫面測試可分組同時跑：`SHARD=1/3`、`2/3`、`3/3` 各開一個；`ONLY=名稱片段`（逗號分隔）只跑部分。
 - 新增 js 檔要同時加到 `sangoku/index.html`、`test/engine.test.js`、`tools/playtest.js`（若不碰 DOM）。
 - 只推到被指定的分支；不要自己開 PR。
 

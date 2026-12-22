@@ -387,6 +387,49 @@ test('多人連線：真人勢力不由電腦行動；有人統一才結束（�
   assert(s.over && s.over.faction === other && s.over.result === 'lose');
 });
 
+test('多人連線（#43）：真人之間同盟要對方同意、不能勸降；電腦對非房主的提議由本人決定；過期作廢', () => {
+  const s = E.newGame('liu', 9, 'free');
+  const D = TK.Diplomacy;
+  s.mp = { code: 'TEST02', humans: ['liu', 'cao'] }; s.humans = ['liu', 'cao'];
+  const envoy = (fid) => { const g = Object.values(s.generals).find((x) => x.faction === fid && x.status === 'active' && !x.acted); s.cities[g.city].gold = 5000; return g.id; };
+  const no = E.exec(s, 'liu', { type: 'diplo', action: 'surrender', target: 'cao', general: envoy('liu') });
+  assert(!no.ok && s.factions.cao.alive, '不能勸降真人');
+  const r = E.exec(s, 'liu', { type: 'diplo', action: 'alliance', target: 'cao', general: envoy('liu') });
+  assert(r.ok && r.asked, r.msg);
+  assert.notStrictEqual(D.stateOf(s, 'liu', 'cao'), 'alliance', '對方答覆前不能成立');
+  assert(!E.exec(s, 'liu', { type: 'diplo', action: 'alliance', target: 'cao', general: envoy('liu') }).ok, '等待答覆時不能重複派使者');
+  assert.strictEqual(D.proposalsFor(s, 'cao').length, 1);
+  assert(!E.exec(s, 'liu', { type: 'respond', from: 'cao', accept: true }).ok, '不能替對方答覆');
+  E.endTurn(s); // 下個月初仍在等答覆
+  assert.strictEqual(D.proposalsFor(s, 'cao').filter((p) => p.from === 'liu').length, 1);
+  assert(E.exec(s, 'cao', { type: 'respond', from: 'liu', accept: true }).ok);
+  assert.strictEqual(D.stateOf(s, 'liu', 'cao'), 'alliance');
+  // 沒答覆的提議：再過一個月作廢
+  s.pending = [{ type: 'proposal', from: 'yuans', to: 'cao', kind: 'truce', at: s.year * 12 + s.month }];
+  E.endTurn(s); D.dropStale(s);
+  assert(!D.proposalsFor(s, 'cao').some((p) => p.at < s.year * 12 + s.month), '過期的提議要清掉');
+});
+
+test('多人連線（#43）：委任、戰績對每位真人都有效；包圍網針對最強的真人且不強迫其他真人加入', () => {
+  const s = E.newGame('liu', 10, 'free');
+  s.mp = { code: 'TEST03', humans: ['liu', 'cao'] }; s.humans = ['liu', 'cao'];
+  const city = E.citiesOf(s, 'cao')[0];
+  city.delegate = true; city.gold = 5000;
+  let acted = false; const ex = E.exec;
+  const before = JSON.stringify([city.farm, city.commerce, city.defense, city.order, city.train, city.troops]);
+  E.endTurn(s);
+  acted = JSON.stringify([city.farm, city.commerce, city.defense, city.order, city.train, city.troops]) !== before;
+  assert(acted && ex, '非房主委任的城也要有太守代管');
+  assert(s.mp.stats && s.mp.stats.cao && s.mp.stats.cao.peakCities >= 1, '非房主也要有戰績');
+  // 包圍網：曹操（非房主）佔大多數的城
+  for (const c of Object.values(s.cities)) if (c.owner !== 'liu' && c.owner !== 'yuans' && c.owner !== 'sun') c.owner = 'cao';
+  for (const f of Object.values(s.factions)) f.alive = Object.values(s.cities).some((c) => c.owner === f.id);
+  const W = TK.TUNING.world, old = W.coalitionChance; W.coalitionChance = 1; s.coalitionAt = undefined;
+  try { TK.Events.run(s); } finally { W.coalitionChance = old; }
+  assert.strictEqual(TK.Diplomacy.stateOf(s, 'yuans', 'cao'), 'war', '包圍網要針對最強的真人');
+  assert.notStrictEqual(TK.Diplomacy.stateOf(s, 'yuans', 'liu'), 'alliance', '不能強迫其他真人加入同盟');
+});
+
 test('親自出戰（3D）：單挑勝負照玩家打出的結果（duelForce），不擲骰；結果寫入戰報並影響兵力', () => {
   for (const want of ['a', 'd']) {
     for (let seed = 1; seed <= 6; seed++) {

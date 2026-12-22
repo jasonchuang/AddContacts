@@ -404,6 +404,7 @@ body.mobile .title-menu li.t-half { height: 52px; font-size: 18px; }
 body.mobile .title-menu li.t-online { height: 56px; font-size: 17px; }
 body.mobile .title-menu li.t-online .hint, body.mobile .title-menu li.t-half .hint { font-size: 11px; }
 body.mobile .title-menu li.t-tool, body.mobile .title-menu li.t-tool.t-wide { grid-column: span 4; height: 36px; font-size: 14px; }
+body.mobile .title-menu li.t-tool.t-wide { grid-column: span 6; }
 body.mobile .t-sun { width: 150px; height: 150px; right: 20px; top: 60px; }
 body.mobile .t-birds { left: 20px; top: 70px; width: 140px; }
 body.mobile .title-foot { display: none; }
@@ -1134,13 +1135,13 @@ body.mobile .win.battle .orders { margin-bottom: env(safe-area-inset-bottom); }
 .mp-board { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
 .mp-board th, .mp-board td { padding: 5px 8px; border-bottom: 1px solid #e2d3b0; text-align: left; }
 .mp-board tr.me td { background: #f6e3b4; font-weight: bold; }
-.mp-bar { position: fixed; top: 76px; right: 424px; z-index: 60; display: flex; gap: 10px; align-items: center; padding: 4px 12px; background: rgba(30, 20, 10, .85); color: #f1e3bd; border-radius: 16px; font-size: 13px; white-space: nowrap; pointer-events: none; }
+.mp-bar { position: fixed; top: 106px; left: 20px; z-index: 60; display: flex; gap: 10px; align-items: center; padding: 4px 12px; background: rgba(30, 20, 10, .85); color: #f1e3bd; border-radius: 16px; font-size: 13px; white-space: nowrap; pointer-events: none; }
 .mp-who { border-left: 4px solid var(--c); padding-left: 5px; }
 .mp-who small { margin-left: 4px; color: #e8c779; }
 .mp-warn { color: #ff9a7a; font-weight: bold; }
 body.mobile .mp-choices { grid-template-columns: repeat(2, 1fr); }
 body.mobile .mp-players { grid-template-columns: 1fr; }
-body.mobile .mp-bar { top: auto; right: auto; left: 50%; transform: translateX(-50%); bottom: 4px; font-size: 11px; max-width: 96vw; overflow: hidden; }
+body.mobile .mp-bar { top: auto; left: 50%; transform: translateX(-50%); bottom: 4px; font-size: 11px; max-width: 96vw; overflow: hidden; }
 body.mobile .mp-code { gap: 8px; flex-wrap: wrap; }
 body.mobile .mp-code small { white-space: nowrap; }
 body.mobile .mp-code b { font-size: 26px; letter-spacing: 3px; }
@@ -1148,15 +1149,35 @@ body.mobile .mp-code button { white-space: nowrap; padding: 4px 10px; font-size:
 
 /* ---------- 地圖四季（#42）：飄落的雪花、花瓣、落葉 ---------- */
 .season-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
-.season-fx i { position: absolute; top: -4%; width: 6px; height: 6px; opacity: .85; animation: season-fall linear infinite; transform: scale(var(--s)); }
-#map-win[data-season=winter] .season-fx i { width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 3px rgba(255, 255, 255, .9), 0 0 1px rgba(80, 90, 100, .5); }
-#map-win[data-season=spring] .season-fx i { width: 8px; height: 5px; border-radius: 70% 0 70% 0; background: #f4a9bc; }
-#map-win[data-season=autumn] .season-fx i { width: 9px; height: 6px; border-radius: 0 75% 0 75%; background: #d4702c; }
-#map-win[data-season=autumn] .season-fx i:nth-child(3n) { background: #e0a93a; }
-#map-win[data-season=autumn] .season-fx i:nth-child(4n) { background: #b8401f; }
+/* i＝和地圖一樣高的直條，只動 transform；b＝看得到的雪花、花瓣、落葉 */
+.season-fx i { position: absolute; top: 0; height: 100%; width: 10px; animation: season-fall linear infinite; will-change: transform; }
+.season-fx b { position: absolute; top: 0; left: 0; width: 6px; height: 6px; opacity: .85; animation: season-spin 4s linear infinite; }
+#map-win[data-season=winter] .season-fx b { width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 3px rgba(255, 255, 255, .9), 0 0 1px rgba(80, 90, 100, .5); }
+#map-win[data-season=spring] .season-fx b { width: 8px; height: 5px; border-radius: 70% 0 70% 0; background: #f4a9bc; }
+#map-win[data-season=autumn] .season-fx b { width: 9px; height: 6px; border-radius: 0 75% 0 75%; background: #d4702c; }
+#map-win[data-season=autumn] .season-fx i:nth-child(3n) b { background: #e0a93a; }
+#map-win[data-season=autumn] .season-fx i:nth-child(4n) b { background: #b8401f; }
 @keyframes season-fall {
-  0% { top: -4%; transform: translateX(0) rotate(0) scale(var(--s)); }
-  50% { transform: translateX(var(--dx)) rotate(270deg) scale(var(--s)); }
-  100% { top: 104%; transform: translateX(calc(var(--dx) * -.4)) rotate(540deg) scale(var(--s)); }
+  0% { transform: translate(0, -4%); }
+  50% { transform: translate(var(--dx), 50%); }
+  100% { transform: translate(calc(var(--dx) * -.4), 103%); }
 }
+@keyframes season-spin { from { transform: rotate(0) scale(var(--s)); } to { transform: rotate(360deg) scale(var(--s)); } }
 @media (prefers-reduced-motion: reduce) { .season-fx { display: none; } }
+
+/* ---------- 版面修正（#44） ---------- */
+/* 桌機：城池面板的武將頭像與名字要完整 */
+body:not(.mobile) #city-win { padding: 8px 14px; }
+body:not(.mobile) .city-tabs { margin: 0 0 5px; padding-bottom: 5px; }
+body:not(.mobile) .city-body .cbar { line-height: 21px; }
+body:not(.mobile) .officer-strip { margin-top: 6px; }
+body:not(.mobile) .officer-strip button { gap: 1px; padding: 0; }
+/* 桌機：戰鬥下令一排放得下（有 3D 單挑時是 7 個） */
+body:not(.mobile) .win.battle .obtns { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px; }
+/* 劇情：按鍵提示移到對話框右下，不和標題、略過按鈕擠在一起 */
+.scene .sc-keys { position: fixed; right: 90px; bottom: 40px; color: #7a6248; text-shadow: none; }
+body:not(.mobile) .officer-strip { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+/* 手機：第一排日期、勢力、結束本月；第二排資源。存檔、讀檔、標題、音樂都在「系統」選單裡 */
+body.mobile #status .tb:not(.endturn) { display: none; }
+body.mobile #status .resources { gap: 14px; }
+body.mobile #status .res { font-size: 14px; }

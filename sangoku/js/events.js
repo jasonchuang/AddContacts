@@ -481,21 +481,24 @@
     if (c.owner === s.player) fired.push({ id: `rand_${t.kind}`, art: t.art || null, title: t.title, scene: t.scene, local: true, lines: msgs.map((m) => ['', m]) });
   }
   // 包圍網：玩家太強時，其餘勢力互結同盟、一起對玩家宣戰
+  // 多人連線：針對城最多的真人；其他真人不會被強迫加入
   function coalition(s, fired) {
     const W = TK.TUNING.world, Eg = E();
-    if (!s.player || !alive(s, s.player) || !D()) return;
-    const total = Object.keys(s.cities).length, mine = Eg.citiesOf(s, s.player).length;
+    const lead = Eg.playersOf(s).filter((id) => alive(s, id)).sort((a, b) => Eg.citiesOf(s, b).length - Eg.citiesOf(s, a).length)[0];
+    if (!lead || !D()) return;
+    const total = Object.keys(s.cities).length, mine = Eg.citiesOf(s, lead).length;
     const now = ym(s.year, s.month);
-    if (mine < total * W.coalitionShare || (s.coalitionAt !== undefined && now - s.coalitionAt < W.coalitionCooldown) || Eg.rand(s) >= W.coalitionChance * (TK.Hegemony && TK.Hegemony.rankOf(s, s.player) >= 3 ? TK.TUNING.hegemony.emperorCoalition : 1)) return;
-    const others = Object.values(s.factions).filter((f) => f.alive && f.id !== s.player);
+    if (mine < total * W.coalitionShare || (s.coalitionAt !== undefined && now - s.coalitionAt < W.coalitionCooldown) || Eg.rand(s) >= W.coalitionChance * (TK.Hegemony && TK.Hegemony.rankOf(s, lead) >= 3 ? TK.TUNING.hegemony.emperorCoalition : 1)) return;
+    const others = Object.values(s.factions).filter((f) => f.alive && f.id !== lead && !Eg.isHuman(s, f.id));
     if (others.length < 2) return;
     s.coalitionAt = now;
     for (const a of others) {
-      D().setState(s, a.id, s.player, 'war');
+      D().setState(s, a.id, lead, 'war');
       for (const b of others) if (a.id < b.id) D().setState(s, a.id, b.id, 'alliance');
     }
     const names = others.map((f) => f.name).join('、');
-    Eg.addLog(s, `【包圍網】${names}結成同盟，共同對抗${Eg.factionName(s, s.player)}！`, 'major', [s.player]);
+    Eg.addLog(s, `【包圍網】${names}結成同盟，共同對抗${Eg.factionName(s, lead)}！`, 'major', [lead]);
+    if (lead !== s.player) return;
     fired.push({ id: 'rand_coalition', art: 'coalition', title: '包圍網', scene: 'palace', local: true,
       lines: [['', `${Eg.factionName(s, s.player)}勢力日盛，天下諸侯人人自危。`], ['', `${names}結成同盟，同時向我軍宣戰！`], ['', '同盟期間他們不會互相攻打。穩住前線，或用外交拉攏其中一家。']] });
   }
