@@ -1087,3 +1087,5 @@ body.mobile .win.battle .orders { margin-bottom: env(safe-area-inset-bottom); }
 .duel3d-skip { position: absolute; right: 18px; bottom: 18px; padding: 6px 14px; background: rgba(20, 14, 8, .78); color: #f1e3bd; border: 1px solid #b08a4a; border-radius: 6px; cursor: pointer; font-size: 15px; }
 .duel3d-skip:hover { background: rgba(60, 40, 18, .9); }
 .btn-3d { margin-right: 10px; padding: 3px 10px; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 5px; cursor: pointer; opacity: .85; font-size: 13px; }
+.battle .orders .o-duel3d { border-color: #c9a04a; background: linear-gradient(#fff8e6, #f6e3b4); }
+.battle .orders .o-duel3d b { color: #a3360f; }

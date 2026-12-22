@@ -140,6 +140,64 @@ async function test(name, fn) {
     await p.close();
   });
 
+  await test('親自出戰：對手 AI 會連擊、重擊、衝鋒、閃避、放絕技；對手武力越高越強', async () => {
+    const seen = {};
+    const stats = [];
+    for (const [wa, wb] of [[90, 60], [90, 110]]) {
+      const p = await open(`?a=關羽&b=張飛&ride=0&wa=${wa}&wb=${wb}`);
+      await fight(p);
+      const r = await p.evaluate(() => {
+        const f = s.boss, kinds = {};
+        const hp = f.max;
+        // 雙方體力加大，打滿 90 秒才看得到所有招式
+        s.p.hp = s.p.max = 1e6; f.hp = f.max = 1e7;
+        let evades = 0, last = null;
+        // 新手機器人：靠近就連擊，不閃避
+        for (let t = 0; t < 90 && !(s.win || s.lost); t += 1 / 60) {
+          const d = Math.hypot(f.x - s.p.x, f.z - s.p.z), face = Math.atan2(f.x - s.p.x, -(f.z - s.p.z));
+          const near = d < (s.config.reach + (s.p.mounted ? 1.08 : 0)) * .85;
+          // 偶爾後退拉開距離，讓對手有機會衝鋒
+          const back = Math.floor(t / 6) % 3 === 2;
+          s.tick(1 / 60, { action: '', light: near && !back, follow: 0, dir: back ? face + Math.PI : face, mag: back || !near ? 1 : 0 });
+          const m = f.ai && f.ai.move;
+          if (m && m !== last) { kinds[m.type] = 1; last = m; }
+          if (f.evade > 0.3) evades++;
+        }
+        return { kinds, evades, hp, mult: s.duelAI.mult, react: s.duelAI.react };
+      });
+      Object.assign(seen, r.kinds);
+      if (r.evades) seen.evade = 1;
+      stats.push(r);
+      await p.close();
+    }
+    for (const m of ['light', 'heavy', 'charge', 'evade', 'skill']) assert(seen[m], `對手沒有用過 ${m}：` + JSON.stringify(seen));
+    const [weak, strong] = stats;
+    assert(strong.hp > weak.hp && strong.mult > weak.mult && strong.react > weak.react, '武力高的對手應更強：' + JSON.stringify(stats));
+  });
+
+  await test('親自出戰（嵌在三國裡）：開場就通知外層；結束畫面只有「返回戰場」，不能重打', async () => {
+    const p = await browser.newPage({ viewport: { width: 960, height: 600 } });
+    p.setDefaultTimeout(120000);
+    p.errors = [];
+    p.on('pageerror', (e) => p.errors.push(e.message));
+    // 用外層頁面嵌入，模擬三國的戰場畫面
+    await p.setContent(`<iframe id="f" src="${base}?a=關羽&b=張飛&play=1&wa=90&wb=80" style="width:900px;height:560px"></iframe>`);
+    const fr = await (await p.waitForSelector('#f')).contentFrame();
+    await fr.waitForSelector('#overlay:not([hidden]) #options button', { timeout: 60000 });
+    assert(await fr.evaluate(() => window.__duelMessages.some((m) => m.type === 'duel3d-ready')), '開場沒有送出 duel3d-ready');
+    await fr.evaluate(() => { window.__noRender = true; });
+    await fr.click('#options button');
+    await fr.waitForFunction(() => typeof s !== 'undefined' && s && s.duel && mode === 'play');
+    await fr.evaluate(() => { s.boss.hp = 1; s.boss.evade = 0; s.p.x = s.boss.x; s.p.z = s.boss.z + 2.4; s.boss.duelist = false; s.boss.cool = 99;
+      for (let t = 0; t < 20 && !s.win; t += 1 / 90) s.tick(1 / 90, { action: s.p.move ? '' : 'heavy', light: false, follow: 0, dir: Math.PI, mag: 0 }); });
+    await fr.evaluate(() => { window.__noRender = false; });
+    await fr.waitForSelector('#overlay:not([hidden]) #options button');
+    const btns = await fr.$$eval('#options button', (b) => b.map((x) => x.textContent));
+    assert(btns.length === 1 && /返回戰場/.test(btns[0]), '結束畫面的按鈕不對：' + btns.join('、'));
+    assert(!p.errors.length, p.errors.join('\n'));
+    await p.close();
+  });
+
   await test('觀戰：照劇本輪流出手，體力與三國算好的結果完全一致；擊倒時送出結果（勝方 a）', async () => {
     // 我方 40＋35（會心）＋30＝105 → 第五回合擊倒；對方 10＋20 → 我方剩 70
     const p = await open('?a=許褚&b=張繡&watch=a40.d10.a35!.d20.a30&w=a');

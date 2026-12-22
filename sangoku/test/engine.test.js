@@ -323,6 +323,29 @@ test('武將特技：每個特技都有說明；關羽威名讓敵軍開戰即�
   assert.strictEqual(none.atk, 1);
 });
 
+test('親自出戰（3D）：單挑勝負照玩家打出的結果（duelForce），不擲骰；結果寫入戰報並影響兵力', () => {
+  for (const want of ['a', 'd']) {
+    for (let seed = 1; seed <= 6; seed++) {
+      const s = E.newGame('liu', seed);
+      const guan = Object.values(s.generals).find((g) => g.name === '關羽');
+      const target = Object.values(s.cities).find((c) => c.owner && c.owner !== 'liu' && Object.values(s.generals).some((g) => g.city === c.id && g.status === 'active' && g.faction === c.owner));
+      const ctx = E.battleStart(s, { faction: 'liu', generals: [guan], troops: 5000, units: { spear: 5000, cav: 0, xbow: 0 }, train: 60, from: guan.city }, target.id, { interactive: true });
+      assert(ctx.canDuel, '要能單挑');
+      const before = { a: ctx.A.troops, d: ctx.D.troops };
+      ctx.duelForce = { winner: want };
+      E.battleRound(s, ctx, 'duel');
+      const f = ctx.frames.find((x) => x.kind === 'duel');
+      assert(f && f.manual && f.winner === want, `單挑結果應為 ${want}：${JSON.stringify(f && { w: f.winner, m: f.manual })}`);
+      assert.strictEqual(ctx.duelForce, null, '用過就清掉');
+      // 敗方兵力因單挑損失（之後的交戰也會扣，所以只比單挑那一格）
+      const loss = want === 'a' ? f.d < before.d : f.a < before.a;
+      assert(loss, '單挑敗方應損失兵力');
+    }
+  }
+  const g = { war: 90, skill: null };
+  assert.strictEqual(E.duelPower(g), 90);
+});
+
 test('戰中良機：沿江秋冬火攻機會較高；玩家下令火攻有良機才生效；成功時重創敵軍並寫入戰報', () => {
   const T = globalThis.TK.TUNING;
   const s = E.newGame('cao', 5);

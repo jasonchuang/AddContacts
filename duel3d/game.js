@@ -155,7 +155,7 @@ function pause(){
  if(mode==='photo'){$('photo').hidden=true;mode='play'}
 
  if(mode!=='play')return;mode='paused';
- if(s.duel){dialog('暫停',DUEL.a+' 對 '+DUEL.b+'　／　'+clock(s.time),[['繼續單挑',resume],['重新開始',start],[DUEL.embedded?'離開（改由電腦決定勝負）':'離開',duelQuit]],true);return}
+ if(s.duel){dialog('暫停',DUEL.a+' 對 '+DUEL.b+'　／　'+clock(s.time),[['繼續單挑',resume],...(DUEL.embedded&&DUEL.play?[]:[['重新開始',start]]),[DUEL.embedded?'離開（改由電腦決定勝負）':'離開',duelQuit]],true);return}
  dialog('暫停',s.kills+' 擊破　／　'+clock(s.time),[['繼續戰鬥',resume],['重新出陣',start],['返回選將',home]],true);
 }
 function resume(){
@@ -308,7 +308,9 @@ function duelIntro(){
  mode='intro';$('home').hidden=true;
  hero=Math.max(0,heroIndex(DUEL.a));stage=DUEL.field;
  if(DUEL.watch){start();return} // 觀戰：直接開演（成功後送出 duel3d-ready）
- dialog(DUEL.a+'　對　'+DUEL.b,'一騎討：擊倒對方武將即勝。'+(DUEL.ride?'騎馬出陣，按 E 可下馬步戰。':'步行出陣，按 E 可上馬。'),[['開　戰',start]],true);
+ const tip=DUEL.play?'對手會連擊、重擊、衝鋒與閃避，看到紅圈轉金時按空白鍵閃避，再按右鍵反擊。':'';
+ dialog(DUEL.a+'　對　'+DUEL.b,'一騎討：擊倒對方武將即勝。'+(DUEL.ride?'騎馬出陣，按 E 可下馬步戰。':'步行出陣，按 E 可上馬。')+tip,[['開　戰',start]],true);
+ duelPost({type:'duel3d-ready'});
  $('subtitle').textContent='一騎討　◇　'+stages[stage][0];
 }
 function duelFinish(){
@@ -317,6 +319,7 @@ function duelFinish(){
  const win=res.winner==='a';
  const opts=[['再戰',start]];
  if(DUEL.embedded)opts.unshift(['返回戰場',()=>duelPost({type:'duel3d-close'})]);
+ if(DUEL.embedded&&DUEL.play)opts.pop(); // 親自出戰：勝負算進三國的戰局，不能重打
  if(DUEL.watch){opts[opts.length-1]=['重看',start];if(DUEL.embedded)duelTimer=setTimeout(()=>duelPost({type:'duel3d-close'}),DUEL_TUNING.closeDelay)}
  dialog(win?DUEL.a+' 勝！':DUEL.b+' 勝',(win?'擊倒了 ':'敗給了 ')+DUEL.b+'　／　'+clock(s.time)+'　／　剩餘體力 '+res.hpA+'%',opts);
  $('subtitle').textContent='一騎討　◇　'+stages[stage][0];

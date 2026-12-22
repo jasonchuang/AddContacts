@@ -137,6 +137,7 @@ function battle(hero=0,stage=0,hard=false,scale=300,mounted=false) {
  function hurt(u,damage,force,heavy){
    // 觀戰：傷害照三國算好的劇本（每回合只算一次，其餘的命中不扣血）
    if(s.script){const d=s.script.take(u);if(d==null)return;damage=d}
+   if(u.duelist&&!duelHurt(s,u,heavy))return;
    const a=bearing(p,u);u.hp=max(0,u.hp-damage);u.flash=.095;
    const impulse=u.rank?force*.22:force;
    u.lean=sin(a-u.yaw+.63*u.id);

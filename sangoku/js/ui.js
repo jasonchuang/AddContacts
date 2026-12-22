@@ -2081,38 +2081,52 @@
   }
   const duel3dOn = () => store(DUEL3D_KEY) !== '0';
   const duel3dUsable = () => duel3dOk && duel3dOn() && !document.body.classList.contains('mobile');
-  // 播放 3D 觀戰；回傳 Promise：true＝演完（或跳過），false＝載入失敗要改回平面
-  function playDuel3D(f, setKey) {
+  // 開啟 3D 一騎討場（全畫面 iframe）。回傳 Promise：
+  //   { ok: true, result }：演完或打完（result＝duel3d-result，可能沒有）
+  //   { ok: true, quit: true }：玩家中途離開或按「跳過／交給電腦」
+  //   { ok: false }：載入失敗或逾時
+  // play＝true 時是親自出戰：Esc 等按鍵交給 3D 場景，不會直接關掉
+  function openDuel3D(params, setKey, play) {
     return new Promise((resolve) => {
-      const name = (k) => (S.generals[f.duel[k]] || { name: f.duel[k] }).name;
-      const watch = f.bouts.map((b) => (b.who === 'a' ? 'a' : 'd') + b.dmg + (b.crit ? '!' : '')).join('.');
-      const q = new URLSearchParams({ a: name(0), b: name(1), watch, w: f.winner === 'a' ? 'a' : 'd' });
-      const frame = h('iframe', { class: 'duel3d-frame', src: duel3dBase() + '?' + q, allow: 'autoplay; fullscreen', title: '3D 觀戰' });
-      const wait = h('div', { class: 'duel3d-wait' }, `3D 觀戰載入中……　${name(0)} 對 ${name(1)}`);
-      let ended = false, ready = false;
-      const end = (ok) => {
+      const frame = h('iframe', { class: 'duel3d-frame', src: duel3dBase() + '?' + params, allow: 'autoplay; fullscreen', title: play ? '3D 親自出戰' : '3D 觀戰' });
+      const wait = h('div', { class: 'duel3d-wait' }, `3D ${play ? '一騎討' : '觀戰'}載入中……　${params.get('a')} 對 ${params.get('b')}`);
+      let ended = false, ready = false, result = null;
+      const end = (r) => {
         if (ended) return;
         ended = true;
         clearTimeout(timer);
         removeEventListener('message', onMsg);
         wrap.remove();
         setKey(null);
-        resolve(ok);
+        resolve(r);
       };
-      const skip = h('button', { class: 'duel3d-skip', onclick: (e) => { e.stopPropagation(); end(true); } }, '跳過 ▶▶');
+      const skip = h('button', { class: 'duel3d-skip', onclick: (e) => { e.stopPropagation(); end(result ? { ok: true, result } : { ok: true, quit: true }); } }, play ? '交給電腦決定 ▶▶' : '跳過 ▶▶');
       const wrap = h('div', { class: 'duel3d' }, wait, frame, skip);
       const onMsg = (e) => {
         if (e.source !== frame.contentWindow) return;
         const m = e.data || {};
         if (m.type === 'duel3d-ready') { ready = true; clearTimeout(timer); wait.remove(); frame.focus(); }
-        else if (m.type === 'duel3d-close' || m.type === 'duel3d-quit') end(true);
-        else if (m.type === 'duel3d-error') end(false);
+        else if (m.type === 'duel3d-result') { result = m; skip.textContent = '返回戰場 ▶'; }
+        else if (m.type === 'duel3d-close') end({ ok: true, result });
+        else if (m.type === 'duel3d-quit') end({ ok: true, quit: true });
+        else if (m.type === 'duel3d-error') end({ ok: false });
       };
       addEventListener('message', onMsg);
-      const timer = setTimeout(() => { if (!ready) end(false); }, DUEL3D_WAIT);
-      setKey((e) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { end(true); return true; } return false; });
+      const timer = setTimeout(() => { if (!ready) end({ ok: false }); }, DUEL3D_WAIT);
+      // 觀戰：Esc、Enter、空白鍵跳過；親自出戰：按鍵都交給 3D 場景（點回場景就能繼續操作）
+      setKey((e) => {
+        if (!play && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) { end({ ok: true, quit: true }); return true; }
+        if (play) frame.focus();
+        return true;
+      });
       document.body.append(wrap);
     });
+  }
+  // 觀戰：把三國算好的每回合結果交給 3D 演出
+  function playDuel3D(f, setKey) {
+    const name = (k) => (S.generals[f.duel[k]] || { name: f.duel[k] }).name;
+    const watch = f.bouts.map((b) => (b.who === 'a' ? 'a' : 'd') + b.dmg + (b.crit ? '!' : '')).join('.');
+    return openDuel3D(new URLSearchParams({ a: name(0), b: name(1), watch, w: f.winner === 'a' ? 'a' : 'd' }), setKey, false).then((r) => r.ok);
   }
   duel3dCheck();
 
@@ -2375,7 +2389,27 @@
       const flashEv = (t) => { evEl.textContent = t; evEl.classList.remove('flash'); void evEl.offsetWidth; evEl.classList.add('flash'); };
       let advance = 0;
 
-      let i = 1, done = false, timer = null, awaiting = false, offer = null;
+      let i = 1, done = false, timer = null, awaiting = false, offer = null, skip3d = false;
+      // 親自出戰（3D）：玩家這一方的猛將（攻方 a／守方 d）；不能單挑或不能用 3D 時是 null
+      const mySide = () => {
+        if (!live || live.round !== 0 || !live.canDuel || !duel3dUsable()) return null;
+        return live.ahero.faction === S.player ? 'a' : live.dhero.faction === S.player ? 'd' : null;
+      };
+      // 自己在 3D 單挑；打出的勝負算進戰局，中途離開或載入失敗就交給電腦決定
+      const playDuelLive = (mine) => {
+        awaiting = false;
+        orderBar.classList.add('hidden');
+        SND.ok();
+        const me = mine === 'a' ? live.ahero : live.dhero, foe = mine === 'a' ? live.dhero : live.ahero;
+        const q = new URLSearchParams({ a: me.name, b: foe.name, play: '1', wa: E.duelPower(me), wb: E.duelPower(foe) });
+        const keep = battleKey;
+        openDuel3D(q, (k) => { battleKey = k || keep; }, true).then((r) => {
+          if (done) return;
+          if (r.ok && r.result) live.duelForce = { winner: (r.result.winner === 'a') === (mine === 'a') ? 'a' : 'd' };
+          else skip3d = true;
+          runPhase('duel');
+        });
+      };
       // 手動指揮：每一段（最多 4 回合）開始前下指令
       const orderBar = h('div', { class: 'orders hidden' });
       box.insertBefore(orderBar, resultEl);
@@ -2411,7 +2445,11 @@
           h('div', { class: 'obtns' }, ...opts.map((k) => h('button', {
             class: 'obtn o-' + k, title: E.ORDERS[k].desc,
             onclick: (e) => { e.stopPropagation(); runPhase(k); },
-          }, h('b', {}, h('kbd', {}, ['normal', 'assault', 'hold', 'scheme', 'duel', 'retreat'].indexOf(k) + 1), k === 'duel' ? `${E.ORDERS[k].label}（${live.ahero.name}）` : E.ORDERS[k].label), h('small', {}, E.ORDERS[k].desc)))),
+          }, h('b', {}, h('kbd', {}, ['normal', 'assault', 'hold', 'scheme', 'duel', 'retreat'].indexOf(k) + 1), k === 'duel' ? `${E.ORDERS[k].label}（${live.ahero.name}）` : E.ORDERS[k].label), h('small', {}, E.ORDERS[k].desc))),
+            ...(mySide() ? [h('button', {
+              class: 'obtn o-duel3d', title: '用 3D 親自操作武將單挑，打出的勝負算進戰局',
+              onclick: (e) => { e.stopPropagation(); playDuelLive(mySide()); },
+            }, h('b', {}, h('kbd', {}, 8), `親自出戰（${(mySide() === 'a' ? live.ahero : live.dhero).name}）`), h('small', {}, '3D 單挑：自己操作，勝負算進戰局'))] : [])),
           h('button', { class: 'oauto', onclick: (e) => { e.stopPropagation(); finish(); } }, '快轉 ▶▶（交給部將自動打完）'));
         orderBar.classList.remove('hidden');
         box.scrollTop = 0;
@@ -2481,7 +2519,15 @@
         let delay = 520;
         if (f.kind === 'duel') {
           say(null, `單挑！${f.ev}`);
-          if (duel3dUsable()) {
+          if (f.manual) {
+            // 親自出戰：剛在 3D 打完，不再重播
+            flashEv(f.ev);
+            delay = 1400;
+          } else if (skip3d) {
+            // 親自出戰中途離開：交給電腦決定，用平面演出
+            skip3d = false;
+            delay = playDuel(duelEl, f, duelTimers) + 300;
+          } else if (duel3dUsable()) {
             // 3D 觀戰：演完再接著打；載入失敗改回平面單挑
             const keep = battleKey;
             i++;
@@ -2490,8 +2536,7 @@
               timer = setTimeout(step, ok ? 200 : playDuel(duelEl, f, duelTimers) + 300);
             });
             return;
-          }
-          delay = playDuel(duelEl, f, duelTimers) + 300;
+          } else delay = playDuel(duelEl, f, duelTimers) + 300;
         } else {
           const sfx = schemeFx(f);
           if (f.kind === 'fire' || f.kind === 'ambush' || f.kind === 'flood') {
@@ -2512,6 +2557,7 @@
         if (awaiting) {
           const keys = { 1: 'normal', 2: 'assault', 3: 'hold', 4: 'scheme', 5: 'duel', 6: 'retreat' };
           if (e.key === '7' && offer) { runPhase(offer.type); return true; }
+          if (e.key === '8' && mySide()) { playDuelLive(mySide()); return true; }
           if (keys[e.key] && (keys[e.key] !== 'duel' || (live.round === 0 && live.canDuel))) { runPhase(keys[e.key]); return true; }
           if (e.key === 'Enter' || e.key === ' ') { runPhase('normal'); return true; }
           return false;

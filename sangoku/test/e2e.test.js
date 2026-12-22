@@ -798,8 +798,8 @@ test('新手上手：劇本與勢力有新手推薦；劇情可全部略過；�
   await ctx.close();
 });
 
-test('3D 觀戰（#36）：桌機單挑時開啟 3D 一騎討場，劇本與三國算好的回合一致；演完接著打；載入失敗改回平面單挑', async (b, base) => {
-  for (const mode of ['ok', 'error']) {
+test('3D 觀戰／親自出戰（#36）：單挑時開啟 3D 一騎討場；觀戰劇本與三國一致；親自打的勝負算進戰局；載入失敗改回平面單挑', async (b, base) => {
+  for (const mode of ['ok', 'error', 'play']) {
     const { ctx, p } = await open(b, base, false);
     // 無頭瀏覽器沒有 WebGL 2：強制開啟，3D 場景用替身頁面（真正的 3D 由 duel3d/test 測）
     await ctx.addInitScript(() => { window.__duel3dForce = true; });
@@ -808,9 +808,12 @@ test('3D 觀戰（#36）：桌機單挑時開啟 3D 一騎討場，劇本與三�
       const url = new URL(route.request().url());
       if (url.pathname.endsWith('duel.js')) return route.fulfill({ status: 200, contentType: 'text/javascript', body: '' });
       asked.push(url.searchParams);
+      // 親自出戰的替身：送出「對方（b）獲勝」再關閉
       const reply = mode === 'ok'
         ? "parent.postMessage({type:'duel3d-ready'},'*');setTimeout(()=>parent.postMessage({type:'duel3d-close'},'*'),400)"
-        : "parent.postMessage({type:'duel3d-error',message:'test'},'*')";
+        : mode === 'play'
+          ? "parent.postMessage({type:'duel3d-ready'},'*');setTimeout(()=>{parent.postMessage({type:'duel3d-result',winner:'b'},'*');parent.postMessage({type:'duel3d-close'},'*')},400)"
+          : "parent.postMessage({type:'duel3d-error',message:'test'},'*')";
       return route.fulfill({ status: 200, contentType: 'text/html', body: `<!doctype html><meta charset="utf-8"><body style="background:#123">替身<script>${reply}</script>` });
     });
     await p.reload();
@@ -825,7 +828,18 @@ test('3D 觀戰（#36）：桌機單挑時開啟 3D 一騎討場，劇本與三�
     p.evaluate(() => { TK.UI.testBattle('許昌', '宛', ['曹操', '許褚'], 15600); });
     await p.waitForSelector('.orders:not(.hidden)', { timeout: 15000 });
     assert(/3D 觀戰：開/.test(await p.innerText('.btn-3d')), '戰鬥畫面沒有 3D 觀戰開關');
-    await p.click('.obtn.o-duel');
+    if (mode === 'play') {
+      assert(await p.$('.obtn.o-duel3d'), '沒有「親自出戰」按鈕');
+      await shot(p, '33-親自出戰按鈕');
+      await p.click('.obtn.o-duel3d');
+      await p.waitForSelector('.duel3d iframe', { timeout: 5000 });
+      await p.waitForSelector('.duel3d', { state: 'detached', timeout: 10000 });
+      const q = asked[0];
+      assert(q.get('play') === '1' && +q.get('wa') > 0 && +q.get('wb') > 0, '親自出戰參數不對：' + q.toString());
+      // 玩家在 3D 輸了：戰報寫對方勝，不再播平面單挑
+      await p.waitForFunction((foe) => document.querySelector('.win.battle').innerText.includes(foe + '勝'), q.get('b'), { timeout: 8000 });
+      assert(!(await p.$('.duel:not(.hidden)')), '親自出戰後不該再播平面單挑');
+    } else await p.click('.obtn.o-duel');
     if (mode === 'ok') {
       await p.waitForSelector('.duel3d iframe', { timeout: 5000 });
       await shot(p, '32-3D觀戰');
@@ -834,7 +848,7 @@ test('3D 觀戰（#36）：桌機單挑時開啟 3D 一騎討場，劇本與三�
       assert(q && ['許褚', '曹操'].includes(q.get('a')) && q.get('b'), '3D 觀戰的我方武將不對：' + (q && q.toString()));
       assert(/^[ad]\d+!?(\.[ad]\d+!?)*$/.test(q.get('watch')) && /^[ad]$/.test(q.get('w')), '3D 觀戰劇本格式不對：' + q.toString());
       assert(!(await p.$('.duel:not(.hidden)')), '3D 演完不該再播平面單挑');
-    } else {
+    } else if (mode === 'error') {
       // 載入失敗：改回平面單挑
       await p.waitForSelector('.duel:not(.hidden)', { timeout: 8000 });
       assert(!(await p.$('.duel3d')), '載入失敗後 3D 畫面沒有關掉');

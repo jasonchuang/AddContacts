@@ -38,6 +38,8 @@
     const winner = hpD <= 0 ? 'a' : hpA <= 0 ? 'd' : (hpA >= hpD ? 'a' : 'd');
     return { winner, bouts };
   }
+  // 單挑用的武力（含特技加成），給 3D 親自出戰換算對手強弱
+  function duelPower(g) { return g.war + ((skillOf(g) || {}).duel || 0); }
   function pick(s, arr) { return arr[Math.floor(rand(s) * arr.length)]; }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
@@ -831,7 +833,9 @@
     if (ctx.dueled || !ctx.canDuel) return;
     ctx.dueled = true;
     const { ahero, dhero, A, D } = ctx;
-    const d = duel(s, ahero, dhero);
+    // 親自出戰（3D）：勝負由玩家打出來，不再擲骰；沒有逐回合紀錄
+    const d = ctx.duelForce ? { winner: ctx.duelForce.winner === 'a' ? 'a' : 'd', bouts: [], manual: true } : duel(s, ahero, dhero);
+    ctx.duelForce = null;
     const winner = d.winner === 'a' ? ahero : dhero, loser = d.winner === 'a' ? dhero : ahero;
     ctx.lines.push(`單挑！${ahero.name} 對 ${dhero.name}，${d.bouts.length}回合後${winner.name}擊退了${loser.name}`);
     // 寶物演出：勝方的兵器或名馬
@@ -843,7 +847,7 @@
     else A.troops = Math.round(A.troops * (1 - T.duel.moraleLoss));
     if (ahero.faction === s.player) stat(s, s.player, d.winner === 'a' ? 'duelWin' : 'duelLose');
     else if (dhero.faction === s.player) stat(s, s.player, d.winner === 'd' ? 'duelWin' : 'duelLose');
-    ctx.frames.push({ a: A.troops, d: D.troops, ev: `${ahero.name} 對 ${dhero.name}，${winner.name}勝！${gearText}`, kind: 'duel', duel: [ahero.name, dhero.name], winner: d.winner, bouts: d.bouts });
+    ctx.frames.push({ a: A.troops, d: D.troops, ev: `${ahero.name} 對 ${dhero.name}，${winner.name}勝！${gearText}`, kind: 'duel', duel: [ahero.name, dhero.name], winner: d.winner, bouts: d.bouts, manual: !!d.manual });
   }
 
   // 進行一回合；回傳本回合新增的 frames
@@ -1298,7 +1302,7 @@
   }
 
   TK.Engine = {
-    duel,
+    duel, duelPower,
     destroyFaction, DIFFICULTY, diff, tradeQuote, stat, report, skillOf, skillDesc, skillDescOf, sideSkills, terrainOf, tacticChance, tacticHit, battleOffer, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
     MAX, DEV, newGame, reinforcePlan, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, poachChance, poachCost, freeHint, underdogTick, feastCost, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
