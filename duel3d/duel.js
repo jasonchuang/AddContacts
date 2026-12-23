@@ -61,23 +61,31 @@ const DUEL=(()=>{
  const field=Math.max(0,Math.min(8,Number(q.get('field'))||0));
  // 觀戰劇本：a23.d0.a41! → [{who:'a',dmg:23,crit:false},…]
  const watch=q.get('watch')?q.get('watch').split('.').filter(Boolean).map(t=>({who:t[0]==='d'?'d':'a',dmg:parseInt(t.slice(1))||0,crit:t.endsWith('!')})):null;
+ const tint=k=>/^[0-9a-f]{6}$/i.test(q.get(k)||'')?parseInt(q.get(k),16):null;
  const war=(k)=>{const n=Number(q.get(k));return n>0?Math.min(120,n):DUEL_TUNING.war};
  return {a,b,ride:q.get('ride')!=='0',field,embedded:window.parent!==window,watch,winner:q.get('w')==='d'?'d':'a',
    wa:war('wa'),wb:war('wb'),play:q.get('play')==='1'||!!q.get('online'),
    // 觸控：外層（三國手機版）指定，或裝置只有手指可用
    touch:q.get('touch')==='1'||q.get('touch')!=='0'&&matchMedia('(hover:none) and (pointer:coarse)').matches,
+   // 其他遊戲（#46）：theme＝遊戲代號、place＝場地名稱（實際的城）、ca／cb＝雙方勢力色（六位十六進位）
+   theme:q.get('theme')||'',place:(q.get('place')||'').slice(0,6),ca:tint('ca'),cb:tint('cb'),
    online:q.get('online')||null,side:q.get('side')==='b'?'b':'a',round:q.get('round')||'1'};
 })();
 
 // 十四將的索引；不在名單時回傳 -1
 function heroIndex(name){return heroes.findIndex(h=>h.name===name)}
 
+// 旗號、頭像框用的姓（複姓兩個字）
+const surname=name=>/^(諸葛|夏侯|司馬|鍾離|信陵|端木)/.test(name)?name.slice(0,2):name[0];
+// 場地名稱：其他遊戲用實際攻打的城，三國用戰場名
+function placeName(i){return DUEL.place||stages[i][0]}
+
 function duelBattle(cfg){
- const ia=heroIndex(cfg.a),ib=heroIndex(cfg.b);
+ const la=duelLook(cfg.a,cfg.theme,cfg.ca),lb=duelLook(cfg.b,cfg.theme,cfg.cb),ia=la.i,ib=lb.i;
  // 我方不在十四將名單時暫用趙雲的身手（第 4 階段再依三國武力換算）
  const s=battle(ia>=0?ia:0,cfg.field,false,2,cfg.ride);
  s.duel=true;
- if(ia<0)s.config={...s.config,name:cfg.a};
+ s.config=la.cfg||{...s.config,name:cfg.a};s.borrow=la.borrow; // borrow：借用外觀，不顯示原主的立繪
  s.p.name=cfg.a;
  // 借用一位營寨守將當對手，改成主將
  const foe=s.zones[0].guard;
@@ -87,7 +95,7 @@ function duelBattle(cfg){
  Object.assign(foe,{rank:2,name:cfg.b,hp,max:hp,lane:2,post:null,garrison:null,raid:null,
    x:0,z:DUEL_TUNING.z-DUEL_TUNING.gap/2,yaw:Math.PI,
    mounted:false,ride:Number(cfg.ride),kind:'foot',
-   look:ib,cool:1.2,think:0,target:null});
+   look:ib,cfg:lb.cfg,cool:1.2,think:0,target:null});
  const gap=cfg.watch?DUEL_TUNING.watchGap:DUEL_TUNING.gap;
  foe.z=DUEL_TUNING.z-gap/2;
  Object.assign(s.p,{x:0,z:DUEL_TUNING.z+gap/2,yaw:0});
@@ -250,7 +258,7 @@ function duelThink(s,u,dt,travel,damage){
  // 出招
  if(st.rage>=100){
    st.rage=0;st.move={type:'skill',t:0};u.radius=T.skillRadius;u.full=u.wind=T.skillWind;
-   s.message=u.name+'　施展絕技！';s.notice=1.1;return;
+   s.message=u.name+'　'+(u.cfg?u.cfg.skill:'施展絕技')+'！';s.notice=1.1;return;
  }
  if(d>T.chargeDist){st.move={type:'charge',t:0};s.message=u.name+' 衝鋒！';s.notice=.7;return}
  if(d>T.lightRadius*.85){travel(u,a,T.walk,dt);u.step+=dt*9;u.pace=1;return}

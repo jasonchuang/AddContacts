@@ -489,7 +489,6 @@ function battlefield(r,s){
    box(stand,0,.55,0,2.74,.24,.43,red);
    flag(frame(stand,-1.74,0,-.5),5.5,0x006065);
  }
- const surname=name=>/^(諸葛|夏侯)/.test(name)?name.slice(0,2):name[0];
  r.bake(s.stage,surname(s.config.name),surname(s.chief));
  return ()=>{
    for(const camp of s.map.bases){

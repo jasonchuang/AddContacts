@@ -735,6 +735,22 @@ body.mobile .scene-bg[style*="scenes/shaqiu."] { background-position: 77% center
 .detail .items { margin: 8px 0 4px; padding: 6px 10px; border: 1px solid var(--line, #c8b48a); border-radius: 6px; background: rgba(255, 248, 225, .6); }
 .detail .items .item { margin-top: 2px; }
 .detail .items .iname { font-weight: bold; color: #8a3b12; }
+
+/* 3D 一騎討 開始 */
+.duel3d { position: fixed; inset: 0; z-index: 200; background: #0d0a07; }
+.duel3d-frame { width: 100%; height: 100%; border: 0; display: block; }
+.duel3d-wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #e8d9b0; font-size: 20px; letter-spacing: 2px; pointer-events: none; }
+.duel3d-skip { position: absolute; right: 18px; bottom: 18px; padding: 6px 14px; background: rgba(20, 14, 8, .78); color: #f1e3bd; border: 1px solid #b08a4a; border-radius: 6px; cursor: pointer; font-size: 15px; }
+.duel3d-skip:hover { background: rgba(60, 40, 18, .9); }
+/* 手機親自單挑：開好後收起（會擋到攻擊按鈕），場內暫停選單可以離開 */
+.duel3d.phone.ready .duel3d-skip { display: none; }
+.battle .orders .o-duel3d { border-color: #c9a04a; background: linear-gradient(#fff8e6, #f6e3b4); }
+.battle .orders .o3d { display: flex; justify-content: center; gap: 10px; margin-top: 8px; }
+.battle .orders .o3d button { padding: 5px 16px; border: 1px solid var(--line); border-radius: 6px; background: #fbf6ea; color: inherit; font: inherit; font-size: 15px; cursor: pointer; }
+body.mobile .battle .orders .o3d button { min-height: 38px; }
+/* 桌機：放在指令列標題右邊，不多佔一排 */
+body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14px; margin: 0; }
+/* 3D 一騎討 結束 */
 /* 系列地圖與名冊 */
 /* 武將名冊 */
 .roster-tools { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; }
@@ -2258,18 +2274,22 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     return ctx;
   }
 
+  // 單挑武力：武力＋特技＋寶物
+  function duelPower(g) { return g.war + skillsOf([g]).reduce((t, k) => t + (k.duel || 0), 0) + (TK.Treasures ? TK.Treasures.duelBonus(g) : 0); }
   function doDuel(s, ctx) {
     if (ctx.dueled || !ctx.canDuel) return;
     ctx.dueled = true;
     const { ahero, dhero, A, D } = ctx;
-    const duelBonus = (g) => skillsOf([g]).reduce((t, k) => t + (k.duel || 0), 0) + (TK.Treasures ? TK.Treasures.duelBonus(g) : 0);
-    const d = duel(s, Object.assign({}, ahero, { war: ahero.war + duelBonus(ahero) }), Object.assign({}, dhero, { war: dhero.war + duelBonus(dhero) }));
+    // 親自出戰（3D）：勝負由玩家打出來（duelForce），不擲骰
+    const d = ctx.duelForce ? { winner: ctx.duelForce.winner === 'a' ? 'a' : 'd', bouts: [], manual: true }
+      : duel(s, Object.assign({}, ahero, { war: duelPower(ahero) }), Object.assign({}, dhero, { war: duelPower(dhero) }));
+    ctx.duelForce = null;
     const winner = d.winner === 'a' ? ahero : dhero, loser = d.winner === 'a' ? dhero : ahero;
-    ctx.lines.push(`單挑！${ahero.name} 對 ${dhero.name}，${d.bouts.length}回合後${winner.name}擊退了${loser.name}`);
+    ctx.lines.push(`單挑！${ahero.name} 對 ${dhero.name}，${d.manual ? '' : d.bouts.length + '回合後'}${winner.name}擊退了${loser.name}`);
     // 勝方士氣大振，敗方軍心動搖
     if (d.winner === 'a') D.troops = Math.round(D.troops * (1 - T.duel.moraleLoss));
     else A.troops = Math.round(A.troops * (1 - T.duel.moraleLoss));
-    ctx.frames.push({ a: A.troops, d: D.troops, ev: `${ahero.name} 對 ${dhero.name}，${winner.name}勝！`, kind: 'duel', duel: [ahero.name, dhero.name], winner: d.winner, bouts: d.bouts });
+    ctx.frames.push({ a: A.troops, d: D.troops, ev: `${ahero.name} 對 ${dhero.name}，${winner.name}勝！`, kind: 'duel', duel: [ahero.name, dhero.name], winner: d.winner, bouts: d.bouts, manual: !!d.manual });
   }
 
   // 進行一回合；回傳本回合新增的 frames
@@ -2582,7 +2602,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   }
 
   TK.Engine = {
-    duel,
+    duel, duelPower,
     destroyFaction, DIFFICULTY, diff, SKILLS, yearText, RAID_COST, DISCORD_COST, raidRisk, discordChance, ambition, rebel, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
     MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
@@ -5261,6 +5281,7 @@ function svg(g, color, mode, t) {
 
   // opts: {selected, hovered, targets, blink, color(fid), legend, player}
   // 系列地圖筆觸
+  const SEA = { tree: [35, 65, 48] };
   function gradient(g, y, end, ...colors) {
     const paint = g.createLinearGradient(0, y, 0, end);
     colors.forEach((c, i) => paint.addColorStop(i / (colors.length - 1), c));
@@ -5288,13 +5309,25 @@ function svg(g, color, mode, t) {
       for (let i = 0; i < count; i++) {
         const h = (0.4 + rand() * 0.7) * size;
         const px = x + (rand() - .5) * count * 3, py = y + rand() * 9;
-        g.fillStyle = 'rgba(35,65,48,' + (.24 + rand() * .46) + ')';
+        const [tr, tg, tb] = SEA.tree, a = .24 + rand() * .46;
+        // 秋天一部分樹轉紅、轉黃；其餘照季節的樹色
+        const leaf = SEA.leaves && rand() < .55 ? SEA.leaves[Math.floor(rand() * SEA.leaves.length)] : null;
+        g.fillStyle = 'rgba(' + tr + ',' + tg + ',' + tb + ',' + a + ')';
         g.fillRect(px, py - h, .8, h);
+        if (leaf) { g.globalAlpha = Math.min(1, a + .25); g.fillStyle = leaf; }
         for (let j = 0; j < 3; j++) {
           const top = py - h + h * j * .22, w = h * (.17 + .05 * j);
           g.beginPath(); g.moveTo(px, top); g.lineTo(px - w, top + h * .48);
           g.lineTo(px + w, top + h * .42); g.fill();
         }
+        if (leaf) g.globalAlpha = 1;
+        // 春天：樹梢開花
+        if (SEA.bloom && rand() < .45) {
+          g.fillStyle = SEA.bloom[Math.floor(rand() * SEA.bloom.length)];
+          for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(px + (rand() - .5) * h * .5, py - h * (.35 + rand() * .55), .9 + rand() * 1.3, 0, 7); g.fill(); }
+        }
+        // 冬天：樹上積雪
+        if (SEA.snow) { g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(px - h * .12, py - h * .98, h * .24, 1.1); }
       }
     }
     for (const [cx, y, w, height] of MOUNTAINS) {
@@ -5315,8 +5348,10 @@ function svg(g, color, mode, t) {
         const left = slope(-1), right = slope(1);
         const ridge = [top, [x - 3, base - h * .7], [x + 3, base - h * .58], [x - width * .24, base]];
         g.globalAlpha = i < 3 ? .46 : .88;
-        paint(g, curve([...left.reverse(), ...right.slice(1)]),
-          gradient(g, top[1], base, h > 48 ? '#fffbeb' : '#dfddbe', '#85988a', '#92a28c13'),
+        // 冬季：每座山頂都積雪，積雪線較低
+        const peak = SEA.snow ? gradient(g, top[1], base, '#ffffff', '#f2f5f2', '#a9b8b0', '#92a28c13')
+          : gradient(g, top[1], base, h > 48 ? '#fffbeb' : '#dfddbe', '#85988a', '#92a28c13');
+        paint(g, curve([...left.reverse(), ...right.slice(1)]), peak,
           gradient(g, top[1], base, '#304d46', '#47574900'), 1.3);
         paint(g, curve([...right.reverse(), ...ridge.slice(1)]), gradient(g, top[1], base, '#476163', '#335854aa', '#34574b00'));
         for (let j = 1; j < 7; j++) {
@@ -5414,6 +5449,12 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     const off = render.off || (render.off = document.createElement('canvas'));
     off.width = canvas.width; off.height = canvas.height;
     const o = off.getContext('2d');
+    const terr = render.terr || (render.terr = document.createElement('canvas'));
+    const terrKey = JSON.stringify([view.W, view.H, view.ox, view.oy, view.s, state.roads, cities.map((c) => [c.id, c.x, c.y, c.owner && color(c.owner)])]);
+    if (render.terrKey !== terrKey) {
+      render.terrKey = terrKey;
+      terr.width = canvas.width; terr.height = canvas.height;
+      const ctx = terr.getContext('2d');
     for (const fid of owners) {
       const col = color(fid);
       o.clearRect(0, 0, off.width, off.height);
@@ -5435,6 +5476,8 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       ctx.drawImage(off, 0, 0);
       ctx.restore();
     }
+    }
+    ctx.drawImage(terr, 0, 0);
 
     // 河流
     for (const rv of RIVERS) {
@@ -6314,6 +6357,93 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     stop() { if (synth) synth.cancel(); if (TK.Music) TK.Music.duck(false); },
   };
   TK.Voice = V;
+})(globalThis.TK = globalThis.TK || {});
+
+</script>
+  <script>
+/* js/duel3d.js */
+// 3D 一騎討（#46）：把 duel3d/（三國共用的 3D 場）嵌進戰鬥畫面。
+// 原始檔在發行分支的 games/duel3d.js，各遊戲分支的 js/duel3d.js 是它的複本，要改請改原始檔再複製。
+(function (TK) {
+  'use strict';
+  const WAIT = 25000; // 等 3D 場景載入的上限（毫秒），超過就改回平面單挑
+  // h：建立元素；store：讀寫瀏覽器設定；game：遊戲代號（資料夾名稱）
+  TK.Duel3D = (h, store, game) => {
+    const KEY = game + '.duel3d';
+    // 正式版 docs/<遊戲>/ → ../duel3d/；預覽版 docs/<遊戲>/preview/ → ../../duel3d/preview/
+    const base = () => {
+      if (location.protocol === 'file:') return null; // 單檔版沒有 3D
+      return /\/preview\/(index\.html)?$/.test(location.pathname) ? '../../duel3d/preview/' : '../duel3d/';
+    };
+    let ok = null; // null：還沒檢查
+    const check = () => {
+      if (ok !== null) return Promise.resolve(ok);
+      let gl = !!window.__duel3dForce; // 測試用：強制當作支援
+      if (!gl) try { gl = !!document.createElement('canvas').getContext('webgl2'); } catch (e) { gl = false; }
+      if (!base() || !gl || typeof fetch !== 'function') return Promise.resolve(ok = false);
+      return fetch(base() + 'duel.js', { method: 'HEAD' }).then((r) => (ok = r.ok)).catch(() => (ok = false));
+    };
+    const on = () => store(KEY) !== '0';
+    // 手機：直式版面，或只有手指可用的裝置
+    const phone = () => document.body.classList.contains('mobile') || matchMedia('(hover: none) and (pointer: coarse)').matches;
+    // 開啟 3D 場（全畫面）。回傳 Promise：{ok, result, quit}；ok＝false 表示載入失敗
+    function open(params, setKey, play) {
+      params.set('theme', game);
+      if (phone()) params.set('touch', '1');
+      return new Promise((resolve) => {
+        const frame = h('iframe', { class: 'duel3d-frame', src: base() + '?' + params, allow: 'autoplay; fullscreen', title: play ? '3D 親自出戰' : '3D 觀戰' });
+        const wait = h('div', { class: 'duel3d-wait' }, `3D ${play ? '一騎討' : '觀戰'}載入中……　${params.get('a')} 對 ${params.get('b')}`);
+        let ended = false, ready = false, result = null;
+        const end = (r) => {
+          if (ended) return;
+          ended = true;
+          clearTimeout(timer);
+          removeEventListener('message', onMsg);
+          wrap.remove();
+          setKey(null);
+          resolve(r);
+        };
+        const skip = h('button', { class: 'duel3d-skip', onclick: (e) => { e.stopPropagation(); end(result ? { ok: true, result } : { ok: true, quit: true }); } }, play ? '交給電腦決定 ▶▶' : '跳過 ▶▶');
+        const wrap = h('div', { class: 'duel3d' + (play && phone() ? ' phone' : '') }, wait, frame, skip);
+        const onMsg = (e) => {
+          if (e.source !== frame.contentWindow) return;
+          const m = e.data || {};
+          if (m.type === 'duel3d-ready') { ready = true; clearTimeout(timer); wait.remove(); wrap.classList.add('ready'); frame.focus(); }
+          else if (m.type === 'duel3d-result') { result = m; skip.textContent = '返回戰場 ▶'; }
+          else if (m.type === 'duel3d-close') end({ ok: true, result });
+          else if (m.type === 'duel3d-quit') end({ ok: true, quit: true });
+          else if (m.type === 'duel3d-error') end({ ok: false });
+        };
+        addEventListener('message', onMsg);
+        const timer = setTimeout(() => { if (!ready) end({ ok: false }); }, WAIT);
+        // 觀戰：Esc、Enter、空白鍵跳過；親自出戰：按鍵都交給 3D 場
+        setKey((e) => {
+          if (!play && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) { end({ ok: true, quit: true }); return true; }
+          if (play) frame.focus();
+          return true;
+        });
+        document.body.append(wrap);
+      });
+    }
+    check();
+    return {
+      check, phone, open,
+      playable: () => !!ok && on(),              // 親自出戰（電腦、手機）
+      watchable: () => !!ok && on() && !phone(), // 觀戰：只在桌機用 3D
+      // 觀戰：把遊戲算好的每回合結果交給 3D 演出
+      watch(f, info, setKey) {
+        const script = f.bouts.map((b) => (b.who === 'a' ? 'a' : 'd') + b.dmg + (b.crit ? '!' : '')).join('.');
+        return open(new URLSearchParams({ ...info, watch: script, w: f.winner === 'a' ? 'a' : 'd' }), setKey, false).then((r) => r.ok);
+      },
+      // 「3D 單挑：開／關」按鈕；切換後呼叫 changed()
+      toggle(changed) {
+        if (!ok) return null;
+        const label = () => `3D 單挑：${on() ? '開' : '關'}`;
+        const b = h('button', { class: 'btn-3d', title: '單挑時用 3D 場景（烽火三國）', onclick: (e) => { e.stopPropagation(); store(KEY, on() ? '0' : '1'); b.textContent = label(); changed(); } }, label());
+        return b;
+      },
+    };
+  };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -7935,6 +8065,8 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
 
   // ---------- 戰鬥 ----------
 
+  const D3 = TK.Duel3D ? TK.Duel3D(h, store, 'chuhan') : null; // 3D 一騎討（js/duel3d.js）
+
   // ---------- 一騎討動畫：兩名武將立繪互相衝刺出招，體力條遞減，敗者倒下 ----------
   function playDuel(el, f, timers) {
     const later = (ms, fn) => timers.push(setTimeout(fn, ms));
@@ -8068,7 +8200,29 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       const flashEv = (t) => { evEl.textContent = t; evEl.classList.remove('flash'); void evEl.offsetWidth; evEl.classList.add('flash'); };
       let advance = 0;
 
-      let i = 1, done = false, timer = null, awaiting = false;
+      let i = 1, done = false, timer = null, awaiting = false, skip3d = false;
+      // 3D 一騎討：雙方姓名、勢力色、城名
+      const hex = (g) => (/^#([0-9a-f]{6})$/i.exec(color(g.faction)) || [])[1] || '';
+      const duelInfo = (a, b) => ({ a: a.name, b: b.name, ca: hex(a), cb: hex(b), place: r.city || '' });
+      // 親自出戰：玩家這一方是攻方 a 或守方 d；不能單挑或不能用 3D 時是 null
+      const mySide = () => {
+        if (!D3 || !live || live.round !== 0 || !live.canDuel || !D3.playable()) return null;
+        return live.ahero.faction === S.player ? 'a' : live.dhero.faction === S.player ? 'd' : null;
+      };
+      // 打出的勝負算進戰局；中途離開或載入失敗就交給電腦決定
+      const playDuelLive = (mine) => {
+        awaiting = false;
+        orderBar.classList.add('hidden');
+        SND.ok();
+        const me = mine === 'a' ? live.ahero : live.dhero, foe = mine === 'a' ? live.dhero : live.ahero, keep = battleKey;
+        const q = new URLSearchParams({ ...duelInfo(me, foe), play: '1', wa: E.duelPower(me), wb: E.duelPower(foe) });
+        D3.open(q, (k) => { battleKey = k || keep; }, true).then((res) => {
+          if (done) return;
+          if (res.ok && res.result) live.duelForce = { winner: (res.result.winner === 'a') === (mine === 'a') ? 'a' : 'd' };
+          else skip3d = true;
+          runPhase('duel');
+        });
+      };
       // 手動指揮：每一段（最多 4 回合）開始前下指令
       const orderBar = h('div', { class: 'orders hidden' });
       box.insertBefore(orderBar, resultEl);
@@ -8090,10 +8244,17 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
         const opts = ['normal', 'assault', 'hold', 'scheme', ...(live.round === 0 && live.canDuel ? ['duel'] : []), 'retreat'];
         orderBar.replaceChildren(
           h('div', { class: 'otitle' }, live.round === 0 ? '開戰！請下令' : `第 ${live.round} 回合　我軍 ${fmt(cur)}（${Math.round(100 * cur / A0)}%）・敵軍 ${fmt(foe)}`),
-          h('div', { class: 'obtns' }, ...opts.map((k) => h('button', {
-            class: 'obtn o-' + k, title: E.ORDERS[k].desc,
-            onclick: (e) => { e.stopPropagation(); runPhase(k); },
-          }, h('b', {}, k === 'duel' ? `${E.ORDERS[k].label}（${live.ahero.name}）` : E.ORDERS[k].label), h('small', {}, E.ORDERS[k].desc)))),
+          h('div', { class: 'obtns' }, ...opts.map((k) => {
+            const mine = k === 'duel' ? mySide() : null; // 能用 3D 時，單挑直接自己操作
+            const who = mine === 'd' ? live.dhero : live.ahero;
+            return h('button', {
+              class: 'obtn o-' + k + (mine ? ' o-duel3d' : ''), title: mine ? '用 3D 親自操作武將單挑，打出的勝負算進戰局' : E.ORDERS[k].desc,
+              onclick: (e) => { e.stopPropagation(); if (mine) playDuelLive(mine); else runPhase(k); },
+            }, h('b', {}, k === 'duel' ? `${E.ORDERS[k].label}（${who.name}）${mine ? '3D' : ''}` : E.ORDERS[k].label), h('small', {}, mine ? '親自操作，勝負算進戰局' : E.ORDERS[k].desc));
+          })),
+          ...(D3 && live.round === 0 && live.canDuel ? [h('div', { class: 'o3d' },
+            ...(mySide() ? [h('button', { class: 'o-duel-auto', title: '由電腦決定勝負並演出', onclick: (e) => { e.stopPropagation(); runPhase('duel'); } }, '單挑交給電腦')] : []),
+            D3.toggle(() => { if (awaiting) showOrders(); }) || '')] : []),
           h('button', { class: 'oauto', onclick: (e) => { e.stopPropagation(); finish(); } }, '交給部將（自動打完）'));
         orderBar.classList.remove('hidden');
       };
@@ -8149,7 +8310,16 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
         let delay = 520;
         if (f.kind === 'duel') {
           say(null, `單挑！${f.ev}`);
-          delay = playDuel(duelEl, f, duelTimers) + 300;
+          if (f.manual) { flashEv(f.ev); delay = 1400; } // 剛在 3D 打完，不再重播
+          else if (!skip3d && D3 && D3.watchable()) {
+            // 桌機：3D 觀戰，演完再接著打；載入失敗改回平面單挑
+            const keep = battleKey;
+            i++;
+            D3.watch(f, duelInfo(S.generals[f.duel[0]], S.generals[f.duel[1]]), (k) => { battleKey = k || keep; }).then((ok) => {
+              if (!done) timer = setTimeout(step, ok ? 200 : playDuel(duelEl, f, duelTimers) + 300);
+            });
+            return;
+          } else { skip3d = false; delay = playDuel(duelEl, f, duelTimers) + 300; }
         } else {
           if (/volley/.test(f.kind || '')) {
             SND.volley();
@@ -8163,7 +8333,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       battleKey = (e) => {
         if (awaiting) {
           const keys = { 1: 'normal', 2: 'assault', 3: 'hold', 4: 'scheme', 5: 'duel', 6: 'retreat' };
-          if (keys[e.key] && (keys[e.key] !== 'duel' || (live.round === 0 && live.canDuel))) { runPhase(keys[e.key]); return true; }
+          if (keys[e.key] && (keys[e.key] !== 'duel' || (live.round === 0 && live.canDuel))) { if (keys[e.key] === 'duel' && mySide()) playDuelLive(mySide()); else runPhase(keys[e.key]); return true; }
           if (e.key === 'Enter' || e.key === ' ') { runPhase('normal'); return true; }
           return false;
         }

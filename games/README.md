@@ -81,3 +81,13 @@ OFFICIAL=1 node games/preview.test.cjs    # 測正式版；可加 GAMES=chuhan,z
 ## 移植進各遊戲分支
 
 `node games/port.cjs <分支工作目錄> <遊戲>` 把預覽版的開場圖、手機焦點、向量肖像（`portraits/looks.js`）、戰場（海岸船隊、近代廠房）與重裁的照片肖像寫進該分支的原始碼。可重複執行（每段都有標記）。移植後該分支自己的 `build.js` 就會產生同樣的畫面，不必再靠 `preview.cjs` 事後修補。
+
+## 3D 單挑（楚漢、戰國，#46）
+
+- `node games/duel3d.cjs <分支工作目錄> <遊戲>` 把 `games/duel3d.js`（開關、載入、失敗改回平面單挑）與 `art/duel3d.css` 接進該分支的原始碼，可重複執行；之後照常 `build.js`、同步預覽版、`preview.cjs`、`release.cjs`。
+- 3D 場共用 `docs/duel3d/`；正式版連正式的 3D 場，預覽版連預覽的。武將造型與絕技名在 `duel3d/roster.js`。
+- 要給其他四款使用時，先在 `duel3d/roster.js` 補該款的名單。
+
+## 地圖領土快取（#41）
+
+`strategy.cjs` 的 `cacheTerritory` 把模糊的領土色塊存成一張圖，城池歸屬、鏡頭或畫面大小改變時才重畫。抗戰原本每次重畫要算十幾次整張模糊，按鈕會按不動。

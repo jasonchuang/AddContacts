@@ -3,7 +3,7 @@
 // lamellar, sculpted relief, face, oak, and plume respectively.
 function fighter(r,s,u){
  // 一騎討：對手若是十四將之一（u.look），也用他的模型；me 只用在玩家專屬的動作狀態
- const {add,beam}=r,me=u===s.p,k=me?s.hero:(u.look??-1),hero=k>=0,cfg=me?s.config:heroes[k]||s.config,officer=u.rank>0,rich=hero||officer,
+ const {add,beam}=r,me=u===s.p,k=me?s.hero:(u.look??-1),hero=k>=0,cfg=me?s.config:u.cfg||heroes[k]||s.config,officer=u.rank>0,rich=hero||officer,
   detail=rich||distance(u,s.p)<14,t=s.time;
  const gold=rich?0xe5b36c:0x956b3b,leather=0x35221b,hair=k===4?0xded7c7:0x1c1716,skin=k===1?0xb66642:0xc08b66;
  const cloth=hero?cfg.cloth:u.ally?0x088ca2:officer?0x961611:[0x8b2823,0x621a19,0x80241a][u.id%3];

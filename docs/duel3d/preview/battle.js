@@ -174,7 +174,7 @@ function battle(hero=0,stage=0,hard=false,scale=300,mounted=false) {
      if(hero===6)for(const u of s.units){
        if(u.ally&&u.hp>0&&distance(p,u)<=18)u.hp=min(u.max,u.hp+45);
      }
-     s.rage=0;s.safe=1.86;announce(config.skill);
+     s.rage=0;s.safe=1.86;announce(s.config.skill);
    }
    if(input.mag)p.yaw=input.dir;
    let best=config.reach+1,target;

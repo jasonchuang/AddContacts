@@ -553,7 +553,7 @@ function createRenderer(canvas){
    ink.fillStyle='black';ink.fillRect(0,0,768,768);
    ink.fillStyle='white';ink.font='bold 186px "Kaiti TC","STKaiti","Songti TC",serif';
    ink.textAlign='center';ink.textBaseline='middle';
-   ink.fillText(stages[stage][0].split('').reverse().join(''),384,130,721);
+   ink.fillText(placeName(stage).split('').reverse().join(''),384,130,721);
    ink.strokeStyle='white';ink.lineWidth=4;ink.strokeRect(10,10,748,236);
    ink.font='bold 158px "Kaiti TC","STKaiti","Songti TC",serif';
    ink.fillText('我軍本陣',384,387);ink.fillText('敵軍本陣',384,643);

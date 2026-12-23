@@ -6,7 +6,7 @@ function saddleMotion(u){
 }
 function steed(r,s,u,near){
  // 一騎討：對手若是十四將之一（u.look），坐騎配色也照他的
- const {add,beam}=r,me=u===s.p,k=me?s.hero:(u.look??-1),hero=k>=0,cfg=me?s.config:heroes[k]||s.config;
+ const {add,beam}=r,me=u===s.p,k=me?s.hero:(u.look??-1),hero=k>=0,cfg=me?s.config:u.cfg||heroes[k]||s.config;
  const f=u.step,speed=u.drive,t=s.time,fall=smooth(u.dying/.46);
  const mount=hero?smooth(u.ride):1;
  const m=frame(identity,u.x,0,u.z,u.yaw);

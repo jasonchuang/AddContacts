@@ -59,7 +59,7 @@ function bone(a,b){
 }
 function skeleton(s,u){
  // 一騎討：對手若是十四將之一（u.look），沿用他的體型；me 只用在玩家專屬的動作狀態
- const me=u===s.p,k=me?s.hero:(u.look??-1),hero=k>=0,cfg=me?s.config:heroes[k]||s.config,rank=u.rank,size=hero?(cfg.size??[1.085,1.13,1.16,1.12,1.09,1.07][k]):rank?rank===2?1.31:1.13:.915+(u.id%6)*.012;
+ const me=u===s.p,k=me?s.hero:(u.look??-1),hero=k>=0,cfg=me?s.config:u.cfg||heroes[k]||s.config,rank=u.rank,size=hero?(cfg.size??[1.085,1.13,1.16,1.12,1.09,1.07][k]):rank?rank===2?1.31:1.13:.915+(u.id%6)*.012;
  const run=u.drive,step=u.step,t=s.time,fall=smooth(u.dying/.48);
  const dodge=me&&s.roll?sin(Math.PI*s.roll/.33):0;
  let [twist,bend,yaw,pitch,height,reach,crouch,spin]=me&&!u.move?guard.slice(1).concat(0):motion(u);

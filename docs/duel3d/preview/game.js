@@ -123,7 +123,7 @@ function stop(){
 }
 function dialog(title,text,options,how=false){
  stop();$('overlay').hidden=false;$('headline').textContent=title;$('how').hidden=!how;
- $('bodytext').textContent=text;$('subtitle').textContent=heroes[hero].name+'　◇　'+stages[stage][0];
+ $('bodytext').textContent=text;$('subtitle').textContent=(DUEL.a||heroes[hero].name)+'　◇　'+placeName(stage);
  $('options').replaceChildren();
  for(const [label,cb] of options){
    const b=document.createElement('button');b.textContent=label;b.onclick=cb;
@@ -141,7 +141,7 @@ function savePhoto(){
  drawScene(photoView);
  const link=document.createElement('a');
  link.href=canvas.toDataURL('image/png');
- link.download='烽火三國-'+s.config.name+'-'+stages[s.stage][0]+'-'+Date.now()+'.png';
+ link.download='烽火三國-'+s.config.name+'-'+placeName(s.stage)+'-'+Date.now()+'.png';
  link.click();
 }
 function closeUp(){
@@ -316,20 +316,20 @@ requestAnimationFrame(loop);
 // 開場：先顯示對陣與操作說明，按「開戰」（使用者操作）後才鎖定滑鼠、播放音樂
 function duelIntro(){
  mode='intro';$('home').hidden=true;
- hero=Math.max(0,heroIndex(DUEL.a));stage=DUEL.field;
+ hero=Math.max(0,duelLook(DUEL.a,DUEL.theme).i);stage=DUEL.field;
  if(DUEL.watch){start();return} // 觀戰：直接開演（成功後送出 duel3d-ready）
  if(DUEL.online){
    // 線上對戰：報到後等對手，兩邊都到了自動開戰
    dialog(DUEL.a+'　對　'+DUEL.b,'線上對戰　第 '+DUEL.round+' 場\n等待對手進場……（對手是另一位玩家，不會暫停）'+(TOUCH.on?'':'\n滑鼠左鍵輕擊、右鍵重擊、空白鍵閃避、Q 絕技、E 上下馬。'),[['離開',duelQuit]],true);
    duelPost({type:'duel3d-ready'});
-   $('subtitle').textContent='線上一騎討　◇　'+stages[stage][0];
+   $('subtitle').textContent='線上一騎討　◇　'+placeName(stage);
    duelOnlineJoin(()=>{start()}).catch(e=>{mode='error';duelPost({type:'duel3d-error',message:e.message});dialog('無法連線',e.message,[['返回',duelQuit]])});
    return;
  }
  const tip=TOUCH.on?'':DUEL.play?'對手會連擊、重擊、衝鋒與閃避，看到紅圈轉金時按空白鍵閃避，再按右鍵反擊。':'';
  dialog(DUEL.a+'　對　'+DUEL.b,'一騎討：擊倒對方武將即勝。'+(TOUCH.on?'':DUEL.ride?'騎馬出陣，按 E 可下馬步戰。':'步行出陣，按 E 可上馬。')+tip,[['開　戰',start]],true);
  duelPost({type:'duel3d-ready'});
- $('subtitle').textContent='一騎討　◇　'+stages[stage][0];
+ $('subtitle').textContent='一騎討　◇　'+placeName(stage);
 }
 function duelFinish(){
  mode='end';clearTimeout(duelTimer);
@@ -346,7 +346,7 @@ function duelFinish(){
  if(DUEL.embedded&&DUEL.play)opts.pop(); // 親自出戰：勝負算進三國的戰局，不能重打
  if(DUEL.watch){opts[opts.length-1]=['重看',start];if(DUEL.embedded)duelTimer=setTimeout(()=>duelPost({type:'duel3d-close'}),DUEL_TUNING.closeDelay)}
  dialog(win?DUEL.a+' 勝！':DUEL.b+' 勝',(win?'擊倒了 ':'敗給了 ')+DUEL.b+'　／　'+clock(s.time)+'　／　剩餘體力 '+res.hpA+'%',opts);
- $('subtitle').textContent='一騎討　◇　'+stages[stage][0];
+ $('subtitle').textContent='一騎討　◇　'+placeName(stage);
  beep(win?330:110,win?660:48,1.1,.14);
 }
 let duelTimer=0;

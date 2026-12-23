@@ -126,10 +126,30 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   return w * scale / 2;
 }
 
+// 領土快取：預覽打包與各分支原始碼共用（可重複套用）
+function cacheTerritory(src) {
+  // 領土色塊要整張模糊，很慢（#41）：城池歸屬與鏡頭沒變時沿用上次畫好的，不必每 0.45 秒重算
+  if (!src.includes('render.terrKey')) {
+    const loop = section(src, '    for (const fid of owners) {\n', '\n    }\n') + '\n    }\n';
+    src = src.replace(loop, () => `    const terr = render.terr || (render.terr = document.createElement('canvas'));
+    const terrKey = JSON.stringify([view.W, view.H, view.ox, view.oy, view.s, state.roads, cities.map((c) => [c.id, c.x, c.y, c.owner && color(c.owner)])]);
+    if (render.terrKey !== terrKey) {
+      render.terrKey = terrKey;
+      terr.width = canvas.width; terr.height = canvas.height;
+      const ctx = terr.getContext('2d');
+${loop}    }
+    ctx.drawImage(terr, 0, 0);
+`);
+  }
+  return src;
+}
+
 function mapSource(src, game) {
   const modern = ['minguo', 'kangzhan'].includes(game);
   // 只借用三國的筆觸，山林位置來自各作，排除三國專屬的額外樹叢。
   const helpers = [
+    // 三國的山林會跟著季節換色（#42）；六款沒有季節地圖，固定用原本的樹色
+    '  const SEA = { tree: [35, 65, 48] };',
     section(map, '  function gradient(', '  function circle('),
     section(map, '  function curve(', '  // 以兩城'),
     section(map, '  function mountains(', '    for (const [x, y] of [[') + '  }',
@@ -143,6 +163,7 @@ function mapSource(src, game) {
   if (src.includes(marker)) src = swap(src, marker, render, '');
   src = src.replace(render, () => marker + '\n' + helpers + '\n' + render);
   src = src.replaceAll("ctx.fillStyle = '#9fb6b4';", "ctx.fillStyle = gradient(ctx, 0, H, '#b5ccc4', '#83abae', '#63969e');");
+  src = cacheTerritory(src);
   src = swap(src, '    // 山脈\n', '    // 城市\n', `    // 山脈
     drawHills(ctx, view);
     if (opts.showRoads !== false) {
@@ -250,4 +271,4 @@ function preview(html, game) {
   return html.replace(/<style>([\s\S]*?)<\/style>/, (_, style) => '<style>' + styleSource(style) + '</style>')
     .replace(/>預覽版 \d{4}\/\d+\/\d+\s+\d+:\d+<\/div>/, '>系列預覽版</div>');
 }
-module.exports = { preview, mapSource, uiSource, styleSource };
+module.exports = { preview, cacheTerritory, mapSource, uiSource, styleSource };

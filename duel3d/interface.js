@@ -94,7 +94,7 @@ function drawHUD(s,r,view,dt,overview){
  if(s.charge>0||s.chargeCD>2.25&&s.ramHits>0)
    label('鐵騎衝鋒　'+s.ramHits+' 人',W/2,H*.74,24,gold);
 
- label('◆  '+stages[s.stage][0]+'    '+clock(s.time),32,54,20,gold,'left');
+ label('◆  '+placeName(s.stage)+'    '+clock(s.time),32,54,20,gold,'left');
  label(s.order+(!s.boss&&s.stage!==4?'  '+s.points+' / '+[2,3,3,3,2,2,3,2,3][s.stage]:''),32,85,17,white,'left');
  if(s.deadline&&!s.boss){
    let left=Math.ceil(max(0,s.deadline-s.time));
@@ -143,7 +143,7 @@ function drawHUD(s,r,view,dt,overview){
      g.fillStyle='#050f17b0';g.fillRect(-cx,-cy,W,H);
      g.fillStyle='#0c1c23f5';g.fillRect(-size*.55,-size*.5,size*1.1,size);
      g.strokeStyle='#b59758';g.strokeRect(-size*.55,-size*.5,size*1.1,size);
-     label(stages[s.stage][0]+'　・　戰況圖',0,-size*.438,22,gold);
+     label(placeName(s.stage)+'　・　戰況圖',0,-size*.438,22,gold);
      label('北 ↑',size*.46,-size*.44,16,white);
      label('T 我軍本陣　　Y 敵軍本陣　　R 任務目標',0,size*.463,16,white);
    }else{
@@ -221,8 +221,11 @@ function drawHUD(s,r,view,dt,overview){
    if(abs(angle)>.76)label(angle>0?'❯':'❮',angle>0?W-33:33,H*.55,34,gold);
  }
  strip(H-124,102);
- const art=portraits[s.hero];
- if(art.naturalWidth){
+ const art=s.borrow?null:portraits[s.hero];
+ if(s.borrow){ // 沒有自己立繪的武將：圓框裡寫姓
+   circle(66,H-72,47,'#1a1713');g.lineWidth=1;g.strokeStyle=gold;g.stroke();
+   label(surname(p.name),66,H-54,50,gold);
+ }else if(art.naturalWidth){
    g.save();g.translate(66,H-72);
    circle(0,0,47,'#1a1713');g.lineWidth=1;g.strokeStyle=gold;g.stroke();
    circle(0,0,43,'#12141b');g.clip();

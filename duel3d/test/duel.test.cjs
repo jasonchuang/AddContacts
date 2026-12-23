@@ -64,6 +64,29 @@ async function test(name, fn) {
     await p.evaluate(() => { window.__noRender = true; });
   }
 
+  await test('其他遊戲的武將（#46）：楚漢、戰國的名將有自己的絕技名、勢力色與地名，沒有 JS 錯誤', async () => {
+    for (const [q, me, foe, place] of [
+      ['theme=chuhan&a=項羽&b=樊噲&place=垓下&ca=e8382c&cb=2b7a78', '力拔山兮', '鴻門護主', '垓下'],
+      ['theme=zhanguo&a=白起&b=廉頗&place=長平&ca=2f3540&cb=b0703a', '武安破陣', '老當益壯', '長平'],
+    ]) {
+      const p = await open('?play=1&wa=98&wb=98&' + q);
+      await fight(p);
+      // 地名畫在畫布上，讀不到文字：攔截畫字的呼叫，畫一格確認真的有寫出來
+      const r = await p.evaluate(async () => {
+        const P = CanvasRenderingContext2D.prototype, o = P.fillText, words = [];
+        P.fillText = function (t, ...a) { words.push(String(t)); return o.call(this, t, ...a); };
+        window.__noRender = false;
+        await new Promise((done) => { const t0 = Date.now(); const id = setInterval(() => { if (words.length > 5 || Date.now() - t0 > 20000) { clearInterval(id); done(); } }, 50); });
+        window.__noRender = true; P.fillText = o;
+        return { me: s.config.skill, foe: s.boss.cfg.skill, text: words.join(' ') + document.body.innerText };
+      });
+      assert(r.me === me && r.foe === foe, '絕技名不對：' + JSON.stringify([r.me, r.foe]));
+      assert(r.text.includes(place), '畫面上沒有地名 ' + place);
+      assert(!p.errors.length && !p.missing.length, [...p.errors, ...p.missing].join('\n'));
+      await p.close();
+    }
+  });
+
   await test('開場：網址指定雙方武將，顯示對陣與「開戰」；材質用獨立 WebP，沒有缺檔', async () => {
     const p = await open('?a=呂布&b=關羽');
     assert((await p.textContent('#headline')).includes('呂布') && (await p.textContent('#headline')).includes('關羽'), '標題沒有雙方姓名');
