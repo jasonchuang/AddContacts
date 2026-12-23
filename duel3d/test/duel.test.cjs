@@ -325,8 +325,12 @@ async function test(name, fn) {
       await touch('touchStart', [L]);
       await touch('touchMove', [up]);
       await p.waitForFunction((d) => distance(s.p, s.boss) < d - 3, d0, { timeout: 20000 });
-      const aim = await p.evaluate(() => Math.abs(wrap(bearing(s.p, s.boss) - view.yaw)));
+      const aim = await p.evaluate(() => Math.abs(wrap(bearing(s.p, s.boss) + TOUCH.off - view.yaw)));
       assert(aim < 0.6, `${dev}：鏡頭沒有對準對手（差 ${aim.toFixed(2)}）`);
+      // 靠近後鏡頭偏到側後方，對手不會被自己的背影擋住
+      await p.waitForFunction(() => TOUCH.off > 0.3, null, { timeout: 10000 });
+      const apart = await p.evaluate(() => { s.p.x = 0; s.p.z = 0; s.boss.x = 0; s.boss.z = -3.5; view.yaw = TOUCH.off; const side = Math.sin(TOUCH.off) * 3.5; return { side, pitch: view.pitch }; });
+      assert(apart.side > 1 && apart.pitch > 0.3, '鏡頭會被自己擋住：' + JSON.stringify(apart));
       await touch('touchStart', [up, [pos['.t-light'].x, pos['.t-light'].y, 2]]);
       await p.waitForFunction(() => TOUCH.light && TOUCH.z > 0.9 && s.p.move, null, { timeout: 10000 });
       await touch('touchEnd', []);

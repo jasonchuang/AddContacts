@@ -3,12 +3,16 @@
 // 左半邊：按住就出現虛擬搖桿，拖曳移動。右半邊：攻擊按鈕；空白處拖曳可轉鏡頭。
 // 沒有轉鏡頭時，鏡頭自動對準對手（往上推＝衝向對手，左右推＝繞著對手跑），單手拇指就能打。
 // 和鍵盤滑鼠走同一套輸入：game.js 的 loop 讀 TOUCH.x／z／light，單次動作寫進 action。
-const TOUCH={on:DUEL.touch&&!DUEL.watch,x:0,z:0,light:false,looked:-1e9,q:1,slow:0,frames:0,shown:null};
+// off：鏡頭偏到側後方的角度，移動方向要扣掉它（往上推才會剛好衝向對手）
+const TOUCH={on:DUEL.touch&&!DUEL.watch,x:0,z:0,off:0,light:false,looked:-1e9,q:1,slow:0,frames:0,shown:null};
 // 手感數值
 const TOUCH_TUNING={
  stick:52,          // 搖桿半徑（px）
  dead:.22,          // 推超過半徑的這個比例才開始移動
- aim:3.4,           // 鏡頭自動對準對手的速度（越大越快）
+ aim:5,             // 鏡頭自動對準對手的速度（越大越快）
+ side:.42,sideTall:.34, // 橫拿、直拿：靠近對手時鏡頭偏到側後方的角度，免得自己的背影擋住對手（弧度）
+ sideNear:5,sideFar:14, // 距離小於 near 全偏、大於 far 不偏
+ pitch:.36,         // 鏡頭俯角（比電腦高，看得到對手腳下的紅圈）
  aimDelay:1600,     // 自己轉過鏡頭後，隔多久恢復自動對準（毫秒）
  look:.0068,        // 拖曳轉鏡頭的靈敏度
  zoom:6.9,          // 手機鏡頭距離（比電腦遠一點，看得到對手的紅圈）
@@ -76,14 +80,18 @@ function touchTick(dt,raw){
  if(show!==TOUCH.shown){TOUCH.shown=show;TOUCH.root.hidden=!show;TOUCH.drop()}
  if(!show)return;
  const foe=s.boss,p=s.p;
- if(foe&&performance.now()-TOUCH.looked>T.aimDelay&&distance(p,foe)>1.2)view.yaw+=wrap(bearing(p,foe)-view.yaw)*Math.min(1,dt*T.aim);
+ const auto=foe&&performance.now()-TOUCH.looked>T.aimDelay;
+ // 自己轉鏡頭時不偏（往上推＝朝畫面前方）
+ const near=foe?clamp((T.sideFar-distance(p,foe))/(T.sideFar-T.sideNear),0,1):0;
+ TOUCH.off+=((auto?(innerWidth<innerHeight?T.sideTall:T.side)*near:0)-TOUCH.off)*Math.min(1,dt*T.aim);
+ if(auto&&distance(p,foe)>1.2)view.yaw+=wrap(bearing(p,foe)+TOUCH.off-view.yaw)*Math.min(1,dt*T.aim);
  TOUCH.roll.textContent=p.mounted?'衝鋒':'閃避';
  TOUCH.roll.classList.toggle('wait',p.mounted?s.chargeCD>0:s.dodge>0);
  TOUCH.ult.classList.toggle('ready',s.rage>=100);
  TOUCH.ult.style.setProperty('--rage',Math.min(100,s.rage)+'%');
  TOUCH.ride.textContent=p.mounted?'下馬':'上馬';
  // 分頁切回來的第一格會很久，不列入計算
- if(raw<.4){TOUCH.slow+=raw;if(++TOUCH.frames>=T.sample){
+ if(raw<2){TOUCH.slow+=raw;if(++TOUCH.frames>=T.sample){
    if(TOUCH.slow/TOUCH.frames*1000>T.slowMs&&TOUCH.q>T.minQ){TOUCH.q=resize.q=Math.max(T.minQ,TOUCH.q*T.step);resize()}
    TOUCH.slow=TOUCH.frames=0;
  }}
@@ -100,8 +108,8 @@ function touchHUD(s,label,bar,w,h){
    label(foe.name,w-m,24,size,white,'right');
    bar(w-m-half,32,half,9,1,'#3a2420');g.fillStyle=red;g.fillRect(w-m-half*f,32,half*f,9);
    // 對手在畫面外：左右箭頭
-   const a=wrap(bearing(p,foe)-view.yaw);
-   if(abs(a)>.6)label(a>0?'❯':'❮',a>0?w-24:24,h*.42,32,gold);
+   const a=wrap(bearing(p,foe)-view.yaw),at=r&&r.project(foe.x,1.4,foe.z);
+   if(!at||at[0]<0||at[0]>w)label(a>0?'❯':'❮',a>0?w-24:24,h*.42,32,gold);
  }
  label(clock(s.time),w/2,42,15,gold);
  if(s.notice>0)label(touchText(s.message),w/2,92,Math.min(24,w/17),gold);

@@ -1200,6 +1200,11 @@ body .duel3d.phone.ready .duel3d-skip { display: none; }
 .orders .o3d { text-align: center; margin: 8px 0; }
 .orders .o3d .btn-3d { margin: 0; padding: 8px 18px; font-size: 15px; }
 
+/* 橫拿手機：桌機版面會縮得很小，在左側空白處提示直拿（3D 單挑蓋在上面，不受影響） */
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  body::after { content: '直拿手機字比較大'; position: fixed; left: 14px; top: 50%; transform: translateY(-50%); writing-mode: vertical-rl; color: #e8d9b0; font-size: 15px; letter-spacing: 4px; pointer-events: none; z-index: 5; }
+}
+
 </style>
 </head>
 <body>

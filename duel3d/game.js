@@ -170,7 +170,7 @@ function start(){
    if(!r)r=createRenderer(canvas);
 
    s=duelBattle(DUEL);fx.length=0; // 一騎討場：只留兩位武將
-   Object.assign(view,{yaw:0,pitch:s.depot?.39:s.flood?.29:.205,zoom:TOUCH.on?TOUCH_TUNING.zoom:s.depot?7.6:s.flood?6.9:5.95});
+   Object.assign(view,{yaw:0,pitch:TOUCH.on?TOUCH_TUNING.pitch:s.depot?.39:s.flood?.29:.205,zoom:TOUCH.on?TOUCH_TUNING.zoom:s.depot?7.6:s.flood?6.9:5.95});
    if(DUEL.online){view.yaw=s.p.yaw;s.message='開戰！';s.notice=1.4}scene=battlefield(r,s);effects=combatFX(r,s);
    $('home').hidden=true;resume();beep(160,43,.74,.2);
    if(DUEL.watch)duelPost({type:'duel3d-ready'});
@@ -297,7 +297,7 @@ function loop(now){
    const held=k=>Number(!onlinePaused&&keys.has(k)),x=held('KeyD')-held('KeyA')+(onlinePaused?0:TOUCH.x),z=held('KeyW')-held('KeyS')+(onlinePaused?0:TOUCH.z);
    view.yaw+=(held('ArrowRight')-held('ArrowLeft'))*dt*2.8;
    if(onlinePaused){action='';mouse=false}
-   const input=s.script?duelDirect(s,dt):{action,follow:held('KeyG'),light:mouse||TOUCH.light||held('KeyJ'),dir:view.yaw+atan2(x,z),mag:hypot(x,z)};
+   const input=s.script?duelDirect(s,dt):{action,follow:held('KeyG'),light:mouse||TOUCH.light||held('KeyJ'),dir:view.yaw-TOUCH.off+atan2(x,z),mag:hypot(x,z)};
    action='';
    for(let remain=dt;remain>0;remain-=1/90){s.tick(min(1/90,remain),input);input.action=''}
    if(DUEL.online)duelOnlineTick(s);

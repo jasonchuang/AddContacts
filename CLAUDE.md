@@ -31,8 +31,8 @@ node sangoku/build.js                     # 打包：單檔版 dist/qunxiong.htm
 node sangoku/test/e2e.test.js             # 畫面測試（Playwright），測的是預覽版；截圖在 sangoku/test/e2e-shots/
 ```
 
-- **發布**：平常只更新預覽版（GitHub Pages 網址加 `/preview/`），請使用者試玩。
-  使用者說「發布」或「上線」後，才執行 `node sangoku/build.js --release` 更新正式版 `docs/index.html`，然後 commit、push。
+- **發布**：使用者已同意改完直接上正式版（2026-12-23），不用每次問。上面的測試全過後，執行 `node sangoku/build.js --release`
+  （改了 `duel3d/` 再加 `node duel3d/build.cjs --release`），用 `node sangoku/test/e2e.test.js /docs/` 測過正式版，再 commit、push。預覽版一起更新。
 
 - 改畫面時用 Playwright（已安裝 Chromium）截圖確認，桌機與手機寬度（`body.mobile`）都要看。
 - 畫面測試可分組同時跑：`SHARD=1/3`、`2/3`、`3/3` 各開一個；`ONLY=名稱片段`（逗號分隔）只跑部分。
