@@ -1228,6 +1228,39 @@ test('潼關之戰：割鬚棄袍 → 許褚鬥馬超 → 離間韓遂（同盟�
   });
 });
 
+test('虎牢關、陽平關、桂陽（#47）：31 城全部相連；關口擋路；各劇本歸屬正確；平定荊南一併取得；舊存檔不出錯', () => {
+  const T = globalThis.TK, all = T.SCENARIOS;
+  const linked = (s, a, b) => s.roads.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+  for (const s of all) {
+    assert.strictEqual(s.cities.length, 31, s.id);
+    const seen = new Set(['洛陽']), todo = ['洛陽'];
+    while (todo.length) { const at = todo.pop(); for (const [x, y] of s.roads) for (const n of x === at ? [y] : y === at ? [x] : []) if (!seen.has(n)) { seen.add(n); todo.push(n); } }
+    assert.strictEqual(seen.size, 31, '有城沒有路可到');
+    assert(linked(s, '洛陽', '虎牢關') && linked(s, '虎牢關', '陳留') && !linked(s, '洛陽', '陳留'));
+    assert(linked(s, '漢中', '陽平關') && linked(s, '陽平關', '成都') && linked(s, '陽平關', '天水') && !linked(s, '漢中', '成都') && !linked(s, '漢中', '天水'));
+  }
+  const own = (id, city) => all.find((s) => String(s.id) === id).cities.find((c) => c.id === city).owner;
+  assert.deepStrictEqual(['190', '200', '218', '219'].map((id) => own(id, '虎牢關')), ['dong', 'cao', 'cao', 'cao']);
+  assert.deepStrictEqual(['190', '200', '218', '219'].map((id) => own(id, '陽平關')), [null, 'zhanglu', 'liu', 'liu']);
+  assert.deepStrictEqual(['190', '200', '208', '211', '219'].map((id) => own(id, '桂陽')), [null, 'liubiao', null, 'liu', 'sun']);
+  // 平定荊南：長沙、桂陽一起歸劉備
+  const keep = T.SCENARIO;
+  try {
+    T.SCENARIO = T.scenarioById('208');
+    const s = E.newGame('liu', 5);
+    s.year = 209; s.month = 1;
+    T.Events.run(s);
+    assert(s.cities['長沙'].owner === 'liu' && s.cities['桂陽'].owner === 'liu', '平定荊南應取得長沙與桂陽');
+    invariants(s);
+  } finally { T.SCENARIO = keep; }
+  // 舊存檔沒有新城：事件照常檢查，不丟錯誤
+  const old = E.newGame('cao', 5);
+  for (const n of ['虎牢關', '陽平關', '桂陽']) { for (const g of Object.values(old.generals)) if (g.city === n) g.city = '洛陽'; delete old.cities[n]; }
+  old.roads = old.roads.filter((r) => r.every((n) => old.cities[n])).concat([['洛陽', '陳留'], ['漢中', '成都'], ['天水', '漢中']]);
+  for (let i = 0; i < 12; i++) E.endTurn(old);
+  invariants(old);
+});
+
 test('漢中之戰：定軍山斬夏侯淵 → 空營計 → 雞肋（楊修死、曹操退出漢中）→ 漢中王', () => {
   const EV = globalThis.TK.Events;
   withScenario('218', () => {

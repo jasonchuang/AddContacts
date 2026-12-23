@@ -14,8 +14,8 @@
     },
     {
       id: 'sanying', title: '三英戰呂布', art: 'coalition', historical: true,
-      cond: { from: [190, 2], until: [190, 8], alive: ['dong', 'liu'], after: ['coalition'], general_faction: { 呂布: 'dong', 劉備: 'liu', 關羽: 'liu', 張飛: 'liu' } },
-      effects: [{ do: 'loyalty', faction: 'liu', amount: 5 }, { do: 'troops_scale', city: '洛陽', mult: 0.92 }, { do: 'gold', faction: 'liu', amount: 300 }],
+      cond: { from: [190, 2], until: [190, 8], alive: ['dong', 'liu'], after: ['coalition'], general_faction: { 呂布: 'dong', 劉備: 'liu', 關羽: 'liu', 張飛: 'liu' }, owns: { dong: ['虎牢關'] } },
+      effects: [{ do: 'loyalty', faction: 'liu', amount: 5 }, { do: 'troops_scale', city: '虎牢關', mult: 0.8 }, { do: 'gold', faction: 'liu', amount: 300 }],
       lines: [['', '虎牢關前，呂布頭戴紫金冠，身披百花袍，騎赤兔馬，手持方天畫戟，連敗聯軍數將，無人敢擋。'], ['', '人中呂布，馬中赤兔——各路諸侯看得面面相覷。'],
         ['張飛', '三姓家奴休走！燕人張飛在此！'], ['', '張飛挺丈八蛇矛迎上，兩人連鬥五十餘合，不分勝負。'],
         ['關羽', '三弟，我來助你！'], ['', '關羽舞青龍偃月刀夾攻，三匹馬丁字兒廝殺，又戰了三十合，仍然拿不下呂布。'],
@@ -192,7 +192,7 @@
     if (cond.until && now > ym(...cond.until)) return false;
     if (cond.month && s.month !== cond.month) return false;
     if ((cond.alive || []).some((f) => !alive(s, f))) return false;
-    for (const [f, cs] of Object.entries(cond.owns || {})) if (cs.some((c) => s.cities[c].owner !== f)) return false;
+    for (const [f, cs] of Object.entries(cond.owns || {})) if (cs.some((c) => !s.cities[c] || s.cities[c].owner !== f)) return false;
     if (cond.near && !near(s, cond.near[0], cond.near[1])) return false;
     if (cond.neutral_city && s.cities[cond.neutral_city].owner) return false;
     for (const [c, f] of Object.entries(cond.city_owner_not || {})) if (s.cities[c].owner === f) return false;
@@ -259,6 +259,7 @@
   }
 
   function apply(s, e) {
+    if (e.city && !s.cities[e.city]) return; // 加城以前的舊存檔沒有這座城（#47）
     switch (e.do) {
       case 'captive_ruler': { // 被俘的君主：斬首，或收為部將（原勢力由繼承人接任）
         const t = s.generals[e.general];
