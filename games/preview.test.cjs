@@ -7,7 +7,9 @@ const looks = require('./art/looks.json');
 const fs = require('node:fs');
 const frames = require('./art/photo-frames.json');
 const crops = require('./art/raw/crops.json');
-const hub = pathToFileURL(path.resolve(__dirname, '../docs/games/preview/index.html')).href;
+// OFFICIAL=1：改測正式版（大廳與六款遊戲）；GAMES=chuhan,zhanguo 只測部分；WIDTH=390 只測一種寬度
+const OFFICIAL = !!process.env.OFFICIAL;
+const hub = pathToFileURL(path.resolve(__dirname, OFFICIAL ? '../docs/games/index.html' : '../docs/games/preview/index.html')).href;
 const shots = path.resolve(__dirname, '../sangoku/test/e2e-shots');
 // 首幕所在的劇本（沒列的用第一個劇本）
 const scenario = { taiwan: '鄭成功攻台' };
@@ -224,18 +226,22 @@ async function check(browser, width) {
   assert.equal(new Set(covers).size, 7);
   await home.screenshot({ path: path.join(shots, 'hub-' + width + '.jpg'), fullPage: true });
   for (const [game, event] of Object.entries(events)) {
+    if (process.env.GAMES && !process.env.GAMES.split(',').includes(game)) continue;
     const p = await ctx.newPage();
     p.setDefaultTimeout(12000);
     const errors = [];
     p.on('pageerror', e => errors.push(e.message));
-    const url = links.find(u => u.includes('/docs/' + (game === 'sanguo' ? '' : game + '/') + 'preview/index.html'));
+    const url = links.find(u => u.includes('/docs/' + (game === 'sanguo' ? '' : game + '/') + (OFFICIAL ? '?' : 'preview/index.html')))?.replace('/?', '/index.html?');
     assert.ok(url, game);
     const shot = name => p.screenshot({ path: path.join(shots, game + '-' + name + '-' + width + '.jpg'), quality: 89 });
     try {
       await p.goto(url);
-      await p.locator('.title-menu li:has-text("更多遊戲")').click();
-      await p.waitForURL(hub);
-      await p.goto(url);
+      // 正式版的「更多遊戲」連到網站網址，離線測試不點
+      if (!OFFICIAL) {
+        await p.locator('.title-menu li:has-text("更多遊戲")').click();
+        await p.waitForURL(hub);
+        await p.goto(url);
+      }
       if (game !== 'sanguo' && width === 1280) await checkPortraits(p, game);
       await p.locator('.title-menu li:has-text("新遊戲")').click();
       if (looks[game]) await laterRulers(p, shot);
@@ -304,7 +310,7 @@ async function check(browser, width) {
   fs.mkdirSync(shots, {recursive:true});
   const browser = await chromium.launch({ channel: process.env.PW_CHANNEL, args: ['--mute-audio'] });
   try {
-    await Promise.all([1280, 390].map(width => check(browser, width)));
+    await Promise.all([1280, 390].filter(w => !process.env.WIDTH || w === +process.env.WIDTH).map(width => check(browser, width)));
   } finally {
     await browser.close();
   }

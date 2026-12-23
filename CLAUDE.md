@@ -34,6 +34,7 @@ node sangoku/test/e2e.test.js             # 畫面測試（Playwright），測�
 - **發布**：使用者已同意改完直接上正式版（2026-12-23），不用每次問。上面的測試全過後，執行 `node sangoku/build.js --release`
   （改了 `duel3d/` 再加 `node duel3d/build.cjs --release`），用 `node sangoku/test/e2e.test.js /docs/` 測過正式版，再 commit、push。預覽版一起更新。
 
+- **其他六款遊戲**（楚漢、戰國、明末、台灣、民國、抗戰）也一樣：預覽版測過後執行 `node games/release.cjs` 升級成正式版；`--check` 可看有沒有落後。步驟見 `games/README.md`。
 - 改畫面時用 Playwright（已安裝 Chromium）截圖確認，桌機與手機寬度（`body.mobile`）都要看。
 - 畫面測試可分組同時跑：`SHARD=1/3`、`2/3`、`3/3` 各開一個；`ONLY=名稱片段`（逗號分隔）只跑部分。
 - 新增 js 檔要同時加到 `sangoku/index.html`、`test/engine.test.js`、`tools/playtest.js`（若不碰 DOM）。

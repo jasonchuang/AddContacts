@@ -30,6 +30,16 @@ node games/preview.test.cjs
 
 可先看[六款人物對照圖](../docs/games/preview/portraits.jpg)，每款選六人。向量肖像為遊戲造型，沒有考據人物實際容貌。[選圖清單](art/portraits.md) 留存前一版的選角與構圖建議。新增同名插畫後，重新建置該款遊戲、同步預覽版，再跑 `node games/preview.cjs`。測試會逐一解碼內建人物的大小圖，檢查重複與通用圖回退。
 
+## 發布正式版
+
+預覽版測過之後，直接升級成正式版（預覽版含系列共用功能，不要改用各分支的 `build.js --release`，會少掉勢力圖與武將搜尋）：
+
+```sh
+node games/release.cjs            # 六款全部；也可以只寫幾款：node games/release.cjs chuhan zhanguo
+node games/release.cjs --check    # 檢查正式版有沒有落後
+OFFICIAL=1 node games/preview.test.cjs    # 測正式版；可加 GAMES=chuhan,zhanguo、WIDTH=390 分組同時跑
+```
+
 ## 試玩重點
 
 六款分支遊戲的桌機版，從大地圖左上角打開「勢力」，選一個勢力查看城數與位置，選「全部勢力」復原。點「隱藏道路」可同時收起陸路與海路，各遊戲分開記住設定。選取城市後，與該城相連的道路會加亮。
