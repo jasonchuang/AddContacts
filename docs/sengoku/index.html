@@ -8,12 +8,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="日本戰國 上洛之路">
   <title>日本戰國 上洛之路</title>
-  <link rel="preload" href="fonts/body.woff2?v=de63e9de" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/kai.woff2?v=d87351ff" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/body.woff2?v=050328ef" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kai.woff2?v=739ff2ad" as="font" type="font/woff2" crossorigin>
 <style>
 /* 楚漢相爭：與 Godot 版一致的宣紙風格。紙底面板、墨色字、朱紅重點、深色資訊列。 */
-@font-face { font-family: Body; src: url("fonts/body.woff2?v=de63e9de") format("woff2"); font-display: block; }
-@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=d87351ff") format("woff2"); font-display: block; }
+@font-face { font-family: Body; src: url("fonts/body.woff2?v=050328ef") format("woff2"); font-display: block; }
+@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=739ff2ad") format("woff2"); font-display: block; }
 :root {
   --paper: #efe5cf;
   --panel: #f8f1df;
@@ -460,6 +460,22 @@ body.mobile .battle .hi { font-size: 14px; }
 body.mobile .battle .dim { font-size: 12px; }
 body.mobile .battlefield { height: 220px; }
 body.mobile .battlefield .u { width: 18px; height: 24px; }
+/* 鐵砲齊射 */
+.battlefield .gf { position: absolute; pointer-events: none; opacity: 0; }
+.battlefield .gf.flash { width: 26px; height: 14px; margin-top: -7px; background: radial-gradient(ellipse at 20% 50%, #fff 0 18%, #ffd766 35%, #f2762e 60%, transparent 72%); animation: gflash .16s ease-out both; }
+.battlefield .gf.smoke { width: 30px; height: 30px; margin: -18px 0 0 6px; border-radius: 50%; background: radial-gradient(circle, rgba(245, 243, 238, .95), rgba(225, 222, 214, .6) 45%, transparent 70%); animation: gsmoke 1.5s ease-out both; }
+.battlefield .gf.bullet { width: 16px; height: 2px; background: linear-gradient(90deg, transparent, #ffe9a8); animation: gbullet .34s linear both; }
+.battlefield .gf.l { --d: -1; }
+.battlefield .gf.flash.l { margin-left: -26px; scale: -1 1; }
+.battlefield .gf.smoke.l { margin-left: -36px; }
+.battlefield .gf.bullet.l { scale: -1 1; }
+@keyframes gflash { 0% { opacity: 1; transform: scale(.4); } 40% { opacity: 1; transform: scale(1.25); } 100% { opacity: 0; transform: scale(1); } }
+@keyframes gsmoke { 0% { opacity: 0; transform: scale(.3); } 15% { opacity: .95; } 100% { opacity: 0; transform: translate(calc(var(--d, 1) * 22px), -26px) scale(2.4); } }
+@keyframes gbullet { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: .2; transform: translateX(42vw); } }
+body.mobile .battlefield .gf.smoke { width: 18px; height: 18px; margin-top: -11px; }
+body.mobile .battlefield .gf.smoke.l { margin-left: -22px; }
+body.mobile .battlefield .gf.flash { width: 16px; height: 9px; margin-top: -5px; }
+body.mobile .battlefield .gf.flash.l { margin-left: -16px; }
 body.mobile .battlefield .u.u-cav { width: 32px; height: 29px; }
 body.mobile .battlefield .units { width: 42%; }
 body.mobile .battlefield .units.right { right: 54px; }
@@ -875,11 +891,18 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
       xbowWall: 0.15,          // 守方弓足輕比例帶來的戰力加成
       spearSturdy: 0.1,        // 槍兵比例減少的損失
       chargeIntoSpear: 1.25,   // 騎兵衝上槍陣時我方損失倍率
+      gunFire: 0.2,            // 鐵砲比例帶來的戰力加成（攻守皆有）
+      gunVolley: 0.9,          // 開戰齊射：敵方首回合損失 ×(1 + 鐵砲比例 × 此值)
+      gunMin: 0.12,            // 鐵砲比例達到此值才會齊射
+      gunWall: 0.25,           // 鐵砲比例達到此值，衝鋒的騎兵會撞上彈幕（損失同槍陣）
+      gunRain: 0.25,           // 梅雨季火繩受潮：加成與齊射剩下的比例
+      rainMonths: [6],         // 梅雨季的月份
     },
     // ---------- 單挑 ----------
     // ---------- 寶物（清單與持有人見 js/treasures.js） ----------
     treasures: { 宗三左文字: { duel: 4, atk: 1.04 }, 壓切長谷部: { duel: 3 }, 蜻蛉切: { duel: 6 }, 大般若長光: { duel: 5 }, 風林火山旗: { atk: 1.06 }, 飯綱明神前立兜: { duel: 3, def: 1.06 },
-      九十九茄子: { def: 1.05 }, 平蜘蛛釜: { def: 1.08 }, 雷切: { duel: 6 }, 大三日月前立: { duel: 4 }, 日本號: { duel: 5 }, 孫子抄本: { atk: 1.04, def: 1.04 }, 放生月毛: { escape: 1 }, 百段: { escape: 1 } },
+      九十九茄子: { def: 1.05 }, 平蜘蛛釜: { def: 1.08 }, 雷切: { duel: 6 }, 大三日月前立: { duel: 4 }, 日本號: { duel: 5 }, 孫子抄本: { atk: 1.04, def: 1.04 }, 放生月毛: { escape: 1 }, 百段: { escape: 1 },
+      十文字槍: { duel: 6, atk: 1.03 }, 片鐮槍: { duel: 5 }, 歌仙兼定: { duel: 4 }, 燭台切光忠: { duel: 5 }, 一期一振: { duel: 4, def: 1.04 }, 愛字前立兜: { def: 1.05 }, 大水牛脇立兜: { duel: 3, def: 1.03 }, 千成瓢簞: { atk: 1.05 }, 松風: { escape: 1, duel: 2 } },
     treasure: {
       searchBase: 0.15,        // 搜索時找到城中無主寶物的基本機率
       searchIntDiv: 400,       // 再加上 智略/此值
@@ -930,6 +953,14 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
       一領具足: { desc: '一聲號令即刻集結：進攻戰力 ×1.16、守城戰力 ×1.12', atk: 1.16, def: 1.12 },
       雷神: { desc: '坐轎督戰，未嘗敗北：進攻戰力 ×1.25、守城戰力 ×1.18、兵力劣勢時再 ×1.12', atk: 1.25, def: 1.18, few: 1.12 },
       釣野伏: { desc: '誘敵、伏兵、包圍：進攻戰力 ×1.18、守城戰力 ×1.12、兵力劣勢時再 ×1.2', atk: 1.18, def: 1.12, few: 1.2 },
+      七本槍: { desc: '賤岳一番槍：進攻戰力 ×1.15、單挑武力 +5', atk: 1.15, duel: 5 },
+      鐵甲船: { desc: '以鐵板包覆的大船運砲：進攻戰力 ×1.12、守城戰力 ×1.12', atk: 1.12, def: 1.12 },
+      表裡比興: { desc: '以小城兩敗德川大軍：守城戰力 ×1.32、計略率大幅提高', def: 1.32, scheme: 0.16 },
+      日本第一兵: { desc: '赤備直取本陣：進攻戰力 ×1.22、守城戰力 ×1.22、兵力劣勢時再 ×1.2、單挑武力 +4', atk: 1.22, def: 1.22, few: 1.2, duel: 4 },
+      愛染: { desc: '頭頂「愛」字：守城戰力 ×1.14、計略率提高', def: 1.14, scheme: 0.1 },
+      傾奇者: { desc: '朱槍一桿、隨性而戰：進攻戰力 ×1.08、單挑武力 +8', atk: 1.08, duel: 8 },
+      剛勇鎮西: { desc: '忠義與剛勇皆鎮西第一：進攻戰力 ×1.22、守城戰力 ×1.18、單挑武力 +4', atk: 1.22, def: 1.18, duel: 4 },
+      獨眼龍: { desc: '奧州之龍：進攻戰力 ×1.22、守城戰力 ×1.1、計略率提高、單挑武力 +3', atk: 1.22, def: 1.1, scheme: 0.06, duel: 3 },
       軍配: { desc: '借力使力：進攻戰力 ×1.1、計略率大幅提高', atk: 1.1, scheme: 0.16 },
     },
     // ---------- 內政與經濟 ----------
@@ -1045,11 +1076,24 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     島津貴久: [86, 76, 80, 84, 84], 島津義久: [84, 66, 84, 92, 88], 島津義弘: [95, 96, 82, 66, 90], 島津歲久: [78, 74, 86, 66, 70], 島津家久: [88, 86, 88, 60, 76],
     // 佐竹、蘆名、伊達
     佐竹義昭: [76, 72, 72, 72, 74], 佐竹義重: [84, 90, 66, 66, 74], 蘆名盛氏: [84, 74, 80, 84, 78], 伊達晴宗: [64, 62, 64, 74, 62], 伊達輝宗: [66, 60, 70, 78, 76], 鬼庭良直: [74, 80, 70, 64, 72],
+    // 1570 年以後登場
+    森可成: [78, 84, 60, 56, 70], 織田信忠: [80, 74, 72, 74, 76], 織田信雄: [48, 50, 36, 46, 44], 織田信孝: [66, 68, 62, 60, 60], 九鬼嘉隆: [82, 74, 72, 58, 62], 佐佐成政: [82, 84, 66, 64, 66],
+    佐久間盛政: [80, 92, 46, 36, 60], 筒井順慶: [66, 58, 70, 72, 62], 森長可: [78, 92, 44, 38, 54], 蒲生氏鄉: [88, 84, 82, 82, 86], 池田恆興: [76, 78, 60, 58, 66], 羽柴秀長: [82, 66, 84, 94, 90],
+    明智秀滿: [74, 76, 70, 60, 70], 齋藤利三: [80, 82, 72, 64, 72], 細川忠興: [78, 80, 76, 74, 58], 加藤清正: [86, 92, 70, 72, 80], 福島正則: [82, 91, 42, 44, 64], 石田三成: [66, 52, 88, 98, 58], 大谷吉繼: [86, 70, 92, 84, 86],
+    榊原康政: [86, 84, 72, 66, 74], 井伊直政: [87, 90, 74, 72, 72], 鳥居元忠: [76, 78, 62, 60, 82], 本多正信: [50, 36, 95, 90, 52], 德川秀忠: [56, 52, 64, 84, 72], 藤堂高虎: [80, 80, 80, 82, 62],
+    武田勝賴: [82, 86, 64, 58, 64], 真田昌幸: [90, 74, 98, 84, 78], 真田信之: [82, 78, 80, 84, 80], 真田信繁: [92, 94, 90, 64, 92],
+    上杉景勝: [82, 78, 68, 70, 74], 上杉景虎: [64, 64, 62, 64, 74], 直江兼續: [84, 74, 90, 94, 84], 前田慶次: [70, 96, 64, 30, 84], 北條氏直: [62, 60, 58, 66, 60],
+    篠原長房: [78, 70, 76, 78, 66], 十河存保: [68, 74, 56, 52, 60], 毛利輝元: [64, 54, 60, 74, 70], 清水宗治: [76, 74, 66, 66, 86], 吉川廣家: [74, 72, 76, 70, 62], 小早川秀秋: [52, 56, 40, 44, 42], 安國寺惠瓊: [44, 30, 88, 82, 56],
+    宇喜多秀家: [74, 76, 58, 56, 76], 明石全登: [78, 82, 66, 54, 74], 長宗我部信親: [78, 82, 68, 66, 82], 長宗我部盛親: [66, 70, 50, 50, 58],
+    大友義統: [40, 42, 40, 48, 42], 高橋紹運: [86, 84, 76, 70, 90], 立花宗茂: [94, 94, 80, 74, 93], 島津豐久: [78, 86, 62, 50, 76],
+    蘆名盛隆: [58, 62, 56, 54, 54], 伊達政宗: [90, 84, 90, 88, 86], 片倉景綱: [80, 70, 93, 84, 80], 伊達成實: [82, 90, 62, 50, 72],
+    豐臣秀賴: [50, 54, 60, 64, 84], 淀殿: [30, 26, 62, 56, 66], 增田長盛: [58, 50, 70, 86, 50], 長束正家: [52, 46, 68, 90, 54], 小西行長: [74, 64, 78, 82, 64], 織田秀信: [54, 56, 50, 54, 66],
+    田中吉政: [70, 66, 68, 80, 66], 前田利長: [72, 66, 72, 76, 70], 堀秀治: [58, 56, 54, 66, 58], 堀直政: [74, 70, 76, 80, 66], 黑田長政: [82, 84, 78, 72, 70], 蜂須賀家政: [72, 70, 70, 78, 64],
     // 在野
     明智光秀: [88, 74, 93, 92, 76], 黑田官兵衛: [80, 64, 98, 86, 80], 島左近: [88, 92, 84, 56, 76], 千利休: [20, 20, 84, 88, 92],
   };
 
-  // 兵種適性：槍（足輕長槍）、騎（騎馬武者）、弓（弓足輕）
+  // 兵種適性：槍（足輕長槍）、騎（騎馬武者）、弓（弓足輕）、砲（鐵砲足輕，下面的 GUN 另列）
   const aptitude = {
     織田信長: { spear: 'S', cav: 'A', xbow: 'A' }, 柴田勝家: { spear: 'A', cav: 'A' }, 前田利家: { spear: 'S', cav: 'A' }, 瀧川一益: { xbow: 'S', spear: 'A' }, 丹羽長秀: { spear: 'A', xbow: 'A' }, 羽柴秀吉: { spear: 'A' },
     德川家康: { spear: 'A', cav: 'A', xbow: 'A' }, 本多忠勝: { spear: 'S', cav: 'S' }, 酒井忠次: { spear: 'A', cav: 'A' }, 今川義元: { spear: 'A', xbow: 'A' }, 岡部元信: { spear: 'A' },
@@ -1060,7 +1104,13 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     三好長慶: { spear: 'A', xbow: 'A' }, 十河一存: { spear: 'A', cav: 'A' }, 毛利元就: { spear: 'A', xbow: 'S' }, 吉川元春: { spear: 'S', cav: 'A' }, 小早川隆景: { xbow: 'A', spear: 'A' }, 山中鹿介: { spear: 'A', cav: 'A' },
     長宗我部元親: { spear: 'S', xbow: 'A' }, 立花道雪: { spear: 'S', xbow: 'S' }, 鍋島直茂: { spear: 'A', xbow: 'A' }, 龍造寺隆信: { spear: 'A', cav: 'A' },
     島津義弘: { spear: 'S', xbow: 'A', cav: 'A' }, 島津家久: { spear: 'A', xbow: 'S' }, 島津貴久: { spear: 'A', xbow: 'A' }, 佐竹義重: { cav: 'A', spear: 'A' }, 島左近: { spear: 'A', cav: 'A' }, 黑田官兵衛: { spear: 'A', xbow: 'A' },
+    蒲生氏鄉: { spear: 'A', cav: 'A' }, 加藤清正: { spear: 'S' }, 福島正則: { spear: 'S', cav: 'A' }, 佐久間盛政: { spear: 'A', cav: 'A' }, 森長可: { spear: 'A', cav: 'A' }, 榊原康政: { spear: 'A', cav: 'A' }, 井伊直政: { cav: 'S', spear: 'A' },
+    武田勝賴: { cav: 'S', spear: 'A' }, 真田昌幸: { spear: 'S', xbow: 'A' }, 真田信繁: { spear: 'S', cav: 'S' }, 上杉景勝: { spear: 'A', cav: 'A' }, 前田慶次: { spear: 'A', cav: 'S' }, 立花宗茂: { spear: 'S', cav: 'A', xbow: 'A' }, 高橋紹運: { spear: 'A', xbow: 'A' },
+    伊達政宗: { cav: 'S', spear: 'A' }, 伊達成實: { cav: 'A', spear: 'S' }, 島津豐久: { spear: 'A', cav: 'A' }, 長宗我部信親: { spear: 'A' }, 明石全登: { spear: 'A', cav: 'A' }, 黑田長政: { spear: 'A', cav: 'A' }, 大谷吉繼: { spear: 'A', xbow: 'A' },
   };
+  // 鐵砲適性：沒列出的人依能力只有 B 或 C
+  const GUN = { S: '雜賀孫市 明智光秀 瀧川一益 伊達政宗 島津家久', A: '織田信長 羽柴秀吉 丹羽長秀 佐佐成政 德川家康 下間賴廉 島津義弘 島津豐久 立花道雪 立花宗茂 大友宗麟 鍋島直茂 加藤清正 黑田長政 黑田官兵衛 真田信繁 真田昌幸 九鬼嘉隆 細川忠興 小西行長 井伊直政 明石全登 直江兼續 島左近 石田三成 藤堂高虎 長宗我部元親' };
+  for (const [rank, names] of Object.entries(GUN)) for (const n of names.split(' ')) (aptitude[n] = aptitude[n] || {}).gun = rank;
 
   // 特技（在戰鬥中生效，數值見 tuning.js 的 skills）
   const skills = {
@@ -1070,6 +1120,9 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     足利義輝: '劍豪將軍', 三好長慶: '治國', 松永久秀: '梟雄', 十河一存: '鬼十河', 本願寺顯如: '一向一揆', 雜賀孫市: '狙擊',
     毛利元就: '謀神', 吉川元春: '鬼吉川', 小早川隆景: '深謀', 山中鹿介: '七難八苦', 長宗我部元親: '一領具足', 立花道雪: '雷神', 鍋島直茂: '深謀',
     島津義弘: '釣野伏', 島津家久: '釣野伏', 明智光秀: '深謀', 黑田官兵衛: '軍配', 島左近: '破釜', 佐竹義重: '先鋒',
+    蒲生氏鄉: '先鋒', 羽柴秀長: '治國', 加藤清正: '七本槍', 福島正則: '七本槍', 石田三成: '治國', 大谷吉繼: '深謀', 佐久間盛政: '破釜', 森長可: '先鋒', 九鬼嘉隆: '鐵甲船',
+    榊原康政: '先鋒', 井伊直政: '赤備', 鳥居元忠: '忍耐', 本多正信: '深謀', 真田昌幸: '表裡比興', 真田信繁: '日本第一兵', 直江兼續: '愛染', 前田慶次: '傾奇者', 清水宗治: '不死身', 高橋紹運: '黃斑', 立花宗茂: '剛勇鎮西',
+    島津豐久: '釣野伏', 伊達政宗: '獨眼龍', 片倉景綱: '深謀', 伊達成實: '先鋒', 長宗我部信親: '一領具足',
   };
 
   // 稱號（詳細畫面的「」）
@@ -1084,15 +1137,559 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     毛利元就: { title: '謀神' }, 吉川元春: { title: '毛利兩川' }, 小早川隆景: { title: '毛利兩川' }, 山中鹿介: { title: '山陰麒麟兒' }, 長宗我部元親: { title: '土佐的出來人' }, 大友宗麟: { title: '豐後之王' }, 立花道雪: { title: '雷切' },
     龍造寺隆信: { title: '肥前之熊' }, 鍋島直茂: { title: '肥前智將' }, 島津貴久: { title: '薩摩守護' }, 島津義久: { title: '島津當主' }, 島津義弘: { title: '鬼島津' }, 佐竹義重: { title: '鬼義重' }, 蘆名盛氏: { title: '會津之雄' },
     伊達輝宗: { title: '獨眼龍之父' }, 明智光秀: { title: '桔梗紋' }, 黑田官兵衛: { title: '播磨智囊' }, 島左近: { title: '大和勇將' }, 千利休: { title: '茶聖' },
+    森可成: { title: '攻之三左' }, 織田信忠: { title: '織田嫡子' }, 九鬼嘉隆: { title: '海賊大名' }, 佐佐成政: { title: '黑母衣眾' }, 佐久間盛政: { title: '鬼玄蕃' }, 森長可: { title: '鬼武藏' }, 蒲生氏鄉: { title: '銀鯰尾兜' }, 羽柴秀長: { title: '秀吉的左右手' },
+    齋藤利三: { title: '明智首席家老' }, 細川忠興: { title: '歌仙兼定' }, 加藤清正: { title: '賤岳七本槍' }, 福島正則: { title: '賤岳七本槍' }, 石田三成: { title: '大一大萬大吉' }, 大谷吉繼: { title: '義之白頭巾' },
+    榊原康政: { title: '一文字「無」' }, 井伊直政: { title: '井伊之赤鬼' }, 鳥居元忠: { title: '伏見的盾' }, 本多正信: { title: '家康的影子' }, 藤堂高虎: { title: '築城名手' }, 武田勝賴: { title: '甲斐新主' },
+    真田昌幸: { title: '表裡比興之人' }, 真田信之: { title: '真田長子' }, 真田信繁: { title: '日本第一兵' }, 上杉景勝: { title: '不笑的當主' }, 直江兼續: { title: '愛字前立' }, 前田慶次: { title: '天下第一傾奇者' },
+    毛利輝元: { title: '安藝之主' }, 清水宗治: { title: '高松城主' }, 小早川秀秋: { title: '松尾山的少年' }, 安國寺惠瓊: { title: '外交僧' }, 宇喜多秀家: { title: '備前宰相' }, 長宗我部信親: { title: '土佐的期望' },
+    高橋紹運: { title: '岩屋城主' }, 立花宗茂: { title: '鎮西第一' }, 島津豐久: { title: '捨身的外甥' }, 伊達政宗: { title: '獨眼龍' }, 片倉景綱: { title: '伊達的智囊' }, 伊達成實: { title: '毛蟲前立' },
+    豐臣秀賴: { title: '太閤遺子' }, 淀殿: { title: '大坂城的女主人' }, 小西行長: { title: '藥商之子' }, 織田秀信: { title: '三法師' }, 黑田長政: { title: '大水牛兜' }, 前田利長: { title: '加賀中納言' },
   };
 
-  TK.WORLD = { cities, roads, SEA, STATS, aptitude, skills, looks };
+  // 產鐵砲的城：種子島（鹿兒島）、府內的南蠻貿易、堺（石山）、根來與雜賀、國友（小谷）。劇本可用 smiths 再加
+  const SMITHS = ['鹿兒島', '府內', '石山', '雜賀', '小谷'];
+
+  TK.WORLD = { SMITHS, cities, roads, SEA, STATS, aptitude, skills, looks };
+})(globalThis.TK = globalThis.TK || {});
+
+</script>
+  <script>
+/* js/scn1570.js */
+/* 1570 年「信長包圍網」：從金崎撤退到御館之亂。
+ * 史事取自《信長公記》《三河物語》《甲陽軍鑑》等公有領域史料；能力值、兵力與對話皆為本作自行設定。 */
+(function (TK) {
+  'use strict';
+  (TK.SCN = TK.SCN || []).push({
+    id: '1570', title: '信長包圍網', year: 1570, month: 4, tag: '四面皆敵・淺井朝倉、本願寺、武田聯手',
+    desc: '元龜元年。織田信長擁立足利義昭上洛，握住了京都，也招來了所有人的敵意。他率軍攻入越前朝倉的領地，身後是妹夫淺井長政的近江——而小谷城裡，正在爭論該站在哪一邊。',
+    names: { 稻葉山: '岐阜' },
+    factions: [['oda', '織田', '織田信長', '柴田勝家'], ['tokugawa', '德川', '德川家康'], ['takeda', '武田', '武田信玄', '武田勝賴'], ['uesugi', '上杉', '上杉謙信', '上杉景勝', '上杉景虎'],
+      ['hojo', '北條', '北條氏康', '北條氏政', '北條氏照'], ['azai', '淺井', '淺井長政', '淺井久政'], ['asakura', '朝倉', '朝倉義景', '朝倉景鏡'], ['ashikaga', '足利', '足利義昭'],
+      ['miyoshi', '三好', '三好義繼', '篠原長房'], ['honganji', '本願寺', '本願寺顯如', '下間賴廉'], ['mori', '毛利', '毛利元就', '毛利輝元', '小早川隆景'], ['chosokabe', '長宗我部', '長宗我部元親', '香宗我部親泰'],
+      ['otomo', '大友', '大友宗麟'], ['ryuzoji', '龍造寺', '龍造寺隆信', '鍋島直茂'], ['shimazu', '島津', '島津義久', '島津義弘'], ['satake', '佐竹', '佐竹義重'], ['ashina', '蘆名', '蘆名盛氏'], ['date', '伊達', '伊達輝宗']],
+    cities: { 稻葉山: ['oda', 28000], 清洲: ['oda', 18000], 觀音寺: ['oda', 22000], 多聞山: ['oda', 13000], 濱松: ['tokugawa', 20000], 岡崎: ['tokugawa', 15000],
+      甲府: ['takeda', 34000], 駿府: ['takeda', 20000], 海津: ['takeda', 16000], 箕輪: ['takeda', 16000], 春日山: ['uesugi', 38000], 小田原: ['hojo', 36000], 江戶: ['hojo', 22000],
+      小谷: ['azai', 26000], 一乘谷: ['asakura', 32000], 京都: ['ashikaga', 18000, { defense: 560 }], 飯盛山: ['miyoshi', 18000], 勝瑞: ['miyoshi', 24000], 石山: ['honganji', 36000], 雜賀: ['honganji', 18000], 金澤: ['honganji', 24000],
+      吉田郡山: ['mori', 32000], 山口: ['mori', 18000], 月山富田: ['mori', 20000], 岡豐: ['chosokabe', 24000], 府內: ['otomo', 36000], 佐嘉: ['ryuzoji', 22000], 鹿兒島: ['shimazu', 28000],
+      太田: ['satake', 26000], 黑川: ['ashina', 26000], 米澤: ['date', 24000] },
+    share: { takeda: { spear: 0.38, cav: 0.47, xbow: 0.15 }, uesugi: { spear: 0.4, cav: 0.4, xbow: 0.17, gun: 0.03 }, oda: { spear: 0.47, cav: 0.15, xbow: 0.18, gun: 0.2 }, tokugawa: { spear: 0.48, cav: 0.22, xbow: 0.2, gun: 0.1 },
+      honganji: { spear: 0.4, cav: 0.03, xbow: 0.25, gun: 0.32 }, azai: { spear: 0.45, cav: 0.25, xbow: 0.2, gun: 0.1 }, shimazu: { spear: 0.42, cav: 0.13, xbow: 0.25, gun: 0.2 }, otomo: { spear: 0.43, cav: 0.15, xbow: 0.24, gun: 0.18 },
+      mori: { spear: 0.45, cav: 0.15, xbow: 0.32, gun: 0.08 }, miyoshi: { spear: 0.45, cav: 0.15, xbow: 0.3, gun: 0.1 } },
+    people: {
+      oda: { 稻葉山: '織田信長 丹羽長秀 前田利家 羽柴秀吉 竹中半兵衛', 清洲: '瀧川一益 稻葉一鐵 氏家卜全 安藤守就', 觀音寺: '柴田勝家 佐久間信盛 明智光秀 森可成 蒲生賢秀', 多聞山: '松永久秀' },
+      tokugawa: { 濱松: '德川家康 本多忠勝 酒井忠次 榊原康政 服部半藏', 岡崎: '石川數正 鳥居元忠' },
+      takeda: { 甲府: '武田信玄 武田勝賴 馬場信春 真田昌幸', 駿府: '山縣昌景', 海津: '高坂昌信 真田幸隆', 箕輪: '內藤昌豐' },
+      uesugi: { 春日山: '上杉謙信 上杉景勝 上杉景虎 柿崎景家 直江景綱 甘粕景持' }, hojo: { 小田原: '北條氏康 北條氏政 北條綱成 北條幻庵', 江戶: '北條氏照' },
+      azai: { 小谷: '淺井長政 淺井久政 磯野員昌 遠藤直經' }, asakura: { 一乘谷: '朝倉義景 朝倉景鏡 真柄直隆 山崎吉家' }, ashikaga: { 京都: '足利義昭 細川藤孝' },
+      miyoshi: { 飯盛山: '三好義繼', 勝瑞: '篠原長房 三好長逸 十河存保' }, honganji: { 石山: '本願寺顯如 下間賴廉', 雜賀: '雜賀孫市', 金澤: '七里賴周' },
+      mori: { 吉田郡山: '毛利元就 毛利輝元 小早川隆景 清水宗治', 月山富田: '吉川元春' }, chosokabe: { 岡豐: '長宗我部元親 香宗我部親泰 吉田孝賴' },
+      otomo: { 府內: '大友宗麟 立花道雪 高橋紹運 臼杵鑑速' }, ryuzoji: { 佐嘉: '龍造寺隆信 鍋島直茂' }, shimazu: { 鹿兒島: '島津義久 島津義弘 島津歲久 島津家久 島津貴久' },
+      satake: { 太田: '佐竹義重' }, ashina: { 黑川: '蘆名盛氏' }, date: { 米澤: '伊達輝宗 伊達晴宗 鬼庭良直' },
+    },
+    free: { 姬路: '黑田官兵衛 山中鹿介', 多聞山: '島左近', 石山: '千利休', 清洲: '前田慶次' },
+    loyalty: { 松永久秀: 66, 淺井久政: 80, 朝倉景鏡: 62, 細川藤孝: 72, 明智光秀: 80 },
+    kings: { 松永久秀: '多聞山' },
+    strategists: { oda: '竹中半兵衛', takeda: '真田幸隆', hojo: '北條幻庵', mori: '小早川隆景', ryuzoji: '鍋島直茂', shimazu: '島津歲久', chosokabe: '吉田孝賴', ashikaga: '細川藤孝' },
+    relations: [['oda', 'tokugawa', 'alliance', 240], ['oda', 'ashikaga', 'alliance', 36], ['oda', 'azai', 'alliance', 36], ['azai', 'asakura', 'alliance', 96], ['oda', 'asakura', 'war'], ['oda', 'miyoshi', 'war'],
+      ['oda', 'takeda', 'truce', 24], ['oda', 'uesugi', 'truce', 36], ['takeda', 'hojo', 'war'], ['uesugi', 'hojo', 'alliance', 20], ['uesugi', 'takeda', 'war'], ['uesugi', 'honganji', 'war'],
+      ['honganji', 'takeda', 'alliance', 36], ['honganji', 'miyoshi', 'alliance', 36], ['honganji', 'asakura', 'alliance', 36], ['mori', 'otomo', 'war'], ['ryuzoji', 'otomo', 'war'],
+      ['ashikaga', 'asakura', 'truce', 38], ['ashikaga', 'azai', 'truce', 38], ['ashikaga', 'miyoshi', 'truce', 38], ['azai', 'honganji', 'alliance', 60], ['azai', 'miyoshi', 'alliance', 36], ['asakura', 'miyoshi', 'alliance', 36], ['asakura', 'honganji', 'alliance', 60]],
+    events: [
+      {
+        id: 'azuki', title: '兩頭綁緊的紅豆', scene: 'castle',
+        cond: { from: [1570, 4], ruler: { azai: '淺井長政' }, alive: ['oda', 'asakura', 'azai'], owns: { azai: ['小谷'] } },
+        effects: [], chooser: 'azai', aiChoice: 0,
+        lines: [['', '織田大軍穿過若狹，越前的手筒山、金崎兩城接連陷落。消息傳到小谷城。'],
+          ['淺井久政', '信長答應過不打朝倉！祖父那一代的恩情，你要看著它燒掉嗎？'], ['遠藤直經', '主公，現在從背後出兵，信長就是袋中之鼠。'], ['淺井長政', '……阿市是信長的妹妹。她今天，一句話也沒說。']],
+        choices: [
+          { label: '背棄織田，馳援朝倉', desc: '依照史實：與織田開戰，堵住信長的退路', effects: [{ do: 'relation', a: 'oda', b: 'azai', state: 'war' }, { do: 'loyalty', faction: 'azai', amount: 4 }, { do: 'flag', flag: 'betray' }],
+            lines: [['淺井長政', '武士不能忘恩。出兵！'], ['', '傳說阿市送給前線的哥哥一袋紅豆，兩頭都用繩子綁得緊緊的——袋中之鼠。']] },
+          { label: '守住與織田的盟約', desc: '改變歷史：與織田的同盟延長，與朝倉反目', effects: [{ do: 'relation', a: 'oda', b: 'azai', state: 'alliance', months: 96 }, { do: 'relation', a: 'azai', b: 'asakura', state: 'war' }, { do: 'loyalty', faction: 'azai', amount: -10 }, { do: 'gold', faction: 'azai', amount: 1500 }],
+            lines: [['淺井長政', '父親，時代已經變了。越前的事，由他們自己承擔。'], ['淺井久政', '……你會後悔的。']] },
+        ],
+      },
+      {
+        id: 'kanegasaki', title: '金崎殿後', scene: 'night',
+        cond: { from: [1570, 4], ruler: { oda: '織田信長' }, alive: ['asakura', 'azai'], flag: ['betray'], general_faction: { 羽柴秀吉: 'oda' } },
+        effects: [], chooser: 'oda', aiChoice: 0,
+        lines: [['織田信長', '長政倒戈？胡說，近江北邊我全給了他，他還有什麼不滿！'], ['', '第二封、第三封急報接連送到。前有朝倉，後有淺井。'], ['羽柴秀吉', '主公先走。殿後的差事，交給我猴子！']],
+        choices: [
+          { label: '丟下大軍，立刻撤回京都', desc: '依照史實：秀吉殿後，織田折損輕微', effects: [{ do: 'troops_scale', city: '觀音寺', mult: 0.92 }, { do: 'loyalty_of', generals: ['羽柴秀吉', '明智光秀'], value: 100 }],
+            lines: [['織田信長', '走！'], ['', '信長只帶十餘騎穿過朽木谷，兩天後回到京都。秀吉與光秀殿後，奇蹟般生還。']] },
+          { label: '不退，直取一乘谷', desc: '改變歷史：雙方損失慘重', effects: [{ do: 'troops_scale', city: '一乘谷', mult: 0.6 }, { do: 'troops_scale', city: '觀音寺', mult: 0.65 }, { do: 'troops_scale', city: '稻葉山', mult: 0.8 }, { do: 'loyalty', faction: 'asakura', amount: -8 }],
+            lines: [['織田信長', '退路斷了，就只剩前面一條路。放火，直衝一乘谷！'], ['朝倉義景', '他……他不是應該逃嗎？']] },
+        ],
+      },
+      {
+        id: 'anegawa', title: '姊川之戰', scene: 'river',
+        cond: { from: [1570, 6], ruler: { oda: '織田信長', azai: '淺井長政' }, alive: ['asakura', 'tokugawa'], flag: ['betray'], general_faction: { 真柄直隆: 'asakura', 遠藤直經: 'azai' }, owns: { azai: ['小谷'] } },
+        effects: [{ do: 'troops_scale', city: '小谷', mult: 0.78 }, { do: 'troops_scale', city: '一乘谷', mult: 0.82 }, { do: 'troops_scale', city: '觀音寺', mult: 0.86 }, { do: 'die', general: '真柄直隆' }, { do: 'die', general: '遠藤直經' }],
+        lines: [['', '六月二十八日，織田德川與淺井朝倉隔著姊川列陣。磯野員昌一口氣衝破織田十一段陣勢，幾乎殺到信長面前。'],
+          ['真柄直隆', '想帶走我真柄的首級？先接得住這五尺三寸的太郎太刀再說！'], ['本多忠勝', '（單騎衝向朝倉大軍）主公，跟上我！'], ['', '河水染紅的那一天之後，附近的地名叫作「血原」。']],
+      },
+      {
+        id: 'imayama', title: '今山夜襲', scene: 'night',
+        cond: { from: [1570, 8], ruler: { ryuzoji: '龍造寺隆信' }, alive: ['otomo'], owns: { ryuzoji: ['佐嘉'] }, general_faction: { 鍋島直茂: 'ryuzoji' } },
+        effects: [{ do: 'relation', a: 'ryuzoji', b: 'otomo', state: 'war' }], chooser: 'ryuzoji', aiChoice: 0,
+        lines: [['', '大友六萬大軍圍住佐嘉城。城內兵力，不到對方的十分之一。'], ['鍋島直茂', '敵軍主將在今山擺酒，說明天破城。今晚，給我七百人就好。']],
+        choices: [
+          { label: '夜襲今山本陣', desc: '依照史實：大友軍潰散', effects: [{ do: 'troops_scale', city: '府內', mult: 0.7 }, { do: 'troops_scale', city: '佐嘉', mult: 0.95 }, { do: 'loyalty', faction: 'ryuzoji', amount: 6 }],
+            lines: [['龍造寺隆信', '去吧。你若回不來，我陪你。'], ['', '黎明前的一把火，讓六萬大軍自相踐踏。龍造寺的家紋從此改成了大友家的杏葉。']] },
+          { label: '緊閉城門固守', desc: '城防增加，但糧食大減', effects: [{ do: 'city_add', city: '佐嘉', field: 'defense', amount: 180 }, { do: 'city_scale', city: '佐嘉', field: 'food', mult: 0.6 }],
+            lines: [['龍造寺隆信', '七百人去送死？守住！等他們糧盡。']] },
+        ],
+      },
+      {
+        id: 'ishiyama', title: '石山的鐘聲', scene: 'night',
+        cond: { from: [1570, 9], ruler: { honganji: '本願寺顯如', oda: '織田信長' }, owns: { honganji: ['石山'] } },
+        effects: [], chooser: 'honganji', aiChoice: 0,
+        lines: [['', '信長要求本願寺讓出石山這塊寶地。九月十二日深夜，寺中長老圍坐，誰也不敢先開口。'], ['下間賴廉', '法主只要敲一聲鐘，諸國門徒都會拿起武器。'], ['雜賀孫市', '三千挺鐵砲，隨時可以裝藥。']],
+        choices: [
+          { label: '敲響早鐘，與佛敵一戰', desc: '依照史實：開始長達十年的石山合戰', effects: [{ do: 'relation', a: 'honganji', b: 'oda', state: 'war' }, { do: 'troops', city: '石山', unit: 'gun', amount: 5000 }, { do: 'troops_scale', city: '觀音寺', mult: 0.9 }, { do: 'die', general: '森可成' }],
+            lines: [['本願寺顯如', '進者往生極樂，退者無間地獄。敲鐘。'], ['', '織田軍被迫兩面作戰。淺井朝倉趁機逼近京都，森可成在宇佐山城力戰而死。']] },
+          { label: '忍讓，獻上軍費', desc: '改變歷史：與織田停戰三年', effects: [{ do: 'relation', a: 'honganji', b: 'oda', state: 'truce', months: 36 }, { do: 'gold', faction: 'honganji', amount: -800 }, { do: 'gold', faction: 'oda', amount: 800 }],
+            lines: [['本願寺顯如', '給他錢，不給他地。佛門先要活下去。']] },
+        ],
+      },
+      {
+        id: 'motonari', title: '謀神長眠', scene: 'hall',
+        cond: { from: [1571, 6], ruler: { mori: '毛利元就' } },
+        effects: [{ do: 'ruler_dies', faction: 'mori' }, { do: 'loyalty', faction: 'mori', amount: -3 }],
+        lines: [['毛利元就', '記住，不要去爭天下。守住這些國，就夠了。'], ['小早川隆景', '父親放心，我與兄長會撐住輝元。'], ['', '從三百貫的小領主到中國十國之主，毛利元就在七十五歲這年闔上了眼。']],
+      },
+      {
+        id: 'hieizan', title: '火燒比叡山', scene: 'fire',
+        cond: { from: [1571, 9], ruler: { oda: '織田信長' }, owns: { oda: ['觀音寺'] }, flag: ['betray'] },
+        effects: [], chooser: 'oda', aiChoice: 0,
+        lines: [['', '淺井與朝倉的敗兵一再躲進比叡山，延曆寺始終不肯交人。'], ['佐久間信盛', '這可是八百年來鎮護國家的靈山，萬萬燒不得！'], ['織田信長', '拿著刀、養著兵、藏著我的敵人——那就不是寺，是城。']],
+        choices: [
+          { label: '放火燒山', desc: '依照史實：近江安定，但人心驚懼', effects: [{ do: 'city_add', city: '觀音寺', field: 'defense', amount: 120 }, { do: 'gold', faction: 'oda', amount: 1500 }, { do: 'loyalty', faction: 'oda', amount: -4 }, { do: 'relation', a: 'oda', b: 'takeda', state: 'war' }],
+            lines: [['', '九月十二日，火光從根本中堂一路燒到山腳。消息傳遍諸國。'], ['武田信玄', '信長，天魔也。……該是我上洛的時候了。']] },
+          { label: '圍而不攻，逼他們中立', desc: '改變歷史：家臣安心，京都商業成長', effects: [{ do: 'loyalty', faction: 'oda', amount: 6 }, { do: 'city_add', city: '京都', field: 'commerce', amount: 60 }],
+            lines: [['織田信長', '……斷他們的糧道。餓著肚子念經，看能念多久。'], ['明智光秀', '主公英明。']] },
+        ],
+      },
+      {
+        id: 'ujiyasu', title: '獅子的遺言', scene: 'hall',
+        cond: { from: [1571, 10], ruler: { hojo: '北條氏康' } },
+        effects: [{ do: 'ruler_dies', faction: 'hojo' }, { do: 'relation', a: 'takeda', b: 'hojo', state: 'alliance', months: 72 }, { do: 'relation', a: 'uesugi', b: 'hojo', state: 'war' }],
+        lines: [['北條氏康', '越後的盟約靠不住。我死之後，和武田言歸於好。'], ['北條氏政', '……是。'], ['', '甲相同盟恢復。武田信玄的背後，再也沒有敵人。']],
+      },
+      {
+        id: 'saijo', title: '風林火山，西上', scene: 'camp',
+        cond: { from: [1572, 10], ruler: { takeda: '武田信玄' }, alive: ['oda'], owns: { takeda: ['甲府'] } },
+        effects: [{ do: 'relation', a: 'takeda', b: 'oda', state: 'war' }, { do: 'troops', city: '甲府', unit: 'cav', amount: 6000 }, { do: 'troops', city: '駿府', unit: 'cav', amount: 4000 }, { do: 'loyalty', faction: 'takeda', amount: 4 }],
+        lines: [['', '將軍義昭的密信、本願寺的使者、淺井朝倉的求援，全都送到了甲斐。'], ['武田信玄', '北條已經講和，越後的雪也快下了。……三萬人，出發。'], ['山縣昌景', '赤備為先鋒！'], ['織田信長', '（折斷了手中的扇子）偏偏是這個時候。']],
+      },
+      {
+        id: 'mikatagahara', title: '三方原', scene: 'night',
+        cond: { from: [1572, 12], ruler: { takeda: '武田信玄', tokugawa: '德川家康' }, owns: { tokugawa: ['濱松'] } },
+        effects: [{ do: 'relation', a: 'takeda', b: 'tokugawa', state: 'war' }], chooser: 'tokugawa', aiChoice: 0,
+        lines: [['', '武田大軍來到濱松城前，卻不攻城，大搖大擺地從旁邊的三方原走了過去。'], ['酒井忠次', '這是誘敵，主公千萬不能出城！'], ['德川家康', '有人踩過自家後院，還躲在屋裡不出聲，這種人能當大將嗎！']],
+        choices: [
+          { label: '出城迎戰', desc: '依照史實：慘敗，但三河武士的忠誠撼動敵人', effects: [{ do: 'troops_scale', city: '濱松', mult: 0.5 }, { do: 'troops_scale', city: '甲府', mult: 0.95 }, { do: 'loyalty', faction: 'tokugawa', amount: 12 }],
+            lines: [['', '雪中的三方原，武田軍早已擺好魚鱗陣等著。只一個時辰，德川軍全線崩潰。'], ['山縣昌景', '戰死的三河兵，面朝我軍的全是趴著，面朝濱松的全是仰著——沒有一個是背對敵人死的。'],
+              ['德川家康', '（逃回城中）把城門打開，篝火點起來！讓他們以為有埋伏！']] },
+          { label: '忍住，死守濱松', desc: '改變歷史：保住兵力，民心下滑', effects: [{ do: 'city_add', city: '濱松', field: 'defense', amount: 120 }, { do: 'city_scale', city: '濱松', field: 'order', mult: 0.8 }, { do: 'loyalty', faction: 'tokugawa', amount: -4 }],
+            lines: [['德川家康', '……把牙咬碎了，也不許出城。'], ['武田信玄', '哦？比我想的還要難對付。']] },
+        ],
+      },
+      {
+        id: 'shingen', title: '巨星殞落', scene: 'night',
+        cond: { from: [1573, 4], ruler: { takeda: '武田信玄' } },
+        effects: [{ do: 'heirs', faction: 'takeda', list: ['武田勝賴'] }, { do: 'ruler_dies', faction: 'takeda' }, { do: 'loyalty', faction: 'takeda', amount: -8 }],
+        lines: [['', '上洛途中的武田軍忽然停下腳步，掉頭返回甲斐。'], ['武田信玄', '我死之後，三年不可發喪……勝賴，凡事問過昌景與信春。'], ['山縣昌景', '……主公！'], ['', '信長包圍網最粗的一根柱子，就這樣倒了。']],
+      },
+      {
+        id: 'yoshiaki', title: '室町幕府的黃昏', scene: 'castle',
+        cond: { from: [1573, 7], ruler: { ashikaga: '足利義昭', oda: '織田信長' }, owns: { ashikaga: ['京都'] } },
+        effects: [], chooser: 'ashikaga', aiChoice: 0,
+        lines: [['足利義昭', '我是將軍，不是信長的傀儡！寫信給武田、朝倉、毛利，叫他們都來！'], ['細川藤孝', '（低頭不語，手裡捏著一封寫給岐阜的信）']],
+        choices: [
+          { label: '舉兵討伐信長', desc: '依照史實：與織田開戰，細川藤孝離去', effects: [{ do: 'relation', a: 'ashikaga', b: 'oda', state: 'war' }, { do: 'join', general: '細川藤孝', faction: 'oda', force: true }, { do: 'troops_scale', city: '京都', mult: 0.6 }],
+            lines: [['織田信長', '給你椅子坐，你卻想拿椅子砸我。'], ['', '義昭據守槙島城，數日即敗。二百三十年的室町幕府，走到了盡頭。']] },
+          { label: '忍氣吞聲，維持同盟', desc: '改變歷史：與織田的同盟延長三年', effects: [{ do: 'relation', a: 'ashikaga', b: 'oda', state: 'alliance', months: 36 }, { do: 'gold', faction: 'ashikaga', amount: 800 }],
+            lines: [['足利義昭', '……他送來的茶器，擺到最顯眼的地方吧。']] },
+        ],
+      },
+      {
+        id: 'nagashino', title: '長篠之戰', scene: 'field',
+        cond: { from: [1575, 5], ruler: { takeda: '武田勝賴', oda: '織田信長', tokugawa: '德川家康' }, general_faction: { 山縣昌景: 'takeda', 馬場信春: 'takeda' }, owns: { takeda: ['甲府'] } },
+        effects: [{ do: 'relation', a: 'takeda', b: 'oda', state: 'war' }, { do: 'troops', city: '清洲', unit: 'gun', amount: 5000 }], chooser: 'takeda', aiChoice: 0,
+        lines: [['', '設樂原上，織田軍連夜立起木柵。柵欄後面，是三千挺鐵砲。'], ['馬場信春', '主公，那不是野戰，是在攻城。今天應該退兵。'], ['武田勝賴', '先父的騎馬隊，什麼時候怕過木頭？'], ['山縣昌景', '（與馬場信春對飲一杯清水）今生就此別過。']],
+        choices: [
+          { label: '下令衝鋒', desc: '依照史實：宿將盡失，騎馬隊崩潰', effects: [{ do: 'troops_scale', city: '甲府', mult: 0.5 }, { do: 'troops_scale', city: '海津', mult: 0.7 }, { do: 'die', general: '山縣昌景' }, { do: 'die', general: '馬場信春' }, { do: 'die', general: '內藤昌豐' }, { do: 'loyalty', faction: 'takeda', amount: -10 }],
+            lines: [['織田信長', '第一排，放！退後裝藥。第二排，放！'], ['', '轟鳴從清晨響到午後。風林火山的旗幟，一面一面倒在柵欄之前。'], ['馬場信春', '主公已經走遠了？那就好。我這條命，現在可以給你們了。']] },
+          { label: '聽從老臣，退兵', desc: '改變歷史：宿將都活著，士氣略降', effects: [{ do: 'loyalty', faction: 'takeda', amount: -4 }, { do: 'troops_scale', city: '甲府', mult: 0.95 }],
+            lines: [['武田勝賴', '……撤。先父的家底，不能賠在幾根木頭上。'], ['山縣昌景', '（跪地）主公終於長大了。']] },
+        ],
+      },
+      {
+        id: 'azuchi', title: '安土築城', scene: 'castle',
+        cond: { from: [1576, 1], ruler: { oda: '織田信長' }, owns: { oda: ['觀音寺', '稻葉山'] } },
+        effects: [{ do: 'rename', city: '觀音寺', name: '安土' }, { do: 'city_add', city: '觀音寺', field: 'commerce', amount: 200 }, { do: 'city_add', city: '觀音寺', field: 'defense', amount: 150 }, { do: 'loyalty', faction: 'oda', amount: 5 }],
+        lines: [['織田信長', '在湖邊造一座城，要高到全天下都看得見。'], ['丹羽長秀', '總監工的差事，在下接了。'], ['', '三年後，七層的天主立在安土山頂。屋瓦貼金，城下的市集免稅，連南蠻的傳教士都看呆了。']],
+      },
+      {
+        id: 'hiragumo', title: '古天明平蜘蛛', scene: 'fire',
+        cond: { from: [1577, 10], ruler: { oda: '織田信長' }, general_faction: { 松永久秀: 'oda' } },
+        effects: [], chooser: 'oda', aiChoice: 0,
+        lines: [['', '松永久秀第二次舉起反旗，困守信貴山城。'], ['織田信長', '把那只叫「平蜘蛛」的茶釜交出來，就饒他不死。']],
+        choices: [
+          { label: '限期交出茶釜，否則破城', desc: '依照史實：久秀寧死不交', effects: [{ do: 'die', general: '松永久秀' }, { do: 'troops_scale', city: '多聞山', mult: 0.7 }],
+            lines: [['松永久秀', '平蜘蛛的釜，和我的腦袋，這兩樣都不給信長看。'], ['', '天守閣在火光中崩落。梟雄帶著心愛的茶釜，走得比誰都響亮。']] },
+          { label: '不提茶釜，再饒他一次', desc: '改變歷史：久秀忠誠回復', effects: [{ do: 'loyalty_of', generals: ['松永久秀'], value: 90 }], lines: [['松永久秀', '……連背叛都懶得生氣的人，我還是第一次遇見。']] },
+        ],
+      },
+      {
+        id: 'otate', title: '御館之亂', scene: 'hall',
+        cond: { from: [1578, 3], ruler: { uesugi: '上杉謙信' }, general_faction: { 上杉景勝: 'uesugi', 上杉景虎: 'uesugi' } },
+        effects: [{ do: 'troops_scale', city: '春日山', mult: 0.85 }], chooser: 'uesugi', aiChoice: 0,
+        lines: [['', '出陣前六天，上杉謙信在春日山城倒下，沒有留下繼承人的名字。'], ['上杉景勝', '我是謙信公的外甥。'], ['上杉景虎', '我是謙信公親自改名、親自教養的養子。']],
+        choices: [
+          { label: '擁立上杉景勝', desc: '依照史實：景勝占住本丸，景虎敗亡', effects: [{ do: 'heirs', faction: 'uesugi', list: ['上杉景勝'] }, { do: 'ruler_dies', faction: 'uesugi' }, { do: 'die', general: '上杉景虎' }, { do: 'loyalty', faction: 'uesugi', amount: -6 }],
+            lines: [['', '四十九年一夢，一期榮華一盃酒。軍神走後，越後打了一整年的內戰。'], ['上杉景勝', '……（一句話也沒說，只是坐上了那個位子）']] },
+          { label: '擁立上杉景虎', desc: '改變歷史：與北條結盟（景虎是北條氏康之子）', effects: [{ do: 'heirs', faction: 'uesugi', list: ['上杉景虎'] }, { do: 'ruler_dies', faction: 'uesugi' }, { do: 'relation', a: 'uesugi', b: 'hojo', state: 'alliance', months: 60 }, { do: 'loyalty', faction: 'uesugi', amount: -8 }],
+            lines: [['上杉景虎', '越後與相模的仇，到我這一代為止。'], ['北條氏政', '弟弟……辛苦你了。']] },
+        ],
+      },
+    ],
+  });
+})(globalThis.TK = globalThis.TK || {});
+
+</script>
+  <script>
+/* js/scn1582.js */
+/* 1582 年「本能寺之變」：從高松城水攻到小田原。
+ * 織田家的軍團長（羽柴、柴田、明智）各自是獨立勢力，開局與織田結盟；事變之後各走各的路。
+ * 京都由明智駐守（史實為丹波龜山與近江坂本），本願寺在雜賀（史實顯如當時住在紀伊鷺森）。 */
+(function (TK) {
+  'use strict';
+  (TK.SCN = TK.SCN || []).push({
+    id: '1582', title: '本能寺之變', year: 1582, month: 5, tag: '天下只差一步・敵在本能寺',
+    desc: '天正十年。武田已經滅亡，織田信長的天下只差最後幾步。軍團長們分赴四方：秀吉在備中圍城，勝家在北陸苦戰，一益坐鎮關東。五月底，信長只帶著少數隨從，準備住進京都的一座寺院。',
+    names: { 稻葉山: '岐阜', 觀音寺: '安土', 小谷: '長濱', 一乘谷: '北之庄', 多聞山: '郡山' },
+    smiths: ['稻葉山'],
+    factions: [['oda', '織田', '織田信長', '織田信忠', '織田信孝', '織田信雄'], ['akechi', '明智', '明智光秀', '明智秀滿'], ['hashiba', '羽柴', '羽柴秀吉', '羽柴秀長'], ['shibata', '柴田', '柴田勝家', '佐久間盛政'],
+      ['tokugawa', '德川', '德川家康'], ['hojo', '北條', '北條氏政', '北條氏直', '北條氏照'], ['uesugi', '上杉', '上杉景勝', '直江兼續'], ['mori', '毛利', '毛利輝元', '小早川隆景'], ['honganji', '本願寺', '本願寺顯如', '下間賴廉'],
+      ['miyoshi', '三好', '十河存保'], ['chosokabe', '長宗我部', '長宗我部元親', '長宗我部信親'], ['otomo', '大友', '大友宗麟', '大友義統'], ['ryuzoji', '龍造寺', '龍造寺隆信', '鍋島直茂'], ['shimazu', '島津', '島津義久', '島津義弘'],
+      ['satake', '佐竹', '佐竹義重'], ['ashina', '蘆名', '蘆名盛隆'], ['date', '伊達', '伊達輝宗', '伊達政宗']],
+    cities: { 觀音寺: ['oda', 24000, { commerce: 760, defense: 700 }], 稻葉山: ['oda', 24000], 清洲: ['oda', 24000], 石山: ['oda', 22000, { defense: 620 }], 飯盛山: ['oda', 14000], 多聞山: ['oda', 14000], 甲府: ['oda', 12000], 海津: ['oda', 12000], 箕輪: ['oda', 14000],
+      京都: ['akechi', 26000], 姬路: ['hashiba', 32000, { defense: 520 }], 小谷: ['hashiba', 14000], 一乘谷: ['shibata', 28000], 金澤: ['shibata', 24000], 岡崎: ['tokugawa', 18000], 濱松: ['tokugawa', 22000], 駿府: ['tokugawa', 20000],
+      小田原: ['hojo', 38000], 江戶: ['hojo', 30000], 春日山: ['uesugi', 30000], 吉田郡山: ['mori', 34000], 月山富田: ['mori', 24000], 山口: ['mori', 20000], 雜賀: ['honganji', 20000], 勝瑞: ['miyoshi', 18000], 岡豐: ['chosokabe', 32000],
+      府內: ['otomo', 26000], 佐嘉: ['ryuzoji', 34000], 鹿兒島: ['shimazu', 36000], 太田: ['satake', 28000], 黑川: ['ashina', 22000], 米澤: ['date', 28000] },
+    share: { oda: { spear: 0.45, cav: 0.13, xbow: 0.17, gun: 0.25 }, akechi: { spear: 0.42, cav: 0.18, xbow: 0.12, gun: 0.28 }, hashiba: { spear: 0.5, cav: 0.12, xbow: 0.16, gun: 0.22 }, shibata: { spear: 0.5, cav: 0.18, xbow: 0.14, gun: 0.18 },
+      tokugawa: { spear: 0.46, cav: 0.24, xbow: 0.16, gun: 0.14 }, honganji: { spear: 0.4, cav: 0.02, xbow: 0.23, gun: 0.35 }, uesugi: { spear: 0.43, cav: 0.32, xbow: 0.17, gun: 0.08 }, hojo: { spear: 0.45, cav: 0.27, xbow: 0.2, gun: 0.08 },
+      mori: { spear: 0.45, cav: 0.13, xbow: 0.27, gun: 0.15 }, shimazu: { spear: 0.4, cav: 0.12, xbow: 0.2, gun: 0.28 }, otomo: { spear: 0.42, cav: 0.14, xbow: 0.22, gun: 0.22 }, ryuzoji: { spear: 0.45, cav: 0.16, xbow: 0.22, gun: 0.17 },
+      chosokabe: { spear: 0.55, cav: 0.08, xbow: 0.25, gun: 0.12 }, date: { spear: 0.42, cav: 0.33, xbow: 0.17, gun: 0.08 } },
+    people: {
+      oda: { 觀音寺: '織田信長 蒲生賢秀 蒲生氏鄉', 稻葉山: '織田信忠 池田恆興', 清洲: '織田信雄 稻葉一鐵', 石山: '丹羽長秀 織田信孝 九鬼嘉隆', 飯盛山: '細川藤孝 細川忠興', 多聞山: '筒井順慶 島左近', 海津: '森長可', 箕輪: '瀧川一益 前田慶次', 甲府: '真田昌幸' },
+      akechi: { 京都: '明智光秀 明智秀滿 齋藤利三' }, hashiba: { 姬路: '羽柴秀吉 羽柴秀長 黑田官兵衛 加藤清正 福島正則 石田三成', 小谷: '大谷吉繼' }, shibata: { 一乘谷: '柴田勝家 前田利家', 金澤: '佐久間盛政 佐佐成政' },
+      tokugawa: { 濱松: '德川家康 本多忠勝 榊原康政 井伊直政 服部半藏', 岡崎: '石川數正 酒井忠次', 駿府: '鳥居元忠 本多正信' }, hojo: { 小田原: '北條氏政 北條氏直 北條綱成 北條幻庵', 江戶: '北條氏照' }, uesugi: { 春日山: '上杉景勝 直江兼續' },
+      mori: { 吉田郡山: '毛利輝元 小早川隆景 清水宗治 安國寺惠瓊', 月山富田: '吉川元春' }, honganji: { 雜賀: '本願寺顯如 下間賴廉 雜賀孫市' }, miyoshi: { 勝瑞: '十河存保' }, chosokabe: { 岡豐: '長宗我部元親 長宗我部信親 香宗我部親泰' },
+      otomo: { 府內: '大友宗麟 大友義統 立花道雪 高橋紹運 立花宗茂' }, ryuzoji: { 佐嘉: '龍造寺隆信 鍋島直茂' }, shimazu: { 鹿兒島: '島津義久 島津義弘 島津歲久 島津家久' }, satake: { 太田: '佐竹義重' }, ashina: { 黑川: '蘆名盛隆' },
+      date: { 米澤: '伊達輝宗 伊達政宗 片倉景綱 伊達成實 鬼庭良直' },
+    },
+    free: { 石山: '千利休', 清洲: '藤堂高虎' },
+    loyalty: { 真田昌幸: 62, 筒井順慶: 66, 前田利家: 78, 島左近: 72, 明智光秀: 80 },
+    strategists: { hashiba: '黑田官兵衛', uesugi: '直江兼續', mori: '小早川隆景', tokugawa: '本多正信', hojo: '北條幻庵', ryuzoji: '鍋島直茂', shimazu: '島津歲久', date: '片倉景綱', oda: '丹羽長秀' },
+    relations: [['oda', 'akechi', 'alliance', 24], ['oda', 'hashiba', 'alliance', 24], ['oda', 'shibata', 'alliance', 24], ['oda', 'tokugawa', 'alliance', 60], ['hashiba', 'shibata', 'alliance', 12], ['hashiba', 'akechi', 'alliance', 12],
+      ['shibata', 'akechi', 'alliance', 12], ['tokugawa', 'hashiba', 'truce', 18], ['tokugawa', 'akechi', 'truce', 12], ['hashiba', 'mori', 'war'], ['shibata', 'uesugi', 'war'], ['oda', 'uesugi', 'war'], ['oda', 'chosokabe', 'war'],
+      ['oda', 'miyoshi', 'alliance', 24], ['miyoshi', 'chosokabe', 'war'], ['oda', 'hojo', 'truce', 2], ['oda', 'honganji', 'truce', 24], ['shimazu', 'otomo', 'war'], ['ryuzoji', 'otomo', 'war'], ['ryuzoji', 'shimazu', 'war'], ['satake', 'hojo', 'war'], ['ashina', 'satake', 'alliance', 36]],
+    events: [
+      {
+        id: 'takamatsu', title: '水淹高松城', scene: 'rain',
+        cond: { from: [1582, 5], ruler: { hashiba: '羽柴秀吉' }, alive: ['mori', 'hashiba'], general_faction: { 清水宗治: 'mori' } },
+        effects: [{ do: 'troops_scale', city: '吉田郡山', mult: 0.9 }],
+        lines: [['', '梅雨不停。秀吉用十二天築起長堤，把河水引進低地，備中高松城成了湖中的孤島。'], ['黑田官兵衛', '刀劍攻不下的城，就讓雨水來攻。'], ['清水宗治', '城裡的人划著小船互相探望，倒也別有風情。告訴秀吉，我不降。'], ['羽柴秀吉', '毛利主力到了。寫信給安土——請主公親自來收這最後一擊。']],
+      },
+      {
+        id: 'guards', title: '前往本能寺', scene: 'hall',
+        cond: { from: [1582, 5], ruler: { oda: '織田信長', akechi: '明智光秀' }, after: ['takamatsu'] },
+        effects: [], chooser: 'oda', aiChoice: 0,
+        lines: [['織田信長', '猴子要援軍。光秀，你的兵馬不必等我，先行出發。'], ['明智光秀', '……遵命。'], ['織田信長', '我先去京都辦一場茶會，住本能寺。三十八件名物都帶上。']],
+        choices: [
+          { label: '只帶百餘名隨從', desc: '依照史實：輕裝入京', effects: [], lines: [['織田信長', '自己的天下，何必帶兵進自己的都城？']] },
+          { label: '調兩千精兵隨行', desc: '改變歷史：無人能夠偷襲本能寺', effects: [{ do: 'flag', flag: 'guarded' }, { do: 'troops_scale', city: '觀音寺', mult: 0.95 }], lines: [['織田信長', '昨晚又夢見桶狹間了。……義元當年，也是在歇腳的時候死的。多帶些人。']] },
+        ],
+      },
+      {
+        id: 'honnoji', title: '敵在本能寺', scene: 'fire',
+        cond: { from: [1582, 6], ruler: { oda: '織田信長', akechi: '明智光秀' }, no_flag: ['guarded'] },
+        effects: [], chooser: 'akechi', aiChoice: 0,
+        lines: [['', '六月一日深夜，明智的一萬三千人走到岔路口。往西是備中，往東是京都。'], ['齋藤利三', '主公，全軍都在等您一句話。'], ['明智光秀', '（望著東方的天色）時在今日，五月雨下……']],
+        choices: [
+          { label: '「敵在本能寺！」', desc: '依照史實：信長父子身亡，天下大亂',
+            effects: [{ do: 'die', general: '織田信忠' }, { do: 'die', general: '織田信長' }, { do: 'relation', a: 'akechi', b: 'oda', state: 'war' }, { do: 'relation', a: 'akechi', b: 'hashiba', state: 'war' }, { do: 'relation', a: 'akechi', b: 'shibata', state: 'war' }, { do: 'relation', a: 'akechi', b: 'tokugawa', state: 'war' },
+              { do: 'seize', city: '觀音寺', faction: 'akechi' }, { do: 'gold', faction: 'akechi', amount: 3000 }, { do: 'loyalty', faction: 'oda', amount: -14 }],
+            lines: [['', '天亮前的本能寺，四面都是水色桔梗旗。'], ['織田信長', '是誰的旗號？……光秀嗎。無可奈何。'], ['', '信長射斷弓弦，換槍再戰，最後走進火中，深處的門從裡面關上了。'], ['明智光秀', '找！把灰全翻過來，也要找到他的首級！'], ['', '找不到。這一天起，沒有人敢說信長真的死了，也沒有人知道天下是誰的。']] },
+          { label: '照原定計畫，西進備中', desc: '改變歷史：信長活著，織田家士氣大振', effects: [{ do: 'loyalty', faction: 'oda', amount: 8 }, { do: 'relation', a: 'akechi', b: 'oda', state: 'alliance', months: 60 }, { do: 'troops_scale', city: '吉田郡山', mult: 0.8 }],
+            lines: [['明智光秀', '……往西走吧。方才那句話，誰都沒有聽見。'], ['齋藤利三', '是。']] },
+        ],
+      },
+      {
+        id: 'igagoe', title: '翻越伊賀', scene: 'night',
+        cond: { from: [1582, 6], ruler: { tokugawa: '德川家康' }, general_dead: ['織田信長'], general_faction: { 服部半藏: 'tokugawa' }, after: ['honnoji'] },
+        effects: [{ do: 'loyalty', faction: 'tokugawa', amount: 8 }, { do: 'loyalty_of', generals: ['服部半藏', '本多忠勝'], value: 100 }],
+        lines: [['', '事變當天，家康正帶著三十幾個人在堺遊覽。'], ['德川家康', '回京都，切腹追隨信長公！'], ['本多忠勝', '要死，也得先回三河帶兵討了光秀再死！'], ['服部半藏', '伊賀的山路，沒有人比我們更熟。請主公跟緊了。'], ['', '三天三夜之後，一行人從伊勢的海邊登船，回到了三河。']],
+      },
+      {
+        id: 'daigaeshi', title: '中國大返還', scene: 'rain',
+        cond: { from: [1582, 6], ruler: { hashiba: '羽柴秀吉' }, alive: ['mori', 'akechi'], general_dead: ['織田信長'], after: ['honnoji'], owns: { hashiba: ['姬路'] } },
+        effects: [], chooser: 'hashiba', aiChoice: 0,
+        lines: [['', '一名迷路的明智信使，闖進了秀吉的陣地。'], ['羽柴秀吉', '（讀完信，放聲大哭）主公……主公啊！'], ['黑田官兵衛', '（湊到耳邊）主公，您的運氣來了。']],
+        choices: [
+          { label: '與毛利議和，全軍急返', desc: '依照史實：十天奔走二百公里，沿路士卒來投', effects: [{ do: 'relation', a: 'hashiba', b: 'mori', state: 'truce', months: 36 }, { do: 'die', general: '清水宗治' }, { do: 'troops', city: '姬路', unit: 'spear', amount: 9000 }, { do: 'loyalty', faction: 'hashiba', amount: 8 }],
+            lines: [['清水宗治', '（在小船上舞畢一曲）浮世今渡，武士之名，留在高松的青苔上。'], ['羽柴秀吉', '甲冑脫了用船運！人只管跑！飯糰路邊有人發！'], ['小早川隆景', '……不追。這個人情，日後他會還。']] },
+          { label: '留在西線，先打垮毛利', desc: '改變歷史：毛利重創，但錯過京都', effects: [{ do: 'troops_scale', city: '吉田郡山', mult: 0.65 }, { do: 'troops_scale', city: '姬路', mult: 0.88 }], lines: [['羽柴秀吉', '京都的事，讓勝家去操心。毛利，我要定了。']] },
+        ],
+      },
+      {
+        id: 'jingo', title: '甲信無主', scene: 'castle',
+        cond: { from: [1582, 7], alive: ['tokugawa', 'uesugi', 'hojo'], general_dead: ['織田信長'], owns: { oda: ['甲府', '海津', '箕輪'] } },
+        effects: [{ do: 'seize', city: '甲府', faction: 'tokugawa' }, { do: 'seize', city: '海津', faction: 'uesugi' }, { do: 'seize', city: '箕輪', faction: 'hojo' }, { do: 'troops_scale', city: '清洲', mult: 0.9 }, { do: 'relation', a: 'tokugawa', b: 'hojo', state: 'truce', months: 12 }],
+        lines: [['', '信長一死，剛納入版圖的甲斐、信濃、上野沒了主人。瀧川一益在神流川敗給北條，一路撤回伊勢。'], ['德川家康', '甲斐的武士，我全都要。告訴他們，信玄公的軍法照舊。'], ['真田昌幸', '（攤開地圖）上杉、北條、德川……這下可熱鬧了。']],
+      },
+      {
+        id: 'yamazaki', title: '天王山', scene: 'rain',
+        cond: { from: [1582, 7], ruler: { akechi: '明智光秀', hashiba: '羽柴秀吉' }, general_dead: ['織田信長'], after: ['daigaeshi'], owns: { akechi: ['京都'], hashiba: ['姬路'] } },
+        effects: [], chooser: 'akechi', aiChoice: 0,
+        lines: [['明智光秀', '細川不來，筒井也不來……連女婿都剪了頭髮，說要替信長守喪。'], ['齋藤利三', '秀吉的大軍已經到了山崎。請退守坂本，再圖後計！']],
+        choices: [
+          { label: '在山崎決一死戰', desc: '依照史實：天王山失守，明智軍潰敗', effects: [{ do: 'troops_scale', city: '京都', mult: 0.38 }, { do: 'troops_scale', city: '觀音寺', mult: 0.6 }, { do: 'troops_scale', city: '姬路', mult: 0.93 }, { do: 'loyalty', faction: 'hashiba', amount: 6 }, { do: 'loyalty', faction: 'akechi', amount: -8 }],
+            lines: [['', '六月十三日，天王山上先插起了羽柴的旗。'], ['羽柴秀吉', '贏了！從今天起，凡是一戰定生死的地方，都叫作天王山！'], ['', '從本能寺算起，不過十餘日。後人稱之為「三日天下」。']] },
+          { label: '收兵固守京都', desc: '改變歷史：損失較輕，等待諸侯響應', effects: [{ do: 'troops_scale', city: '京都', mult: 0.85 }, { do: 'city_add', city: '京都', field: 'defense', amount: 200 }], lines: [['明智光秀', '把淀城修起來。時間拖得越久，他們自己就會先吵起來。']] },
+        ],
+      },
+      {
+        id: 'kiyosu_meeting', title: '清洲會議', scene: 'hall',
+        cond: { from: [1582, 8], ruler: { hashiba: '羽柴秀吉', shibata: '柴田勝家' }, alive: ['oda'], general_dead: ['織田信長'] },
+        effects: [], chooser: 'hashiba', aiChoice: 0,
+        lines: [['', '織田家的重臣齊聚清洲，決定誰來繼承信長。'], ['柴田勝家', '自然是信孝公子！他參加了弔唁之戰。'], ['羽柴秀吉', '（抱著三歲的三法師走進來）論血統，嫡孫在此。諸位，還不行禮？']],
+        choices: [
+          { label: '擁立三法師，自居監護人', desc: '依照史實：丹羽、池田投靠，取得石山；與柴田決裂', effects: [{ do: 'relation', a: 'hashiba', b: 'shibata', state: 'war' }, { do: 'relation', a: 'hashiba', b: 'oda', state: 'truce', months: 12 }, { do: 'loyalty', faction: 'oda', amount: -8 }, { do: 'gold', faction: 'hashiba', amount: 1500 },
+              { do: 'join', general: '丹羽長秀', faction: 'hashiba', force: true }, { do: 'join', general: '池田恆興', faction: 'hashiba', force: true }, { do: 'seize', city: '石山', faction: 'hashiba' }],
+            lines: [['柴田勝家', '這隻猴子……拜的到底是誰？'], ['丹羽長秀', '（嘆氣）米五郎左，這次也只能煮成這樣了。']] },
+          { label: '尊重勝家，兩家結盟', desc: '改變歷史：羽柴與柴田結盟兩年', effects: [{ do: 'relation', a: 'hashiba', b: 'shibata', state: 'alliance', months: 24 }, { do: 'loyalty', faction: 'oda', amount: 4 }], lines: [['羽柴秀吉', '柴田殿下是筆頭家老，猴子聽您的。'], ['柴田勝家', '……你在打什麼主意？']] },
+        ],
+      },
+      {
+        id: 'shizugatake', title: '賤岳之戰', scene: 'night',
+        cond: { from: [1583, 4], ruler: { hashiba: '羽柴秀吉', shibata: '柴田勝家' }, general_faction: { 佐久間盛政: 'shibata' }, owns: { shibata: ['一乘谷'], hashiba: ['小谷'] } },
+        effects: [{ do: 'relation', a: 'hashiba', b: 'shibata', state: 'war' }], chooser: 'shibata', aiChoice: 0,
+        lines: [['', '融雪之後，兩軍在琵琶湖北岸對峙。秀吉忽然帶主力離開，去了美濃。'], ['佐久間盛政', '機不可失！讓我突襲大岩山，天亮前就能拿下！']],
+        choices: [
+          { label: '准許盛政奇襲', desc: '依照史實：秀吉半天折返，柴田軍崩潰', effects: [{ do: 'troops_scale', city: '一乘谷', mult: 0.5 }, { do: 'troops_scale', city: '金澤', mult: 0.7 }, { do: 'loyalty', faction: 'shibata', amount: -10 }, { do: 'join', general: '前田利家', faction: 'hashiba', force: true }],
+            lines: [['', '盛政得手後不肯撤退。五十二公里，秀吉的大軍只跑了五個小時。'], ['福島正則', '一番槍，福島市松！'], ['加藤清正', '加藤虎之助在此！'], ['前田利家', '（默默帶兵離開陣地）勝家大人……對不住。']] },
+          { label: '不准，堅守陣地', desc: '改變歷史：雙方各退，利家留在柴田', effects: [{ do: 'troops_scale', city: '一乘谷', mult: 0.92 }, { do: 'troops_scale', city: '小谷', mult: 0.85 }], lines: [['柴田勝家', '秀吉的背後，永遠是陷阱。一步也不許離開營寨。']] },
+        ],
+      },
+      {
+        id: 'osaka', title: '大坂築城', scene: 'castle',
+        cond: { from: [1583, 9], ruler: { hashiba: '羽柴秀吉' }, owns: { hashiba: ['石山'] } },
+        effects: [{ do: 'rename', city: '石山', name: '大坂' }, { do: 'city_add', city: '石山', field: 'defense', amount: 250 }, { do: 'city_add', city: '石山', field: 'commerce', amount: 150 }, { do: 'loyalty', faction: 'hashiba', amount: 5 }],
+        lines: [['羽柴秀吉', '本願寺守了十年都沒破的地方，拿來蓋城最好。要比安土更大，金子貼滿！'], ['黑田官兵衛', '三面是水，只有南邊是平地……那裡得挖一條最深的壕溝。']],
+      },
+      {
+        id: 'okitanawate', title: '沖田畷', scene: 'river',
+        cond: { from: [1584, 3], ruler: { ryuzoji: '龍造寺隆信' }, alive: ['shimazu'], general_faction: { 鍋島直茂: 'ryuzoji', 島津家久: 'shimazu' } },
+        effects: [{ do: 'relation', a: 'ryuzoji', b: 'shimazu', state: 'war' }], chooser: 'ryuzoji', aiChoice: 0,
+        lines: [['', '島原半島上，島津家久只帶了三千人。龍造寺的大軍，號稱六萬。'], ['鍋島直茂', '兩邊都是泥沼，中間只有一條田埂。大軍在這裡擺不開，請主公從山邊慢慢逼進。'], ['龍造寺隆信', '（坐在六個人抬的轎子上）對付這點人馬，何必繞路。']],
+        choices: [
+          { label: '全軍沿田埂推進', desc: '依照史實：中了釣野伏，隆信戰死', effects: [{ do: 'heirs', faction: 'ryuzoji', list: ['鍋島直茂'] }, { do: 'ruler_dies', faction: 'ryuzoji' }, { do: 'troops_scale', city: '佐嘉', mult: 0.55 }, { do: 'loyalty', faction: 'shimazu', amount: 5 }],
+            lines: [['島津家久', '再退，再退……好，放！'], ['', '柵欄與泥沼兩側的鐵砲同時響起。肥前之熊，倒在自己的轎子旁邊。']] },
+          { label: '聽直茂的，分兵包抄', desc: '改變歷史：小勝島津', effects: [{ do: 'troops_scale', city: '鹿兒島', mult: 0.85 }, { do: 'troops_scale', city: '佐嘉', mult: 0.92 }], lines: [['龍造寺隆信', '哼……你母親嫁給我父親的時候，就說過要我聽你的。'], ['鍋島直茂', '是。左翼上山，右翼走海邊！']] },
+        ],
+      },
+      {
+        id: 'komaki', title: '小牧長久手', scene: 'field',
+        cond: { from: [1584, 4], ruler: { hashiba: '羽柴秀吉', tokugawa: '德川家康' }, owns: { tokugawa: ['岡崎'] }, no_flag: ['guarded'], general_dead: ['織田信長'] },
+        effects: [{ do: 'relation', a: 'hashiba', b: 'tokugawa', state: 'war' }], chooser: 'hashiba', aiChoice: 0,
+        lines: [['', '家康占住小牧山，挖壕築壘，一動也不動。十萬對三萬，誰先出手誰就輸。'], ['池田恆興', '請讓我帶兵繞到後方奇襲三河，家康一定會慌！']],
+        choices: [
+          { label: '准許奇襲三河', desc: '依照史實：長久手大敗，池田恆興、森長可陣亡', effects: [{ do: 'die', general: '池田恆興' }, { do: 'die', general: '森長可' }, { do: 'troops_scale', city: '姬路', mult: 0.85 }, { do: 'loyalty', faction: 'tokugawa', amount: 8 }, { do: 'relation', a: 'hashiba', b: 'tokugawa', state: 'truce', months: 24 }],
+            lines: [['井伊直政', '赤備，衝！'], ['', '奇襲部隊反被奇襲。秀吉輸了戰鬥，卻轉頭與信雄講和，讓家康失去了打仗的理由。'], ['德川家康', '……好厲害的人。比輸贏更厲害。']] },
+          { label: '不出手，直接派人談和', desc: '改變歷史：兩家停戰三年', effects: [{ do: 'relation', a: 'hashiba', b: 'tokugawa', state: 'truce', months: 36 }, { do: 'gold', faction: 'hashiba', amount: -800 }], lines: [['羽柴秀吉', '家康這塊石頭，用打的沒用。把我妹妹嫁過去，再不行，把我媽也送去做客。']] },
+        ],
+      },
+      {
+        id: 'masamune', title: '獨眼龍登場', scene: 'hall',
+        cond: { from: [1584, 10], ruler: { date: '伊達輝宗' }, general_faction: { 伊達政宗: 'date' } },
+        effects: [{ do: 'succeed', faction: 'date', general: '伊達政宗' }, { do: 'loyalty', faction: 'date', amount: 6 }, { do: 'troops', city: '米澤', unit: 'cav', amount: 5000 }],
+        lines: [['伊達輝宗', '我才四十一歲，但這個位子，早一天給你比晚一天好。'], ['伊達政宗', '（十八歲，右眼纏著布）可惜我生得太晚。要是早生二十年……'], ['片倉景綱', '現在開始也不遲，主公。']],
+      },
+      {
+        id: 'kanpaku', title: '就任關白', scene: 'hall',
+        cond: { from: [1585, 7], ruler: { hashiba: '羽柴秀吉' }, owns: { hashiba: ['京都', '石山'] } },
+        effects: [{ do: 'faction_name', faction: 'hashiba', name: '豐臣' }, { do: 'gold', faction: 'hashiba', amount: 2500 }, { do: 'loyalty', faction: 'hashiba', amount: 8 }],
+        lines: [['', '替信長提過草鞋的小者，成了位極人臣的關白。朝廷另賜新姓——豐臣。'], ['羽柴秀吉', '主公，您看見了嗎？猴子爬到樹頂了。'], ['羽柴秀長', '哥哥，樹頂的風大，要站穩啊。']],
+      },
+      {
+        id: 'suriagehara', title: '摺上原', scene: 'field',
+        cond: { from: [1589, 6], ruler: { date: '伊達政宗' }, alive: ['ashina'], owns: { ashina: ['黑川'] } },
+        effects: [{ do: 'relation', a: 'date', b: 'ashina', state: 'war' }, { do: 'troops_scale', city: '黑川', mult: 0.5 }, { do: 'troops_scale', city: '米澤', mult: 0.95 }, { do: 'loyalty', faction: 'ashina', amount: -12 }],
+        lines: [['', '磐梯山下，西風捲起漫天沙塵。過了中午，風向忽然變了。'], ['伊達政宗', '現在換他們吃沙子了。全軍，衝！'], ['伊達成實', '毛蟲只會前進，不會後退！']],
+      },
+      {
+        id: 'odawara', title: '小田原評定', scene: 'castle',
+        cond: { from: [1590, 3], alive: ['hashiba', 'hojo'], owns: { hojo: ['小田原'] }, cities_at_least: { hashiba: 10 }, ruler: { hashiba: '羽柴秀吉' } },
+        effects: [{ do: 'relation', a: 'hashiba', b: 'hojo', state: 'war' }], chooser: 'hojo', aiChoice: 0,
+        lines: [['', '二十萬大軍圍住小田原。秀吉在對面的山上一邊蓋城，一邊開茶會。'], ['北條氏政', '謙信攻不破，信玄也攻不破。今天的議題是……出戰，還是守城？'], ['北條氏直', '父親，這個議題已經談了一個月了。']],
+        choices: [
+          { label: '繼續開會，固守到底', desc: '依照史實：士氣瓦解', effects: [{ do: 'troops_scale', city: '小田原', mult: 0.6 }, { do: 'loyalty', faction: 'hojo', amount: -15 }], lines: [['', '一夜之間，對面山上的樹全被砍掉，露出一座完整的城。「小田原評定」從此成了「議而不決」的代名詞。']] },
+          { label: '趁敵軍立足未穩，開城突擊', desc: '改變歷史：兩敗俱傷，士氣大振', effects: [{ do: 'troops_scale', city: '小田原', mult: 0.75 }, { do: 'army_scale', faction: 'hashiba', mult: 0.88 }, { do: 'loyalty', faction: 'hojo', amount: 10 }], lines: [['北條氏照', '早該如此！相模的獅子，不是養在籠子裡的！']] },
+        ],
+      },
+    ],
+  });
+})(globalThis.TK = globalThis.TK || {});
+
+</script>
+  <script>
+/* js/scn1600.js */
+/* 1600 年「關原」：東西兩軍決戰，之後還有江戶開府與大坂之陣。
+ * 兩軍用 sides 建立（同陣營結盟、對陣營交戰）。地圖上沒有的城，用鄰近的城改名代表：
+ * 小谷→松尾山（小早川的陣地）、觀音寺→佐和山、米澤→岩出山、府內→中津。立花宗茂與小西行長的領地在九州，這裡編在石田麾下。 */
+(function (TK) {
+  'use strict';
+  (TK.SCN = TK.SCN || []).push({
+    id: '1600', title: '關原', year: 1600, month: 6, tag: '東西兩軍・決定天下的一天',
+    desc: '慶長五年。豐臣秀吉死後兩年，五大老之首德川家康以「上杉謀反」為名率軍東征。他前腳剛離開大坂，石田三成就開始寫信。全日本的大名都得選一邊——而松尾山上的年輕人，還在猶豫。',
+    names: { 稻葉山: '岐阜', 觀音寺: '佐和山', 小谷: '松尾山', 一乘谷: '敦賀', 石山: '大坂', 京都: '伏見', 多聞山: '郡山', 雜賀: '和歌山', 姬路: '岡山', 吉田郡山: '廣島', 岡豐: '浦戶', 勝瑞: '德島',
+      府內: '中津', 佐嘉: '佐賀', 海津: '上田', 箕輪: '沼田', 黑川: '會津', 米澤: '岩出山', 太田: '水戶' },
+    smiths: ['江戶', '清洲', '觀音寺'],
+    factions: [['tokugawa', '德川', '德川家康', '德川秀忠'], ['ishida', '石田', '石田三成', '島左近'], ['toyotomi', '豐臣', '豐臣秀賴', '淀殿'], ['kobayakawa', '小早川', '小早川秀秋'], ['fukushima', '福島', '福島正則'], ['mori', '毛利', '毛利輝元', '吉川廣家'],
+      ['ukita', '宇喜多', '宇喜多秀家', '明石全登'], ['uesugi', '上杉', '上杉景勝', '直江兼續'], ['date', '伊達', '伊達政宗', '伊達成實'], ['maeda', '前田', '前田利長'], ['sanada', '真田', '真田昌幸', '真田信繁'], ['oda', '織田', '織田秀信'],
+      ['shimazu', '島津', '島津義弘', '島津義久'], ['kuroda', '黑田', '黑田官兵衛'], ['nabeshima', '鍋島', '鍋島直茂'], ['chosokabe', '長宗我部', '長宗我部盛親'], ['hachisuka', '蜂須賀', '蜂須賀家政'], ['hori', '堀', '堀秀治', '堀直政'], ['satake', '佐竹', '佐竹義重']],
+    cities: { 江戶: ['tokugawa', 42000, { pop: 420000, farm: 720, commerce: 680, defense: 720 }], 小田原: ['tokugawa', 16000], 駿府: ['tokugawa', 16000], 濱松: ['tokugawa', 14000], 甲府: ['tokugawa', 14000], 箕輪: ['tokugawa', 12000], 京都: ['tokugawa', 5000, { defense: 520 }],
+      清洲: ['fukushima', 26000], 岡崎: ['fukushima', 14000], 金澤: ['maeda', 30000], 米澤: ['date', 30000], 春日山: ['hori', 24000], 府內: ['kuroda', 18000], 勝瑞: ['hachisuka', 20000],
+      觀音寺: ['ishida', 28000], 一乘谷: ['ishida', 15000], 稻葉山: ['oda', 15000], 石山: ['toyotomi', 38000, { defense: 980, commerce: 940 }], 飯盛山: ['toyotomi', 12000], 多聞山: ['toyotomi', 12000], 雜賀: ['toyotomi', 10000],
+      小谷: ['kobayakawa', 18000], 姬路: ['ukita', 28000, { farm: 620, defense: 560 }], 吉田郡山: ['mori', 34000], 山口: ['mori', 16000], 月山富田: ['mori', 16000], 岡豐: ['chosokabe', 26000], 佐嘉: ['nabeshima', 24000], 鹿兒島: ['shimazu', 28000],
+      海津: ['sanada', 22000, { defense: 900 }], 黑川: ['uesugi', 42000, { pop: 360000, farm: 680, commerce: 520, defense: 640 }], 太田: ['satake', 28000] },
+    share: { tokugawa: { spear: 0.42, cav: 0.23, xbow: 0.12, gun: 0.23 }, fukushima: { spear: 0.48, cav: 0.18, xbow: 0.12, gun: 0.22 }, maeda: { spear: 0.48, cav: 0.17, xbow: 0.15, gun: 0.2 }, date: { spear: 0.38, cav: 0.3, xbow: 0.1, gun: 0.22 },
+      hori: { spear: 0.48, cav: 0.17, xbow: 0.17, gun: 0.18 }, kuroda: { spear: 0.44, cav: 0.14, xbow: 0.15, gun: 0.27 }, hachisuka: { spear: 0.5, cav: 0.1, xbow: 0.2, gun: 0.2 }, ishida: { spear: 0.44, cav: 0.14, xbow: 0.14, gun: 0.28 },
+      oda: { spear: 0.48, cav: 0.14, xbow: 0.16, gun: 0.22 }, toyotomi: { spear: 0.44, cav: 0.13, xbow: 0.16, gun: 0.27 }, kobayakawa: { spear: 0.48, cav: 0.14, xbow: 0.14, gun: 0.24 }, ukita: { spear: 0.45, cav: 0.17, xbow: 0.13, gun: 0.25 },
+      mori: { spear: 0.45, cav: 0.13, xbow: 0.2, gun: 0.22 }, chosokabe: { spear: 0.55, cav: 0.08, xbow: 0.2, gun: 0.17 }, nabeshima: { spear: 0.44, cav: 0.14, xbow: 0.18, gun: 0.24 }, shimazu: { spear: 0.38, cav: 0.12, xbow: 0.15, gun: 0.35 },
+      sanada: { spear: 0.45, cav: 0.2, xbow: 0.13, gun: 0.22 }, uesugi: { spear: 0.42, cav: 0.28, xbow: 0.12, gun: 0.18 }, satake: { spear: 0.45, cav: 0.23, xbow: 0.15, gun: 0.17 } },
+    people: {
+      tokugawa: { 江戶: '德川家康 本多忠勝 井伊直政 本多正信 藤堂高虎', 小田原: '德川秀忠 榊原康政', 箕輪: '真田信之', 京都: '鳥居元忠', 駿府: '細川忠興' }, fukushima: { 清洲: '福島正則 黑田長政', 岡崎: '田中吉政' }, maeda: { 金澤: '前田利長' },
+      date: { 米澤: '伊達政宗 片倉景綱 伊達成實' }, hori: { 春日山: '堀秀治 堀直政' }, kuroda: { 府內: '黑田官兵衛 加藤清正' }, hachisuka: { 勝瑞: '蜂須賀家政' },
+      ishida: { 觀音寺: '石田三成 島左近 小西行長 立花宗茂', 一乘谷: '大谷吉繼' }, oda: { 稻葉山: '織田秀信' }, toyotomi: { 石山: '豐臣秀賴 淀殿 增田長盛', 飯盛山: '長束正家' }, kobayakawa: { 小谷: '小早川秀秋' }, ukita: { 姬路: '宇喜多秀家 明石全登' },
+      mori: { 吉田郡山: '毛利輝元 安國寺惠瓊', 月山富田: '吉川廣家' }, chosokabe: { 岡豐: '長宗我部盛親' }, nabeshima: { 佐嘉: '鍋島直茂' }, shimazu: { 鹿兒島: '島津義弘 島津義久 島津豐久' }, sanada: { 海津: '真田昌幸 真田信繁' },
+      uesugi: { 黑川: '上杉景勝 直江兼續 前田慶次' }, satake: { 太田: '佐竹義重' },
+    },
+    loyalty: { 吉川廣家: 64, 真田信之: 96, 黑田長政: 82, 增田長盛: 68 },
+    strategists: { tokugawa: '本多正信', ishida: '大谷吉繼', date: '片倉景綱', uesugi: '直江兼續', mori: '安國寺惠瓊' },
+    // 東軍、西軍；佐竹觀望。小早川名義上屬西軍，開局先與東軍停戰
+    sides: [['tokugawa', 'fukushima', 'maeda', 'date', 'hori', 'kuroda', 'hachisuka'], ['ishida', 'toyotomi', 'kobayakawa', 'ukita', 'mori', 'uesugi', 'sanada', 'oda', 'shimazu', 'nabeshima', 'chosokabe']],
+    sideMonths: 30,
+    relations: [['kobayakawa', 'tokugawa', 'truce', 4], ['kobayakawa', 'fukushima', 'truce', 4], ['kobayakawa', 'maeda', 'truce', 4], ['toyotomi', 'tokugawa', 'truce', 2], ['toyotomi', 'fukushima', 'truce', 12], ['shimazu', 'kuroda', 'truce', 3]],
+    events: [
+      {
+        id: 'naoe', title: '直江狀', scene: 'hall',
+        cond: { from: [1600, 6], ruler: { tokugawa: '德川家康', uesugi: '上杉景勝' }, general_faction: { 直江兼續: 'uesugi' } },
+        effects: [{ do: 'loyalty', faction: 'uesugi', amount: 6 }, { do: 'troops', city: '黑川', unit: 'gun', amount: 3000 }],
+        lines: [['', '家康責問上杉為何修城鋪路、囤積兵器。會津的回信，長得像一篇文章。'], ['直江兼續', '（信）京都的武士收集茶碗，我們鄉下武士收集刀槍，各有所好罷了。'], ['直江兼續', '（信）內府大人若有意東下，我等自當恭候，一切當面說清楚。'],
+          ['德川家康', '我活了六十年，還沒收過這麼無禮的信！……傳令，討伐會津。'], ['本多正信', '（低聲）主公，您嘴角在笑。']],
+      },
+      {
+        id: 'mitsunari', title: '佐和山的夜談', scene: 'night',
+        cond: { from: [1600, 7], ruler: { ishida: '石田三成', tokugawa: '德川家康' }, general_faction: { 大谷吉繼: 'ishida', 島左近: 'ishida' } },
+        effects: [{ do: 'loyalty_of', generals: ['大谷吉繼', '島左近'], value: 100 }, { do: 'troops', city: '觀音寺', unit: 'spear', amount: 4000 }],
+        lines: [['大谷吉繼', '（隔著白頭巾）你贏不了家康。論兵力、論威望、論人緣，都贏不了。'], ['石田三成', '我知道。但太閤的恩情，總得有人記得。'], ['', '當年茶會上，眾人都不敢喝吉繼碰過的茶，只有三成接過茶碗，一口喝乾。'], ['大谷吉繼', '……罷了。這條病弱的命，就借你用吧。']],
+      },
+      {
+        id: 'oyama', title: '小山評定', scene: 'camp',
+        cond: { from: [1600, 7], ruler: { tokugawa: '德川家康', fukushima: '福島正則' }, alive: ['ishida', 'uesugi'], after: ['mitsunari'] },
+        effects: [], chooser: 'tokugawa', aiChoice: 0,
+        lines: [['', '東征大軍走到下野小山，三成舉兵的消息傳來。在座的多半是豐臣舊臣，妻小都在大坂。'], ['德川家康', '諸位的家人都在大坂，要回去幫三成的，我絕不阻攔。'], ['福島正則', '（拍案而起）誰管他大坂！我福島左衛門大夫，跟內府走到底！']],
+        choices: [
+          { label: '調頭西進，討伐三成', desc: '依照史實：諸將歸心，伊達牽制上杉', effects: [{ do: 'relation', a: 'tokugawa', b: 'fukushima', state: 'alliance', months: 60 }, { do: 'loyalty', faction: 'tokugawa', amount: 6 }, { do: 'troops', city: '濱松', unit: 'spear', amount: 8000 }, { do: 'troops', city: '清洲', unit: 'spear', amount: 5000 }],
+            lines: [['德川家康', '好！先鋒就交給左衛門大夫。我們去美濃！'], ['', '沿路諸將爭相獻出自己的城池與糧倉。這一夜，天下的天平動了一下。']] },
+          { label: '先滅上杉，再回頭', desc: '改變歷史：會津受創，但福島轉為停戰觀望', effects: [{ do: 'troops_scale', city: '黑川', mult: 0.7 }, { do: 'troops_scale', city: '江戶', mult: 0.9 }, { do: 'relation', a: 'tokugawa', b: 'fukushima', state: 'truce', months: 12 }],
+            lines: [['德川家康', '背後留著上杉，睡不安穩。先往北走！'], ['福島正則', '……那我先回清洲，看好自己的城。']] },
+        ],
+      },
+      {
+        id: 'fushimi', title: '伏見的血天井', scene: 'fire',
+        cond: { from: [1600, 8], owns: { tokugawa: ['京都'] }, alive: ['toyotomi', 'ishida'], general_faction: { 鳥居元忠: 'tokugawa' } },
+        effects: [], chooser: 'tokugawa', aiChoice: 0,
+        lines: [['', '四萬西軍圍住伏見城。城裡只有一千八百人，守將是家康從人質時代就在一起的鳥居元忠。'], ['鳥居元忠', '臨別那晚，主公與我喝酒到半夜，誰也沒提「援軍」兩個字。都明白的。']],
+        choices: [
+          { label: '死守，為大軍爭取時間', desc: '依照史實：鳥居元忠戰死，德川全軍激憤', effects: [{ do: 'die', general: '鳥居元忠' }, { do: 'seize', city: '京都', faction: 'toyotomi' }, { do: 'loyalty', faction: 'tokugawa', amount: 10 }, { do: 'troops_scale', city: '觀音寺', mult: 0.85 }, { do: 'troops_scale', city: '姬路', mult: 0.92 }],
+            lines: [['', '城撐了十三天。染血的地板後來被拆下來，鋪成幾座寺院的天花板，至今仍看得見手印。'], ['德川家康', '（許久沒有說話）……彥右衛門。']] },
+          { label: '命他棄城東歸', desc: '改變歷史：元忠活著，伏見讓給豐臣', effects: [{ do: 'seize', city: '京都', faction: 'toyotomi' }, { do: 'loyalty_of', generals: ['鳥居元忠'], value: 100 }], lines: [['德川家康', '城可以再蓋。元忠，活著回來。']] },
+        ],
+      },
+      {
+        id: 'ueda', title: '上田城的三萬八千人', scene: 'castle',
+        cond: { from: [1600, 9], ruler: { sanada: '真田昌幸' }, general_faction: { 德川秀忠: 'tokugawa', 真田信繁: 'sanada' }, owns: { sanada: ['海津'] }, alive: ['tokugawa'] },
+        effects: [], chooser: 'sanada', aiChoice: 0,
+        lines: [['', '德川秀忠率領三萬八千主力走中山道西上，路過小小的上田城。'], ['德川秀忠', '區區兩千人，順手拿下再走。'], ['真田昌幸', '（笑）跟他說我們願意投降，請寬限幾天打掃城池。']],
+        choices: [
+          { label: '假裝投降，拖住他們', desc: '依照史實：秀忠趕不上決戰', effects: [{ do: 'flag', flag: 'hidetada_late' }, { do: 'troops_scale', city: '小田原', mult: 0.75 }, { do: 'troops_scale', city: '箕輪', mult: 0.8 }, { do: 'loyalty', faction: 'sanada', amount: 6 }],
+            lines: [['真田信繁', '城打掃乾淨了——順便也把鐵砲都裝好藥了。'], ['', '秀忠氣得圍攻數日，毫無進展。等他趕到關原，仗已經打完了。']] },
+          { label: '開城，讓他們過去', desc: '改變歷史：與德川停戰一年', effects: [{ do: 'relation', a: 'sanada', b: 'tokugawa', state: 'truce', months: 12 }], lines: [['真田昌幸', '反正長子在德川那邊。哪邊贏，真田都在。']] },
+        ],
+      },
+      {
+        id: 'sekigahara', title: '關原之戰', scene: 'field',
+        cond: { from: [1600, 9], ruler: { ishida: '石田三成', tokugawa: '德川家康', kobayakawa: '小早川秀秋' }, general_faction: { 大谷吉繼: 'ishida' }, owns: { ishida: ['觀音寺'], kobayakawa: ['小谷'] } },
+        effects: [], chooser: 'kobayakawa', aiChoice: 0,
+        lines: [['', '九月十五日，雨停了，濃霧籠罩關原。十幾萬人在白茫茫之中，聽得見彼此的馬嘶。'], ['井伊直政', '（紅色的騎隊衝出濃霧）放！'], ['島左近', '來得好！讓他們見識見識，什麼叫三成過分的家臣！'],
+          ['', '戰到中午，西軍不落下風。山下的雙方都在看同一個地方——松尾山上，一萬五千人的小早川軍，一動也不動。'], ['德川家康', '（咬著指甲）那小子……對著松尾山開砲！'], ['小早川秀秋', '（被砲聲嚇得站了起來）……']],
+        choices: [
+          { label: '衝下山，攻打大谷軍', desc: '依照史實：西軍崩潰，加入東軍',
+            effects: [{ do: 'flag', flag: 'east_wins' }, { do: 'relation', a: 'kobayakawa', b: 'tokugawa', state: 'alliance', months: 60 }, { do: 'relation', a: 'kobayakawa', b: 'fukushima', state: 'alliance', months: 36 }, { do: 'relation', a: 'kobayakawa', b: 'ishida', state: 'war' }, { do: 'relation', a: 'kobayakawa', b: 'ukita', state: 'war' },
+              { do: 'die', general: '大谷吉繼' }, { do: 'die', general: '島左近' }, { do: 'troops_scale', city: '觀音寺', mult: 0.35 }, { do: 'troops_scale', city: '一乘谷', mult: 0.5 }, { do: 'troops_scale', city: '姬路', mult: 0.6 }, { do: 'troops_scale', city: '小谷', mult: 0.88 }, { do: 'troops_scale', city: '清洲', mult: 0.85 },
+              { do: 'loyalty', faction: 'ishida', amount: -15 }, { do: 'loyalty', faction: 'tokugawa', amount: 8 }],
+            lines: [['小早川秀秋', '……我們的敵人，是大谷刑部！'], ['大谷吉繼', '果然來了。金吾，三年之內，我會來找你的。'], ['', '戰線從右翼開始崩塌。決定天下的一戰，只用了一天。'], ['石田三成', '大一、大萬、大吉……還沒有結束。只要我還活著，就還沒有結束。']] },
+          { label: '依約攻擊東軍側背', desc: '改變歷史：東軍大敗，德川退回濱松',
+            effects: [{ do: 'flag', flag: 'west_wins' }, { do: 'relation', a: 'kobayakawa', b: 'tokugawa', state: 'war' }, { do: 'relation', a: 'kobayakawa', b: 'fukushima', state: 'war' }, { do: 'relation', a: 'kobayakawa', b: 'ishida', state: 'alliance', months: 60 }, { do: 'army_scale', faction: 'tokugawa', mult: 0.72 }, { do: 'troops_scale', city: '清洲', mult: 0.5 },
+              { do: 'troops_scale', city: '小谷', mult: 0.85 }, { do: 'troops_scale', city: '觀音寺', mult: 0.85 }, { do: 'loyalty', faction: 'tokugawa', amount: -10 }, { do: 'loyalty', faction: 'ishida', amount: 10 }],
+            lines: [['小早川秀秋', '砲聲從東邊來的……打過去！目標，內府本陣！'], ['德川家康', '那小子……！撤！退回濱松！'], ['大谷吉繼', '（白頭巾下傳來笑聲）金吾，我錯怪你了。']] },
+          { label: '兩邊都不幫，看到最後', desc: '改變歷史：雙方兩敗俱傷', effects: [{ do: 'troops_scale', city: '觀音寺', mult: 0.6 }, { do: 'troops_scale', city: '清洲', mult: 0.6 }, { do: 'troops_scale', city: '江戶', mult: 0.85 }, { do: 'troops_scale', city: '姬路', mult: 0.8 }, { do: 'loyalty', faction: 'kobayakawa', amount: -5 }],
+            lines: [['小早川秀秋', '不關我的事……誰都別來煩我。'], ['', '天黑了，兩軍各自拖著殘兵退去。關原上只剩下鴉聲。']] },
+        ],
+      },
+      {
+        id: 'nokiguchi', title: '島津的退路', scene: 'rain',
+        cond: { from: [1600, 9], flag: ['east_wins'], general_faction: { 島津義弘: 'shimazu', 島津豐久: 'shimazu', 井伊直政: 'tokugawa' } },
+        effects: [{ do: 'die', general: '島津豐久' }, { do: 'loyalty', faction: 'shimazu', amount: 12 }, { do: 'troops_scale', city: '鹿兒島', mult: 0.94 }, { do: 'troops_scale', city: '江戶', mult: 0.96 }],
+        lines: [['', '西軍潰散後，島津義弘的一千五百人孤立在戰場正中央。後面是伊吹山，前面是八萬敵軍。'], ['島津義弘', '敵人哪邊最猛？……好，就從那邊回家。'], ['島津豐久', '伯父先走。薩摩不能沒有您。'], ['', '他們從家康本陣前面直衝過去，一路留下「捨奸」斷後。回到薩摩的，只剩八十幾人——但義弘在裡面。']],
+      },
+      {
+        id: 'josui', title: '如水的豪賭', scene: 'castle',
+        cond: { from: [1600, 9], ruler: { kuroda: '黑田官兵衛' }, owns: { kuroda: ['府內'] } },
+        effects: [{ do: 'troops', city: '府內', unit: 'gun', amount: 4000 }, { do: 'troops', city: '府內', unit: 'spear', amount: 8000 }, { do: 'loyalty', faction: 'kuroda', amount: 5 }],
+        lines: [['黑田官兵衛', '（剃髮後號「如水」，打開金庫）錢這種東西，存著就是為了今天。來當兵的，先領一年俸祿！'], ['加藤清正', '老先生，您這是要替內府打西軍，還是……？'], ['黑田官兵衛', '他們在美濃少說要打三個月。三個月，夠我把九州走一圈了。']],
+      },
+      {
+        id: 'hasedo', title: '長谷堂撤退戰', scene: 'river',
+        cond: { from: [1600, 10], flag: ['east_wins'], general_faction: { 直江兼續: 'uesugi', 前田慶次: 'uesugi' }, alive: ['date'] },
+        effects: [{ do: 'troops_scale', city: '黑川', mult: 0.88 }, { do: 'loyalty_of', generals: ['直江兼續', '前田慶次'], value: 100 }, { do: 'relation', a: 'uesugi', b: 'date', state: 'war' }],
+        lines: [['', '直江兼續正在攻打出羽的長谷堂城，西軍戰敗的消息到了。'], ['直江兼續', '……我來殿後。若走不掉，就在這裡切腹。'], ['前田慶次', '（扛著朱槍）說什麼傻話！大將的命，是留著喝酒用的。我來！']],
+      },
+      {
+        id: 'edo', title: '江戶開府', scene: 'castle',
+        cond: { from: [1603, 2], ruler: { tokugawa: '德川家康' }, owns: { tokugawa: ['江戶'] }, cities_at_least: { tokugawa: 9 } },
+        effects: [{ do: 'gold', faction: 'tokugawa', amount: 3000 }, { do: 'city_add', city: '江戶', field: 'commerce', amount: 200 }, { do: 'loyalty', faction: 'tokugawa', amount: 6 }],
+        lines: [['', '德川家康受封征夷大將軍，在江戶開設幕府。葦草叢生的海灣，開始變成一座大城。'], ['德川家康', '人的一生，如同背著重擔走遠路，急不得。'], ['淀殿', '將軍？……那秀賴呢？天下，不是要還給秀賴的嗎？']],
+      },
+      {
+        id: 'sanadamaru', title: '真田丸', scene: 'night',
+        cond: { from: [1614, 10], alive: ['toyotomi', 'tokugawa'], owns: { toyotomi: ['石山'] }, general_elsewhere: { 真田信繁: 'toyotomi' } },
+        effects: [{ do: 'join', general: '真田信繁', faction: 'toyotomi', force: true }, { do: 'relation', a: 'toyotomi', b: 'tokugawa', state: 'war' }, { do: 'troops', city: '石山', unit: 'gun', amount: 6000 }, { do: 'city_add', city: '石山', field: 'defense', amount: 150 }],
+        lines: [['', '大坂城向全國的浪人敞開大門。其中一個，是在九度山隱居了十四年的中年人。'], ['真田信繁', '大坂城南邊最弱。讓我在那裡築一座出丸——誰想攻城，就得先過我這一關。'], ['豐臣秀賴', '左衛門佐，一切拜託你了。'], ['', '六文錢的紅旗，插上了真田丸。後人稱他「日本第一兵」。']],
+      },
+    ],
+  });
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
   <script>
 /* js/scenarios.js */
-/* 日本戰國的劇本。目前收錄 1560 年「桶狹間」（之後的劇本見 Issue #48）。
+/* 日本戰國的劇本：這裡是 1560 年「桶狹間」與共用的建置程式；1570、1582、1600 寫在 js/scn1570.js、scn1582.js、scn1600.js（先載入，放進 TK.SCN）。
  * 人物、地名與事件取自《信長公記》《甲陽軍鑑》《三河物語》等公有領域史料；能力值、兵力與對話皆為本作自行設定。 */
 (function (TK) {
   'use strict';
@@ -1100,7 +1697,9 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
 
   const COL = { oda: '#c9a227', tokugawa: '#2f7f86', imagawa: '#7a4aa0', takeda: '#b3261e', uesugi: '#3667b0', hojo: '#d9771f', saito: '#5b7a34', azai: '#1f8f5f', asakura: '#8a5a2b',
     rokkaku: '#8c6d8f', ashikaga: '#a8893a', miyoshi: '#4b5a78', honganji: '#c2557a', mori: '#b0522d', amago: '#5a4632', chosokabe: '#7d8f1c', otomo: '#3f9ac0', ryuzoji: '#6b3a3a',
-    shimazu: '#2f3a4a', satake: '#4f8a8a', ashina: '#94603f', date: '#27406e' };
+    shimazu: '#2f3a4a', satake: '#4f8a8a', ashina: '#94603f', date: '#27406e',
+    akechi: '#4c8ec7', hashiba: '#7b3fa0', toyotomi: '#7b3fa0', shibata: '#7a2f22', ishida: '#3b3f8f', fukushima: '#e0872b', ukita: '#2a6f4f', kobayakawa: '#a3344a', maeda: '#4f6db0', hori: '#8a7a3a', kuroda: '#30343c',
+    hachisuka: '#4aa37a', nabeshima: '#6b3a3a', sanada: '#c22a2a' };
 
   const DEFS = [
     {
@@ -1127,11 +1726,15 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
         chosokabe: { 岡豐: '長宗我部元親 香宗我部親泰 吉田孝賴' }, otomo: { 府內: '大友宗麟 立花道雪 臼杵鑑速' }, ryuzoji: { 佐嘉: '龍造寺隆信 鍋島直茂' },
         shimazu: { 鹿兒島: '島津貴久 島津義久 島津義弘 島津歲久 島津家久' }, satake: { 太田: '佐竹義昭 佐竹義重' }, ashina: { 黑川: '蘆名盛氏' }, date: { 米澤: '伊達晴宗 伊達輝宗 鬼庭良直' },
       },
+      share: { takeda: { spear: 0.4, cav: 0.45, xbow: 0.15 }, uesugi: { spear: 0.4, cav: 0.4, xbow: 0.2 }, oda: { spear: 0.55, cav: 0.15, xbow: 0.2, gun: 0.1 }, honganji: { spear: 0.45, cav: 0.05, xbow: 0.3, gun: 0.2 },
+        shimazu: { spear: 0.45, cav: 0.15, xbow: 0.25, gun: 0.15 }, otomo: { spear: 0.45, cav: 0.15, xbow: 0.28, gun: 0.12 } },
       free: { 一乘谷: '明智光秀', 姬路: '黑田官兵衛', 多聞山: '島左近', 石山: '千利休' },
       strategists: { takeda: '山本勘助', uesugi: '宇佐美定滿', saito: '竹中半兵衛', hojo: '北條幻庵', mori: '小早川隆景', ryuzoji: '鍋島直茂', chosokabe: '吉田孝賴', miyoshi: '松永久秀', ashikaga: '細川藤孝', shimazu: '島津歲久' },
       // 甲相駿三國同盟（1554）、德川（松平）從屬今川、淺井與朝倉的舊誼
       relations: [['oda', 'imagawa', 'war'], ['imagawa', 'tokugawa', 'alliance', 36], ['takeda', 'hojo', 'alliance', 60], ['takeda', 'imagawa', 'alliance', 60], ['hojo', 'imagawa', 'alliance', 60],
-        ['takeda', 'uesugi', 'war'], ['uesugi', 'hojo', 'war'], ['azai', 'asakura', 'alliance', 96], ['azai', 'rokkaku', 'war'], ['mori', 'amago', 'war'], ['oda', 'saito', 'war'], ['uesugi', 'honganji', 'war']],
+        ['takeda', 'uesugi', 'war'], ['uesugi', 'hojo', 'war'], ['azai', 'asakura', 'alliance', 96], ['azai', 'rokkaku', 'war'], ['mori', 'amago', 'war'], ['oda', 'saito', 'war'], ['uesugi', 'honganji', 'war'],
+        // 將軍的威信：周邊大名五年內不對京都動手（永祿之變在 1565 年）
+        ['ashikaga', 'miyoshi', 'truce', 61], ['ashikaga', 'asakura', 'alliance', 61], ['ashikaga', 'rokkaku', 'alliance', 61], ['ashikaga', 'azai', 'truce', 61], ['ashikaga', 'honganji', 'truce', 61]],
       events: [
         {
           id: 'yoshimoto', title: '東海道大軍', scene: 'camp',
@@ -1312,12 +1915,12 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
         {
           id: 'tenkafubu', title: '天下布武', scene: 'castle',
           cond: { from: [1567, 8], alive: ['oda'], owns: { oda: ['稻葉山', '清洲'] }, general_faction: { 織田信長: 'oda' } },
-          effects: [{ do: 'gold', faction: 'oda', amount: 1500 }, { do: 'loyalty', faction: 'oda', amount: 6 }, { do: 'city_add', city: '稻葉山', field: 'commerce', amount: 120 }],
+          effects: [{ do: 'gold', faction: 'oda', amount: 1500 }, { do: 'loyalty', faction: 'oda', amount: 6 }, { do: 'city_add', city: '稻葉山', field: 'commerce', amount: 120 }, { do: 'rename', city: '稻葉山', name: '岐阜' }],
           lines: [['', '信長把居城遷到稻葉山，取周文王「鳳鳴岐山」的典故，改名岐阜。'], ['織田信長', '樂市樂座，誰都可以來做生意。還有，刻一顆新印章。'], ['丹羽長秀', '印文要刻什麼？'], ['織田信長', '天下布武。']],
         },
       ],
     },
-  ];
+  ].concat(TK.SCN || []);
 
   function build(d) {
     const owner = {};
@@ -1327,6 +1930,9 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
       c.owner = o ? o[0] : null;
       c.troops = o ? o[1] : 6000;
       if (o && o[2]) Object.assign(c, o[2]);
+      if (d.names && d.names[c.id]) c.name = d.names[c.id]; // 後來改過名的城
+      c.smith = D.SMITHS.concat(d.smiths || []).includes(c.id); // 能不能徵鐵砲足輕
+      if (c.owner && (d.share || {})[c.owner]) c.share = d.share[c.owner];
       c.train = c.owner ? 55 : 40;
       c.gold = c.owner ? Math.max(800, Math.round(c.troops / 250 * 12)) : 400;
       c.food = Math.max(6000, Math.round(c.troops * 0.5));
@@ -1367,8 +1973,14 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
       return { id, name: `${name}`, ruler, color: COL[id], heirs, strategist: st || null };
     });
     for (const f of factions) if (!cities.some((c) => c.owner === f.id)) throw new Error(`劇本 ${d.title}：${f.name} 沒有城`);
+    // sides：東西兩軍之類的陣營，同陣營結盟、不同陣營交戰；relations 可再個別覆寫
+    const rel = [];
+    (d.sides || []).forEach((a, i) => a.forEach((x, k) => {
+      for (const y of a.slice(k + 1)) rel.push([x, y, 'alliance', d.sideMonths || 24]);
+      for (const b of d.sides.slice(i + 1)) for (const y of b) rel.push([x, y, 'war']);
+    }));
     return { id: d.id, tag: d.tag, title: d.title, year: d.year, month: d.month, desc: d.desc, aptitude: D.aptitude,
-      factions, cities, roads: D.roads, generals, relations: d.relations || [], events: (d.events || []).map((e) => Object.assign({ historical: true }, e)) };
+      factions, cities, roads: D.roads, generals, relations: rel.concat(d.relations || []), events: (d.events || []).map((e) => Object.assign({ historical: true }, e)) };
   }
 
   TK.SCENARIOS = DEFS.map(build);
@@ -1492,6 +2104,8 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     const c = s.cities[cityId];
     return generalsIn(s, cityId, (g) => g.status === 'active' && g.faction === c.owner);
   }
+  // 城的顯示名稱（安土、岐阜等改過名的城，id 仍是原名）
+  function cityName(s, id) { return s.cities[id] ? s.cities[id].name : id || ''; }
   function factionName(s, fid) { return fid ? s.factions[fid].name : '無主勢力'; }
   function yearText(y) { return y < 0 ? `前${-y}` : `${y}`; }
   function dateStr(s) { return `${yearText(s.year)}年${s.month}月`; }
@@ -1501,17 +2115,22 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
   }
 
   // ---------- 兵種 ----------
-  // 槍剋騎、騎剋弓、弓剋槍。cost＝每 1000 兵所需金
+  // 槍剋騎、騎剋弓、弓剋槍與鐵砲、鐵砲剋騎。cost＝每 1000 兵所需金；needs＝徵兵需要的城市設施
   const UNITS = {
     spear: { name: '長槍足輕', short: '槍', cost: 100, desc: '陣型穩固、損失較少，剋制騎兵' },
     cav: { name: '騎馬武者', short: '騎', cost: 200, desc: '進攻時衝鋒加成，剋制弓足輕' },
-    xbow: { name: '弓足輕', short: '弓', cost: 150, desc: '守城時加成、首輪齊射，剋制槍兵' },
+    xbow: { name: '弓足輕', short: '弓', cost: 150, desc: '守城時加成、首輪齊射，剋制槍兵與鐵砲' },
+    gun: { name: '鐵砲足輕', short: '砲', cost: 300, needs: 'smith', desc: '開戰齊射、火力強，剋制騎兵；六月梅雨時火繩點不著。只有產鐵砲的城能徵' },
   };
-  const UNIT_KEYS = ['spear', 'cav', 'xbow'];
-  const BEATS = { spear: 'cav', cav: 'xbow', xbow: 'spear' };
+  const FACILITY = { smith: '鐵砲鍛冶' };
+  function canDraft(city, type) { const n = UNITS[type] && UNITS[type].needs; return !n || !!city[n]; }
+  const UNIT_KEYS = ['spear', 'cav', 'xbow', 'gun'];
+  const noUnits = () => ({ spear: 0, cav: 0, xbow: 0, gun: 0 });
+  const BEATS = { spear: ['cav'], cav: ['xbow'], xbow: ['spear', 'gun'], gun: ['cav'] };
   const APT_MULT = T.units.apt;
 
-  function matchup(a, d) { return a === d ? 1 : BEATS[a] === d ? T.units.counter : T.units.countered; }
+  function matchup(a, d) { return BEATS[a].includes(d) ? T.units.counter : BEATS[d].includes(a) ? T.units.countered : 1; }
+  const raining = (s) => T.units.rainMonths.includes(s.month);
 
   // 武將兵種適性：劇本可指定，否則依能力推得
   function aptitude(g, type) {
@@ -1520,23 +2139,17 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     if (o && o[type]) return o[type];
     if (type === 'spear') return g.lead >= 85 || g.war >= 88 ? 'A' : g.lead >= 68 ? 'B' : 'C';
     if (type === 'cav') return g.war >= 85 ? 'A' : g.war >= 70 ? 'B' : 'C';
+    if (type === 'gun') return g.int >= 80 || g.lead >= 80 ? 'B' : 'C';
     return g.int >= 85 ? 'A' : g.int >= 68 || g.lead >= 80 ? 'B' : 'C';
   }
 
-  const FACTION_MIX = {
-    ma: { spear: 0.3, cav: 0.5, xbow: 0.2 }, gongsun: { spear: 0.3, cav: 0.5, xbow: 0.2 }, dong: { spear: 0.35, cav: 0.45, xbow: 0.2 },
-    sun: { spear: 0.4, cav: 0.15, xbow: 0.45 }, liubiao: { spear: 0.4, cav: 0.15, xbow: 0.45 },
-  };
-  function defaultMix(c) {
-    const r = !c.owner ? { spear: 0.55, cav: 0.1, xbow: 0.35 } : FACTION_MIX[c.owner] || { spear: 0.45, cav: 0.25, xbow: 0.3 };
-    const m = { spear: Math.floor(c.troops * r.spear), cav: Math.floor(c.troops * r.cav), xbow: 0 };
-    m.xbow = c.troops - m.spear - m.cav;
-    return m;
-  }
+  // 開局的兵種比例：劇本可指定各勢力的比例（c.share），其餘用通用比例
+  const MIX = { spear: 0.45, cav: 0.25, xbow: 0.3, gun: 0 }, MIX_FREE = { spear: 0.55, cav: 0.1, xbow: 0.35, gun: 0 };
+  function defaultMix(c) { return scaleMix(c.share || (c.owner ? MIX : MIX_FREE), c.troops); }
   // 依比例分配 total，回傳整數且總和精確
   function scaleMix(mix, total) {
     const sum = UNIT_KEYS.reduce((a, k) => a + (mix[k] || 0), 0);
-    const out = { spear: 0, cav: 0, xbow: 0 };
+    const out = noUnits();
     if (total <= 0) return out;
     if (sum <= 0) { out.spear = total; return out; }
     let acc = 0, big = 'spear';
@@ -1551,7 +2164,8 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
   // 取得城市兵種組成；troops 為準，組成不一致時依比例校正
   function mixOf(c) {
     if (!c.mix) c.mix = defaultMix(c);
-    const sum = c.mix.spear + c.mix.cav + c.mix.xbow;
+    if (c.mix.gun === undefined) c.mix.gun = 0; // 舊存檔沒有鐵砲
+    const sum = unitsTotal(c.mix);
     if (sum !== c.troops) c.mix = scaleMix(c.mix, c.troops);
     return c.mix;
   }
@@ -1585,7 +2199,9 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
   }
   function fractions(u) {
     const t = unitsTotal(u) || 1;
-    return { spear: (u.spear || 0) / t, cav: (u.cav || 0) / t, xbow: (u.xbow || 0) / t };
+    const f = noUnits();
+    for (const k of UNIT_KEYS) f[k] = (u[k] || 0) / t;
+    return f;
   }
   function mixName(u) {
     return UNIT_KEYS.filter((k) => u[k] > 0).map((k) => `${UNITS[k].short}${u[k]}`).join('・') || '無兵';
@@ -1677,7 +2293,10 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     if (!s.mode) s.mode = 'historical';
     if (!s.difficulty) s.difficulty = 'normal';
     if (!s.harvest_mult) s.harvest_mult = 1;
-    if (!s.scenario) s.scenario = '190';
+    if (!s.scenario) s.scenario = '1560';
+    // 舊存檔：補上產鐵砲的城
+    const sc = TK.scenarioById && TK.scenarioById(s.scenario);
+    if (sc) for (const c of sc.cities) if (s.cities[c.id] && s.cities[c.id].smith === undefined) s.cities[c.id].smith = !!c.smith;
     if (TK.Treasures) TK.Treasures.ensure(s);
   }
 
@@ -1713,6 +2332,7 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     switch (cmd.type) {
       case 'draft': {
         const type = UNITS[cmd.unit] ? cmd.unit : 'spear';
+        if (!canDraft(city, type)) return fail(`${city.name}沒有${FACILITY[UNITS[type].needs]}，不能徵${UNITS[type].name}`);
         const amt = Math.floor(cmd.amount || 0);
         const max = maxDraft(s, city, g, type);
         if (amt < 100) return fail('徵兵數至少 100');
@@ -1970,7 +2590,7 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     if (sa) A.int = Math.max(A.int, sa.int - 5);
     if (sd) D.int = Math.max(D.int, sd.int - 5);
     // 兵種：雙方組成比例、相剋、主將適性
-    const aUnits = atk.units || { spear: atk.troops, cav: 0, xbow: 0 };
+    const aUnits = atk.units || Object.assign(noUnits(), { spear: atk.troops });
     const dUnits = Object.assign({}, mixOf(city));
     const fA = fractions(aUnits), fD = fractions(dUnits);
     let mA = 0, mD = 0, aptA = 0, aptD = 0;
@@ -1980,8 +2600,9 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
       aptD += fD[a] * (D.commander ? APT_MULT[aptitude(D.commander, a)] : 1);
     }
     // 特技：出陣武將的特技加成；軍師的特技只影響計略
-    let bonusA = mA * aptA * (1 + T.units.cavCharge * fA.cav);
-    let bonusD = mD * aptD * (1 + T.units.xbowWall * fD.xbow);
+    const powder = raining(s) ? T.units.gunRain : 1; // 梅雨季火繩受潮
+    let bonusA = mA * aptA * (1 + T.units.cavCharge * fA.cav + T.units.gunFire * powder * fA.gun);
+    let bonusD = mD * aptD * (1 + T.units.xbowWall * fD.xbow + T.units.gunFire * powder * fD.gun);
     const skA = skillsOf(atk.generals), skD = skillsOf(defGens);
     for (const k of skA) bonusA *= k.atk || 1;
     for (const k of skD) bonusD *= k.def || 1;
@@ -1994,7 +2615,7 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     bonusD *= powerMult(s, defOwner);
     const ctx = {
       city, atk, defOwner, defGens, A, D, aUnits, dUnits, fA, fD,
-      bonusA, bonusD, fewA,
+      bonusA, bonusD, fewA, powder,
       schemeA: [...skA, ...skillsOf([sa])].reduce((t, k) => t + (k.scheme || 0), 0),
       schemeD: [...skD, ...skillsOf([sd])].reduce((t, k) => t + (k.scheme || 0), 0),
       sturdyA: 1 - T.units.spearSturdy * fA.spear, sturdyD: 1 - T.units.spearSturdy * fD.spear,
@@ -2005,7 +2626,7 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     };
     ctx.aCmd = A.commander ? A.commander.name : '';
     ctx.dCmd = D.commander ? D.commander.name : FREE_STATS.name;
-    ctx.lines.push(`${ctx.aName}（${ctx.aCmd}，${ctx.A0}兵）自${atk.from}進攻${city.name}（${ctx.dName}，${ctx.dCmd}，${ctx.D0}兵）`);
+    ctx.lines.push(`${ctx.aName}（${ctx.aCmd}，${ctx.A0}兵）自${cityName(s, atk.from)}進攻${city.name}（${ctx.dName}，${ctx.dCmd}，${ctx.D0}兵）`);
     // frames：給戰鬥畫面逐格播放 {a, d, ev, kind}
     ctx.frames = [{ a: ctx.A0, d: ctx.D0, ev: null }];
     const domA = UNIT_KEYS.reduce((b, k) => (fA[k] > fA[b] ? k : b), 'spear');
@@ -2072,10 +2693,21 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
       if (fA.xbow >= 0.3) { lossD = Math.round(lossD * (1 + fA.xbow)); ev = `${aName}弓足輕齊射！`; kind = 'volley-a'; }
       if (fD.xbow >= 0.3) { lossA = Math.round(lossA * (1 + fD.xbow)); ev = `城上箭如雨下！`; kind = 'volley-d'; }
       if (fA.cav >= 0.3) {
-        if (fD.spear >= 0.4) { lossA = Math.round(lossA * T.units.chargeIntoSpear); ev = '騎馬武者衝鋒，撞上槍陣！'; kind = 'charge-fail'; }
+        if (fD.gun >= T.units.gunWall && ctx.powder === 1) { lossA = Math.round(lossA * T.units.chargeIntoSpear); ev = '騎馬武者衝鋒，迎面撞上鐵砲的彈幕！'; kind = 'gun-d'; }
+        else if (fD.spear >= 0.4) { lossA = Math.round(lossA * T.units.chargeIntoSpear); ev = '騎馬武者衝鋒，撞上槍陣！'; kind = 'charge-fail'; }
         else { lossD = Math.round(lossD * (1 + fA.cav * 0.8)); ev = `${aName}騎馬武者衝鋒！`; kind = 'charge'; }
       }
       if (ev) lines.push(ev);
+      // 鐵砲齊射：雙方各自計算；梅雨季威力大減
+      for (const [f, name, k] of [[fD, dName, 'gun-d'], [fA, aName, 'gun-a']]) {
+        if (f.gun < T.units.gunMin) continue;
+        const mult = 1 + f.gun * T.units.gunVolley * ctx.powder;
+        if (k === 'gun-a') lossD = Math.round(lossD * mult); else lossA = Math.round(lossA * mult);
+        const text = ctx.powder === 1 ? `${name}鐵砲齊射！` : `梅雨不停，${name}的鐵砲點不著火……`;
+        lines.push(text);
+        if (kind === 'gun-d' && k === 'gun-d') continue;
+        ev = text; kind = ctx.powder === 1 ? k : null;
+      }
     }
     // 玩家指令
     if (order === 'assault') { lossD = Math.round(lossD * T.orders.assault.dealt); lossA = Math.round(lossA * T.orders.assault.taken); ev = ev || `${aName}全軍突擊！`; kind = kind || 'charge'; }
@@ -2167,11 +2799,11 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
         const far = horse && !escapes.length ? TR.refuge(s, city.id, oldOwner) : null;
         if (escapes.length && (g.ruler || (TR && TR.canEscape(g)) || rand(s) < 0.5 + g.war / 400)) {
           g.city = pick(s, escapes);
-          lines.push(horse ? `${g.name}騎著${horse}衝出重圍，逃往${g.city}` : `${g.name}逃往${g.city}`);
+          lines.push(horse ? `${g.name}騎著${horse}衝出重圍，逃往${cityName(s, g.city)}` : `${g.name}逃往${cityName(s, g.city)}`);
         } else if (far) {
           // 名馬突圍：四周沒有我方城，仍能奔往依道路最近的我方城
           g.city = far;
-          lines.push(`${g.name}騎著${horse}殺出重圍，千里奔回${g.city}`);
+          lines.push(`${g.name}騎著${horse}殺出重圍，千里奔回${cityName(s, g.city)}`);
         } else {
           g.status = 'prisoner';
           g.formerFaction = oldOwner;
@@ -2355,7 +2987,7 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
     maxDraft, recruitChance, powerOf, rand, rint, pick, clamp,
-    UNITS, UNIT_KEYS, BEATS, APT_MULT, matchup, aptitude, mixOf, scaleMix, unitsTotal, mixName, fractions,
+    cityName, canDraft, FACILITY, UNITS, UNIT_KEYS, BEATS, APT_MULT, matchup, aptitude, mixOf, scaleMix, unitsTotal, mixName, fractions,
   };
 })(globalThis.TK = globalThis.TK || {});
 
@@ -2370,19 +3002,28 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
   // holders：開局時依序找第一位在劇本中、尚未去世的人物；city：沒有人持有時寶物下落的城
   const LIST = [
     { name: '宗三左文字', kind: 'weapon', holders: ['今川義元', '織田信長'], desc: '又名「義元左文字」。三好、武田、今川輾轉相傳的名刀；桶狹間之後，信長在刀莖上刻下了義元的名字。' },
-    { name: '壓切長谷部', kind: 'weapon', holders: ['織田信長'], desc: '傳說信長追斬犯錯的茶坊主，對方躲進櫥櫃底下，刀一壓就連櫃帶人切斷。' },
+    { name: '壓切長谷部', kind: 'weapon', holders: ['織田信長', '黑田官兵衛'], desc: '傳說信長追斬犯錯的茶坊主，對方躲進櫥櫃底下，刀一壓就連櫃帶人切斷。' },
     { name: '蜻蛉切', kind: 'weapon', holders: ['本多忠勝'], desc: '本多忠勝的長槍。停在槍尖上的蜻蜓，當場斷成兩截。' },
-    { name: '大般若長光', kind: 'weapon', holders: ['足利義輝'], desc: '值六百貫，正好是《大般若經》六百卷之數，因此得名。足利將軍家的收藏。' },
-    { name: '雷切', kind: 'weapon', holders: ['立花道雪'], desc: '傳說道雪在樹下乘涼時落雷，他拔刀斬中雷神，從此改名「雷切」。' },
-    { name: '日本號', kind: 'weapon', holders: [], city: '京都', desc: '天下三名槍之一，槍身的凹槽裡刻著龍。原是宮中之物。' },
+    { name: '大般若長光', kind: 'weapon', holders: ['足利義輝', '織田信長', '德川家康'], desc: '值六百貫，正好是《大般若經》六百卷之數，因此得名。足利將軍家的收藏。' },
+    { name: '雷切', kind: 'weapon', holders: ['立花道雪', '立花宗茂'], desc: '傳說道雪在樹下乘涼時落雷，他拔刀斬中雷神，從此改名「雷切」。' },
+    { name: '日本號', kind: 'weapon', holders: ['福島正則'], city: '京都', desc: '天下三名槍之一，槍身的凹槽裡刻著龍。原是宮中之物。' },
     { name: '大三日月前立', kind: 'armor', holders: ['山中鹿介'], desc: '鹿角配上弦月的頭盔。鹿介對著三日月許願：「賜我七難八苦。」' },
-    { name: '飯綱明神前立兜', kind: 'armor', holders: ['上杉謙信'], desc: '以飯綱權現為前立的頭盔。謙信自認是毘沙門天的化身。' },
-    { name: '風林火山旗', kind: 'book', holders: ['武田信玄'], desc: '「疾如風，徐如林，侵掠如火，不動如山」——取自《孫子》的軍旗。' },
-    { name: '孫子抄本', kind: 'book', holders: [], city: '太田', desc: '關東的足利學校收藏許多漢籍，學生畢業後多半當了大名的軍師。' },
-    { name: '九十九茄子', kind: 'tea', holders: ['松永久秀'], desc: '形如茄子的茶入，值一千貫。後來久秀把它獻給信長，換回大和一國。' },
+    { name: '飯綱明神前立兜', kind: 'armor', holders: ['上杉謙信', '上杉景勝'], desc: '以飯綱權現為前立的頭盔。謙信自認是毘沙門天的化身。' },
+    { name: '風林火山旗', kind: 'book', holders: ['武田信玄', '武田勝賴'], desc: '「疾如風，徐如林，侵掠如火，不動如山」——取自《孫子》的軍旗。' },
+    { name: '孫子抄本', kind: 'book', holders: ['直江兼續'], city: '太田', desc: '關東的足利學校收藏許多漢籍，學生畢業後多半當了大名的軍師。' },
+    { name: '九十九茄子', kind: 'tea', holders: ['松永久秀', '織田信長', '豐臣秀賴'], desc: '形如茄子的茶入，值一千貫。後來久秀把它獻給信長，換回大和一國。' },
     { name: '平蜘蛛釜', kind: 'tea', holders: ['松永久秀'], desc: '像蜘蛛趴在地上的茶釜。信長要了好幾次，久秀到死也不肯給。' },
     { name: '放生月毛', kind: 'horse', holders: ['上杉謙信'], desc: '謙信的愛馬。傳說川中島時，他就是騎著這匹馬單騎衝進武田本陣。' },
     { name: '百段', kind: 'horse', holders: [], city: '稻葉山', desc: '能一口氣衝上百級石階的駿馬。' },
+    { name: '十文字槍', kind: 'weapon', holders: ['真田信繁'], desc: '槍頭像「十」字的朱柄長槍。大坂夏之陣，它三次衝進德川本陣。' },
+    { name: '片鐮槍', kind: 'weapon', holders: ['加藤清正'], desc: '一邊長一邊短的鐮槍。傳說短的那一邊，是被老虎咬斷的。' },
+    { name: '歌仙兼定', kind: 'weapon', holders: ['細川忠興'], desc: '主人取三十六歌仙之名，風雅得很——斬人的數目正好也是三十六。' },
+    { name: '燭台切光忠', kind: 'weapon', holders: ['伊達政宗'], desc: '一刀斬斷了躲在燭台後面的人，連銅燭台也一起斷了。' },
+    { name: '一期一振', kind: 'weapon', holders: ['豐臣秀賴'], desc: '名匠吉光一生只打造過這一把太刀，太閤的珍藏。' },
+    { name: '愛字前立兜', kind: 'armor', holders: ['直江兼續'], desc: '額前立著一個大大的「愛」字，取自愛染明王（一說愛宕權現）。' },
+    { name: '大水牛脇立兜', kind: 'armor', holders: ['黑田長政'], desc: '兩支巨大的水牛角。戰場上遠遠就知道是誰來了。' },
+    { name: '千成瓢簞', kind: 'book', holders: ['羽柴秀吉'], desc: '每打一次勝仗就加一顆葫蘆的馬印。看到金葫蘆，全軍都有了精神。' },
+    { name: '松風', kind: 'horse', holders: ['前田慶次'], desc: '只肯讓慶次一個人騎的烈馬。' },
   ];
   const KIND = { weapon: '刀槍', armor: '甲冑', book: '兵書與軍旗', tea: '茶器', horse: '名馬' };
   const BY = {};
@@ -2721,7 +3362,7 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
   // 選擇徵募的兵種：剋制鄰近敵軍最多的兵種，並參考武將適性與金錢
   function draftUnit(s, city, g) {
     const Eng = E();
-    const enemy = { spear: 0, cav: 0, xbow: 0 };
+    const enemy = Object.fromEntries(Eng.UNIT_KEYS.map((k) => [k, 0]));
     for (const n of Eng.neighbors(s, city.id)) {
       const c = s.cities[n];
       if (c.owner === city.owner) continue;
@@ -2730,9 +3371,11 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     }
     let best = 'spear', bestScore = -1;
     for (const k of Eng.UNIT_KEYS) {
+      if (!Eng.canDraft(city, k)) continue;
       let score = 0;
       for (const d of Eng.UNIT_KEYS) score += enemy[d] * Eng.matchup(k, d);
       score *= Eng.APT_MULT[Eng.aptitude(g, k)];
+      if (k === 'gun') score *= 1 + TK.TUNING.units.gunFire; // 有鍛冶的城優先練鐵砲
       if (city.gold < Eng.UNITS[k].cost * 3) score *= 0.5;
       score *= 0.9 + Eng.rand(s) * 0.2;
       if (score > bestScore) { bestScore = score; best = k; }
@@ -2999,6 +3642,8 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
   }
 
   function check(s, cond) {
+    // ruler：某勢力目前的當主必須是某人
+    for (const [f, n] of Object.entries(cond.ruler || {})) if (!alive(s, f) || s.factions[f].ruler !== n) return false;
     const now = ym(s.year, s.month);
     if (cond.from && now < ym(...cond.from)) return false;
     if (cond.until && now > ym(...cond.until)) return false;
@@ -3082,8 +3727,8 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
         const c = s.cities[e.city];
         if (!c.owner && alive(s, e.faction)) {
           c.owner = e.faction;
-          c.mix = Object.assign({ spear: 0, cav: 0, xbow: 0 }, e.units);
-          c.troops = c.mix.spear + c.mix.cav + c.mix.xbow;
+          c.mix = Object.assign({ spear: 0, cav: 0, xbow: 0, gun: 0 }, e.units);
+          c.troops = E().unitsTotal(c.mix);
         }
         break;
       }
@@ -3094,6 +3739,23 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
         break;
       }
       case 'ruler_dies': E().rulerDies(s, e.faction); break;
+      // 繼承順位：排在 ruler_dies 之前，決定由誰接任
+      case 'heirs': if (s.factions[e.faction]) s.factions[e.faction].heirs = e.list.slice(); break;
+      // 城池改名（稻葉山→岐阜、觀音寺→安土）：只換顯示名稱，id 不變
+      case 'rename': s.cities[e.city].name = e.name; break;
+      // 當主隱居，把位子讓給繼承人（原當主仍在家中）
+      case 'succeed': {
+        const f = s.factions[e.faction], a = f && s.generals[f.ruler], b = s.generals[e.general];
+        if (!f || !f.alive || !b || b.status !== 'active' || b.faction !== e.faction) break;
+        if (a) { a.ruler = false; a.loyalty = 100; }
+        Object.assign(b, { ruler: true, loyalty: 100 });
+        f.ruler = b.name;
+        break;
+      }
+      case 'faction_name': if (alive(s, e.faction)) s.factions[e.faction].name = e.name; break;
+      case 'smith': s.cities[e.city].smith = true; break;
+      // 勢力所有的城：兵力乘以倍率
+      case 'army_scale': for (const c of E().citiesOf(s, e.faction)) { c.troops = Math.round(c.troops * e.mult); E().mixOf(c); } break;
       case 'relation': if (alive(s, e.a) && alive(s, e.b)) D().setState(s, e.a, e.b, e.state, e.months); break;
       case 'harvest_mult': s.harvest_mult = e.mult; break;
       case 'flag': (s.flags = s.flags || {})[e.flag] = 1; break;
@@ -3254,6 +3916,49 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     黑田官兵衛: { zi: '時稱小寺祐隆', home: '播磨姬路', life: '1546－1604', bio: '播磨小寺家的家老之子。隻身勸降卻被關進土牢一年，出來後一腿從此不便。獻上水攻高松、火速回師等妙計，幫秀吉取得天下，秀吉卻也因此忌憚他。', tale: '他對秀吉耳語：「您的運氣來了。」' },
     島左近: { zi: '清興', home: '大和', life: '1540－1600？', bio: '大和筒井家的勇將，後來離開主家四處流浪。石田三成以自己一半的俸祿請他出山，關原之戰時身先士卒，戰後下落不明。', tale: '「三成有兩樣過分的東西：島左近與佐和山城。」' },
     千利休: { zi: '時稱千宗易', home: '堺', life: '1522－1591', bio: '堺的商人之子，將茶道化繁為簡，完成「侘茶」。先後擔任信長與秀吉的茶頭，影響力甚至及於政事，晚年觸怒秀吉而被命切腹。', tale: '一朵朝顏：秀吉聽說他院中牽牛花盛開前去觀賞，花卻全剪光了，只有茶室裡插著一朵。' },
+    // 1570 年以後登場
+    森可成: { zi: '三左衛門', home: '美濃', life: '1523－1570', bio: '信長早期的猛將，擅使十文字槍。姊川之後守備近江，淺井朝倉大軍逼近京都時，他以千餘人死守宇佐山，為信長爭得回師的時間。', tale: '攻之三左：打頭陣的事，交給森三左衛門就對了。' },
+    織田信忠: { zi: '勘九郎', home: '尾張', life: '1557－1582', bio: '信長的嫡長子與繼承人，率軍一舉滅亡武田。本能寺之變時在京都妙覺寺，沒有逃走，退守二條御所力戰後自盡。', tale: '「逃走時被抓住，才是真正的恥辱。」' },
+    九鬼嘉隆: { zi: '右馬允', home: '志摩', life: '1542－1600', bio: '從海賊眾起家的水軍大將。替信長建造以鐵板包覆的大船，在木津川口擊敗毛利水軍。關原時與兒子分屬東西兩軍。', tale: '鐵甲船：上次被火燒掉的船，這次讓它燒不起來。' },
+    佐佐成政: { zi: '內藏助', home: '尾張', life: '1536－1588', bio: '信長的黑母衣眾，率領鐵砲隊征戰北陸。小牧長久手時為了說服家康繼續作戰，寒冬中帶人翻越積雪的立山群峰。', tale: '沙羅沙羅越：大雪封山，他從山頂走過去了。' },
+    佐久間盛政: { zi: '玄蕃允', home: '尾張', life: '1554－1583', bio: '柴田勝家的外甥，身高近六尺的勇將。賤岳之戰突襲大岩山得手，卻因不肯及時撤退而招致全軍潰敗，被俘後拒絕秀吉的招攬。', tale: '「活著受你的恩，不如死了讓你記得。」' },
+    森長可: { zi: '勝藏', home: '美濃', life: '1558－1584', bio: '森可成之子、森蘭丸之兄。十三歲繼承家業，戰場上兇猛無比，連信長都拿他沒辦法。在長久手中鐵砲戰死，年僅二十七。', tale: '遺書上寫著：不要讓弟弟當武士，我受夠了。' },
+    蒲生氏鄉: { zi: '賦秀', home: '近江日野', life: '1556－1595', bio: '少年時到岐阜當人質，信長一眼看中，把女兒嫁給他。智勇雙全，後來鎮守會津，城名「若松」即由他所取。', tale: '總是頭戴銀鯰尾兜衝在最前面：「請各位跟上那頂頭盔。」' },
+    羽柴秀長: { zi: '小一郎', home: '尾張中村', life: '1540－1591', bio: '秀吉的異父弟，一生替哥哥收拾後勤、安撫諸將。人們說「私事找利休，公事找宰相（秀長）」。他死後，豐臣政權開始走下坡。', tale: '若不是他早走一步……後來許多人都這麼嘆氣。' },
+    齋藤利三: { zi: '內藏助', home: '美濃', life: '1534－1582', bio: '明智光秀的首席家老，本能寺之變的先鋒。山崎戰敗後被捕處死。他的小女兒阿福，日後成了德川幕府權傾大奧的春日局。', tale: '「要做，就只有今天。」' },
+    細川忠興: { zi: '三齋', home: '山城', life: '1563－1646', bio: '細川藤孝之子，明智光秀的女婿。文武雙全、精於茶道，也以性情暴烈聞名。本能寺之變後斷髮守喪，拒絕岳父的招攬。', tale: '利休七哲之一，喝茶時最講究，生氣時最可怕。' },
+    加藤清正: { zi: '虎之助', home: '尾張', life: '1562－1611', bio: '與秀吉同鄉，從小在他身邊長大。賤岳七本槍之一，也是築城名家，熊本城的石垣陡得連忍者也爬不上去。', tale: '老虎來了，他說：「正好，缺一張地毯。」' },
+    福島正則: { zi: '市松', home: '尾張', life: '1561－1624', bio: '賤岳七本槍之首。性情火爆、嗜酒如命，卻極重情義。因痛恨石田三成而在小山評定率先響應家康，後來卻被幕府沒收領地。', tale: '酒後打賭，把名槍「日本號」輸給了別人的家臣。' },
+    石田三成: { zi: '佐吉', home: '近江', life: '1560－1600', bio: '豐臣政權最能幹的行政官，丈量全國土地、籌運大軍糧草。正直而不懂變通，得罪了許多武將。關原戰敗後，臨刑前仍不肯吃生冷的柿子。', tale: '三杯茶：第一杯溫而大碗，第二杯稍熱，第三杯滾燙而小碗。' },
+    大谷吉繼: { zi: '紀之介', home: '近江', life: '1559－1600', bio: '秀吉稱讚他「想讓他指揮百萬大軍試試」。患有重病，以白布裹面。明知三成會輸，仍為友情赴死，在關原坐轎指揮到最後一刻。', tale: '三成一口喝乾的那碗茶，他記了一輩子。' },
+    榊原康政: { zi: '小平太', home: '三河', life: '1548－1606', bio: '德川四天王之一，旗上只寫一個「無」字。小牧長久手時四處發布檄文痛罵秀吉，氣得秀吉懸賞十萬石要他的首級。', tale: '和談之後，秀吉第一個指名要見的就是他。' },
+    井伊直政: { zi: '萬千代', home: '遠江', life: '1561－1602', bio: '幼年家破人亡，十五歲被家康收留。繼承武田的赤備，總是一身朱紅衝在最前面。關原追擊島津時中彈，兩年後因舊傷去世。', tale: '井伊之赤鬼：主將不該衝第一，但沒有人攔得住他。' },
+    鳥居元忠: { zi: '彥右衛門', home: '三河', life: '1539－1600', bio: '家康當人質時的玩伴，一生不要感狀：「那種東西是要換主人時才用得到的。」關原前夕以一千八百人死守伏見城，十三天後全數戰死。', tale: '與家康對飲到深夜，然後笑著道別。' },
+    本多正信: { zi: '彌八郎', home: '三河', life: '1538－1616', bio: '三河一向一揆時曾與家康為敵，流浪多年後歸來，成為家康最信任的謀臣。兩人說話時常常只講半句，別人都聽不懂。', tale: '「主公與我，是水與魚。」' },
+    藤堂高虎: { zi: '與右衛門', home: '近江', life: '1556－1630', bio: '身高六尺二寸的築城名手，一生換過好幾位主公。他說「武士若不換七次主公，算不上武士」，最後得到家康的完全信賴。', tale: '餓著肚子吃霸王年糕，發達之後回去加倍付錢。' },
+    武田勝賴: { zi: '四郎', home: '甲斐', life: '1546－1582', bio: '信玄之子。勇猛不輸父親，領土一度比信玄時更大，卻在長篠失去大半宿將。最後眾叛親離，在天目山下自盡，名門武田滅亡。', tale: '不是他太弱，是父親太強。' },
+    真田昌幸: { zi: '源五郎', home: '信濃', life: '1547－1611', bio: '少年時跟在信玄身邊學兵法，被稱作「信玄的眼睛」。武田滅亡後周旋於上杉、北條、德川之間，兩度以小城上田擊退德川大軍。', tale: '表裡比興之人：翻臉比翻書快，但從來沒讓家人餓著。' },
+    真田信之: { zi: '源三郎', home: '信濃', life: '1566－1658', bio: '昌幸長子，本多忠勝的女婿。關原時與父親、弟弟分道揚鑣，加入東軍，戰後拚命為父親求情。活到九十三歲，保住了真田家。', tale: '犬伏之別：無論哪邊贏，真田都不會斷。' },
+    真田信繁: { zi: '左衛門佐，後世稱幸村', home: '信濃', life: '1567－1615', bio: '昌幸次子。隨父在九度山軟禁十四年後進入大坂城，築「真田丸」大破德川軍；翌年夏天率赤備直衝家康本陣，力竭而死。', tale: '「日本第一兵。」——說這句話的，是他的敵人。' },
+    上杉景勝: { zi: '喜平次', home: '越後', life: '1556－1623', bio: '謙信的外甥，在御館之亂中勝出繼位。沉默寡言，家臣一輩子只見他笑過一次——那次是看到猴子學他行禮。', tale: '關原之後領地從一百二十萬石減到三十萬石，他一個家臣也沒有趕走。' },
+    上杉景虎: { zi: '三郎', home: '相模', life: '1554－1579', bio: '北條氏康之子，越相同盟時送到越後當養子。謙信喜愛他，把自己的舊名「景虎」給了他。謙信猝死後與景勝爭位，兵敗自盡。', tale: '人質、養子、敵人——他換過太多身分。' },
+    直江兼續: { zi: '與六', home: '越後', life: '1560－1619', bio: '上杉家的執政，頭盔上立著「愛」字。一封〈直江狀〉氣得家康揮軍東征。減封後帶著全家開墾米澤，教人種紅花、養鯉魚。', tale: '「武士的錢，應該花在人身上。」' },
+    前田慶次: { zi: '利益', home: '尾張', life: '生卒不詳', bio: '前田利家的姪子，天下聞名的「傾奇者」。騙叔父洗了一次冷水澡之後，騎著愛馬離家出走。晚年追隨直江兼續，在米澤吟詩終老。', tale: '「想活的時候就活，想死的時候就死。」' },
+    清水宗治: { zi: '長左衛門', home: '備中', life: '1537－1582', bio: '毛利方的高松城主。秀吉許他兩國之地勸降，他一口回絕。城被水圍困後，為了救城兵而在小船上跳完最後一支舞，從容切腹。', tale: '秀吉嘆道：「武士的典範。」' },
+    毛利輝元: { zi: '少輔太郎', home: '安藝', life: '1553－1625', bio: '元就之孫。在兩位叔父輔佐下維持中國霸權，成為豐臣五大老之一。關原時被推為西軍總大將，卻始終沒有離開大坂城。', tale: '祖父說過不要爭天下，他只差一點就忘了。' },
+    小早川秀秋: { zi: '金吾', home: '尾張', life: '1582－1602', bio: '秀吉正室的姪子，過繼給小早川隆景。關原時在松尾山上猶豫到中午，最後倒戈攻擊西軍，決定了天下的走向。兩年後病逝，年僅二十一。', tale: '松尾山上的一個上午，夠後人說四百年。' },
+    宇喜多秀家: { zi: '八郎', home: '備前', life: '1572－1655', bio: '秀吉視如己出的養子，五大老中最年輕的一位。關原西軍的主力。戰敗後流放八丈島，在島上活了五十年，直到第四代將軍的時代。', tale: '他是最後一個離開關原的大名。' },
+    立花宗茂: { zi: '左近將監', home: '豐後', life: '1567－1642', bio: '高橋紹運之子、立花道雪的女婿，承襲兩位名將的本領。秀吉稱他「東有本多忠勝，西有立花宗茂」。關原後失去領地，二十年後又回到同一座城。', tale: '家臣說：「就算沿街乞討，也要跟著您。」' },
+    高橋紹運: { zi: '彌七郎', home: '豐後', life: '1548－1586', bio: '大友家的名將，立花宗茂的生父。島津五萬大軍北上時，以七百六十三人死守岩屋城半個月，全員戰死，為秀吉的援軍爭取到時間。', tale: '敵將說：「若能與他為友，該有多好。」' },
+    長宗我部信親: { zi: '彌三郎', home: '土佐', life: '1565－1586', bio: '元親最疼愛的長子，身高六尺一寸，文武兼備，「信」字是信長所賜。在九州戶次川戰死，元親從此性情大變。', tale: '父親說：「有信親在，我什麼都不怕。」' },
+    島津豐久: { zi: '又七郎', home: '薩摩', life: '1570－1600', bio: '島津家久之子。關原時護著伯父義弘從敵陣正中央突圍，換上義弘的陣羽織留下斷後，替他赴死。', tale: '「天運已盡，豐久在此，請伯父回薩摩去。」' },
+    伊達政宗: { zi: '藤次郎', home: '出羽米澤', life: '1567－1636', bio: '幼時因病失去右眼，人稱「獨眼龍」。十八歲繼位，五年內稱霸奧州。秀吉與家康都忌憚他，也都殺不了他。日後建立仙台，派使者遠赴羅馬。', tale: '參見秀吉時穿了一身白色喪服：「遲到了，要砍就砍吧。」' },
+    片倉景綱: { zi: '小十郎', home: '出羽', life: '1557－1615', bio: '從政宗九歲起就陪在身邊的智囊，如兄如父。傳說政宗嫌爛掉的右眼難看，是他親手剜去的。秀吉想挖角，他婉拒了。', tale: '「主公的右眼，就由在下來當。」' },
+    伊達成實: { zi: '藤五郎', home: '出羽', life: '1568－1646', bio: '政宗的堂弟，伊達軍第一猛將。頭盔的前立是一條毛蟲，因為毛蟲只會往前爬，不會倒退。', tale: '一度離家出走，最後還是回來了。' },
+    豐臣秀賴: { zi: '拾', home: '攝津大坂', life: '1593－1615', bio: '秀吉晚年得子，六歲喪父，在母親淀殿身邊長大，是一位高大沉穩的青年。二條城會面後，家康深感不安。大坂城破時自盡。', tale: '家康見過他之後說：「不是會聽人使喚的人。」' },
+    淀殿: { zi: '茶茶', home: '近江小谷', life: '1569？－1615', bio: '淺井長政與阿市的長女。小谷、北之庄、大坂，她一生經歷三次城破。秀吉死後守護著秀賴與大坂城，直到最後的火光。', tale: '三座城的火，她都親眼看過。' },
+    小西行長: { zi: '彌九郎', home: '堺', life: '1558－1600', bio: '堺的藥商之子，經營水軍與貿易，也是虔誠的天主教徒。關原戰敗後，因教義不許自盡而選擇被捕。', tale: '與加藤清正的領地相鄰，兩人吵了一輩子。' },
+    黑田長政: { zi: '吉兵衛', home: '播磨', life: '1568－1623', bio: '黑田官兵衛之子。關原前四處寫信說服小早川與吉川倒戈，家康握著他的手說：「都是你的功勞。」', tale: '父親問：「那時你的左手在做什麼？」' },
   };
 })(globalThis.TK = globalThis.TK || {});
 
@@ -3271,25 +3976,37 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
   }
 
-  // 步兵：頭盔、長槍、盾牌、衣甲為勢力色
-  function soldier(color, opts) {
-    opts = opts || {};
+  // 足輕共用的身體：陣笠、胴丸（勢力色）、背旗（旗指物）、綁腿
+  function ashigaru(color, o) {
     const dark = shade(color, -0.25), light = shade(color, 0.18);
-    const flip = opts.flip ? ' transform="translate(24 0) scale(-1 1)"' : '';
-    return `<svg viewBox="0 0 24 32" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
-      <line x1="19" y1="2" x2="19" y2="31" stroke="#7a4a22" stroke-width="1.6"/>
-      <path d="M19 0 L21 5 L17 5 Z" fill="#dfe6ea" stroke="#5b6670" stroke-width=".5"/>
-      <rect x="8" y="24" width="3" height="7" rx="1" fill="#3a2a1e"/>
-      <rect x="12.5" y="24" width="3" height="7" rx="1" fill="#3a2a1e"/>
-      <path d="M7 13 Q11.5 11 16 13 L16.5 25 L6.5 25 Z" fill="${color}" stroke="${dark}" stroke-width=".8"/>
-      <rect x="6.6" y="19" width="9.8" height="2" fill="#e2b54a"/>
-      <line x1="15.5" y1="15" x2="19" y2="17" stroke="#f1c99a" stroke-width="2" stroke-linecap="round"/>
-      <circle cx="11.5" cy="8.5" r="3.6" fill="#f1c99a"/>
-      <path d="M7.4 8.2 Q11.5 1.5 15.6 8.2 Z" fill="${light}" stroke="${dark}" stroke-width=".7"/>
-      <path d="M11.5 3 Q12.5 0 14.5 0.6" fill="none" stroke="#d63a2a" stroke-width="1.6" stroke-linecap="round"/>
-      <ellipse cx="6.5" cy="18" rx="4" ry="5.5" fill="${dark}" stroke="#e2b54a" stroke-width="1"/>
-      <circle cx="6.5" cy="18" r="1.3" fill="#e2b54a"/>
-    </g></svg>`;
+    return `<line x1="6.4" y1="1" x2="6.4" y2="20" stroke="#4a2e18" stroke-width=".9"/>
+      <path d="M6.4 1 L1.4 1.6 L1.6 11.4 L6.4 11 Z" fill="${color}" stroke="${dark}" stroke-width=".6"/><circle cx="3.9" cy="5.6" r="1.4" fill="#fff6e0"/>
+      ${o.legs || `<path d="M8.2 23.5 L7.6 31 L10.4 31 L11.4 24.5 L12.8 31 L15.6 31 L14.8 23.5 Z" fill="#3b3a4a"/><path d="M7.7 27.4 H10.7 M12.6 27.4 H15.3" stroke="#d9cdb4" stroke-width="1.1"/>`}
+      <path d="M7.2 13 Q11.5 11.2 15.8 13 L16.2 20.6 H6.8 Z" fill="${color}" stroke="${dark}" stroke-width=".8"/>
+      <path d="M7 15.6 H16 M6.9 18.2 H16.1" stroke="${dark}" stroke-width=".7" opacity=".75"/>
+      <path d="M6.6 20.6 H16.4 L17 24.8 L14.4 24.2 L11.5 25 L8.6 24.2 L6 24.8 Z" fill="${dark}"/>
+      <rect x="8" y="6.4" width="7" height="5.6" rx="2.4" fill="#f1c99a"/>
+      <path d="M12.6 8.8 h1.4" stroke="#3a2a1e" stroke-width=".8"/>
+      <path d="M4.6 8 Q9 5.6 11.9 1 Q14.8 5.6 19.2 8 Q11.9 6.2 4.6 8 Z" fill="#33303a" stroke="#17151d" stroke-width=".6"/>
+      <circle cx="11.9" cy="4.9" r="1.1" fill="${light}"/>`;
+  }
+  const frame = (o, w, body) => `<svg viewBox="0 0 ${w} 32" class="${(o && o.cls) || ''}" aria-hidden="true"><g${o && o.flip ? ` transform="translate(${w} 0) scale(-1 1)"` : ''}>${body}</g></svg>`;
+
+  // 長槍足輕：雙手持長槍
+  function soldier(color, opts) {
+    return frame(opts, 24, `${ashigaru(color, {})}
+      <line x1="19.4" y1="3" x2="17.4" y2="31" stroke="#6b4423" stroke-width="1.3"/>
+      <path d="M19.7 -1.6 L20.7 3.4 L18.2 3.2 Z" fill="#eef2f4" stroke="#5b6670" stroke-width=".4"/>
+      <path d="M14.6 14.4 L18.5 16.4 M14.2 17 L18.2 20" stroke="#f1c99a" stroke-width="1.8" stroke-linecap="round"/>`);
+  }
+
+  // 鐵砲足輕：半蹲、舉槍瞄準
+  function gunner(color, opts) {
+    return frame(opts, 24, `${ashigaru(color, { legs: '<path d="M7.6 23.5 L5.6 28 L6.4 31 L9.4 31 L9 28.6 L12 25 L16.6 26.2 L16.4 31 L19 31 L19.2 24.6 L14.6 23 Z" fill="#3b3a4a"/>' })}
+      <path d="M8.6 14.2 L13 13.4 L14.4 11.6 L15 12.6 L23.8 11.2 L23.9 12.2 L15.4 13.9 L13.6 15.4 L9 16.4 Z" fill="#5a3a20" stroke="#2c1b10" stroke-width=".4"/>
+      <line x1="13.6" y1="12" x2="24" y2="10.6" stroke="#4d5560" stroke-width="1.3"/>
+      <path d="M13 11.6 q-.4 -2 1.4 -2.2" fill="none" stroke="#e2b54a" stroke-width=".8"/><circle cx="14.6" cy="9.3" r=".7" fill="#ff7a2e"/>
+      <path d="M9 14.6 L12.6 15.6 M13.6 16.4 L18.4 13.4" stroke="#f1c99a" stroke-width="1.8" stroke-linecap="round"/>`);
   }
 
   // 騎兵：用於戰鬥畫面的主將
@@ -3297,7 +4014,7 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     opts = opts || {};
     const dark = shade(color, -0.25), light = shade(color, 0.18);
     const flip = opts.flip ? ' transform="translate(40 0) scale(-1 1)"' : '';
-    return `<svg viewBox="0 0 40 36" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
+    return `<svg viewBox="0 -4 40 40" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
       <path d="M6 22 Q8 15 18 15 L28 15 Q33 12 35 8 L38 10 Q37 15 33 18 L32 24 Q30 27 26 26 L12 26 Q7 27 6 22 Z" fill="#8a5a33" stroke="#4a2e18" stroke-width=".8"/>
       <rect x="10" y="25" width="2.6" height="10" fill="#5e3b20"/><rect x="15" y="25" width="2.6" height="10" fill="#5e3b20"/>
       <rect x="24" y="25" width="2.6" height="10" fill="#5e3b20"/><rect x="29" y="24" width="2.6" height="11" fill="#5e3b20"/>
@@ -3307,34 +4024,26 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
       <path d="M16 15 L17 6 Q20 4 23 6 L24 15 Z" fill="${color}" stroke="${dark}" stroke-width=".8"/>
       <circle cx="20" cy="3.8" r="3" fill="#f1c99a"/>
       <path d="M16.8 3.6 Q20 -2 23.2 3.6 Z" fill="${light}" stroke="${dark}" stroke-width=".6"/>
+      <path d="M17 -.4 Q20 1.8 23 -.4" fill="none" stroke="#f0c75a" stroke-width="1.1" stroke-linecap="round"/>
+      <line x1="16.5" y1="-3" x2="16.5" y2="13" stroke="#4a2e18" stroke-width=".9"/><path d="M16.5 -3 L11 -2.4 L11.2 7.4 L16.5 7 Z" fill="${color}" stroke="${dark}" stroke-width=".6"/><circle cx="13.8" cy="2" r="1.5" fill="#fff6e0"/>
       <line x1="25" y1="1" x2="31" y2="20" stroke="#7a4a22" stroke-width="1.4"/>
       <path d="M24.4 -1 L26.5 2.8 L23.6 2.6 Z" fill="#dfe6ea"/>
     </g></svg>`;
   }
 
-  // 弓足輕：半跪持弓
+  // 弓足輕：上長下短的和弓
   function xbowman(color, opts) {
-    opts = opts || {};
-    const dark = shade(color, -0.25), light = shade(color, 0.18);
-    const flip = opts.flip ? ' transform="translate(24 0) scale(-1 1)"' : '';
-    return `<svg viewBox="0 0 24 32" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
-      <rect x="6" y="25" width="3" height="6" rx="1" fill="#3a2a1e"/>
-      <path d="M11 24 L17 24 L17 27 L12 27 Z" fill="#3a2a1e"/>
-      <path d="M6 13 Q10.5 11 15 13 L15.5 25 L5.5 25 Z" fill="${color}" stroke="${dark}" stroke-width=".8"/>
-      <rect x="5.6" y="19" width="9.8" height="2" fill="#e2b54a"/>
-      <circle cx="10.5" cy="8.5" r="3.6" fill="#f1c99a"/>
-      <path d="M6.6 8 Q10.5 2.5 14.4 8 Z" fill="${light}" stroke="${dark}" stroke-width=".7"/>
-      <rect x="7" y="2.8" width="7" height="2" rx="1" fill="${dark}"/>
-      <line x1="9" y1="16" x2="23" y2="16" stroke="#6b4423" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M20 10 Q24.5 16 20 22" fill="none" stroke="#4a2e18" stroke-width="1.6"/>
-      <line x1="20" y1="10" x2="16" y2="16" stroke="#ddd" stroke-width=".6"/><line x1="20" y1="22" x2="16" y2="16" stroke="#ddd" stroke-width=".6"/>
-      <circle cx="13" cy="16.5" r="1.8" fill="#f1c99a"/>
-    </g></svg>`;
+    return frame(opts, 24, `${ashigaru(color, {})}
+      <path d="M17.4 -.6 Q23.6 6 21 15.6 Q20.4 21 17.6 25.4" fill="none" stroke="#3a1f14" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M17.4 -.6 L13.4 14.6 L17.6 25.4" fill="none" stroke="#efe9dc" stroke-width=".5"/>
+      <line x1="12.6" y1="14.8" x2="23.6" y2="13.6" stroke="#8a6a44" stroke-width=".9"/><path d="M24 13.6 l-2 -1 l.2 2 Z" fill="#dfe6ea"/>
+      <path d="M14.8 14 L21 14.4 M9 14.6 L13 15.4" stroke="#f1c99a" stroke-width="1.8" stroke-linecap="round"/>`);
   }
 
   function unit(type, color, opts) {
     if (type === 'cav') return cavalry(color, opts);
     if (type === 'xbow') return xbowman(color, opts);
+    if (type === 'gun') return gunner(color, opts);
     return soldier(color, opts);
   }
 
@@ -3382,7 +4091,7 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     return (ICONS[name] || '').replace('<svg ', `<svg class="ico ${cls || ''}" aria-hidden="true" `);
   }
 
-  TK.Icons = { soldier, cavalry, xbowman, unit, flag, icon, shade, ICONS };
+  TK.Icons = { soldier, cavalry, xbowman, gunner, unit, flag, icon, shade, ICONS };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -3641,7 +4350,7 @@ function svg(g, color, mode, t) {
  * 動作：walk 行軍（必要）、attack 攻擊、die 倒下（沒有就退回 walk／淡出）。 */
 (function (TK) {
   'use strict';
-  const HEIGHT = { spear: 48, xbow: 48, cav: 60 }; // 桌機畫面上的預設高度（px）
+  const HEIGHT = { spear: 48, xbow: 48, gun: 48, cav: 60 }; // 桌機畫面上的預設高度（px）
 
   function cfgOf(k) {
     const u = TK.SPRITES && TK.SPRITES[k];
@@ -4245,7 +4954,7 @@ function svg(g, color, mode, t) {
     const pick = a => a[roll(a.length)];
     const old = t.age === 'old', young = t.age === 'young', broad = t.jaw === 'square' || t.fat;
     const hat = t.hat, uniform = ['cap','flight','field'].includes(hat), suit = hat === 'part', foreign = hat === 'brim';
-    const lady = hat === 'wave', tunic = suit && person.faction === 'ccp';
+    const hime = hat === 'hime', lady = hat === 'wave' || hime, tunic = suit && person.faction === 'ccp';
     const helm = ['plume','helmet','kabuto'].includes(hat);
     const rank = ['crown','emperor','wing'].includes(hat);
     const bronze = t.color || pick(['#704034','#304e60','#345c57','#6e2831','#6b533f','#3b4059','#714731','#4e3b50']);
@@ -4294,7 +5003,11 @@ function svg(g, color, mode, t) {
       path(`M${x} ${y}l${roll(9)+2} -4l-3 4Z`,'#ffdf90','none',0,.68);
     }
     if(flip) add('<g transform="translate(300 0) scale(-1 1)">');
-    if (lady) {
+    if (hime) {
+      // 垂髮：從頭頂直落到肩後
+      path('M70 120Q52 40 140 30Q232 28 226 120Q236 220 262 330L228 376H60Q34 300 58 214Q72 160 70 120Z',hair,ink,4);
+      line('M212 90Q214 210 240 350M224 130Q228 240 252 340',glint,3,.7);
+    } else if (lady) {
       path('M66 128C19 48 157 7 209 63C240 80 225 118 235 137C268 171 235 215 205 208L75 197Z',hair,ink,4);
     } else if (!uniform && !suit && !['qing','bald','hood','mage','eboshi'].includes(hat)) {
       path('M90 100Q42 180 88 233L43 286L211 278L264 251Q226 201 227 107Z',hair,ink,3);
@@ -4304,7 +5017,7 @@ function svg(g, color, mode, t) {
     path('M-12 386L-5 309Q0 266 81 244L103 212L185 191L210 224Q279 232 309 279V386Z',silk,ink,4);
     path('M99 186L93 243L121 288L199 228L187 143Z',low,ink,3);
     path('M97 224L121 249L172 200L145 255L120 280L91 246Z',mid);
-    if(lady || tunic || hat==='field' || hat==='qing'){
+    if((lady && !hime) || tunic || hat==='field' || hat==='qing'){
       const dress = hat==='qing';
       path('M80 204Q146 246 202 199L208 232Q281 244 307 303V381H-6V307Q5 269 74 238Z',silk,ink,3);
       path('M80 204Q146 246 202 199L207 230Q145 277 75 236Z',bronze,ink,3);
@@ -4415,7 +5128,9 @@ function svg(g, color, mode, t) {
           for(const [x,r] of [[98,17],[153,20]])add(`<circle cx="${x}" cy="144" r="${r}" stroke="${ink}" stroke-width="2.6" fill="${t.shades?metal:'#f9ecda'}" fill-opacity="${t.shades?1:.16}"/>`);
         }
       }
-      const beard = lady ? 'none' : t.beard;
+      // 覆面：以白布遮住口鼻（大谷吉繼）
+      if (t.mask) { path('M78 160Q118 172 200 148L192 196Q168 236 124 236Q92 226 80 190Z',t.cloth||'#efe8d8',ink,3); line('M84 178Q130 192 196 166M92 200Q130 214 184 190','#a4977f',2); }
+      const beard = lady || t.mask ? 'none' : t.beard;
       const full = beard==='full', flowing = beard==='long';
       if(full || flowing || beard==='goatee' || beard==='short') {
         const end = flowing ? 280 + roll(38) : full ? 254+roll(17) : beard==='goatee' ? 251 : 237;
@@ -4465,6 +5180,11 @@ function svg(g, color, mode, t) {
         line('M71 112Q78 90 97 91Q121 96 133 77M149 82Q180 103 196 90',glint,3);
         dot(201,182,6,gold);dot(200,184,4,'#fff9dc');
         dot(201,196,7,'#fffbde');
+      } else if(hat==='hime'){
+        // 中分長髮與兩側鬢髮、金色髮飾
+        path('M124 46Q66 50 66 128Q64 190 52 250L80 236Q88 180 82 140Q92 104 124 62Q176 70 196 122Q206 176 204 246L238 262Q222 190 220 126Q212 44 124 46Z',hair,ink,3);
+        line('M118 56Q80 72 76 122M134 58Q190 64 206 120M72 150Q72 200 64 236M212 140Q216 200 224 246',glint,2.6);
+        path('M186 58L214 40L222 58L240 60L222 76L200 78Z',gold,ink,2);dot(212,60,5,'#c8402c');line('M224 74Q232 92 228 112',gold,2.2);dot(228,115,4,'#fff0c0');
       } else if(hat==='eboshi'){
         // 烏帽子：漆黑、後傾的高帽，額前繫帶
         path('M70 112Q58 62 98 24Q128 -14 176 -6Q214 6 206 52L218 112Q140 78 70 112Z','#17151d',ink,3);
@@ -5071,6 +5791,551 @@ function svg(g, color, mode, t) {
     "age": "old",
     "hair": "grey",
     "color": "#2e332c"
+  },
+  "森可成": {
+    "hat": "kabuto",
+    "crest": "blade",
+    "beard": "short",
+    "eyes": "fierce",
+    "jaw": "square"
+  },
+  "榊原康政": {
+    "hat": "kabuto",
+    "crest": "sun",
+    "beard": "mustache",
+    "eyes": "calm",
+    "age": "young"
+  },
+  "鳥居元忠": {
+    "hat": "mage",
+    "beard": "short",
+    "eyes": "fierce",
+    "hair": "grey",
+    "jaw": "square"
+  },
+  "武田勝賴": {
+    "hat": "kabuto",
+    "crest": "horns",
+    "beard": "none",
+    "eyes": "fierce",
+    "age": "young"
+  },
+  "真田昌幸": {
+    "hat": "mage",
+    "beard": "mustache",
+    "eyes": "sly",
+    "color": "#7a2a26",
+    "skin": "tan"
+  },
+  "上杉景勝": {
+    "hat": "kabuto",
+    "crest": "sun",
+    "beard": "mustache",
+    "eyes": "fierce",
+    "jaw": "square"
+  },
+  "上杉景虎": {
+    "hat": "mage",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "age": "young"
+  },
+  "篠原長房": {
+    "hat": "mage",
+    "beard": "mustache",
+    "eyes": "calm"
+  },
+  "十河存保": {
+    "hat": "kabuto",
+    "crest": "blade",
+    "beard": "none",
+    "eyes": "calm",
+    "age": "young"
+  },
+  "毛利輝元": {
+    "hat": "eboshi",
+    "beard": "mustache",
+    "eyes": "calm",
+    "fat": true
+  },
+  "清水宗治": {
+    "hat": "mage",
+    "beard": "short",
+    "eyes": "calm",
+    "color": "#4b5a4a"
+  },
+  "高橋紹運": {
+    "hat": "kabuto",
+    "crest": "crescent",
+    "beard": "short",
+    "eyes": "calm",
+    "jaw": "square"
+  },
+  "前田慶次": {
+    "hat": "mage",
+    "beard": "none",
+    "eyes": "sly",
+    "color": "#b3322c",
+    "eyebrow": 9,
+    "age": "young"
+  },
+  "蒲生氏鄉": {
+    "hat": "kabuto",
+    "crest": "blade",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "color": "#8f98a0",
+    "age": "young"
+  },
+  "織田信忠": {
+    "hat": "kabuto",
+    "crest": "crescent",
+    "beard": "none",
+    "eyes": "fierce",
+    "skin": "fair",
+    "age": "young"
+  },
+  "池田恆興": {
+    "hat": "mage",
+    "beard": "short",
+    "eyes": "fierce"
+  },
+  "織田信雄": {
+    "hat": "eboshi",
+    "beard": "none",
+    "eyes": "sly",
+    "age": "young"
+  },
+  "織田信孝": {
+    "hat": "kabuto",
+    "crest": "sun",
+    "beard": "none",
+    "eyes": "fierce",
+    "age": "young"
+  },
+  "九鬼嘉隆": {
+    "hat": "mage",
+    "beard": "full",
+    "eyes": "fierce",
+    "skin": "dark",
+    "color": "#1f4457"
+  },
+  "細川忠興": {
+    "hat": "kabuto",
+    "crest": "blade",
+    "beard": "none",
+    "eyes": "fierce",
+    "skin": "fair",
+    "color": "#4a4452",
+    "age": "young"
+  },
+  "筒井順慶": {
+    "hat": "bald",
+    "beard": "none",
+    "eyes": "calm"
+  },
+  "森長可": {
+    "hat": "kabuto",
+    "crest": "horns",
+    "beard": "none",
+    "eyes": "fierce",
+    "skin": "fair",
+    "color": "#2f2a35",
+    "eyebrow": 9,
+    "age": "young"
+  },
+  "明智秀滿": {
+    "hat": "mage",
+    "beard": "none",
+    "eyes": "fierce",
+    "age": "young"
+  },
+  "齋藤利三": {
+    "hat": "kabuto",
+    "crest": "crescent",
+    "beard": "short",
+    "eyes": "calm",
+    "hair": "grey"
+  },
+  "羽柴秀長": {
+    "hat": "mage",
+    "beard": "none",
+    "eyes": "calm",
+    "fat": true,
+    "skin": "fair"
+  },
+  "加藤清正": {
+    "hat": "kabuto",
+    "crest": "sun",
+    "beard": "full",
+    "eyes": "fierce",
+    "jaw": "square",
+    "color": "#3d4b74",
+    "eyebrow": 11
+  },
+  "福島正則": {
+    "hat": "kabuto",
+    "crest": "horns",
+    "beard": "mustache",
+    "eyes": "fierce",
+    "fat": true,
+    "skin": "tan",
+    "eyebrow": 12
+  },
+  "石田三成": {
+    "hat": "mage",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "color": "#a86a2c",
+    "eyebrow": 5,
+    "age": "young"
+  },
+  "大谷吉繼": {
+    "hat": "hood",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "mask": true,
+    "cloth": "#f1ece0",
+    "color": "#5a5668"
+  },
+  "佐久間盛政": {
+    "hat": "kabuto",
+    "crest": "horns",
+    "beard": "full",
+    "eyes": "fierce",
+    "jaw": "square",
+    "skin": "tan"
+  },
+  "佐佐成政": {
+    "hat": "kabuto",
+    "crest": "crescent",
+    "beard": "mustache",
+    "eyes": "fierce",
+    "color": "#22242c"
+  },
+  "井伊直政": {
+    "hat": "kabuto",
+    "crest": "horns",
+    "beard": "none",
+    "eyes": "fierce",
+    "skin": "fair",
+    "color": "#b5231c",
+    "age": "young"
+  },
+  "本多正信": {
+    "hat": "mage",
+    "beard": "goatee",
+    "eyes": "sly",
+    "hair": "grey",
+    "age": "old"
+  },
+  "北條氏直": {
+    "hat": "eboshi",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "age": "young"
+  },
+  "直江兼續": {
+    "hat": "kabuto",
+    "crest": "sun",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "color": "#2c4d5c",
+    "age": "young"
+  },
+  "安國寺惠瓊": {
+    "hat": "bald",
+    "beard": "none",
+    "eyes": "sly",
+    "fat": true,
+    "color": "#5c4a2a"
+  },
+  "長宗我部信親": {
+    "hat": "kabuto",
+    "crest": "blade",
+    "beard": "none",
+    "eyes": "calm",
+    "jaw": "square",
+    "age": "young"
+  },
+  "大友義統": {
+    "hat": "eboshi",
+    "beard": "mustache",
+    "eyes": "sly"
+  },
+  "立花宗茂": {
+    "hat": "kabuto",
+    "crest": "sun",
+    "beard": "none",
+    "eyes": "calm",
+    "color": "#2f3f63",
+    "age": "young"
+  },
+  "蘆名盛隆": {
+    "hat": "eboshi",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "age": "young"
+  },
+  "伊達政宗": {
+    "hat": "kabuto",
+    "crest": "crescent",
+    "beard": "none",
+    "eyes": "fierce",
+    "color": "#20222b",
+    "patch": true,
+    "age": "young"
+  },
+  "片倉景綱": {
+    "hat": "mage",
+    "beard": "none",
+    "eyes": "calm",
+    "color": "#36506a",
+    "age": "young"
+  },
+  "伊達成實": {
+    "hat": "kabuto",
+    "crest": "fur",
+    "beard": "none",
+    "eyes": "fierce",
+    "age": "young"
+  },
+  "藤堂高虎": {
+    "hat": "mage",
+    "beard": "short",
+    "eyes": "sly",
+    "jaw": "square",
+    "skin": "tan"
+  },
+  "德川秀忠": {
+    "hat": "eboshi",
+    "beard": "mustache",
+    "eyes": "calm",
+    "skin": "fair",
+    "age": "young"
+  },
+  "真田信之": {
+    "hat": "kabuto",
+    "crest": "sun",
+    "beard": "mustache",
+    "eyes": "calm"
+  },
+  "黑田長政": {
+    "hat": "kabuto",
+    "crest": "horns",
+    "beard": "mustache",
+    "eyes": "fierce",
+    "color": "#2a2a30"
+  },
+  "田中吉政": {
+    "hat": "mage",
+    "beard": "mustache",
+    "eyes": "calm"
+  },
+  "前田利長": {
+    "hat": "kabuto",
+    "crest": "sun",
+    "beard": "mustache",
+    "eyes": "calm",
+    "fat": true
+  },
+  "堀秀治": {
+    "hat": "eboshi",
+    "beard": "none",
+    "eyes": "calm",
+    "age": "young"
+  },
+  "堀直政": {
+    "hat": "mage",
+    "beard": "short",
+    "eyes": "fierce",
+    "hair": "grey"
+  },
+  "蜂須賀家政": {
+    "hat": "mage",
+    "beard": "mustache",
+    "eyes": "sly"
+  },
+  "小西行長": {
+    "hat": "kabuto",
+    "crest": "blade",
+    "beard": "goatee",
+    "eyes": "calm",
+    "color": "#6d6a72"
+  },
+  "織田秀信": {
+    "hat": "eboshi",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "color": "#7c2f55",
+    "age": "young"
+  },
+  "豐臣秀賴": {
+    "hat": "eboshi",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "color": "#6b3f86",
+    "age": "young"
+  },
+  "淀殿": {
+    "hat": "hime",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "color": "#8f2f56",
+    "age": "young"
+  },
+  "增田長盛": {
+    "hat": "eboshi",
+    "beard": "short",
+    "eyes": "sly"
+  },
+  "長束正家": {
+    "hat": "mage",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair"
+  },
+  "小早川秀秋": {
+    "hat": "kabuto",
+    "crest": "sun",
+    "beard": "none",
+    "eyes": "sly",
+    "skin": "fair",
+    "color": "#a5273a",
+    "age": "young"
+  },
+  "宇喜多秀家": {
+    "hat": "kabuto",
+    "crest": "horns",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "color": "#2f3a6b",
+    "age": "young"
+  },
+  "明石全登": {
+    "hat": "mage",
+    "beard": "goatee",
+    "eyes": "calm",
+    "color": "#56606e"
+  },
+  "吉川廣家": {
+    "hat": "kabuto",
+    "crest": "crescent",
+    "beard": "mustache",
+    "eyes": "sly"
+  },
+  "長宗我部盛親": {
+    "hat": "kabuto",
+    "crest": "horns",
+    "beard": "mustache",
+    "eyes": "fierce",
+    "skin": "tan"
+  },
+  "島津豐久": {
+    "hat": "kabuto",
+    "crest": "blade",
+    "beard": "none",
+    "eyes": "fierce",
+    "skin": "tan",
+    "age": "young"
+  },
+  "真田信繁": {
+    "hat": "kabuto",
+    "crest": "antler",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "color": "#b0201a",
+    "age": "young"
+  },
+  "朝比奈泰朝": {
+    "hat": "kabuto",
+    "crest": "sun",
+    "beard": "short",
+    "eyes": "fierce"
+  },
+  "武田義信": {
+    "hat": "kabuto",
+    "crest": "blade",
+    "beard": "none",
+    "eyes": "fierce",
+    "age": "young"
+  },
+  "甘粕景持": {
+    "hat": "kabuto",
+    "crest": "crescent",
+    "beard": "short",
+    "eyes": "calm"
+  },
+  "北條氏照": {
+    "hat": "kabuto",
+    "crest": "blade",
+    "beard": "mustache",
+    "eyes": "fierce"
+  },
+  "磯野員昌": {
+    "hat": "kabuto",
+    "crest": "horns",
+    "beard": "full",
+    "eyes": "fierce",
+    "skin": "tan"
+  },
+  "遠藤直經": {
+    "hat": "mage",
+    "beard": "short",
+    "eyes": "sly",
+    "skin": "tan"
+  },
+  "淺井久政": {
+    "hat": "bald",
+    "beard": "mustache",
+    "eyes": "calm",
+    "hair": "grey"
+  },
+  "朝倉景鏡": {
+    "hat": "eboshi",
+    "beard": "goatee",
+    "eyes": "sly"
+  },
+  "鬼庭良直": {
+    "hat": "mage",
+    "beard": "long",
+    "eyes": "fierce",
+    "hair": "white",
+    "age": "old"
+  },
+  "伊達晴宗": {
+    "hat": "eboshi",
+    "beard": "short",
+    "eyes": "calm",
+    "hair": "grey"
+  },
+  "三好義繼": {
+    "hat": "eboshi",
+    "beard": "none",
+    "eyes": "fierce",
+    "age": "young"
+  },
+  "三好長逸": {
+    "hat": "bald",
+    "beard": "goatee",
+    "eyes": "sly"
+  },
+  "蒲生賢秀": {
+    "hat": "mage",
+    "beard": "mustache",
+    "eyes": "calm"
   }
 });
 </script>
@@ -5081,7 +6346,7 @@ function svg(g, color, mode, t) {
 </script>
   <script>
 /* scenes/manifest.js */
-(function (TK) { TK.SCENE_FILES = {"duel_day":"scenes/duel_day.jpg?v=01826629","duel_dusk":"scenes/duel_dusk.jpg?v=423747a2","field_mountain":"scenes/field_mountain.jpg?v=175afc6f","field_plain":"scenes/field_plain.jpg?v=c04512d6","field_river":"scenes/field_river.jpg?v=73f9b875","field_snow":"scenes/field_snow.jpg?v=35b2f254","hanbei_join":"scenes/hanbei_join.jpg?v=578ad639","harvest":"scenes/harvest.jpg?v=8633bf52","kawanakajima":"scenes/kawanakajima.jpg?v=bc08fadc","okehazama":"scenes/okehazama.jpg?v=634dd36d","shikanosuke":"scenes/shikanosuke.jpg?v=634cdaca","wall":"scenes/wall.png?v=41e6bdca","wall_damaged":"scenes/wall_damaged.png?v=9f292e08","yoshimoto":"scenes/yoshimoto.jpg?v=6a38c76e"}; })(globalThis.TK = globalThis.TK || {});
+(function (TK) { TK.SCENE_FILES = {"duel_day":"scenes/duel_day.jpg?v=01826629","duel_dusk":"scenes/duel_dusk.jpg?v=423747a2","field_mountain":"scenes/field_mountain.jpg?v=175afc6f","field_plain":"scenes/field_plain.jpg?v=c04512d6","field_river":"scenes/field_river.jpg?v=73f9b875","field_snow":"scenes/field_snow.jpg?v=35b2f254","hanbei_join":"scenes/hanbei_join.jpg?v=578ad639","harvest":"scenes/harvest.jpg?v=8633bf52","hieizan":"scenes/hieizan.jpg?v=881c68d9","honnoji":"scenes/honnoji.jpg?v=92c0c8a5","kanegasaki":"scenes/kanegasaki.jpg?v=9c8f0218","kawanakajima":"scenes/kawanakajima.jpg?v=bc08fadc","mikatagahara":"scenes/mikatagahara.jpg?v=245cd682","nagashino":"scenes/nagashino.jpg?v=3e5f12c9","okehazama":"scenes/okehazama.jpg?v=634dd36d","sanadamaru":"scenes/sanadamaru.jpg?v=979c278c","sekigahara":"scenes/sekigahara.jpg?v=0fa23f56","shikanosuke":"scenes/shikanosuke.jpg?v=634cdaca","takamatsu":"scenes/takamatsu.jpg?v=e552299e","wall":"scenes/wall.png?v=41e6bdca","wall_damaged":"scenes/wall_damaged.png?v=9f292e08","yoshimoto":"scenes/yoshimoto.jpg?v=6a38c76e"}; })(globalThis.TK = globalThis.TK || {});
 </script>
   <script>
 /* audio/manifest.js */
@@ -5604,8 +6869,8 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       const r = rng(7);
       const flag = (x, y, h, c) => `<path d="M${x} ${y} V${y - h} h${h * 0.22}" stroke="#3a2618" stroke-width="6" fill="none"/><path d="M${x} ${y - h} h${h * 0.22} l-3 ${h * 0.62} q${-h * 0.1} 12 ${-h * 0.22 + 3} 0 Z" fill="${c}"/><circle cx="${x + h * 0.11}" cy="${y - h * 0.84}" r="${h * 0.06}" fill="#231a16"/>`;
       let flags = '', drape = '';
-      for (let i = 0; i < 15; i++) flags += flag(30 + i * 88 + r() * 20, 500 + r() * 30, 190 + r() * 90, ['#7a4aa0', '#e8dcc0', '#7a4aa0'][i % 3]);
-      for (let i = 0; i < 9; i++) drape += `<path d="M${i * 160 - 20} 430 q80 34 160 0 V600 q-80 18 -160 0 Z" fill="${i % 2 ? '#efe6d2' : '#e4d8be'}" stroke="#6a5a48" stroke-width="3"/>${i % 2 ? `<circle cx="${i * 160 + 60}" cy="522" r="36" fill="none" stroke="#4a2f66" stroke-width="11"/><path d="M${i * 160 + 30} 522 h60 M${i * 160 + 30} 508 h60 M${i * 160 + 30} 536 h60" stroke="#4a2f66" stroke-width="7"/>` : ''}`;
+      for (let i = 0; i < 15; i++) flags += flag(30 + i * 88 + r() * 20, 500 + r() * 30, 190 + r() * 90, ['#34506e', '#e8dcc0', '#8c3a30'][i % 3]);
+      for (let i = 0; i < 9; i++) drape += `<path d="M${i * 160 - 20} 430 q80 34 160 0 V600 q-80 18 -160 0 Z" fill="${i % 2 ? '#efe6d2' : '#e4d8be'}" stroke="#6a5a48" stroke-width="3"/>${i % 2 ? `<circle cx="${i * 160 + 60}" cy="522" r="36" fill="none" stroke="#2c4058" stroke-width="11"/><path d="M${i * 160 + 60} 506 l14 24 h-28 Z" fill="#2c4058"/>` : ''}`;
       return `<defs>${sky('g', '#8fb6cf', '#f4e2ba')}</defs><rect width="${W}" height="${H}" fill="url(#g)"/>${clouds(r, 6, '#fff', 200)}
         ${mountains(r, 470, '#7f9a94', 8, 70, 170)}<rect x="0" y="470" width="${W}" height="330" fill="#b9a56c"/>${flags}${drape}
         <rect x="0" y="600" width="${W}" height="200" fill="#a08a56"/><rect x="0" y="690" width="${W}" height="110" fill="#6f5e3a" opacity=".6"/>`;
@@ -5840,6 +7105,8 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     type() { tone(1760, 0.012, 'square', 0.012); },
     drum(delay) { noise(0.09, 0.16, delay || 0, 0); tone(110, 0.08, 'triangle', 0.15, delay || 0, 55); },
     clash() { noise(0.08, 0.1, 0, 2500); tone(1500, 0.05, 'square', 0.02); },
+    // 鐵砲齊射：三段輪射的爆響
+    guns() { for (let i = 0; i < 12; i++) noise(0.16, 0.16, Math.floor(i / 4) * 0.16 + Math.random() * 0.05, i % 2 ? 700 : 0); },
     volley() { for (let i = 0; i < 5; i++) noise(0.04, 0.06, i * 0.05, 3000); },
     // 換月：簡短上行琶音
     month() { seq([72, 76, 79, 84], 0.09, 'square', 0.035); seq([48, 0, 55, 0], 0.09, 'triangle', 0.08); },
@@ -6384,9 +7651,11 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   const $ = (id) => document.getElementById(id);
   const MONTHS = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
   const SEASON = (m) => ['春', '夏', '秋', '冬'][Math.floor((m - 1) / 3)];
-  const UK = ['spear', 'cav', 'xbow'];
+  const UK = E.UNIT_KEYS, UN = UK.map((k) => E.UNITS[k].short);
 
   let S = null;
+  const cn = (id) => E.cityName(S, id);           // 城的顯示名稱
+  const rainy = () => TK.TUNING.units.rainMonths.includes(S.month); // 梅雨季
   let selected = null;
   let hovered = null;
   let busy = false;
@@ -7437,7 +8706,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
         : E.officers(S, c.id).sort((a, b) => b.pol - a.pol);
       if (!list.length) { SND.error(); say(null, role === 'strategist' ? '沒有可以擔任軍師的武將。' : '本城沒有武將。'); return; }
       const title = role === 'strategist' ? '任命軍師（依智略排序）' : `任命${c.name}城代（依政務排序）`;
-      tableWin(title, genCols(role === 'strategist' ? 'int' : 'pol', ['所在']), genRows(list, { extra: (g) => [g.city] }), (r) => {
+      tableWin(title, genCols(role === 'strategist' ? 'int' : 'pol', ['所在']), genRows(list, { extra: (g) => [cn(g.city)] }), (r) => {
         run({ type: 'appoint', role, city: c.id, target: r.g.id }, r.g, () => (role === 'strategist'
           ? `承蒙主公信任，在下必當竭盡所能，為主公運籌帷幄。`
           : `遵命，在下必定好好治理${c.name}。`));
@@ -7453,7 +8722,8 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   function draftFlow(c) {
     pickGeneral(c, 'cha', '徵兵：選擇武將', (g) => {
       menuWin('徵兵：選擇兵種', UK.map((k) => ({
-        label: E.UNITS[k].name, hint: `金${E.UNITS[k].cost}/千　適性${E.aptitude(g, k)}`,
+        label: E.UNITS[k].name, hint: E.canDraft(c, k) ? `金${E.UNITS[k].cost}/千　適性${E.aptitude(g, k)}` : `需要${E.FACILITY[E.UNITS[k].needs]}`,
+        off: !E.canDraft(c, k), why: `${c.name}沒有${E.FACILITY[E.UNITS[k].needs] || ''}，不能徵${E.UNITS[k].name}。`,
         act: () => {
           const max = E.maxDraft(S, c, g, k);
           if (max < 100) { SND.error(); say(g, '金錢或人口不足，無法徵兵。'); return; }
@@ -7486,21 +8756,21 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
 
   function attackFlow(c) {
     const targets = E.neighbors(S, c.id).filter((id) => S.cities[id].owner !== S.player).map((id) => S.cities[id]);
-    tableWin('出征：選擇目標', [{ label: '城' }, { label: '勢力' }, { label: '兵' }, { label: '槍' }, { label: '騎' }, { label: '弓' }, { label: '城防' }],
-      targets.map((t) => { const m = E.mixOf(t); return { t, cells: [t.name, E.factionName(S, t.owner), fmtW(t.troops), fmtW(m.spear), fmtW(m.cav), fmtW(m.xbow), t.defense] }; }),
+    tableWin('出征：選擇目標', [{ label: '城' }, { label: '勢力' }, { label: '兵' }, ...UN.map((label) => ({ label })), { label: '城防' }],
+      targets.map((t) => { const m = E.mixOf(t); return { t, cells: [t.name, E.factionName(S, t.owner), fmtW(t.troops), ...UK.map((k) => fmtW(m[k])), t.defense] }; }),
       (row) => {
         const t = row.t;
         const list = E.officers(S, c.id).filter((g) => !g.acted).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
-        tableWin(`出征${t.name}：選擇武將（最多 3 名）`, genCols('lead', ['槍', '騎', '弓']), genRows(list, { extra: (g) => UK.map((k) => E.aptitude(g, k)) }), (picked) => {
+        tableWin(`出征${t.name}：選擇武將（最多 3 名）`, genCols('lead', UN), genRows(list, { extra: (g) => UK.map((k) => E.aptitude(g, k)) }), (picked) => {
           const gens = picked.map((r) => r.g);
           const mix = E.mixOf(c);
           const cmdr = gens.slice().sort((a, b) => b.lead - a.lead)[0];
           allocWin(`出征${t.name}：派遣兵力`, UK.map((k) => ({ key: k, label: E.UNITS[k].name, max: mix[k], init: Math.floor(mix[k] * 0.7 / 100) * 100, icon: unitIcon(k) })),
             (u) => {
-              const n = u.spear + u.cav + u.xbow;
+              const n = E.unitsTotal(u);
               const st = E.strategistOf(S, S.player);
               const est = st ? `\n軍師${st.name}：${oddsText(TK.AI.estimate(S, c, n, t))}` : '\n（任命軍師後可估計勝算）';
-              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}：${verdictOf(u, E.mixOf(t))}（槍剋騎・騎剋弓・弓剋槍）${est}`;
+              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}：${verdictOf(u, E.mixOf(t))}（槍剋騎・騎剋弓・弓剋槍砲・砲剋騎）${rainy() ? '\n梅雨季：鐵砲點不著火，威力大減' : ''}${est}`;
             },
             (u) => {
               const ids = gens.map((g) => g.id);
@@ -7508,8 +8778,8 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
               run({ type: 'attack', city: c.id, general: ids[0], generals: ids, target: t.id, units: u, interactive: manualBattle });
             },
             {
-              validate: (u) => u.spear + u.cav + u.xbow >= 1000 && c.food >= Math.ceil((u.spear + u.cav + u.xbow) / 10),
-              why: (u) => (u.spear + u.cav + u.xbow < 1000 ? '出陣兵力至少要 1000。' : '軍糧不足。'),
+              validate: (u) => E.unitsTotal(u) >= 1000 && c.food >= Math.ceil(E.unitsTotal(u) / 10),
+              why: (u) => (E.unitsTotal(u) < 1000 ? '出陣兵力至少要 1000。' : '軍糧不足。'),
               pos: { x: 320, y: 200 },
             });
         }, { multi: true, max: 3, marks: [0], side: genSide, width: 940, x: 160 });
@@ -7522,14 +8792,14 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       label: id, hint: `兵${fmtW(S.cities[id].troops)}`,
       act: () => {
         const list = E.officers(S, c.id).filter((g) => !g.acted);
-        tableWin(`移動至${id}：選擇武將`, genCols('lead'), genRows(list), (picked) => {
+        tableWin(`移動至${cn(id)}：選擇武將`, genCols('lead'), genRows(list), (picked) => {
           const mix = E.mixOf(c);
           const rows = UK.map((k) => ({ key: k, label: E.UNITS[k].name, max: mix[k], init: 0, icon: unitIcon(k) }));
           rows.push({ key: 'gold', label: '金', max: c.gold, init: 0, step: 100 }, { key: 'food', label: '糧', max: c.food, init: 0, step: 1000 });
-          allocWin(`移動至${id}：運送`, rows, (v) => `兵 ${v.spear + v.cav + v.xbow}　金 ${v.gold}　糧 ${v.food}`, (v) => {
+          allocWin(`移動至${cn(id)}：運送`, rows, (v) => `兵 ${E.unitsTotal(v)}　金 ${v.gold}　糧 ${v.food}`, (v) => {
             const ids = picked.map((r) => r.g.id);
-            run({ type: 'move', city: c.id, general: ids[0], generals: ids, dest: id, units: { spear: v.spear, cav: v.cav, xbow: v.xbow }, gold: v.gold, food: v.food },
-              picked[0].g, () => `遵命，${picked.map((r) => r.g.name).join('、')}已前往${id}。`);
+            run({ type: 'move', city: c.id, general: ids[0], generals: ids, dest: id, units: Object.fromEntries(UK.map((k) => [k, v[k]])), gold: v.gold, food: v.food },
+              picked[0].g, () => `遵命，${picked.map((r) => r.g.name).join('、')}已前往${cn(id)}。`);
           }, { pos: { x: 320, y: 140 } });
         }, { multi: true, marks: [0], side: genSide, width: 800, x: 220 });
       },
@@ -7602,7 +8872,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     infoWin(`${g.name}${t.title ? `「${t.title}」` : ''}`, h('div', { class: 'detail' },
       face(g, 'full', 48, 60),
       h('div', {},
-        h('div', {}, `${where}・${PT.classLabel(g, t)}・${g.city || ''}`),
+        h('div', {}, `${where}・${PT.classLabel(g, t)}・${cn(g.city)}`),
         h('div', { class: 'stats' }, stat('統率', g.lead), stat('武力', g.war), stat('智略', g.int), stat('政務', g.pol), stat('魅力', g.cha), g.status === 'active' && !g.ruler ? stat('忠誠', g.loyalty) : null),
         h('div', { class: 'apt' }, UK.map((k) => h('span', {}, `${E.UNITS[k].name}`, h('b', { class: `g-${E.aptitude(g, k)}` }, E.aptitude(g, k))))),
         itemBlock(g), bioBlock(g))), { x: 220, y: 140, width: 760 });
@@ -7621,7 +8891,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     tableWin('寶物圖鑑', [{ label: '寶物' }, { label: '類別' }, { label: '下落' }, { label: '效果' }],
       TR.LIST.map((t) => {
         const g = TR.holderOf(S, t.name), at = TR.placeOf(S, t.name);
-        const where = g ? `${g.name}${g.status === 'active' ? `（${E.factionName(S, g.faction)}）` : ''}` : at ? `傳聞在${at}` : '下落不明';
+        const where = g ? `${g.name}${g.status === 'active' ? `（${E.factionName(S, g.faction)}）` : ''}` : at ? `傳聞在${cn(at)}` : '下落不明';
         return { g, cells: [t.name, TR.KIND[t.kind], where, TR.desc(t.name)] };
       }), (r) => { if (r.g) generalDetail(r.g); }, { width: 980, x: 150, maxH: 540 });
   }
@@ -7639,13 +8909,13 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
 
   function cityGenerals(c) {
     const list = E.officers(S, c.id);
-    tableWin(`${c.name}的武將`, genCols(null, ['槍', '騎', '弓']), genRows(list, { extra: (g) => UK.map((k) => E.aptitude(g, k)) }), (r) => generalDetail(r.g), { side: genSide, width: 940, x: 160 });
+    tableWin(`${c.name}的武將`, genCols(null, UN), genRows(list, { extra: (g) => UK.map((k) => E.aptitude(g, k)) }), (r) => generalDetail(r.g), { side: genSide, width: 940, x: 160 });
   }
 
   function allGenerals() {
     const list = Object.values(S.generals).filter((g) => g.faction === S.player && g.status === 'active')
       .sort((a, b) => (a.city > b.city ? 1 : a.city < b.city ? -1 : b.lead - a.lead));
-    tableWin('我方武將', genCols(null, ['所在', '槍', '騎', '弓']), genRows(list, { extra: (g) => [g.city, ...UK.map((k) => E.aptitude(g, k))] }), (r) => generalDetail(r.g), { roster: true, width: 1040, x: 120, maxH: 475 });
+    tableWin('我方武將', genCols(null, ['所在', ...UN]), genRows(list, { extra: (g) => [cn(g.city), ...UK.map((k) => E.aptitude(g, k))] }), (r) => generalDetail(r.g), { roster: true, width: 1040, x: 120, maxH: 475 });
   }
 
   function myCities() {
@@ -7740,7 +9010,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
             if (k === 'war') { confirmWin(`真的要向${row.f.name}宣戰嗎？`, () => sendEnvoy(fid, k, best)); return; }
             tableWin(`${a.label}：選擇使者（金${a.cost}，由使者所在城支出）`, genCols('cha', ['所在', '成功率']),
               genRows(envoys.sort((x, y) => D.chance(S, S.player, fid, k, y) - D.chance(S, S.player, fid, k, x)), {
-                extra: (g) => [g.city, `${Math.round(D.chance(S, S.player, fid, k, g) * 100)}%`],
+                extra: (g) => [cn(g.city), `${Math.round(D.chance(S, S.player, fid, k, g) * 100)}%`],
                 off: (g) => S.cities[g.city].gold < a.cost, why: '使者所在城的金不足。',
               }), (r2) => sendEnvoy(fid, k, r2.g), { side: genSide, width: 960, x: 160 });
           },
@@ -8064,13 +9334,13 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       const duelEl = h('div', { class: 'duel hidden' + (duelArt ? ' art' : ''), style: duelArt ? `--duel-bg:url("${duelArt}")` : '' });
       const duelTimers = [];
       const evEl = h('div', { class: 'bevent' });
-      // 戰場：雙方士兵（騎兵在前、槍兵居中、弓足輕在後），守方背後是城牆
+      // 戰場：雙方士兵（鐵砲在最前排，其後是長槍、騎馬，弓足輕在最後），守方背後是城牆
       const big = Math.max(r.atk.troops, r.def.troops, 1);
       const army = (info, right, col) => {
         const n = Math.max(5, Math.round(32 * info.troops / big));
         const cnt = E.scaleMix(info.units || { spear: info.troops }, n);
         const list = [];
-        for (const k of ['cav', 'spear', 'xbow']) for (let i = 0; i < cnt[k]; i++) list.push(k);
+        for (const k of ['gun', 'spear', 'cav', 'xbow']) for (let i = 0; i < cnt[k]; i++) list.push(k);
         const units = list.map((k, i) => {
           // 有 sprite sheet（sprites/sprites.json）就用動畫圖，否則用程式畫的士兵
           const sp = TK.Sprite && TK.Sprite.make(k, col, right);
@@ -8079,7 +9349,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
           u.style.animationDelay = `${(i % 5) * 0.12}s`;
           return u;
         });
-        const wrap = h('div', { class: 'units' + (right ? ' right' : '') }, ...(right ? units.slice().reverse() : units));
+        const wrap = h('div', { class: 'units' + (right ? ' right' : '') }, ...(right ? units : units.slice().reverse())); // 由左而右排：攻方最右邊、守方最左邊是最前排
         return { wrap, units, n: units.length };
       };
       const UA = army(r.atk, false, aCol), UD = army(r.def, true, dCol);
@@ -8093,7 +9363,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       const wall = h('div', { class: 'bwall' + (wallArt ? ' art' : '') }, wallArt ? h('img', { src: wallArt, alt: '' }) : null,
         h('span', { class: 'bflag', style: `background:${r.def.faction ? dCol : '#8a7a5c'}` }, r.def.faction ? S.factions[r.def.faction].name.slice(0, 1) : '守'));
       const field = h('div', { class: 'battlefield' + (fieldArt ? ' art' : '') + (wallArt ? ' walled' : ''), style: fieldArt ? `background-image:url("${fieldArt}")` : '' }, h('div', { class: 'bsky' }), wall, UA.wrap, UD.wrap, fx);
-      const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${r.city || ''}攻防戰`), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl, duelEl,
+      const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${cn(r.city)}攻防戰`), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl, duelEl,
         h('div', { class: 'info', style: 'text-align:right' }, '點一下或 Enter：略過'));
       const shade = h('div', { class: 'shade' });
       $('layer').append(shade, box);
@@ -8121,13 +9391,25 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
           setTimeout(() => ar.remove(), 1000);
         }
       };
+      // 鐵砲齊射：槍口火光、白煙，彈丸橫飛
+      const gunfire = (from, to) => {
+        const box = field.getBoundingClientRect(), z = box.width / (field.clientWidth || box.width) || 1;
+        const dir = from === UA ? 1 : -1;
+        const guns = from.wrap.querySelectorAll('.u-gun:not(.fallen)');
+        (guns.length ? [...guns] : from.units.slice(0, 5)).slice(0, 14).forEach((u, k) => {
+          const r = u.getBoundingClientRect();
+          const x = ((dir > 0 ? r.right : r.left) - box.left) / z, y = (r.top + r.height * 0.42 - box.top) / z, d = (k % 3) * 0.16 + Math.random() * 0.05;
+          for (const cls of ['flash', 'smoke', 'bullet']) fx.append(h('i', { class: `gf ${cls} ${dir > 0 ? 'r' : 'l'}`, style: `left:${x}px;top:${y}px;animation-delay:${d}s` }));
+        });
+        setTimeout(() => fx.querySelectorAll('.gf').forEach((n) => n.remove()), 1900);
+      };
       const flashEv = (t) => { evEl.textContent = t; evEl.classList.remove('flash'); void evEl.offsetWidth; evEl.classList.add('flash'); };
       let advance = 0;
 
       let i = 1, done = false, timer = null, awaiting = false, skip3d = false;
       // 3D 一騎討：雙方姓名、勢力色、城名
       const hex = (g) => (/^#([0-9a-f]{6})$/i.exec(color(g.faction)) || [])[1] || '';
-      const duelInfo = (a, b) => ({ a: a.name, b: b.name, ca: hex(a), cb: hex(b), place: r.city || '' });
+      const duelInfo = (a, b) => ({ a: a.name, b: b.name, ca: hex(a), cb: hex(b), place: cn(r.city) });
       // 親自出戰：玩家這一方是攻方 a 或守方 d；不能單挑或不能用 3D 時是 null
       const mySide = () => {
         if (!D3 || !live || live.round !== 0 || !live.canDuel || !D3.playable()) return null;
@@ -8245,7 +9527,10 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
             return;
           } else { skip3d = false; delay = playDuel(duelEl, f, duelTimers) + 300; }
         } else {
-          if (/volley/.test(f.kind || '')) {
+          if (/^gun/.test(f.kind || '')) {
+            SND.guns();
+            gunfire(f.kind === 'gun-d' ? UD : UA, f.kind === 'gun-d' ? UA : UD);
+          } else if (/volley/.test(f.kind || '')) {
             SND.volley();
             volley(f.kind === 'volley-d' ? -1 : 1);
           } else if (i % 2) SND.drum(); else SND.clash();

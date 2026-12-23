@@ -5894,7 +5894,7 @@ function svg(g, color, mode, t) {
     const pick = a => a[roll(a.length)];
     const old = t.age === 'old', young = t.age === 'young', broad = t.jaw === 'square' || t.fat;
     const hat = t.hat, uniform = ['cap','flight','field'].includes(hat), suit = hat === 'part', foreign = hat === 'brim';
-    const lady = hat === 'wave', tunic = suit && person.faction === 'ccp';
+    const hime = hat === 'hime', lady = hat === 'wave' || hime, tunic = suit && person.faction === 'ccp';
     const helm = ['plume','helmet','kabuto'].includes(hat);
     const rank = ['crown','emperor','wing'].includes(hat);
     const bronze = t.color || pick(['#704034','#304e60','#345c57','#6e2831','#6b533f','#3b4059','#714731','#4e3b50']);
@@ -5943,7 +5943,11 @@ function svg(g, color, mode, t) {
       path(`M${x} ${y}l${roll(9)+2} -4l-3 4Z`,'#ffdf90','none',0,.68);
     }
     if(flip) add('<g transform="translate(300 0) scale(-1 1)">');
-    if (lady) {
+    if (hime) {
+      // 垂髮：從頭頂直落到肩後
+      path('M70 120Q52 40 140 30Q232 28 226 120Q236 220 262 330L228 376H60Q34 300 58 214Q72 160 70 120Z',hair,ink,4);
+      line('M212 90Q214 210 240 350M224 130Q228 240 252 340',glint,3,.7);
+    } else if (lady) {
       path('M66 128C19 48 157 7 209 63C240 80 225 118 235 137C268 171 235 215 205 208L75 197Z',hair,ink,4);
     } else if (!uniform && !suit && !['qing','bald','hood','mage','eboshi'].includes(hat)) {
       path('M90 100Q42 180 88 233L43 286L211 278L264 251Q226 201 227 107Z',hair,ink,3);
@@ -5953,7 +5957,7 @@ function svg(g, color, mode, t) {
     path('M-12 386L-5 309Q0 266 81 244L103 212L185 191L210 224Q279 232 309 279V386Z',silk,ink,4);
     path('M99 186L93 243L121 288L199 228L187 143Z',low,ink,3);
     path('M97 224L121 249L172 200L145 255L120 280L91 246Z',mid);
-    if(lady || tunic || hat==='field' || hat==='qing'){
+    if((lady && !hime) || tunic || hat==='field' || hat==='qing'){
       const dress = hat==='qing';
       path('M80 204Q146 246 202 199L208 232Q281 244 307 303V381H-6V307Q5 269 74 238Z',silk,ink,3);
       path('M80 204Q146 246 202 199L207 230Q145 277 75 236Z',bronze,ink,3);
@@ -6064,7 +6068,9 @@ function svg(g, color, mode, t) {
           for(const [x,r] of [[98,17],[153,20]])add(`<circle cx="${x}" cy="144" r="${r}" stroke="${ink}" stroke-width="2.6" fill="${t.shades?metal:'#f9ecda'}" fill-opacity="${t.shades?1:.16}"/>`);
         }
       }
-      const beard = lady ? 'none' : t.beard;
+      // 覆面：以白布遮住口鼻（大谷吉繼）
+      if (t.mask) { path('M78 160Q118 172 200 148L192 196Q168 236 124 236Q92 226 80 190Z',t.cloth||'#efe8d8',ink,3); line('M84 178Q130 192 196 166M92 200Q130 214 184 190','#a4977f',2); }
+      const beard = lady || t.mask ? 'none' : t.beard;
       const full = beard==='full', flowing = beard==='long';
       if(full || flowing || beard==='goatee' || beard==='short') {
         const end = flowing ? 280 + roll(38) : full ? 254+roll(17) : beard==='goatee' ? 251 : 237;
@@ -6114,6 +6120,11 @@ function svg(g, color, mode, t) {
         line('M71 112Q78 90 97 91Q121 96 133 77M149 82Q180 103 196 90',glint,3);
         dot(201,182,6,gold);dot(200,184,4,'#fff9dc');
         dot(201,196,7,'#fffbde');
+      } else if(hat==='hime'){
+        // 中分長髮與兩側鬢髮、金色髮飾
+        path('M124 46Q66 50 66 128Q64 190 52 250L80 236Q88 180 82 140Q92 104 124 62Q176 70 196 122Q206 176 204 246L238 262Q222 190 220 126Q212 44 124 46Z',hair,ink,3);
+        line('M118 56Q80 72 76 122M134 58Q190 64 206 120M72 150Q72 200 64 236M212 140Q216 200 224 246',glint,2.6);
+        path('M186 58L214 40L222 58L240 60L222 76L200 78Z',gold,ink,2);dot(212,60,5,'#c8402c');line('M224 74Q232 92 228 112',gold,2.2);dot(228,115,4,'#fff0c0');
       } else if(hat==='eboshi'){
         // 烏帽子：漆黑、後傾的高帽，額前繫帶
         path('M70 112Q58 62 98 24Q128 -14 176 -6Q214 6 206 52L218 112Q140 78 70 112Z','#17151d',ink,3);

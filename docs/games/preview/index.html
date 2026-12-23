@@ -90,9 +90,9 @@
     { id: 'taiwan', name: '台灣 風雲', path: '../../taiwan/preview/', key: 'taiwan.auto.v1', cover: '../../taiwan/preview/scenes/luermen.jpg?v=f1d62b9d', era: '1626–1930',
       desc: '荷蘭與西班牙爭台、鄭成功渡海、施琅攻澎湖、林爽文起事、牡丹社事件、清法戰爭的滬尾之役、乙未年的台灣民主國、霧社事件，還有義賊廖添丁。開港通商、建鐵路電報，收集古蹟圖鑑。',
       scen: ['荷西爭台', '鄭成功攻台', '澎湖海戰', '林爽文事件', '牡丹社事件', '清法戰爭', '乙未戰爭', '霧社事件'] },
-    { id: 'sengoku', name: '日本戰國 上洛之路', path: '../../sengoku/preview/', key: 'sengoku.auto.v1', cover: '../../sengoku/preview/scenes/yoshimoto.jpg?v=6a38c76e', era: '1560–',
-      desc: '從桶狹間的暴雨開始：織田信長、武田信玄、上杉謙信、毛利元就、島津義弘……二十二家大名，誰能上洛、一統天下？',
-      scen: ['桶狹間'] },
+    { id: 'sengoku', name: '日本戰國 上洛之路', path: '../../sengoku/preview/', key: 'sengoku.auto.v1', cover: '../../sengoku/preview/scenes/yoshimoto.jpg?v=6a38c76e', era: '1560–1615',
+      desc: '從桶狹間的暴雨，到本能寺的烈火、關原的濃霧：織田信長、武田信玄、上杉謙信、伊達政宗、真田信繁……四個時代，誰能上洛、一統天下？',
+      scen: ['桶狹間', '信長包圍網', '本能寺之變', '關原'] },
   ];
   // 讀自動存檔（同一網域，各遊戲的存檔都讀得到）
   function saveInfo(key) {
@@ -104,7 +104,7 @@
     } catch (e) { return ''; }
   }
   // 版本號：每次發布改一下，網址不同就不會讀到瀏覽器裡的舊版快取
-  const VER = '0857e31a';
+  const VER = '3f13022b';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   document.getElementById('list').innerHTML = GAMES.map((g) => {
     const sv = saveInfo(g.key);
