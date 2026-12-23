@@ -2,7 +2,7 @@
 // 需要支援 WebGL 2 的 Chromium（無頭模式用 SwiftShader）。截圖存在 duel3d/test/shots/（不進版控）。
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
-const { chromium } = require('playwright');
+const { chromium, devices } = require('playwright');
 const repo = path.join(__dirname, '..', '..');
 const PAGE = process.argv[2] || '/duel3d/';
 const SHOTS = path.join(__dirname, 'shots');
@@ -294,6 +294,65 @@ async function test(name, fn) {
     const q = await B.evaluate(() => window.__duelMessages.map((m) => m.type));
     assert(q.includes('duel3d-quit'), '認輸沒有送出 duel3d-quit');
     await ctx.close();
+  });
+
+  await test('手機觸控（#45）：搖桿移動、鏡頭自動對準對手、各按鈕有作用、直式橫式按鈕不重疊、太慢時降低解析度', async () => {
+    for (const dev of ['iPhone 13', 'iPhone 13 landscape']) {
+      const ctx = await browser.newContext({ ...devices[dev], deviceScaleFactor: 1 });
+      const p = await ctx.newPage(); p.setDefaultTimeout(120000);
+      p.errors = []; p.on('pageerror', (e) => p.errors.push(e.message));
+      await p.goto(base + '?a=許褚&b=張繡&play=1&wa=102&wb=82');
+      await p.waitForSelector('#overlay:not([hidden]) #options button', { timeout: 60000 });
+      assert(!/滑鼠|空白鍵|按 E/.test(await p.innerText('#overlay')), '手機說明還在講鍵盤滑鼠');
+      await p.evaluate(() => { window.__noRender = true; });
+      await p.tap('#options button');
+      await p.waitForSelector('#touch:not([hidden])');
+      // 對手不動也不出手；體力加高避免打完
+      await p.evaluate(() => { s.boss.hp = s.boss.max = 1e6; s.p.hp = s.p.max = 1e6; s.boss.stun = 1e6; s.boss.x = 6; s.boss.z = -4; });
+      const box = async (c) => p.$eval(c, (e) => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, r: r.width / 2, l: r.left, t: r.top, R: r.right, B: r.bottom }; });
+      const names = ['.t-light', '.t-heavy', '.t-roll', '.t-ult', '.t-ride', '.t-pause'], pos = {};
+      for (const n of names) pos[n] = await box(n);
+      const vp = p.viewportSize();
+      for (const n of names) {
+        assert(pos[n].l >= 0 && pos[n].t >= 0 && pos[n].R <= vp.width && pos[n].B <= vp.height, `${dev}：${n} 超出畫面`);
+        for (const m of names) if (m !== n) assert(Math.hypot(pos[n].x - pos[m].x, pos[n].y - pos[m].y) >= pos[n].r + pos[m].r - 1, `${dev}：${n} 和 ${m} 重疊`);
+      }
+      // 真的多點觸控：左手搖桿往上推，右手同時按輕擊
+      const cdp = await ctx.newCDPSession(p);
+      const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y, id]) => ({ x, y, id })) });
+      const L = [90, vp.height - 120, 1], up = [90, vp.height - 190, 1];
+      const d0 = await p.evaluate(() => distance(s.p, s.boss));
+      await touch('touchStart', [L]);
+      await touch('touchMove', [up]);
+      await p.waitForFunction((d) => distance(s.p, s.boss) < d - 3, d0, { timeout: 20000 });
+      const aim = await p.evaluate(() => Math.abs(wrap(bearing(s.p, s.boss) - view.yaw)));
+      assert(aim < 0.6, `${dev}：鏡頭沒有對準對手（差 ${aim.toFixed(2)}）`);
+      await touch('touchStart', [up, [pos['.t-light'].x, pos['.t-light'].y, 2]]);
+      await p.waitForFunction(() => TOUCH.light && TOUCH.z > 0.9 && s.p.move, null, { timeout: 10000 });
+      await touch('touchEnd', []);
+      await p.waitForFunction(() => !TOUCH.light && !TOUCH.x && !TOUCH.z, null, { timeout: 5000 });
+      // 上下馬、閃避、重擊、絕技
+      await p.waitForFunction(() => !s.p.move && !s.mountCD);
+      await p.tap('.t-ride'); await p.waitForFunction(() => !s.p.mounted, null, { timeout: 8000 });
+      await p.waitForFunction(() => document.querySelector('.t-roll').textContent === '閃避');
+      await p.tap('.t-roll'); await p.waitForFunction(() => s.dodge > 0, null, { timeout: 8000 });
+      await p.waitForFunction(() => !s.dodge && !s.p.move);
+      await p.tap('.t-heavy'); await p.waitForFunction(() => s.p.move && s.p.move.type === 'heavy', null, { timeout: 8000 });
+      await p.waitForFunction(() => !s.p.move);
+      await p.evaluate(() => { s.rage = 100; });
+      await p.tap('.t-ult'); await p.waitForFunction(() => s.p.move && s.p.move.type === 'ult', null, { timeout: 8000 });
+      // 暫停會收起按鈕，繼續後再出現
+      await p.tap('.t-pause'); await p.waitForSelector('#touch', { state: 'hidden' });
+      assert(await p.isVisible('#options button:has-text("繼續單挑")'), '暫停選單沒有出現');
+      await p.tap('#options button:has-text("繼續單挑")'); await p.waitForSelector('#touch:not([hidden])');
+      // 太慢時降低解析度（不低於一半）
+      const q = await p.evaluate(() => { const w = canvas.width; for (let i = 0; i < 600; i++) touchTick(0.05, 0.05); return { w, now: canvas.width, q: TOUCH.q }; });
+      assert(q.now < q.w && q.q === 0.5, '沒有降低解析度：' + JSON.stringify(q));
+      await p.evaluate(() => { TOUCH.q = resize.q = 1; resize(); s.boss.x = s.p.x + 1; s.boss.z = s.p.z - 5; });
+      await snap(p, dev.includes('land') ? '21-手機橫式' : '20-手機直式');
+      assert(!p.errors.length, p.errors.join('\n'));
+      await ctx.close();
+    }
   });
 
   await browser.close(); srv.close();

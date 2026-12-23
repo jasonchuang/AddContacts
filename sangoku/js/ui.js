@@ -2135,13 +2135,18 @@
     return fetch(base + 'duel.js', { method: 'HEAD' }).then((r) => (duel3dOk = r.ok)).catch(() => (duel3dOk = false));
   }
   const duel3dOn = () => store(DUEL3D_KEY) !== '0';
-  const duel3dUsable = () => duel3dOk && duel3dOn() && !document.body.classList.contains('mobile');
+  // 手機：直式版面，或只有手指可用的裝置（橫拿手機時版面和桌機相同）
+  const onPhone = () => document.body.classList.contains('mobile') || matchMedia('(hover: none) and (pointer: coarse)').matches;
+  // 親自出戰：手機也可以（觸控操作，#45）；觀戰只在桌機用 3D，手機用平面演出（省流量、不用等載入）
+  const duel3dPlayable = () => duel3dOk && duel3dOn();
+  const duel3dUsable = () => duel3dOk && duel3dOn() && !onPhone();
   // 開啟 3D 一騎討場（全畫面 iframe）。回傳 Promise：
   //   { ok: true, result }：演完或打完（result＝duel3d-result，可能沒有）
   //   { ok: true, quit: true }：玩家中途離開或按「跳過／交給電腦」
   //   { ok: false }：載入失敗或逾時
   // play＝true 時是親自出戰：Esc 等按鍵交給 3D 場景，不會直接關掉
   function openDuel3D(params, setKey, play) {
+    if (onPhone()) params.set('touch', '1');
     return new Promise((resolve) => {
       const frame = h('iframe', { class: 'duel3d-frame', src: duel3dBase() + '?' + params, allow: 'autoplay; fullscreen', title: play ? '3D 親自出戰' : '3D 觀戰' });
       const wait = h('div', { class: 'duel3d-wait' }, `3D ${play ? '一騎討' : '觀戰'}載入中……　${params.get('a')} 對 ${params.get('b')}`);
@@ -2156,11 +2161,11 @@
         resolve(r);
       };
       const skip = h('button', { class: 'duel3d-skip', onclick: (e) => { e.stopPropagation(); end(result ? { ok: true, result } : { ok: true, quit: true }); } }, play ? '交給電腦決定 ▶▶' : '跳過 ▶▶');
-      const wrap = h('div', { class: 'duel3d' }, wait, frame, skip);
+      const wrap = h('div', { class: 'duel3d' + (play && onPhone() ? ' phone' : '') }, wait, frame, skip);
       const onMsg = (e) => {
         if (e.source !== frame.contentWindow) return;
         const m = e.data || {};
-        if (m.type === 'duel3d-ready') { ready = true; clearTimeout(timer); wait.remove(); frame.focus(); }
+        if (m.type === 'duel3d-ready') { ready = true; clearTimeout(timer); wait.remove(); wrap.classList.add('ready'); frame.focus(); }
         else if (m.type === 'duel3d-result') { result = m; skip.textContent = '返回戰場 ▶'; }
         else if (m.type === 'duel3d-close') end({ ok: true, result });
         else if (m.type === 'duel3d-quit') end({ ok: true, quit: true });
@@ -2343,15 +2348,15 @@
       const ffBtn = h('button', { class: 'btn-ff', onclick: (e) => { e.stopPropagation(); if (done) close(); else finish(); } }, '快轉 ▶▶');
       const ffHint = h('span', { class: 'dim' }, 'Esc：快轉　');
       // 3D 觀戰開關（可以用 3D 時才出現；記在瀏覽器裡）
-      const d3Btn = duel3dOk && !document.body.classList.contains('mobile') ? h('button', {
+      const d3Btn = duel3dOk ? h('button', {
         class: 'btn-3d', title: '單挑時用 3D 場景演出（烽火三國）',
-        onclick: (e) => { e.stopPropagation(); store(DUEL3D_KEY, duel3dOn() ? '0' : '1'); d3Btn.textContent = d3Label(); },
+        onclick: (e) => { e.stopPropagation(); store(DUEL3D_KEY, duel3dOn() ? '0' : '1'); d3Btn.textContent = d3Label(); if (awaiting) showOrders(true); },
       }) : null;
       const d3Label = () => `3D 單挑：${duel3dOn() ? '開' : '關'}`;
       if (d3Btn) d3Btn.textContent = d3Label();
       const roundLabel = h('span', { class: 'round-label' }, '整軍');
       const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${r.city || ''}攻防戰`, roundLabel), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl, duelEl,
-        h('div', { class: 'info bskip' }, ...(d3Btn ? [d3Btn] : []), ffHint, ffBtn));
+        h('div', { class: 'info bskip' }, ...(d3Btn && !onPhone() ? [d3Btn] : []), ffHint, ffBtn));
       const shade = h('div', { class: 'shade' });
       $('layer').append(shade, box);
       // 點戰場不會快轉（容易誤觸）；快轉只能按「快轉」或 Esc
@@ -2447,7 +2452,7 @@
       let i = 1, done = false, timer = null, awaiting = false, offer = null, skip3d = false;
       // 親自出戰（3D）：玩家這一方的猛將（攻方 a／守方 d）；不能單挑或不能用 3D 時是 null
       const mySide = () => {
-        if (!live || live.round !== 0 || !live.canDuel || !duel3dUsable()) return null;
+        if (!live || live.round !== 0 || !live.canDuel || !duel3dPlayable()) return null;
         return live.ahero.faction === S.player ? 'a' : live.dhero.faction === S.player ? 'd' : null;
       };
       // 自己在 3D 單挑；打出的勝負算進戰局，中途離開或載入失敗就交給電腦決定
@@ -2483,12 +2488,13 @@
         }
         timer = setTimeout(step, 150);
       };
-      const showOrders = () => {
+      // redraw：只重畫按鈕（切換 3D 開關時），良機不重新擲骰
+      const showOrders = (redraw) => {
         awaiting = true;
         roundLabel.textContent = '第 ' + (live.round + 1) + ' 回合';
         const opts = ['normal', 'assault', 'hold', 'scheme', ...(live.round === 0 && live.canDuel ? ['duel'] : []), 'retreat'];
         // 良機：這一段若出現火攻或伏兵的機會，多一個醒目的按鈕（不用就錯過了）
-        offer = E.battleOffer(S, live);
+        if (!redraw) offer = E.battleOffer(S, live);
         const offerBtn = offer ? h('button', {
           class: 'obtn o-chance o-' + offer.type, title: E.ORDERS[offer.type].desc,
           onclick: (e) => { e.stopPropagation(); runPhase(offer.type); },
@@ -2511,6 +2517,8 @@
               class: 'obtn o-duel-auto', title: '照一般單挑由電腦決定勝負並演出',
               onclick: (e) => { e.stopPropagation(); runPhase('duel'); },
             }, h('b', {}, h('kbd', {}, 8), '單挑交給電腦'), h('small', {}, '不親自操作，看武將自己打'))] : [])),
+          // 手機標題列放不下，3D 開關放在指令下面
+          ...(d3Btn && onPhone() && live.round === 0 && live.canDuel ? [h('div', { class: 'o3d' }, d3Btn)] : []),
           h('button', { class: 'oauto', onclick: (e) => { e.stopPropagation(); finish(); } }, '快轉 ▶▶（交給部將自動打完）'));
         orderBar.classList.remove('hidden');
         box.scrollTop = 0;

@@ -208,7 +208,7 @@
         const list = TK.SCENARIOS || [TK.SCENARIO];
         K.menuWin('建立房間：選擇劇本', list.map((sc) => ({ label: `${sc.year} ${sc.title}`, hint: sc.tag || '', act: () => createRoom('game', sc.id) })), null, { center: true, width: 560, shade: true });
       } },
-      { label: '建立單挑房間', hint: '兩人 3D 一騎討（桌機）', act: () => createRoom('duel', null) },
+      { label: '建立單挑房間', hint: '兩人 3D 一騎討（電腦、手機都可以）', act: () => createRoom('duel', null) },
       { label: '輸入房號加入', act: async () => { const c = await ask('加入房間', '輸入 6 碼房號', ''); if (c) joinRoom(c.toUpperCase().replace(/\s/g, '')); } },
     ];
     if (last) items.push({ label: `回到房間 ${last}`, hint: '斷線或重新整理後回來', act: () => joinRoom(last) });
@@ -545,7 +545,7 @@
     if (Net.mode() === 'local') q.set('net', 'local'); // 3D 場用同一種連線模式
     K.closeAll();
     K.duel3dCheck().then((ok) => {
-      if (!ok) { K.toast('這台裝置不能使用 3D 單挑（需要桌機與 WebGL 2）'); return; }
+      if (!ok) { K.toast('這台裝置不能使用 3D 單挑（瀏覽器不支援 WebGL 2）'); return; }
       return K.openDuel3D(q, true);
     }).then((r) => {
       if (!room) return;

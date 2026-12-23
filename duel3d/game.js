@@ -134,6 +134,7 @@ function dialog(title,text,options,how=false){
 function home(){$('chapters').hidden=true;mode='home';stop();$('home').hidden=false;$('overlay').hidden=true;select()}
 $('help').onclick=()=>{mode='help';dialog('操作指南','',[['返回',home]],true)};
 function lock(){
+ if(TOUCH.on)return; // 觸控沒有滑鼠可鎖
  try{canvas.requestPointerLock?.()?.catch(()=>{})}catch{}
 }
 function savePhoto(){
@@ -169,7 +170,7 @@ function start(){
    if(!r)r=createRenderer(canvas);
 
    s=duelBattle(DUEL);fx.length=0; // 一騎討場：只留兩位武將
-   Object.assign(view,{yaw:0,pitch:s.depot?.39:s.flood?.29:.205,zoom:s.depot?7.6:s.flood?6.9:5.95});
+   Object.assign(view,{yaw:0,pitch:s.depot?.39:s.flood?.29:.205,zoom:TOUCH.on?TOUCH_TUNING.zoom:s.depot?7.6:s.flood?6.9:5.95});
    if(DUEL.online){view.yaw=s.p.yaw;s.message='開戰！';s.notice=1.4}scene=battlefield(r,s);effects=combatFX(r,s);
    $('home').hidden=true;resume();beep(160,43,.74,.2);
    if(DUEL.watch)duelPost({type:'duel3d-ready'});
@@ -257,7 +258,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&!DUEL.watc
 function drawScene(camera){
  scene();
  const cs=cos(camera.yaw),sn=sin(camera.yaw);
- const sideLimit=innerWidth/innerHeight/1.82;
+ const sideLimit=innerWidth/innerHeight/lens();
  const range=camera.zoom+(camera.center==null?s.p.ride*1.81:0);
  const detailBudget=s.scale===1000?26:40;
  const nearby=[];
@@ -284,7 +285,8 @@ function drawScene(camera){
  effects.paint(camera);r.render(s,camera);
 }
 function loop(now){
- const dt=min(.09,(now-last)/1000);last=now;
+ const raw=(now-last)/1000,dt=min(.09,raw);last=now;
+ touchTick(dt,raw);
  if(mode==='photo'){
    ctx.clearRect(0,0,innerWidth,innerHeight);
    drawScene(photoView);
@@ -292,10 +294,10 @@ function loop(now){
  // 線上對戰暫停時遊戲照跑（只是不接受操作）
  const onlinePaused=DUEL.online&&mode==='paused'&&s&&!s.win&&!s.lost;
  if(mode==='play'||onlinePaused){
-   const held=k=>Number(!onlinePaused&&keys.has(k)),x=held('KeyD')-held('KeyA'),z=held('KeyW')-held('KeyS');
+   const held=k=>Number(!onlinePaused&&keys.has(k)),x=held('KeyD')-held('KeyA')+(onlinePaused?0:TOUCH.x),z=held('KeyW')-held('KeyS')+(onlinePaused?0:TOUCH.z);
    view.yaw+=(held('ArrowRight')-held('ArrowLeft'))*dt*2.8;
    if(onlinePaused){action='';mouse=false}
-   const input=s.script?duelDirect(s,dt):{action,follow:held('KeyG'),light:mouse||held('KeyJ'),dir:view.yaw+atan2(x,z),mag:hypot(x,z)};
+   const input=s.script?duelDirect(s,dt):{action,follow:held('KeyG'),light:mouse||TOUCH.light||held('KeyJ'),dir:view.yaw+atan2(x,z),mag:hypot(x,z)};
    action='';
    for(let remain=dt;remain>0;remain-=1/90){s.tick(min(1/90,remain),input);input.action=''}
    if(DUEL.online)duelOnlineTick(s);
@@ -307,6 +309,7 @@ function loop(now){
  requestAnimationFrame(loop);
 }
 Promise.all([$('earth').decode(),$('sky').decode(),$('brocade').decode(),$('materials').decode(),$('faces').decode(),$('lords').decode(),$('river').decode()]).then(()=>{$('start').disabled=false;duelIntro()}).catch(()=>{ $('record').textContent='材質載入失敗，請重新開啟離線版';duelPost({type:'duel3d-error',message:'材質載入失敗'}); });
+touchInit();
 requestAnimationFrame(loop);
 
 // ---------- 一騎討場 ----------
@@ -317,14 +320,14 @@ function duelIntro(){
  if(DUEL.watch){start();return} // 觀戰：直接開演（成功後送出 duel3d-ready）
  if(DUEL.online){
    // 線上對戰：報到後等對手，兩邊都到了自動開戰
-   dialog(DUEL.a+'　對　'+DUEL.b,'線上對戰　第 '+DUEL.round+' 場\n等待對手進場……（對手是另一位玩家，不會暫停）\n滑鼠左鍵輕擊、右鍵重擊、空白鍵閃避、Q 絕技、E 上下馬。',[['離開',duelQuit]],true);
+   dialog(DUEL.a+'　對　'+DUEL.b,'線上對戰　第 '+DUEL.round+' 場\n等待對手進場……（對手是另一位玩家，不會暫停）'+(TOUCH.on?'':'\n滑鼠左鍵輕擊、右鍵重擊、空白鍵閃避、Q 絕技、E 上下馬。'),[['離開',duelQuit]],true);
    duelPost({type:'duel3d-ready'});
    $('subtitle').textContent='線上一騎討　◇　'+stages[stage][0];
    duelOnlineJoin(()=>{start()}).catch(e=>{mode='error';duelPost({type:'duel3d-error',message:e.message});dialog('無法連線',e.message,[['返回',duelQuit]])});
    return;
  }
- const tip=DUEL.play?'對手會連擊、重擊、衝鋒與閃避，看到紅圈轉金時按空白鍵閃避，再按右鍵反擊。':'';
- dialog(DUEL.a+'　對　'+DUEL.b,'一騎討：擊倒對方武將即勝。'+(DUEL.ride?'騎馬出陣，按 E 可下馬步戰。':'步行出陣，按 E 可上馬。')+tip,[['開　戰',start]],true);
+ const tip=TOUCH.on?'':DUEL.play?'對手會連擊、重擊、衝鋒與閃避，看到紅圈轉金時按空白鍵閃避，再按右鍵反擊。':'';
+ dialog(DUEL.a+'　對　'+DUEL.b,'一騎討：擊倒對方武將即勝。'+(TOUCH.on?'':DUEL.ride?'騎馬出陣，按 E 可下馬步戰。':'步行出陣，按 E 可上馬。')+tip,[['開　戰',start]],true);
  duelPost({type:'duel3d-ready'});
  $('subtitle').textContent='一騎討　◇　'+stages[stage][0];
 }

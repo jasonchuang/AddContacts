@@ -7,6 +7,7 @@
 // 觀戰模式：watch＝三國算好的每回合結果（例：a23.d0.a41!，a／d 出手方、數字傷害、! 會心），w＝勝方 a／d。
 // 觀戰時玩家不操作，雙方照劇本輪流出手，體力以 100 為滿（與三國相同），演完自動送出 duel3d-close。
 // 親自出戰：wa／wb＝雙方武力（三國的數值），對手強弱依武力差換算；對手用單挑專用 AI（連擊、重擊、衝鋒、閃避、絕技）。
+// 觸控：touch＝1 顯示虛擬搖桿與按鈕（手機自動開啟，見 touch.js）、0 關閉。
 // 線上對戰：online＝房號、side＝a／b、round＝第幾場。兩位玩家各自操作，透過 TK.Net（三國的連線模組）同步。
 
 // 手感數值（一騎討專用）
@@ -63,6 +64,8 @@ const DUEL=(()=>{
  const war=(k)=>{const n=Number(q.get(k));return n>0?Math.min(120,n):DUEL_TUNING.war};
  return {a,b,ride:q.get('ride')!=='0',field,embedded:window.parent!==window,watch,winner:q.get('w')==='d'?'d':'a',
    wa:war('wa'),wb:war('wb'),play:q.get('play')==='1'||!!q.get('online'),
+   // 觸控：外層（三國手機版）指定，或裝置只有手指可用
+   touch:q.get('touch')==='1'||q.get('touch')!=='0'&&matchMedia('(hover:none) and (pointer:coarse)').matches,
    online:q.get('online')||null,side:q.get('side')==='b'?'b':'a',round:q.get('round')||'1'};
 })();
 

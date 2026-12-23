@@ -148,3 +148,33 @@ main{top:1%;width:min(39vw,60vh)}
 #chapters button{white-space:nowrap}
 @media(max-width:650px){#chapters button{font-size:13px}}
 @media(max-height:730px){#chapters{margin:12px 0;gap:6px}#chapters button{padding:9px 0}#chapterStory{padding:12px 6px}}
+
+/* ---------- 手機觸控（touch.js，#45） ---------- */
+body.touch{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:none}
+#touch{position:fixed;inset:0;z-index:4;touch-action:none}
+#touch[hidden]{display:none}
+.t-look,.t-zone{position:absolute;top:0;bottom:0;touch-action:none}
+.t-zone{left:0;width:48%}
+.t-look{right:0;width:52%}
+/* 搖桿：沒按時淡淡停在左下角，按下就移到手指的位置 */
+.t-stick{position:absolute;left:92px;top:calc(100% - 104px);width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:2px solid #ffe3a855;background:#0b181f55;opacity:.7;pointer-events:none}
+.t-stick.on{opacity:1;border-color:#ffe3a8cc}
+.t-knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#ffe3a8b8;box-shadow:0 2px 8px #0008}
+.t-btn{position:absolute;display:grid;place-items:center;border-radius:50%;border:2px solid #ffe3a899;background:#12242dcc;color:#fff1cf;font:bold 17px var(--kai);letter-spacing:.04em;touch-action:none;padding:0;transition:transform .08s,background .08s}
+.t-btn.on{transform:scale(.92);background:#a8432bdd}
+.t-light{width:88px;height:88px;right:18px;bottom:24px;font-size:21px;background:#7d2f20cc}
+.t-heavy{width:70px;height:70px;right:116px;bottom:18px;font-size:18px}
+.t-roll{width:66px;height:66px;right:100px;bottom:98px}
+.t-ult{width:66px;height:66px;right:22px;bottom:124px;background:linear-gradient(0deg,#c98a2bdd var(--rage,0%),#12242dcc var(--rage,0%));color:#fff1cfaa}
+.t-ult.ready{color:#fff;border-color:#ffe08a;box-shadow:0 0 18px #ffc74fcc}
+.t-roll.wait{opacity:.5}
+.t-ride{width:48px;height:48px;right:178px;bottom:86px;font-size:14px}
+.t-pause{width:40px;height:40px;right:10px;top:54px;font:bold 14px system-ui}
+body.touch article{padding:18px 20px}
+body.touch h1{font-size:30px;margin:.2em auto .3em}
+body.touch #how{font-size:15px;line-height:1.7;text-align:left}
+body.touch #how b{color:var(--gold)}
+body.touch #bodytext{font-size:15px;line-height:1.7}
+body.touch #subtitle{font-size:13px;letter-spacing:.16em}
+body.touch #options{margin-top:14px;flex-wrap:wrap}
+body.touch #options button{min-height:46px;padding:.5em 1.5em;font-size:18px}

@@ -1181,3 +1181,8 @@ body:not(.mobile) .officer-strip { grid-template-columns: repeat(5, minmax(0, 1f
 body.mobile #status .tb:not(.endturn) { display: none; }
 body.mobile #status .resources { gap: 14px; }
 body.mobile #status .res { font-size: 14px; }
+
+/* 手機親自單挑：場景開好後收起「交給電腦決定」（會擋到攻擊按鈕）；場內的暫停選單可以離開 */
+body .duel3d.phone.ready .duel3d-skip { display: none; }
+.orders .o3d { text-align: center; margin: 8px 0; }
+.orders .o3d .btn-3d { margin: 0; padding: 8px 18px; font-size: 15px; }

@@ -323,6 +323,8 @@ test('獻寶：外交同盟時可以附上寶物，成功率提高；成功後�
   await p.locator('#layer .win').last().locator('table tr:has(td)').first().click();
   await p.waitForSelector('#layer li:has-text("獻上的盧")');
   await shot(p, '25-獻寶');
+  // 成功率上限 85%：先挑一個下一次擲骰很小的亂數種子，測試才不會偶爾失敗
+  await p.evaluate(() => { const S = TK.UI.state(), t = { seed: 1 }; for (let i = 1; i < 999; i++) { t.seed = i; if (TK.Engine.rand(t) < 0.1) { S.seed = i; break; } } });
   await p.click('#layer li:has-text("獻上的盧")');
   await p.waitForTimeout(400);
   const r = await p.evaluate((t) => { const S = TK.UI.state(); const f = Object.values(S.factions).find((x) => x.name === t);
@@ -997,6 +999,53 @@ test('帳號（#37）：登入後雲端存檔可在另一個分頁讀回；統�
   await q.waitForSelector('.mp-board tr.me');
   await shot(q, '36-排行榜');
   assert(!p.errors.length && !q.errors.length, p.errors.concat(q.errors).join('\n'));
+  await ctx.close();
+});
+
+test('手機單挑（#45）：手機按「單挑」也進 3D 親自操作（帶觸控參數）；場景開好後不擋按鈕；「交給電腦」用平面演出', async (b, base) => {
+  const { ctx, p } = await open(b, base, true);
+  await ctx.addInitScript(() => { window.__duel3dForce = true; });
+  const asked = [];
+  await ctx.route('**/duel3d/**', (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith('duel.js')) return route.fulfill({ status: 200, contentType: 'text/javascript', body: '' });
+    asked.push(url.searchParams);
+    return route.fulfill({ status: 200, contentType: 'text/html', body: "<!doctype html><meta charset=\"utf-8\"><body>替身<script>parent.postMessage({type:'duel3d-ready'},'*');window.finish=()=>{parent.postMessage({type:'duel3d-result',winner:'a'},'*');parent.postMessage({type:'duel3d-close'},'*')}</script>" });
+  });
+  const battle = async () => {
+    await p.reload();
+    await p.waitForSelector('.title-menu li');
+    await ui.setup(p, '曹操軍', '歷史劇本', '宛城之戰');
+    for (let i = 0; i < 80; i++) {
+      if (await p.$('#cmd-win li:has-text("開墾"):not(.off)') && !(await p.$('.scene'))) break;
+      await p.keyboard.press('Enter');
+      await p.waitForTimeout(150);
+    }
+    await p.evaluate(() => { const S = TK.UI.state(); S.relations = {}; TK.Diplomacy.setState(S, 'cao', 'zhangxiu', 'war'); TK.UI.render(); });
+    p.evaluate(() => { TK.UI.testBattle('許昌', '宛', ['曹操', '許褚'], 15600); });
+    await p.waitForSelector('.orders:not(.hidden)', { timeout: 15000 });
+  };
+  await battle();
+  // 3D 開關：關掉後指令列馬上改回一般單挑，再打開又變回 3D
+  await p.tap('.orders .btn-3d');
+  assert(await p.$('.obtn.o-duel') && !(await p.$('.obtn.o-duel3d')), '關掉 3D 後單挑按鈕沒有更新');
+  await p.tap('.orders .btn-3d');
+  await shot(p, '45-手機單挑按鈕');
+  await p.tap('.obtn.o-duel.o-duel3d');
+  await p.waitForSelector('.duel3d.phone.ready iframe', { timeout: 8000 });
+  assert(await p.isHidden('.duel3d-skip'), '「交給電腦決定」擋在 3D 場上');
+  const q = asked[0];
+  assert(q.get('touch') === '1' && q.get('play') === '1', '沒有帶觸控參數：' + q);
+  await p.frames().find((f) => f.url().includes('duel3d')).evaluate(() => window.finish());
+  await p.waitForSelector('.duel3d', { state: 'detached', timeout: 8000 });
+  await p.waitForFunction((me) => document.querySelector('.win.battle').innerText.includes(me + '勝'), q.get('a'), { timeout: 8000 });
+  // 交給電腦：手機用平面演出，不開 3D
+  asked.length = 0;
+  await battle();
+  await p.tap('.obtn.o-duel-auto');
+  await p.waitForSelector('.duel:not(.hidden)', { timeout: 8000 });
+  assert(!asked.length, '手機觀戰不該載入 3D');
+  assert(!p.errors.length, p.errors.join('\n'));
   await ctx.close();
 });
 
