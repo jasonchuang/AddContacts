@@ -141,6 +141,14 @@
   }
   // ---- 對外介面 ----
   let backend = null, pending = null, me = null;
+  // 記住登入：線上模式記在瀏覽器（關掉再開不用重新登入）；本機測試模式只記在這個分頁（每個分頁是不同玩家）
+  function remember() {
+    try {
+      const v = JSON.stringify(Object.assign({}, me, { fresh: undefined }));
+      sessionStorage.setItem('tknet.me', v);
+      if (backend && backend.kind === 'firebase') localStorage.setItem('tknet.me', v);
+    } catch (e) { /* 無法儲存就每次重新登入 */ }
+  }
   const Net = {
     // 後端：有 Firebase 設定就用 Firebase，否則本機測試模式
     ready() {
@@ -163,34 +171,44 @@
           ? await b.auth.signInWithPopup(new b.fb.auth.GoogleAuthProvider())
           : await b.auth.signInAnonymously();
         const u = cred.user;
-        me = { uid: u.uid, name: name || u.displayName || '訪客' + u.uid.slice(0, 4), kind: kind === 'google' ? 'google' : 'guest' };
+        // 用過的暱稱優先；第一次登入（fresh）由畫面請使用者取暱稱，預設不用 Google 的真實姓名
+        const nick = await b.get(`users/${u.uid}/name`);
+        me = { uid: u.uid, name: name || nick || '玩家' + u.uid.slice(0, 4), kind: kind === 'google' ? 'google' : 'guest', fresh: !nick };
       } else {
         const nm = (name || '').trim() || '訪客' + Math.floor(1000 + Math.random() * 9000);
         me = { uid: 'L' + hash(nm), name: nm, kind: 'local' };
       }
       await b.update('users/' + me.uid, { name: me.name, seen: Date.now() });
-      try { sessionStorage.setItem('tknet.me', JSON.stringify(me)); } catch (e) { /* 無法儲存就每次重新登入 */ }
+      remember();
+      return me;
+    },
+    // 改暱稱
+    async rename(name) {
+      const b = await Net.ready();
+      await b.update('users/' + me.uid, { name });
+      me = Object.assign({}, me, { name, fresh: false });
+      remember();
       return me;
     },
     // 重新整理後恢復登入（Firebase 會記住登入；本機測試模式記在這個分頁）
     async resume() {
       if (me) return me;
       let saved = null;
-      try { saved = JSON.parse(sessionStorage.getItem('tknet.me') || 'null'); } catch (e) { saved = null; }
+      try { saved = JSON.parse(sessionStorage.getItem('tknet.me') || (useFirebase() && localStorage.getItem('tknet.me')) || 'null'); } catch (e) { saved = null; }
       if (!saved) return null;
       const b = await Net.ready();
       if (b.kind === 'firebase') {
         const u = await new Promise((ok) => { const off = b.auth.onAuthStateChanged((x) => { off(); ok(x); }); });
         if (!u || u.uid !== saved.uid) return null;
       }
-      me = saved;
+      me = Object.assign({}, saved, { fresh: false });
       return me;
     },
     async signOut() {
       const b = await Net.ready();
       if (b.kind === 'firebase') await b.auth.signOut();
       me = null;
-      try { sessionStorage.removeItem('tknet.me'); } catch (e) { /* 忽略 */ }
+      try { sessionStorage.removeItem('tknet.me'); localStorage.removeItem('tknet.me'); } catch (e) { /* 忽略 */ }
     },
     get: (p) => Net.ready().then((b) => b.get(p)),
     set: (p, v) => Net.ready().then((b) => b.set(p, v)),
