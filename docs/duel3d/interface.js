@@ -3,7 +3,9 @@ const $=id=>document.getElementById(id);
 const hud=$('hud'),ctx=hud.getContext('2d'),canvas=$('field');
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function resize(){
- const scale=min(1.75,devicePixelRatio),q=min(scale,1920/innerWidth,1200/innerHeight);
+ const touch=typeof DUEL!=='undefined'&&DUEL.touch,scale=min(1.75,devicePixelRatio);
+ // 手機：解析度上限較低，太慢時再降（touch.js 的 TOUCH.q）
+ const q=min(touch?min(1.4,scale)*(resize.q||1):scale,1920/innerWidth,1200/innerHeight);
  canvas.width=innerWidth*q;canvas.height=innerHeight*q;
  hud.width=innerWidth*scale;hud.height=innerHeight*scale;
  ctx.setTransform(scale,0,0,scale,0,0);
@@ -75,6 +77,7 @@ function drawHUD(s,r,view,dt,overview){
    if(point)label(a.damage,point[0],point[1]-28*f,22*unit,gold);
    g.restore();
  }
+ if(TOUCH.on){touchHUD(s,label,bar,w,h);return} // 手機：簡化的戰況顯示
  g.save();g.scale(unit,unit);
  let W=w/unit,H=h/unit;
  function strip(y,height){

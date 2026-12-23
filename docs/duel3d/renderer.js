@@ -137,6 +137,8 @@ function shapes(){
  }
  return meshes;
 }
+// 鏡頭焦距：直式手機畫面窄，放寬視野才看得到左右
+function lens(){const a=innerWidth/innerHeight;return a<1?1.82*Math.max(.62,a):1.82}
 function createRenderer(canvas){
  const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:false});
  if(!gl)throw Error('請啟用硬體加速，並以支援 WebGL 2 的瀏覽器開啟。');
@@ -626,7 +628,7 @@ function createRenderer(canvas){
      eye=vec(cam,0,-.025,radius);
      for(let i=0;i<3;i++)eye[i]+=p.headPos[i];
    }else{eye[0]+=p.x;eye[1]+=view.center??(1.08+ride*.54);eye[2]+=p.z}
-   const focal=1.82;
+   const focal=lens();
    proj=[focal*canvas.height/canvas.width,focal];
    const runs=fixed.concat(pack([queue,transparent],buf,gl.STREAM_DRAW));
    function pass(program){
