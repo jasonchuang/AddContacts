@@ -76,6 +76,12 @@
     const off = render.off || (render.off = document.createElement('canvas'));
     off.width = canvas.width; off.height = canvas.height;
     const o = off.getContext('2d');
+    const terr = render.terr || (render.terr = document.createElement('canvas'));
+    const terrKey = JSON.stringify([view.W, view.H, view.ox, view.oy, view.s, state.roads, cities.map((c) => [c.id, c.x, c.y, c.owner && color(c.owner)])]);
+    if (render.terrKey !== terrKey) {
+      render.terrKey = terrKey;
+      terr.width = canvas.width; terr.height = canvas.height;
+      const ctx = terr.getContext('2d');
     for (const fid of owners) {
       const col = color(fid);
       o.clearRect(0, 0, off.width, off.height);
@@ -97,6 +103,8 @@
       ctx.drawImage(off, 0, 0);
       ctx.restore();
     }
+    }
+    ctx.drawImage(terr, 0, 0);
 
     // 河流
     for (const rv of RIVERS) {
