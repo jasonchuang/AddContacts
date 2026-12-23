@@ -10,10 +10,10 @@
 自動擋下（不會匯入）：
   - 名字不在任何劇本的武將名單裡
   - 素材包標示為 placeholder／需重畫（mapping 的 status、quality，或 README 寫明）
-  - 圖片底部有燒進去的名字標籤（常見於從別張概念圖裁出來、名字對不上的圖）
   - 與已匯入的圖完全相同
   - 遊戲裡已經有立繪（除非用 --replace 指定）
 只提醒、需要人看的：
+  - 圖片底部疑似有燒進去的名字標籤
   - 與其他武將的臉很像（可能撞臉，或圖跟名字配錯）
   - 素材包標示為 draft／需檢查
 
@@ -62,7 +62,15 @@ def unpack(src, tmp):
             # 只解出檔案本身，不照 zip 裡的路徑（避免 ../ 之類的路徑寫到外面）
             if m.endswith('/'):
                 continue
-            target = os.path.join(d, os.path.dirname(m).replace('..', '_'), os.path.basename(m))
+            fixed = m
+            try:  # macOS 等工具壓的 zip 沒標明 UTF-8，中文檔名會變亂碼，還原回來
+                if not z.getinfo(m).flag_bits & 0x800:
+                    fixed = m.encode('cp437').decode('utf-8')
+            except UnicodeError:
+                pass
+            if fixed.startswith('__MACOSX') or os.path.basename(fixed).startswith('.'):
+                continue
+            target = os.path.join(d, os.path.dirname(fixed).replace('..', '_'), os.path.basename(fixed))
             os.makedirs(os.path.dirname(target), exist_ok=True)
             with z.open(m) as f, open(target, 'wb') as o:
                 shutil.copyfileobj(f, o)
@@ -92,6 +100,12 @@ def entries(folder, label):
             elif DRAFT_WORDS.search(note) or DRAFT_WORDS.search(bundle_text):
                 flags.append('draft')
             out.append({'name': c['name_zh'], 'path': path, 'flags': flags, 'source': label})
+    if not maps:  # 沒有 mapping.json：檔名就是人名（織田信長.png）
+        for dp, _, fs in os.walk(folder):
+            for f in sorted(fs):
+                stem, ext = os.path.splitext(f)
+                if ext.lower() in ('.png', '.jpg', '.jpeg', '.webp') and not f.startswith('.'):
+                    out.append({'name': stem.strip(), 'path': os.path.join(dp, f), 'flags': [], 'source': label})
     return out
 
 
@@ -182,10 +196,10 @@ def main():
             verdict, why = 'reject', '人工排除'
         elif 'placeholder' in it['flags']:
             verdict, why = 'reject', '標示待重畫'
-        elif has_label(it['path']):
-            verdict, why = 'reject', '圖上有名字標籤'
         elif n in existing and n not in replace:
             verdict, why = 'reject', '已有立繪'
+        elif has_label(it['path']):  # 白頭巾配深色盔甲（上杉謙信、大谷吉繼）也會中，所以只提醒
+            verdict, why = 'warn', '底部可能有名字標籤'
         elif 'draft' in it['flags']:
             verdict, why = 'warn', '草稿'
         it['verdict'], it['why'] = verdict, why

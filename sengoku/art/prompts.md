@@ -1,7 +1,7 @@
 # 頭像提示詞（日本戰國）
 
-目前 99 位武將都用程式繪製的向量肖像（發行分支的 `games/portraits.cjs` 與 `games/art/looks.json`），不需要另外準備圖。
-之後若要換成插畫，請照下面的規格生圖，再用 `tools/import_portraits.py` 匯入。
+目前 164 位武將都用程式繪製的向量肖像（發行分支的 `games/portraits.cjs` 與 `games/art/looks.json`），不需要另外準備圖。
+要換成插畫時，每人的完整提示詞與批次步驟在發行分支的 `games/art/sengoku_portraits/`；檔名用「人名.png」，壓成 zip 後用 `tools/import_bundle.py` 驗收匯入。以下是造型原則。
 
 - 正方形、胸像、臉在畫面上方三分之一，背景單純，不要文字、浮水印與名牌。
 - 風格：水墨線條加平塗，色調沉穩；不可模仿任何商業遊戲的角色造型。
