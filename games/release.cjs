@@ -1,11 +1,11 @@
-// 六款分支遊戲發布正式版：把測過的預覽版（docs/<遊戲>/preview/）升級成正式版（docs/<遊戲>/）。
+// 七款分支遊戲發布正式版：把測過的預覽版（docs/<遊戲>/preview/）升級成正式版（docs/<遊戲>/）。
 // 預覽版已包含各分支原始碼與系列共用功能（勢力圖、武將搜尋、戰場），直接升級才不會漏東西。
-// 執行：node games/release.cjs [遊戲…]（不寫就六款全部）；--check 只檢查正式版是不是最新，不寫檔。
+// 執行：node games/release.cjs [遊戲…]（不寫就七款全部）；--check 只檢查正式版是不是最新，不寫檔。
 'use strict';
 const fs = require('node:fs'), path = require('node:path');
 const { createHash } = require('node:crypto');
 const docs = path.resolve(__dirname, '../docs');
-const ALL = ['chuhan', 'zhanguo', 'mingmo', 'taiwan', 'minguo', 'kangzhan'];
+const ALL = ['chuhan', 'zhanguo', 'mingmo', 'taiwan', 'minguo', 'kangzhan', 'sengoku'];
 const args = process.argv.slice(2), check = args.includes('--check');
 const games = args.filter(a => !a.startsWith('--'));
 for (const g of games) if (!ALL.includes(g)) throw Error('沒有這款遊戲：' + g);
@@ -22,7 +22,8 @@ function official(game) {
 let stale = 0;
 for (const game of games.length ? games : ALL) {
   const from = path.join(docs, game, 'preview'), to = path.join(docs, game), html = official(game);
-  const now = fs.readFileSync(path.join(to, 'index.html'), 'utf8');
+  const live = path.join(to, 'index.html');
+  const now = fs.existsSync(live) ? fs.readFileSync(live, 'utf8') : ''; // 新遊戲第一次發布時還沒有正式版
   if (check) {
     const ok = now === html;
     if (!ok) stale++;

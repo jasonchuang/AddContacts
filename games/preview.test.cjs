@@ -7,13 +7,13 @@ const looks = require('./art/looks.json');
 const fs = require('node:fs');
 const frames = require('./art/photo-frames.json');
 const crops = require('./art/raw/crops.json');
-// OFFICIAL=1：改測正式版（大廳與六款遊戲）；GAMES=chuhan,zhanguo 只測部分；WIDTH=390 只測一種寬度
+// OFFICIAL=1：改測正式版（大廳與七款遊戲）；GAMES=chuhan,zhanguo 只測部分；WIDTH=390 只測一種寬度
 const OFFICIAL = !!process.env.OFFICIAL;
 const hub = pathToFileURL(path.resolve(__dirname, OFFICIAL ? '../docs/games/index.html' : '../docs/games/preview/index.html')).href;
 const shots = path.resolve(__dirname, '../sangoku/test/e2e-shots');
 // 首幕所在的劇本（沒列的用第一個劇本）
 const scenario = { taiwan: '鄭成功攻台' };
-const events = { sanguo:'locusts', chuhan:'shaqiu', zhanguo:'shangdang', minguo:'wuchang', kangzhan:'mukden', mingmo:'busan', taiwan:'luermen' };
+const events = { sanguo:'locusts', chuhan:'shaqiu', zhanguo:'shangdang', minguo:'wuchang', kangzhan:'mukden', mingmo:'busan', taiwan:'luermen', sengoku:'yoshimoto' };
 
 // 逐款按姓名去重，使用遊戲的實際取圖函式。分批解碼避免同時持有上百張大圖。
 async function checkPortraits(p, game) {
@@ -215,7 +215,7 @@ async function check(browser, width) {
   const home = await ctx.newPage();
   await home.goto(hub);
   const links = await home.locator('a.play').evaluateAll(as => as.map(a => a.href));
-  assert.equal(links.length, 7);
+  assert.equal(links.length, 8);
   assert.equal(await home.evaluate(() => document.documentElement.scrollWidth), width);
   const covers = await home.locator('.cover').evaluateAll(nodes => Promise.all(nodes.map(async node => {
     const image = new Image();
@@ -223,7 +223,7 @@ async function check(browser, width) {
     await image.decode();
     return image.src;
   })));
-  assert.equal(new Set(covers).size, 7);
+  assert.equal(new Set(covers).size, links.length);
   await home.screenshot({ path: path.join(shots, 'hub-' + width + '.jpg'), fullPage: true });
   for (const [game, event] of Object.entries(events)) {
     if (process.env.GAMES && !process.env.GAMES.split(',').includes(game)) continue;

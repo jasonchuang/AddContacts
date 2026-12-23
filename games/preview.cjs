@@ -1,4 +1,4 @@
-// 發行分支收錄六款分支遊戲的打包版本。每次同步後可重跑，僅更新預覽站。
+// 發行分支收錄七款分支遊戲的打包版本。每次同步後可重跑，僅更新預覽站。
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
@@ -17,6 +17,7 @@ const openings = {
   kangzhan: ['mukden', 'field_plain'],
   mingmo: ['busan', 'capital_move'],
   taiwan: ['luermen', 'sun_ce'],
+  sengoku: ['yoshimoto', null], // 開場圖由遊戲自己的 tools/build_scenes.py 合成
 };
 const hash = buf => createHash('md5').update(buf).digest('hex').slice(0, 8);
 const read = file => fs.readFileSync(file, 'utf8');

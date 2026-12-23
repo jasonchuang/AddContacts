@@ -18,7 +18,7 @@ const site = path.resolve(__dirname, '..');
 const sgScenes = path.join(site, 'sangoku/scenes');
 const openings = {
   chuhan: ['shaqiu', 'jile'], zhanguo: ['shangdang', 'alliance'], minguo: ['wuchang', 'yuanshao_dies'],
-  kangzhan: ['mukden', 'field_plain'], mingmo: ['busan', 'capital_move'], taiwan: ['luermen', 'sun_ce'],
+  kangzhan: ['mukden', 'field_plain'], mingmo: ['busan', 'capital_move'], taiwan: ['luermen', 'sun_ce'], sengoku: ['yoshimoto', null],
 };
 const focus = { chuhan: 77, minguo: 33, taiwan: 38 }[game];
 const battle = ['mingmo', 'taiwan', 'minguo', 'kangzhan'].includes(game);
@@ -44,7 +44,7 @@ if (event === 'mukden') {
     (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
       await p.goto('file://' + ${JSON.stringify(tmp)}); await p.screenshot({ path: ${JSON.stringify(sceneOut)}, type: 'jpeg', quality: 85 });
       await b.close(); })();`], { stdio: 'inherit' });
-} else {
+} else if (base) { // 沒寫底圖的遊戲自備開場圖
   fs.copyFileSync(path.join(sgScenes, base + '.jpg'), sceneOut);
 }
 
@@ -78,7 +78,7 @@ if (battle) {
   write(ui, code);
 }
 
-// 4) 六款共用肖像，優先保留每款專屬圖檔。
+// 4) 七款共用肖像，優先保留每款專屬圖檔。
 {
   write(path.join(root, 'portraits/looks.js'), require('./portraits.cjs').source(game));
   const idx = path.join(root, 'index.html');

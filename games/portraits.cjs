@@ -5,7 +5,7 @@ function portraits(TK, game, profiles) {
   const roster = new Map();
   for (const sc of TK.SCENARIOS) {
     for (const g of sc.generals) {
-      if (!roster.has(g.name)) roster.set(g.name, { ...g, year: sc.year });
+      if (!roster.has(g.name)) roster.set(g.name, { ...g, year: sc.year, clan: ((sc.factions || []).find(f => f.id === g.faction) || {}).color });
     }
   }
 
@@ -36,9 +36,23 @@ function portraits(TK, game, profiles) {
     廖添丁:{hat:'part',age:'young',haircut:'swept',eyes:'calm'},
     莫那魯道:{jaw:'square',eyebrow:11}, 鄭成功:{color:'#204f53',tilt:5},
   };
+  // 把勢力色壓暗，當作衣甲的底色
+  function mix(hex, k) {
+    const v = parseInt(hex.slice(1), 16);
+    return '#' + [v >> 16 & 255, v >> 8 & 255, v & 255].map(c => Math.round(c * (1 - k)).toString(16).padStart(2, '0')).join('');
+  }
   function design(g) {
     const n = g.name;
     const t = { ...TK.Portrait.traits(g), ...profiles[n] };
+    // 日本戰國：武將戴兜或梳月代髻，文臣與公卿戴烏帽子；衣甲用各家的勢力色。個別造型寫在 looks.json
+    if (game === 'sengoku') {
+      let k = 0;
+      for (const c of n) k = k * 31 + c.codePointAt(0) >>> 0;
+      const civil = g.pol > g.war && g.int >= g.lead;
+      return { ...t, age: t.age === 'old' ? 'mid' : t.age, hair: 'black', skin: 'normal', beard: ['none','mustache','short','none','goatee'][k % 5],
+        hat: civil ? 'eboshi' : k % 3 ? 'kabuto' : 'mage', crest: ['horns','sun','crescent','blade'][k % 4],
+        color: g.clan ? mix(g.clan, .3) : undefined, ...profiles[n] };
+    }
     const is = names => names.split(' ').includes(n);
     const modern = game === 'minguo' || game === 'kangzhan' || g.year >= 1900;
     const court = g.faction === 'qing' && (!modern || is('載灃 奕劻 良弼 載濤 趙爾巽 張人駿 鐵良 端方 趙爾豐'));
@@ -126,7 +140,7 @@ function portraits(TK, game, profiles) {
     if(flip) add('<g transform="translate(300 0) scale(-1 1)">');
     if (lady) {
       path('M66 128C19 48 157 7 209 63C240 80 225 118 235 137C268 171 235 215 205 208L75 197Z',hair,ink,4);
-    } else if (!uniform && !suit && hat!=='qing') {
+    } else if (!uniform && !suit && !['qing','bald','hood','mage','eboshi'].includes(hat)) {
       path('M90 100Q42 180 88 233L43 286L211 278L264 251Q226 201 227 107Z',hair,ink,3);
       line('M215 134Q234 217 291 209Q247 217 225 178M224 144Q253 206 302 180',hair,2);
     }
@@ -237,6 +251,7 @@ function portraits(TK, game, profiles) {
       if(!young)line('M141 171Q153 178 156 193M102 177L96 188M127 134L129 121','#813830',1.35,.68);
       if(old)line('M93 112Q109 115 132 110L156 109M99 117L119 118M166 178L156 204M95 178L99 169M139 175L151 193',low,1.4);
       if(stern)line('M121 132L117 122M132 132L139 121',low,2);
+      if (t.patch){line('M70 112L206 150',ink,4);path('M134 128Q156 120 176 134Q176 158 154 162Q134 156 134 128Z',ink,ink,2);}
       if (n==='毛澤東')dot(135,211,2.5,'#562c20');
       if (uniform || suit) {
         if (t.glasses || t.shades || (!stern && roll(4)===1 && !t.haircut)) {
@@ -273,8 +288,16 @@ function portraits(TK, game, profiles) {
         dot(118,84,5,'#fada83');
         if(hat==='kabuto'){
           if(n==='豐臣秀吉')for(let i=-5;i<=5;i++)path(`M113 75L${114+i*18} ${4+i*i*1.2}L124 71Z`,gold,ink,1);
+          else if(t.crest==='crescent')path('M118 80Q56 62 62 -4Q82 48 120 50Q164 46 186 -10Q192 58 118 80Z',gold,ink,2.5);
+          else if(t.crest==='sun'){dot(120,26,33,ink);dot(120,26,30,gold);dot(120,26,22,'#c8402c');}
+          else if(t.crest==='blade')path('M108 78Q104 28 122 -8Q138 28 131 78Z',gold,ink,2.5);
+          else if(t.crest==='antler')for(const [m,x] of [[1,96],[-1,146]]){
+            const a=`translate(${x} 66) scale(${m} 1)`;
+            group(a,()=>{line('M0 0Q-24 -22 -30 -66M-15 -18Q-40 -26 -58 -20M-25 -40Q-46 -50 -54 -72M-28 -54Q-16 -64 -14 -84',ink,12);line('M0 0Q-24 -22 -30 -66M-15 -18Q-40 -26 -58 -20M-25 -40Q-46 -50 -54 -72M-28 -54Q-16 -64 -14 -84','#5d4630',7);});
+          }
+          else if(t.crest==='fur'){for(let i=0;i<26;i++){const x=70+i*6.2,y=44+Math.pow(i-13,2)*.32;line(`M${x} ${y}Q${x+(i-13)*3} ${y+30} ${x+(i-13)*5.5} ${y+78}`,i%3?'#efe9dc':'#cfc6b4',6);}path('M86 74L118 98L152 72L142 46L118 62L96 46Z','#b8382a',ink,2);}
           else path('M119 85Q36 70 37 12Q57 59 118 62Q199 40 212 4Q206 64 119 85Z',gold,ink,2.5);
-          dot(118,74,14,gold);dot(118,74,8,ink);
+          if(!t.crest||t.crest==='horns'||t.crest==='crescent'){dot(118,74,14,gold);dot(118,74,8,ink);}
         } else if(hat==='plume' || roll(3)===1) {
           path('M120 45Q136 1 186 13Q231 22 276 6Q254 22 241 25Q287 31 305 69Q251 44 222 51Q189 51 170 38L179 45Z',n==='韓信'?'#e4dfcb':'#9a2622',ink,2);
           line('M140 38Q155 14 201 24L247 33M171 31Q218 47 266 41','#ffce76',2,.8);
@@ -286,6 +309,28 @@ function portraits(TK, game, profiles) {
         line('M71 112Q78 90 97 91Q121 96 133 77M149 82Q180 103 196 90',glint,3);
         dot(201,182,6,gold);dot(200,184,4,'#fff9dc');
         dot(201,196,7,'#fffbde');
+      } else if(hat==='eboshi'){
+        // 烏帽子：漆黑、後傾的高帽，額前繫帶
+        path('M70 112Q58 62 98 24Q128 -14 176 -6Q214 6 206 52L218 112Q140 78 70 112Z','#17151d',ink,3);
+        path('M92 84Q84 48 124 20Q152 2 178 8Q142 24 126 52Q114 72 118 84Z','#3d3a4b','none',0,.75);
+        line('M70 108Q140 76 217 108',gold,4);line('M206 104Q214 150 196 196',bronze,4);
+      } else if(hat==='hood'){
+        // 白頭巾：包住頭與肩，只露出臉
+        path('M70 262Q22 160 62 74Q120 2 200 48Q262 104 246 262Q222 240 204 236Q222 176 208 122Q192 88 140 84Q98 86 82 112Q72 160 92 214Z',t.cloth||'#efe8d8',ink,3);
+        path('M200 60Q242 112 232 226Q222 160 206 118Q196 84 160 66Q180 56 200 60Z',t.cloth?'#14161c':'#c3b7a3','none',0,.8);
+        line('M66 118Q98 62 170 66M60 158Q66 124 78 110M232 150Q244 200 240 244','#a4977f',2.4);
+        line('M80 112Q140 72 208 122',bronze,5);
+      } else if(hat==='bald'){
+        path('M77 132Q58 40 138 34Q226 36 214 134Q204 118 196 112L176 108Q132 96 98 106Q84 116 77 132Z',skin);
+        line('M77 130Q58 40 138 34Q226 36 214 134',ink,3);
+        path('M96 74Q112 46 146 48Q122 58 112 80Z','#fff1d2','none',0,.7);
+        path('M178 92L208 96L214 138Q196 124 178 92Z',hair,'none',0,.35);
+      } else if(hat==='mage'){
+        // 月代：額頂剃光，兩側梳攏成髻
+        path('M66 128Q46 52 112 40Q222 20 218 142L199 140L181 124Q180 100 152 90L122 92L88 102L80 126Z',hair,ink,3);
+        path('M92 96Q92 54 140 50Q182 52 180 100Q134 76 92 96Z',skin);
+        path('M126 60Q112 24 140 16Q176 10 186 34Q170 30 158 38Q152 50 154 60Z',hair,ink,2.5);
+        line('M128 52Q142 46 156 52',gold,4);line('M74 116Q66 76 92 56M206 120Q208 74 178 52',glint,3);
       } else if(hat==='field'){
         path('M64 107L57 74L87 52L121 49L155 34L215 58L225 109L210 138L195 108Z',silk,ink,3);
         path('M66 84Q126 62 220 88L221 105Q130 83 69 109Z',bronze,ink,2);

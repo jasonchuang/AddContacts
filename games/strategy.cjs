@@ -1,4 +1,4 @@
-// 六款系列作共用的地圖與武將表。預覽打包和移植至各款原始碼使用相同轉換。
+// 七款系列作共用的地圖與武將表。預覽打包和移植至各款原始碼使用相同轉換。
 // 保留各作的世界座標、海陸裁切、鏡頭、旗號、兵種與武將資料。
 const fs = require('node:fs');
 const path = require('node:path');
@@ -109,6 +109,27 @@ function station(g, fc, capital) {
   }
 }
 
+function tenshu(g, fc, capital) {
+  // 日本戰國的山城：梯形石垣、白牆、深色屋簷；大名居城多一層天守與金鯱
+  g.fillStyle = '#47321e55';
+  g.beginPath(); g.ellipse(0, 13, 24, 4, 0, 0, 7); g.fill();
+  paint(g, new Path2D('M-20 13 L-15 3 H15 L20 13 Z'), gradient(g, 3, 13, '#a8a294', '#6b665b'), INK, 1.4);
+  g.stroke(new Path2D('M-17 8 H17 M-8 3 V8 M2 3 V8 M10 3 V8 M-12 8 V13 M-3 8 V13 M7 8 V13'));
+  const roof = c => gradient(g, -30, 0, c ? darken(c, .15) : '#8c8071', c ? darken(c, .6) : '#4a4338');
+  const tier = (y, w, h) => {
+    paint(g, new Path2D('M' + -w + ' ' + y + ' V' + (y - h) + ' H' + w + ' V' + y + ' Z'), '#fbf4e2', INK, 1.2);
+    g.fillStyle = INK;
+    for (let x = -w + 3; x < w - 3; x += 6) g.fillRect(x, y - h + 3.5, 3, 3);
+  };
+  const eave = (y, w, h) => paint(g, new Path2D('M' + -w + ' ' + y + ' Q' + (-w + 5) + ' ' + (y - 2) + ' ' + (-w * .55) + ' ' + (y - h) + ' H' + w * .55 + ' Q' + (w - 5) + ' ' + (y - 2) + ' ' + w + ' ' + y + ' Z'), roof(fc), INK, 1.3);
+  tier(3, 13, 8); eave(-4, 18, 6);
+  tier(-9, 8.5, 7);
+  if (capital) { eave(-15, 13, 5); tier(-19, 6, 6); }
+  const y = capital ? -24 : -15;
+  paint(g, new Path2D('M-11 ' + y + ' Q-6 ' + (y - 2) + ' 0 ' + (y - 9) + ' Q6 ' + (y - 2) + ' 11 ' + y + ' Z'), roof(fc), INK, 1.3);
+  if (capital) { g.fillStyle = GOLD; g.beginPath(); g.arc(0, y - 9, 2.4, 0, 7); g.fill(); g.stroke(); }
+}
+
 function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   ctx.save();
   ctx.translate(x, y); ctx.scale(scale, scale);
@@ -154,7 +175,7 @@ function mapSource(src, game) {
     section(map, '  function curve(', '  // 以兩城'),
     section(map, '  function mountains(', '    for (const [x, y] of [[') + '  }',
     section(map, '  const wall =', '  const banner ='),
-    modern ? station : section(map, '  function castle(', '  function badge('),
+    modern ? station : game === 'sengoku' ? tenshu : section(map, '  function castle(', '  function badge('),
     drawHills, drawPlaque,
     '  const cityLabels = new Map();',
   ].join('\n');
@@ -193,7 +214,7 @@ function mapSource(src, game) {
 `);
   src = swap(src, '      // 城池剪影', '      // 勢力', `      // 城池剪影
       ctx.save(); ctx.translate(x, y); ctx.scale(S2, S2);
-      ${modern ? 'station' : 'castle'}(ctx, c.owner ? fc : null, rulerCity[c.id] && c.owner);
+      ${modern ? 'station' : game === 'sengoku' ? 'tenshu' : 'castle'}(ctx, c.owner ? fc : null, rulerCity[c.id] && c.owner);
       ctx.restore();
 `);
   // 城市密集處，旗號不得遮蓋右上方鄰城的名牌。放大拉開距離後再顯示。

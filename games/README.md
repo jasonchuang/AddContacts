@@ -4,7 +4,7 @@
 
 ## 重建
 
-各款原始碼分屬不同分支。這裡集中管理發行分支上六個遊戲預覽版共用的美術設定。同步各分支的預覽產物後，從 repo 根目錄依序執行下列指令。需要 Python 的 Pillow 和 Node 的 Playwright。
+各款原始碼分屬不同分支。這裡集中管理發行分支上七個遊戲預覽版共用的美術設定。同步各分支的預覽產物後，從 repo 根目錄依序執行下列指令。需要 Python 的 Pillow 和 Node 的 Playwright。
 
 ```sh
 python3 -B games/crop.py
@@ -16,8 +16,8 @@ node games/preview.test.cjs
 - 裁圖沿用 `sangoku/tools/import_portraits.py`。第一批五人從 `art/raw` 和其中的 `crops.json` 取圖。另 79 位依 `art/photo-frames.json` 的取景座標，從《烽火》原有的 480 × 600 半身圖裁出小頭像。兩款相同角色共用裁切座標。
 - `preview.cjs` 讀取現有的預覽 HTML，更新圖片清單及內容雜湊，並以正式大廳為樣板輸出 `docs/games/preview/index.html`。如個別分支已修改清單的打包格式，先核對樣板。正式頁面和個別遊戲來源分支均不會被改寫。
 - `node sangoku/build.js` 讓《三國》預覽版的「更多遊戲」返回預覽大廳。若單獨建置《三國》且沒有預覽大廳，仍會連向正式站。
-- `preview.test.cjs` 靜音檢查桌機和手機寬度下的七張封面、第一幕、肖像載入、君主辨識與港口佈陣。截圖輸出到 `sangoku/test/e2e-shots/`。使用本機 Chrome 可設定 `PW_CHANNEL=chrome`。
-- 六款遊戲共用 `portraits.cjs`。有同名照片或插畫時保留原圖，其餘人物結合各劇本資料、`art/looks.json` 的 88 組設定與個別特徵，以程式繪製向量肖像。相同人物的頭像與半身像共用底稿，首次顯示時才組合。各款按姓名去重，跨遊戲分開計算。
+- `preview.test.cjs` 靜音檢查桌機和手機寬度下的八張封面、第一幕、肖像載入、君主辨識與港口佈陣。截圖輸出到 `sangoku/test/e2e-shots/`。使用本機 Chrome 可設定 `PW_CHANNEL=chrome`。
+- 七款遊戲共用 `portraits.cjs`。有同名照片或插畫時保留原圖，其餘人物結合各劇本資料、`art/looks.json` 的各款設定與個別特徵，以程式繪製向量肖像。相同人物的頭像與半身像共用底稿，首次顯示時才組合。日本戰國另有兜（多種前立）、烏帽子、白頭巾、剃髮與月代髻，衣色取自各家勢力色。各款按姓名去重，跨遊戲分開計算。
 
 | 內建劇本 | 既有專屬圖 | 向量肖像 | 人物合計 |
 | --- | ---: | ---: | ---: |
@@ -27,6 +27,7 @@ node games/preview.test.cjs
 | 台灣 | 0 | 109 | 109 |
 | 民國 | 72 | 93 | 165 |
 | 烽火 | 101 | 37 | 138 |
+| 日本戰國 | 0 | 99 | 99 |
 
 可先看[六款人物對照圖](../docs/games/preview/portraits.jpg)，每款選六人。向量肖像為遊戲造型，沒有考據人物實際容貌。[選圖清單](art/portraits.md) 留存前一版的選角與構圖建議。新增同名插畫後，重新建置該款遊戲、同步預覽版，再跑 `node games/preview.cjs`。測試會逐一解碼內建人物的大小圖，檢查重複與通用圖回退。
 
@@ -35,14 +36,14 @@ node games/preview.test.cjs
 預覽版測過之後，直接升級成正式版（預覽版含系列共用功能，不要改用各分支的 `build.js --release`，會少掉勢力圖與武將搜尋）：
 
 ```sh
-node games/release.cjs            # 六款全部；也可以只寫幾款：node games/release.cjs chuhan zhanguo
+node games/release.cjs            # 七款全部；也可以只寫幾款：node games/release.cjs chuhan zhanguo
 node games/release.cjs --check    # 檢查正式版有沒有落後
 OFFICIAL=1 node games/preview.test.cjs    # 測正式版；可加 GAMES=chuhan,zhanguo、WIDTH=390 分組同時跑
 ```
 
 ## 試玩重點
 
-六款分支遊戲的桌機版，從大地圖左上角打開「勢力」，選一個勢力查看城數與位置，選「全部勢力」復原。點「隱藏道路」可同時收起陸路與海路，各遊戲分開記住設定。選取城市後，與該城相連的道路會加亮。
+七款分支遊戲的桌機版，從大地圖左上角打開「勢力」，選一個勢力查看城數與位置，選「全部勢力」復原。點「隱藏道路」可同時收起陸路與海路，各遊戲分開記住設定。選取城市後，與該城相連的道路會加亮。
 
 在「情報」選「我方武將」，輸入姓名、所在城市或特技，搭配「未行動」篩選。點欄名排序，再點一次反向。輸入框按 Enter 可開啟第一筆符合的武將詳情。
 
