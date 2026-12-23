@@ -1488,6 +1488,8 @@
 
   // ---------- 戰鬥 ----------
 
+  const D3 = TK.Duel3D ? TK.Duel3D(h, store, 'chuhan') : null; // 3D 一騎討（js/duel3d.js）
+
   // ---------- 一騎討動畫：兩名武將立繪互相衝刺出招，體力條遞減，敗者倒下 ----------
   function playDuel(el, f, timers) {
     const later = (ms, fn) => timers.push(setTimeout(fn, ms));
@@ -1621,7 +1623,29 @@
       const flashEv = (t) => { evEl.textContent = t; evEl.classList.remove('flash'); void evEl.offsetWidth; evEl.classList.add('flash'); };
       let advance = 0;
 
-      let i = 1, done = false, timer = null, awaiting = false;
+      let i = 1, done = false, timer = null, awaiting = false, skip3d = false;
+      // 3D 一騎討：雙方姓名、勢力色、城名
+      const hex = (g) => (/^#([0-9a-f]{6})$/i.exec(color(g.faction)) || [])[1] || '';
+      const duelInfo = (a, b) => ({ a: a.name, b: b.name, ca: hex(a), cb: hex(b), place: r.city || '' });
+      // 親自出戰：玩家這一方是攻方 a 或守方 d；不能單挑或不能用 3D 時是 null
+      const mySide = () => {
+        if (!D3 || !live || live.round !== 0 || !live.canDuel || !D3.playable()) return null;
+        return live.ahero.faction === S.player ? 'a' : live.dhero.faction === S.player ? 'd' : null;
+      };
+      // 打出的勝負算進戰局；中途離開或載入失敗就交給電腦決定
+      const playDuelLive = (mine) => {
+        awaiting = false;
+        orderBar.classList.add('hidden');
+        SND.ok();
+        const me = mine === 'a' ? live.ahero : live.dhero, foe = mine === 'a' ? live.dhero : live.ahero, keep = battleKey;
+        const q = new URLSearchParams({ ...duelInfo(me, foe), play: '1', wa: E.duelPower(me), wb: E.duelPower(foe) });
+        D3.open(q, (k) => { battleKey = k || keep; }, true).then((res) => {
+          if (done) return;
+          if (res.ok && res.result) live.duelForce = { winner: (res.result.winner === 'a') === (mine === 'a') ? 'a' : 'd' };
+          else skip3d = true;
+          runPhase('duel');
+        });
+      };
       // 手動指揮：每一段（最多 4 回合）開始前下指令
       const orderBar = h('div', { class: 'orders hidden' });
       box.insertBefore(orderBar, resultEl);
@@ -1643,10 +1667,17 @@
         const opts = ['normal', 'assault', 'hold', 'scheme', ...(live.round === 0 && live.canDuel ? ['duel'] : []), 'retreat'];
         orderBar.replaceChildren(
           h('div', { class: 'otitle' }, live.round === 0 ? '開戰！請下令' : `第 ${live.round} 回合　我軍 ${fmt(cur)}（${Math.round(100 * cur / A0)}%）・敵軍 ${fmt(foe)}`),
-          h('div', { class: 'obtns' }, ...opts.map((k) => h('button', {
-            class: 'obtn o-' + k, title: E.ORDERS[k].desc,
-            onclick: (e) => { e.stopPropagation(); runPhase(k); },
-          }, h('b', {}, k === 'duel' ? `${E.ORDERS[k].label}（${live.ahero.name}）` : E.ORDERS[k].label), h('small', {}, E.ORDERS[k].desc)))),
+          h('div', { class: 'obtns' }, ...opts.map((k) => {
+            const mine = k === 'duel' ? mySide() : null; // 能用 3D 時，單挑直接自己操作
+            const who = mine === 'd' ? live.dhero : live.ahero;
+            return h('button', {
+              class: 'obtn o-' + k + (mine ? ' o-duel3d' : ''), title: mine ? '用 3D 親自操作武將單挑，打出的勝負算進戰局' : E.ORDERS[k].desc,
+              onclick: (e) => { e.stopPropagation(); if (mine) playDuelLive(mine); else runPhase(k); },
+            }, h('b', {}, k === 'duel' ? `${E.ORDERS[k].label}（${who.name}）${mine ? '3D' : ''}` : E.ORDERS[k].label), h('small', {}, mine ? '親自操作，勝負算進戰局' : E.ORDERS[k].desc));
+          })),
+          ...(D3 && live.round === 0 && live.canDuel ? [h('div', { class: 'o3d' },
+            ...(mySide() ? [h('button', { class: 'o-duel-auto', title: '由電腦決定勝負並演出', onclick: (e) => { e.stopPropagation(); runPhase('duel'); } }, '單挑交給電腦')] : []),
+            D3.toggle(() => { if (awaiting) showOrders(); }) || '')] : []),
           h('button', { class: 'oauto', onclick: (e) => { e.stopPropagation(); finish(); } }, '交給部將（自動打完）'));
         orderBar.classList.remove('hidden');
       };
@@ -1702,7 +1733,16 @@
         let delay = 520;
         if (f.kind === 'duel') {
           say(null, `單挑！${f.ev}`);
-          delay = playDuel(duelEl, f, duelTimers) + 300;
+          if (f.manual) { flashEv(f.ev); delay = 1400; } // 剛在 3D 打完，不再重播
+          else if (!skip3d && D3 && D3.watchable()) {
+            // 桌機：3D 觀戰，演完再接著打；載入失敗改回平面單挑
+            const keep = battleKey;
+            i++;
+            D3.watch(f, duelInfo(S.generals[f.duel[0]], S.generals[f.duel[1]]), (k) => { battleKey = k || keep; }).then((ok) => {
+              if (!done) timer = setTimeout(step, ok ? 200 : playDuel(duelEl, f, duelTimers) + 300);
+            });
+            return;
+          } else { skip3d = false; delay = playDuel(duelEl, f, duelTimers) + 300; }
         } else {
           if (/volley/.test(f.kind || '')) {
             SND.volley();
@@ -1716,7 +1756,7 @@
       battleKey = (e) => {
         if (awaiting) {
           const keys = { 1: 'normal', 2: 'assault', 3: 'hold', 4: 'scheme', 5: 'duel', 6: 'retreat' };
-          if (keys[e.key] && (keys[e.key] !== 'duel' || (live.round === 0 && live.canDuel))) { runPhase(keys[e.key]); return true; }
+          if (keys[e.key] && (keys[e.key] !== 'duel' || (live.round === 0 && live.canDuel))) { if (keys[e.key] === 'duel' && mySide()) playDuelLive(mySide()); else runPhase(keys[e.key]); return true; }
           if (e.key === 'Enter' || e.key === ' ') { runPhase('normal'); return true; }
           return false;
         }

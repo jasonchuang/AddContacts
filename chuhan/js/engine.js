@@ -659,18 +659,22 @@
     return ctx;
   }
 
+  // 單挑武力：武力＋特技＋寶物
+  function duelPower(g) { return g.war + skillsOf([g]).reduce((t, k) => t + (k.duel || 0), 0) + (TK.Treasures ? TK.Treasures.duelBonus(g) : 0); }
   function doDuel(s, ctx) {
     if (ctx.dueled || !ctx.canDuel) return;
     ctx.dueled = true;
     const { ahero, dhero, A, D } = ctx;
-    const duelBonus = (g) => skillsOf([g]).reduce((t, k) => t + (k.duel || 0), 0) + (TK.Treasures ? TK.Treasures.duelBonus(g) : 0);
-    const d = duel(s, Object.assign({}, ahero, { war: ahero.war + duelBonus(ahero) }), Object.assign({}, dhero, { war: dhero.war + duelBonus(dhero) }));
+    // 親自出戰（3D）：勝負由玩家打出來（duelForce），不擲骰
+    const d = ctx.duelForce ? { winner: ctx.duelForce.winner === 'a' ? 'a' : 'd', bouts: [], manual: true }
+      : duel(s, Object.assign({}, ahero, { war: duelPower(ahero) }), Object.assign({}, dhero, { war: duelPower(dhero) }));
+    ctx.duelForce = null;
     const winner = d.winner === 'a' ? ahero : dhero, loser = d.winner === 'a' ? dhero : ahero;
-    ctx.lines.push(`單挑！${ahero.name} 對 ${dhero.name}，${d.bouts.length}回合後${winner.name}擊退了${loser.name}`);
+    ctx.lines.push(`單挑！${ahero.name} 對 ${dhero.name}，${d.manual ? '' : d.bouts.length + '回合後'}${winner.name}擊退了${loser.name}`);
     // 勝方士氣大振，敗方軍心動搖
     if (d.winner === 'a') D.troops = Math.round(D.troops * (1 - T.duel.moraleLoss));
     else A.troops = Math.round(A.troops * (1 - T.duel.moraleLoss));
-    ctx.frames.push({ a: A.troops, d: D.troops, ev: `${ahero.name} 對 ${dhero.name}，${winner.name}勝！`, kind: 'duel', duel: [ahero.name, dhero.name], winner: d.winner, bouts: d.bouts });
+    ctx.frames.push({ a: A.troops, d: D.troops, ev: `${ahero.name} 對 ${dhero.name}，${winner.name}勝！`, kind: 'duel', duel: [ahero.name, dhero.name], winner: d.winner, bouts: d.bouts, manual: !!d.manual });
   }
 
   // 進行一回合；回傳本回合新增的 frames
@@ -983,7 +987,7 @@
   }
 
   TK.Engine = {
-    duel,
+    duel, duelPower,
     destroyFaction, DIFFICULTY, diff, SKILLS, yearText, RAID_COST, DISCORD_COST, raidRisk, discordChance, ambition, rebel, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
     MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,

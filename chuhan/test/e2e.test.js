@@ -103,7 +103,10 @@ function assert(c, msg) { if (!c) throw new Error(msg); }
 
 // ---------- 測試 ----------
 const tests = [];
-const test = (name, fn) => { if (!process.env.ONLY || name.includes(process.env.ONLY)) tests.push({ name, fn }); };
+const only = (process.env.ONLY || '').split(',').filter(Boolean); // 逗號分隔：只跑名稱含其中一個的
+const [shard, shards] = (process.env.SHARD || '1/1').split('/').map(Number); // SHARD=1/3：分三組同時跑
+let order = 0;
+const test = (name, fn) => { if ((!only.length || only.some((k) => name.includes(k))) && order++ % shards === shard - 1) tests.push({ name, fn }); };
 
 test('開新局：標題畫面不下載頭像，開局後可以下指令，沒有 JS 錯誤', async (b, base) => {
   const { ctx, p } = await open(b, base);
@@ -323,6 +326,70 @@ test('寶物：持有人的詳細畫面有寶物欄；情報的寶物圖鑑列�
   await shot(p, '31-寶物圖鑑');
   assert(!p.errors.length, p.errors.join('\n'));
   await ctx.close();
+});
+
+test('3D 單挑（#46）：「單挑」進 3D 親自操作並算進戰局；開關與「交給電腦」有作用；載入失敗改回平面單挑；手機帶觸控參數', async (b, base) => {
+  for (const mode of ['play', 'error', 'mobile']) {
+    const { ctx, p } = await open(b, base, mode === 'mobile');
+    // 3D 場用替身頁面（真正的 3D 由發行分支的 duel3d/test 測）
+    await ctx.addInitScript(() => { window.__duel3dForce = true; });
+    const asked = [];
+    await ctx.route('**/duel3d/**', (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname.endsWith('duel.js')) return route.fulfill({ status: 200, contentType: 'text/javascript', body: '' });
+      asked.push(url.searchParams);
+      const reply = mode === 'error' ? "parent.postMessage({type:'duel3d-error'},'*')"
+        : "parent.postMessage({type:'duel3d-ready'},'*');setTimeout(()=>{parent.postMessage({type:'duel3d-result',winner:'b'},'*');parent.postMessage({type:'duel3d-close'},'*')},500)";
+      return route.fulfill({ status: 200, contentType: 'text/html', body: `<!doctype html><meta charset="utf-8"><body>替身<script>${reply}</script>` });
+    });
+    await p.reload();
+    await p.waitForSelector('.title-menu li');
+    await newGame(p, '漢');
+    // 直接擺一場我方進攻的戰鬥，雙方各一位武將
+    const battle = () => p.evaluate(() => {
+      const S = TK.UI.state(), E = TK.Engine, of = (f) => Object.values(S.generals).filter((g) => g.faction === f && g.status === 'active').sort((x, y) => y.war - x.war)[0];
+      const foe = Object.values(S.cities).find((c) => c.owner && c.owner !== S.player && of(c.owner)), mine = Object.values(S.cities).find((c) => c.owner === S.player);
+      const a = of(S.player), d = of(foe.owner); d.city = foe.id; foe.troops = 9000;
+      const live = E.battleStart(S, { faction: S.player, from: mine.name, generals: [a], troops: 9000, units: { ...foe.units } }, foe.id, { interactive: true });
+      window.__live = live;
+      const side = (f, g, t) => ({ faction: f, name: S.factions[f].name, commander: g.name, generals: [g.name], troops: t, units: { ...foe.units } });
+      TK.UI.playBattle({ city: foe.name, atk: side(S.player, a, live.A0), def: side(foe.owner, live.dhero, live.D0), lines: live.lines, frames: live.frames }, live);
+      return { me: live.ahero.name, foe: live.dhero.name, city: foe.name, wa: E.duelPower(live.ahero) };
+    });
+    const info = await battle();
+    await p.waitForSelector('.orders:not(.hidden)', { timeout: 15000 });
+    if (mode === 'play') {
+      await p.click('.orders .btn-3d');
+      assert(await p.$('.obtn.o-duel') && !(await p.$('.obtn.o-duel3d')) && !(await p.$('.o-duel-auto')), '關掉 3D 後按鈕沒有更新');
+      await p.click('.orders .btn-3d');
+    }
+    await shot(p, '40-3D單挑按鈕' + (mode === 'mobile' ? '-手機' : ''));
+    await p.click('.obtn.o-duel3d');
+    if (mode === 'error') {
+      await p.waitForSelector('.duel:not(.hidden)', { timeout: 8000 });
+      assert(!(await p.$('.duel3d')), '載入失敗後 3D 畫面沒有關掉');
+    } else {
+      await p.waitForSelector('.duel3d.ready iframe', { timeout: 8000 });
+      if (mode === 'mobile') assert(await p.isHidden('.duel3d-skip'), '「交給電腦決定」擋在 3D 場上');
+      await p.waitForSelector('.duel3d', { state: 'detached', timeout: 8000 });
+      const q = asked[0];
+      assert(q.get('a') === info.me && q.get('b') === info.foe && q.get('place') === info.city && +q.get('wa') === info.wa && q.get('theme') === 'chuhan' && /^[0-9a-f]{6}$/i.test(q.get('ca')), '3D 參數不對：' + q);
+      assert((q.get('touch') === '1') === (mode === 'mobile'), '觸控參數不對：' + q);
+      const f = await p.waitForFunction(() => __live.frames.find((x) => x.kind === 'duel'), null, { timeout: 5000 }).then((x) => x.jsonValue());
+      assert(f.manual && f.winner === 'd', '3D 打輸沒有算進戰局：' + JSON.stringify(f));
+      assert(!(await p.$('.duel:not(.hidden)')), '親自出戰後不該再播平面單挑');
+      if (mode === 'mobile') {
+        const n = asked.length;
+        await p.reload(); await p.waitForSelector('.title-menu li'); await newGame(p, '漢'); await battle();
+        await p.waitForSelector('.orders:not(.hidden)', { timeout: 15000 });
+        await p.click('.o-duel-auto');
+        await p.waitForSelector('.duel:not(.hidden)', { timeout: 8000 });
+        assert(asked.length === n, '手機交給電腦時不該載入 3D');
+      }
+    }
+    assert(!p.errors.length, p.errors.join('\n'));
+    await ctx.close();
+  }
 });
 
 test('結束本月：月份前進、自動存檔、武將行動次數重置', async (b, base) => {
