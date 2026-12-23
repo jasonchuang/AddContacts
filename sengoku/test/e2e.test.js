@@ -49,8 +49,8 @@ async function open(browser, base, mobile) {
   return { ctx, p };
 }
 // 新遊戲：第一個劇本（190）、指定勢力、自由模式、中等難度，按到可以下指令為止
-async function newGame(p, faction) {
-  await ui.setup(p, faction, '自由模式');
+async function newGame(p, faction, nth = 0) {
+  await ui.setup(p, faction, '自由模式', nth);
   for (let i = 0; i < 60; i++) {
     if (await p.$('#cmd-win li:has-text("開墾"):not(.off)') && !(await p.$('.scene'))) return;
     await p.keyboard.press('Enter');
@@ -67,9 +67,9 @@ async function openGeneral(p, name) {
 // 主畫面的操作（改版面時只要改這幾個函式）
 const ui = {
   // 標題 → 第一個劇本 → 勢力卡片 → 模式與難易度 → 出陣
-  async setup(p, faction, mode) {
+  async setup(p, faction, mode, nth = 0) {
     await p.click('.title-menu li:has-text("新遊戲")');
-    await p.click('.scard >> nth=0');
+    await p.click(`.scard >> nth=${nth}`);
     await p.click(`.fcard:has-text("${faction}")`);
     await p.click(`.seg button:has-text("${mode}")`);
     await p.click('.seg button:has-text("中等")');
@@ -468,6 +468,34 @@ test('歷史劇本：開局事件以場景演出，可以一路按完並開始�
   await ctx.close();
   return sawScene;
 });
+
+for (const [nth, year, faction, city] of [[1, 1570, '織田', '岐阜'], [2, 1582, '羽柴', '安土'], [3, 1600, '德川', '佐和山']]) {
+  test(`手機版 ${year} 劇本：開局事件演得完，城名是當年的名字，頭像都有，畫面不超出寬度`, async (b, base) => {
+    const { ctx, p } = await open(b, base, true);
+    await p.click('.title-menu li:has-text("新遊戲")');
+    await p.waitForTimeout(300); await shot(p, `10-${year}-劇本`);
+    await p.reload(); await p.waitForSelector('.title-menu li');
+    await ui.setup(p, faction, '歷史劇本', nth);
+    let seen = 0;
+    for (let i = 0; i < 260; i++) {
+      if (await p.$('.scene')) { if (!seen++) { await p.waitForTimeout(600); await shot(p, `10-${year}-開場`); } }
+      else if (await p.$('#cmd-win li:has-text("開墾"):not(.off)')) break;
+      await p.keyboard.press('Enter');
+      await p.waitForTimeout(110);
+    }
+    assert(seen, '沒有開場事件');
+    assert(await p.$('#cmd-win li:has-text("開墾"):not(.off)'), '事件演完後無法下指令');
+    await p.waitForTimeout(500); await shot(p, `10-${year}-主畫面`);
+    const s = await ui.state(p);
+    assert(s.year === year && Object.values(s.cities).some((c) => c.name === city), `找不到 ${city}`);
+    const miss = await p.evaluate(() => Object.keys(TK.UI.state().generals).filter((n) => !TK.PORTRAIT_FILES[n + '_head']));
+    assert(!miss.length, '沒有頭像：' + miss);
+    const over = await p.evaluate(() => [...document.querySelectorAll('.win, #cmd-win, #cmd-win *')].filter((e) => e.offsetParent && e.getBoundingClientRect().right > innerWidth + 2).length);
+    assert(!over, `有 ${over} 個元素超出寬度`);
+    assert(!p.errors.length, p.errors.join('\n'));
+    await ctx.close();
+  });
+}
 
 (async () => {
   const srv = await serve();

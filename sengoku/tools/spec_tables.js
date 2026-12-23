@@ -32,12 +32,17 @@ const DOCS = [
     [['passiveScheme'], '智略 75 以上自動用計，或守方識破反擊時的倍率'],
   ] },
   { key: 'units', title: '兵種', rows: [
-    [['counter', 'countered'], '兵種相剋（槍剋騎、騎剋弓、弓剋槍）：剋制方、被剋方'],
+    [['counter', 'countered'], '兵種相剋（槍剋騎、騎剋弓、弓剋槍與鐵砲、鐵砲剋騎；槍與鐵砲互不相剋）：剋制方、被剋方'],
     [['apt'], '主將對該兵種的適性'],
     [['cavCharge'], '攻方騎兵比例帶來的戰力加成'],
     [['xbowWall'], '守方弓足輕比例帶來的戰力加成'],
     [['spearSturdy'], '槍兵比例減少的損失'],
-    [['chargeIntoSpear'], '騎兵衝上槍陣（守方槍兵 ≥ 40%）時我方損失倍率'],
+    [['chargeIntoSpear'], '騎兵衝上槍陣（守方槍兵 ≥ 40%）或鐵砲彈幕時我方損失倍率'],
+    [['gunFire'], '鐵砲比例帶來的戰力加成（攻守皆有）'],
+    [['gunVolley'], '開戰齊射：敵方首回合損失 ×(1＋鐵砲比例×此值)'],
+    [['gunMin', 'gunWall'], '鐵砲比例達到前者才會齊射；達到後者，衝鋒的騎兵會撞上彈幕'],
+    [['gunRain'], '梅雨季火繩受潮，鐵砲加成與齊射剩下的比例'],
+    [['rainMonths'], '梅雨季的月份'],
   ] },
   { key: 'duel', title: '單挑', rows: [
     [['autoChance'], '電腦戰鬥中，雙方猛將（武力 ≥ 70 與 ≥ 50）自動單挑的機率'],
@@ -65,6 +70,7 @@ const DOCS = [
 
 function get(obj, p) { return p.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj); }
 function fmt(v) {
+  if (Array.isArray(v)) return v.join('、');
   if (v && typeof v === 'object') return Object.entries(v).map(([k, x]) => `${k} ${x}`).join('、');
   return String(v);
 }
@@ -73,7 +79,7 @@ function leaves(obj, prefix) {
   for (const [k, v] of Object.entries(obj)) {
     const p = prefix ? `${prefix}.${k}` : k;
     // 適性表（S/A/B/C）當成一個數值
-    if (v && typeof v === 'object' && !('S' in v)) out.push(...leaves(v, p)); else out.push(p);
+    if (v && typeof v === 'object' && !Array.isArray(v) && !('S' in v)) out.push(...leaves(v, p)); else out.push(p);
   }
   return out;
 }

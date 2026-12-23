@@ -154,6 +154,350 @@
       "file": "tenkafubu.png",
       "scene_zh": "岐阜城下的熱鬧市集",
       "prompt": "A lively castle town market street below a mountain castle, colorful shop curtains, golden afternoon. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1560), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "azuki",
+      "title": "兩頭綁緊的紅豆",
+      "scenario": "1570 信長包圍網",
+      "file": "azuki.png",
+      "scene_zh": "主將帳中的急報與小谷山城",
+      "prompt": "A hilltop castle of dark timber above a misty lake at dusk, a lone messenger lantern climbing the path, war curtains half drawn. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1570), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "kanegasaki",
+      "title": "金崎殿後",
+      "scenario": "1570 信長包圍網",
+      "file": "kanegasaki.png",
+      "scene_zh": "月夜山谷裡撤退的火把長龍",
+      "prompt": "A long line of torches retreating through a moonlit mountain valley, abandoned field camp, distant burning watch fires. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1570), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "anegawa",
+      "title": "姊川之戰",
+      "scenario": "1570 信長包圍網",
+      "file": "anegawa.png",
+      "scene_zh": "夏日淺灘兩岸對峙的大軍",
+      "prompt": "A shallow summer river with two distant armies facing each other on both banks, colourful tall banners, morning haze. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1570), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "imayama",
+      "title": "今山夜襲",
+      "scenario": "1570 信長包圍網",
+      "file": "imayama.png",
+      "scene_zh": "黎明前起火的山丘本陣",
+      "prompt": "A hilltop war camp with sake jars and curtains catching fire just before dawn, dark plain below full of campfires. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1570), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "ishiyama",
+      "title": "石山的鐘聲",
+      "scenario": "1570 信長包圍網",
+      "file": "ishiyama.png",
+      "scene_zh": "河口寺院城的大鐘",
+      "prompt": "A huge temple-fortress on a river delta at night, a bronze bell glowing in torchlight, countless lanterns along the walls. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1570), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "motonari",
+      "title": "謀神長眠",
+      "scenario": "1570 信長包圍網",
+      "file": "motonari.png",
+      "scene_zh": "海島鳥居與落日",
+      "prompt": "Sunset over an inland sea with a shrine gate standing in the water, three arrows on a wooden stand by an open veranda. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1570), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "hieizan",
+      "title": "火燒比叡山",
+      "scenario": "1570 信長包圍網",
+      "file": "hieizan.png",
+      "scene_zh": "燃燒的靈山",
+      "prompt": "A sacred mountain with temple roofs burning at night, sparks rising over a dark lake, soldiers as tiny silhouettes. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1570), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "ujiyasu",
+      "title": "獅子的遺言",
+      "scenario": "1570 信長包圍網",
+      "file": "ujiyasu.png",
+      "scene_zh": "秋日的相模大城與海",
+      "prompt": "A great coastal castle in late autumn seen from an open hall, falling leaves, calm grey sea. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1570), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "saijo",
+      "title": "風林火山，西上",
+      "scenario": "1570 信長包圍網",
+      "file": "saijo.png",
+      "scene_zh": "紅旗大軍越過秋山",
+      "prompt": "A vast army with red banners crossing autumn mountain passes, four-line war standard far ahead, cold clear sky. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1570), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "mikatagahara",
+      "title": "三方原",
+      "scenario": "1570 信長包圍網",
+      "file": "mikatagahara.png",
+      "scene_zh": "雪暮高原的魚鱗陣",
+      "prompt": "A snowy plateau at dusk, a fish-scale formation of distant red-armoured cavalry, wind-blown snow. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1570), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "shingen",
+      "title": "巨星殞落",
+      "scenario": "1570 信長包圍網",
+      "file": "shingen.png",
+      "scene_zh": "營中熄滅的燈火",
+      "prompt": "A quiet night camp in the mountains, one lamp just gone out inside a curtained tent, a big shooting star. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1570), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "yoshiaki",
+      "title": "室町幕府的黃昏",
+      "scenario": "1570 信長包圍網",
+      "file": "yoshiaki.png",
+      "scene_zh": "夕陽下的將軍御所",
+      "prompt": "The shogun palace in the old capital at sunset, long shadows, broken folding fan on the gravel. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1570), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "nagashino",
+      "title": "長篠之戰",
+      "scenario": "1570 信長包圍網",
+      "file": "nagashino.png",
+      "scene_zh": "木柵後方的硝煙",
+      "prompt": "Wooden anti-cavalry palisades across a green plain, thick white musket smoke drifting, distant riders charging. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1570), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "azuchi",
+      "title": "安土築城",
+      "scenario": "1570 信長包圍網",
+      "file": "azuchi.png",
+      "scene_zh": "湖畔的金瓦天主",
+      "prompt": "A magnificent seven-storey castle keep with gilded roof tiles on a hill above a lake, busy castle town, spring morning. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1570), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "hiragumo",
+      "title": "古天明平蜘蛛",
+      "scenario": "1570 信長包圍網",
+      "file": "hiragumo.png",
+      "scene_zh": "燃燒的山城天守",
+      "prompt": "A mountain castle keep exploding in flames at night, an old iron tea kettle glowing in the foreground. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1570), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "otate",
+      "title": "御館之亂",
+      "scenario": "1570 信長包圍網",
+      "file": "otate.png",
+      "scene_zh": "春雪未融的越後山城",
+      "prompt": "A mountain castle divided by two camps of lanterns, melting snow, uneasy grey dawn. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1570), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "takamatsu",
+      "title": "水淹高松城",
+      "scenario": "1582 本能寺之變",
+      "file": "takamatsu.png",
+      "scene_zh": "水中的孤城",
+      "prompt": "A small castle turned into an island by a flooded lake in the rainy season, long embankment, tiny boats. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1582), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "guards",
+      "title": "前往本能寺",
+      "scenario": "1582 本能寺之變",
+      "file": "guards.png",
+      "scene_zh": "京都的寺院山門",
+      "prompt": "The gate of a temple in the old capital in early summer evening, stone path, tea utensils on a red cloth. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1582), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "honnoji",
+      "title": "敵在本能寺",
+      "scenario": "1582 本能寺之變",
+      "file": "honnoji.png",
+      "scene_zh": "烈火中的本能寺",
+      "prompt": "A burning temple before dawn surrounded by pale-blue banners, sparks filling the dark sky. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1582), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "igagoe",
+      "title": "翻越伊賀",
+      "scenario": "1582 本能寺之變",
+      "file": "igagoe.png",
+      "scene_zh": "伊賀山中的夜路",
+      "prompt": "A narrow forest mountain trail at night, a few hidden lanterns, cedar trees and mist. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1582), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "daigaeshi",
+      "title": "中國大返還",
+      "scenario": "1582 本能寺之變",
+      "file": "daigaeshi.png",
+      "scene_zh": "暴雨中的海岸急行軍",
+      "prompt": "A storm-swept coastal road with a long column running in the rain, villagers holding torches and rice balls far away. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1582), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "jingo",
+      "title": "甲信無主",
+      "scenario": "1582 本能寺之變",
+      "file": "jingo.png",
+      "scene_zh": "無主的甲信群山",
+      "prompt": "Empty castles in a mountain basin under dramatic clouds, three roads with three different coloured banners approaching. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1582), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "yamazaki",
+      "title": "天王山",
+      "scenario": "1582 本能寺之變",
+      "file": "yamazaki.png",
+      "scene_zh": "梅雨中的天王山",
+      "prompt": "A steep green hill beside a river in the rainy season, gold banners on its summit, armies in the wet lowland. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1582), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "kiyosu_meeting",
+      "title": "清洲會議",
+      "scenario": "1582 本能寺之變",
+      "file": "kiyosu_meeting.png",
+      "scene_zh": "清洲城的大廣間",
+      "prompt": "A grand castle council hall with painted gold screens, empty cushions in two rows, a small child-size seat at the head. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1582), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "shizugatake",
+      "title": "賤岳之戰",
+      "scenario": "1582 本能寺之變",
+      "file": "shizugatake.png",
+      "scene_zh": "湖北岸的夜襲",
+      "prompt": "A dark lake among mountains at night, forts on ridges, a river of torches rushing along the shore road. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1582), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "osaka",
+      "title": "大坂築城",
+      "scenario": "1582 本能寺之變",
+      "file": "osaka.png",
+      "scene_zh": "興建中的大坂城",
+      "prompt": "Construction of a colossal castle with giant stone walls, wooden scaffolds, boats carrying boulders, bright autumn day. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1582), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "okitanawate",
+      "title": "沖田畷",
+      "scenario": "1582 本能寺之變",
+      "file": "okitanawate.png",
+      "scene_zh": "海邊泥沼中的一條田埂",
+      "prompt": "A single causeway through marshes between the sea and a volcano, hidden palisades, tense morning mist. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1582), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "komaki",
+      "title": "小牧長久手",
+      "scenario": "1582 本能寺之變",
+      "file": "komaki.png",
+      "scene_zh": "對峙的小牧山",
+      "prompt": "Two fortified hills facing each other over spring fields, earthworks and palisades, red-armoured riders in a distant wood. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1582), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "masamune",
+      "title": "獨眼龍登場",
+      "scenario": "1582 本能寺之變",
+      "file": "masamune.png",
+      "scene_zh": "奧州的冬日城館",
+      "prompt": "A snowy northern castle hall opening to white mountains, a helmet with a large crescent crest on a stand. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1582), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "kanpaku",
+      "title": "就任關白",
+      "scenario": "1582 本能寺之變",
+      "file": "kanpaku.png",
+      "scene_zh": "聚樂第與金茶室",
+      "prompt": "A golden tea room opening to a palace garden, court robes on a rack, paulownia patterns without text. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1582), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "suriagehara",
+      "title": "摺上原",
+      "scenario": "1582 本能寺之變",
+      "file": "suriagehara.png",
+      "scene_zh": "磐梯山下的沙塵",
+      "prompt": "A windy plain beneath a volcano and a lake, a dust storm turning direction, distant cavalry. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1582), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "odawara",
+      "title": "小田原評定",
+      "scenario": "1582 本能寺之變",
+      "file": "odawara.png",
+      "scene_zh": "被大軍包圍的小田原",
+      "prompt": "A huge coastal castle town surrounded by endless camps and ships, a new castle revealed on the opposite hill. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1582), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "naoe",
+      "title": "直江狀",
+      "scenario": "1600 關原",
+      "file": "naoe.png",
+      "scene_zh": "會津城與一卷長信",
+      "prompt": "A northern castle with new earthworks, a long unrolled letter on a desk by the window, no readable text, summer light. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1600), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "mitsunari",
+      "title": "佐和山的夜談",
+      "scenario": "1600 關原",
+      "file": "mitsunari.png",
+      "scene_zh": "佐和山城的夜談",
+      "prompt": "A castle room at night by a lake, two cushions, a single tea bowl under candlelight, white cloth hood on a stand. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1600), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "oyama",
+      "title": "小山評定",
+      "scenario": "1600 關原",
+      "file": "oyama.png",
+      "scene_zh": "小山的軍議帳",
+      "prompt": "A war council tent in the rainy summer countryside, a circle of empty stools, many different family-coloured banners outside. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1600), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "fushimi",
+      "title": "伏見的血天井",
+      "scenario": "1600 關原",
+      "file": "fushimi.png",
+      "scene_zh": "烈火中的伏見城",
+      "prompt": "A white castle above a river burning in late summer night, besieging army of many banners. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1600), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "ueda",
+      "title": "上田城的三萬八千人",
+      "scenario": "1600 關原",
+      "file": "ueda.png",
+      "scene_zh": "千曲川畔的小城",
+      "prompt": "A small clever castle above a river cliff, narrow streets with hidden barricades, a huge army on the opposite plain. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1600), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "sekigahara",
+      "title": "關原之戰",
+      "scenario": "1600 關原",
+      "file": "sekigahara.png",
+      "scene_zh": "晨霧盆地的兩軍旗海",
+      "prompt": "A mountain basin filled with morning fog, thousands of banners in many colours emerging on two sides, a silent hill camp on the right. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1600), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "nokiguchi",
+      "title": "島津的退路",
+      "scenario": "1600 關原",
+      "file": "nokiguchi.png",
+      "scene_zh": "雨中突圍的山道",
+      "prompt": "A rain-soaked mountain pass, broken arrows and a torn banner, a few distant riders disappearing into cedar forest. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1600), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "josui",
+      "title": "如水的豪賭",
+      "scenario": "1600 關原",
+      "file": "josui.png",
+      "scene_zh": "倒空金庫的中津城",
+      "prompt": "A seaside castle gate with piles of gold coins on mats, a long queue of new recruits far away, bright sea. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1600), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "hasedo",
+      "title": "長谷堂撤退戰",
+      "scenario": "1600 關原",
+      "file": "hasedo.png",
+      "scene_zh": "最上川的撤退",
+      "prompt": "An autumn river valley with retreating troops crossing in good order, a long red spear planted on the near bank. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1600), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "edo",
+      "title": "江戶開府",
+      "scenario": "1600 關原",
+      "file": "edo.png",
+      "scene_zh": "葦原中興建的江戶",
+      "prompt": "A new great castle rising over reed marshes and a bay, canals being dug, view of a far snowy mountain, early spring. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1600), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
+    },
+    {
+      "id": "sanadamaru",
+      "title": "真田丸",
+      "scenario": "1600 關原",
+      "file": "sanadamaru.png",
+      "scene_zh": "冬夜出丸上的赤旗",
+      "prompt": "A half-moon earthwork fortress in front of an enormous castle, red banners, snow, muskets smoke by torchlight. Anime background art for a historical strategy game, cel-shaded with painterly detail, Sengoku period Japan (around 1600), cinematic wide landscape composition, rich atmosphere and lighting. NO people in the foreground (at most tiny distant silhouettes), no text, no letters, no watermark, no UI. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Original design, do not imitate any existing manga, anime or game. Landscape 3:2, 1536x1024."
     }
   ]
 }

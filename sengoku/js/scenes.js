@@ -107,8 +107,8 @@
       const r = rng(7);
       const flag = (x, y, h, c) => `<path d="M${x} ${y} V${y - h} h${h * 0.22}" stroke="#3a2618" stroke-width="6" fill="none"/><path d="M${x} ${y - h} h${h * 0.22} l-3 ${h * 0.62} q${-h * 0.1} 12 ${-h * 0.22 + 3} 0 Z" fill="${c}"/><circle cx="${x + h * 0.11}" cy="${y - h * 0.84}" r="${h * 0.06}" fill="#231a16"/>`;
       let flags = '', drape = '';
-      for (let i = 0; i < 15; i++) flags += flag(30 + i * 88 + r() * 20, 500 + r() * 30, 190 + r() * 90, ['#7a4aa0', '#e8dcc0', '#7a4aa0'][i % 3]);
-      for (let i = 0; i < 9; i++) drape += `<path d="M${i * 160 - 20} 430 q80 34 160 0 V600 q-80 18 -160 0 Z" fill="${i % 2 ? '#efe6d2' : '#e4d8be'}" stroke="#6a5a48" stroke-width="3"/>${i % 2 ? `<circle cx="${i * 160 + 60}" cy="522" r="36" fill="none" stroke="#4a2f66" stroke-width="11"/><path d="M${i * 160 + 30} 522 h60 M${i * 160 + 30} 508 h60 M${i * 160 + 30} 536 h60" stroke="#4a2f66" stroke-width="7"/>` : ''}`;
+      for (let i = 0; i < 15; i++) flags += flag(30 + i * 88 + r() * 20, 500 + r() * 30, 190 + r() * 90, ['#34506e', '#e8dcc0', '#8c3a30'][i % 3]);
+      for (let i = 0; i < 9; i++) drape += `<path d="M${i * 160 - 20} 430 q80 34 160 0 V600 q-80 18 -160 0 Z" fill="${i % 2 ? '#efe6d2' : '#e4d8be'}" stroke="#6a5a48" stroke-width="3"/>${i % 2 ? `<circle cx="${i * 160 + 60}" cy="522" r="36" fill="none" stroke="#2c4058" stroke-width="11"/><path d="M${i * 160 + 60} 506 l14 24 h-28 Z" fill="#2c4058"/>` : ''}`;
       return `<defs>${sky('g', '#8fb6cf', '#f4e2ba')}</defs><rect width="${W}" height="${H}" fill="url(#g)"/>${clouds(r, 6, '#fff', 200)}
         ${mountains(r, 470, '#7f9a94', 8, 70, 170)}<rect x="0" y="470" width="${W}" height="330" fill="#b9a56c"/>${flags}${drape}
         <rect x="0" y="600" width="${W}" height="200" fill="#a08a56"/><rect x="0" y="690" width="${W}" height="110" fill="#6f5e3a" opacity=".6"/>`;

@@ -111,6 +111,8 @@
     const c = s.cities[cityId];
     return generalsIn(s, cityId, (g) => g.status === 'active' && g.faction === c.owner);
   }
+  // 城的顯示名稱（安土、岐阜等改過名的城，id 仍是原名）
+  function cityName(s, id) { return s.cities[id] ? s.cities[id].name : id || ''; }
   function factionName(s, fid) { return fid ? s.factions[fid].name : '無主勢力'; }
   function yearText(y) { return y < 0 ? `前${-y}` : `${y}`; }
   function dateStr(s) { return `${yearText(s.year)}年${s.month}月`; }
@@ -120,17 +122,22 @@
   }
 
   // ---------- 兵種 ----------
-  // 槍剋騎、騎剋弓、弓剋槍。cost＝每 1000 兵所需金
+  // 槍剋騎、騎剋弓、弓剋槍與鐵砲、鐵砲剋騎。cost＝每 1000 兵所需金；needs＝徵兵需要的城市設施
   const UNITS = {
     spear: { name: '長槍足輕', short: '槍', cost: 100, desc: '陣型穩固、損失較少，剋制騎兵' },
     cav: { name: '騎馬武者', short: '騎', cost: 200, desc: '進攻時衝鋒加成，剋制弓足輕' },
-    xbow: { name: '弓足輕', short: '弓', cost: 150, desc: '守城時加成、首輪齊射，剋制槍兵' },
+    xbow: { name: '弓足輕', short: '弓', cost: 150, desc: '守城時加成、首輪齊射，剋制槍兵與鐵砲' },
+    gun: { name: '鐵砲足輕', short: '砲', cost: 300, needs: 'smith', desc: '開戰齊射、火力強，剋制騎兵；六月梅雨時火繩點不著。只有產鐵砲的城能徵' },
   };
-  const UNIT_KEYS = ['spear', 'cav', 'xbow'];
-  const BEATS = { spear: 'cav', cav: 'xbow', xbow: 'spear' };
+  const FACILITY = { smith: '鐵砲鍛冶' };
+  function canDraft(city, type) { const n = UNITS[type] && UNITS[type].needs; return !n || !!city[n]; }
+  const UNIT_KEYS = ['spear', 'cav', 'xbow', 'gun'];
+  const noUnits = () => ({ spear: 0, cav: 0, xbow: 0, gun: 0 });
+  const BEATS = { spear: ['cav'], cav: ['xbow'], xbow: ['spear', 'gun'], gun: ['cav'] };
   const APT_MULT = T.units.apt;
 
-  function matchup(a, d) { return a === d ? 1 : BEATS[a] === d ? T.units.counter : T.units.countered; }
+  function matchup(a, d) { return BEATS[a].includes(d) ? T.units.counter : BEATS[d].includes(a) ? T.units.countered : 1; }
+  const raining = (s) => T.units.rainMonths.includes(s.month);
 
   // 武將兵種適性：劇本可指定，否則依能力推得
   function aptitude(g, type) {
@@ -139,23 +146,17 @@
     if (o && o[type]) return o[type];
     if (type === 'spear') return g.lead >= 85 || g.war >= 88 ? 'A' : g.lead >= 68 ? 'B' : 'C';
     if (type === 'cav') return g.war >= 85 ? 'A' : g.war >= 70 ? 'B' : 'C';
+    if (type === 'gun') return g.int >= 80 || g.lead >= 80 ? 'B' : 'C';
     return g.int >= 85 ? 'A' : g.int >= 68 || g.lead >= 80 ? 'B' : 'C';
   }
 
-  const FACTION_MIX = {
-    ma: { spear: 0.3, cav: 0.5, xbow: 0.2 }, gongsun: { spear: 0.3, cav: 0.5, xbow: 0.2 }, dong: { spear: 0.35, cav: 0.45, xbow: 0.2 },
-    sun: { spear: 0.4, cav: 0.15, xbow: 0.45 }, liubiao: { spear: 0.4, cav: 0.15, xbow: 0.45 },
-  };
-  function defaultMix(c) {
-    const r = !c.owner ? { spear: 0.55, cav: 0.1, xbow: 0.35 } : FACTION_MIX[c.owner] || { spear: 0.45, cav: 0.25, xbow: 0.3 };
-    const m = { spear: Math.floor(c.troops * r.spear), cav: Math.floor(c.troops * r.cav), xbow: 0 };
-    m.xbow = c.troops - m.spear - m.cav;
-    return m;
-  }
+  // 開局的兵種比例：劇本可指定各勢力的比例（c.share），其餘用通用比例
+  const MIX = { spear: 0.45, cav: 0.25, xbow: 0.3, gun: 0 }, MIX_FREE = { spear: 0.55, cav: 0.1, xbow: 0.35, gun: 0 };
+  function defaultMix(c) { return scaleMix(c.share || (c.owner ? MIX : MIX_FREE), c.troops); }
   // 依比例分配 total，回傳整數且總和精確
   function scaleMix(mix, total) {
     const sum = UNIT_KEYS.reduce((a, k) => a + (mix[k] || 0), 0);
-    const out = { spear: 0, cav: 0, xbow: 0 };
+    const out = noUnits();
     if (total <= 0) return out;
     if (sum <= 0) { out.spear = total; return out; }
     let acc = 0, big = 'spear';
@@ -170,7 +171,8 @@
   // 取得城市兵種組成；troops 為準，組成不一致時依比例校正
   function mixOf(c) {
     if (!c.mix) c.mix = defaultMix(c);
-    const sum = c.mix.spear + c.mix.cav + c.mix.xbow;
+    if (c.mix.gun === undefined) c.mix.gun = 0; // 舊存檔沒有鐵砲
+    const sum = unitsTotal(c.mix);
     if (sum !== c.troops) c.mix = scaleMix(c.mix, c.troops);
     return c.mix;
   }
@@ -204,7 +206,9 @@
   }
   function fractions(u) {
     const t = unitsTotal(u) || 1;
-    return { spear: (u.spear || 0) / t, cav: (u.cav || 0) / t, xbow: (u.xbow || 0) / t };
+    const f = noUnits();
+    for (const k of UNIT_KEYS) f[k] = (u[k] || 0) / t;
+    return f;
   }
   function mixName(u) {
     return UNIT_KEYS.filter((k) => u[k] > 0).map((k) => `${UNITS[k].short}${u[k]}`).join('・') || '無兵';
@@ -296,7 +300,10 @@
     if (!s.mode) s.mode = 'historical';
     if (!s.difficulty) s.difficulty = 'normal';
     if (!s.harvest_mult) s.harvest_mult = 1;
-    if (!s.scenario) s.scenario = '190';
+    if (!s.scenario) s.scenario = '1560';
+    // 舊存檔：補上產鐵砲的城
+    const sc = TK.scenarioById && TK.scenarioById(s.scenario);
+    if (sc) for (const c of sc.cities) if (s.cities[c.id] && s.cities[c.id].smith === undefined) s.cities[c.id].smith = !!c.smith;
     if (TK.Treasures) TK.Treasures.ensure(s);
   }
 
@@ -332,6 +339,7 @@
     switch (cmd.type) {
       case 'draft': {
         const type = UNITS[cmd.unit] ? cmd.unit : 'spear';
+        if (!canDraft(city, type)) return fail(`${city.name}沒有${FACILITY[UNITS[type].needs]}，不能徵${UNITS[type].name}`);
         const amt = Math.floor(cmd.amount || 0);
         const max = maxDraft(s, city, g, type);
         if (amt < 100) return fail('徵兵數至少 100');
@@ -589,7 +597,7 @@
     if (sa) A.int = Math.max(A.int, sa.int - 5);
     if (sd) D.int = Math.max(D.int, sd.int - 5);
     // 兵種：雙方組成比例、相剋、主將適性
-    const aUnits = atk.units || { spear: atk.troops, cav: 0, xbow: 0 };
+    const aUnits = atk.units || Object.assign(noUnits(), { spear: atk.troops });
     const dUnits = Object.assign({}, mixOf(city));
     const fA = fractions(aUnits), fD = fractions(dUnits);
     let mA = 0, mD = 0, aptA = 0, aptD = 0;
@@ -599,8 +607,9 @@
       aptD += fD[a] * (D.commander ? APT_MULT[aptitude(D.commander, a)] : 1);
     }
     // 特技：出陣武將的特技加成；軍師的特技只影響計略
-    let bonusA = mA * aptA * (1 + T.units.cavCharge * fA.cav);
-    let bonusD = mD * aptD * (1 + T.units.xbowWall * fD.xbow);
+    const powder = raining(s) ? T.units.gunRain : 1; // 梅雨季火繩受潮
+    let bonusA = mA * aptA * (1 + T.units.cavCharge * fA.cav + T.units.gunFire * powder * fA.gun);
+    let bonusD = mD * aptD * (1 + T.units.xbowWall * fD.xbow + T.units.gunFire * powder * fD.gun);
     const skA = skillsOf(atk.generals), skD = skillsOf(defGens);
     for (const k of skA) bonusA *= k.atk || 1;
     for (const k of skD) bonusD *= k.def || 1;
@@ -613,7 +622,7 @@
     bonusD *= powerMult(s, defOwner);
     const ctx = {
       city, atk, defOwner, defGens, A, D, aUnits, dUnits, fA, fD,
-      bonusA, bonusD, fewA,
+      bonusA, bonusD, fewA, powder,
       schemeA: [...skA, ...skillsOf([sa])].reduce((t, k) => t + (k.scheme || 0), 0),
       schemeD: [...skD, ...skillsOf([sd])].reduce((t, k) => t + (k.scheme || 0), 0),
       sturdyA: 1 - T.units.spearSturdy * fA.spear, sturdyD: 1 - T.units.spearSturdy * fD.spear,
@@ -624,7 +633,7 @@
     };
     ctx.aCmd = A.commander ? A.commander.name : '';
     ctx.dCmd = D.commander ? D.commander.name : FREE_STATS.name;
-    ctx.lines.push(`${ctx.aName}（${ctx.aCmd}，${ctx.A0}兵）自${atk.from}進攻${city.name}（${ctx.dName}，${ctx.dCmd}，${ctx.D0}兵）`);
+    ctx.lines.push(`${ctx.aName}（${ctx.aCmd}，${ctx.A0}兵）自${cityName(s, atk.from)}進攻${city.name}（${ctx.dName}，${ctx.dCmd}，${ctx.D0}兵）`);
     // frames：給戰鬥畫面逐格播放 {a, d, ev, kind}
     ctx.frames = [{ a: ctx.A0, d: ctx.D0, ev: null }];
     const domA = UNIT_KEYS.reduce((b, k) => (fA[k] > fA[b] ? k : b), 'spear');
@@ -691,10 +700,21 @@
       if (fA.xbow >= 0.3) { lossD = Math.round(lossD * (1 + fA.xbow)); ev = `${aName}弓足輕齊射！`; kind = 'volley-a'; }
       if (fD.xbow >= 0.3) { lossA = Math.round(lossA * (1 + fD.xbow)); ev = `城上箭如雨下！`; kind = 'volley-d'; }
       if (fA.cav >= 0.3) {
-        if (fD.spear >= 0.4) { lossA = Math.round(lossA * T.units.chargeIntoSpear); ev = '騎馬武者衝鋒，撞上槍陣！'; kind = 'charge-fail'; }
+        if (fD.gun >= T.units.gunWall && ctx.powder === 1) { lossA = Math.round(lossA * T.units.chargeIntoSpear); ev = '騎馬武者衝鋒，迎面撞上鐵砲的彈幕！'; kind = 'gun-d'; }
+        else if (fD.spear >= 0.4) { lossA = Math.round(lossA * T.units.chargeIntoSpear); ev = '騎馬武者衝鋒，撞上槍陣！'; kind = 'charge-fail'; }
         else { lossD = Math.round(lossD * (1 + fA.cav * 0.8)); ev = `${aName}騎馬武者衝鋒！`; kind = 'charge'; }
       }
       if (ev) lines.push(ev);
+      // 鐵砲齊射：雙方各自計算；梅雨季威力大減
+      for (const [f, name, k] of [[fD, dName, 'gun-d'], [fA, aName, 'gun-a']]) {
+        if (f.gun < T.units.gunMin) continue;
+        const mult = 1 + f.gun * T.units.gunVolley * ctx.powder;
+        if (k === 'gun-a') lossD = Math.round(lossD * mult); else lossA = Math.round(lossA * mult);
+        const text = ctx.powder === 1 ? `${name}鐵砲齊射！` : `梅雨不停，${name}的鐵砲點不著火……`;
+        lines.push(text);
+        if (kind === 'gun-d' && k === 'gun-d') continue;
+        ev = text; kind = ctx.powder === 1 ? k : null;
+      }
     }
     // 玩家指令
     if (order === 'assault') { lossD = Math.round(lossD * T.orders.assault.dealt); lossA = Math.round(lossA * T.orders.assault.taken); ev = ev || `${aName}全軍突擊！`; kind = kind || 'charge'; }
@@ -786,11 +806,11 @@
         const far = horse && !escapes.length ? TR.refuge(s, city.id, oldOwner) : null;
         if (escapes.length && (g.ruler || (TR && TR.canEscape(g)) || rand(s) < 0.5 + g.war / 400)) {
           g.city = pick(s, escapes);
-          lines.push(horse ? `${g.name}騎著${horse}衝出重圍，逃往${g.city}` : `${g.name}逃往${g.city}`);
+          lines.push(horse ? `${g.name}騎著${horse}衝出重圍，逃往${cityName(s, g.city)}` : `${g.name}逃往${cityName(s, g.city)}`);
         } else if (far) {
           // 名馬突圍：四周沒有我方城，仍能奔往依道路最近的我方城
           g.city = far;
-          lines.push(`${g.name}騎著${horse}殺出重圍，千里奔回${g.city}`);
+          lines.push(`${g.name}騎著${horse}殺出重圍，千里奔回${cityName(s, g.city)}`);
         } else {
           g.status = 'prisoner';
           g.formerFaction = oldOwner;
@@ -974,6 +994,6 @@
     MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
     maxDraft, recruitChance, powerOf, rand, rint, pick, clamp,
-    UNITS, UNIT_KEYS, BEATS, APT_MULT, matchup, aptitude, mixOf, scaleMix, unitsTotal, mixName, fractions,
+    cityName, canDraft, FACILITY, UNITS, UNIT_KEYS, BEATS, APT_MULT, matchup, aptitude, mixOf, scaleMix, unitsTotal, mixName, fractions,
   };
 })(globalThis.TK = globalThis.TK || {});

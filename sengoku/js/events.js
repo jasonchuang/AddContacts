@@ -31,6 +31,8 @@
   }
 
   function check(s, cond) {
+    // ruler：某勢力目前的當主必須是某人
+    for (const [f, n] of Object.entries(cond.ruler || {})) if (!alive(s, f) || s.factions[f].ruler !== n) return false;
     const now = ym(s.year, s.month);
     if (cond.from && now < ym(...cond.from)) return false;
     if (cond.until && now > ym(...cond.until)) return false;
@@ -114,8 +116,8 @@
         const c = s.cities[e.city];
         if (!c.owner && alive(s, e.faction)) {
           c.owner = e.faction;
-          c.mix = Object.assign({ spear: 0, cav: 0, xbow: 0 }, e.units);
-          c.troops = c.mix.spear + c.mix.cav + c.mix.xbow;
+          c.mix = Object.assign({ spear: 0, cav: 0, xbow: 0, gun: 0 }, e.units);
+          c.troops = E().unitsTotal(c.mix);
         }
         break;
       }
@@ -126,6 +128,23 @@
         break;
       }
       case 'ruler_dies': E().rulerDies(s, e.faction); break;
+      // 繼承順位：排在 ruler_dies 之前，決定由誰接任
+      case 'heirs': if (s.factions[e.faction]) s.factions[e.faction].heirs = e.list.slice(); break;
+      // 城池改名（稻葉山→岐阜、觀音寺→安土）：只換顯示名稱，id 不變
+      case 'rename': s.cities[e.city].name = e.name; break;
+      // 當主隱居，把位子讓給繼承人（原當主仍在家中）
+      case 'succeed': {
+        const f = s.factions[e.faction], a = f && s.generals[f.ruler], b = s.generals[e.general];
+        if (!f || !f.alive || !b || b.status !== 'active' || b.faction !== e.faction) break;
+        if (a) { a.ruler = false; a.loyalty = 100; }
+        Object.assign(b, { ruler: true, loyalty: 100 });
+        f.ruler = b.name;
+        break;
+      }
+      case 'faction_name': if (alive(s, e.faction)) s.factions[e.faction].name = e.name; break;
+      case 'smith': s.cities[e.city].smith = true; break;
+      // 勢力所有的城：兵力乘以倍率
+      case 'army_scale': for (const c of E().citiesOf(s, e.faction)) { c.troops = Math.round(c.troops * e.mult); E().mixOf(c); } break;
       case 'relation': if (alive(s, e.a) && alive(s, e.b)) D().setState(s, e.a, e.b, e.state, e.months); break;
       case 'harvest_mult': s.harvest_mult = e.mult; break;
       case 'flag': (s.flags = s.flags || {})[e.flag] = 1; break;

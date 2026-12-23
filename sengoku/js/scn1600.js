@@ -1,0 +1,138 @@
+/* 1600 年「關原」：東西兩軍決戰，之後還有江戶開府與大坂之陣。
+ * 兩軍用 sides 建立（同陣營結盟、對陣營交戰）。地圖上沒有的城，用鄰近的城改名代表：
+ * 小谷→松尾山（小早川的陣地）、觀音寺→佐和山、米澤→岩出山、府內→中津。立花宗茂與小西行長的領地在九州，這裡編在石田麾下。 */
+(function (TK) {
+  'use strict';
+  (TK.SCN = TK.SCN || []).push({
+    id: '1600', title: '關原', year: 1600, month: 6, tag: '東西兩軍・決定天下的一天',
+    desc: '慶長五年。豐臣秀吉死後兩年，五大老之首德川家康以「上杉謀反」為名率軍東征。他前腳剛離開大坂，石田三成就開始寫信。全日本的大名都得選一邊——而松尾山上的年輕人，還在猶豫。',
+    names: { 稻葉山: '岐阜', 觀音寺: '佐和山', 小谷: '松尾山', 一乘谷: '敦賀', 石山: '大坂', 京都: '伏見', 多聞山: '郡山', 雜賀: '和歌山', 姬路: '岡山', 吉田郡山: '廣島', 岡豐: '浦戶', 勝瑞: '德島',
+      府內: '中津', 佐嘉: '佐賀', 海津: '上田', 箕輪: '沼田', 黑川: '會津', 米澤: '岩出山', 太田: '水戶' },
+    smiths: ['江戶', '清洲', '觀音寺'],
+    factions: [['tokugawa', '德川', '德川家康', '德川秀忠'], ['ishida', '石田', '石田三成', '島左近'], ['toyotomi', '豐臣', '豐臣秀賴', '淀殿'], ['kobayakawa', '小早川', '小早川秀秋'], ['fukushima', '福島', '福島正則'], ['mori', '毛利', '毛利輝元', '吉川廣家'],
+      ['ukita', '宇喜多', '宇喜多秀家', '明石全登'], ['uesugi', '上杉', '上杉景勝', '直江兼續'], ['date', '伊達', '伊達政宗', '伊達成實'], ['maeda', '前田', '前田利長'], ['sanada', '真田', '真田昌幸', '真田信繁'], ['oda', '織田', '織田秀信'],
+      ['shimazu', '島津', '島津義弘', '島津義久'], ['kuroda', '黑田', '黑田官兵衛'], ['nabeshima', '鍋島', '鍋島直茂'], ['chosokabe', '長宗我部', '長宗我部盛親'], ['hachisuka', '蜂須賀', '蜂須賀家政'], ['hori', '堀', '堀秀治', '堀直政'], ['satake', '佐竹', '佐竹義重']],
+    cities: { 江戶: ['tokugawa', 42000, { pop: 420000, farm: 720, commerce: 680, defense: 720 }], 小田原: ['tokugawa', 16000], 駿府: ['tokugawa', 16000], 濱松: ['tokugawa', 14000], 甲府: ['tokugawa', 14000], 箕輪: ['tokugawa', 12000], 京都: ['tokugawa', 5000, { defense: 520 }],
+      清洲: ['fukushima', 26000], 岡崎: ['fukushima', 14000], 金澤: ['maeda', 30000], 米澤: ['date', 30000], 春日山: ['hori', 24000], 府內: ['kuroda', 18000], 勝瑞: ['hachisuka', 20000],
+      觀音寺: ['ishida', 28000], 一乘谷: ['ishida', 15000], 稻葉山: ['oda', 15000], 石山: ['toyotomi', 38000, { defense: 980, commerce: 940 }], 飯盛山: ['toyotomi', 12000], 多聞山: ['toyotomi', 12000], 雜賀: ['toyotomi', 10000],
+      小谷: ['kobayakawa', 18000], 姬路: ['ukita', 28000, { farm: 620, defense: 560 }], 吉田郡山: ['mori', 34000], 山口: ['mori', 16000], 月山富田: ['mori', 16000], 岡豐: ['chosokabe', 26000], 佐嘉: ['nabeshima', 24000], 鹿兒島: ['shimazu', 28000],
+      海津: ['sanada', 22000, { defense: 900 }], 黑川: ['uesugi', 42000, { pop: 360000, farm: 680, commerce: 520, defense: 640 }], 太田: ['satake', 28000] },
+    share: { tokugawa: { spear: 0.42, cav: 0.23, xbow: 0.12, gun: 0.23 }, fukushima: { spear: 0.48, cav: 0.18, xbow: 0.12, gun: 0.22 }, maeda: { spear: 0.48, cav: 0.17, xbow: 0.15, gun: 0.2 }, date: { spear: 0.38, cav: 0.3, xbow: 0.1, gun: 0.22 },
+      hori: { spear: 0.48, cav: 0.17, xbow: 0.17, gun: 0.18 }, kuroda: { spear: 0.44, cav: 0.14, xbow: 0.15, gun: 0.27 }, hachisuka: { spear: 0.5, cav: 0.1, xbow: 0.2, gun: 0.2 }, ishida: { spear: 0.44, cav: 0.14, xbow: 0.14, gun: 0.28 },
+      oda: { spear: 0.48, cav: 0.14, xbow: 0.16, gun: 0.22 }, toyotomi: { spear: 0.44, cav: 0.13, xbow: 0.16, gun: 0.27 }, kobayakawa: { spear: 0.48, cav: 0.14, xbow: 0.14, gun: 0.24 }, ukita: { spear: 0.45, cav: 0.17, xbow: 0.13, gun: 0.25 },
+      mori: { spear: 0.45, cav: 0.13, xbow: 0.2, gun: 0.22 }, chosokabe: { spear: 0.55, cav: 0.08, xbow: 0.2, gun: 0.17 }, nabeshima: { spear: 0.44, cav: 0.14, xbow: 0.18, gun: 0.24 }, shimazu: { spear: 0.38, cav: 0.12, xbow: 0.15, gun: 0.35 },
+      sanada: { spear: 0.45, cav: 0.2, xbow: 0.13, gun: 0.22 }, uesugi: { spear: 0.42, cav: 0.28, xbow: 0.12, gun: 0.18 }, satake: { spear: 0.45, cav: 0.23, xbow: 0.15, gun: 0.17 } },
+    people: {
+      tokugawa: { 江戶: '德川家康 本多忠勝 井伊直政 本多正信 藤堂高虎', 小田原: '德川秀忠 榊原康政', 箕輪: '真田信之', 京都: '鳥居元忠', 駿府: '細川忠興' }, fukushima: { 清洲: '福島正則 黑田長政', 岡崎: '田中吉政' }, maeda: { 金澤: '前田利長' },
+      date: { 米澤: '伊達政宗 片倉景綱 伊達成實' }, hori: { 春日山: '堀秀治 堀直政' }, kuroda: { 府內: '黑田官兵衛 加藤清正' }, hachisuka: { 勝瑞: '蜂須賀家政' },
+      ishida: { 觀音寺: '石田三成 島左近 小西行長 立花宗茂', 一乘谷: '大谷吉繼' }, oda: { 稻葉山: '織田秀信' }, toyotomi: { 石山: '豐臣秀賴 淀殿 增田長盛', 飯盛山: '長束正家' }, kobayakawa: { 小谷: '小早川秀秋' }, ukita: { 姬路: '宇喜多秀家 明石全登' },
+      mori: { 吉田郡山: '毛利輝元 安國寺惠瓊', 月山富田: '吉川廣家' }, chosokabe: { 岡豐: '長宗我部盛親' }, nabeshima: { 佐嘉: '鍋島直茂' }, shimazu: { 鹿兒島: '島津義弘 島津義久 島津豐久' }, sanada: { 海津: '真田昌幸 真田信繁' },
+      uesugi: { 黑川: '上杉景勝 直江兼續 前田慶次' }, satake: { 太田: '佐竹義重' },
+    },
+    loyalty: { 吉川廣家: 64, 真田信之: 96, 黑田長政: 82, 增田長盛: 68 },
+    strategists: { tokugawa: '本多正信', ishida: '大谷吉繼', date: '片倉景綱', uesugi: '直江兼續', mori: '安國寺惠瓊' },
+    // 東軍、西軍；佐竹觀望。小早川名義上屬西軍，開局先與東軍停戰
+    sides: [['tokugawa', 'fukushima', 'maeda', 'date', 'hori', 'kuroda', 'hachisuka'], ['ishida', 'toyotomi', 'kobayakawa', 'ukita', 'mori', 'uesugi', 'sanada', 'oda', 'shimazu', 'nabeshima', 'chosokabe']],
+    sideMonths: 30,
+    relations: [['kobayakawa', 'tokugawa', 'truce', 4], ['kobayakawa', 'fukushima', 'truce', 4], ['kobayakawa', 'maeda', 'truce', 4], ['toyotomi', 'tokugawa', 'truce', 2], ['toyotomi', 'fukushima', 'truce', 12], ['shimazu', 'kuroda', 'truce', 3]],
+    events: [
+      {
+        id: 'naoe', title: '直江狀', scene: 'hall',
+        cond: { from: [1600, 6], ruler: { tokugawa: '德川家康', uesugi: '上杉景勝' }, general_faction: { 直江兼續: 'uesugi' } },
+        effects: [{ do: 'loyalty', faction: 'uesugi', amount: 6 }, { do: 'troops', city: '黑川', unit: 'gun', amount: 3000 }],
+        lines: [['', '家康責問上杉為何修城鋪路、囤積兵器。會津的回信，長得像一篇文章。'], ['直江兼續', '（信）京都的武士收集茶碗，我們鄉下武士收集刀槍，各有所好罷了。'], ['直江兼續', '（信）內府大人若有意東下，我等自當恭候，一切當面說清楚。'],
+          ['德川家康', '我活了六十年，還沒收過這麼無禮的信！……傳令，討伐會津。'], ['本多正信', '（低聲）主公，您嘴角在笑。']],
+      },
+      {
+        id: 'mitsunari', title: '佐和山的夜談', scene: 'night',
+        cond: { from: [1600, 7], ruler: { ishida: '石田三成', tokugawa: '德川家康' }, general_faction: { 大谷吉繼: 'ishida', 島左近: 'ishida' } },
+        effects: [{ do: 'loyalty_of', generals: ['大谷吉繼', '島左近'], value: 100 }, { do: 'troops', city: '觀音寺', unit: 'spear', amount: 4000 }],
+        lines: [['大谷吉繼', '（隔著白頭巾）你贏不了家康。論兵力、論威望、論人緣，都贏不了。'], ['石田三成', '我知道。但太閤的恩情，總得有人記得。'], ['', '當年茶會上，眾人都不敢喝吉繼碰過的茶，只有三成接過茶碗，一口喝乾。'], ['大谷吉繼', '……罷了。這條病弱的命，就借你用吧。']],
+      },
+      {
+        id: 'oyama', title: '小山評定', scene: 'camp',
+        cond: { from: [1600, 7], ruler: { tokugawa: '德川家康', fukushima: '福島正則' }, alive: ['ishida', 'uesugi'], after: ['mitsunari'] },
+        effects: [], chooser: 'tokugawa', aiChoice: 0,
+        lines: [['', '東征大軍走到下野小山，三成舉兵的消息傳來。在座的多半是豐臣舊臣，妻小都在大坂。'], ['德川家康', '諸位的家人都在大坂，要回去幫三成的，我絕不阻攔。'], ['福島正則', '（拍案而起）誰管他大坂！我福島左衛門大夫，跟內府走到底！']],
+        choices: [
+          { label: '調頭西進，討伐三成', desc: '依照史實：諸將歸心，伊達牽制上杉', effects: [{ do: 'relation', a: 'tokugawa', b: 'fukushima', state: 'alliance', months: 60 }, { do: 'loyalty', faction: 'tokugawa', amount: 6 }, { do: 'troops', city: '濱松', unit: 'spear', amount: 8000 }, { do: 'troops', city: '清洲', unit: 'spear', amount: 5000 }],
+            lines: [['德川家康', '好！先鋒就交給左衛門大夫。我們去美濃！'], ['', '沿路諸將爭相獻出自己的城池與糧倉。這一夜，天下的天平動了一下。']] },
+          { label: '先滅上杉，再回頭', desc: '改變歷史：會津受創，但福島轉為停戰觀望', effects: [{ do: 'troops_scale', city: '黑川', mult: 0.7 }, { do: 'troops_scale', city: '江戶', mult: 0.9 }, { do: 'relation', a: 'tokugawa', b: 'fukushima', state: 'truce', months: 12 }],
+            lines: [['德川家康', '背後留著上杉，睡不安穩。先往北走！'], ['福島正則', '……那我先回清洲，看好自己的城。']] },
+        ],
+      },
+      {
+        id: 'fushimi', title: '伏見的血天井', scene: 'fire',
+        cond: { from: [1600, 8], owns: { tokugawa: ['京都'] }, alive: ['toyotomi', 'ishida'], general_faction: { 鳥居元忠: 'tokugawa' } },
+        effects: [], chooser: 'tokugawa', aiChoice: 0,
+        lines: [['', '四萬西軍圍住伏見城。城裡只有一千八百人，守將是家康從人質時代就在一起的鳥居元忠。'], ['鳥居元忠', '臨別那晚，主公與我喝酒到半夜，誰也沒提「援軍」兩個字。都明白的。']],
+        choices: [
+          { label: '死守，為大軍爭取時間', desc: '依照史實：鳥居元忠戰死，德川全軍激憤', effects: [{ do: 'die', general: '鳥居元忠' }, { do: 'seize', city: '京都', faction: 'toyotomi' }, { do: 'loyalty', faction: 'tokugawa', amount: 10 }, { do: 'troops_scale', city: '觀音寺', mult: 0.85 }, { do: 'troops_scale', city: '姬路', mult: 0.92 }],
+            lines: [['', '城撐了十三天。染血的地板後來被拆下來，鋪成幾座寺院的天花板，至今仍看得見手印。'], ['德川家康', '（許久沒有說話）……彥右衛門。']] },
+          { label: '命他棄城東歸', desc: '改變歷史：元忠活著，伏見讓給豐臣', effects: [{ do: 'seize', city: '京都', faction: 'toyotomi' }, { do: 'loyalty_of', generals: ['鳥居元忠'], value: 100 }], lines: [['德川家康', '城可以再蓋。元忠，活著回來。']] },
+        ],
+      },
+      {
+        id: 'ueda', title: '上田城的三萬八千人', scene: 'castle',
+        cond: { from: [1600, 9], ruler: { sanada: '真田昌幸' }, general_faction: { 德川秀忠: 'tokugawa', 真田信繁: 'sanada' }, owns: { sanada: ['海津'] }, alive: ['tokugawa'] },
+        effects: [], chooser: 'sanada', aiChoice: 0,
+        lines: [['', '德川秀忠率領三萬八千主力走中山道西上，路過小小的上田城。'], ['德川秀忠', '區區兩千人，順手拿下再走。'], ['真田昌幸', '（笑）跟他說我們願意投降，請寬限幾天打掃城池。']],
+        choices: [
+          { label: '假裝投降，拖住他們', desc: '依照史實：秀忠趕不上決戰', effects: [{ do: 'flag', flag: 'hidetada_late' }, { do: 'troops_scale', city: '小田原', mult: 0.75 }, { do: 'troops_scale', city: '箕輪', mult: 0.8 }, { do: 'loyalty', faction: 'sanada', amount: 6 }],
+            lines: [['真田信繁', '城打掃乾淨了——順便也把鐵砲都裝好藥了。'], ['', '秀忠氣得圍攻數日，毫無進展。等他趕到關原，仗已經打完了。']] },
+          { label: '開城，讓他們過去', desc: '改變歷史：與德川停戰一年', effects: [{ do: 'relation', a: 'sanada', b: 'tokugawa', state: 'truce', months: 12 }], lines: [['真田昌幸', '反正長子在德川那邊。哪邊贏，真田都在。']] },
+        ],
+      },
+      {
+        id: 'sekigahara', title: '關原之戰', scene: 'field',
+        cond: { from: [1600, 9], ruler: { ishida: '石田三成', tokugawa: '德川家康', kobayakawa: '小早川秀秋' }, general_faction: { 大谷吉繼: 'ishida' }, owns: { ishida: ['觀音寺'], kobayakawa: ['小谷'] } },
+        effects: [], chooser: 'kobayakawa', aiChoice: 0,
+        lines: [['', '九月十五日，雨停了，濃霧籠罩關原。十幾萬人在白茫茫之中，聽得見彼此的馬嘶。'], ['井伊直政', '（紅色的騎隊衝出濃霧）放！'], ['島左近', '來得好！讓他們見識見識，什麼叫三成過分的家臣！'],
+          ['', '戰到中午，西軍不落下風。山下的雙方都在看同一個地方——松尾山上，一萬五千人的小早川軍，一動也不動。'], ['德川家康', '（咬著指甲）那小子……對著松尾山開砲！'], ['小早川秀秋', '（被砲聲嚇得站了起來）……']],
+        choices: [
+          { label: '衝下山，攻打大谷軍', desc: '依照史實：西軍崩潰，加入東軍',
+            effects: [{ do: 'flag', flag: 'east_wins' }, { do: 'relation', a: 'kobayakawa', b: 'tokugawa', state: 'alliance', months: 60 }, { do: 'relation', a: 'kobayakawa', b: 'fukushima', state: 'alliance', months: 36 }, { do: 'relation', a: 'kobayakawa', b: 'ishida', state: 'war' }, { do: 'relation', a: 'kobayakawa', b: 'ukita', state: 'war' },
+              { do: 'die', general: '大谷吉繼' }, { do: 'die', general: '島左近' }, { do: 'troops_scale', city: '觀音寺', mult: 0.35 }, { do: 'troops_scale', city: '一乘谷', mult: 0.5 }, { do: 'troops_scale', city: '姬路', mult: 0.6 }, { do: 'troops_scale', city: '小谷', mult: 0.88 }, { do: 'troops_scale', city: '清洲', mult: 0.85 },
+              { do: 'loyalty', faction: 'ishida', amount: -15 }, { do: 'loyalty', faction: 'tokugawa', amount: 8 }],
+            lines: [['小早川秀秋', '……我們的敵人，是大谷刑部！'], ['大谷吉繼', '果然來了。金吾，三年之內，我會來找你的。'], ['', '戰線從右翼開始崩塌。決定天下的一戰，只用了一天。'], ['石田三成', '大一、大萬、大吉……還沒有結束。只要我還活著，就還沒有結束。']] },
+          { label: '依約攻擊東軍側背', desc: '改變歷史：東軍大敗，德川退回濱松',
+            effects: [{ do: 'flag', flag: 'west_wins' }, { do: 'relation', a: 'kobayakawa', b: 'tokugawa', state: 'war' }, { do: 'relation', a: 'kobayakawa', b: 'fukushima', state: 'war' }, { do: 'relation', a: 'kobayakawa', b: 'ishida', state: 'alliance', months: 60 }, { do: 'army_scale', faction: 'tokugawa', mult: 0.72 }, { do: 'troops_scale', city: '清洲', mult: 0.5 },
+              { do: 'troops_scale', city: '小谷', mult: 0.85 }, { do: 'troops_scale', city: '觀音寺', mult: 0.85 }, { do: 'loyalty', faction: 'tokugawa', amount: -10 }, { do: 'loyalty', faction: 'ishida', amount: 10 }],
+            lines: [['小早川秀秋', '砲聲從東邊來的……打過去！目標，內府本陣！'], ['德川家康', '那小子……！撤！退回濱松！'], ['大谷吉繼', '（白頭巾下傳來笑聲）金吾，我錯怪你了。']] },
+          { label: '兩邊都不幫，看到最後', desc: '改變歷史：雙方兩敗俱傷', effects: [{ do: 'troops_scale', city: '觀音寺', mult: 0.6 }, { do: 'troops_scale', city: '清洲', mult: 0.6 }, { do: 'troops_scale', city: '江戶', mult: 0.85 }, { do: 'troops_scale', city: '姬路', mult: 0.8 }, { do: 'loyalty', faction: 'kobayakawa', amount: -5 }],
+            lines: [['小早川秀秋', '不關我的事……誰都別來煩我。'], ['', '天黑了，兩軍各自拖著殘兵退去。關原上只剩下鴉聲。']] },
+        ],
+      },
+      {
+        id: 'nokiguchi', title: '島津的退路', scene: 'rain',
+        cond: { from: [1600, 9], flag: ['east_wins'], general_faction: { 島津義弘: 'shimazu', 島津豐久: 'shimazu', 井伊直政: 'tokugawa' } },
+        effects: [{ do: 'die', general: '島津豐久' }, { do: 'loyalty', faction: 'shimazu', amount: 12 }, { do: 'troops_scale', city: '鹿兒島', mult: 0.94 }, { do: 'troops_scale', city: '江戶', mult: 0.96 }],
+        lines: [['', '西軍潰散後，島津義弘的一千五百人孤立在戰場正中央。後面是伊吹山，前面是八萬敵軍。'], ['島津義弘', '敵人哪邊最猛？……好，就從那邊回家。'], ['島津豐久', '伯父先走。薩摩不能沒有您。'], ['', '他們從家康本陣前面直衝過去，一路留下「捨奸」斷後。回到薩摩的，只剩八十幾人——但義弘在裡面。']],
+      },
+      {
+        id: 'josui', title: '如水的豪賭', scene: 'castle',
+        cond: { from: [1600, 9], ruler: { kuroda: '黑田官兵衛' }, owns: { kuroda: ['府內'] } },
+        effects: [{ do: 'troops', city: '府內', unit: 'gun', amount: 4000 }, { do: 'troops', city: '府內', unit: 'spear', amount: 8000 }, { do: 'loyalty', faction: 'kuroda', amount: 5 }],
+        lines: [['黑田官兵衛', '（剃髮後號「如水」，打開金庫）錢這種東西，存著就是為了今天。來當兵的，先領一年俸祿！'], ['加藤清正', '老先生，您這是要替內府打西軍，還是……？'], ['黑田官兵衛', '他們在美濃少說要打三個月。三個月，夠我把九州走一圈了。']],
+      },
+      {
+        id: 'hasedo', title: '長谷堂撤退戰', scene: 'river',
+        cond: { from: [1600, 10], flag: ['east_wins'], general_faction: { 直江兼續: 'uesugi', 前田慶次: 'uesugi' }, alive: ['date'] },
+        effects: [{ do: 'troops_scale', city: '黑川', mult: 0.88 }, { do: 'loyalty_of', generals: ['直江兼續', '前田慶次'], value: 100 }, { do: 'relation', a: 'uesugi', b: 'date', state: 'war' }],
+        lines: [['', '直江兼續正在攻打出羽的長谷堂城，西軍戰敗的消息到了。'], ['直江兼續', '……我來殿後。若走不掉，就在這裡切腹。'], ['前田慶次', '（扛著朱槍）說什麼傻話！大將的命，是留著喝酒用的。我來！']],
+      },
+      {
+        id: 'edo', title: '江戶開府', scene: 'castle',
+        cond: { from: [1603, 2], ruler: { tokugawa: '德川家康' }, owns: { tokugawa: ['江戶'] }, cities_at_least: { tokugawa: 9 } },
+        effects: [{ do: 'gold', faction: 'tokugawa', amount: 3000 }, { do: 'city_add', city: '江戶', field: 'commerce', amount: 200 }, { do: 'loyalty', faction: 'tokugawa', amount: 6 }],
+        lines: [['', '德川家康受封征夷大將軍，在江戶開設幕府。葦草叢生的海灣，開始變成一座大城。'], ['德川家康', '人的一生，如同背著重擔走遠路，急不得。'], ['淀殿', '將軍？……那秀賴呢？天下，不是要還給秀賴的嗎？']],
+      },
+      {
+        id: 'sanadamaru', title: '真田丸', scene: 'night',
+        cond: { from: [1614, 10], alive: ['toyotomi', 'tokugawa'], owns: { toyotomi: ['石山'] }, general_elsewhere: { 真田信繁: 'toyotomi' } },
+        effects: [{ do: 'join', general: '真田信繁', faction: 'toyotomi', force: true }, { do: 'relation', a: 'toyotomi', b: 'tokugawa', state: 'war' }, { do: 'troops', city: '石山', unit: 'gun', amount: 6000 }, { do: 'city_add', city: '石山', field: 'defense', amount: 150 }],
+        lines: [['', '大坂城向全國的浪人敞開大門。其中一個，是在九度山隱居了十四年的中年人。'], ['真田信繁', '大坂城南邊最弱。讓我在那裡築一座出丸——誰想攻城，就得先過我這一關。'], ['豐臣秀賴', '左衛門佐，一切拜託你了。'], ['', '六文錢的紅旗，插上了真田丸。後人稱他「日本第一兵」。']],
+      },
+    ],
+  });
+})(globalThis.TK = globalThis.TK || {});

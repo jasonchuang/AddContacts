@@ -1,4 +1,4 @@
-/* 日本戰國的劇本。目前收錄 1560 年「桶狹間」（之後的劇本見 Issue #48）。
+/* 日本戰國的劇本：這裡是 1560 年「桶狹間」與共用的建置程式；1570、1582、1600 寫在 js/scn1570.js、scn1582.js、scn1600.js（先載入，放進 TK.SCN）。
  * 人物、地名與事件取自《信長公記》《甲陽軍鑑》《三河物語》等公有領域史料；能力值、兵力與對話皆為本作自行設定。 */
 (function (TK) {
   'use strict';
@@ -6,7 +6,9 @@
 
   const COL = { oda: '#c9a227', tokugawa: '#2f7f86', imagawa: '#7a4aa0', takeda: '#b3261e', uesugi: '#3667b0', hojo: '#d9771f', saito: '#5b7a34', azai: '#1f8f5f', asakura: '#8a5a2b',
     rokkaku: '#8c6d8f', ashikaga: '#a8893a', miyoshi: '#4b5a78', honganji: '#c2557a', mori: '#b0522d', amago: '#5a4632', chosokabe: '#7d8f1c', otomo: '#3f9ac0', ryuzoji: '#6b3a3a',
-    shimazu: '#2f3a4a', satake: '#4f8a8a', ashina: '#94603f', date: '#27406e' };
+    shimazu: '#2f3a4a', satake: '#4f8a8a', ashina: '#94603f', date: '#27406e',
+    akechi: '#4c8ec7', hashiba: '#7b3fa0', toyotomi: '#7b3fa0', shibata: '#7a2f22', ishida: '#3b3f8f', fukushima: '#e0872b', ukita: '#2a6f4f', kobayakawa: '#a3344a', maeda: '#4f6db0', hori: '#8a7a3a', kuroda: '#30343c',
+    hachisuka: '#4aa37a', nabeshima: '#6b3a3a', sanada: '#c22a2a' };
 
   const DEFS = [
     {
@@ -33,11 +35,15 @@
         chosokabe: { 岡豐: '長宗我部元親 香宗我部親泰 吉田孝賴' }, otomo: { 府內: '大友宗麟 立花道雪 臼杵鑑速' }, ryuzoji: { 佐嘉: '龍造寺隆信 鍋島直茂' },
         shimazu: { 鹿兒島: '島津貴久 島津義久 島津義弘 島津歲久 島津家久' }, satake: { 太田: '佐竹義昭 佐竹義重' }, ashina: { 黑川: '蘆名盛氏' }, date: { 米澤: '伊達晴宗 伊達輝宗 鬼庭良直' },
       },
+      share: { takeda: { spear: 0.4, cav: 0.45, xbow: 0.15 }, uesugi: { spear: 0.4, cav: 0.4, xbow: 0.2 }, oda: { spear: 0.55, cav: 0.15, xbow: 0.2, gun: 0.1 }, honganji: { spear: 0.45, cav: 0.05, xbow: 0.3, gun: 0.2 },
+        shimazu: { spear: 0.45, cav: 0.15, xbow: 0.25, gun: 0.15 }, otomo: { spear: 0.45, cav: 0.15, xbow: 0.28, gun: 0.12 } },
       free: { 一乘谷: '明智光秀', 姬路: '黑田官兵衛', 多聞山: '島左近', 石山: '千利休' },
       strategists: { takeda: '山本勘助', uesugi: '宇佐美定滿', saito: '竹中半兵衛', hojo: '北條幻庵', mori: '小早川隆景', ryuzoji: '鍋島直茂', chosokabe: '吉田孝賴', miyoshi: '松永久秀', ashikaga: '細川藤孝', shimazu: '島津歲久' },
       // 甲相駿三國同盟（1554）、德川（松平）從屬今川、淺井與朝倉的舊誼
       relations: [['oda', 'imagawa', 'war'], ['imagawa', 'tokugawa', 'alliance', 36], ['takeda', 'hojo', 'alliance', 60], ['takeda', 'imagawa', 'alliance', 60], ['hojo', 'imagawa', 'alliance', 60],
-        ['takeda', 'uesugi', 'war'], ['uesugi', 'hojo', 'war'], ['azai', 'asakura', 'alliance', 96], ['azai', 'rokkaku', 'war'], ['mori', 'amago', 'war'], ['oda', 'saito', 'war'], ['uesugi', 'honganji', 'war']],
+        ['takeda', 'uesugi', 'war'], ['uesugi', 'hojo', 'war'], ['azai', 'asakura', 'alliance', 96], ['azai', 'rokkaku', 'war'], ['mori', 'amago', 'war'], ['oda', 'saito', 'war'], ['uesugi', 'honganji', 'war'],
+        // 將軍的威信：周邊大名五年內不對京都動手（永祿之變在 1565 年）
+        ['ashikaga', 'miyoshi', 'truce', 61], ['ashikaga', 'asakura', 'alliance', 61], ['ashikaga', 'rokkaku', 'alliance', 61], ['ashikaga', 'azai', 'truce', 61], ['ashikaga', 'honganji', 'truce', 61]],
       events: [
         {
           id: 'yoshimoto', title: '東海道大軍', scene: 'camp',
@@ -218,12 +224,12 @@
         {
           id: 'tenkafubu', title: '天下布武', scene: 'castle',
           cond: { from: [1567, 8], alive: ['oda'], owns: { oda: ['稻葉山', '清洲'] }, general_faction: { 織田信長: 'oda' } },
-          effects: [{ do: 'gold', faction: 'oda', amount: 1500 }, { do: 'loyalty', faction: 'oda', amount: 6 }, { do: 'city_add', city: '稻葉山', field: 'commerce', amount: 120 }],
+          effects: [{ do: 'gold', faction: 'oda', amount: 1500 }, { do: 'loyalty', faction: 'oda', amount: 6 }, { do: 'city_add', city: '稻葉山', field: 'commerce', amount: 120 }, { do: 'rename', city: '稻葉山', name: '岐阜' }],
           lines: [['', '信長把居城遷到稻葉山，取周文王「鳳鳴岐山」的典故，改名岐阜。'], ['織田信長', '樂市樂座，誰都可以來做生意。還有，刻一顆新印章。'], ['丹羽長秀', '印文要刻什麼？'], ['織田信長', '天下布武。']],
         },
       ],
     },
-  ];
+  ].concat(TK.SCN || []);
 
   function build(d) {
     const owner = {};
@@ -233,6 +239,9 @@
       c.owner = o ? o[0] : null;
       c.troops = o ? o[1] : 6000;
       if (o && o[2]) Object.assign(c, o[2]);
+      if (d.names && d.names[c.id]) c.name = d.names[c.id]; // 後來改過名的城
+      c.smith = D.SMITHS.concat(d.smiths || []).includes(c.id); // 能不能徵鐵砲足輕
+      if (c.owner && (d.share || {})[c.owner]) c.share = d.share[c.owner];
       c.train = c.owner ? 55 : 40;
       c.gold = c.owner ? Math.max(800, Math.round(c.troops / 250 * 12)) : 400;
       c.food = Math.max(6000, Math.round(c.troops * 0.5));
@@ -273,8 +282,14 @@
       return { id, name: `${name}`, ruler, color: COL[id], heirs, strategist: st || null };
     });
     for (const f of factions) if (!cities.some((c) => c.owner === f.id)) throw new Error(`劇本 ${d.title}：${f.name} 沒有城`);
+    // sides：東西兩軍之類的陣營，同陣營結盟、不同陣營交戰；relations 可再個別覆寫
+    const rel = [];
+    (d.sides || []).forEach((a, i) => a.forEach((x, k) => {
+      for (const y of a.slice(k + 1)) rel.push([x, y, 'alliance', d.sideMonths || 24]);
+      for (const b of d.sides.slice(i + 1)) for (const y of b) rel.push([x, y, 'war']);
+    }));
     return { id: d.id, tag: d.tag, title: d.title, year: d.year, month: d.month, desc: d.desc, aptitude: D.aptitude,
-      factions, cities, roads: D.roads, generals, relations: d.relations || [], events: (d.events || []).map((e) => Object.assign({ historical: true }, e)) };
+      factions, cities, roads: D.roads, generals, relations: rel.concat(d.relations || []), events: (d.events || []).map((e) => Object.assign({ historical: true }, e)) };
   }
 
   TK.SCENARIOS = DEFS.map(build);

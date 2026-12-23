@@ -87,7 +87,7 @@
     const pick = a => a[roll(a.length)];
     const old = t.age === 'old', young = t.age === 'young', broad = t.jaw === 'square' || t.fat;
     const hat = t.hat, uniform = ['cap','flight','field'].includes(hat), suit = hat === 'part', foreign = hat === 'brim';
-    const lady = hat === 'wave', tunic = suit && person.faction === 'ccp';
+    const hime = hat === 'hime', lady = hat === 'wave' || hime, tunic = suit && person.faction === 'ccp';
     const helm = ['plume','helmet','kabuto'].includes(hat);
     const rank = ['crown','emperor','wing'].includes(hat);
     const bronze = t.color || pick(['#704034','#304e60','#345c57','#6e2831','#6b533f','#3b4059','#714731','#4e3b50']);
@@ -136,7 +136,11 @@
       path(`M${x} ${y}l${roll(9)+2} -4l-3 4Z`,'#ffdf90','none',0,.68);
     }
     if(flip) add('<g transform="translate(300 0) scale(-1 1)">');
-    if (lady) {
+    if (hime) {
+      // 垂髮：從頭頂直落到肩後
+      path('M70 120Q52 40 140 30Q232 28 226 120Q236 220 262 330L228 376H60Q34 300 58 214Q72 160 70 120Z',hair,ink,4);
+      line('M212 90Q214 210 240 350M224 130Q228 240 252 340',glint,3,.7);
+    } else if (lady) {
       path('M66 128C19 48 157 7 209 63C240 80 225 118 235 137C268 171 235 215 205 208L75 197Z',hair,ink,4);
     } else if (!uniform && !suit && !['qing','bald','hood','mage','eboshi'].includes(hat)) {
       path('M90 100Q42 180 88 233L43 286L211 278L264 251Q226 201 227 107Z',hair,ink,3);
@@ -146,7 +150,7 @@
     path('M-12 386L-5 309Q0 266 81 244L103 212L185 191L210 224Q279 232 309 279V386Z',silk,ink,4);
     path('M99 186L93 243L121 288L199 228L187 143Z',low,ink,3);
     path('M97 224L121 249L172 200L145 255L120 280L91 246Z',mid);
-    if(lady || tunic || hat==='field' || hat==='qing'){
+    if((lady && !hime) || tunic || hat==='field' || hat==='qing'){
       const dress = hat==='qing';
       path('M80 204Q146 246 202 199L208 232Q281 244 307 303V381H-6V307Q5 269 74 238Z',silk,ink,3);
       path('M80 204Q146 246 202 199L207 230Q145 277 75 236Z',bronze,ink,3);
@@ -257,7 +261,9 @@
           for(const [x,r] of [[98,17],[153,20]])add(`<circle cx="${x}" cy="144" r="${r}" stroke="${ink}" stroke-width="2.6" fill="${t.shades?metal:'#f9ecda'}" fill-opacity="${t.shades?1:.16}"/>`);
         }
       }
-      const beard = lady ? 'none' : t.beard;
+      // 覆面：以白布遮住口鼻（大谷吉繼）
+      if (t.mask) { path('M78 160Q118 172 200 148L192 196Q168 236 124 236Q92 226 80 190Z',t.cloth||'#efe8d8',ink,3); line('M84 178Q130 192 196 166M92 200Q130 214 184 190','#a4977f',2); }
+      const beard = lady || t.mask ? 'none' : t.beard;
       const full = beard==='full', flowing = beard==='long';
       if(full || flowing || beard==='goatee' || beard==='short') {
         const end = flowing ? 280 + roll(38) : full ? 254+roll(17) : beard==='goatee' ? 251 : 237;
@@ -307,6 +313,11 @@
         line('M71 112Q78 90 97 91Q121 96 133 77M149 82Q180 103 196 90',glint,3);
         dot(201,182,6,gold);dot(200,184,4,'#fff9dc');
         dot(201,196,7,'#fffbde');
+      } else if(hat==='hime'){
+        // 中分長髮與兩側鬢髮、金色髮飾
+        path('M124 46Q66 50 66 128Q64 190 52 250L80 236Q88 180 82 140Q92 104 124 62Q176 70 196 122Q206 176 204 246L238 262Q222 190 220 126Q212 44 124 46Z',hair,ink,3);
+        line('M118 56Q80 72 76 122M134 58Q190 64 206 120M72 150Q72 200 64 236M212 140Q216 200 224 246',glint,2.6);
+        path('M186 58L214 40L222 58L240 60L222 76L200 78Z',gold,ink,2);dot(212,60,5,'#c8402c');line('M224 74Q232 92 228 112',gold,2.2);dot(228,115,4,'#fff0c0');
       } else if(hat==='eboshi'){
         // 烏帽子：漆黑、後傾的高帽，額前繫帶
         path('M70 112Q58 62 98 24Q128 -14 176 -6Q214 6 206 52L218 112Q140 78 70 112Z','#17151d',ink,3);
@@ -913,5 +924,550 @@
     "age": "old",
     "hair": "grey",
     "color": "#2e332c"
+  },
+  "森可成": {
+    "hat": "kabuto",
+    "crest": "blade",
+    "beard": "short",
+    "eyes": "fierce",
+    "jaw": "square"
+  },
+  "榊原康政": {
+    "hat": "kabuto",
+    "crest": "sun",
+    "beard": "mustache",
+    "eyes": "calm",
+    "age": "young"
+  },
+  "鳥居元忠": {
+    "hat": "mage",
+    "beard": "short",
+    "eyes": "fierce",
+    "hair": "grey",
+    "jaw": "square"
+  },
+  "武田勝賴": {
+    "hat": "kabuto",
+    "crest": "horns",
+    "beard": "none",
+    "eyes": "fierce",
+    "age": "young"
+  },
+  "真田昌幸": {
+    "hat": "mage",
+    "beard": "mustache",
+    "eyes": "sly",
+    "color": "#7a2a26",
+    "skin": "tan"
+  },
+  "上杉景勝": {
+    "hat": "kabuto",
+    "crest": "sun",
+    "beard": "mustache",
+    "eyes": "fierce",
+    "jaw": "square"
+  },
+  "上杉景虎": {
+    "hat": "mage",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "age": "young"
+  },
+  "篠原長房": {
+    "hat": "mage",
+    "beard": "mustache",
+    "eyes": "calm"
+  },
+  "十河存保": {
+    "hat": "kabuto",
+    "crest": "blade",
+    "beard": "none",
+    "eyes": "calm",
+    "age": "young"
+  },
+  "毛利輝元": {
+    "hat": "eboshi",
+    "beard": "mustache",
+    "eyes": "calm",
+    "fat": true
+  },
+  "清水宗治": {
+    "hat": "mage",
+    "beard": "short",
+    "eyes": "calm",
+    "color": "#4b5a4a"
+  },
+  "高橋紹運": {
+    "hat": "kabuto",
+    "crest": "crescent",
+    "beard": "short",
+    "eyes": "calm",
+    "jaw": "square"
+  },
+  "前田慶次": {
+    "hat": "mage",
+    "beard": "none",
+    "eyes": "sly",
+    "color": "#b3322c",
+    "eyebrow": 9,
+    "age": "young"
+  },
+  "蒲生氏鄉": {
+    "hat": "kabuto",
+    "crest": "blade",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "color": "#8f98a0",
+    "age": "young"
+  },
+  "織田信忠": {
+    "hat": "kabuto",
+    "crest": "crescent",
+    "beard": "none",
+    "eyes": "fierce",
+    "skin": "fair",
+    "age": "young"
+  },
+  "池田恆興": {
+    "hat": "mage",
+    "beard": "short",
+    "eyes": "fierce"
+  },
+  "織田信雄": {
+    "hat": "eboshi",
+    "beard": "none",
+    "eyes": "sly",
+    "age": "young"
+  },
+  "織田信孝": {
+    "hat": "kabuto",
+    "crest": "sun",
+    "beard": "none",
+    "eyes": "fierce",
+    "age": "young"
+  },
+  "九鬼嘉隆": {
+    "hat": "mage",
+    "beard": "full",
+    "eyes": "fierce",
+    "skin": "dark",
+    "color": "#1f4457"
+  },
+  "細川忠興": {
+    "hat": "kabuto",
+    "crest": "blade",
+    "beard": "none",
+    "eyes": "fierce",
+    "skin": "fair",
+    "color": "#4a4452",
+    "age": "young"
+  },
+  "筒井順慶": {
+    "hat": "bald",
+    "beard": "none",
+    "eyes": "calm"
+  },
+  "森長可": {
+    "hat": "kabuto",
+    "crest": "horns",
+    "beard": "none",
+    "eyes": "fierce",
+    "skin": "fair",
+    "color": "#2f2a35",
+    "eyebrow": 9,
+    "age": "young"
+  },
+  "明智秀滿": {
+    "hat": "mage",
+    "beard": "none",
+    "eyes": "fierce",
+    "age": "young"
+  },
+  "齋藤利三": {
+    "hat": "kabuto",
+    "crest": "crescent",
+    "beard": "short",
+    "eyes": "calm",
+    "hair": "grey"
+  },
+  "羽柴秀長": {
+    "hat": "mage",
+    "beard": "none",
+    "eyes": "calm",
+    "fat": true,
+    "skin": "fair"
+  },
+  "加藤清正": {
+    "hat": "kabuto",
+    "crest": "sun",
+    "beard": "full",
+    "eyes": "fierce",
+    "jaw": "square",
+    "color": "#3d4b74",
+    "eyebrow": 11
+  },
+  "福島正則": {
+    "hat": "kabuto",
+    "crest": "horns",
+    "beard": "mustache",
+    "eyes": "fierce",
+    "fat": true,
+    "skin": "tan",
+    "eyebrow": 12
+  },
+  "石田三成": {
+    "hat": "mage",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "color": "#a86a2c",
+    "eyebrow": 5,
+    "age": "young"
+  },
+  "大谷吉繼": {
+    "hat": "hood",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "mask": true,
+    "cloth": "#f1ece0",
+    "color": "#5a5668"
+  },
+  "佐久間盛政": {
+    "hat": "kabuto",
+    "crest": "horns",
+    "beard": "full",
+    "eyes": "fierce",
+    "jaw": "square",
+    "skin": "tan"
+  },
+  "佐佐成政": {
+    "hat": "kabuto",
+    "crest": "crescent",
+    "beard": "mustache",
+    "eyes": "fierce",
+    "color": "#22242c"
+  },
+  "井伊直政": {
+    "hat": "kabuto",
+    "crest": "horns",
+    "beard": "none",
+    "eyes": "fierce",
+    "skin": "fair",
+    "color": "#b5231c",
+    "age": "young"
+  },
+  "本多正信": {
+    "hat": "mage",
+    "beard": "goatee",
+    "eyes": "sly",
+    "hair": "grey",
+    "age": "old"
+  },
+  "北條氏直": {
+    "hat": "eboshi",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "age": "young"
+  },
+  "直江兼續": {
+    "hat": "kabuto",
+    "crest": "sun",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "color": "#2c4d5c",
+    "age": "young"
+  },
+  "安國寺惠瓊": {
+    "hat": "bald",
+    "beard": "none",
+    "eyes": "sly",
+    "fat": true,
+    "color": "#5c4a2a"
+  },
+  "長宗我部信親": {
+    "hat": "kabuto",
+    "crest": "blade",
+    "beard": "none",
+    "eyes": "calm",
+    "jaw": "square",
+    "age": "young"
+  },
+  "大友義統": {
+    "hat": "eboshi",
+    "beard": "mustache",
+    "eyes": "sly"
+  },
+  "立花宗茂": {
+    "hat": "kabuto",
+    "crest": "sun",
+    "beard": "none",
+    "eyes": "calm",
+    "color": "#2f3f63",
+    "age": "young"
+  },
+  "蘆名盛隆": {
+    "hat": "eboshi",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "age": "young"
+  },
+  "伊達政宗": {
+    "hat": "kabuto",
+    "crest": "crescent",
+    "beard": "none",
+    "eyes": "fierce",
+    "color": "#20222b",
+    "patch": true,
+    "age": "young"
+  },
+  "片倉景綱": {
+    "hat": "mage",
+    "beard": "none",
+    "eyes": "calm",
+    "color": "#36506a",
+    "age": "young"
+  },
+  "伊達成實": {
+    "hat": "kabuto",
+    "crest": "fur",
+    "beard": "none",
+    "eyes": "fierce",
+    "age": "young"
+  },
+  "藤堂高虎": {
+    "hat": "mage",
+    "beard": "short",
+    "eyes": "sly",
+    "jaw": "square",
+    "skin": "tan"
+  },
+  "德川秀忠": {
+    "hat": "eboshi",
+    "beard": "mustache",
+    "eyes": "calm",
+    "skin": "fair",
+    "age": "young"
+  },
+  "真田信之": {
+    "hat": "kabuto",
+    "crest": "sun",
+    "beard": "mustache",
+    "eyes": "calm"
+  },
+  "黑田長政": {
+    "hat": "kabuto",
+    "crest": "horns",
+    "beard": "mustache",
+    "eyes": "fierce",
+    "color": "#2a2a30"
+  },
+  "田中吉政": {
+    "hat": "mage",
+    "beard": "mustache",
+    "eyes": "calm"
+  },
+  "前田利長": {
+    "hat": "kabuto",
+    "crest": "sun",
+    "beard": "mustache",
+    "eyes": "calm",
+    "fat": true
+  },
+  "堀秀治": {
+    "hat": "eboshi",
+    "beard": "none",
+    "eyes": "calm",
+    "age": "young"
+  },
+  "堀直政": {
+    "hat": "mage",
+    "beard": "short",
+    "eyes": "fierce",
+    "hair": "grey"
+  },
+  "蜂須賀家政": {
+    "hat": "mage",
+    "beard": "mustache",
+    "eyes": "sly"
+  },
+  "小西行長": {
+    "hat": "kabuto",
+    "crest": "blade",
+    "beard": "goatee",
+    "eyes": "calm",
+    "color": "#6d6a72"
+  },
+  "織田秀信": {
+    "hat": "eboshi",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "color": "#7c2f55",
+    "age": "young"
+  },
+  "豐臣秀賴": {
+    "hat": "eboshi",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "color": "#6b3f86",
+    "age": "young"
+  },
+  "淀殿": {
+    "hat": "hime",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "color": "#8f2f56",
+    "age": "young"
+  },
+  "增田長盛": {
+    "hat": "eboshi",
+    "beard": "short",
+    "eyes": "sly"
+  },
+  "長束正家": {
+    "hat": "mage",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair"
+  },
+  "小早川秀秋": {
+    "hat": "kabuto",
+    "crest": "sun",
+    "beard": "none",
+    "eyes": "sly",
+    "skin": "fair",
+    "color": "#a5273a",
+    "age": "young"
+  },
+  "宇喜多秀家": {
+    "hat": "kabuto",
+    "crest": "horns",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "color": "#2f3a6b",
+    "age": "young"
+  },
+  "明石全登": {
+    "hat": "mage",
+    "beard": "goatee",
+    "eyes": "calm",
+    "color": "#56606e"
+  },
+  "吉川廣家": {
+    "hat": "kabuto",
+    "crest": "crescent",
+    "beard": "mustache",
+    "eyes": "sly"
+  },
+  "長宗我部盛親": {
+    "hat": "kabuto",
+    "crest": "horns",
+    "beard": "mustache",
+    "eyes": "fierce",
+    "skin": "tan"
+  },
+  "島津豐久": {
+    "hat": "kabuto",
+    "crest": "blade",
+    "beard": "none",
+    "eyes": "fierce",
+    "skin": "tan",
+    "age": "young"
+  },
+  "真田信繁": {
+    "hat": "kabuto",
+    "crest": "antler",
+    "beard": "none",
+    "eyes": "calm",
+    "skin": "fair",
+    "color": "#b0201a",
+    "age": "young"
+  },
+  "朝比奈泰朝": {
+    "hat": "kabuto",
+    "crest": "sun",
+    "beard": "short",
+    "eyes": "fierce"
+  },
+  "武田義信": {
+    "hat": "kabuto",
+    "crest": "blade",
+    "beard": "none",
+    "eyes": "fierce",
+    "age": "young"
+  },
+  "甘粕景持": {
+    "hat": "kabuto",
+    "crest": "crescent",
+    "beard": "short",
+    "eyes": "calm"
+  },
+  "北條氏照": {
+    "hat": "kabuto",
+    "crest": "blade",
+    "beard": "mustache",
+    "eyes": "fierce"
+  },
+  "磯野員昌": {
+    "hat": "kabuto",
+    "crest": "horns",
+    "beard": "full",
+    "eyes": "fierce",
+    "skin": "tan"
+  },
+  "遠藤直經": {
+    "hat": "mage",
+    "beard": "short",
+    "eyes": "sly",
+    "skin": "tan"
+  },
+  "淺井久政": {
+    "hat": "bald",
+    "beard": "mustache",
+    "eyes": "calm",
+    "hair": "grey"
+  },
+  "朝倉景鏡": {
+    "hat": "eboshi",
+    "beard": "goatee",
+    "eyes": "sly"
+  },
+  "鬼庭良直": {
+    "hat": "mage",
+    "beard": "long",
+    "eyes": "fierce",
+    "hair": "white",
+    "age": "old"
+  },
+  "伊達晴宗": {
+    "hat": "eboshi",
+    "beard": "short",
+    "eyes": "calm",
+    "hair": "grey"
+  },
+  "三好義繼": {
+    "hat": "eboshi",
+    "beard": "none",
+    "eyes": "fierce",
+    "age": "young"
+  },
+  "三好長逸": {
+    "hat": "bald",
+    "beard": "goatee",
+    "eyes": "sly"
+  },
+  "蒲生賢秀": {
+    "hat": "mage",
+    "beard": "mustache",
+    "eyes": "calm"
   }
 });

@@ -7,9 +7,11 @@
   const $ = (id) => document.getElementById(id);
   const MONTHS = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
   const SEASON = (m) => ['春', '夏', '秋', '冬'][Math.floor((m - 1) / 3)];
-  const UK = ['spear', 'cav', 'xbow'];
+  const UK = E.UNIT_KEYS, UN = UK.map((k) => E.UNITS[k].short);
 
   let S = null;
+  const cn = (id) => E.cityName(S, id);           // 城的顯示名稱
+  const rainy = () => TK.TUNING.units.rainMonths.includes(S.month); // 梅雨季
   let selected = null;
   let hovered = null;
   let busy = false;
@@ -1060,7 +1062,7 @@
         : E.officers(S, c.id).sort((a, b) => b.pol - a.pol);
       if (!list.length) { SND.error(); say(null, role === 'strategist' ? '沒有可以擔任軍師的武將。' : '本城沒有武將。'); return; }
       const title = role === 'strategist' ? '任命軍師（依智略排序）' : `任命${c.name}城代（依政務排序）`;
-      tableWin(title, genCols(role === 'strategist' ? 'int' : 'pol', ['所在']), genRows(list, { extra: (g) => [g.city] }), (r) => {
+      tableWin(title, genCols(role === 'strategist' ? 'int' : 'pol', ['所在']), genRows(list, { extra: (g) => [cn(g.city)] }), (r) => {
         run({ type: 'appoint', role, city: c.id, target: r.g.id }, r.g, () => (role === 'strategist'
           ? `承蒙主公信任，在下必當竭盡所能，為主公運籌帷幄。`
           : `遵命，在下必定好好治理${c.name}。`));
@@ -1076,7 +1078,8 @@
   function draftFlow(c) {
     pickGeneral(c, 'cha', '徵兵：選擇武將', (g) => {
       menuWin('徵兵：選擇兵種', UK.map((k) => ({
-        label: E.UNITS[k].name, hint: `金${E.UNITS[k].cost}/千　適性${E.aptitude(g, k)}`,
+        label: E.UNITS[k].name, hint: E.canDraft(c, k) ? `金${E.UNITS[k].cost}/千　適性${E.aptitude(g, k)}` : `需要${E.FACILITY[E.UNITS[k].needs]}`,
+        off: !E.canDraft(c, k), why: `${c.name}沒有${E.FACILITY[E.UNITS[k].needs] || ''}，不能徵${E.UNITS[k].name}。`,
         act: () => {
           const max = E.maxDraft(S, c, g, k);
           if (max < 100) { SND.error(); say(g, '金錢或人口不足，無法徵兵。'); return; }
@@ -1109,21 +1112,21 @@
 
   function attackFlow(c) {
     const targets = E.neighbors(S, c.id).filter((id) => S.cities[id].owner !== S.player).map((id) => S.cities[id]);
-    tableWin('出征：選擇目標', [{ label: '城' }, { label: '勢力' }, { label: '兵' }, { label: '槍' }, { label: '騎' }, { label: '弓' }, { label: '城防' }],
-      targets.map((t) => { const m = E.mixOf(t); return { t, cells: [t.name, E.factionName(S, t.owner), fmtW(t.troops), fmtW(m.spear), fmtW(m.cav), fmtW(m.xbow), t.defense] }; }),
+    tableWin('出征：選擇目標', [{ label: '城' }, { label: '勢力' }, { label: '兵' }, ...UN.map((label) => ({ label })), { label: '城防' }],
+      targets.map((t) => { const m = E.mixOf(t); return { t, cells: [t.name, E.factionName(S, t.owner), fmtW(t.troops), ...UK.map((k) => fmtW(m[k])), t.defense] }; }),
       (row) => {
         const t = row.t;
         const list = E.officers(S, c.id).filter((g) => !g.acted).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
-        tableWin(`出征${t.name}：選擇武將（最多 3 名）`, genCols('lead', ['槍', '騎', '弓']), genRows(list, { extra: (g) => UK.map((k) => E.aptitude(g, k)) }), (picked) => {
+        tableWin(`出征${t.name}：選擇武將（最多 3 名）`, genCols('lead', UN), genRows(list, { extra: (g) => UK.map((k) => E.aptitude(g, k)) }), (picked) => {
           const gens = picked.map((r) => r.g);
           const mix = E.mixOf(c);
           const cmdr = gens.slice().sort((a, b) => b.lead - a.lead)[0];
           allocWin(`出征${t.name}：派遣兵力`, UK.map((k) => ({ key: k, label: E.UNITS[k].name, max: mix[k], init: Math.floor(mix[k] * 0.7 / 100) * 100, icon: unitIcon(k) })),
             (u) => {
-              const n = u.spear + u.cav + u.xbow;
+              const n = E.unitsTotal(u);
               const st = E.strategistOf(S, S.player);
               const est = st ? `\n軍師${st.name}：${oddsText(TK.AI.estimate(S, c, n, t))}` : '\n（任命軍師後可估計勝算）';
-              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}：${verdictOf(u, E.mixOf(t))}（槍剋騎・騎剋弓・弓剋槍）${est}`;
+              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}：${verdictOf(u, E.mixOf(t))}（槍剋騎・騎剋弓・弓剋槍砲・砲剋騎）${rainy() ? '\n梅雨季：鐵砲點不著火，威力大減' : ''}${est}`;
             },
             (u) => {
               const ids = gens.map((g) => g.id);
@@ -1131,8 +1134,8 @@
               run({ type: 'attack', city: c.id, general: ids[0], generals: ids, target: t.id, units: u, interactive: manualBattle });
             },
             {
-              validate: (u) => u.spear + u.cav + u.xbow >= 1000 && c.food >= Math.ceil((u.spear + u.cav + u.xbow) / 10),
-              why: (u) => (u.spear + u.cav + u.xbow < 1000 ? '出陣兵力至少要 1000。' : '軍糧不足。'),
+              validate: (u) => E.unitsTotal(u) >= 1000 && c.food >= Math.ceil(E.unitsTotal(u) / 10),
+              why: (u) => (E.unitsTotal(u) < 1000 ? '出陣兵力至少要 1000。' : '軍糧不足。'),
               pos: { x: 320, y: 200 },
             });
         }, { multi: true, max: 3, marks: [0], side: genSide, width: 940, x: 160 });
@@ -1145,14 +1148,14 @@
       label: id, hint: `兵${fmtW(S.cities[id].troops)}`,
       act: () => {
         const list = E.officers(S, c.id).filter((g) => !g.acted);
-        tableWin(`移動至${id}：選擇武將`, genCols('lead'), genRows(list), (picked) => {
+        tableWin(`移動至${cn(id)}：選擇武將`, genCols('lead'), genRows(list), (picked) => {
           const mix = E.mixOf(c);
           const rows = UK.map((k) => ({ key: k, label: E.UNITS[k].name, max: mix[k], init: 0, icon: unitIcon(k) }));
           rows.push({ key: 'gold', label: '金', max: c.gold, init: 0, step: 100 }, { key: 'food', label: '糧', max: c.food, init: 0, step: 1000 });
-          allocWin(`移動至${id}：運送`, rows, (v) => `兵 ${v.spear + v.cav + v.xbow}　金 ${v.gold}　糧 ${v.food}`, (v) => {
+          allocWin(`移動至${cn(id)}：運送`, rows, (v) => `兵 ${E.unitsTotal(v)}　金 ${v.gold}　糧 ${v.food}`, (v) => {
             const ids = picked.map((r) => r.g.id);
-            run({ type: 'move', city: c.id, general: ids[0], generals: ids, dest: id, units: { spear: v.spear, cav: v.cav, xbow: v.xbow }, gold: v.gold, food: v.food },
-              picked[0].g, () => `遵命，${picked.map((r) => r.g.name).join('、')}已前往${id}。`);
+            run({ type: 'move', city: c.id, general: ids[0], generals: ids, dest: id, units: Object.fromEntries(UK.map((k) => [k, v[k]])), gold: v.gold, food: v.food },
+              picked[0].g, () => `遵命，${picked.map((r) => r.g.name).join('、')}已前往${cn(id)}。`);
           }, { pos: { x: 320, y: 140 } });
         }, { multi: true, marks: [0], side: genSide, width: 800, x: 220 });
       },
@@ -1225,7 +1228,7 @@
     infoWin(`${g.name}${t.title ? `「${t.title}」` : ''}`, h('div', { class: 'detail' },
       face(g, 'full', 48, 60),
       h('div', {},
-        h('div', {}, `${where}・${PT.classLabel(g, t)}・${g.city || ''}`),
+        h('div', {}, `${where}・${PT.classLabel(g, t)}・${cn(g.city)}`),
         h('div', { class: 'stats' }, stat('統率', g.lead), stat('武力', g.war), stat('智略', g.int), stat('政務', g.pol), stat('魅力', g.cha), g.status === 'active' && !g.ruler ? stat('忠誠', g.loyalty) : null),
         h('div', { class: 'apt' }, UK.map((k) => h('span', {}, `${E.UNITS[k].name}`, h('b', { class: `g-${E.aptitude(g, k)}` }, E.aptitude(g, k))))),
         itemBlock(g), bioBlock(g))), { x: 220, y: 140, width: 760 });
@@ -1244,7 +1247,7 @@
     tableWin('寶物圖鑑', [{ label: '寶物' }, { label: '類別' }, { label: '下落' }, { label: '效果' }],
       TR.LIST.map((t) => {
         const g = TR.holderOf(S, t.name), at = TR.placeOf(S, t.name);
-        const where = g ? `${g.name}${g.status === 'active' ? `（${E.factionName(S, g.faction)}）` : ''}` : at ? `傳聞在${at}` : '下落不明';
+        const where = g ? `${g.name}${g.status === 'active' ? `（${E.factionName(S, g.faction)}）` : ''}` : at ? `傳聞在${cn(at)}` : '下落不明';
         return { g, cells: [t.name, TR.KIND[t.kind], where, TR.desc(t.name)] };
       }), (r) => { if (r.g) generalDetail(r.g); }, { width: 980, x: 150, maxH: 540 });
   }
@@ -1262,13 +1265,13 @@
 
   function cityGenerals(c) {
     const list = E.officers(S, c.id);
-    tableWin(`${c.name}的武將`, genCols(null, ['槍', '騎', '弓']), genRows(list, { extra: (g) => UK.map((k) => E.aptitude(g, k)) }), (r) => generalDetail(r.g), { side: genSide, width: 940, x: 160 });
+    tableWin(`${c.name}的武將`, genCols(null, UN), genRows(list, { extra: (g) => UK.map((k) => E.aptitude(g, k)) }), (r) => generalDetail(r.g), { side: genSide, width: 940, x: 160 });
   }
 
   function allGenerals() {
     const list = Object.values(S.generals).filter((g) => g.faction === S.player && g.status === 'active')
       .sort((a, b) => (a.city > b.city ? 1 : a.city < b.city ? -1 : b.lead - a.lead));
-    tableWin('我方武將', genCols(null, ['所在', '槍', '騎', '弓']), genRows(list, { extra: (g) => [g.city, ...UK.map((k) => E.aptitude(g, k))] }), (r) => generalDetail(r.g), { roster: true, width: 1040, x: 120, maxH: 475 });
+    tableWin('我方武將', genCols(null, ['所在', ...UN]), genRows(list, { extra: (g) => [cn(g.city), ...UK.map((k) => E.aptitude(g, k))] }), (r) => generalDetail(r.g), { roster: true, width: 1040, x: 120, maxH: 475 });
   }
 
   function myCities() {
@@ -1363,7 +1366,7 @@
             if (k === 'war') { confirmWin(`真的要向${row.f.name}宣戰嗎？`, () => sendEnvoy(fid, k, best)); return; }
             tableWin(`${a.label}：選擇使者（金${a.cost}，由使者所在城支出）`, genCols('cha', ['所在', '成功率']),
               genRows(envoys.sort((x, y) => D.chance(S, S.player, fid, k, y) - D.chance(S, S.player, fid, k, x)), {
-                extra: (g) => [g.city, `${Math.round(D.chance(S, S.player, fid, k, g) * 100)}%`],
+                extra: (g) => [cn(g.city), `${Math.round(D.chance(S, S.player, fid, k, g) * 100)}%`],
                 off: (g) => S.cities[g.city].gold < a.cost, why: '使者所在城的金不足。',
               }), (r2) => sendEnvoy(fid, k, r2.g), { side: genSide, width: 960, x: 160 });
           },
@@ -1687,13 +1690,13 @@
       const duelEl = h('div', { class: 'duel hidden' + (duelArt ? ' art' : ''), style: duelArt ? `--duel-bg:url("${duelArt}")` : '' });
       const duelTimers = [];
       const evEl = h('div', { class: 'bevent' });
-      // 戰場：雙方士兵（騎兵在前、槍兵居中、弓足輕在後），守方背後是城牆
+      // 戰場：雙方士兵（鐵砲在最前排，其後是長槍、騎馬，弓足輕在最後），守方背後是城牆
       const big = Math.max(r.atk.troops, r.def.troops, 1);
       const army = (info, right, col) => {
         const n = Math.max(5, Math.round(32 * info.troops / big));
         const cnt = E.scaleMix(info.units || { spear: info.troops }, n);
         const list = [];
-        for (const k of ['cav', 'spear', 'xbow']) for (let i = 0; i < cnt[k]; i++) list.push(k);
+        for (const k of ['gun', 'spear', 'cav', 'xbow']) for (let i = 0; i < cnt[k]; i++) list.push(k);
         const units = list.map((k, i) => {
           // 有 sprite sheet（sprites/sprites.json）就用動畫圖，否則用程式畫的士兵
           const sp = TK.Sprite && TK.Sprite.make(k, col, right);
@@ -1702,7 +1705,7 @@
           u.style.animationDelay = `${(i % 5) * 0.12}s`;
           return u;
         });
-        const wrap = h('div', { class: 'units' + (right ? ' right' : '') }, ...(right ? units.slice().reverse() : units));
+        const wrap = h('div', { class: 'units' + (right ? ' right' : '') }, ...(right ? units : units.slice().reverse())); // 由左而右排：攻方最右邊、守方最左邊是最前排
         return { wrap, units, n: units.length };
       };
       const UA = army(r.atk, false, aCol), UD = army(r.def, true, dCol);
@@ -1716,7 +1719,7 @@
       const wall = h('div', { class: 'bwall' + (wallArt ? ' art' : '') }, wallArt ? h('img', { src: wallArt, alt: '' }) : null,
         h('span', { class: 'bflag', style: `background:${r.def.faction ? dCol : '#8a7a5c'}` }, r.def.faction ? S.factions[r.def.faction].name.slice(0, 1) : '守'));
       const field = h('div', { class: 'battlefield' + (fieldArt ? ' art' : '') + (wallArt ? ' walled' : ''), style: fieldArt ? `background-image:url("${fieldArt}")` : '' }, h('div', { class: 'bsky' }), wall, UA.wrap, UD.wrap, fx);
-      const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${r.city || ''}攻防戰`), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl, duelEl,
+      const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${cn(r.city)}攻防戰`), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl, duelEl,
         h('div', { class: 'info', style: 'text-align:right' }, '點一下或 Enter：略過'));
       const shade = h('div', { class: 'shade' });
       $('layer').append(shade, box);
@@ -1744,13 +1747,25 @@
           setTimeout(() => ar.remove(), 1000);
         }
       };
+      // 鐵砲齊射：槍口火光、白煙，彈丸橫飛
+      const gunfire = (from, to) => {
+        const box = field.getBoundingClientRect(), z = box.width / (field.clientWidth || box.width) || 1;
+        const dir = from === UA ? 1 : -1;
+        const guns = from.wrap.querySelectorAll('.u-gun:not(.fallen)');
+        (guns.length ? [...guns] : from.units.slice(0, 5)).slice(0, 14).forEach((u, k) => {
+          const r = u.getBoundingClientRect();
+          const x = ((dir > 0 ? r.right : r.left) - box.left) / z, y = (r.top + r.height * 0.42 - box.top) / z, d = (k % 3) * 0.16 + Math.random() * 0.05;
+          for (const cls of ['flash', 'smoke', 'bullet']) fx.append(h('i', { class: `gf ${cls} ${dir > 0 ? 'r' : 'l'}`, style: `left:${x}px;top:${y}px;animation-delay:${d}s` }));
+        });
+        setTimeout(() => fx.querySelectorAll('.gf').forEach((n) => n.remove()), 1900);
+      };
       const flashEv = (t) => { evEl.textContent = t; evEl.classList.remove('flash'); void evEl.offsetWidth; evEl.classList.add('flash'); };
       let advance = 0;
 
       let i = 1, done = false, timer = null, awaiting = false, skip3d = false;
       // 3D 一騎討：雙方姓名、勢力色、城名
       const hex = (g) => (/^#([0-9a-f]{6})$/i.exec(color(g.faction)) || [])[1] || '';
-      const duelInfo = (a, b) => ({ a: a.name, b: b.name, ca: hex(a), cb: hex(b), place: r.city || '' });
+      const duelInfo = (a, b) => ({ a: a.name, b: b.name, ca: hex(a), cb: hex(b), place: cn(r.city) });
       // 親自出戰：玩家這一方是攻方 a 或守方 d；不能單挑或不能用 3D 時是 null
       const mySide = () => {
         if (!D3 || !live || live.round !== 0 || !live.canDuel || !D3.playable()) return null;
@@ -1868,7 +1883,10 @@
             return;
           } else { skip3d = false; delay = playDuel(duelEl, f, duelTimers) + 300; }
         } else {
-          if (/volley/.test(f.kind || '')) {
+          if (/^gun/.test(f.kind || '')) {
+            SND.guns();
+            gunfire(f.kind === 'gun-d' ? UD : UA, f.kind === 'gun-d' ? UA : UD);
+          } else if (/volley/.test(f.kind || '')) {
             SND.volley();
             volley(f.kind === 'volley-d' ? -1 : 1);
           } else if (i % 2) SND.drum(); else SND.clash();

@@ -9,25 +9,37 @@
     return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
   }
 
-  // 步兵：頭盔、長槍、盾牌、衣甲為勢力色
-  function soldier(color, opts) {
-    opts = opts || {};
+  // 足輕共用的身體：陣笠、胴丸（勢力色）、背旗（旗指物）、綁腿
+  function ashigaru(color, o) {
     const dark = shade(color, -0.25), light = shade(color, 0.18);
-    const flip = opts.flip ? ' transform="translate(24 0) scale(-1 1)"' : '';
-    return `<svg viewBox="0 0 24 32" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
-      <line x1="19" y1="2" x2="19" y2="31" stroke="#7a4a22" stroke-width="1.6"/>
-      <path d="M19 0 L21 5 L17 5 Z" fill="#dfe6ea" stroke="#5b6670" stroke-width=".5"/>
-      <rect x="8" y="24" width="3" height="7" rx="1" fill="#3a2a1e"/>
-      <rect x="12.5" y="24" width="3" height="7" rx="1" fill="#3a2a1e"/>
-      <path d="M7 13 Q11.5 11 16 13 L16.5 25 L6.5 25 Z" fill="${color}" stroke="${dark}" stroke-width=".8"/>
-      <rect x="6.6" y="19" width="9.8" height="2" fill="#e2b54a"/>
-      <line x1="15.5" y1="15" x2="19" y2="17" stroke="#f1c99a" stroke-width="2" stroke-linecap="round"/>
-      <circle cx="11.5" cy="8.5" r="3.6" fill="#f1c99a"/>
-      <path d="M7.4 8.2 Q11.5 1.5 15.6 8.2 Z" fill="${light}" stroke="${dark}" stroke-width=".7"/>
-      <path d="M11.5 3 Q12.5 0 14.5 0.6" fill="none" stroke="#d63a2a" stroke-width="1.6" stroke-linecap="round"/>
-      <ellipse cx="6.5" cy="18" rx="4" ry="5.5" fill="${dark}" stroke="#e2b54a" stroke-width="1"/>
-      <circle cx="6.5" cy="18" r="1.3" fill="#e2b54a"/>
-    </g></svg>`;
+    return `<line x1="6.4" y1="1" x2="6.4" y2="20" stroke="#4a2e18" stroke-width=".9"/>
+      <path d="M6.4 1 L1.4 1.6 L1.6 11.4 L6.4 11 Z" fill="${color}" stroke="${dark}" stroke-width=".6"/><circle cx="3.9" cy="5.6" r="1.4" fill="#fff6e0"/>
+      ${o.legs || `<path d="M8.2 23.5 L7.6 31 L10.4 31 L11.4 24.5 L12.8 31 L15.6 31 L14.8 23.5 Z" fill="#3b3a4a"/><path d="M7.7 27.4 H10.7 M12.6 27.4 H15.3" stroke="#d9cdb4" stroke-width="1.1"/>`}
+      <path d="M7.2 13 Q11.5 11.2 15.8 13 L16.2 20.6 H6.8 Z" fill="${color}" stroke="${dark}" stroke-width=".8"/>
+      <path d="M7 15.6 H16 M6.9 18.2 H16.1" stroke="${dark}" stroke-width=".7" opacity=".75"/>
+      <path d="M6.6 20.6 H16.4 L17 24.8 L14.4 24.2 L11.5 25 L8.6 24.2 L6 24.8 Z" fill="${dark}"/>
+      <rect x="8" y="6.4" width="7" height="5.6" rx="2.4" fill="#f1c99a"/>
+      <path d="M12.6 8.8 h1.4" stroke="#3a2a1e" stroke-width=".8"/>
+      <path d="M4.6 8 Q9 5.6 11.9 1 Q14.8 5.6 19.2 8 Q11.9 6.2 4.6 8 Z" fill="#33303a" stroke="#17151d" stroke-width=".6"/>
+      <circle cx="11.9" cy="4.9" r="1.1" fill="${light}"/>`;
+  }
+  const frame = (o, w, body) => `<svg viewBox="0 0 ${w} 32" class="${(o && o.cls) || ''}" aria-hidden="true"><g${o && o.flip ? ` transform="translate(${w} 0) scale(-1 1)"` : ''}>${body}</g></svg>`;
+
+  // 長槍足輕：雙手持長槍
+  function soldier(color, opts) {
+    return frame(opts, 24, `${ashigaru(color, {})}
+      <line x1="19.4" y1="3" x2="17.4" y2="31" stroke="#6b4423" stroke-width="1.3"/>
+      <path d="M19.7 -1.6 L20.7 3.4 L18.2 3.2 Z" fill="#eef2f4" stroke="#5b6670" stroke-width=".4"/>
+      <path d="M14.6 14.4 L18.5 16.4 M14.2 17 L18.2 20" stroke="#f1c99a" stroke-width="1.8" stroke-linecap="round"/>`);
+  }
+
+  // 鐵砲足輕：半蹲、舉槍瞄準
+  function gunner(color, opts) {
+    return frame(opts, 24, `${ashigaru(color, { legs: '<path d="M7.6 23.5 L5.6 28 L6.4 31 L9.4 31 L9 28.6 L12 25 L16.6 26.2 L16.4 31 L19 31 L19.2 24.6 L14.6 23 Z" fill="#3b3a4a"/>' })}
+      <path d="M8.6 14.2 L13 13.4 L14.4 11.6 L15 12.6 L23.8 11.2 L23.9 12.2 L15.4 13.9 L13.6 15.4 L9 16.4 Z" fill="#5a3a20" stroke="#2c1b10" stroke-width=".4"/>
+      <line x1="13.6" y1="12" x2="24" y2="10.6" stroke="#4d5560" stroke-width="1.3"/>
+      <path d="M13 11.6 q-.4 -2 1.4 -2.2" fill="none" stroke="#e2b54a" stroke-width=".8"/><circle cx="14.6" cy="9.3" r=".7" fill="#ff7a2e"/>
+      <path d="M9 14.6 L12.6 15.6 M13.6 16.4 L18.4 13.4" stroke="#f1c99a" stroke-width="1.8" stroke-linecap="round"/>`);
   }
 
   // 騎兵：用於戰鬥畫面的主將
@@ -35,7 +47,7 @@
     opts = opts || {};
     const dark = shade(color, -0.25), light = shade(color, 0.18);
     const flip = opts.flip ? ' transform="translate(40 0) scale(-1 1)"' : '';
-    return `<svg viewBox="0 0 40 36" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
+    return `<svg viewBox="0 -4 40 40" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
       <path d="M6 22 Q8 15 18 15 L28 15 Q33 12 35 8 L38 10 Q37 15 33 18 L32 24 Q30 27 26 26 L12 26 Q7 27 6 22 Z" fill="#8a5a33" stroke="#4a2e18" stroke-width=".8"/>
       <rect x="10" y="25" width="2.6" height="10" fill="#5e3b20"/><rect x="15" y="25" width="2.6" height="10" fill="#5e3b20"/>
       <rect x="24" y="25" width="2.6" height="10" fill="#5e3b20"/><rect x="29" y="24" width="2.6" height="11" fill="#5e3b20"/>
@@ -45,34 +57,26 @@
       <path d="M16 15 L17 6 Q20 4 23 6 L24 15 Z" fill="${color}" stroke="${dark}" stroke-width=".8"/>
       <circle cx="20" cy="3.8" r="3" fill="#f1c99a"/>
       <path d="M16.8 3.6 Q20 -2 23.2 3.6 Z" fill="${light}" stroke="${dark}" stroke-width=".6"/>
+      <path d="M17 -.4 Q20 1.8 23 -.4" fill="none" stroke="#f0c75a" stroke-width="1.1" stroke-linecap="round"/>
+      <line x1="16.5" y1="-3" x2="16.5" y2="13" stroke="#4a2e18" stroke-width=".9"/><path d="M16.5 -3 L11 -2.4 L11.2 7.4 L16.5 7 Z" fill="${color}" stroke="${dark}" stroke-width=".6"/><circle cx="13.8" cy="2" r="1.5" fill="#fff6e0"/>
       <line x1="25" y1="1" x2="31" y2="20" stroke="#7a4a22" stroke-width="1.4"/>
       <path d="M24.4 -1 L26.5 2.8 L23.6 2.6 Z" fill="#dfe6ea"/>
     </g></svg>`;
   }
 
-  // 弓足輕：半跪持弓
+  // 弓足輕：上長下短的和弓
   function xbowman(color, opts) {
-    opts = opts || {};
-    const dark = shade(color, -0.25), light = shade(color, 0.18);
-    const flip = opts.flip ? ' transform="translate(24 0) scale(-1 1)"' : '';
-    return `<svg viewBox="0 0 24 32" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
-      <rect x="6" y="25" width="3" height="6" rx="1" fill="#3a2a1e"/>
-      <path d="M11 24 L17 24 L17 27 L12 27 Z" fill="#3a2a1e"/>
-      <path d="M6 13 Q10.5 11 15 13 L15.5 25 L5.5 25 Z" fill="${color}" stroke="${dark}" stroke-width=".8"/>
-      <rect x="5.6" y="19" width="9.8" height="2" fill="#e2b54a"/>
-      <circle cx="10.5" cy="8.5" r="3.6" fill="#f1c99a"/>
-      <path d="M6.6 8 Q10.5 2.5 14.4 8 Z" fill="${light}" stroke="${dark}" stroke-width=".7"/>
-      <rect x="7" y="2.8" width="7" height="2" rx="1" fill="${dark}"/>
-      <line x1="9" y1="16" x2="23" y2="16" stroke="#6b4423" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M20 10 Q24.5 16 20 22" fill="none" stroke="#4a2e18" stroke-width="1.6"/>
-      <line x1="20" y1="10" x2="16" y2="16" stroke="#ddd" stroke-width=".6"/><line x1="20" y1="22" x2="16" y2="16" stroke="#ddd" stroke-width=".6"/>
-      <circle cx="13" cy="16.5" r="1.8" fill="#f1c99a"/>
-    </g></svg>`;
+    return frame(opts, 24, `${ashigaru(color, {})}
+      <path d="M17.4 -.6 Q23.6 6 21 15.6 Q20.4 21 17.6 25.4" fill="none" stroke="#3a1f14" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M17.4 -.6 L13.4 14.6 L17.6 25.4" fill="none" stroke="#efe9dc" stroke-width=".5"/>
+      <line x1="12.6" y1="14.8" x2="23.6" y2="13.6" stroke="#8a6a44" stroke-width=".9"/><path d="M24 13.6 l-2 -1 l.2 2 Z" fill="#dfe6ea"/>
+      <path d="M14.8 14 L21 14.4 M9 14.6 L13 15.4" stroke="#f1c99a" stroke-width="1.8" stroke-linecap="round"/>`);
   }
 
   function unit(type, color, opts) {
     if (type === 'cav') return cavalry(color, opts);
     if (type === 'xbow') return xbowman(color, opts);
+    if (type === 'gun') return gunner(color, opts);
     return soldier(color, opts);
   }
 
@@ -120,5 +124,5 @@
     return (ICONS[name] || '').replace('<svg ', `<svg class="ico ${cls || ''}" aria-hidden="true" `);
   }
 
-  TK.Icons = { soldier, cavalry, xbowman, unit, flag, icon, shade, ICONS };
+  TK.Icons = { soldier, cavalry, xbowman, gunner, unit, flag, icon, shade, ICONS };
 })(globalThis.TK = globalThis.TK || {});

@@ -2,7 +2,7 @@
 'use strict';
 const assert = require('assert');
 const path = require('path');
-for (const f of ['tuning.js', 'data.js', 'scenarios.js', 'engine.js', 'treasures.js', 'ai.js', 'diplomacy.js', 'events.js', 'bios.js']) require(path.join(__dirname, '..', 'js', f));
+for (const f of ['tuning.js', 'data.js', 'scn1570.js', 'scn1582.js', 'scn1600.js', 'scenarios.js', 'engine.js', 'treasures.js', 'ai.js', 'diplomacy.js', 'events.js', 'bios.js']) require(path.join(__dirname, '..', 'js', f));
 const E = TK.Engine, D = TK.Diplomacy, EV = TK.Events;
 let passed = 0;
 function test(name, fn) { try { fn(); passed++; console.log('ok  -', name); } catch (e) { console.error('FAIL-', name); throw e; } }
@@ -39,8 +39,8 @@ test('被俘的君主：不能登用；斬首後由繼承人接任，釋放則�
   assert.strictEqual(E.capturedRulers(s2, a).length, 0, '月底一定會被處置');
 });
 
-test('劇本：桶狹間能開局，每個勢力有當主與城，AI 跑五年不出錯', () => {
-  assert.deepStrictEqual(TK.SCENARIOS.map((x) => x.id), ['1560']);
+test('劇本：四個劇本都能開局，每個勢力有當主與城，AI 跑五年不出錯', () => {
+  assert.deepStrictEqual(TK.SCENARIOS.map((x) => x.id), ['1560', '1570', '1582', '1600']);
   for (const sc of TK.SCENARIOS) {
     TK.SCENARIO = sc;
     const s = E.newGame(null, 7);
@@ -189,6 +189,132 @@ test('難易度：影響玩家與電腦的收入', () => {
   const e = inc('easy'), n = inc('normal'), h = inc('hard');
   assert(e.p > n.p && n.p === h.p, `玩家 ${e.p}/${n.p}/${h.p}`);
   assert(e.a < n.a && n.a < h.a, `電腦 ${e.a}/${n.a}/${h.a}`);
+});
+
+test('鐵砲足輕：只有產鐵砲的城能徵；剋騎兵、被弓剋；開戰齊射，六月梅雨時威力大減', () => {
+  use('1570');
+  const s = E.newGame('honganji', 9, 'free');
+  s.cities['石山'].gold = s.cities['金澤'].gold = 5000; s.cities['石山'].troops = 20000; s.cities['金澤'].troops = 10000;
+  const g0 = E.mixOf(s.cities['石山']).gun;
+  assert(E.exec(s, 'honganji', { type: 'draft', city: '石山', general: '下間賴廉', unit: 'gun', amount: 1000 }).ok);
+  assert.strictEqual(E.mixOf(s.cities['石山']).gun, g0 + 1000);
+  const no = E.exec(s, 'honganji', { type: 'draft', city: '金澤', general: '七里賴周', unit: 'gun', amount: 1000 });
+  assert(!no.ok && /鐵砲/.test(no.msg), no.msg);
+  assert(E.matchup('gun', 'cav') > 1 && E.matchup('cav', 'gun') < 1 && E.matchup('xbow', 'gun') > 1 && E.matchup('gun', 'spear') === 1);
+  const loss = (month) => {
+    let t = 0;
+    for (let i = 0; i < 30; i++) {
+      const x = E.newGame('oda', 60 + i, 'free'); x.month = month;
+      const c = x.cities['小谷']; c.troops = 20000; c.mix = { spear: 5000, cav: 13000, xbow: 2000, gun: 0 };
+      const gens = [x.generals['明智光秀']];
+      const ctx = E.battleStart(x, { faction: 'oda', from: '觀音寺', generals: gens, troops: 20000, train: 60, units: { spear: 6000, cav: 0, xbow: 0, gun: 14000 } }, '小谷', { interactive: true });
+      E.battleRound(x, ctx, 'normal'); t += ctx.D0 - ctx.D.troops;
+    }
+    return t / 30;
+  };
+  const dry = loss(5), wet = loss(6);
+  assert(dry > wet * 1.4, `五月 ${dry}、六月 ${wet}`);
+});
+
+test('舊存檔：沒有鐵砲欄位也能讀，並補上產鐵砲的城', () => {
+  use('1560');
+  const s = E.newGame('oda', 9);
+  for (const c of Object.values(s.cities)) { delete c.smith; delete c.mix.gun; const m = c.mix; c.troops = m.spear + m.cav + m.xbow; }
+  E.ensure(s);
+  assert(s.cities['石山'].smith && !s.cities['清洲'].smith);
+  assert.strictEqual(E.mixOf(s.cities['清洲']).gun, 0);
+  E.endTurn(s);
+  for (const c of Object.values(s.cities)) assert(Number.isFinite(c.troops) && Number.isFinite(c.mix.gun));
+});
+
+test('事件：各劇本用到的勢力、人物、城都存在；台詞的說話者都是登場人物', () => {
+  for (const sc of TK.SCENARIOS) {
+    const F = new Set(sc.factions.map((f) => f.id)), C = new Set(sc.cities.map((c) => c.id)), G = new Set(sc.generals.map((g) => g.name));
+    const ids = new Set();
+    for (const ev of sc.events) {
+      const at = `${sc.title}／${ev.title}`, c = ev.cond;
+      assert(!ids.has(ev.id), `${at} id 重複`); ids.add(ev.id);
+      const eff = [...ev.effects, ...(ev.choices || []).flatMap((x) => x.effects)];
+      for (const f of [...(c.alive || []), ...Object.keys(c.owns || {}), ...Object.keys(c.ruler || {}), ...Object.values(c.general_faction || {}), ev.chooser, ...eff.flatMap((e) => [e.faction, e.a, e.b])].filter(Boolean)) assert(F.has(f), `${at}：沒有勢力 ${f}`);
+      for (const n of [...Object.values(c.owns || {}).flat(), ...eff.map((e) => e.city)].filter(Boolean)) assert(C.has(n), `${at}：沒有城 ${n}`);
+      for (const n of [...Object.values(c.ruler || {}), ...Object.keys(c.general_faction || {}), ...(c.general_dead || []), ...eff.flatMap((e) => [e.general, ...(e.generals || [])])].filter(Boolean)) assert(G.has(n), `${at}：沒有人物 ${n}`);
+      for (const [n] of [...ev.lines, ...(ev.choices || []).flatMap((x) => x.lines)]) assert(!n || TK.WORLD.STATS[n], `${at}：沒有說話者 ${n}`);
+      if (ev.choices) assert(ev.choices.every((x) => x.label && x.desc && x.lines.length), `${at} 選項不完整`);
+    }
+  }
+});
+
+test('1570：淺井倒戈後織田四面受敵；玩家的淺井可以守住盟約，金崎殿後就不會發生', () => {
+  use('1570');
+  const s = E.newGame('mori', 700);
+  const ids = EV.run(s).map((e) => e.id);
+  assert(ids.includes('azuki') && ids.includes('kanegasaki'), ids.join());
+  assert.strictEqual(D.stateOf(s, 'oda', 'azai'), 'war');
+  const me = E.newGame('azai', 701);
+  EV.run(me); EV.choose(me, 'azuki', 1);
+  assert.strictEqual(D.stateOf(me, 'oda', 'azai'), 'alliance');
+  jump(me, 1570, 6);
+  assert(!EV.run(me).some((e) => ['kanegasaki', 'anegawa'].includes(e.id)));
+});
+
+test('1570：長篠之戰衝鋒則宿將盡失，退兵則都活著；信玄與謙信病逝後由指定的人繼位', () => {
+  use('1570');
+  const run = (idx) => {
+    const s = E.newGame('takeda', 702);
+    jump(s, 1573, 4); EV.run(s);
+    assert.strictEqual(s.factions.takeda.ruler, '武田勝賴');
+    s.choices = [];
+    jump(s, 1575, 5); EV.run(s);
+    assert(s.choices.includes('nagashino'), s.choices.join());
+    EV.choose(s, 'nagashino', idx);
+    return s.generals['山縣昌景'].status;
+  };
+  assert.strictEqual(run(0), 'dead'); assert.strictEqual(run(1), 'active');
+  const u = E.newGame('uesugi', 703);
+  jump(u, 1578, 3); EV.run(u); EV.choose(u, 'otate', 1);
+  assert.strictEqual(u.factions.uesugi.ruler, '上杉景虎');
+});
+
+test('1582：信長輕裝入京則死於本能寺、明智占安土；玩家的織田多帶兵就能避開；京都與大坂在手，羽柴改姓豐臣', () => {
+  use('1582');
+  const s = E.newGame('shimazu', 710);
+  EV.run(s); jump(s, 1582, 6); EV.run(s);
+  for (const n of ['織田信長', '織田信忠', '清水宗治']) assert.strictEqual(s.generals[n].status, 'dead', n);
+  assert.strictEqual(s.factions.oda.ruler, '織田信孝');
+  assert.strictEqual(s.cities['觀音寺'].owner, 'akechi');
+  assert.strictEqual(s.cities['觀音寺'].name, '安土');
+  assert.strictEqual(D.stateOf(s, 'hashiba', 'mori'), 'truce');
+  s.cities['京都'].owner = s.cities['石山'].owner = 'hashiba';
+  jump(s, 1585, 7); EV.run(s);
+  assert.strictEqual(s.factions.hashiba.name, '豐臣');
+  assert.strictEqual(s.cities['石山'].name, '大坂');
+  assert.strictEqual(s.factions.date.ruler, '伊達政宗');
+  assert.strictEqual(s.generals['伊達輝宗'].status, 'active');
+  const me = E.newGame('oda', 711);
+  EV.run(me); EV.choose(me, 'guards', 1);
+  jump(me, 1582, 6); EV.run(me);
+  assert.strictEqual(me.generals['織田信長'].status, 'active');
+});
+
+test('1600：東西兩軍的同盟與交戰關係；小早川的三個選擇左右關原的結果', () => {
+  use('1600');
+  const run = (idx) => {
+    const s = E.newGame('kobayakawa', 720);
+    assert.strictEqual(D.stateOf(s, 'tokugawa', 'fukushima'), 'alliance');
+    assert.strictEqual(D.stateOf(s, 'ishida', 'mori'), 'alliance');
+    assert.strictEqual(D.stateOf(s, 'ishida', 'tokugawa'), 'war');
+    assert.strictEqual(D.stateOf(s, 'satake', 'tokugawa'), 'neutral');
+    jump(s, 1600, 9);
+    const w = s.cities['觀音寺'].troops, e = s.cities['江戶'].troops;
+    EV.run(s);
+    assert(s.choices.includes('sekigahara'));
+    EV.choose(s, 'sekigahara', idx);
+    return { west: s.cities['觀音寺'].troops / w, east: s.cities['江戶'].troops / e, otani: s.generals['大谷吉繼'].status, side: D.stateOf(s, 'kobayakawa', 'tokugawa') };
+  };
+  const a = run(0), b = run(1), c = run(2);
+  assert(a.west < 0.5 && a.otani === 'dead' && a.side === 'alliance', JSON.stringify(a));
+  assert(b.east < 0.8 && b.otani === 'active' && b.side === 'war', JSON.stringify(b));
+  assert(c.west < 0.8 && c.otani === 'active', JSON.stringify(c));
 });
 
 test('列傳：每一篇都對應到劇本中的武將，且欄位完整', () => {

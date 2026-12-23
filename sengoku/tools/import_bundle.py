@@ -46,7 +46,7 @@ LOOKALIKE = 30  # 臉部 dHash 距離小於此值就提醒（0～144，越小越
 
 def roster():
     """所有劇本武將的名字（呼叫 node 讀 js/scenarios.js）。"""
-    js = ("global.TK={};for(const f of ['tuning.js','data.js','scenarios.js'])require('./js/'+f);"
+    js = ("global.TK={};for(const f of ['tuning.js','data.js','scn1570.js','scn1582.js','scn1600.js','scenarios.js'])require('./js/'+f);"
           "const s=new Set();for(const sc of TK.SCENARIOS)for(const g of sc.generals)s.add(g.name);"
           "console.log(JSON.stringify([...s]))")
     out = subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True, check=True).stdout

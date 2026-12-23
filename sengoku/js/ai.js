@@ -209,7 +209,7 @@
   // 選擇徵募的兵種：剋制鄰近敵軍最多的兵種，並參考武將適性與金錢
   function draftUnit(s, city, g) {
     const Eng = E();
-    const enemy = { spear: 0, cav: 0, xbow: 0 };
+    const enemy = Object.fromEntries(Eng.UNIT_KEYS.map((k) => [k, 0]));
     for (const n of Eng.neighbors(s, city.id)) {
       const c = s.cities[n];
       if (c.owner === city.owner) continue;
@@ -218,9 +218,11 @@
     }
     let best = 'spear', bestScore = -1;
     for (const k of Eng.UNIT_KEYS) {
+      if (!Eng.canDraft(city, k)) continue;
       let score = 0;
       for (const d of Eng.UNIT_KEYS) score += enemy[d] * Eng.matchup(k, d);
       score *= Eng.APT_MULT[Eng.aptitude(g, k)];
+      if (k === 'gun') score *= 1 + TK.TUNING.units.gunFire; // 有鍛冶的城優先練鐵砲
       if (city.gold < Eng.UNITS[k].cost * 3) score *= 0.5;
       score *= 0.9 + Eng.rand(s) * 0.2;
       if (score > bestScore) { bestScore = score; best = k; }

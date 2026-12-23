@@ -1,0 +1,183 @@
+/* 1582 年「本能寺之變」：從高松城水攻到小田原。
+ * 織田家的軍團長（羽柴、柴田、明智）各自是獨立勢力，開局與織田結盟；事變之後各走各的路。
+ * 京都由明智駐守（史實為丹波龜山與近江坂本），本願寺在雜賀（史實顯如當時住在紀伊鷺森）。 */
+(function (TK) {
+  'use strict';
+  (TK.SCN = TK.SCN || []).push({
+    id: '1582', title: '本能寺之變', year: 1582, month: 5, tag: '天下只差一步・敵在本能寺',
+    desc: '天正十年。武田已經滅亡，織田信長的天下只差最後幾步。軍團長們分赴四方：秀吉在備中圍城，勝家在北陸苦戰，一益坐鎮關東。五月底，信長只帶著少數隨從，準備住進京都的一座寺院。',
+    names: { 稻葉山: '岐阜', 觀音寺: '安土', 小谷: '長濱', 一乘谷: '北之庄', 多聞山: '郡山' },
+    smiths: ['稻葉山'],
+    factions: [['oda', '織田', '織田信長', '織田信忠', '織田信孝', '織田信雄'], ['akechi', '明智', '明智光秀', '明智秀滿'], ['hashiba', '羽柴', '羽柴秀吉', '羽柴秀長'], ['shibata', '柴田', '柴田勝家', '佐久間盛政'],
+      ['tokugawa', '德川', '德川家康'], ['hojo', '北條', '北條氏政', '北條氏直', '北條氏照'], ['uesugi', '上杉', '上杉景勝', '直江兼續'], ['mori', '毛利', '毛利輝元', '小早川隆景'], ['honganji', '本願寺', '本願寺顯如', '下間賴廉'],
+      ['miyoshi', '三好', '十河存保'], ['chosokabe', '長宗我部', '長宗我部元親', '長宗我部信親'], ['otomo', '大友', '大友宗麟', '大友義統'], ['ryuzoji', '龍造寺', '龍造寺隆信', '鍋島直茂'], ['shimazu', '島津', '島津義久', '島津義弘'],
+      ['satake', '佐竹', '佐竹義重'], ['ashina', '蘆名', '蘆名盛隆'], ['date', '伊達', '伊達輝宗', '伊達政宗']],
+    cities: { 觀音寺: ['oda', 24000, { commerce: 760, defense: 700 }], 稻葉山: ['oda', 24000], 清洲: ['oda', 24000], 石山: ['oda', 22000, { defense: 620 }], 飯盛山: ['oda', 14000], 多聞山: ['oda', 14000], 甲府: ['oda', 12000], 海津: ['oda', 12000], 箕輪: ['oda', 14000],
+      京都: ['akechi', 26000], 姬路: ['hashiba', 32000, { defense: 520 }], 小谷: ['hashiba', 14000], 一乘谷: ['shibata', 28000], 金澤: ['shibata', 24000], 岡崎: ['tokugawa', 18000], 濱松: ['tokugawa', 22000], 駿府: ['tokugawa', 20000],
+      小田原: ['hojo', 38000], 江戶: ['hojo', 30000], 春日山: ['uesugi', 30000], 吉田郡山: ['mori', 34000], 月山富田: ['mori', 24000], 山口: ['mori', 20000], 雜賀: ['honganji', 20000], 勝瑞: ['miyoshi', 18000], 岡豐: ['chosokabe', 32000],
+      府內: ['otomo', 26000], 佐嘉: ['ryuzoji', 34000], 鹿兒島: ['shimazu', 36000], 太田: ['satake', 28000], 黑川: ['ashina', 22000], 米澤: ['date', 28000] },
+    share: { oda: { spear: 0.45, cav: 0.13, xbow: 0.17, gun: 0.25 }, akechi: { spear: 0.42, cav: 0.18, xbow: 0.12, gun: 0.28 }, hashiba: { spear: 0.5, cav: 0.12, xbow: 0.16, gun: 0.22 }, shibata: { spear: 0.5, cav: 0.18, xbow: 0.14, gun: 0.18 },
+      tokugawa: { spear: 0.46, cav: 0.24, xbow: 0.16, gun: 0.14 }, honganji: { spear: 0.4, cav: 0.02, xbow: 0.23, gun: 0.35 }, uesugi: { spear: 0.43, cav: 0.32, xbow: 0.17, gun: 0.08 }, hojo: { spear: 0.45, cav: 0.27, xbow: 0.2, gun: 0.08 },
+      mori: { spear: 0.45, cav: 0.13, xbow: 0.27, gun: 0.15 }, shimazu: { spear: 0.4, cav: 0.12, xbow: 0.2, gun: 0.28 }, otomo: { spear: 0.42, cav: 0.14, xbow: 0.22, gun: 0.22 }, ryuzoji: { spear: 0.45, cav: 0.16, xbow: 0.22, gun: 0.17 },
+      chosokabe: { spear: 0.55, cav: 0.08, xbow: 0.25, gun: 0.12 }, date: { spear: 0.42, cav: 0.33, xbow: 0.17, gun: 0.08 } },
+    people: {
+      oda: { 觀音寺: '織田信長 蒲生賢秀 蒲生氏鄉', 稻葉山: '織田信忠 池田恆興', 清洲: '織田信雄 稻葉一鐵', 石山: '丹羽長秀 織田信孝 九鬼嘉隆', 飯盛山: '細川藤孝 細川忠興', 多聞山: '筒井順慶 島左近', 海津: '森長可', 箕輪: '瀧川一益 前田慶次', 甲府: '真田昌幸' },
+      akechi: { 京都: '明智光秀 明智秀滿 齋藤利三' }, hashiba: { 姬路: '羽柴秀吉 羽柴秀長 黑田官兵衛 加藤清正 福島正則 石田三成', 小谷: '大谷吉繼' }, shibata: { 一乘谷: '柴田勝家 前田利家', 金澤: '佐久間盛政 佐佐成政' },
+      tokugawa: { 濱松: '德川家康 本多忠勝 榊原康政 井伊直政 服部半藏', 岡崎: '石川數正 酒井忠次', 駿府: '鳥居元忠 本多正信' }, hojo: { 小田原: '北條氏政 北條氏直 北條綱成 北條幻庵', 江戶: '北條氏照' }, uesugi: { 春日山: '上杉景勝 直江兼續' },
+      mori: { 吉田郡山: '毛利輝元 小早川隆景 清水宗治 安國寺惠瓊', 月山富田: '吉川元春' }, honganji: { 雜賀: '本願寺顯如 下間賴廉 雜賀孫市' }, miyoshi: { 勝瑞: '十河存保' }, chosokabe: { 岡豐: '長宗我部元親 長宗我部信親 香宗我部親泰' },
+      otomo: { 府內: '大友宗麟 大友義統 立花道雪 高橋紹運 立花宗茂' }, ryuzoji: { 佐嘉: '龍造寺隆信 鍋島直茂' }, shimazu: { 鹿兒島: '島津義久 島津義弘 島津歲久 島津家久' }, satake: { 太田: '佐竹義重' }, ashina: { 黑川: '蘆名盛隆' },
+      date: { 米澤: '伊達輝宗 伊達政宗 片倉景綱 伊達成實 鬼庭良直' },
+    },
+    free: { 石山: '千利休', 清洲: '藤堂高虎' },
+    loyalty: { 真田昌幸: 62, 筒井順慶: 66, 前田利家: 78, 島左近: 72, 明智光秀: 80 },
+    strategists: { hashiba: '黑田官兵衛', uesugi: '直江兼續', mori: '小早川隆景', tokugawa: '本多正信', hojo: '北條幻庵', ryuzoji: '鍋島直茂', shimazu: '島津歲久', date: '片倉景綱', oda: '丹羽長秀' },
+    relations: [['oda', 'akechi', 'alliance', 24], ['oda', 'hashiba', 'alliance', 24], ['oda', 'shibata', 'alliance', 24], ['oda', 'tokugawa', 'alliance', 60], ['hashiba', 'shibata', 'alliance', 12], ['hashiba', 'akechi', 'alliance', 12],
+      ['shibata', 'akechi', 'alliance', 12], ['tokugawa', 'hashiba', 'truce', 18], ['tokugawa', 'akechi', 'truce', 12], ['hashiba', 'mori', 'war'], ['shibata', 'uesugi', 'war'], ['oda', 'uesugi', 'war'], ['oda', 'chosokabe', 'war'],
+      ['oda', 'miyoshi', 'alliance', 24], ['miyoshi', 'chosokabe', 'war'], ['oda', 'hojo', 'truce', 2], ['oda', 'honganji', 'truce', 24], ['shimazu', 'otomo', 'war'], ['ryuzoji', 'otomo', 'war'], ['ryuzoji', 'shimazu', 'war'], ['satake', 'hojo', 'war'], ['ashina', 'satake', 'alliance', 36]],
+    events: [
+      {
+        id: 'takamatsu', title: '水淹高松城', scene: 'rain',
+        cond: { from: [1582, 5], ruler: { hashiba: '羽柴秀吉' }, alive: ['mori', 'hashiba'], general_faction: { 清水宗治: 'mori' } },
+        effects: [{ do: 'troops_scale', city: '吉田郡山', mult: 0.9 }],
+        lines: [['', '梅雨不停。秀吉用十二天築起長堤，把河水引進低地，備中高松城成了湖中的孤島。'], ['黑田官兵衛', '刀劍攻不下的城，就讓雨水來攻。'], ['清水宗治', '城裡的人划著小船互相探望，倒也別有風情。告訴秀吉，我不降。'], ['羽柴秀吉', '毛利主力到了。寫信給安土——請主公親自來收這最後一擊。']],
+      },
+      {
+        id: 'guards', title: '前往本能寺', scene: 'hall',
+        cond: { from: [1582, 5], ruler: { oda: '織田信長', akechi: '明智光秀' }, after: ['takamatsu'] },
+        effects: [], chooser: 'oda', aiChoice: 0,
+        lines: [['織田信長', '猴子要援軍。光秀，你的兵馬不必等我，先行出發。'], ['明智光秀', '……遵命。'], ['織田信長', '我先去京都辦一場茶會，住本能寺。三十八件名物都帶上。']],
+        choices: [
+          { label: '只帶百餘名隨從', desc: '依照史實：輕裝入京', effects: [], lines: [['織田信長', '自己的天下，何必帶兵進自己的都城？']] },
+          { label: '調兩千精兵隨行', desc: '改變歷史：無人能夠偷襲本能寺', effects: [{ do: 'flag', flag: 'guarded' }, { do: 'troops_scale', city: '觀音寺', mult: 0.95 }], lines: [['織田信長', '昨晚又夢見桶狹間了。……義元當年，也是在歇腳的時候死的。多帶些人。']] },
+        ],
+      },
+      {
+        id: 'honnoji', title: '敵在本能寺', scene: 'fire',
+        cond: { from: [1582, 6], ruler: { oda: '織田信長', akechi: '明智光秀' }, no_flag: ['guarded'] },
+        effects: [], chooser: 'akechi', aiChoice: 0,
+        lines: [['', '六月一日深夜，明智的一萬三千人走到岔路口。往西是備中，往東是京都。'], ['齋藤利三', '主公，全軍都在等您一句話。'], ['明智光秀', '（望著東方的天色）時在今日，五月雨下……']],
+        choices: [
+          { label: '「敵在本能寺！」', desc: '依照史實：信長父子身亡，天下大亂',
+            effects: [{ do: 'die', general: '織田信忠' }, { do: 'die', general: '織田信長' }, { do: 'relation', a: 'akechi', b: 'oda', state: 'war' }, { do: 'relation', a: 'akechi', b: 'hashiba', state: 'war' }, { do: 'relation', a: 'akechi', b: 'shibata', state: 'war' }, { do: 'relation', a: 'akechi', b: 'tokugawa', state: 'war' },
+              { do: 'seize', city: '觀音寺', faction: 'akechi' }, { do: 'gold', faction: 'akechi', amount: 3000 }, { do: 'loyalty', faction: 'oda', amount: -14 }],
+            lines: [['', '天亮前的本能寺，四面都是水色桔梗旗。'], ['織田信長', '是誰的旗號？……光秀嗎。無可奈何。'], ['', '信長射斷弓弦，換槍再戰，最後走進火中，深處的門從裡面關上了。'], ['明智光秀', '找！把灰全翻過來，也要找到他的首級！'], ['', '找不到。這一天起，沒有人敢說信長真的死了，也沒有人知道天下是誰的。']] },
+          { label: '照原定計畫，西進備中', desc: '改變歷史：信長活著，織田家士氣大振', effects: [{ do: 'loyalty', faction: 'oda', amount: 8 }, { do: 'relation', a: 'akechi', b: 'oda', state: 'alliance', months: 60 }, { do: 'troops_scale', city: '吉田郡山', mult: 0.8 }],
+            lines: [['明智光秀', '……往西走吧。方才那句話，誰都沒有聽見。'], ['齋藤利三', '是。']] },
+        ],
+      },
+      {
+        id: 'igagoe', title: '翻越伊賀', scene: 'night',
+        cond: { from: [1582, 6], ruler: { tokugawa: '德川家康' }, general_dead: ['織田信長'], general_faction: { 服部半藏: 'tokugawa' }, after: ['honnoji'] },
+        effects: [{ do: 'loyalty', faction: 'tokugawa', amount: 8 }, { do: 'loyalty_of', generals: ['服部半藏', '本多忠勝'], value: 100 }],
+        lines: [['', '事變當天，家康正帶著三十幾個人在堺遊覽。'], ['德川家康', '回京都，切腹追隨信長公！'], ['本多忠勝', '要死，也得先回三河帶兵討了光秀再死！'], ['服部半藏', '伊賀的山路，沒有人比我們更熟。請主公跟緊了。'], ['', '三天三夜之後，一行人從伊勢的海邊登船，回到了三河。']],
+      },
+      {
+        id: 'daigaeshi', title: '中國大返還', scene: 'rain',
+        cond: { from: [1582, 6], ruler: { hashiba: '羽柴秀吉' }, alive: ['mori', 'akechi'], general_dead: ['織田信長'], after: ['honnoji'], owns: { hashiba: ['姬路'] } },
+        effects: [], chooser: 'hashiba', aiChoice: 0,
+        lines: [['', '一名迷路的明智信使，闖進了秀吉的陣地。'], ['羽柴秀吉', '（讀完信，放聲大哭）主公……主公啊！'], ['黑田官兵衛', '（湊到耳邊）主公，您的運氣來了。']],
+        choices: [
+          { label: '與毛利議和，全軍急返', desc: '依照史實：十天奔走二百公里，沿路士卒來投', effects: [{ do: 'relation', a: 'hashiba', b: 'mori', state: 'truce', months: 36 }, { do: 'die', general: '清水宗治' }, { do: 'troops', city: '姬路', unit: 'spear', amount: 9000 }, { do: 'loyalty', faction: 'hashiba', amount: 8 }],
+            lines: [['清水宗治', '（在小船上舞畢一曲）浮世今渡，武士之名，留在高松的青苔上。'], ['羽柴秀吉', '甲冑脫了用船運！人只管跑！飯糰路邊有人發！'], ['小早川隆景', '……不追。這個人情，日後他會還。']] },
+          { label: '留在西線，先打垮毛利', desc: '改變歷史：毛利重創，但錯過京都', effects: [{ do: 'troops_scale', city: '吉田郡山', mult: 0.65 }, { do: 'troops_scale', city: '姬路', mult: 0.88 }], lines: [['羽柴秀吉', '京都的事，讓勝家去操心。毛利，我要定了。']] },
+        ],
+      },
+      {
+        id: 'jingo', title: '甲信無主', scene: 'castle',
+        cond: { from: [1582, 7], alive: ['tokugawa', 'uesugi', 'hojo'], general_dead: ['織田信長'], owns: { oda: ['甲府', '海津', '箕輪'] } },
+        effects: [{ do: 'seize', city: '甲府', faction: 'tokugawa' }, { do: 'seize', city: '海津', faction: 'uesugi' }, { do: 'seize', city: '箕輪', faction: 'hojo' }, { do: 'troops_scale', city: '清洲', mult: 0.9 }, { do: 'relation', a: 'tokugawa', b: 'hojo', state: 'truce', months: 12 }],
+        lines: [['', '信長一死，剛納入版圖的甲斐、信濃、上野沒了主人。瀧川一益在神流川敗給北條，一路撤回伊勢。'], ['德川家康', '甲斐的武士，我全都要。告訴他們，信玄公的軍法照舊。'], ['真田昌幸', '（攤開地圖）上杉、北條、德川……這下可熱鬧了。']],
+      },
+      {
+        id: 'yamazaki', title: '天王山', scene: 'rain',
+        cond: { from: [1582, 7], ruler: { akechi: '明智光秀', hashiba: '羽柴秀吉' }, general_dead: ['織田信長'], after: ['daigaeshi'], owns: { akechi: ['京都'], hashiba: ['姬路'] } },
+        effects: [], chooser: 'akechi', aiChoice: 0,
+        lines: [['明智光秀', '細川不來，筒井也不來……連女婿都剪了頭髮，說要替信長守喪。'], ['齋藤利三', '秀吉的大軍已經到了山崎。請退守坂本，再圖後計！']],
+        choices: [
+          { label: '在山崎決一死戰', desc: '依照史實：天王山失守，明智軍潰敗', effects: [{ do: 'troops_scale', city: '京都', mult: 0.38 }, { do: 'troops_scale', city: '觀音寺', mult: 0.6 }, { do: 'troops_scale', city: '姬路', mult: 0.93 }, { do: 'loyalty', faction: 'hashiba', amount: 6 }, { do: 'loyalty', faction: 'akechi', amount: -8 }],
+            lines: [['', '六月十三日，天王山上先插起了羽柴的旗。'], ['羽柴秀吉', '贏了！從今天起，凡是一戰定生死的地方，都叫作天王山！'], ['', '從本能寺算起，不過十餘日。後人稱之為「三日天下」。']] },
+          { label: '收兵固守京都', desc: '改變歷史：損失較輕，等待諸侯響應', effects: [{ do: 'troops_scale', city: '京都', mult: 0.85 }, { do: 'city_add', city: '京都', field: 'defense', amount: 200 }], lines: [['明智光秀', '把淀城修起來。時間拖得越久，他們自己就會先吵起來。']] },
+        ],
+      },
+      {
+        id: 'kiyosu_meeting', title: '清洲會議', scene: 'hall',
+        cond: { from: [1582, 8], ruler: { hashiba: '羽柴秀吉', shibata: '柴田勝家' }, alive: ['oda'], general_dead: ['織田信長'] },
+        effects: [], chooser: 'hashiba', aiChoice: 0,
+        lines: [['', '織田家的重臣齊聚清洲，決定誰來繼承信長。'], ['柴田勝家', '自然是信孝公子！他參加了弔唁之戰。'], ['羽柴秀吉', '（抱著三歲的三法師走進來）論血統，嫡孫在此。諸位，還不行禮？']],
+        choices: [
+          { label: '擁立三法師，自居監護人', desc: '依照史實：丹羽、池田投靠，取得石山；與柴田決裂', effects: [{ do: 'relation', a: 'hashiba', b: 'shibata', state: 'war' }, { do: 'relation', a: 'hashiba', b: 'oda', state: 'truce', months: 12 }, { do: 'loyalty', faction: 'oda', amount: -8 }, { do: 'gold', faction: 'hashiba', amount: 1500 },
+              { do: 'join', general: '丹羽長秀', faction: 'hashiba', force: true }, { do: 'join', general: '池田恆興', faction: 'hashiba', force: true }, { do: 'seize', city: '石山', faction: 'hashiba' }],
+            lines: [['柴田勝家', '這隻猴子……拜的到底是誰？'], ['丹羽長秀', '（嘆氣）米五郎左，這次也只能煮成這樣了。']] },
+          { label: '尊重勝家，兩家結盟', desc: '改變歷史：羽柴與柴田結盟兩年', effects: [{ do: 'relation', a: 'hashiba', b: 'shibata', state: 'alliance', months: 24 }, { do: 'loyalty', faction: 'oda', amount: 4 }], lines: [['羽柴秀吉', '柴田殿下是筆頭家老，猴子聽您的。'], ['柴田勝家', '……你在打什麼主意？']] },
+        ],
+      },
+      {
+        id: 'shizugatake', title: '賤岳之戰', scene: 'night',
+        cond: { from: [1583, 4], ruler: { hashiba: '羽柴秀吉', shibata: '柴田勝家' }, general_faction: { 佐久間盛政: 'shibata' }, owns: { shibata: ['一乘谷'], hashiba: ['小谷'] } },
+        effects: [{ do: 'relation', a: 'hashiba', b: 'shibata', state: 'war' }], chooser: 'shibata', aiChoice: 0,
+        lines: [['', '融雪之後，兩軍在琵琶湖北岸對峙。秀吉忽然帶主力離開，去了美濃。'], ['佐久間盛政', '機不可失！讓我突襲大岩山，天亮前就能拿下！']],
+        choices: [
+          { label: '准許盛政奇襲', desc: '依照史實：秀吉半天折返，柴田軍崩潰', effects: [{ do: 'troops_scale', city: '一乘谷', mult: 0.5 }, { do: 'troops_scale', city: '金澤', mult: 0.7 }, { do: 'loyalty', faction: 'shibata', amount: -10 }, { do: 'join', general: '前田利家', faction: 'hashiba', force: true }],
+            lines: [['', '盛政得手後不肯撤退。五十二公里，秀吉的大軍只跑了五個小時。'], ['福島正則', '一番槍，福島市松！'], ['加藤清正', '加藤虎之助在此！'], ['前田利家', '（默默帶兵離開陣地）勝家大人……對不住。']] },
+          { label: '不准，堅守陣地', desc: '改變歷史：雙方各退，利家留在柴田', effects: [{ do: 'troops_scale', city: '一乘谷', mult: 0.92 }, { do: 'troops_scale', city: '小谷', mult: 0.85 }], lines: [['柴田勝家', '秀吉的背後，永遠是陷阱。一步也不許離開營寨。']] },
+        ],
+      },
+      {
+        id: 'osaka', title: '大坂築城', scene: 'castle',
+        cond: { from: [1583, 9], ruler: { hashiba: '羽柴秀吉' }, owns: { hashiba: ['石山'] } },
+        effects: [{ do: 'rename', city: '石山', name: '大坂' }, { do: 'city_add', city: '石山', field: 'defense', amount: 250 }, { do: 'city_add', city: '石山', field: 'commerce', amount: 150 }, { do: 'loyalty', faction: 'hashiba', amount: 5 }],
+        lines: [['羽柴秀吉', '本願寺守了十年都沒破的地方，拿來蓋城最好。要比安土更大，金子貼滿！'], ['黑田官兵衛', '三面是水，只有南邊是平地……那裡得挖一條最深的壕溝。']],
+      },
+      {
+        id: 'okitanawate', title: '沖田畷', scene: 'river',
+        cond: { from: [1584, 3], ruler: { ryuzoji: '龍造寺隆信' }, alive: ['shimazu'], general_faction: { 鍋島直茂: 'ryuzoji', 島津家久: 'shimazu' } },
+        effects: [{ do: 'relation', a: 'ryuzoji', b: 'shimazu', state: 'war' }], chooser: 'ryuzoji', aiChoice: 0,
+        lines: [['', '島原半島上，島津家久只帶了三千人。龍造寺的大軍，號稱六萬。'], ['鍋島直茂', '兩邊都是泥沼，中間只有一條田埂。大軍在這裡擺不開，請主公從山邊慢慢逼進。'], ['龍造寺隆信', '（坐在六個人抬的轎子上）對付這點人馬，何必繞路。']],
+        choices: [
+          { label: '全軍沿田埂推進', desc: '依照史實：中了釣野伏，隆信戰死', effects: [{ do: 'heirs', faction: 'ryuzoji', list: ['鍋島直茂'] }, { do: 'ruler_dies', faction: 'ryuzoji' }, { do: 'troops_scale', city: '佐嘉', mult: 0.55 }, { do: 'loyalty', faction: 'shimazu', amount: 5 }],
+            lines: [['島津家久', '再退，再退……好，放！'], ['', '柵欄與泥沼兩側的鐵砲同時響起。肥前之熊，倒在自己的轎子旁邊。']] },
+          { label: '聽直茂的，分兵包抄', desc: '改變歷史：小勝島津', effects: [{ do: 'troops_scale', city: '鹿兒島', mult: 0.85 }, { do: 'troops_scale', city: '佐嘉', mult: 0.92 }], lines: [['龍造寺隆信', '哼……你母親嫁給我父親的時候，就說過要我聽你的。'], ['鍋島直茂', '是。左翼上山，右翼走海邊！']] },
+        ],
+      },
+      {
+        id: 'komaki', title: '小牧長久手', scene: 'field',
+        cond: { from: [1584, 4], ruler: { hashiba: '羽柴秀吉', tokugawa: '德川家康' }, owns: { tokugawa: ['岡崎'] }, no_flag: ['guarded'], general_dead: ['織田信長'] },
+        effects: [{ do: 'relation', a: 'hashiba', b: 'tokugawa', state: 'war' }], chooser: 'hashiba', aiChoice: 0,
+        lines: [['', '家康占住小牧山，挖壕築壘，一動也不動。十萬對三萬，誰先出手誰就輸。'], ['池田恆興', '請讓我帶兵繞到後方奇襲三河，家康一定會慌！']],
+        choices: [
+          { label: '准許奇襲三河', desc: '依照史實：長久手大敗，池田恆興、森長可陣亡', effects: [{ do: 'die', general: '池田恆興' }, { do: 'die', general: '森長可' }, { do: 'troops_scale', city: '姬路', mult: 0.85 }, { do: 'loyalty', faction: 'tokugawa', amount: 8 }, { do: 'relation', a: 'hashiba', b: 'tokugawa', state: 'truce', months: 24 }],
+            lines: [['井伊直政', '赤備，衝！'], ['', '奇襲部隊反被奇襲。秀吉輸了戰鬥，卻轉頭與信雄講和，讓家康失去了打仗的理由。'], ['德川家康', '……好厲害的人。比輸贏更厲害。']] },
+          { label: '不出手，直接派人談和', desc: '改變歷史：兩家停戰三年', effects: [{ do: 'relation', a: 'hashiba', b: 'tokugawa', state: 'truce', months: 36 }, { do: 'gold', faction: 'hashiba', amount: -800 }], lines: [['羽柴秀吉', '家康這塊石頭，用打的沒用。把我妹妹嫁過去，再不行，把我媽也送去做客。']] },
+        ],
+      },
+      {
+        id: 'masamune', title: '獨眼龍登場', scene: 'hall',
+        cond: { from: [1584, 10], ruler: { date: '伊達輝宗' }, general_faction: { 伊達政宗: 'date' } },
+        effects: [{ do: 'succeed', faction: 'date', general: '伊達政宗' }, { do: 'loyalty', faction: 'date', amount: 6 }, { do: 'troops', city: '米澤', unit: 'cav', amount: 5000 }],
+        lines: [['伊達輝宗', '我才四十一歲，但這個位子，早一天給你比晚一天好。'], ['伊達政宗', '（十八歲，右眼纏著布）可惜我生得太晚。要是早生二十年……'], ['片倉景綱', '現在開始也不遲，主公。']],
+      },
+      {
+        id: 'kanpaku', title: '就任關白', scene: 'hall',
+        cond: { from: [1585, 7], ruler: { hashiba: '羽柴秀吉' }, owns: { hashiba: ['京都', '石山'] } },
+        effects: [{ do: 'faction_name', faction: 'hashiba', name: '豐臣' }, { do: 'gold', faction: 'hashiba', amount: 2500 }, { do: 'loyalty', faction: 'hashiba', amount: 8 }],
+        lines: [['', '替信長提過草鞋的小者，成了位極人臣的關白。朝廷另賜新姓——豐臣。'], ['羽柴秀吉', '主公，您看見了嗎？猴子爬到樹頂了。'], ['羽柴秀長', '哥哥，樹頂的風大，要站穩啊。']],
+      },
+      {
+        id: 'suriagehara', title: '摺上原', scene: 'field',
+        cond: { from: [1589, 6], ruler: { date: '伊達政宗' }, alive: ['ashina'], owns: { ashina: ['黑川'] } },
+        effects: [{ do: 'relation', a: 'date', b: 'ashina', state: 'war' }, { do: 'troops_scale', city: '黑川', mult: 0.5 }, { do: 'troops_scale', city: '米澤', mult: 0.95 }, { do: 'loyalty', faction: 'ashina', amount: -12 }],
+        lines: [['', '磐梯山下，西風捲起漫天沙塵。過了中午，風向忽然變了。'], ['伊達政宗', '現在換他們吃沙子了。全軍，衝！'], ['伊達成實', '毛蟲只會前進，不會後退！']],
+      },
+      {
+        id: 'odawara', title: '小田原評定', scene: 'castle',
+        cond: { from: [1590, 3], alive: ['hashiba', 'hojo'], owns: { hojo: ['小田原'] }, cities_at_least: { hashiba: 10 }, ruler: { hashiba: '羽柴秀吉' } },
+        effects: [{ do: 'relation', a: 'hashiba', b: 'hojo', state: 'war' }], chooser: 'hojo', aiChoice: 0,
+        lines: [['', '二十萬大軍圍住小田原。秀吉在對面的山上一邊蓋城，一邊開茶會。'], ['北條氏政', '謙信攻不破，信玄也攻不破。今天的議題是……出戰，還是守城？'], ['北條氏直', '父親，這個議題已經談了一個月了。']],
+        choices: [
+          { label: '繼續開會，固守到底', desc: '依照史實：士氣瓦解', effects: [{ do: 'troops_scale', city: '小田原', mult: 0.6 }, { do: 'loyalty', faction: 'hojo', amount: -15 }], lines: [['', '一夜之間，對面山上的樹全被砍掉，露出一座完整的城。「小田原評定」從此成了「議而不決」的代名詞。']] },
+          { label: '趁敵軍立足未穩，開城突擊', desc: '改變歷史：兩敗俱傷，士氣大振', effects: [{ do: 'troops_scale', city: '小田原', mult: 0.75 }, { do: 'army_scale', faction: 'hashiba', mult: 0.88 }, { do: 'loyalty', faction: 'hojo', amount: 10 }], lines: [['北條氏照', '早該如此！相模的獅子，不是養在籠子裡的！']] },
+        ],
+      },
+    ],
+  });
+})(globalThis.TK = globalThis.TK || {});

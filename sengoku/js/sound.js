@@ -54,6 +54,8 @@
     type() { tone(1760, 0.012, 'square', 0.012); },
     drum(delay) { noise(0.09, 0.16, delay || 0, 0); tone(110, 0.08, 'triangle', 0.15, delay || 0, 55); },
     clash() { noise(0.08, 0.1, 0, 2500); tone(1500, 0.05, 'square', 0.02); },
+    // 鐵砲齊射：三段輪射的爆響
+    guns() { for (let i = 0; i < 12; i++) noise(0.16, 0.16, Math.floor(i / 4) * 0.16 + Math.random() * 0.05, i % 2 ? 700 : 0); },
     volley() { for (let i = 0; i < 5; i++) noise(0.04, 0.06, i * 0.05, 3000); },
     // 換月：簡短上行琶音
     month() { seq([72, 76, 79, 84], 0.09, 'square', 0.035); seq([48, 0, 55, 0], 0.09, 'triangle', 0.08); },
