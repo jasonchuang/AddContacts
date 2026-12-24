@@ -1433,7 +1433,7 @@
         nameEl.textContent = sp || '';
         nameEl.style.display = sp ? '' : 'none';
         full = text;
-        if (TK.Voice) TK.Voice.speak(text, sp ? S.generals[sp] : null);
+        if (TK.Voice) TK.Voice.speak(text, sp ? S.generals[sp] : null, S.year);
         let n = 0;
         textEl.textContent = '';
         typingTimer = setInterval(() => {

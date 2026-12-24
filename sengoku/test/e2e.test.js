@@ -186,27 +186,28 @@ test('手機版：主畫面與武將詳細畫面沒有超出螢幕寬度', async
   await ctx.close();
 });
 
-test('事件語音：避開機器音與粵語、可換語音並記住、符號不會念出來', async (b, base) => {
+test('事件語音：預設和三國選同一個聲音，音高依年齡變化，可換語音並記住', async (b, base) => {
   const { ctx, p } = await open(b, base);
+  // 三國的 voice.js 放在發行分支；這裡把規則寫成期望值：清單中第一個 zh-TW，老 0.75／年輕 1.15／猛將再低 0.1
   const r = await p.evaluate(() => {
-    const v = (name, lang, voiceURI) => ({ name, lang, voiceURI: voiceURI || name });
-    const said = [];
-    const list = [v('Eddy (中文（台灣）)', 'zh-TW', 'com.apple.eloquence.zh-TW.Eddy'), v('善怡', 'zh-HK', 'com.apple.voice.compact.zh-HK.Sinji'), v('婷婷', 'zh-CN', 'com.apple.voice.compact.zh-CN.Tingting'), v('美佳', 'zh-TW', 'com.apple.voice.compact.zh-TW.Meijia'), v('Kyoko', 'ja-JP')];
+    const v = (name, lang) => ({ name, lang, voiceURI: name });
+    const list = [v('Kyoko', 'ja-JP'), v('善怡', 'zh-HK'), v('婷婷', 'zh-CN'), v('美佳', 'zh-TW'), v('雅婷', 'zh-TW')];
+    window.said = [];
     window.SpeechSynthesisUtterance = function (t) { this.text = t; }; // 真的朗讀物件不收假語音
     speechSynthesis.getVoices = () => list;
-    speechSynthesis.speak = (u) => said.push(u.text);
+    speechSynthesis.speak = (u) => window.said.push({ text: u.text, pitch: u.pitch, voice: u.voice && u.voice.name });
+    const at = (name, year) => { const sc = TK.SCENARIOS.filter((s) => s.year <= year).pop(); return TK.Voice.tone(sc.generals.find((g) => g.name === name), year).pitch.toFixed(2); };
     const first = TK.Voice.name(), n = TK.Voice.count();
+    TK.Voice.speak('敵在本能寺！（拔刀）', null, 1582);
+    const said = window.said.slice();
     TK.Voice.next();
-    const second = TK.Voice.name(), saved = localStorage.getItem('sengoku.voiceName');
-    TK.Voice.speak('……敵在本能寺！（拔刀）', null);
-    TK.Voice.speak('……', null);
-    return { first, n, second, saved, said, mid: TK.Voice.clean('「人間五十年——如夢似幻……」') };
+    return { first, n, said, second: TK.Voice.name(), saved: localStorage.getItem('sengoku.voicePick'),
+      pitch: { 家康1560: at('德川家康', 1560), 家康1600: at('德川家康', 1600), 元就1560: at('毛利元就', 1560), 信長1570: at('織田信長', 1570), 忠勝1582: at('本多忠勝', 1582) } };
   });
-  assert(r.first === '美佳', '沒有優先選台灣自然語音：' + r.first);
-  assert(r.n === 4, '中文語音數量不對：' + r.n);
-  assert(r.second === '婷婷' && /Tingting/.test(r.saved), '換語音沒有生效或沒記住：' + JSON.stringify(r));
-  assert(r.said.length === 2 && r.said[1] === '敵在本能寺！', '念出來的文字不對：' + JSON.stringify(r.said));
-  assert(r.mid === '人間五十年，如夢似幻', '符號沒有轉成停頓：' + r.mid);
+  assert(r.first === '美佳' && r.n === 4, '預設的聲音和三國不同：' + JSON.stringify(r));
+  assert(r.said.length === 1 && r.said[0].text === '敵在本能寺！' && r.said[0].voice === '美佳', '朗讀內容不對：' + JSON.stringify(r.said));
+  assert(r.second === '雅婷' && r.saved === '雅婷', '換語音沒有生效或沒記住：' + JSON.stringify(r));
+  assert(JSON.stringify(r.pitch) === JSON.stringify({ 家康1560: '1.15', 家康1600: '0.75', 元就1560: '0.75', 信長1570: '1.00', 忠勝1582: '0.90' }), '音高不對：' + JSON.stringify(r.pitch));
   // 系統選單：按「換語音」會換下一個
   await newGame(p, '織田');
   for (const [w, h, n] of [[1280, 800, '20-換語音-桌機'], [390, 844, '20-換語音-手機']]) {
