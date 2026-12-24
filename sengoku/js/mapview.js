@@ -48,6 +48,28 @@
   let view = { s: 1, ox: 0, oy: 0, W: 0, H: 0 };
   const P = (p) => [view.ox + p[0] * view.s, view.oy + p[1] * view.s];
 
+  // 地圖鏡頭（放大、拖動）
+  const cam = { z: 1, x: 500, y: 360 };
+  const MAX_Z = 4;
+  // 以畫布上某點為中心縮放；沒給位置時以畫面中心縮放
+  function zoom(canvas, factor, clientX, clientY) {
+    const z = Math.max(1, Math.min(MAX_Z, cam.z * factor));
+    if (clientX !== undefined) {
+      const r = canvas.getBoundingClientRect();
+      const px = (clientX - r.left) * canvas.width / r.width, py = (clientY - r.top) * canvas.height / r.height;
+      const wx = (px - view.ox) / view.s, wy = (py - view.oy) / view.s, s = view.s / cam.z * z;
+      cam.x = wx + (view.W / 2 - px) / s; cam.y = wy + (view.H / 2 - py) / s;
+    }
+    cam.z = z;
+  }
+  function pan(canvas, dx, dy) {
+    const r = canvas.getBoundingClientRect();
+    cam.x -= dx * canvas.width / r.width / view.s; cam.y -= dy * canvas.height / r.height / view.s;
+  }
+  function look(x, y, z) { cam.x = x; cam.y = y; if (z) cam.z = Math.max(1, Math.min(MAX_Z, z)); }
+  // 某個世界座標是否在畫面內（留一點邊）
+  function inView(x, y) { const [px, py] = P([x, y]); return px > 40 && py > 40 && px < view.W - 40 && py < view.H - 60; }
+
   function smooth(ctx, pts) {
     const q = pts.map(P);
     ctx.beginPath();
@@ -213,8 +235,11 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     const W = Math.max(400, Math.round((r.width || 838) * dpr)), H = Math.max(300, Math.round((r.height || 592) * dpr));
     if (canvas.width !== W) canvas.width = W;
     if (canvas.height !== H) canvas.height = H;
-    const s = Math.min(W / 1000, H / 720);
-    view = { s, ox: (W - 1000 * s) / 2, oy: (H - 720 * s) / 2, W, H };
+    // 鏡頭：cam.z 倍率、(cam.x, cam.y) 畫面中心的世界座標；放大時不讓畫面跑出地圖
+    const s0 = Math.min(W / 1000, H / 720), s = s0 * cam.z;
+    const slide = (size, world, center) => (world * s <= size ? (size - world * s) / 2 : Math.max(size - world * s, Math.min(0, size / 2 - center * s)));
+    view = { s, ox: slide(W, 1000, cam.x), oy: slide(H, 720, cam.y), W, H, icon: Math.max(0.8, s0 * Math.pow(cam.z, 0.6)) };
+    cam.x = (W / 2 - view.ox) / s; cam.y = (H / 2 - view.oy) / s;
     const ctx = canvas.getContext('2d');
     const color = opts.color;
     const cities = Object.values(state.cities);
@@ -335,7 +360,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
 
     // 城市
     cityLabels.clear();
-    const S2 = Math.max(0.8, s);
+    const S2 = view.icon; // 城池圖示放大得比地圖慢，密集的地方才拉得開
     const rulerCity = {};
     for (const g of Object.values(state.generals)) if (g.ruler && g.status === 'active') rulerCity[g.city] = true;
     for (const c of cities) {
@@ -398,5 +423,5 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     return best;
   }
 
-  TK.MapView = { render, cityAt };
+  TK.MapView = { cam, zoom, pan, look, inView, render, cityAt };
 })(globalThis.TK = globalThis.TK || {});

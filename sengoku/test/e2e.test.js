@@ -80,6 +80,7 @@ const ui = {
     await p.click(`#cmd-win li:has-text("${path[0]}")`);
     for (const x of path.slice(1)) await p.click(`#layer li:has-text("${x}")`);
   },
+  async pickLast(p) { await p.click('#layer .win:last-child table tr:has(td):not(.off) >> nth=0'); },
   async pickFirstRow(p) { await p.click('#layer table tr:has(td) >> nth=0'); },
   async endMonth(p) {
     const before = await p.evaluate(() => TK.UI.state().month);
@@ -158,6 +159,8 @@ test('手動戰鬥：出征鄰近敵城，下令突擊，交給部將打完，�
   await p.click('#layer table tr:has(td):has-text("稻葉山")');
   await p.click('.win-foot .act.primary');
   await p.click('.win-foot .act.primary >> nth=-1');
+  // 開局兵力不夠，會先被提醒勝算低，確認後才出陣
+  await p.click('#layer .win:has-text("仍要出陣嗎") li:has-text("是")');
   await p.waitForSelector('.orders:not(.hidden)', { timeout: 15000 });
   await shot(p, '04-戰鬥下令');
   await p.click('.obtn.o-assault');
@@ -510,6 +513,94 @@ test('歷史劇本：開局事件以場景演出，可以一路按完並開始�
   assert(!p.errors.length, p.errors.join('\n'));
   await ctx.close();
   return sawScene;
+});
+
+test('手機版：事件可以點「略過」，地圖開局已放大、可拖動與縮放，近畿的城點得到', async (b, base) => {
+  const { ctx, p } = await open(b, base, true);
+  await ui.setup(p, '織田', '歷史劇本');
+  await p.waitForSelector('.scene .sc-btn');
+  const box = await (await p.$('.scene .sc-btn')).boundingBox();
+  assert(box.height >= 38 && box.x >= 0 && box.x + box.width <= 390, '略過按鈕太小或超出畫面');
+  for (let i = 0; i < 12 && await p.$('.scene'); i++) { const btn = await p.$('.scene .sc-btn'); if (btn) await btn.tap().catch(() => {}); await p.waitForTimeout(300); }
+  assert(!(await p.$('.scene')), '點略過後事件沒有結束');
+  await p.waitForSelector('#cmd-win li:has-text("開墾"):not(.off)');
+  const cam = () => p.evaluate(() => ({ ...TK.MapView.cam }));
+  const c0 = await cam();
+  assert(c0.z > 2, '手機開局沒有放大');
+  const m = await (await p.$('#map')).boundingBox();
+  // 觸控拖動
+  const cdp = await ctx.newCDPSession(p), touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+  const cx = m.x + m.width / 2, cy = m.y + m.height / 2;
+  await touch('touchStart', [[cx, cy]]); for (let i = 1; i <= 5; i++) await touch('touchMove', [[cx + i * 12, cy]]); await touch('touchEnd', []);
+  await p.waitForTimeout(200);
+  const c1 = await cam();
+  assert(c1.x < c0.x - 20, `拖動沒有移動地圖 ${c0.x} → ${c1.x}`);
+  // 雙指放大
+  await touch('touchStart', [[cx - 30, cy], [cx + 30, cy]]); for (let i = 1; i <= 5; i++) await touch('touchMove', [[cx - 30 - i * 6, cy], [cx + 30 + i * 6, cy]]); await touch('touchEnd', []);
+  await p.waitForTimeout(200);
+  assert((await cam()).z > c1.z * 1.3, '雙指放大沒有作用');
+  await p.tap('.map-zoom button >> nth=2');
+  assert((await cam()).z === 1, '「全」沒有回到全圖');
+  await p.evaluate(() => { const c = TK.UI.state().cities['觀音寺']; TK.MapView.look(c.x, c.y, 3); });
+  await p.waitForTimeout(600);
+  await p.tap('#map', { position: { x: m.width / 2, y: m.height / 2 } });
+  assert((await p.textContent('.city-head .name')).includes('觀音寺'), '放大後點不到觀音寺');
+  await shot(p, '11-手機地圖');
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
+test('桌機：滾輪放大地圖、交易、犒賞、委任、挖角、送禮都走得完', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await newGame(p, '織田');
+  await p.mouse.move(400, 350); await p.mouse.wheel(0, -200); await p.waitForTimeout(100);
+  assert(await p.evaluate(() => TK.MapView.cam.z) > 1.2, '滾輪沒有放大');
+  await p.click('.map-zoom button >> nth=2');
+  await p.evaluate(() => { const c = TK.UI.state().cities['清洲']; c.gold = 6000; c.food = 9000; });
+  const food = (await ui.state(p)).cities['清洲'].food;
+  await ui.cmd(p, '交易'); await ui.pickFirstRow(p); await p.click('#layer li:has-text("買糧")'); await shot(p, '12-交易'); await p.click('#layer .win:last-child .btn:has-text("決定")');
+  assert((await ui.state(p)).cities['清洲'].food > food, '沒有買到糧');
+  await ui.cmd(p, '賞賜', '犒賞三軍');
+  assert((await ui.state(p)).cities['清洲'].feasted, '沒有犒賞');
+  await ui.cmd(p, '任命', '委任城代', '委任清洲');
+  assert((await ui.state(p)).cities['清洲'].delegate, '沒有委任');
+  assert((await p.textContent('.city-head .gov')).includes('委任中'), '城市資訊沒有顯示委任中');
+  await ui.cmd(p, '挖角'); await ui.pickFirstRow(p); await p.waitForTimeout(150); await shot(p, '12-挖角');
+  assert((await p.textContent('#layer .win:last-child .info')).includes('成功率'), '沒有顯示成功率');
+  const gold = (await ui.state(p)).cities['清洲'].gold;
+  await p.click('#layer .win:last-child table tr:has(td) >> nth=0');
+  assert((await ui.state(p)).cities['清洲'].gold < gold, '挖角沒有花錢');
+  await ui.cmd(p, '外交'); await p.click('#layer tr:has-text("淺井")'); await p.click('#layer li:has-text("送禮")'); await ui.pickLast(p); await shot(p, '12-送禮');
+  await p.click('#layer .win:last-child button.primary');
+  assert(await p.evaluate(() => TK.Diplomacy.rel(TK.UI.state(), 'oda', 'azai').rel) > 0, '友好度沒有上升');
+  await ui.endMonth(p);
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
+test('出征情報：有軍師時顯示勝算與建議兵力，勝算低會先警告；同盟的城選不了', async (b, base) => {
+  for (const mobile of [false, true]) {
+    const { ctx, p } = await open(b, base, mobile);
+    await newGame(p, '織田');
+    await p.evaluate(() => { const S = TK.UI.state(); TK.Engine.exec(S, 'oda', { type: 'appoint', city: '清洲', role: 'strategist', target: '羽柴秀吉' }); S.factions.oda.strategist = '羽柴秀吉'; Object.assign(TK.Diplomacy.rel(S, 'oda', 'tokugawa'), { state: 'alliance', months: 0 }); });
+    await ui.cmd(p, '出征');
+    assert(await p.$('#layer tr.off:has-text("岡崎")'), '同盟的岡崎沒有標成不能選');
+    await p.click('#layer tr:has-text("稻葉山")');
+    await p.waitForTimeout(150);
+    if (mobile) {
+      const cut = await p.$$eval('.war-pick tr:first-child th', (a) => a.filter((x) => x.offsetParent && x.getBoundingClientRect().right > innerWidth - 4).length);
+      assert(!cut, `選武將的表格有 ${cut} 欄被切掉`);
+      await shot(p, '13-手機選將');
+    }
+    await p.click('#layer .win:last-child button.primary');
+    const info = await p.textContent('#layer .win:last-child .info');
+    assert(/勝算|勝券/.test(info) && /建議出兵|難有八成/.test(info) && /戰後留守/.test(info), '缺出征情報：' + info);
+    await shot(p, `13-出征情報${mobile ? '-手機' : ''}`);
+    await p.click('#layer .win:last-child button.primary');
+    assert(await p.$('#layer .win:has-text("仍要出陣嗎")'), '沒有出陣前的警告');
+    assert(!p.errors.length, p.errors.join('\n'));
+    await ctx.close();
+  }
 });
 
 for (const [nth, year, faction, city] of [[1, 1570, '織田', '岐阜'], [2, 1582, '羽柴', '安土'], [3, 1600, '德川', '佐和山']]) {

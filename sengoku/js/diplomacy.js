@@ -11,6 +11,12 @@
     war: { label: '宣戰', cost: 0 },
     surrender: { label: '勸降', cost: 100 },
   };
+  // 送禮能提高多少友好度
+  function giftGain(s, fid, target, gold, food, envoy) {
+    const T = TK.TUNING.gift;
+    const bonus = 1 + Math.max(-0.2, (envoy.cha - 50) * T.chaBonus);
+    return Math.max(0, Math.min(T.relMax - rel(s, fid, target).rel, Math.round((gold + food / T.foodPerGold) / 100 * T.relPer100 * bonus)));
+  }
 
   const key = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
   function rel(s, a, b) {
@@ -92,12 +98,27 @@
   function exec(s, fid, cmd) {
     const a = ACTIONS[cmd.action];
     const target = cmd.target;
-    if (!a) return { ok: false, msg: '未知的外交行動' };
+    if (!a && cmd.action !== 'gift') return { ok: false, msg: '未知的外交行動' };
     if (!target || target === fid || !s.factions[target] || !s.factions[target].alive) return { ok: false, msg: '對象不正確' };
     const g = s.generals[cmd.general];
     if (!g || g.faction !== fid || g.status !== 'active') return { ok: false, msg: '使者不正確' };
     if (g.acted) return { ok: false, msg: `${g.name}本月已行動` };
     const city = s.cities[g.city];
+    if (cmd.action === 'gift') {
+      // 送禮：從使者所在的城支出金與糧，提高友好度
+      const gold = Math.floor(cmd.gold || 0), food = Math.floor(cmd.food || 0);
+      if (!(gold >= 0 && food >= 0 && gold + food > 0) || gold > city.gold || food > city.food) return { ok: false, msg: '金或糧的數量不正確' };
+      const gain = giftGain(s, fid, target, gold, food, g);
+      if (gain <= 0) return { ok: false, msg: '禮物太少，或友好度已經無法再靠送禮提高' };
+      city.gold -= gold; city.food -= food;
+      const tc = E().citiesOf(s, target)[0];
+      if (tc) { tc.gold += gold; tc.food += food; }
+      g.acted = true;
+      rel(s, fid, target).rel += gain;
+      const msg = `${g.name}攜禮出使${E().factionName(s, target)}，友好度上升 ${gain}。`;
+      E().addLog(s, msg, 'info', [fid, target]);
+      return { ok: true, msg, success: true };
+    }
     if (city.gold < a.cost) return { ok: false, msg: `金不足（需 ${a.cost}）` };
     const p = chance(s, fid, target, cmd.action, g);
     if (p <= 0) return { ok: false, msg: `目前無法${a.label}` };
@@ -176,5 +197,5 @@
     return `拒絕了${E().factionName(s, fid)}的${label}提議。`;
   }
 
-  TK.Diplomacy = { STATE_LABEL, ACTIONS, rel, setState, stateOf, canAttack, onAttack, chance, exec, absorb, monthTick, aiConsider, respond, power, atWarWith };
+  TK.Diplomacy = { giftGain, STATE_LABEL, ACTIONS, rel, setState, stateOf, canAttack, onAttack, chance, exec, absorb, monthTick, aiConsider, respond, power, atWarWith };
 })(globalThis.TK = globalThis.TK || {});

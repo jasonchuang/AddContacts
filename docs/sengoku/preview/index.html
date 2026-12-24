@@ -68,6 +68,12 @@ body { font-family: Body, "Noto Serif TC", "PMingLiU", "Songti TC", serif; color
 #status .grow { flex: 1; text-align: right; color: #c9bda4; overflow: hidden; text-overflow: ellipsis; }
 #map-win { left: 10px; top: 72px; width: 856px; height: 614px; padding: 0; overflow: hidden; background: var(--paper); }
 #map { display: block; width: 856px; height: 614px; cursor: pointer; }
+#map-win { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; } /* 點地圖時不閃整片藍色 */
+#map { touch-action: pan-y; } /* 沒放大時可以照常捲動頁面 */
+#map.zoomed { touch-action: none; }
+.map-zoom { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
+.map-zoom button { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #b99b6b; background: rgba(251,244,226,.92); color: #4a2f1c; font: 20px/1 Body, sans-serif; cursor: pointer; box-shadow: 0 2px 4px rgba(60,40,20,.25); }
+.map-zoom button:hover { background: #fff8e6; }
 #city-win { left: 876px; top: 72px; width: 394px; height: 360px; padding: 12px 16px; overflow: hidden; }
 #cmd-win { left: 876px; top: 442px; width: 394px; height: 244px; padding: 10px 8px; }
 #msg-win { left: 10px; top: 696px; width: 1260px; height: 96px; padding: 10px 16px; display: flex; gap: 14px; align-items: flex-start; cursor: pointer; }
@@ -365,7 +371,9 @@ table.grid tr.sel td.hl { color: var(--hi); }
 .scene .sc-text { font-size: 26px; line-height: 1.6; color: var(--ink); min-height: 84px; }
 .scene.narration .sc-text { font-family: Kai, Body; text-align: center; color: #4a3a2a; }
 .scene .sc-more { position: absolute; right: 20px; bottom: 10px; color: var(--red); animation: blink 1s steps(2) infinite; }
-.scene .sc-skip { position: absolute; right: 30px; top: 30px; font-size: 14px; color: rgba(255,255,255,.75); text-shadow: 0 1px 2px #000; z-index: 3; }
+.scene .sc-skip { position: absolute; right: 30px; top: 30px; font-size: 14px; color: rgba(255,255,255,.85); text-shadow: 0 1px 2px #000; z-index: 3; display: flex; gap: 10px; align-items: center; }
+.scene .sc-btn { font: inherit; font-size: 15px; padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,.6); background: rgba(0,0,0,.5); color: #fff; cursor: pointer; text-shadow: none; }
+.scene .sc-btn:hover { background: rgba(0,0,0,.7); }
 
 /* =====================================================================
    手機直向版面（body.mobile）：地圖在上、指令格在中、城市資訊在下，訊息列固定在底部；
@@ -409,6 +417,8 @@ body.mobile #status { order: 0; position: sticky !important; top: 0; z-index: 5;
 body.mobile #status .hi { font-size: 18px; }
 body.mobile #status .grow { display: none; }
 body.mobile #map-win { order: 1; aspect-ratio: 856 / 614; }
+body.mobile .map-zoom { flex-direction: row; right: 8px; bottom: 8px; }
+body.mobile .map-zoom button { width: 38px; height: 38px; }
 body.mobile #map { width: 100%; height: 100%; }
 body.mobile #cmd-win { order: 2; padding: 6px; }
 body.mobile #cmd-win > h3 { display: none; }
@@ -432,6 +442,7 @@ body.mobile .side-card { display: none; }
 body.mobile table.grid { font-size: 14px; }
 body.mobile table.grid td { height: 40px; padding: 0 4px; }
 body.mobile table.grid th { padding: 0 4px; }
+body.mobile .war-pick table.grid :is(th, td):is(:nth-child(5), :nth-child(6)) { display: none; }
 body.mobile .scell { min-width: 26px; }
 body.mobile .scell i { width: 26px; }
 body.mobile .gname .face.mini { width: 24px; height: 24px; }
@@ -498,7 +509,9 @@ body.mobile .scene .sc-title { font-size: 22px; padding: 6px 24px; top: 14px; wh
 body.mobile .scene .sc-box { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); min-height: 150px; padding: 14px 14px; }
 body.mobile .scene .sc-name { font-size: 18px; margin-top: -32px; }
 body.mobile .scene .sc-text { font-size: 18px; }
-body.mobile .scene .sc-skip { display: none; }
+body.mobile .scene .sc-skip { right: 12px; top: 64px; flex-direction: column; align-items: flex-end; }
+body.mobile .scene .sc-keys { display: none; }
+body.mobile .scene .sc-btn { min-height: 40px; }
 body.mobile .scene .sc-noface { font-size: 80px; }
 
 /* ---------- 視窗底部按鈕列、關閉鈕 ---------- */
@@ -875,6 +888,9 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
       routAttacker: 0.3,       // 攻方剩不到開戰時的 30%，且少於守方 → 敗退
       retreatLoss: 0.08,       // 撤退時殿後損失
       phaseRounds: 4,          // 手動指揮時，每下一次指令打幾回合
+      warnOdds: 0.35,          // 出征前：試算勝算低於此值時要玩家再確認
+      goodOdds: 0.8,           // 建議兵力：試算勝算達到此值所需的兵力
+      oddsRuns: 80,            // 出征試算：用實際戰鬥規則模擬幾場
     },
     orders: {
       assault: { dealt: 1.35, taken: 1.25 }, // 突擊：對敵傷害、我方損失倍率
@@ -974,11 +990,39 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
       desertUnpaid: 0.05,      // 欠餉時逃兵比例
       desertStarve: 0.1,       // 缺糧時逃兵比例
     },
+    // ---------- 交易與送禮 ----------
+    trade: {
+      minCommerce: 200,        // 商業達到此值的城才能交易
+      buyPrice: 12,            // 買 100 糧要多少金（基準）
+      sellPrice: 8,            // 賣 100 糧得多少金（基準，比買價低，避免來回套利）
+      harvestMult: 0.8,        // 秋收後（7～9 月）糧價倍率：便宜
+      springMult: 1.25,        // 青黃不接（3～5 月）糧價倍率：貴
+      polBonus: 0.004,         // 武將政務每高於 50 一點，價格好 0.4%
+      maxPerCommerce: 20,      // 單次最多交易糧＝商業 × 此值
+    },
+    gift: {
+      relPer100: 4,            // 每送 100 金，友好度上升（上限見 relMax）
+      foodPerGold: 10,         // 送糧時 10 糧折算 1 金
+      relMax: 60,              // 送禮最多把友好度提到此值
+      chaBonus: 0.005,         // 使者魅力每高於 50 一點，效果 +0.5%
+    },
+    // ---------- 犒賞三軍 ----------
+    feast: {
+      per: 25,                 // 每此數量的兵花 1 金
+      min: 200,                // 最少花費的金
+      train: 10, order: 5, loyalty: 3, // 效果：訓練、民心、城中武將忠誠
+    },
     // ---------- 登用 ----------
     recruit: {
       freeBase: 0.15, freeCha: 0.55, freeMax: 0.85,         // 在野武將：基礎＋魅力/100×係數
       prisonerBase: 0.05, prisonerCha: 0.45, prisonerMax: 0.6, // 俘虜
       rulerExecute: 0.4,                                        // 電腦俘虜敵方君主時斬首的機率（否則釋放）
+      poachCost: 300,          // 挖角：每次花費的金（六城勢力的價格；依城數縮放）
+      poachScaleMin: 0.5, poachScalePer: 0.08, poachScaleMax: 1.5, // 挖角費用倍率＝城數×每城（在最小與最大之間）
+      poachBase: 0.08, poachCha: 0.7, poachMax: 0.6, // 挖角成功率＝基礎＋(魅力－對方忠誠)/100×係數，上限
+      poachLord: 200,          // 對方當主魅力每高於 70 一點，成功率 −1/此值
+      poachGoodwill: 0.05, poachGoodwillMax: 0.25, // 每次失敗累積好感：下次成功率 +此值，最多加到上限
+      poachResist: 2,          // 挖角失敗時對方忠誠上升
     },
     // ---------- 難易度 ----------
     difficulty: {
@@ -1741,7 +1785,7 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
           cond: { from: [1560, 4], alive: ['oda', 'imagawa'], general_faction: { 今川義元: 'imagawa' } },
           effects: [],
           chooser: 'imagawa', aiChoice: 0,
-          lines: [['', '永祿三年春，今川家的軍勢塞滿了東海道。前鋒是年輕的松平元康——日後的德川家康。'],
+          lines: [['', '永祿三年初夏，今川家的軍勢塞滿了東海道。前鋒是年輕的松平元康——日後的德川家康。'],
             ['今川義元', '尾張那個大傻瓜，兵不過數千。先拿下大高、鳴海，再慢慢收拾他。'],
             ['岡部元信', '前方探子回報：桶狹間是狹長的窪地，本陣若要在那裡休息，兩側得留人看守。']],
           choices: [
@@ -2277,6 +2321,31 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     return Math.max(0, Math.min(g.cha * 100, Math.floor(city.gold * 1000 / cost), Math.floor(city.pop / 5), troopCap(city) - city.troops));
   }
 
+  // 交易報價：每 100 糧的買價與賣價（金），以及單次上限
+  function tradeQuote(s, city, g) {
+    const m = s.month, R = T.trade;
+    const season = m >= 7 && m <= 9 ? R.harvestMult : m >= 3 && m <= 5 ? R.springMult : 1;
+    const skill = g ? clamp((g.pol - 50) * R.polBonus, -0.15, 0.2) : 0;
+    return {
+      buy: Math.max(1, Math.round(R.buyPrice * season * (1 - skill) * 10) / 10),
+      sell: Math.max(1, Math.round(R.sellPrice * season * (1 + skill) * 10) / 10),
+      max: Math.floor(city.commerce * R.maxPerCommerce),
+      season: season < 1 ? '秋收後糧價便宜' : season > 1 ? '青黃不接糧價高' : '糧價平穩',
+    };
+  }
+  function feastCost(c) { return Math.max(T.feast.min, Math.ceil(c.troops / T.feast.per)); }
+  // 挖角：費用依勢力城數縮放；成功率＝說客魅力對上對方忠誠，對方當主魅力越高越難，遊說過會累積好感
+  function poachCost(s, fid) {
+    const R = T.recruit;
+    return Math.round(R.poachCost * clamp(citiesOf(s, fid).length * R.poachScalePer, R.poachScaleMin, R.poachScaleMax) / 10) * 10;
+  }
+  function poachChance(s, g, t) {
+    if (t.ruler || !t.faction) return 0;
+    const R = T.recruit, lord = s.factions[t.faction] && s.generals[s.factions[t.faction].ruler];
+    const p = R.poachBase + (g.cha - t.loyalty) / 100 * R.poachCha - (lord ? Math.max(0, lord.cha - 70) / R.poachLord : 0);
+    return clamp(p + Math.min(R.poachGoodwillMax, ((t.goodwill || {})[g.faction] || 0) * R.poachGoodwill), 0, R.poachMax);
+  }
+
   function recruitChance(s, g, target) {
     if (target.ruler) return 0;
     const bonus = g.faction === s.player ? diff(s).recruit : 0;
@@ -2308,7 +2377,7 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     const city = s.cities[cmd.city];
     if (!city || city.owner !== fid) return fail('不是我方城市');
     let g = null;
-    const needsExec = !['reward', 'release', 'execute', 'appoint', 'enfeoff'].includes(cmd.type);
+    const needsExec = !['reward', 'feast', 'delegate', 'release', 'execute', 'appoint', 'enfeoff'].includes(cmd.type);
     if (needsExec) {
       g = s.generals[cmd.general];
       if (!g || g.faction !== fid || g.status !== 'active' || g.city !== city.id) return fail('武將不在此城');
@@ -2392,6 +2461,70 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
           return ok(t ? `任命${t.name}為${city.name}城代` : `解除了${city.name}城代`);
         }
         return fail('未知的官職');
+      }
+      case 'delegate': {
+        // 委任：月底由城代自動處理內政、徵兵與訓練，不出征也不調兵
+        city.delegate = !!cmd.on;
+        return ok(cmd.on ? `${city.name}委任給城代` : `收回${city.name}的委任`);
+      }
+      case 'trade': {
+        // 交易：在商業發達的城買賣軍糧；價格依季節與負責武將的政務
+        if (city.commerce < T.trade.minCommerce) return fail(`商業需達 ${T.trade.minCommerce} 才能交易`);
+        const amt = Math.floor(cmd.amount || 0), q = tradeQuote(s, city, g);
+        if (!(amt > 0 && amt <= q.max)) return fail(`一次最多交易糧 ${q.max}`);
+        if (cmd.mode === 'buy') {
+          const cost = Math.ceil(amt * q.buy / 100);
+          if (city.gold < cost) return fail('金不足');
+          city.gold -= cost; city.food += amt;
+          g.acted = true;
+          return ok(`${g.name}在${city.name}以金 ${cost} 買進糧 ${amt}`);
+        }
+        if (cmd.mode === 'sell') {
+          if (city.food < amt) return fail('糧不足');
+          const got = Math.floor(amt * q.sell / 100);
+          city.food -= amt; city.gold += got;
+          g.acted = true;
+          return ok(`${g.name}在${city.name}賣出糧 ${amt}，得金 ${got}`);
+        }
+        return fail('未知的交易');
+      }
+      case 'feast': {
+        // 犒賞三軍：花金提升訓練、民心與城中武將忠誠（每城每月一次）
+        const F = T.feast, cost = feastCost(city), stamp = s.year * 12 + s.month;
+        if (city.feasted === stamp) return fail('本月已經犒賞過了');
+        if (city.gold < cost) return fail('金不足');
+        city.gold -= cost;
+        city.feasted = stamp;
+        city.train = Math.min(100, city.train + F.train);
+        city.order = Math.min(100, city.order + F.order);
+        for (const x of officers(s, city.id)) if (!x.ruler) x.loyalty = Math.min(100, x.loyalty + F.loyalty);
+        return ok(`犒賞三軍（金 ${cost}）：訓練提高 ${F.train}、民心提高 ${F.order}、武將忠誠提高 ${F.loyalty}`);
+      }
+      case 'poach': {
+        // 挖角：派武將遊說相鄰敵城的武將
+        const t = s.generals[cmd.target];
+        if (!t || t.status !== 'active' || !t.faction || t.faction === fid || t.ruler) return fail('找不到挖角對象');
+        if (!neighbors(s, city.id).includes(t.city)) return fail('只能挖角相鄰城的武將');
+        const cost = poachCost(s, fid);
+        if (city.gold < cost) return fail('金不足');
+        city.gold -= cost;
+        g.acted = true;
+        const p = poachChance(s, g, t), from = t.faction;
+        if (rand(s) < p) {
+          if (t.goodwill) delete t.goodwill[fid];
+          if (s.cities[t.city].governor === t.id) s.cities[t.city].governor = null;
+          if (s.factions[from].strategist === t.id) s.factions[from].strategist = null;
+          delete t.king;
+          joinFaction(t, fid, rint(s, 55, 70));
+          t.city = city.id;
+          t.acted = true;
+          addLog(s, `${t.name}被${g.name}說動，離開${factionName(s, from)}投奔${factionName(s, fid)}！`, 'major', [fid, from]);
+          return ok(`${t.name}接受了${g.name}的邀請，從${factionName(s, from)}來投！`);
+        }
+        t.loyalty = Math.min(100, t.loyalty + T.recruit.poachResist);
+        t.goodwill = t.goodwill || {};
+        t.goodwill[fid] = (t.goodwill[fid] || 0) + 1;
+        return ok(`${t.name}拒絕了${g.name}的遊說，但對我方多了幾分好感（花費金 ${cost}）`);
       }
       case 'raid': {
         // 截斷糧道：派武將潛入相鄰敵城燒糧；武力高、有「游擊」特技者效果好又不易被抓
@@ -2785,6 +2918,7 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     const oldOwner = city.owner;
     const defenders = oldOwner ? generalsIn(s, city.id, (g) => g.status === 'active' && g.faction === oldOwner) : [];
     city.owner = atk.faction;
+    city.delegate = false;
     city.troops = A.troops;
     city.mix = aLeft;
     city.train = atk.train;
@@ -2889,6 +3023,7 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
   function endTurn(s) {
     if (s.over) return [];
     ensure(s);
+    if (s.player && s.factions[s.player] && s.factions[s.player].alive) TK.AI.delegate(s, s.player); // 委任的城先代為處理本月內政
     const order = Object.keys(s.factions).filter((id) => id !== s.player && s.factions[id].alive);
     // 打亂 AI 順序
     for (let i = order.length - 1; i > 0; i--) {
@@ -2986,7 +3121,7 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     destroyFaction, DIFFICULTY, diff, SKILLS, yearText, RAID_COST, DISCORD_COST, raidRisk, discordChance, ambition, rebel, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
     MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
-    maxDraft, recruitChance, powerOf, rand, rint, pick, clamp,
+    maxDraft, recruitChance, tradeQuote, feastCost, poachCost, poachChance, powerOf, rand, rint, pick, clamp,
     cityName, canDraft, FACILITY, UNITS, UNIT_KEYS, BEATS, APT_MULT, matchup, aptitude, mixOf, scaleMix, unitsTotal, mixName, fractions,
   };
 })(globalThis.TK = globalThis.TK || {});
@@ -3247,11 +3382,112 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     return atkPow(s, from, troops) / defPow(s, target);
   }
 
+  // 一座城的內政：登用、徵兵、訓練、搜索與開發（電腦勢力與玩家委任的城共用；委任時不做襲擾）
+  function domestic(s, fid, city, delegated) {
+    const Eng = E();
+    const threat = threatTo(s, city);
+    for (const g of idle(s, city.id, fid)) {
+      if (g.acted) continue;
+      // 有「影衛」特技的武將會去截斷鄰近敵城的糧道
+      if (!delegated && g.skill === '影衛' && Eng.RAID_COST && city.gold >= Eng.RAID_COST + 200 && Eng.rand(s) < 0.5) {
+        const foes = Eng.neighbors(s, city.id).map((id) => s.cities[id]).filter((c) => c.owner && c.owner !== fid && c.food > 3000);
+        if (foes.length) {
+          const t = foes.sort((a, b) => b.food - a.food)[0];
+          Eng.exec(s, fid, { type: 'raid', city: city.id, general: g.id, target: t.id });
+          continue;
+        }
+      }
+      const free = Eng.generalsIn(s, city.id, (x) => x.status === 'free' && !x.hidden);
+      if (free.length && g.cha >= 60) {
+        Eng.exec(s, fid, { type: 'recruit', city: city.id, general: g.id, target: free[0].id });
+        continue;
+      }
+      // 目標兵力：經濟養得起的量（月收入的八成用於軍餉），且不超過人口上限；前線多養一些
+      const income = city.commerce * 0.35 * (0.5 + city.order / 200) + city.pop / 10000;
+      const frontline = threat > 0 || hasNeutralNeighbor(s, city);
+      const want = Math.min(Eng.troopCap(city), Math.max(8000, income * 250 * (frontline ? 0.9 : 0.5)));
+      const unit = draftUnit(s, city, g);
+      const max = Eng.maxDraft(s, city, g, unit);
+      if (city.troops < want && max >= 1000 && city.gold > 300 + city.troops / 50 && city.food > city.troops / TK.TUNING.economy.foodPer * 6) {
+        Eng.exec(s, fid, { type: 'draft', city: city.id, general: g.id, unit, amount: Math.min(max, Math.round(want - city.troops) + 1000, 5000) });
+        continue;
+      }
+      if (city.train < 70 && city.troops > 3000) {
+        Eng.exec(s, fid, { type: 'train', city: city.id, general: g.id });
+        continue;
+      }
+      if (Eng.rand(s) < 0.15 && Eng.generalsIn(s, city.id, (x) => x.status === 'free' && x.hidden).length) {
+        Eng.exec(s, fid, { type: 'search', city: city.id, general: g.id });
+        continue;
+      }
+      const opts = [
+        ['order', city.order < 60 ? 3 : city.order < 90 ? 1 : 0],
+        ['farm', city.farm < 999 ? 2 : 0],
+        ['commerce', city.commerce < 999 ? 2 : 0],
+        ['defense', city.defense < 999 ? (threat ? 2 : 0.5) : 0],
+      ].filter((o) => o[1] > 0);
+      if (!opts.length) { Eng.exec(s, fid, { type: 'train', city: city.id, general: g.id }); continue; }
+      const total = opts.reduce((a, o) => a + o[1], 0);
+      let r = Eng.rand(s) * total, choice = opts[0][0];
+      for (const o of opts) { if ((r -= o[1]) <= 0) { choice = o[0]; break; } }
+      Eng.exec(s, fid, { type: choice, city: city.id, general: g.id });
+    }
+  }
+
+  // 玩家委任的城：月底由城代代為處理；糧食撐不到三個月時先買糧
+  function delegate(s, fid) {
+    const Eng = E(), TR = TK.TUNING.trade;
+    for (const city of Eng.citiesOf(s, fid)) {
+      if (!city.delegate) continue;
+      const monthly = Math.ceil(city.troops / TK.TUNING.economy.foodPer);
+      const clerk = idle(s, city.id, fid).sort((a, b) => b.pol - a.pol)[0];
+      if (clerk && city.commerce >= TR.minCommerce && city.food < monthly * 3) {
+        const q = Eng.tradeQuote(s, city, clerk);
+        const amount = Math.min(q.max, monthly * 4, Math.floor((city.gold - 300) * 100 / q.buy));
+        if (amount >= 500) Eng.exec(s, fid, { type: 'trade', city: city.id, general: clerk.id, mode: 'buy', amount });
+      }
+      domestic(s, fid, city, true);
+    }
+  }
+
+  // 出征試算：用實際的戰鬥規則模擬多場，回傳獲勝的比例。只動複本，不影響遊戲本身的亂數與城池
+  function odds(s, from, units, target, gens) {
+    const Eng = E(), N = TK.TUNING.battle.oddsRuns;
+    const troops = Eng.unitsTotal(units);
+    if (!troops || !gens.length) return 0;
+    let win = 0;
+    for (let i = 0; i < N; i++) {
+      const city = Object.assign({}, target, { mix: target.mix && Object.assign({}, target.mix) });
+      const t = Object.assign({}, s, { seed: 7919 * (i + 1), cities: Object.assign({}, s.cities, { [target.id]: city }) });
+      const ctx = Eng.battleStart(t, { faction: from.owner, generals: gens, troops, units: Object.assign({}, units), train: from.train, from: from.id }, target.id);
+      while (!ctx.result) Eng.battleRound(t, ctx, 'normal');
+      if (ctx.result === 'win') win++;
+    }
+    return win / N;
+  }
+  // 照城中的兵種比例，至少要出多少兵才有把握；全軍出動也不夠時回傳 null
+  function suggest(s, from, target, gens) {
+    const Eng = E(), mix = Eng.mixOf(from), good = TK.TUNING.battle.goodOdds;
+    const top = Eng.unitsTotal(mix);
+    if (top < 1000 || odds(s, from, mix, target, gens) < good) return null;
+    let lo = 1000, hi = top;
+    while (hi - lo > 200) {
+      const mid = Math.round((lo + hi) / 200) * 100;
+      if (odds(s, from, Eng.scaleMix(mix, mid), target, gens) >= good) hi = mid; else lo = mid;
+    }
+    return Math.ceil(hi / 100) * 100;
+  }
+
   function run(s, fid) {
     const Eng = E();
     appointOfficials(s, fid);
     const cities = Eng.citiesOf(s, fid);
     const p = plan(s, fid);
+    // 探子：電腦準備進攻玩家時留下情報，下個月由家臣告知
+    if (s.player && fid !== s.player) {
+      s.intel = (s.intel || []).filter((x) => x.fid !== fid);
+      if (p && p.score >= 1.1 && s.cities[p.target].owner === s.player) s.intel.push({ fid, staging: p.staging, target: p.target });
+    }
 
     for (const city of cities) {
       if (city.owner !== fid) continue; // 本回合可能已失守
@@ -3266,54 +3502,7 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
       // 進攻（集結地全力出擊）
       tryAttack(s, fid, city, p && p.staging === city.id ? p.target : null);
 
-      // 內政
-      const threat = threatTo(s, city);
-      for (const g of idle(s, city.id, fid)) {
-        if (g.acted) continue;
-        // 游擊將領（如彭越）會去截斷鄰近敵城的糧道
-        if (g.skill === '影衛' && Eng.RAID_COST && city.gold >= Eng.RAID_COST + 200 && Eng.rand(s) < 0.5) {
-          const foes = Eng.neighbors(s, city.id).map((id) => s.cities[id]).filter((c) => c.owner && c.owner !== fid && c.food > 3000);
-          if (foes.length) {
-            const t = foes.sort((a, b) => b.food - a.food)[0];
-            Eng.exec(s, fid, { type: 'raid', city: city.id, general: g.id, target: t.id });
-            continue;
-          }
-        }
-        const free = Eng.generalsIn(s, city.id, (x) => x.status === 'free' && !x.hidden);
-        if (free.length && g.cha >= 60) {
-          Eng.exec(s, fid, { type: 'recruit', city: city.id, general: g.id, target: free[0].id });
-          continue;
-        }
-        // 目標兵力：經濟養得起的量（月收入的八成用於軍餉），且不超過人口上限；前線多養一些
-        const income = city.commerce * 0.35 * (0.5 + city.order / 200) + city.pop / 10000;
-        const frontline = threat > 0 || hasNeutralNeighbor(s, city);
-        const want = Math.min(Eng.troopCap(city), Math.max(8000, income * 250 * (frontline ? 0.9 : 0.5)));
-        const unit = draftUnit(s, city, g);
-        const max = Eng.maxDraft(s, city, g, unit);
-        if (city.troops < want && max >= 1000 && city.gold > 300 + city.troops / 50 && city.food > city.troops / TK.TUNING.economy.foodPer * 6) {
-          Eng.exec(s, fid, { type: 'draft', city: city.id, general: g.id, unit, amount: Math.min(max, Math.round(want - city.troops) + 1000, 5000) });
-          continue;
-        }
-        if (city.train < 70 && city.troops > 3000) {
-          Eng.exec(s, fid, { type: 'train', city: city.id, general: g.id });
-          continue;
-        }
-        if (Eng.rand(s) < 0.15 && Eng.generalsIn(s, city.id, (x) => x.status === 'free' && x.hidden).length) {
-          Eng.exec(s, fid, { type: 'search', city: city.id, general: g.id });
-          continue;
-        }
-        const opts = [
-          ['order', city.order < 60 ? 3 : city.order < 90 ? 1 : 0],
-          ['farm', city.farm < 999 ? 2 : 0],
-          ['commerce', city.commerce < 999 ? 2 : 0],
-          ['defense', city.defense < 999 ? (threat ? 2 : 0.5) : 0],
-        ].filter((o) => o[1] > 0);
-        if (!opts.length) { Eng.exec(s, fid, { type: 'train', city: city.id, general: g.id }); continue; }
-        const total = opts.reduce((a, o) => a + o[1], 0);
-        let r = Eng.rand(s) * total, choice = opts[0][0];
-        for (const o of opts) { if ((r -= o[1]) <= 0) { choice = o[0]; break; } }
-        Eng.exec(s, fid, { type: choice, city: city.id, general: g.id });
-      }
+      domestic(s, fid, city);
     }
 
     // 依作戰計畫集結兵力
@@ -3419,7 +3608,7 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     }
   }
 
-  TK.AI = { run, threatTo, defenseValue, estimate, appointOfficials };
+  TK.AI = { run, delegate, odds, suggest, threatTo, defenseValue, estimate, appointOfficials };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -3438,6 +3627,12 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     war: { label: '宣戰', cost: 0 },
     surrender: { label: '勸降', cost: 100 },
   };
+  // 送禮能提高多少友好度
+  function giftGain(s, fid, target, gold, food, envoy) {
+    const T = TK.TUNING.gift;
+    const bonus = 1 + Math.max(-0.2, (envoy.cha - 50) * T.chaBonus);
+    return Math.max(0, Math.min(T.relMax - rel(s, fid, target).rel, Math.round((gold + food / T.foodPerGold) / 100 * T.relPer100 * bonus)));
+  }
 
   const key = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
   function rel(s, a, b) {
@@ -3519,12 +3714,27 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
   function exec(s, fid, cmd) {
     const a = ACTIONS[cmd.action];
     const target = cmd.target;
-    if (!a) return { ok: false, msg: '未知的外交行動' };
+    if (!a && cmd.action !== 'gift') return { ok: false, msg: '未知的外交行動' };
     if (!target || target === fid || !s.factions[target] || !s.factions[target].alive) return { ok: false, msg: '對象不正確' };
     const g = s.generals[cmd.general];
     if (!g || g.faction !== fid || g.status !== 'active') return { ok: false, msg: '使者不正確' };
     if (g.acted) return { ok: false, msg: `${g.name}本月已行動` };
     const city = s.cities[g.city];
+    if (cmd.action === 'gift') {
+      // 送禮：從使者所在的城支出金與糧，提高友好度
+      const gold = Math.floor(cmd.gold || 0), food = Math.floor(cmd.food || 0);
+      if (!(gold >= 0 && food >= 0 && gold + food > 0) || gold > city.gold || food > city.food) return { ok: false, msg: '金或糧的數量不正確' };
+      const gain = giftGain(s, fid, target, gold, food, g);
+      if (gain <= 0) return { ok: false, msg: '禮物太少，或友好度已經無法再靠送禮提高' };
+      city.gold -= gold; city.food -= food;
+      const tc = E().citiesOf(s, target)[0];
+      if (tc) { tc.gold += gold; tc.food += food; }
+      g.acted = true;
+      rel(s, fid, target).rel += gain;
+      const msg = `${g.name}攜禮出使${E().factionName(s, target)}，友好度上升 ${gain}。`;
+      E().addLog(s, msg, 'info', [fid, target]);
+      return { ok: true, msg, success: true };
+    }
     if (city.gold < a.cost) return { ok: false, msg: `金不足（需 ${a.cost}）` };
     const p = chance(s, fid, target, cmd.action, g);
     if (p <= 0) return { ok: false, msg: `目前無法${a.label}` };
@@ -3603,7 +3813,7 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     return `拒絕了${E().factionName(s, fid)}的${label}提議。`;
   }
 
-  TK.Diplomacy = { STATE_LABEL, ACTIONS, rel, setState, stateOf, canAttack, onAttack, chance, exec, absorb, monthTick, aiConsider, respond, power, atWarWith };
+  TK.Diplomacy = { giftGain, STATE_LABEL, ACTIONS, rel, setState, stateOf, canAttack, onAttack, chance, exec, absorb, monthTick, aiConsider, respond, power, atWarWith };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -6405,6 +6615,28 @@ function svg(g, color, mode, t) {
   let view = { s: 1, ox: 0, oy: 0, W: 0, H: 0 };
   const P = (p) => [view.ox + p[0] * view.s, view.oy + p[1] * view.s];
 
+  // 地圖鏡頭（放大、拖動）
+  const cam = { z: 1, x: 500, y: 360 };
+  const MAX_Z = 4;
+  // 以畫布上某點為中心縮放；沒給位置時以畫面中心縮放
+  function zoom(canvas, factor, clientX, clientY) {
+    const z = Math.max(1, Math.min(MAX_Z, cam.z * factor));
+    if (clientX !== undefined) {
+      const r = canvas.getBoundingClientRect();
+      const px = (clientX - r.left) * canvas.width / r.width, py = (clientY - r.top) * canvas.height / r.height;
+      const wx = (px - view.ox) / view.s, wy = (py - view.oy) / view.s, s = view.s / cam.z * z;
+      cam.x = wx + (view.W / 2 - px) / s; cam.y = wy + (view.H / 2 - py) / s;
+    }
+    cam.z = z;
+  }
+  function pan(canvas, dx, dy) {
+    const r = canvas.getBoundingClientRect();
+    cam.x -= dx * canvas.width / r.width / view.s; cam.y -= dy * canvas.height / r.height / view.s;
+  }
+  function look(x, y, z) { cam.x = x; cam.y = y; if (z) cam.z = Math.max(1, Math.min(MAX_Z, z)); }
+  // 某個世界座標是否在畫面內（留一點邊）
+  function inView(x, y) { const [px, py] = P([x, y]); return px > 40 && py > 40 && px < view.W - 40 && py < view.H - 60; }
+
   function smooth(ctx, pts) {
     const q = pts.map(P);
     ctx.beginPath();
@@ -6570,8 +6802,11 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     const W = Math.max(400, Math.round((r.width || 838) * dpr)), H = Math.max(300, Math.round((r.height || 592) * dpr));
     if (canvas.width !== W) canvas.width = W;
     if (canvas.height !== H) canvas.height = H;
-    const s = Math.min(W / 1000, H / 720);
-    view = { s, ox: (W - 1000 * s) / 2, oy: (H - 720 * s) / 2, W, H };
+    // 鏡頭：cam.z 倍率、(cam.x, cam.y) 畫面中心的世界座標；放大時不讓畫面跑出地圖
+    const s0 = Math.min(W / 1000, H / 720), s = s0 * cam.z;
+    const slide = (size, world, center) => (world * s <= size ? (size - world * s) / 2 : Math.max(size - world * s, Math.min(0, size / 2 - center * s)));
+    view = { s, ox: slide(W, 1000, cam.x), oy: slide(H, 720, cam.y), W, H, icon: Math.max(0.8, s0 * Math.pow(cam.z, 0.6)) };
+    cam.x = (W / 2 - view.ox) / s; cam.y = (H / 2 - view.oy) / s;
     const ctx = canvas.getContext('2d');
     const color = opts.color;
     const cities = Object.values(state.cities);
@@ -6692,7 +6927,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
 
     // 城市
     cityLabels.clear();
-    const S2 = Math.max(0.8, s);
+    const S2 = view.icon; // 城池圖示放大得比地圖慢，密集的地方才拉得開
     const rulerCity = {};
     for (const g of Object.values(state.generals)) if (g.ruler && g.status === 'active') rulerCity[g.city] = true;
     for (const c of cities) {
@@ -6755,7 +6990,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     return best;
   }
 
-  TK.MapView = { render, cityAt };
+  TK.MapView = { cam, zoom, pan, look, inView, render, cityAt };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -7831,7 +8066,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   const MENU_ICON = {
     內政: 'domestic', 軍事: 'military', 人事: 'personnel', 外交: 'diplo', 情報: 'info', 系統: 'system', 結束本月: 'endturn',
     開墾: 'farm', 商業: 'commerce', 巡察: 'order', 築城: 'defense', 訓練: 'train',
-    徵兵: 'draft', 出征: 'attack', 移動: 'move', 搜索: 'search', 登用: 'recruit', 賞賜: 'reward', 俘虜: 'prisoner', 任命: 'appoint', 軍師: 'info', 城代: 'city', 襲擾: 'order', 封城主: 'appoint', 反間: 'search',
+    徵兵: 'draft', 出征: 'attack', 移動: 'move', 搜索: 'search', 登用: 'recruit', 賞賜: 'reward', 俘虜: 'prisoner', 任命: 'appoint', 軍師: 'info', 城代: 'city', 襲擾: 'order', 封城主: 'appoint', 反間: 'search', 交易: 'commerce', 買糧: 'food', 賣糧: 'gold', 送禮: 'reward', 挖角: 'recruit', 犒賞三軍: 'troops', 賞賜武將: 'reward', 委任城代: 'city',
   };
   const UNIT_BY_NAME = Object.fromEntries(Object.entries(E.UNITS).map(([k, u]) => [u.name, k]));
   function svgNode(str) {
@@ -8349,6 +8584,9 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     const mine = E.citiesOf(S, S.player);
     const cap = mine.find((c) => E.generalsIn(S, c.id, (g) => g.ruler && g.status === 'active').length) || mine[0];
     selected = cap ? cap.id : Object.keys(S.cities)[0];
+    // 手機的地圖小，一開始就放大到自己的居城附近；桌機看全圖
+    if (isMobile()) MV.look(S.cities[selected].x, S.cities[selected].y, 2.4); else MV.look(500, 360, 1);
+    $('map').classList.toggle('zoomed', MV.cam.z > 1);
     rootMenu = null;
     render();
     rootKey = (e) => { if (e.key === 'e' || e.key === 'E') { endMonth(); return true; } return rootMenu && rootMenu.onKey(e); };
@@ -8504,7 +8742,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     box.replaceChildren(
       h('div', { class: 'city-head' }, h('span', { class: 'name' }, c.name),
         h('span', { class: 'owner', style: `background:${color(c.owner)}` }, E.factionName(S, c.owner)),
-        c.owner ? h('span', { class: 'gov dim' }, `城代 ${gov ? gov.name : '空缺'}`) : null),
+        c.owner ? h('span', { class: 'gov dim' }, `${mine && c.delegate ? '委任中・' : ''}城代 ${gov ? gov.name : '空缺'}`) : null),
       h('div', { class: 'cres-row' },
         res('gold', '金', mine ? h('span', {}, fmt(c.gold), netGold(c)) : fmt(c.gold)), res('food', '糧', fmtW(c.food)),
         res('troops', '兵', mine ? h('span', { title: '可養兵力上限（人口的 12%）' }, fmtW(c.troops), h('small', { class: 'dim' }, `／${fmtW(E.troopCap(c))}`)) : fmtW(c.troops)),
@@ -8553,10 +8791,17 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       items.push({ label: '襲擾', hint: `金${E.RAID_COST}`, off: busy || !adj.some((id) => S.cities[id].owner && S.cities[id].owner !== S.player) || c.gold < E.RAID_COST,
         why: c.gold < E.RAID_COST ? '金不足。' : '附近沒有敵城。', act: () => raidFlow(c) });
       items.push({ label: '搜索', off: busy || !idle, why, act: () => pickGeneral(c, 'int', '搜索：選擇武將', (g) => run({ type: 'search', city: c.id, general: g.id }, g, searchSpeech)) });
+      items.push({ label: '交易', hint: '買賣軍糧', off: busy || !idle || c.commerce < TK.TUNING.trade.minCommerce, why: !idle ? why : `商業需達 ${TK.TUNING.trade.minCommerce} 才能交易。`, act: () => tradeFlow(c) });
       items.push({ label: '登用', off: busy || !idle || !cand.length, why: cand.length ? why : '城中沒有可登用的人才，先搜索看看吧。', act: () => recruitFlow(c, cand) });
-      items.push({ label: '賞賜', hint: '金100', off: busy || c.gold < 100 || !hasNonRuler, why: c.gold < 100 ? '金不足。' : '沒有可以賞賜的武將。', act: () => rewardFlow(c) });
+      const poachable = Object.values(S.generals).filter((g) => g.status === 'active' && !g.ruler && g.faction && g.faction !== S.player && adj.includes(g.city));
+      const pc = E.poachCost(S, S.player);
+      items.push({ label: '挖角', hint: `金${pc}`, off: busy || !idle || !poachable.length || c.gold < pc, why: !idle ? why : !poachable.length ? '相鄰的敵城沒有可以遊說的武將。' : '金不足。', act: () => poachFlow(c, poachable) });
+      items.push({ label: '賞賜', hint: '武將・三軍', off: busy || c.gold < 100, why: '金不足。', act: () => menuWin('賞賜', [
+        { label: '賞賜武將', hint: '金100　忠誠上升', off: !hasNonRuler, why: '沒有可以賞賜的武將。', act: () => rewardFlow(c) },
+        { label: '犒賞三軍', hint: `金${E.feastCost(c)}　訓練、民心、忠誠`, off: c.gold < E.feastCost(c) || c.feasted === S.year * 12 + S.month, why: c.gold < E.feastCost(c) ? '金不足。' : '本月已經犒賞過了。',
+          act: () => run({ type: 'feast', city: c.id }, E.governorOf(S, c) || E.officers(S, c.id)[0], () => '將士們飽餐一頓，士氣大振！訓練、民心與忠誠都上升了。') },
+      ], null, { x: 620, y: 300, width: 400 }) });
       items.push({ label: '任命', hint: '軍師・城代', off: busy, act: () => appointMenu(c) });
-      items.push({ label: '封城主', off: busy, act: () => enfeoffFlow(c) });
       items.push({ label: '反間', hint: `金${E.DISCORD_COST}`, off: busy || !idle || c.gold < E.DISCORD_COST, why: c.gold < E.DISCORD_COST ? '金不足。' : why, act: () => discordFlow(c) });
       items.push({ label: '俘虜', off: busy || !pris.length, why: '沒有俘虜。', act: () => prisonerFlow(c, pris) });
     }
@@ -8722,8 +8967,49 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     menuWin('任命', [
       { label: '軍師', hint: st ? st.name : '空缺', act: () => pick('strategist') },
       { label: '城代', hint: gov ? gov.name : '空缺', act: () => pick('governor') },
+      { label: '封城主', hint: '忠誠全滿', act: () => enfeoffFlow(c) },
+      { label: '委任城代', hint: c.delegate ? '委任中' : '月底自動內政', act: () => delegateFlow(c) },
       ...(st ? [{ label: '解除軍師', hint: st.name, act: () => run({ type: 'appoint', role: 'strategist', city: c.id, target: null }) }] : []),
     ], null, { x: 640, y: 300, width: 340 });
+  }
+
+  // 委任：月底由城代自動處理內政、徵兵與訓練
+  function delegateFlow(c) {
+    const mine = E.citiesOf(S, S.player);
+    const back = mine.filter((x) => E.neighbors(S, x.id).every((n) => S.cities[n].owner === S.player));
+    const set = (on, list, text) => { for (const x of list) E.exec(S, S.player, { type: 'delegate', city: x.id, on }); closeAll(); render(); say(E.governorOf(S, c) || null, text); };
+    menuWin(`委任${c.name}`, [
+      { label: c.delegate ? `收回${c.name}` : `委任${c.name}`, act: () => set(!c.delegate, [c], c.delegate ? `遵命，${c.name}的事務請主公親自裁決。` : `${c.name}的內政、徵兵與訓練就交給在下。出征與調兵仍聽主公吩咐。`) },
+      { label: '委任所有後方的城', hint: `${back.length} 城`, off: !back.length, why: '目前沒有不與他國接壤的城。', act: () => set(true, back, `已委任${back.map((x) => x.name).join('、')}。`) },
+      { label: '全部收回', hint: `${mine.filter((x) => x.delegate).length} 城委任中`, off: !mine.some((x) => x.delegate), why: '目前沒有委任的城。', act: () => set(false, mine, '所有的城改由主公親自下令。') },
+    ], null, { x: 620, y: 300, width: 400 });
+  }
+
+  // 交易：選負責武將（政務高價格好）→ 買糧或賣糧 → 數量
+  function tradeFlow(c) {
+    pickGeneral(c, 'pol', '交易：選擇負責的武將（政務越高，價格越好）', (g) => {
+      const q = E.tradeQuote(S, c, g), step = { min: 100, step: 100, pos: { x: 420, y: 240 } };
+      const maxBuy = Math.min(q.max, Math.floor(c.gold * 100 / q.buy)), maxSell = Math.min(q.max, c.food);
+      menuWin(`${c.name}市集（${q.season}）`, [
+        { label: '買糧', hint: `每 100 糧 金${q.buy}`, off: maxBuy < 100, why: '金不足。', act: () => numberWin('買進多少糧？', Object.assign({
+          max: maxBuy, value: Math.min(maxBuy, 2000), info: (v) => `花費金 ${Math.ceil(v * q.buy / 100)}（城中有金 ${fmt(c.gold)}）`,
+        }, step), (v) => run({ type: 'trade', city: c.id, general: g.id, mode: 'buy', amount: v }, g, () => `買進了糧 ${fmt(v)}，花了金 ${Math.ceil(v * q.buy / 100)}。`)) },
+        { label: '賣糧', hint: `每 100 糧 金${q.sell}`, off: maxSell < 100, why: '糧不足。', act: () => numberWin('賣出多少糧？', Object.assign({
+          max: maxSell, value: Math.min(maxSell, 2000), info: (v) => `得到金 ${Math.floor(v * q.sell / 100)}（城中有糧 ${fmt(c.food)}，每月吃 ${Math.ceil(c.troops / TK.TUNING.economy.foodPer)}）`,
+        }, step), (v) => run({ type: 'trade', city: c.id, general: g.id, mode: 'sell', amount: v }, g, () => `賣出了糧 ${fmt(v)}，得到金 ${Math.floor(v * q.sell / 100)}。`)) },
+      ], null, { x: 400, y: 220, width: 420 });
+    });
+  }
+
+  // 挖角：遊說相鄰敵城的武將來投（忠誠越低越容易）
+  function poachFlow(c, list) {
+    tableWin(`挖角：選擇對象（金 ${E.poachCost(S, S.player)}）`, genCols(null, ['所屬']), genRows(list.slice().sort((a, b) => a.loyalty - b.loyalty), { extra: (g) => [`${E.factionName(S, g.faction)}・${cn(g.city)}`] }), (r) => {
+      const t = r.g, tried = (t.goodwill || {})[S.player] || 0;
+      pickGeneral(c, 'cha', `挖角${t.name}：派遣說客`, (g) => run({ type: 'poach', city: c.id, general: g.id, target: t.id }, g,
+        (n, res) => (res.msg.includes('來投') ? `${t.name}被說動了，已經往我軍這邊來了！` : `${t.name}這次沒答應，不過對我軍多了幾分好感。下次再試試。`)), {
+        info: (row) => `成功率約 ${Math.round(E.poachChance(S, row.g, t) * 100)}%（說客魅力對上對方忠誠${tried ? `；已遊說 ${tried} 次，有好感加成` : '；失敗也會累積好感'}）`,
+      });
+    }, { side: genSide, width: 900, x: 180 });
   }
 
   function draftFlow(c) {
@@ -8761,10 +9047,35 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     return iconCache[key];
   }
 
+  // 出征情報：勝算用實際戰鬥規則試算（同一組武將與兵力只算一次）
+  const oddsCache = { key: '', p: 0, sug: '', by: null };
+  function battleOdds(c, t, u, gens) {
+    const who = `${S.year}/${S.month}|${c.id}>${t.id}|${gens.map((g) => g.id).join()}`, key = who + '|' + UK.map((k) => u[k]).join();
+    if (oddsCache.by !== who) { oddsCache.by = who; oddsCache.sug = TK.AI.suggest(S, c, t, gens); oddsCache.key = ''; }
+    if (oddsCache.key !== key) { oddsCache.key = key; oddsCache.p = TK.AI.odds(S, c, u, t, gens); }
+    return { p: oddsCache.p, suggest: oddsCache.sug };
+  }
+  // 出兵後本城剩下的兵，擋不擋得住其他鄰敵
+  function afterRisk(c, t, n) {
+    const left = c.troops - n;
+    const foes = E.neighbors(S, c.id).map((id) => S.cities[id]).filter((x) => x.owner && x.owner !== S.player && x.id !== t.id && TK.Diplomacy.canAttack(S, x.owner, S.player));
+    const threat = foes.reduce((a, x) => Math.max(a, x.troops), 0);
+    return { left, threat, level: !foes.length ? '無' : left < threat * 0.6 ? '高' : left < threat ? '中' : '低', foes: foes.map((x) => x.name) };
+  }
+  function attackWarnings(c, t, u, gens) {
+    const out = [], n = E.unitsTotal(u), st = E.strategistOf(S, S.player), { p } = battleOdds(c, t, u, gens), risk = afterRisk(c, t, n);
+    if (n >= 1000 && p < TK.TUNING.battle.warnOdds) out.push(`${st ? `軍師${st.name}` : '家臣'}：此戰${winText(p)}，恐怕會損兵折將。`);
+    if (risk.level === '高') out.push(`戰後${c.name}只剩 ${fmt(risk.left)} 兵，鄰近的${risk.foes.join('、')}最多有 ${fmtW(risk.threat)} 兵，可能趁虛而入。`);
+    return out;
+  }
+  function winText(p) { return p >= 0.95 ? '勝券在握' : p <= 0.05 ? '幾無勝算' : `約有${'一二三四五六七八九'[Math.min(8, Math.max(0, Math.round(p * 10) - 1))]}成勝算`; }
+
   function attackFlow(c) {
     const targets = E.neighbors(S, c.id).filter((id) => S.cities[id].owner !== S.player).map((id) => S.cities[id]);
     tableWin('出征：選擇目標', [{ label: '城' }, { label: '勢力' }, { label: '兵' }, ...UN.map((label) => ({ label })), { label: '城防' }],
-      targets.map((t) => { const m = E.mixOf(t); return { t, cells: [t.name, E.factionName(S, t.owner), fmtW(t.troops), ...UK.map((k) => fmtW(m[k])), t.defense] }; }),
+      targets.map((t) => { const m = E.mixOf(t);
+        const r = t.owner && !TK.Diplomacy.canAttack(S, S.player, t.owner) ? TK.Diplomacy.rel(S, S.player, t.owner) : null;
+        return { t, off: !!r, why: r ? `與${E.factionName(S, t.owner)}${TK.Diplomacy.STATE_LABEL[r.state]}中${r.months ? `（還有 ${r.months} 個月）` : ''}，不能進攻${t.name}。要先宣戰或等期滿。` : '', cells: [t.name, E.factionName(S, t.owner), fmtW(t.troops), ...UK.map((k) => fmtW(m[k])), t.defense] }; }),
       (row) => {
         const t = row.t;
         const list = E.officers(S, c.id).filter((g) => !g.acted).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
@@ -8776,13 +9087,17 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
             (u) => {
               const n = E.unitsTotal(u);
               const st = E.strategistOf(S, S.player);
-              const est = st ? `\n軍師${st.name}：${oddsText(TK.AI.estimate(S, c, n, t))}` : '\n（任命軍師後可估計勝算）';
-              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}：${verdictOf(u, E.mixOf(t))}（槍剋騎・騎剋弓・弓剋槍砲・砲剋騎）${rainy() ? '\n梅雨季：鐵砲點不著火，威力大減' : ''}${est}`;
+              const o = n >= 1000 ? battleOdds(c, t, u, gens) : null;
+              const est = !o ? '' : st ? `\n軍師${st.name}：${winText(o.p)}（${o.suggest ? `建議出兵 ${fmtW(o.suggest)} 以上` : '本城全軍出動也難有八成勝算'}）` : '\n（任命軍師後可估計勝算與建議兵力）';
+              const risk = afterRisk(c, t, n);
+              const rk = `\n戰後留守 ${fmtW(risk.left)}${risk.level === '無' ? '' : `・空虛風險：${risk.level}（鄰敵最多 ${fmtW(risk.threat)}）`}`;
+              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}：${verdictOf(u, E.mixOf(t))}（槍剋騎・騎剋弓・弓剋槍砲・砲剋騎）${rainy() ? '\n梅雨季：鐵砲點不著火，威力大減' : ''}${est}${rk}`;
             },
             (u) => {
               const ids = gens.map((g) => g.id);
-              SND.march();
-              run({ type: 'attack', city: c.id, general: ids[0], generals: ids, target: t.id, units: u, interactive: manualBattle });
+              const go = () => { SND.march(); run({ type: 'attack', city: c.id, general: ids[0], generals: ids, target: t.id, units: u, interactive: manualBattle }); };
+              const w = attackWarnings(c, t, u, gens);
+              if (w.length) confirmWin(`${w.join('\n')}\n仍要出陣嗎？`, go); else go();
             },
             {
               validate: (u) => E.unitsTotal(u) >= 1000 && c.food >= Math.ceil(E.unitsTotal(u) / 10),
@@ -8790,6 +9105,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
               pos: { x: 320, y: 200 },
             });
         }, { multi: true, max: 3, marks: [0], side: genSide, width: 940, x: 160 });
+        stack[stack.length - 1].el.classList.add('war-pick'); // 手機寬度有限：出征時藏起政務與魅力，讓四種兵種適性都看得到
       }, { width: 760, x: 300 });
   }
 
@@ -8992,8 +9308,59 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   function selectCity(id) {
     if (!id || !S.cities[id]) return;
     selected = id;
+    if (MV.cam.z > 1 && !MV.inView(S.cities[id].x, S.cities[id].y)) MV.look(S.cities[id].x, S.cities[id].y);
     SND.cursor();
     render();
+  }
+
+  // 地圖鏡頭：＋／－按鈕、滑鼠滾輪、單指或滑鼠拖動、雙指縮放。
+  // 手勢進行中只移動畫布（CSS），放手才重畫一次，手機才不會卡
+  let mapDragged = false;
+  function bindMapCamera(map) {
+    const redraw = () => { map.classList.toggle('zoomed', MV.cam.z > 1); renderMap(); };
+    const btn = (label, title, act) => h('button', { title, 'aria-label': title, onclick: (e) => { e.stopPropagation(); if (S) { act(); redraw(); } } }, label);
+    const here = () => { const c = S.cities[selected]; if (c && MV.cam.z === 1) MV.look(c.x, c.y); };
+    $('map-win').append(h('div', { class: 'map-zoom' },
+      btn('＋', '放大地圖', () => { here(); MV.zoom(map, 1.6); }), btn('－', '縮小地圖', () => MV.zoom(map, 1 / 1.6)), btn('全', '顯示全圖', () => MV.look(500, 360, 1))));
+    map.addEventListener('wheel', (e) => { if (!S || stack.length || battleKey) return; e.preventDefault(); MV.zoom(map, e.deltaY < 0 ? 1.25 : 0.8, e.clientX, e.clientY); redraw(); }, { passive: false });
+    const pts = new Map();
+    let g = null; // 手勢起點
+    const mid = () => { const a = [...pts.values()]; return { x: a.reduce((t, p) => t + p.x, 0) / a.length, y: a.reduce((t, p) => t + p.y, 0) / a.length, d: a.length > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0 }; };
+    const begin = () => { g = pts.size ? { from: mid(), now: mid() } : null; };
+    const commit = () => {
+      if (!g) return;
+      const { from, now } = g;
+      map.style.transform = '';
+      if (mapDragged) {
+        if (from.d && now.d) MV.zoom(map, now.d / from.d, from.x, from.y);
+        MV.pan(map, now.x - from.x, now.y - from.y);
+        redraw();
+      }
+      g = null;
+    };
+    map.addEventListener('pointerdown', (e) => {
+      if (!S || stack.length || battleKey) return;
+      if (!pts.size) mapDragged = false;
+      commit();
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      begin();
+    });
+    map.addEventListener('pointermove', (e) => {
+      if (!pts.has(e.pointerId) || !g) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 1 && MV.cam.z === 1) return; // 沒放大時，單指留給捲動頁面
+      const now = mid(), { from } = g;
+      if (!mapDragged && Math.hypot(now.x - from.x, now.y - from.y) < 6 && Math.abs(now.d - from.d) < 8) return;
+      if (!mapDragged) { mapDragged = true; for (const id of pts.keys()) { try { map.setPointerCapture(id); } catch (err) { /* 手指已放開 */ } } }
+      g.now = now;
+      const r = $('map-win').getBoundingClientRect(), k = r.width / $('map-win').offsetWidth || 1; // 桌機版面有整體縮放
+      const f = from.d && now.d ? now.d / from.d : 1;
+      map.style.transformOrigin = `${(from.x - r.left) / k}px ${(from.y - r.top) / k}px`;
+      map.style.transform = `translate(${(now.x - from.x) / k}px, ${(now.y - from.y) / k}px) scale(${f})`;
+    });
+    const end = (e) => { if (!pts.has(e.pointerId)) return; commit(); pts.delete(e.pointerId); begin(); if (!pts.size) setTimeout(() => { mapDragged = false; }, 0); };
+    map.addEventListener('pointerup', end);
+    map.addEventListener('pointercancel', end);
   }
 
   // ---------- 外交 ----------
@@ -9023,8 +9390,26 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
               }), (r2) => sendEnvoy(fid, k, r2.g), { side: genSide, width: 960, x: 160 });
           },
         };
-      }), null, { x: 560, y: 260, width: 420 });
+      }).concat({ label: '送禮', hint: '用金糧提高友好度', off: !best, why: '本月沒有可以出使的武將。', act: () => giftFlow(row.f, envoys) }), null, { x: 560, y: 260, width: 420 });
     }, { width: 860, x: 200, side: (r) => h('div', {}, face(S.generals[r.f.ruler], 'head', 36, 36), h('div', { class: 'desc', style: `color:${r.f.color}` }, `■ ${r.f.name}`)) });
+  }
+
+  function giftFlow(f, envoys) {
+    const D = TK.Diplomacy, cap = TK.TUNING.gift.relMax;
+    tableWin(`送禮給${f.name}：選擇使者（魅力越高效果越好）`, genCols('cha', ['所在', '金', '糧']),
+      genRows(envoys.slice().sort((a, b) => b.cha - a.cha), { extra: (g) => [cn(g.city), fmt(S.cities[g.city].gold), fmtW(S.cities[g.city].food)] }), (r) => {
+        const g = r.g, c = S.cities[g.city];
+        allocWin(`送給${f.name}的禮物（從${c.name}支出）`, [
+          { key: 'gold', label: '金', max: c.gold, init: Math.min(c.gold, 300), step: 100 },
+          { key: 'food', label: '糧', max: c.food, init: 0, step: 1000 },
+        ], (v) => `友好度 +${D.giftGain(S, S.player, f.id, v.gold, v.food, g)}（目前 ${D.rel(S, S.player, f.id).rel}，送禮最多到 ${cap}）\n友好度越高，同盟與停戰越容易成功；每月會自然回落 1。`, (v) => {
+          const res = E.exec(S, S.player, { type: 'diplo', action: 'gift', target: f.id, general: g.id, gold: v.gold, food: v.food });
+          if (!res.ok) { SND.error(); say(null, res.msg); return; }
+          closeAll(); render(); SND.win();
+          say(S.generals[f.ruler] || null, '如此厚禮，盛情難卻。');
+          say(g, res.msg);
+        }, { validate: (v) => v.gold + v.food > 0, why: () => '請選擇要送的金或糧。', pos: { x: 320, y: 220 } });
+      }, { side: genSide, width: 900, x: 180 });
   }
 
   function sendEnvoy(fid, action, g) {
@@ -9041,7 +9426,8 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
 
   // 依序演出歷史事件
   // 事件場景：背景插圖＋說話者立繪＋對話框（Enter／點擊前進，Esc 略過）
-  function playScene(ev) {
+  // more：後面還有幾段事件（大於 0 時多一個「全部略過」）；按了全部略過時回傳 'all'
+  function playScene(ev, more) {
     return new Promise((resolve) => {
       const kind = TK.Scenes ? TK.Scenes.forEvent(ev) : 'hall';
       const prevTrack = TK.Music ? TK.Music.current() : null;
@@ -9052,7 +9438,10 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       const root = h('div', { class: 'scene scene-' + kind }, bg, actors.left, actors.right,
         h('div', { class: 'sc-title' }, ev.title),
         h('div', { class: 'sc-box' }, nameEl, textEl, h('div', { class: 'sc-more' }, '▼')),
-        h('div', { class: 'sc-skip' }, 'Enter：下一句　Esc：略過'));
+        h('div', { class: 'sc-skip' },
+          h('span', { class: 'sc-keys' }, 'Enter：下一句　Esc：略過'),
+          h('button', { class: 'sc-btn', onclick: (e) => { e.stopPropagation(); close(); } }, '略過 ▶▶'),
+          more ? h('button', { class: 'sc-btn', onclick: (e) => { e.stopPropagation(); close('all'); } }, `全部略過（還有 ${more} 段）`) : null));
       $('layer').append(root);
       const onStage = { left: null, right: null };
       let lastSide = 'right', i = -1, typingTimer = null, full = '';
@@ -9066,11 +9455,11 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
         actors[side].classList.remove('enter'); void actors[side].offsetWidth; actors[side].classList.add('enter');
         return side;
       };
-      const close = () => {
-        clearInterval(typingTimer); battleKey = null; root.remove();
+      const close = (how) => {
+        clearTimeout(first); clearInterval(typingTimer); battleKey = null; root.remove();
         if (TK.Voice) TK.Voice.stop();
         if (TK.Music) TK.Music.play(prevTrack === 'battle' || !prevTrack ? 'domestic' : prevTrack);
-        resolve();
+        resolve(how === 'all' ? 'all' : 'done');
       };
       const next = () => {
         if (typingTimer) { clearInterval(typingTimer); typingTimer = null; textEl.textContent = full; return; }
@@ -9101,13 +9490,14 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
         return false;
       };
       SND.event();
-      setTimeout(next, 450);
+      const first = setTimeout(next, 450);
     });
   }
 
   async function playEvents(list) {
-    for (const ev of list) {
-      await playScene(ev);
+    let skip = false; // 全部略過：不再演出，但需要抉擇的事件仍會詢問，內容也照樣寫在訊息框
+    for (const [i, ev] of list.entries()) {
+      if (!skip) skip = await playScene(ev, list.length - 1 - i) === 'all';
       if (S.choices && S.choices.includes(ev.id)) await askChoice(ev);
       else say(null, `【${ev.title}】${ev.lines[ev.lines.length - 1][1]}`);
     }
@@ -9186,15 +9576,13 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     // 智略越高，判斷越準：低智略的軍師估計會有偏差
     const fuzz = (r) => r * (1 + (100 - st.int) / 250 * (S.month % 2 ? 1 : -1));
     if (best) {
-      const r = fuzz(best.r);
+      const gens = E.officers(S, best.from.id).slice().sort((a, b) => (b.lead + b.war) - (a.lead + a.war)).slice(0, 3);
+      const r = Math.max(0, Math.min(1, fuzz(TK.AI.odds(S, best.from, E.scaleMix(E.mixOf(best.from), Math.floor(best.from.troops * 0.85)), best.t, gens))));
       const owner = best.t.owner ? E.factionName(S, best.t.owner) : '無主的';
-      if (r >= 1.25) out.push(`依在下之見，${owner}${best.t.name}可取。自${best.from.name}出兵，${oddsText(r)}。`);
-      else out.push(`眼下沒有十足把握的目標。最好的是${best.t.name}（${oddsText(r)}），不妨先從鄰城移兵到${best.from.name}集結。`);
+      if (r >= 0.7) out.push(`依在下之見，${owner}${best.t.name}可取。自${best.from.name}出兵，${winText(r)}。`);
+      else out.push(`眼下沒有十足把握的目標。最好的是${best.t.name}（${winText(r)}），不妨先從鄰城移兵到${best.from.name}集結。`);
     }
     return out;
-  }
-  function oddsText(r) {
-    return r >= 1.6 ? '勝算極大' : r >= 1.25 ? '約有七成勝算' : r >= 1.05 ? '勝負五五波' : r >= 0.85 ? '勝算偏低' : '幾無勝算';
   }
 
   function tips() {
@@ -9208,6 +9596,11 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       if (E.goldIncome(c, S) < E.upkeep(c) && c.gold < E.upkeep(c) * 6) { out.push(`${c.name}的軍餉比收入還多，金庫快見底了。發展商業，或把兵移到別城吧。`); break; }
     }
     let warned = false;
+    for (const x of S.intel || []) {
+      if (warned || !S.factions[x.fid].alive || S.cities[x.target].owner !== S.player || S.cities[x.staging].owner !== x.fid || !TK.Diplomacy.canAttack(S, x.fid, S.player)) continue;
+      out.unshift(`探子回報：${E.factionName(S, x.fid)}正在${cn(x.staging)}集結兵馬，目標恐怕是${cn(x.target)}！快從鄰城調兵增援。`);
+      warned = true;
+    }
     for (const c of mine) {
       for (const n of E.neighbors(S, c.id)) {
         const o = S.cities[n];
@@ -9571,8 +9964,9 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     fit();
     addEventListener('resize', fit);
     const map = $('map');
+    bindMapCamera(map);
     map.addEventListener('click', (e) => {
-      if (!S || stack.length || battleKey) return;
+      if (!S || stack.length || battleKey || mapDragged) return;
       const id = MV.cityAt(S, map, e.clientX, e.clientY);
       if (id) selectCity(id);
     });
@@ -9608,6 +10002,6 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
-<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/12/24 11:39</div>
+<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/12/24 13:57</div>
 </body>
 </html>

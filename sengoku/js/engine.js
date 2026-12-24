@@ -284,6 +284,31 @@
     return Math.max(0, Math.min(g.cha * 100, Math.floor(city.gold * 1000 / cost), Math.floor(city.pop / 5), troopCap(city) - city.troops));
   }
 
+  // 交易報價：每 100 糧的買價與賣價（金），以及單次上限
+  function tradeQuote(s, city, g) {
+    const m = s.month, R = T.trade;
+    const season = m >= 7 && m <= 9 ? R.harvestMult : m >= 3 && m <= 5 ? R.springMult : 1;
+    const skill = g ? clamp((g.pol - 50) * R.polBonus, -0.15, 0.2) : 0;
+    return {
+      buy: Math.max(1, Math.round(R.buyPrice * season * (1 - skill) * 10) / 10),
+      sell: Math.max(1, Math.round(R.sellPrice * season * (1 + skill) * 10) / 10),
+      max: Math.floor(city.commerce * R.maxPerCommerce),
+      season: season < 1 ? '秋收後糧價便宜' : season > 1 ? '青黃不接糧價高' : '糧價平穩',
+    };
+  }
+  function feastCost(c) { return Math.max(T.feast.min, Math.ceil(c.troops / T.feast.per)); }
+  // 挖角：費用依勢力城數縮放；成功率＝說客魅力對上對方忠誠，對方當主魅力越高越難，遊說過會累積好感
+  function poachCost(s, fid) {
+    const R = T.recruit;
+    return Math.round(R.poachCost * clamp(citiesOf(s, fid).length * R.poachScalePer, R.poachScaleMin, R.poachScaleMax) / 10) * 10;
+  }
+  function poachChance(s, g, t) {
+    if (t.ruler || !t.faction) return 0;
+    const R = T.recruit, lord = s.factions[t.faction] && s.generals[s.factions[t.faction].ruler];
+    const p = R.poachBase + (g.cha - t.loyalty) / 100 * R.poachCha - (lord ? Math.max(0, lord.cha - 70) / R.poachLord : 0);
+    return clamp(p + Math.min(R.poachGoodwillMax, ((t.goodwill || {})[g.faction] || 0) * R.poachGoodwill), 0, R.poachMax);
+  }
+
   function recruitChance(s, g, target) {
     if (target.ruler) return 0;
     const bonus = g.faction === s.player ? diff(s).recruit : 0;
@@ -315,7 +340,7 @@
     const city = s.cities[cmd.city];
     if (!city || city.owner !== fid) return fail('不是我方城市');
     let g = null;
-    const needsExec = !['reward', 'release', 'execute', 'appoint', 'enfeoff'].includes(cmd.type);
+    const needsExec = !['reward', 'feast', 'delegate', 'release', 'execute', 'appoint', 'enfeoff'].includes(cmd.type);
     if (needsExec) {
       g = s.generals[cmd.general];
       if (!g || g.faction !== fid || g.status !== 'active' || g.city !== city.id) return fail('武將不在此城');
@@ -399,6 +424,70 @@
           return ok(t ? `任命${t.name}為${city.name}城代` : `解除了${city.name}城代`);
         }
         return fail('未知的官職');
+      }
+      case 'delegate': {
+        // 委任：月底由城代自動處理內政、徵兵與訓練，不出征也不調兵
+        city.delegate = !!cmd.on;
+        return ok(cmd.on ? `${city.name}委任給城代` : `收回${city.name}的委任`);
+      }
+      case 'trade': {
+        // 交易：在商業發達的城買賣軍糧；價格依季節與負責武將的政務
+        if (city.commerce < T.trade.minCommerce) return fail(`商業需達 ${T.trade.minCommerce} 才能交易`);
+        const amt = Math.floor(cmd.amount || 0), q = tradeQuote(s, city, g);
+        if (!(amt > 0 && amt <= q.max)) return fail(`一次最多交易糧 ${q.max}`);
+        if (cmd.mode === 'buy') {
+          const cost = Math.ceil(amt * q.buy / 100);
+          if (city.gold < cost) return fail('金不足');
+          city.gold -= cost; city.food += amt;
+          g.acted = true;
+          return ok(`${g.name}在${city.name}以金 ${cost} 買進糧 ${amt}`);
+        }
+        if (cmd.mode === 'sell') {
+          if (city.food < amt) return fail('糧不足');
+          const got = Math.floor(amt * q.sell / 100);
+          city.food -= amt; city.gold += got;
+          g.acted = true;
+          return ok(`${g.name}在${city.name}賣出糧 ${amt}，得金 ${got}`);
+        }
+        return fail('未知的交易');
+      }
+      case 'feast': {
+        // 犒賞三軍：花金提升訓練、民心與城中武將忠誠（每城每月一次）
+        const F = T.feast, cost = feastCost(city), stamp = s.year * 12 + s.month;
+        if (city.feasted === stamp) return fail('本月已經犒賞過了');
+        if (city.gold < cost) return fail('金不足');
+        city.gold -= cost;
+        city.feasted = stamp;
+        city.train = Math.min(100, city.train + F.train);
+        city.order = Math.min(100, city.order + F.order);
+        for (const x of officers(s, city.id)) if (!x.ruler) x.loyalty = Math.min(100, x.loyalty + F.loyalty);
+        return ok(`犒賞三軍（金 ${cost}）：訓練提高 ${F.train}、民心提高 ${F.order}、武將忠誠提高 ${F.loyalty}`);
+      }
+      case 'poach': {
+        // 挖角：派武將遊說相鄰敵城的武將
+        const t = s.generals[cmd.target];
+        if (!t || t.status !== 'active' || !t.faction || t.faction === fid || t.ruler) return fail('找不到挖角對象');
+        if (!neighbors(s, city.id).includes(t.city)) return fail('只能挖角相鄰城的武將');
+        const cost = poachCost(s, fid);
+        if (city.gold < cost) return fail('金不足');
+        city.gold -= cost;
+        g.acted = true;
+        const p = poachChance(s, g, t), from = t.faction;
+        if (rand(s) < p) {
+          if (t.goodwill) delete t.goodwill[fid];
+          if (s.cities[t.city].governor === t.id) s.cities[t.city].governor = null;
+          if (s.factions[from].strategist === t.id) s.factions[from].strategist = null;
+          delete t.king;
+          joinFaction(t, fid, rint(s, 55, 70));
+          t.city = city.id;
+          t.acted = true;
+          addLog(s, `${t.name}被${g.name}說動，離開${factionName(s, from)}投奔${factionName(s, fid)}！`, 'major', [fid, from]);
+          return ok(`${t.name}接受了${g.name}的邀請，從${factionName(s, from)}來投！`);
+        }
+        t.loyalty = Math.min(100, t.loyalty + T.recruit.poachResist);
+        t.goodwill = t.goodwill || {};
+        t.goodwill[fid] = (t.goodwill[fid] || 0) + 1;
+        return ok(`${t.name}拒絕了${g.name}的遊說，但對我方多了幾分好感（花費金 ${cost}）`);
       }
       case 'raid': {
         // 截斷糧道：派武將潛入相鄰敵城燒糧；武力高、有「游擊」特技者效果好又不易被抓
@@ -792,6 +881,7 @@
     const oldOwner = city.owner;
     const defenders = oldOwner ? generalsIn(s, city.id, (g) => g.status === 'active' && g.faction === oldOwner) : [];
     city.owner = atk.faction;
+    city.delegate = false;
     city.troops = A.troops;
     city.mix = aLeft;
     city.train = atk.train;
@@ -896,6 +986,7 @@
   function endTurn(s) {
     if (s.over) return [];
     ensure(s);
+    if (s.player && s.factions[s.player] && s.factions[s.player].alive) TK.AI.delegate(s, s.player); // 委任的城先代為處理本月內政
     const order = Object.keys(s.factions).filter((id) => id !== s.player && s.factions[id].alive);
     // 打亂 AI 順序
     for (let i = order.length - 1; i > 0; i--) {
@@ -993,7 +1084,7 @@
     destroyFaction, DIFFICULTY, diff, SKILLS, yearText, RAID_COST, DISCORD_COST, raidRisk, discordChance, ambition, rebel, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
     MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, ensure,
     neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
-    maxDraft, recruitChance, powerOf, rand, rint, pick, clamp,
+    maxDraft, recruitChance, tradeQuote, feastCost, poachCost, poachChance, powerOf, rand, rint, pick, clamp,
     cityName, canDraft, FACILITY, UNITS, UNIT_KEYS, BEATS, APT_MULT, matchup, aptitude, mixOf, scaleMix, unitsTotal, mixName, fractions,
   };
 })(globalThis.TK = globalThis.TK || {});

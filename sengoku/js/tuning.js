@@ -14,6 +14,9 @@
       routAttacker: 0.3,       // 攻方剩不到開戰時的 30%，且少於守方 → 敗退
       retreatLoss: 0.08,       // 撤退時殿後損失
       phaseRounds: 4,          // 手動指揮時，每下一次指令打幾回合
+      warnOdds: 0.35,          // 出征前：試算勝算低於此值時要玩家再確認
+      goodOdds: 0.8,           // 建議兵力：試算勝算達到此值所需的兵力
+      oddsRuns: 80,            // 出征試算：用實際戰鬥規則模擬幾場
     },
     orders: {
       assault: { dealt: 1.35, taken: 1.25 }, // 突擊：對敵傷害、我方損失倍率
@@ -113,11 +116,39 @@
       desertUnpaid: 0.05,      // 欠餉時逃兵比例
       desertStarve: 0.1,       // 缺糧時逃兵比例
     },
+    // ---------- 交易與送禮 ----------
+    trade: {
+      minCommerce: 200,        // 商業達到此值的城才能交易
+      buyPrice: 12,            // 買 100 糧要多少金（基準）
+      sellPrice: 8,            // 賣 100 糧得多少金（基準，比買價低，避免來回套利）
+      harvestMult: 0.8,        // 秋收後（7～9 月）糧價倍率：便宜
+      springMult: 1.25,        // 青黃不接（3～5 月）糧價倍率：貴
+      polBonus: 0.004,         // 武將政務每高於 50 一點，價格好 0.4%
+      maxPerCommerce: 20,      // 單次最多交易糧＝商業 × 此值
+    },
+    gift: {
+      relPer100: 4,            // 每送 100 金，友好度上升（上限見 relMax）
+      foodPerGold: 10,         // 送糧時 10 糧折算 1 金
+      relMax: 60,              // 送禮最多把友好度提到此值
+      chaBonus: 0.005,         // 使者魅力每高於 50 一點，效果 +0.5%
+    },
+    // ---------- 犒賞三軍 ----------
+    feast: {
+      per: 25,                 // 每此數量的兵花 1 金
+      min: 200,                // 最少花費的金
+      train: 10, order: 5, loyalty: 3, // 效果：訓練、民心、城中武將忠誠
+    },
     // ---------- 登用 ----------
     recruit: {
       freeBase: 0.15, freeCha: 0.55, freeMax: 0.85,         // 在野武將：基礎＋魅力/100×係數
       prisonerBase: 0.05, prisonerCha: 0.45, prisonerMax: 0.6, // 俘虜
       rulerExecute: 0.4,                                        // 電腦俘虜敵方君主時斬首的機率（否則釋放）
+      poachCost: 300,          // 挖角：每次花費的金（六城勢力的價格；依城數縮放）
+      poachScaleMin: 0.5, poachScalePer: 0.08, poachScaleMax: 1.5, // 挖角費用倍率＝城數×每城（在最小與最大之間）
+      poachBase: 0.08, poachCha: 0.7, poachMax: 0.6, // 挖角成功率＝基礎＋(魅力－對方忠誠)/100×係數，上限
+      poachLord: 200,          // 對方當主魅力每高於 70 一點，成功率 −1/此值
+      poachGoodwill: 0.05, poachGoodwillMax: 0.25, // 每次失敗累積好感：下次成功率 +此值，最多加到上限
+      poachResist: 2,          // 挖角失敗時對方忠誠上升
     },
     // ---------- 難易度 ----------
     difficulty: {

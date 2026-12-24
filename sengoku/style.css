@@ -55,6 +55,12 @@ body { font-family: Body, "Noto Serif TC", "PMingLiU", "Songti TC", serif; color
 #status .grow { flex: 1; text-align: right; color: #c9bda4; overflow: hidden; text-overflow: ellipsis; }
 #map-win { left: 10px; top: 72px; width: 856px; height: 614px; padding: 0; overflow: hidden; background: var(--paper); }
 #map { display: block; width: 856px; height: 614px; cursor: pointer; }
+#map-win { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; } /* 點地圖時不閃整片藍色 */
+#map { touch-action: pan-y; } /* 沒放大時可以照常捲動頁面 */
+#map.zoomed { touch-action: none; }
+.map-zoom { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
+.map-zoom button { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #b99b6b; background: rgba(251,244,226,.92); color: #4a2f1c; font: 20px/1 Body, sans-serif; cursor: pointer; box-shadow: 0 2px 4px rgba(60,40,20,.25); }
+.map-zoom button:hover { background: #fff8e6; }
 #city-win { left: 876px; top: 72px; width: 394px; height: 360px; padding: 12px 16px; overflow: hidden; }
 #cmd-win { left: 876px; top: 442px; width: 394px; height: 244px; padding: 10px 8px; }
 #msg-win { left: 10px; top: 696px; width: 1260px; height: 96px; padding: 10px 16px; display: flex; gap: 14px; align-items: flex-start; cursor: pointer; }
@@ -352,7 +358,9 @@ table.grid tr.sel td.hl { color: var(--hi); }
 .scene .sc-text { font-size: 26px; line-height: 1.6; color: var(--ink); min-height: 84px; }
 .scene.narration .sc-text { font-family: Kai, Body; text-align: center; color: #4a3a2a; }
 .scene .sc-more { position: absolute; right: 20px; bottom: 10px; color: var(--red); animation: blink 1s steps(2) infinite; }
-.scene .sc-skip { position: absolute; right: 30px; top: 30px; font-size: 14px; color: rgba(255,255,255,.75); text-shadow: 0 1px 2px #000; z-index: 3; }
+.scene .sc-skip { position: absolute; right: 30px; top: 30px; font-size: 14px; color: rgba(255,255,255,.85); text-shadow: 0 1px 2px #000; z-index: 3; display: flex; gap: 10px; align-items: center; }
+.scene .sc-btn { font: inherit; font-size: 15px; padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,.6); background: rgba(0,0,0,.5); color: #fff; cursor: pointer; text-shadow: none; }
+.scene .sc-btn:hover { background: rgba(0,0,0,.7); }
 
 /* =====================================================================
    手機直向版面（body.mobile）：地圖在上、指令格在中、城市資訊在下，訊息列固定在底部；
@@ -396,6 +404,8 @@ body.mobile #status { order: 0; position: sticky !important; top: 0; z-index: 5;
 body.mobile #status .hi { font-size: 18px; }
 body.mobile #status .grow { display: none; }
 body.mobile #map-win { order: 1; aspect-ratio: 856 / 614; }
+body.mobile .map-zoom { flex-direction: row; right: 8px; bottom: 8px; }
+body.mobile .map-zoom button { width: 38px; height: 38px; }
 body.mobile #map { width: 100%; height: 100%; }
 body.mobile #cmd-win { order: 2; padding: 6px; }
 body.mobile #cmd-win > h3 { display: none; }
@@ -419,6 +429,7 @@ body.mobile .side-card { display: none; }
 body.mobile table.grid { font-size: 14px; }
 body.mobile table.grid td { height: 40px; padding: 0 4px; }
 body.mobile table.grid th { padding: 0 4px; }
+body.mobile .war-pick table.grid :is(th, td):is(:nth-child(5), :nth-child(6)) { display: none; }
 body.mobile .scell { min-width: 26px; }
 body.mobile .scell i { width: 26px; }
 body.mobile .gname .face.mini { width: 24px; height: 24px; }
@@ -485,7 +496,9 @@ body.mobile .scene .sc-title { font-size: 22px; padding: 6px 24px; top: 14px; wh
 body.mobile .scene .sc-box { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); min-height: 150px; padding: 14px 14px; }
 body.mobile .scene .sc-name { font-size: 18px; margin-top: -32px; }
 body.mobile .scene .sc-text { font-size: 18px; }
-body.mobile .scene .sc-skip { display: none; }
+body.mobile .scene .sc-skip { right: 12px; top: 64px; flex-direction: column; align-items: flex-end; }
+body.mobile .scene .sc-keys { display: none; }
+body.mobile .scene .sc-btn { min-height: 40px; }
 body.mobile .scene .sc-noface { font-size: 80px; }
 
 /* ---------- 視窗底部按鈕列、關閉鈕 ---------- */

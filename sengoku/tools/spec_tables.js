@@ -22,6 +22,26 @@ const DOCS = [
     [['routAttacker'], '攻方剩不到此比例且少於守方就敗退', '進攻方更早放棄'],
     [['retreatLoss'], '撤退時殿後損失', '撤退代價更高'],
     [['phaseRounds'], '手動指揮時，每下一次指令打幾回合', '下指令的次數變少'],
+    [['warnOdds'], '出征前試算勝算低於此值時，要玩家再確認', '更常跳出提醒'],
+    [['goodOdds'], '「建議出兵」＝試算勝算達到此值所需的兵力', '建議的兵力更多、更保守'],
+    [['oddsRuns'], '出征試算用實際戰鬥規則模擬幾場', '估得更準、但較慢'],
+  ] },
+  { key: 'trade', title: '交易', rows: [
+    [['minCommerce'], '商業達到此值的城才能買賣軍糧'],
+    [['buyPrice', 'sellPrice'], '買、賣 100 糧的基準價（金）；賣價較低，避免來回套利'],
+    [['harvestMult', 'springMult'], '糧價倍率：秋收後（7～9 月）、青黃不接（3～5 月）'],
+    [['polBonus'], '武將政務每高於 50 一點，價格好多少（最多好 20%、差 15%）'],
+    [['maxPerCommerce'], '單次最多交易的糧＝商業 × 此值'],
+  ] },
+  { key: 'gift', title: '送禮', rows: [
+    [['relPer100'], '每送 100 金，友好度上升多少'],
+    [['foodPerGold'], '送糧時，多少糧折算 1 金'],
+    [['relMax'], '送禮最多把友好度提到此值'],
+    [['chaBonus'], '使者魅力每高於 50 一點，效果增加多少'],
+  ] },
+  { key: 'feast', title: '犒賞三軍（每城每月一次）', rows: [
+    [['per', 'min'], '每多少兵花 1 金；最少花費'],
+    [['train', 'order', 'loyalty'], '訓練、民心、城中武將忠誠的上升值'],
   ] },
   { key: 'orders', title: '戰鬥指令', rows: [
     [['assault.dealt', 'assault.taken'], '突擊：對敵傷害、我方損失倍率'],
@@ -65,6 +85,12 @@ const DOCS = [
     [['freeBase', 'freeCha', 'freeMax'], '在野武將：成功率＝基礎＋魅力/100×係數，上限'],
     [['prisonerBase', 'prisonerCha', 'prisonerMax'], '俘虜（再扣忠誠）'],
     [['rulerExecute'], '電腦俘虜敵方君主時斬首的機率（否則釋放回國）；被俘君主不能關押或登用'],
+    [['poachCost'], '挖角每次花費的金（再乘城數倍率）'],
+    [['poachScaleMin', 'poachScalePer', 'poachScaleMax'], '挖角費用倍率＝城數 × 中間值，限制在前後兩值之間'],
+    [['poachBase', 'poachCha', 'poachMax'], '挖角成功率＝基礎＋(說客魅力－對方忠誠)/100×係數，不超過上限'],
+    [['poachLord'], '對方當主魅力每高於 70 一點，挖角成功率減少 1/此值'],
+    [['poachGoodwill', 'poachGoodwillMax'], '每次挖角失敗累積好感：下次成功率加多少、最多加到多少'],
+    [['poachResist'], '挖角失敗時，對方忠誠上升多少'],
   ] },
 ];
 

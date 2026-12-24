@@ -378,6 +378,88 @@ test('寶物：每件寶物至少在一個劇本登場；持有人在世；被�
   assert(s.itemsSet && Object.values(s.generals).some((x) => (x.items || []).length) || Object.keys(s.lostItems).length, '舊存檔應補上寶物');
 });
 
+test('交易、送禮、犒賞：金糧收支正確，每月一次與上限都守住', () => {
+  use('1560');
+  const s = E.newGame('oda', 500, 'free'), c = s.cities['清洲'];
+  c.gold = 5000; c.food = 5000;
+  const q = E.tradeQuote(s, c, s.generals['丹羽長秀']);
+  assert(q.buy > q.sell, '買價要高於賣價');
+  let r = E.exec(s, 'oda', { type: 'trade', city: c.id, general: '丹羽長秀', mode: 'buy', amount: 2000 });
+  assert(r.ok && c.food === 7000 && c.gold === 5000 - Math.ceil(20 * q.buy), r.msg);
+  assert(!E.exec(s, 'oda', { type: 'trade', city: c.id, general: '丹羽長秀', mode: 'sell', amount: 100 }).ok, '行動過的武將不能再交易');
+  for (const bad of [-500, 0, q.max + 1, NaN]) assert(!E.exec(s, 'oda', { type: 'trade', city: c.id, general: '柴田勝家', mode: 'sell', amount: bad }).ok, '數量不合理：' + bad);
+  const gold = c.gold, train = c.train, cost = E.feastCost(c);
+  assert(E.exec(s, 'oda', { type: 'feast', city: c.id }).ok);
+  assert(c.gold === gold - cost && c.train === Math.min(100, train + TK.TUNING.feast.train));
+  assert(!E.exec(s, 'oda', { type: 'feast', city: c.id }).ok, '同一個月不能犒賞兩次');
+  const rel = () => TK.Diplomacy.rel(s, 'oda', 'azai').rel;
+  const r0 = rel(), g0 = c.gold;
+  r = E.exec(s, 'oda', { type: 'diplo', action: 'gift', target: 'azai', general: '柴田勝家', gold: 500, food: 0 });
+  assert(r.ok && rel() > r0 && c.gold === g0 - 500, r.msg);
+  assert(!E.exec(s, 'oda', { type: 'diplo', action: 'gift', target: 'azai', general: '瀧川一益', gold: 1e6, food: 0 }).ok);
+});
+
+test('挖角：忠誠低的來投並清掉原職，當主與不相鄰的挖不動，失敗累積好感', () => {
+  use('1560');
+  let joined = 0;
+  for (let i = 0; i < 30; i++) {
+    const s = E.newGame('oda', 600 + i, 'free'), c = s.cities['清洲'];
+    c.gold = 3000;
+    const t = Object.values(s.generals).find((g) => g.city === '稻葉山' && g.status === 'active' && !g.ruler);
+    t.loyalty = 30; s.cities['稻葉山'].governor = t.id;
+    const p0 = E.poachChance(s, s.generals['羽柴秀吉'], t);
+    const r = E.exec(s, 'oda', { type: 'poach', city: c.id, general: '羽柴秀吉', target: t.id });
+    assert(r.ok, r.msg);
+    if (t.faction === 'oda') { joined++; assert(t.city === '清洲' && s.cities['稻葉山'].governor !== t.id); }
+    else assert.strictEqual(t.goodwill.oda, 1);
+    assert(p0 > 0 && p0 <= TK.TUNING.recruit.poachMax);
+    assert(!E.exec(s, 'oda', { type: 'poach', city: c.id, general: '柴田勝家', target: '齋藤義龍' }).ok, '當主不能挖');
+    assert(!E.exec(s, 'oda', { type: 'poach', city: c.id, general: '柴田勝家', target: '直江兼續' }).ok, '不相鄰的不能挖');
+  }
+  assert(joined > 5 && joined < 25, `來投 ${joined}/30`);
+});
+
+test('委任：月底自動內政，不出征不調兵；收回後不再動作；城被攻下時解除', () => {
+  use('1560');
+  const s = E.newGame('oda', 700, 'free'), c = s.cities['清洲'];
+  const before = c.farm + c.commerce + c.defense + c.order + c.train + c.troops;
+  assert(E.exec(s, 'oda', { type: 'delegate', city: c.id, on: true }).ok && c.delegate);
+  TK.AI.delegate(s, 'oda');
+  assert(E.officers(s, c.id).every((g) => g.acted), '城裡的武將都該有事做');
+  assert(c.farm + c.commerce + c.defense + c.order + c.train + c.troops !== before);
+  assert.strictEqual(E.citiesOf(s, 'oda').length, 1);
+  E.exec(s, 'oda', { type: 'delegate', city: c.id, on: false });
+  for (const g of E.officers(s, c.id)) g.acted = false;
+  TK.AI.delegate(s, 'oda');
+  assert(E.officers(s, c.id).every((g) => !g.acted), '收回後不該再代管');
+  // 委任中的城被攻下：新主人不該沿用委任
+  const t = s.cities['稻葉山'];
+  t.delegate = true; t.troops = 500; t.mix = E.scaleMix(E.mixOf(t), 500); c.food = 99999;
+  E.exec(s, 'oda', { type: 'attack', city: c.id, general: '織田信長', generals: ['織田信長'], target: t.id, units: E.scaleMix(E.mixOf(c), 20000) });
+  assert(t.owner === 'oda' && !t.delegate, '攻下後仍是委任中');
+});
+
+test('出征試算：不改動遊戲狀態、兵越多勝率越高、與實際戰果相符', () => {
+  use('1560');
+  const s = E.newGame('oda', 800, 'free'), c = s.cities['清洲'], t = s.cities['稻葉山'];
+  const gens = [s.generals['織田信長'], s.generals['柴田勝家']];
+  const snap = JSON.stringify(s), o = (n) => TK.AI.odds(s, c, E.scaleMix(E.mixOf(c), n), t, gens);
+  const lo = o(3000), mid = o(20000);
+  assert.strictEqual(JSON.stringify(s), snap, '試算動到了遊戲狀態');
+  assert(lo <= mid && lo < 0.1, `${lo} / ${mid}`);
+  t.mix = E.scaleMix(E.mixOf(t), 11000); t.troops = 11000; t.defense = 300;
+  const n = 15000, p = o(n);
+  let win = 0;
+  for (let i = 0; i < 60; i++) {
+    const x = JSON.parse(JSON.stringify(s)); x.seed = 31 * i + 5; x.cities['清洲'].food = 99999;
+    E.exec(x, 'oda', { type: 'attack', city: '清洲', general: '織田信長', generals: ['織田信長', '柴田勝家'], target: '稻葉山', units: E.scaleMix(E.mixOf(c), n) });
+    if (x.cities['稻葉山'].owner === 'oda') win++;
+  }
+  assert(Math.abs(win / 60 - p) < 0.25, `試算 ${p}、實際 ${win / 60}`);
+  const sug = TK.AI.suggest(s, c, t, gens);
+  assert(sug && o(sug) >= TK.TUNING.battle.goodOdds - 0.05, `建議 ${sug}`);
+});
+
 test('SPEC.md 的數值表與 tuning.js 一致，且每個數值都有說明', () => {
   const r = require('../tools/spec_tables.js').run(true);
   assert(!r.missing.length, `沒有說明的數值：${r.missing.join('、')}`);
