@@ -60,7 +60,7 @@
   },
   {
    "batch": 2,
-   "status": "todo",
+   "status": "done",
    "name_zh": "柴田勝家",
    "romaji": "Shibata Katsuie",
    "file": "柴田勝家.png",
@@ -68,7 +68,7 @@
   },
   {
    "batch": 2,
-   "status": "todo",
+   "status": "done",
    "name_zh": "丹羽長秀",
    "romaji": "Niwa Nagahide",
    "file": "丹羽長秀.png",
@@ -76,7 +76,7 @@
   },
   {
    "batch": 2,
-   "status": "todo",
+   "status": "done",
    "name_zh": "前田利家",
    "romaji": "Maeda Toshiie",
    "file": "前田利家.png",
@@ -84,7 +84,7 @@
   },
   {
    "batch": 2,
-   "status": "todo",
+   "status": "done",
    "name_zh": "瀧川一益",
    "romaji": "Takigawa Kazumasu",
    "file": "瀧川一益.png",
@@ -92,7 +92,7 @@
   },
   {
    "batch": 2,
-   "status": "todo",
+   "status": "done",
    "name_zh": "德川家康",
    "romaji": "Tokugawa Ieyasu",
    "file": "德川家康.png",
@@ -108,7 +108,7 @@
   },
   {
    "batch": 2,
-   "status": "todo",
+   "status": "done",
    "name_zh": "服部半藏",
    "romaji": "Hattori Hanzo",
    "file": "服部半藏.png",
@@ -116,7 +116,7 @@
   },
   {
    "batch": 2,
-   "status": "todo",
+   "status": "done",
    "name_zh": "今川義元",
    "romaji": "Imagawa Yoshimoto",
    "file": "今川義元.png",
@@ -124,7 +124,7 @@
   },
   {
    "batch": 2,
-   "status": "todo",
+   "status": "done",
    "name_zh": "山縣昌景",
    "romaji": "Yamagata Masakage",
    "file": "山縣昌景.png",
@@ -132,7 +132,7 @@
   },
   {
    "batch": 2,
-   "status": "todo",
+   "status": "done",
    "name_zh": "馬場信春",
    "romaji": "Baba Nobuharu",
    "file": "馬場信春.png",
@@ -140,7 +140,7 @@
   },
   {
    "batch": 2,
-   "status": "todo",
+   "status": "done",
    "name_zh": "高坂昌信",
    "romaji": "Kosaka Masanobu",
    "file": "高坂昌信.png",
@@ -204,7 +204,7 @@
   },
   {
    "batch": 2,
-   "status": "todo",
+   "status": "done",
    "name_zh": "明智光秀",
    "romaji": "Akechi Mitsuhide",
    "file": "明智光秀.png",
@@ -380,7 +380,7 @@
   },
   {
    "batch": 2,
-   "status": "todo",
+   "status": "done",
    "name_zh": "石田三成",
    "romaji": "Ishida Mitsunari",
    "file": "石田三成.png",
@@ -420,7 +420,7 @@
   },
   {
    "batch": 2,
-   "status": "todo",
+   "status": "done",
    "name_zh": "真田信繁",
    "romaji": "Sanada Nobushige",
    "file": "真田信繁.png",

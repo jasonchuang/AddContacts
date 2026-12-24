@@ -52,7 +52,7 @@ Otani Yoshitsugu, man about 40 whose face is wrapped in white cloth, only calm, 
 Yodo-dono, noblewoman about 30, proud oval face, melancholy and strong-willed eyes, small red lips; very long straight black hair, gold flower hairpin; layered plum, coral and gold kimono robes, falling cherry petals; dignified and fully covered. Hand-drawn Japanese anime-style cel-shaded character portrait for an original Sengoku-period Japan strategy game. Crisp dark brown ink contour lines, warm cel-shading with soft gouache and watercolor texture on subtle vintage paper grain, vibrant warm sunlit lighting. Vertical 4:5 composition, single person only, heroic chest-up bust from a slight low angle, face in three-quarter view, expressive anime features, face fully visible, centre of the face horizontally centred and about one third from the top, the head including helmet or headgear entirely inside the frame. Atmospheric painted background with Japanese Sengoku castle, clouds, mountains, or seasonal sky fitting the character. Historically grounded 16th-century Japanese clothing, kimono, and samurai armour, not Chinese or modern. Original character design: do not imitate any existing game or film. No text, no letters, no kanji, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-## 第 2 批：主要人物（51 位，待生 42 位）
+## 第 2 批：主要人物（51 位，待生 29 位）
 
 ### 羽柴秀吉（已完成，跳過）
 
@@ -62,7 +62,7 @@ Yodo-dono, noblewoman about 30, proud oval face, melancholy and strong-willed ey
 Hashiba Hideyoshi, small wiry man in his 30s, thin weathered face with big lively eyes, big ears, a clever grin and laugh lines, thin moustache; shaved pate and topknot; bright orange-gold sleeveless campaign coat over simple armour, a gourd-shaped standard behind him. Hand-drawn Japanese anime-style cel-shaded character portrait for an original Sengoku-period Japan strategy game. Crisp dark brown ink contour lines, warm cel-shading with soft gouache and watercolor texture on subtle vintage paper grain, vibrant warm sunlit lighting. Vertical 4:5 composition, single person only, heroic chest-up bust from a slight low angle, face in three-quarter view, expressive anime features, face fully visible, centre of the face horizontally centred and about one third from the top, the head including helmet or headgear entirely inside the frame. Atmospheric painted background with Japanese Sengoku castle, clouds, mountains, or seasonal sky fitting the character. Historically grounded 16th-century Japanese clothing, kimono, and samurai armour, not Chinese or modern. Original character design: do not imitate any existing game or film. No text, no letters, no kanji, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 柴田勝家
+### 柴田勝家（已完成，跳過）
 
 存檔：`柴田勝家.png`
 
@@ -70,7 +70,7 @@ Hashiba Hideyoshi, small wiry man in his 30s, thin weathered face with big livel
 Shibata Katsuie, burly man about 50, scarred square jaw, wild full beard streaked with grey, glaring eyes; helmet with short iron bull horns; dark brown heavy armour; holding a broken water jar. Hand-drawn Japanese anime-style cel-shaded character portrait for an original Sengoku-period Japan strategy game. Crisp dark brown ink contour lines, warm cel-shading with soft gouache and watercolor texture on subtle vintage paper grain, vibrant warm sunlit lighting. Vertical 4:5 composition, single person only, heroic chest-up bust from a slight low angle, face in three-quarter view, expressive anime features, face fully visible, centre of the face horizontally centred and about one third from the top, the head including helmet or headgear entirely inside the frame. Atmospheric painted background with Japanese Sengoku castle, clouds, mountains, or seasonal sky fitting the character. Historically grounded 16th-century Japanese clothing, kimono, and samurai armour, not Chinese or modern. Original character design: do not imitate any existing game or film. No text, no letters, no kanji, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 丹羽長秀
+### 丹羽長秀（已完成，跳過）
 
 存檔：`丹羽長秀.png`
 
@@ -78,7 +78,7 @@ Shibata Katsuie, burly man about 50, scarred square jaw, wild full beard streake
 Niwa Nagahide, dependable man about 40, soft rectangular face, trimmed moustache, gentle steady eyes; shaved pate and topknot; plain ochre formal vest with stiff shoulders, rolled castle plans under one arm. Hand-drawn Japanese anime-style cel-shaded character portrait for an original Sengoku-period Japan strategy game. Crisp dark brown ink contour lines, warm cel-shading with soft gouache and watercolor texture on subtle vintage paper grain, vibrant warm sunlit lighting. Vertical 4:5 composition, single person only, heroic chest-up bust from a slight low angle, face in three-quarter view, expressive anime features, face fully visible, centre of the face horizontally centred and about one third from the top, the head including helmet or headgear entirely inside the frame. Atmospheric painted background with Japanese Sengoku castle, clouds, mountains, or seasonal sky fitting the character. Historically grounded 16th-century Japanese clothing, kimono, and samurai armour, not Chinese or modern. Original character design: do not imitate any existing game or film. No text, no letters, no kanji, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 前田利家
+### 前田利家（已完成，跳過）
 
 存檔：`前田利家.png`
 
@@ -86,7 +86,7 @@ Niwa Nagahide, dependable man about 40, soft rectangular face, trimmed moustache
 Maeda Toshiie, tall handsome man about 30, slim oval face, strong nose, confident eyes, completely clean-shaven with no beard, no moustache and no scars; very tall narrow golden helmet shaped like an upright catfish tail, with no crescent and no horns, the whole helmet visible inside the frame; gold lacquered armour, extremely long red-shafted spear on his shoulder. Hand-drawn Japanese anime-style cel-shaded character portrait for an original Sengoku-period Japan strategy game. Crisp dark brown ink contour lines, warm cel-shading with soft gouache and watercolor texture on subtle vintage paper grain, vibrant warm sunlit lighting. Vertical 4:5 composition, single person only, heroic chest-up bust from a slight low angle, face in three-quarter view, expressive anime features, face fully visible, centre of the face horizontally centred and about one third from the top, the head including helmet or headgear entirely inside the frame. Atmospheric painted background with Japanese Sengoku castle, clouds, mountains, or seasonal sky fitting the character. Historically grounded 16th-century Japanese clothing, kimono, and samurai armour, not Chinese or modern. Original character design: do not imitate any existing game or film. No text, no letters, no kanji, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 瀧川一益
+### 瀧川一益（已完成，跳過）
 
 存檔：`瀧川一益.png`
 
@@ -94,7 +94,7 @@ Maeda Toshiie, tall handsome man about 30, slim oval face, strong nose, confiden
 Takigawa Kazumasu, tanned man about 45, narrow foxlike face, goatee, one eyebrow raised; plain black iron hat; dark green armour, matchlock gun resting on his shoulder, match cord smoking. Hand-drawn Japanese anime-style cel-shaded character portrait for an original Sengoku-period Japan strategy game. Crisp dark brown ink contour lines, warm cel-shading with soft gouache and watercolor texture on subtle vintage paper grain, vibrant warm sunlit lighting. Vertical 4:5 composition, single person only, heroic chest-up bust from a slight low angle, face in three-quarter view, expressive anime features, face fully visible, centre of the face horizontally centred and about one third from the top, the head including helmet or headgear entirely inside the frame. Atmospheric painted background with Japanese Sengoku castle, clouds, mountains, or seasonal sky fitting the character. Historically grounded 16th-century Japanese clothing, kimono, and samurai armour, not Chinese or modern. Original character design: do not imitate any existing game or film. No text, no letters, no kanji, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 德川家康
+### 德川家康（已完成，跳過）
 
 存檔：`德川家康.png`
 
@@ -110,7 +110,7 @@ Tokugawa Ieyasu, round-faced man about 35, full cheeks, small patient watchful e
 Honda Tadakatsu, powerful man about 30, rugged angular face, fearless eyes; black helmet with large deer antlers; black armour with a string of big wooden prayer beads across the chest, a leaf-bladed spear with a tiny dragonfly landing on it. Hand-drawn Japanese anime-style cel-shaded character portrait for an original Sengoku-period Japan strategy game. Crisp dark brown ink contour lines, warm cel-shading with soft gouache and watercolor texture on subtle vintage paper grain, vibrant warm sunlit lighting. Vertical 4:5 composition, single person only, heroic chest-up bust from a slight low angle, face in three-quarter view, expressive anime features, face fully visible, centre of the face horizontally centred and about one third from the top, the head including helmet or headgear entirely inside the frame. Atmospheric painted background with Japanese Sengoku castle, clouds, mountains, or seasonal sky fitting the character. Historically grounded 16th-century Japanese clothing, kimono, and samurai armour, not Chinese or modern. Original character design: do not imitate any existing game or film. No text, no letters, no kanji, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 服部半藏
+### 服部半藏（已完成，跳過）
 
 存檔：`服部半藏.png`
 
@@ -118,7 +118,7 @@ Honda Tadakatsu, powerful man about 30, rugged angular face, fearless eyes; blac
 Hattori Hanzo, man about 35, gaunt face, sharp unreadable eyes, short stubble; charcoal hood around the neck and jaw with the face visible; dark indigo light armour, mountain mist at night. Hand-drawn Japanese anime-style cel-shaded character portrait for an original Sengoku-period Japan strategy game. Crisp dark brown ink contour lines, warm cel-shading with soft gouache and watercolor texture on subtle vintage paper grain, vibrant warm sunlit lighting. Vertical 4:5 composition, single person only, heroic chest-up bust from a slight low angle, face in three-quarter view, expressive anime features, face fully visible, centre of the face horizontally centred and about one third from the top, the head including helmet or headgear entirely inside the frame. Atmospheric painted background with Japanese Sengoku castle, clouds, mountains, or seasonal sky fitting the character. Historically grounded 16th-century Japanese clothing, kimono, and samurai armour, not Chinese or modern. Original character design: do not imitate any existing game or film. No text, no letters, no kanji, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 今川義元
+### 今川義元（已完成，跳過）
 
 存檔：`今川義元.png`
 
@@ -126,7 +126,7 @@ Hattori Hanzo, man about 35, gaunt face, sharp unreadable eyes, short stubble; c
 Imagawa Yoshimoto, refined aristocratic man about 40, plump fair face, high painted eyebrows, slight moustache, languid proud eyes; tall black court cap; purple silk robe over fine armour, ornate long sword. Hand-drawn Japanese anime-style cel-shaded character portrait for an original Sengoku-period Japan strategy game. Crisp dark brown ink contour lines, warm cel-shading with soft gouache and watercolor texture on subtle vintage paper grain, vibrant warm sunlit lighting. Vertical 4:5 composition, single person only, heroic chest-up bust from a slight low angle, face in three-quarter view, expressive anime features, face fully visible, centre of the face horizontally centred and about one third from the top, the head including helmet or headgear entirely inside the frame. Atmospheric painted background with Japanese Sengoku castle, clouds, mountains, or seasonal sky fitting the character. Historically grounded 16th-century Japanese clothing, kimono, and samurai armour, not Chinese or modern. Original character design: do not imitate any existing game or film. No text, no letters, no kanji, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 山縣昌景
+### 山縣昌景（已完成，跳過）
 
 存檔：`山縣昌景.png`
 
@@ -134,7 +134,7 @@ Imagawa Yoshimoto, refined aristocratic man about 40, plump fair face, high pain
 Yamagata Masakage, short fierce man about 45, compact face, harelip scar, bristling moustache, burning eyes; vivid all-red helmet and armour, red banners in dust behind him. Hand-drawn Japanese anime-style cel-shaded character portrait for an original Sengoku-period Japan strategy game. Crisp dark brown ink contour lines, warm cel-shading with soft gouache and watercolor texture on subtle vintage paper grain, vibrant warm sunlit lighting. Vertical 4:5 composition, single person only, heroic chest-up bust from a slight low angle, face in three-quarter view, expressive anime features, face fully visible, centre of the face horizontally centred and about one third from the top, the head including helmet or headgear entirely inside the frame. Atmospheric painted background with Japanese Sengoku castle, clouds, mountains, or seasonal sky fitting the character. Historically grounded 16th-century Japanese clothing, kimono, and samurai armour, not Chinese or modern. Original character design: do not imitate any existing game or film. No text, no letters, no kanji, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 馬場信春
+### 馬場信春（已完成，跳過）
 
 存檔：`馬場信春.png`
 
@@ -142,7 +142,7 @@ Yamagata Masakage, short fierce man about 45, compact face, harelip scar, bristl
 Baba Nobuharu, veteran about 55, calm lined face without a single scar, grey short beard; dark green helmet with a plain gold disc; old well-kept armour, relaxed composed bearing. Hand-drawn Japanese anime-style cel-shaded character portrait for an original Sengoku-period Japan strategy game. Crisp dark brown ink contour lines, warm cel-shading with soft gouache and watercolor texture on subtle vintage paper grain, vibrant warm sunlit lighting. Vertical 4:5 composition, single person only, heroic chest-up bust from a slight low angle, face in three-quarter view, expressive anime features, face fully visible, centre of the face horizontally centred and about one third from the top, the head including helmet or headgear entirely inside the frame. Atmospheric painted background with Japanese Sengoku castle, clouds, mountains, or seasonal sky fitting the character. Historically grounded 16th-century Japanese clothing, kimono, and samurai armour, not Chinese or modern. Original character design: do not imitate any existing game or film. No text, no letters, no kanji, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 高坂昌信
+### 高坂昌信（已完成，跳過）
 
 存檔：`高坂昌信.png`
 
@@ -206,7 +206,7 @@ Takenaka Hanbei, frail young strategist about 25, delicate pale face, gentle kno
 Azai Nagamasa, noble young lord about 25, tall, honest clear eyes, slightly rounded cheeks, clean-shaven; green-laced armour and gold-horned helmet held under his arm, topknot. Hand-drawn Japanese anime-style cel-shaded character portrait for an original Sengoku-period Japan strategy game. Crisp dark brown ink contour lines, warm cel-shading with soft gouache and watercolor texture on subtle vintage paper grain, vibrant warm sunlit lighting. Vertical 4:5 composition, single person only, heroic chest-up bust from a slight low angle, face in three-quarter view, expressive anime features, face fully visible, centre of the face horizontally centred and about one third from the top, the head including helmet or headgear entirely inside the frame. Atmospheric painted background with Japanese Sengoku castle, clouds, mountains, or seasonal sky fitting the character. Historically grounded 16th-century Japanese clothing, kimono, and samurai armour, not Chinese or modern. Original character design: do not imitate any existing game or film. No text, no letters, no kanji, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 明智光秀
+### 明智光秀（已完成，跳過）
 
 存檔：`明智光秀.png`
 
@@ -382,7 +382,7 @@ Shima Sakon, imposing veteran about 45, rugged long face, moustache, deep scar o
 Sen no Rikyu, tall calm old tea master about 65, plain lined face, quiet profound eyes; soft black cap; simple black robe, holding a rough black tea bowl, dim tea room. Hand-drawn Japanese anime-style cel-shaded character portrait for an original Sengoku-period Japan strategy game. Crisp dark brown ink contour lines, warm cel-shading with soft gouache and watercolor texture on subtle vintage paper grain, vibrant warm sunlit lighting. Vertical 4:5 composition, single person only, heroic chest-up bust from a slight low angle, face in three-quarter view, expressive anime features, face fully visible, centre of the face horizontally centred and about one third from the top, the head including helmet or headgear entirely inside the frame. Atmospheric painted background with Japanese Sengoku castle, clouds, mountains, or seasonal sky fitting the character. Historically grounded 16th-century Japanese clothing, kimono, and samurai armour, not Chinese or modern. Original character design: do not imitate any existing game or film. No text, no letters, no kanji, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 石田三成
+### 石田三成（已完成，跳過）
 
 存檔：`石田三成.png`
 
@@ -422,7 +422,7 @@ Ii Naomasa, beautiful but ferocious man about 28, fair face, clean-shaven, burni
 Sanada Masayuki, cunning man about 50, lean tanned face, moustache, mischievous half smile; dark red armour, playing with a go stone, small castle behind. Hand-drawn Japanese anime-style cel-shaded character portrait for an original Sengoku-period Japan strategy game. Crisp dark brown ink contour lines, warm cel-shading with soft gouache and watercolor texture on subtle vintage paper grain, vibrant warm sunlit lighting. Vertical 4:5 composition, single person only, heroic chest-up bust from a slight low angle, face in three-quarter view, expressive anime features, face fully visible, centre of the face horizontally centred and about one third from the top, the head including helmet or headgear entirely inside the frame. Atmospheric painted background with Japanese Sengoku castle, clouds, mountains, or seasonal sky fitting the character. Historically grounded 16th-century Japanese clothing, kimono, and samurai armour, not Chinese or modern. Original character design: do not imitate any existing game or film. No text, no letters, no kanji, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 真田信繁
+### 真田信繁（已完成，跳過）
 
 存檔：`真田信繁.png`
 

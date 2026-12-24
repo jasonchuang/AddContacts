@@ -4,7 +4,7 @@
 
 ## 目標
 
-用 Nano Banana 生成 `prompts.json` 裡 **`batch` 等於 2 而且 `status` 等於 `todo`** 的人，共 42 位（41 位新圖＋重畫前田利家）。
+用 Nano Banana 生成 `prompts.json` 裡 **`batch` 等於 2 而且 `status` 等於 `todo`** 的人，目前還有 29 位（第一次交件的 13 位已經上線）。
 `status` 是 `done` 的已經上線，跳過。`batch` 3 這次不做，除非使用者另外交代。
 
 ## 來源
@@ -33,11 +33,9 @@
 - 背景不要一直是「紫橘色晚霞＋右邊一座城」：第一次交的 13 張大多如此。天色、季節、景物（海、雪山、竹林、寺院、營帳、藍天…）要換著用。
 - 臉型、眼睛、鼻子要照提示詞畫出差別，不要只靠頭盔分辨；沒有鬍子的年輕武將尤其容易撞臉。
 
-特別注意：**前田利家**要乾淨無鬚、無傷疤，戴很高的金色鯰尾形頭盔，不可以像北條氏康。
-
 ## 交件
 
-1. 從 `claude/amazing-faraday-bxjjp0` 開新分支 `art/sengoku-portraits`。
+1. 沿用分支 `art/sengoku-portraits`（沒有的話從 `claude/amazing-faraday-bxjjp0` 開）。
 2. 圖放在 `games/art/sengoku_portraits/inbox/`，每 10 張左右 commit、push 一次。
 3. 全部完成後，在同一個資料夾新增 `REPORT.md`，列出：完成的人、失敗的人、覺得需要人看的圖與原因。
 4. **只新增 `inbox/` 裡的檔案**。不要改其他檔案，不要直接放進遊戲，不要合併到其他分支，也不要開 PR。
