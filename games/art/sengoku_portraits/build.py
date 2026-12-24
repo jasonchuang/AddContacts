@@ -2,13 +2,14 @@
 """由 people.txt 產生 prompts.json 與 prompts.md。改畫風只要改下面的 STYLE，再執行一次。"""
 import collections, json, os
 D = os.path.dirname(os.path.abspath(__file__))
-STYLE = ("Character portrait for an original Sengoku-period Japan strategy game. Painterly semi-realistic digital illustration with crisp ink-like contour lines, "
-         "rich fabric and lacquer texture, dramatic warm key light from the upper left and a cool rim light on the right. "
-         "Vertical 4:5 composition, single person only, chest-up bust, body turned slightly to the left, face in three-quarter view, face fully visible, "
-         "centre of the face horizontally centred and about one third from the top, the head including its headgear entirely inside the frame. "
-         "Simple softly blurred atmospheric background. Historically grounded 16th-century Japanese clothing and armour, not Chinese or modern. "
-         "Original character design: do not imitate any existing game, anime, film or actor. "
-         "No text, no letters, no name plate, no signature, no watermark, no border, no extra people.")
+STYLE = ("Hand-drawn Japanese manga and Studio Ghibli anime cel-shaded character portrait for an original Sengoku-period Japan strategy game. "
+         "Crisp dark brown ink contour lines, warm cel-shading with soft gouache and watercolor texture on subtle vintage paper grain, vibrant warm sunlit lighting. "
+         "Vertical 4:5 composition, single person only, heroic chest-up bust from a slight low angle, face in three-quarter view, expressive anime features, face fully visible, "
+         "centre of the face horizontally centred and about one third from the top, the head including helmet or headgear entirely inside the frame. "
+         "Atmospheric painted background with Japanese Sengoku castle, clouds, mountains, or seasonal sky fitting the character. "
+         "Historically grounded 16th-century Japanese clothing, kimono, and samurai armour, not Chinese or modern. "
+         "Original character design: do not imitate any existing game or film. "
+         "No text, no letters, no kanji, no name plate, no signature, no watermark, no border, no extra people.")
 NOTE = {1: '試畫 6 位，用來決定畫風', 2: '主要人物', 3: '其餘人物'}
 rows = []
 for l in open(os.path.join(D, 'people.txt'), encoding='utf-8'):
