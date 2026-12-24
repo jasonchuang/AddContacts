@@ -1307,6 +1307,7 @@
       { label: `音效：${SND.isMuted() ? '關' : '開'}`, act: () => { SND.toggle(); popWin(); } },
       { label: `音樂：${TK.Music && TK.Music.isOn() ? '開' : '關'}`, act: () => { if (TK.Music) TK.Music.toggle(); popWin(); systemMenu(); } },
       ...(TK.Voice && TK.Voice.available() ? [{ label: `事件語音：${TK.Voice.isOn() ? '開' : '關'}`, act: () => { TK.Voice.toggle(); popWin(); systemMenu(); } }] : []),
+      ...(TK.Voice && TK.Voice.isOn() && TK.Voice.count() > 1 ? [{ label: `換語音：${TK.Voice.name()}`, act: () => { TK.Voice.next(); popWin(); systemMenu(); } }] : []),
       { label: '聲音診斷', hint: '沒有聲音時用', act: soundCheck },
       { label: '回到標題', act: () => confirmWin('回到標題畫面？（每月會自動存檔）', showTitle) },
     ], null, SUB);

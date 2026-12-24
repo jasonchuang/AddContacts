@@ -140,8 +140,11 @@ test('頭像：每位武將都有專屬肖像，且都載入成功', async (b, b
   const imgs = await imagesOk(p, '#layer img.face');
   const src = (n) => decodeURIComponent((imgs.find((x) => x.alt === n) || {}).src || '');
   assert(imgs.length >= 3 && imgs.every((x) => x.ok), '有頭像沒有載入：' + imgs.filter((x) => !x.ok).map((x) => x.alt).join('、'));
-  // 系列肖像（portraits/looks.js）：每位人物都畫成各自的向量肖像
-  for (const n of ['織田信長', '柴田勝家', '羽柴秀吉']) assert(src(n).startsWith('data:image/svg+xml'), `${n}沒有用專屬肖像：${src(n).slice(0, 60)}`);
+  // 有插畫（portraits/<人名>_head.jpg）就用插畫，其餘畫成各自的向量肖像（portraits/looks.js）
+  for (const n of ['織田信長', '柴田勝家', '羽柴秀吉']) {
+    const want = fs.existsSync(path.join(__dirname, '../portraits', `${n}_head.jpg`)) ? `${n}_head.jpg` : 'data:image/svg+xml';
+    assert(src(n).includes(want), `${n}沒有用專屬肖像：${src(n).slice(0, 60)}`);
+  }
   assert(!imgs.some((x) => decodeURIComponent(x.src).includes('_通用')), '還有武將用通用頭像');
   assert(p.portraitRequests.every((s) => s === 200 || s === 304), '頭像下載失敗');
   await shot(p, '03-頭像');
@@ -179,6 +182,43 @@ test('手機版：主畫面與武將詳細畫面沒有超出螢幕寬度', async
   await shot(p, '06-手機列傳');
   o = await p.evaluate(() => [...document.querySelectorAll('.detail *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 2).length);
   assert(!o, `武將畫面有 ${o} 個元素超出寬度`);
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
+test('事件語音：避開機器音與粵語、可換語音並記住、符號不會念出來', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  const r = await p.evaluate(() => {
+    const v = (name, lang, voiceURI) => ({ name, lang, voiceURI: voiceURI || name });
+    const said = [];
+    const list = [v('Eddy (中文（台灣）)', 'zh-TW', 'com.apple.eloquence.zh-TW.Eddy'), v('善怡', 'zh-HK', 'com.apple.voice.compact.zh-HK.Sinji'), v('婷婷', 'zh-CN', 'com.apple.voice.compact.zh-CN.Tingting'), v('美佳', 'zh-TW', 'com.apple.voice.compact.zh-TW.Meijia'), v('Kyoko', 'ja-JP')];
+    window.SpeechSynthesisUtterance = function (t) { this.text = t; }; // 真的朗讀物件不收假語音
+    speechSynthesis.getVoices = () => list;
+    speechSynthesis.speak = (u) => said.push(u.text);
+    const first = TK.Voice.name(), n = TK.Voice.count();
+    TK.Voice.next();
+    const second = TK.Voice.name(), saved = localStorage.getItem('sengoku.voiceName');
+    TK.Voice.speak('……敵在本能寺！（拔刀）', null);
+    TK.Voice.speak('……', null);
+    return { first, n, second, saved, said, mid: TK.Voice.clean('「人間五十年——如夢似幻……」') };
+  });
+  assert(r.first === '美佳', '沒有優先選台灣自然語音：' + r.first);
+  assert(r.n === 4, '中文語音數量不對：' + r.n);
+  assert(r.second === '婷婷' && /Tingting/.test(r.saved), '換語音沒有生效或沒記住：' + JSON.stringify(r));
+  assert(r.said.length === 2 && r.said[1] === '敵在本能寺！', '念出來的文字不對：' + JSON.stringify(r.said));
+  assert(r.mid === '人間五十年，如夢似幻', '符號沒有轉成停頓：' + r.mid);
+  // 系統選單：按「換語音」會換下一個
+  await newGame(p, '織田');
+  for (const [w, h, n] of [[1280, 800, '20-換語音-桌機'], [390, 844, '20-換語音-手機']]) {
+    await p.setViewportSize({ width: w, height: h });
+    await p.click('.btn-sys, #btn-sys, #cmd-win li:has-text("系統")');
+    const before = await p.innerText('#layer li:has-text("換語音")');
+    await p.click('#layer li:has-text("換語音")');
+    assert(await p.innerText('#layer li:has-text("換語音")') !== before, '按了換語音沒有換');
+    await shot(p, n);
+    await p.keyboard.press('Escape');
+    await p.waitForTimeout(300);
+  }
   assert(!p.errors.length, p.errors.join('\n'));
   await ctx.close();
 });
