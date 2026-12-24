@@ -5899,7 +5899,7 @@ function svg(g, color, mode, t) {
     const cloth = t.band || bronze;
     const ink = '#251c22', gold = 'url(#gold)', skin = 'url(#skin)', metal = 'url(#metal)', silk = 'url(#silk)';
     const [hair,glint] = ({white:['#aba5a0','#fff8db'],grey:['#49454a','#c8c4b7'],red:['#612716','#c76c39'],brown:['#37201e','#895345']})[t.hair] || ['#1e1c25','#545365'];
-    const [hi,mid,low] = ({fair:['#ffedcb','#edb48d','#9c5647'],tan:['#ffd49a','#d78b56','#803a2d'],dark:['#edbc82','#bd7143','#672e2c']})[t.skin] || ['#ffe2b2','#e7a473','#914838'];
+    const [hi,mid,low] = ({fair:['#ffe9cc','#f3c5a0','#b5745c'],tan:['#ffdcb0','#e6ab7b','#a4644a'],dark:['#efc698','#cd9063','#8a5040']})[t.skin] || ['#ffe0b8','#ebb285','#a9684d'];
     const [sky,fog,ridge] = pick([['#356476','#f6d59d','#384e54'],['#a65538','#ffdf9d','#684235'],['#465464','#f3c886','#324450'],['#58786c','#ffdea5','#394f4e'],['#793e31','#edb774','#50303b']]);
     const flip = roll(2), tilt = t.tilt ?? roll(15) - 7;
     const w = ((broad ? 108 : young ? 91 : 97) + roll(9)) / 100;
@@ -5918,7 +5918,7 @@ function svg(g, color, mode, t) {
     };
     add('<defs>');
     grad('sky',[sky,fog,'#faf1cb'],0);
-    grad('skin',[mid,hi,mid,low],'1','.45');
+    grad('skin',[hi,hi,mid],'1','.45');
     grad('gold',['#935322','#fff0a8','#cc8133','#ffe293','#89421f']);
     grad('silk',[bronze,'#191821',bronze,'#171621']);
     grad('metal',['#171825','#617176','#293541','#161823','#555564']);
@@ -6015,8 +6015,8 @@ function svg(g, color, mode, t) {
       path('M202 185Q250 130 203 76Q111 17 73 83Q52 123 85 162Z',hair,ink,3);
       path(face,skin,ink,3);
       // 額骨、眉弓與顴骨的明暗分面。
-      path('M76 123L92 90L181 83L200 121L172 104L139 100L120 108L97 104Z',low,'none',0,.53);
-      path(`M188 111L204 147L188 ${jaw}L155 215L125 228L103 218L124 218L148 207L154 189L143 170L172 155L180 142Z`,low,'none',0,lady?.25:.55);
+      path('M76 123L92 90L181 83L200 121L172 104L139 100L120 108L97 104Z',low,'none',0,.2);
+      path(`M188 111L204 147L188 ${jaw}L155 215L125 228L103 218L124 218L148 207L154 189L143 170L172 155L180 142Z`,low,'none',0,lady?.14:.24);
       path('M134 159Q150 163 170 151L151 173ZM82 153L103 160L87 166Z',hi,'none',0,.54);
       path('M85 116L99 105L117 109L138 102L162 106L119 116Z',hi,'none',0,.58);
       path('M190 157C207 120 227 143 209 170Q201 188 186 184',mid,ink,2.6);
@@ -6025,39 +6025,39 @@ function svg(g, color, mode, t) {
       path('M178 95L209 96L215 139Q192 135 182 175L179 135L171 124Z',hair);
       path('M178 108L189 145L194 134L191 148L181 163Z',glint);
       const stern = t.eyes === 'fierce', sly = t.eyes === 'sly';
-      const slant = (stern ? -14 : sly ? -6 : 2) + roll(9) - 4;
-      const open = lady ? 14 : (young ? 11 : old || sly ? 6 : 8) + roll(4);
+      const slant = (stern ? -3 : sly ? -1 : 4) + (roll(9) - 4) * .6; // 平常人的眉眼平視；猛將也只微微上揚
+      const open = lady ? 14 : (young ? 12 : old || sly ? 8 : 9) + roll(4);
       const gaze = roll(6)-4, spacing = roll(6)-2;
       function eye(far) {
         const thick = t.eyebrow || (broad ? 9 : young ? 5 : 6)+roll(4);
         const dy = far ? 143 : 142;
         group(`translate(${far?98-spacing:154+spacing} ${dy}) scale(${far?-.76:1} 1) rotate(${slant})`, () => {
-          path('M-22 -14L10 -19L26 -13L12 -10L-16 0Z',low,'none',0,.64);
+          path('M-20 -9Q2 -18 22 -8Q4 -12 -17 -2Z',low,'none',0,.28);
           path(`M-20 2Q-7 -${open} 18 -3Q7 ${open} -20 2Z`,'#fff2dc','#4c2828',1.4);
           const iris = (far ? -gaze : gaze);
           dot(iris,-.7,open*.48,ink);dot(iris,-.3,open*.36,t.eyeColor || '#794630');dot(iris,-1,open*.26,'#20191a');
           dot(iris+(far?2:-2),-2,1.45,'#fff7d8');
           path(`M-20 2Q-6 -${open+4} 23 -6L15 -1Q4 -${open} -17 3Z`,ink);
           line(`M-17 -4Q-5 -${open+1} 13 -10M-9 8Q5 10 15 4`,'#713733',1.4,.72);
-          path(lady ? 'M-22 -16Q5 -32 21 -18Q5 -25 -16 -13Z' : `M-24 -10Q-12 -10 5 -${thick+12}L24 -${thick+9}L14 -${thick+6}L23 -11Q8 -16 -13 -6L-22 -6Z`,hair,ink,1);
-          line(`M-18 -10L7 -${thick+10}L17 -${thick+9}`,glint,1.6);
+          path(lady ? 'M-22 -16Q5 -32 21 -18Q5 -25 -16 -13Z' : `M-23 -${14+thick*.35}Q-4 -${19+thick*.8} 13 -${18+thick*.5}Q21 -17 26 -12Q12 -${17-thick*.15} -4 -${16-thick*.2}Q-14 -15 -22 -11Z`,hair,ink,1);
+          line(`M-17 -${14+thick*.3}Q-2 -${17+thick*.7} 12 -${17+thick*.4}`,glint,1.1,.6);
           if(old)line('M14 1L24 4M13 4L22 9M-12 11Q1 16 12 9','#783f34',1.3);
         });
       }
       eye(true);eye(false);
       // 鼻樑稍偏向遠側，保留近側臉頰的光。
       const nose = lady ? 111 : 103 + roll(8) - (broad?5:0);
-      path(`M115 132L123 147L${nose} 171L117 176L130 166L135 174L116 181L${nose-3} 174L112 150Z`,low,'none',0,.8);
-      line(`M116 145Q115 155 ${nose-2} 171L${nose+4} 176M125 177Q130 172 135 175`,'#64302a',2.1);
+      path(`M115 132L123 147L${nose} 171L117 176L130 166L135 174L116 181L${nose-3} 174L112 150Z`,low,'none',0,.42);
+      line(`M116 145Q115 155 ${nose-2} 171L${nose+4} 176M125 177Q130 172 135 175`,'#8a4c3c',1.8);
       path(`M123 145L${nose+5} 171L119 173L125 165Z`,hi);
-      path('M100 194Q115 185 124 190L148 189L125 201L111 201Z',lady?'#af3439':'#b9614c');
-      const smile = lady || sly ? 186 : stern ? 195 : 188+roll(6);
+      path('M100 194Q115 185 124 190L148 189L125 201L111 201Z',lady?'#af3439':'#cf9076');
+      const smile = lady || sly ? 186 : stern ? 191 : 187+roll(4);
       line(`M99 195Q110 192 120 193Q134 193 147 ${smile}`,'#572426',2.6);
       line('M111 197L124 198',hi,1.6);
       path('M109 203L135 201L117 207Z',low);
-      if(!young)line('M141 171Q153 178 156 193M102 177L96 188M127 134L129 121','#813830',1.35,.68);
-      if(old)line('M93 112Q109 115 132 110L156 109M99 117L119 118M166 178L156 204M95 178L99 169M139 175L151 193',low,1.4);
-      if(stern)line('M121 132L117 122M132 132L139 121',low,2);
+      if(!young)line('M145 174Q153 180 154 190M100 178L97 186','#a4624c',1.1,.4);
+      if(old)line('M93 112Q109 115 132 110L156 109M99 117L119 118M166 178L156 204M95 178L99 169M139 175L151 193',low,1.2,.6);
+      if(stern)line('M122 131L120 125',low,1.3,.5);
       if (t.patch){line('M70 112L206 150',ink,4);path('M134 128Q156 120 176 134Q176 158 154 162Q134 156 134 128Z',ink,ink,2);}
       if (n==='毛澤東')dot(135,211,2.5,'#562c20');
       if (uniform || suit) {
