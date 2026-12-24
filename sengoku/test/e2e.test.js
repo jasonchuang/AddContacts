@@ -186,30 +186,32 @@ test('手機版：主畫面與武將詳細畫面沒有超出螢幕寬度', async
   await ctx.close();
 });
 
-test('事件語音：預設和三國選同一個聲音，音高依年齡變化，可換語音並記住', async (b, base) => {
+test('事件語音：預設和三國選同一個聲音，不依人物變聲，可換語音並記住', async (b, base) => {
   const { ctx, p } = await open(b, base);
-  // 三國的 voice.js 放在發行分支；這裡把規則寫成期望值：清單中第一個 zh-TW，老 0.75／年輕 1.15／猛將再低 0.1
+  // 三國的 voice.js 放在發行分支；這裡把規則寫成期望值：清單中第一個 zh-TW，音高與語速和三國旁白相同
   const r = await p.evaluate(() => {
     const v = (name, lang) => ({ name, lang, voiceURI: name });
     const list = [v('Kyoko', 'ja-JP'), v('善怡', 'zh-HK'), v('婷婷', 'zh-CN'), v('美佳', 'zh-TW'), v('雅婷', 'zh-TW')];
     window.said = [];
     window.SpeechSynthesisUtterance = function (t) { this.text = t; }; // 真的朗讀物件不收假語音
     speechSynthesis.getVoices = () => list;
-    speechSynthesis.speak = (u) => window.said.push({ text: u.text, pitch: u.pitch, voice: u.voice && u.voice.name });
-    const at = (name, year) => { const sc = TK.SCENARIOS.filter((s) => s.year <= year).pop(); return TK.Voice.tone(sc.generals.find((g) => g.name === name), year).pitch.toFixed(2); };
+    speechSynthesis.speak = (u) => window.said.push({ text: u.text, pitch: u.pitch, rate: u.rate, voice: u.voice && u.voice.name });
     const first = TK.Voice.name(), n = TK.Voice.count();
-    TK.Voice.speak('敵在本能寺！（拔刀）', null, 1582);
+    TK.Voice.speak('敵在本能寺！（拔刀）');
     const said = window.said.slice();
     TK.Voice.next();
-    return { first, n, said, second: TK.Voice.name(), saved: localStorage.getItem('sengoku.voicePick'),
-      pitch: { 家康1560: at('德川家康', 1560), 家康1600: at('德川家康', 1600), 元就1560: at('毛利元就', 1560), 信長1570: at('織田信長', 1570), 忠勝1582: at('本多忠勝', 1582) } };
+    return { first, n, said, second: TK.Voice.name(), saved: localStorage.getItem('sengoku.voicePick') };
   });
   assert(r.first === '美佳' && r.n === 4, '預設的聲音和三國不同：' + JSON.stringify(r));
   assert(r.said.length === 1 && r.said[0].text === '敵在本能寺！' && r.said[0].voice === '美佳', '朗讀內容不對：' + JSON.stringify(r.said));
   assert(r.second === '雅婷' && r.saved === '雅婷', '換語音沒有生效或沒記住：' + JSON.stringify(r));
-  assert(JSON.stringify(r.pitch) === JSON.stringify({ 家康1560: '1.15', 家康1600: '0.75', 元就1560: '0.75', 信長1570: '1.00', 忠勝1582: '0.90' }), '音高不對：' + JSON.stringify(r.pitch));
+  // 實際演出事件：旁白與每個人物的聲音、音高、語速都一樣
+  await p.evaluate(() => { window.said = []; });
+  await ui.setup(p, '織田', '歷史劇本');
+  for (let i = 0; i < 60 && !(await p.$('#cmd-win li:has-text("開墾"):not(.off)') && !(await p.$('.scene'))); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(200); }
+  const kinds = await p.evaluate(() => [window.said.length, [...new Set(window.said.map((x) => `${x.voice}/${x.pitch}/${x.rate}`))]]);
+  assert(kinds[0] >= 1 && kinds[1].length === 1 && kinds[1][0] === '雅婷/1/0.95', '事件台詞的聲音不一致：' + JSON.stringify(kinds));
   // 系統選單：按「換語音」會換下一個
-  await newGame(p, '織田');
   for (const [w, h, n] of [[1280, 800, '20-換語音-桌機'], [390, 844, '20-換語音-手機']]) {
     await p.setViewportSize({ width: w, height: h });
     await p.click('.btn-sys, #btn-sys, #cmd-win li:has-text("系統")');
