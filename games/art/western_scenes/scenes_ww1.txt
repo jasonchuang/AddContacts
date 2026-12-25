@@ -1,0 +1,18 @@
+# 場景檔名|用在哪些事件|畫面
+mobilize|八月動員、各國參戰|a grand European railway station in August 1914 seen from the platform end, long steam trains with open carriage doors, flower petals and forgotten hats on the ground, warm evening light through the glass roof
+staff|各國參謀部|a dim military headquarters room of the 1910s, huge table covered with blank unlabelled maps and coloured pins, brass lamps, field telephones, tall windows at dusk
+eastfront|東線各戰役|endless snowy plain and birch woods of the Eastern Front, a lone field telegraph line, abandoned supply sledges, pale winter sun
+marne|馬恩河|1914 French country road along a calm river at dawn, a long line of old Paris taxi cars with headlamps glowing, haystacks and poplars
+naval|海戰、達達尼爾|a line of grey 1910s battleships steaming through heavy North Sea swell, thick black coal smoke, stormy horizon
+christmas|聖誕節停火|snow-covered no man's land on Christmas Eve 1914, small candle-lit fir trees standing on both trench parapets, starry quiet night
+trench|戰壕、毒氣、兵變|muddy Western Front trench with duckboards and sandbags, barbed wire and shattered tree trunks beyond, grey rain clouds
+alps|義大利戰線|steep rocky Alpine peaks above a turquoise river valley, tiny mountain artillery position and cable hoist, cold clear light
+palace|宮廷、內閣、和約|an ornate European state room around 1916, long table with green cloth, empty gilded chairs, half-drawn curtains, a single chandelier
+verdun|凡爾登|a ruined concrete fortress on a cratered hill at dusk, no trees left standing, red glow on the horizon, drifting smoke
+somme|索姆河|wide chalky battlefield in July haze, lines of white chalk trenches, poppies in the foreground grass, distant shell bursts
+tank|坦克登場|early rhomboid tanks of 1916 crawling out of thick morning fog across cratered mud and flattened barbed wire
+uboat|潛艇戰|a 1917 submarine surfaced on a dark Atlantic at night, distant merchant ship silhouette under moonlit clouds
+revolution|俄國革命|a wide snowy Petrograd street at winter dusk in 1917, tram lines, distant crowd silhouettes with lanterns, great palace facade, no banners
+usa|美國參戰|busy French harbour in 1917, huge troop transport ships with dazzle camouflage alongside the pier, crates and cranes, bright morning
+storm|皇帝會戰|dense dawn mist over a broken trench line in spring 1918, faint orange flashes of a thousand guns behind the fog
+air|紅男爵|open sky above patchwork fields and a winding river, a bright red triplane turning in the distance among white clouds

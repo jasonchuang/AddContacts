@@ -1,0 +1,124 @@
+{
+ "aspect_ratio": "3:2",
+ "scenes": [
+  {
+   "status": "todo",
+   "game": "ww1",
+   "file": "ww1/mobilize.png",
+   "use": "八月動員、各國參戰",
+   "prompt": "A grand European railway station in August 1914 seen from the platform end, long steam trains with open carriage doors, flower petals and forgotten hats on the ground, warm evening light through the glass roof. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate European setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "ww1",
+   "file": "ww1/staff.png",
+   "use": "各國參謀部",
+   "prompt": "A dim military headquarters room of the 1910s, huge table covered with blank unlabelled maps and coloured pins, brass lamps, field telephones, tall windows at dusk. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate European setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "ww1",
+   "file": "ww1/eastfront.png",
+   "use": "東線各戰役",
+   "prompt": "Endless snowy plain and birch woods of the Eastern Front, a lone field telegraph line, abandoned supply sledges, pale winter sun. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate European setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "ww1",
+   "file": "ww1/marne.png",
+   "use": "馬恩河",
+   "prompt": "1914 French country road along a calm river at dawn, a long line of old Paris taxi cars with headlamps glowing, haystacks and poplars. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate European setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "ww1",
+   "file": "ww1/naval.png",
+   "use": "海戰、達達尼爾",
+   "prompt": "A line of grey 1910s battleships steaming through heavy North Sea swell, thick black coal smoke, stormy horizon. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate European setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "ww1",
+   "file": "ww1/christmas.png",
+   "use": "聖誕節停火",
+   "prompt": "Snow-covered no man's land on Christmas Eve 1914, small candle-lit fir trees standing on both trench parapets, starry quiet night. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate European setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "ww1",
+   "file": "ww1/trench.png",
+   "use": "戰壕、毒氣、兵變",
+   "prompt": "Muddy Western Front trench with duckboards and sandbags, barbed wire and shattered tree trunks beyond, grey rain clouds. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate European setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "ww1",
+   "file": "ww1/alps.png",
+   "use": "義大利戰線",
+   "prompt": "Steep rocky Alpine peaks above a turquoise river valley, tiny mountain artillery position and cable hoist, cold clear light. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate European setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "ww1",
+   "file": "ww1/palace.png",
+   "use": "宮廷、內閣、和約",
+   "prompt": "An ornate European state room around 1916, long table with green cloth, empty gilded chairs, half-drawn curtains, a single chandelier. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate European setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "ww1",
+   "file": "ww1/verdun.png",
+   "use": "凡爾登",
+   "prompt": "A ruined concrete fortress on a cratered hill at dusk, no trees left standing, red glow on the horizon, drifting smoke. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate European setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "ww1",
+   "file": "ww1/somme.png",
+   "use": "索姆河",
+   "prompt": "Wide chalky battlefield in July haze, lines of white chalk trenches, poppies in the foreground grass, distant shell bursts. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate European setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "ww1",
+   "file": "ww1/tank.png",
+   "use": "坦克登場",
+   "prompt": "Early rhomboid tanks of 1916 crawling out of thick morning fog across cratered mud and flattened barbed wire. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate European setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "ww1",
+   "file": "ww1/uboat.png",
+   "use": "潛艇戰",
+   "prompt": "A 1917 submarine surfaced on a dark Atlantic at night, distant merchant ship silhouette under moonlit clouds. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate European setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "ww1",
+   "file": "ww1/revolution.png",
+   "use": "俄國革命",
+   "prompt": "A wide snowy Petrograd street at winter dusk in 1917, tram lines, distant crowd silhouettes with lanterns, great palace facade, no banners. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate European setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "ww1",
+   "file": "ww1/usa.png",
+   "use": "美國參戰",
+   "prompt": "Busy French harbour in 1917, huge troop transport ships with dazzle camouflage alongside the pier, crates and cranes, bright morning. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate European setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "ww1",
+   "file": "ww1/storm.png",
+   "use": "皇帝會戰",
+   "prompt": "Dense dawn mist over a broken trench line in spring 1918, faint orange flashes of a thousand guns behind the fog. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate European setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "ww1",
+   "file": "ww1/air.png",
+   "use": "紅男爵",
+   "prompt": "Open sky above patchwork fields and a winding river, a bright red triplane turning in the distance among white clouds. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate European setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  }
+ ]
+}

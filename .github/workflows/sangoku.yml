@@ -2,9 +2,9 @@
 name: sangoku
 on:
   push:
-    paths: ['sangoku/**', 'docs/**', 'games/**', 'duel3d/**', '.github/workflows/sangoku.yml']
+    paths: ['sangoku/**', 'docs/**', 'games/**', 'duel3d/**', 'europe/**', '.github/workflows/sangoku.yml']
   pull_request:
-    paths: ['sangoku/**', 'docs/**', 'games/**', 'duel3d/**', '.github/workflows/sangoku.yml']
+    paths: ['sangoku/**', 'docs/**', 'games/**', 'duel3d/**', 'europe/**', '.github/workflows/sangoku.yml']
   workflow_dispatch:
 
 jobs:
@@ -48,4 +48,36 @@ jobs:
           path: |
             sangoku/test/e2e-shots/
             duel3d/test/shots/
+          if-no-files-found: ignore
+
+  europe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [ww1]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 單元測試與電腦代打
+        run: |
+          node europe/test/engine.test.js ${{ matrix.game }}
+          node europe/tools/playtest.js ${{ matrix.game }} all 1
+      - name: 打包
+        run: node europe/build.js ${{ matrix.game }}
+      - name: 安裝 Playwright（Chromium）
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 畫面測試（桌機與手機）
+        run: node europe/test/e2e.test.js ${{ matrix.game }}
+      - name: 上傳截圖
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-shots-${{ matrix.game }}
+          path: europe/test/e2e-shots/
           if-no-files-found: ignore

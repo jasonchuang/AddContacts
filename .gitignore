@@ -7,3 +7,5 @@ out
 sangoku/test/e2e-shots/
 sangoku/art/review/
 node_modules/
+europe/test/e2e-shots/
+europe/*/dist/

@@ -1,0 +1,124 @@
+// 歐洲三款的畫面（E2E）測試：用 Chromium 實際打開打包好的網頁，模擬玩家操作（桌機與手機）。
+// 執行：node europe/test/e2e.test.js <ww1|ww2|napoleon> [網址路徑，預設預覽版]；SHARD=1/3 分組、ONLY=名稱片段。截圖在 europe/test/e2e-shots/（不進版控）
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path');
+const { chromium, devices } = require('playwright');
+const game = process.argv[2] || 'ww1', repo = path.join(__dirname, '../..'), PAGE = process.argv[3] || `/docs/${game}/preview/`;
+const TK = require('../tools/load.js').load(game);
+const SHOTS = path.join(__dirname, 'e2e-shots');
+fs.mkdirSync(SHOTS, { recursive: true });
+const TYPES = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.m4a': 'audio/mp4', '.woff2': 'font/woff2' };
+const serve = () => new Promise((ok) => { const srv = http.createServer((q, r) => {
+  let f = path.join(repo, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (f.endsWith('/')) f += 'index.html';
+  if (!f.startsWith(repo) || !fs.existsSync(f)) { r.writeHead(404); r.end(); return; }
+  r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+}); srv.listen(0, () => ok(srv)); });
+const assert = (c, m) => { if (!c) throw new Error(m); };
+const shot = (p, n) => p.screenshot({ path: path.join(SHOTS, `${game}-${n}.png`) });
+const state = (p) => p.evaluate(() => JSON.parse(JSON.stringify(TK.UI.state())));
+async function open(browser, base, mobile) {
+  const ctx = await browser.newContext(mobile ? { ...devices['iPhone 13'], viewport: { width: 390, height: 664 } } : { viewport: { width: 1280, height: 800 } }), p = await ctx.newPage();
+  p.errors = [];
+  p.on('pageerror', (e) => p.errors.push(e.message));
+  p.on('response', (r) => { if (r.status() >= 400) p.errors.push(`${r.status()} ${r.url()}`); });
+  await p.goto(base + PAGE); await p.waitForSelector('.title-menu li');
+  return p;
+}
+const ready = async (p) => !(await p.$('.scene, .choice, .battle')) && !!(await p.$('#status .endturn:not([disabled])'));
+// 略過事件、戰報與抉擇（選第一項），直到可以下指令；遇到結局就停
+async function settle(p) {
+  for (let i = 0; i < 200; i++) {
+    if (await p.$('.over-text') || await ready(p)) return;
+    const c = await p.$('.choice li'); if (c) await c.click().catch(() => {}); else await p.keyboard.press('Escape');
+    await p.waitForTimeout(120);
+  }
+  throw new Error('一直回不到可以下指令的狀態');
+}
+async function newGame(p, o = {}) {
+  await p.click('.title-menu li:has-text("新遊戲")');
+  await p.click(`.scard >> nth=${o.scenario || 0}`);
+  await p.click(`.fcard:has-text("${o.nation}")`);
+  if (o.mode) await p.click(`.seg button:has-text("${o.mode}")`);
+  await p.click('.setup-win .start'); await p.waitForTimeout(1600);
+  if (!o.keep) await settle(p);
+}
+async function endMonth(p) { const m = (await state(p)).month; await p.click('#status .endturn'); await p.waitForFunction((x) => TK.UI.state().month !== x || TK.UI.state().over, m); await settle(p); }
+const cmd = (p, name) => p.click(`#cmd-win li:has-text("${name}")`);
+const row = (p, n) => p.click(`#layer .win:last-child table tr:has(td) >> nth=${n || 0}`);
+// 選一座城（直接用遊戲提供的測試入口，不依賴地圖座標）
+const pickCity = (p, id) => p.evaluate((x) => TK.UI.select(x), id);
+
+const SC = TK.SCENARIOS, main = SC[0].factions.find((f) => f.side && f.major), tests = [];
+const only = (process.env.ONLY || '').split(',').filter(Boolean), [shard, shards] = (process.env.SHARD || '1/1').split('/').map(Number);
+let order = 0;
+const test = (name, fn) => { if ((!only.length || only.some((k) => name.includes(k))) && order++ % shards === shard - 1) tests.push([name, fn]); };
+
+for (const mobile of [false, true]) {
+  const who = mobile ? '手機' : '桌機';
+  test(`${who}：從標題開局，事件演出後可以下指令`, async (b, base) => {
+    const p = await open(b, base, mobile); await shot(p, who + '-標題');
+    await newGame(p, { nation: main.name, keep: true });
+    assert(await p.$('.scene'), '開局沒有演出事件'); await p.waitForTimeout(1200); await shot(p, who + '-事件');
+    await settle(p); await shot(p, who + '-主畫面');
+    const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert(over <= 0, `橫向超出 ${over}px`);
+    assert(await p.$$eval('#city-win img.face', (a) => a.length > 0 && a.every((i) => i.complete && i.naturalWidth)), '將領頭像沒有顯示');
+    return p;
+  });
+  test(`${who}：內政、任命、徵兵、移動都能完成`, async (b, base) => {
+    const p = await open(b, base, mobile); await newGame(p, { nation: main.name, mode: '自由模式' });
+    const s0 = await state(p), cap = Object.values(s0.generals).filter((g) => g.faction === main.id && g.status === 'active').reduce((m, g) => ((m[g.city] = (m[g.city] || 0) + 1), m), {}), id = Object.keys(cap).sort((a, c) => cap[c] - cap[a])[0];
+    await pickCity(p, id);
+    await cmd(p, '工業'); await row(p); assert((await state(p)).cities[id].commerce > s0.cities[id].commerce, '工業沒有上升');
+    await cmd(p, '任命'); await p.click('#layer li:has-text("總督")'); await row(p); assert((await state(p)).cities[id].governor, '總督沒有任命');
+    await cmd(p, '徵兵'); await row(p); await p.click('#layer li:has-text("步兵") >> nth=0'); if (mobile) await p.click('#layer .btns >> text=決定'); else await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+    assert((await state(p)).cities[id].troops > s0.cities[id].troops, '兵力沒有增加');
+    await cmd(p, '情報'); await p.click('#layer li:has-text("各國一覽")'); await p.waitForTimeout(150); await shot(p, who + '-各國');
+    return p;
+  });
+  test(`${who}：進攻並手動指揮一場戰鬥`, async (b, base) => {
+    const p = await open(b, base, mobile); await newGame(p, { nation: main.name, mode: '自由模式' });
+    const from = await p.evaluate(() => { const S = TK.UI.state(), E = TK.Engine; const c = E.citiesOf(S, S.player).find((x) => E.officers(S, x.id).length && Object.entries(E.reach(S, x.id)).some(([t, v]) => !E.isSea(S, v, t))); c.troops = 90000; c.food = 99999; E.mixOf(c); return c.id; });
+    await pickCity(p, from); await cmd(p, '進攻'); await p.waitForTimeout(150); await shot(p, who + '-選目標');
+    const land = await p.evaluate(() => [...document.querySelectorAll('#layer table tr')].filter((r) => r.querySelector('td')).findIndex((r) => !r.textContent.includes('登陸')));
+    await row(p, land); await p.click('#layer button:has-text("決定（已選") >> nth=-1'); await p.waitForTimeout(200); await shot(p, who + '-派兵');
+    await p.click('#layer button:has-text("決定") >> nth=-1');
+    await p.waitForSelector('.orders:not(.hidden) .obtn', { timeout: 15000 }); await shot(p, who + '-下令');
+    await p.click('.obtn.o-assault'); await p.waitForTimeout(1800); await shot(p, who + '-戰鬥');
+    await p.click('.battle'); await p.waitForSelector('.stamp:not(.hidden)'); await p.waitForTimeout(400); await p.keyboard.press('Escape'); await settle(p);
+    return p;
+  });
+}
+SC.forEach((sc, i) => test(`劇本「${sc.title}」：換月三次不出錯`, async (b, base) => {
+  const p = await open(b, base); await newGame(p, { scenario: i, nation: sc.factions.filter((f) => f.side && f.major).pop().name });
+  for (let k = 0; k < 3 && !(await p.$('.over-text')); k++) await endMonth(p);
+  await shot(p, `劇本${sc.id}`); return p;
+}));
+test('外交：援助中立國', async (b, base) => {
+  const i = SC.findIndex((s) => s.factions.some((f) => !f.side)); if (i < 0) return null;
+  const p = await open(b, base); await newGame(p, { scenario: i, nation: SC[i].factions.find((f) => f.side && f.major).name, mode: '自由模式' });
+  await cmd(p, '外交'); await p.waitForTimeout(150); await shot(p, '外交'); await row(p); await p.click('#layer li:has-text("援助")'); await row(p);
+  await p.click('#layer button:has-text("決定") >> nth=-1'); await p.waitForTimeout(200);
+  assert(Object.keys((await state(p)).relations).length > 0, '友好度沒有變化'); return p;
+});
+test('結局：主要敵國全部退出就顯示勝利；讀檔可以接續', async (b, base) => {
+  const p = await open(b, base); await newGame(p, { nation: main.name, mode: '自由模式' }); await endMonth(p);
+  const before = await state(p); await p.reload(); await p.waitForSelector('.title-menu li'); await p.click('.title-menu li:has-text("繼續遊戲")'); await p.waitForTimeout(300);
+  const after = await state(p); assert(before.year === after.year && before.month === after.month, '自動存檔沒有接上');
+  await p.evaluate(() => { const S = TK.UI.state(), E = TK.Engine; for (const f of Object.values(S.factions)) if (f.major && E.enemies(S, f.id, S.player)) E.leaveWar(S, f.id); });
+  await p.click('#status .endturn'); await p.waitForTimeout(300);
+  for (let i = 0; i < 60 && !(await p.$('.over-text')); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(150); }
+  assert(/勝利/.test(await p.textContent('#layer')), '沒有顯示勝利'); await shot(p, '勝利'); return p;
+});
+
+(async () => {
+  const srv = await serve(), base = `http://localhost:${srv.address().port}`, browser = await chromium.launch();
+  let failed = 0;
+  for (const [name, fn] of tests) {
+    const t = Date.now(); let p;
+    try { p = await fn(browser, base); if (p) assert(!p.errors.length, '網頁錯誤：' + p.errors.slice(0, 3).join('｜')); console.log(`  ✓ ${name}（${((Date.now() - t) / 1000).toFixed(0)} 秒）`); }
+    catch (e) { failed++; console.log(`  ✗ ${name}\n    ${e.message.split('\n').slice(0, 4).join(' ')}`); const pages = browser.contexts().flatMap((c) => c.pages()); if (pages.length) await pages[pages.length - 1].screenshot({ path: path.join(SHOTS, `${game}-失敗-${name.replace(/[^\p{L}\d]+/gu, '')}.png`) }).catch(() => {}); }
+    for (const c of browser.contexts()) await c.close();
+  }
+  console.log(failed ? `${failed}／${tests.length} 項失敗` : `畫面測試全部通過（${tests.length} 項）`);
+  await browser.close(); srv.close(); process.exitCode = failed ? 1 : 0;
+})();

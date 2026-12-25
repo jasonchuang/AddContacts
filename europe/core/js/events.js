@@ -1,0 +1,111 @@
+/* 歷史事件（歐洲三款共用）：依條件觸發，執行效果並以對話演出；劇本專屬事件在各款的 events.js。
+ * 自由模式只會發生非歷史事件（歉收、豐收）。 */
+(function (TK) {
+  'use strict';
+  const E = () => TK.Engine;
+  const COMMON = [
+    { id: 'badharvest', title: '歉收', historical: false, repeat: true, cooldown: 24, cond: { month: 6, chance: 0.1 }, effects: [{ do: 'harvest_mult', mult: 0.6 }],
+      lines: [['', '春寒與連綿的雨水毀了各地的麥田，今年的收成恐怕只有往年的六成。']] },
+    { id: 'goodharvest', title: '豐收', historical: false, repeat: true, cooldown: 24, cond: { month: 6, chance: 0.1 }, effects: [{ do: 'harvest_mult', mult: 1.4 }],
+      lines: [['', '天氣和暖，各地麥穗飽滿，今年可望豐收。']] },
+  ];
+  const at = (a) => E().ym(...a);
+  const fighting = (s, id) => E().active(s.factions[id]);
+
+  function check(s, c) {
+    const now = E().ymOf(s), done = s.events_done, flags = s.flags || {};
+    if (c.from && now < at(c.from)) return false;
+    if (c.until && now > at(c.until)) return false;
+    if (c.month && s.month !== c.month) return false;
+    if ((c.fighting || []).some((f) => !fighting(s, f))) return false;            // 這些國家都在參戰
+    if ((c.neutral || []).some((f) => !TK.Diplomacy.neutral(s.factions[f]))) return false; // 這些國家還是中立
+    for (const [city, f] of Object.entries(c.owner || {})) if (s.cities[city].owner !== f) return false;
+    if ((c.active || []).some((n) => !s.generals[n] || s.generals[n].status !== 'active')) return false;
+    if ((c.after || []).some((id) => done[id] === undefined)) return false;
+    if (c.player && s.player !== c.player) return false;
+    if (c.not_player && s.player === c.not_player) return false;
+    // 這個陣營的城比開戰時少（居於劣勢）
+    if (c.losing && E().sideCities(s, c.losing) >= s.start[c.losing]) return false;
+    if ((c.flags || []).some((f) => !flags[f])) return false;
+    if ((c.not_flags || []).some((f) => flags[f])) return false;
+    return !(c.chance && E().rand(s) >= c.chance);
+  }
+  const capital = (s, fid) => { const f = s.factions[fid], own = E().citiesOf(s, fid); return own.find((c) => (f.core || []).includes(c.id)) || own[0] || null; };
+
+  function apply(s, e) {
+    const Eng = E(), c = e.city && s.cities[e.city];
+    if (e.faction && !['join_war', 'ruler', 'cede'].includes(e.do) && !fighting(s, e.faction)) return;
+    if (e.if_owner && (!c || c.owner !== e.if_owner)) return;
+    switch (e.do) {
+      case 'harvest_mult': s.harvest_mult = e.mult; break;
+      case 'flag': s.flags[e.name] = e.value === undefined ? true : e.value; break;
+      case 'join_war': Eng.joinWar(s, e.faction, e.side, e.why, e.force); break;
+      case 'leave_war': Eng.leaveWar(s, e.faction, e.why); break;
+      case 'ruler': Eng.rulerChange(s, e.faction, e.heir, e.why, e.status); break;
+      // 士氣（戰力倍率，乘在目前的值上）
+      case 'morale': s.morale[e.faction] = Math.round((s.morale[e.faction] || 1) * e.mult * 100) / 100; break;
+      case 'order': for (const x of Eng.citiesOf(s, e.faction)) x.order = Math.max(5, Math.min(100, x.order + e.amount)); break;
+      case 'gold': { const cap = capital(s, e.faction); if (cap) cap.gold = Math.max(0, cap.gold + e.amount); break; }
+      // 援軍：放到指定城（不在手上就放首都）
+      case 'troops': {
+        const to = c && c.owner === e.faction ? c : capital(s, e.faction);
+        if (to) Eng.addUnits(to, Eng.scaleMix(e.mix || { inf: 0.7, art: 0.3 }, e.amount), 70);
+        break;
+      }
+      case 'lose': { if (c && c.owner === e.faction) { c.troops = Math.round(c.troops * (1 - e.ratio)); Eng.mixOf(c); } break; }
+      case 'city_add': if (c) c[e.field] = Math.max(0, Math.min(Eng.MAX[e.field] || Infinity, c[e.field] + e.amount)); break;
+      // 割讓：城若還在 from 手上就轉給 faction（原守將退走）
+      case 'cede': for (const id of e.cities) {
+        const x = s.cities[id];
+        if (x.owner !== e.from) continue;
+        const back = Eng.citiesOf(s, e.from).find((y) => !e.cities.includes(y.id));
+        for (const g of Eng.officers(s, id)) g.city = back ? back.id : g.city;
+        Object.assign(x, { owner: e.faction, troops: e.garrison || 8000, mix: null, trench: 0 });
+        Eng.mixOf(x);
+      } break;
+      // 人物登場：加入勢力
+      case 'arrive': {
+        const g = s.generals[e.general], to = c && c.owner === e.faction ? c : capital(s, e.faction);
+        if (g && to && g.status === 'waiting') Object.assign(g, { status: 'active', hidden: false, faction: e.faction, city: to.id, acted: false });
+        break;
+      }
+      case 'die': { const g = s.generals[e.general]; if (g && !g.ruler && g.status !== 'dead') { Object.assign(g, { status: 'dead', city: null }); s.reserve = s.reserve.filter((r) => r.name !== g.name); } break; }
+      case 'strategist': { const g = s.generals[e.general]; if (g && g.faction === e.faction && !g.ruler && e.faction !== s.player) s.factions[e.faction].strategist = g.id; break; }
+      case 'settle': if (s.player && !s.over) Eng.settle(s, 'limit'); else if (!s.player) s.over = { result: 'limit' }; break;
+      default: throw new Error(`未知的事件效果 ${e.do}`);
+    }
+  }
+  const own = (s) => (TK.scenarioById(s.scenario) || {}).events || [];
+  // 每月檢查一次，回傳觸發的事件
+  function run(s) {
+    const now = E().ymOf(s), fired = [];
+    for (const ev of COMMON.concat(own(s))) {
+      if (s.over) break;
+      if (ev.historical !== false && s.mode !== 'historical') continue;
+      const last = s.events_done[ev.id];
+      if (last !== undefined && (!ev.repeat || now - last < (ev.cooldown || 12))) continue;
+      if (!check(s, ev.cond)) continue;
+      s.events_done[ev.id] = now;
+      for (const e of ev.effects || []) apply(s, e);
+      // 抉擇：玩家自己選（s.choices）；電腦依 aiChoice
+      if (ev.choices) {
+        if (ev.chooser === s.player) (s.choices = s.choices || []).push(ev.id);
+        else choose(s, ev.id, ev.aiChoice || 0, true);
+      }
+      E().addLog(s, `【${ev.title}】${ev.lines[0][1]}`, 'major', []);
+      fired.push(ev);
+    }
+    return fired;
+  }
+  const findEvent = (s, id) => COMMON.concat(own(s)).find((e) => e.id === id) || null;
+  function choose(s, id, idx, auto) {
+    const ev = findEvent(s, id), c = ev && ev.choices && ev.choices[idx];
+    if (!c) return null;
+    if (!auto) s.choices = (s.choices || []).filter((x) => x !== id);
+    for (const e of c.effects || []) apply(s, e);
+    E().addLog(s, `【${ev.title}】${c.label}：${c.lines[c.lines.length - 1][1]}`, 'major', []);
+    E().checkEnd(s);
+    return c;
+  }
+  TK.Events = { COMMON, run, check, choose, findEvent, capital };
+})(globalThis.TK = globalThis.TK || {});

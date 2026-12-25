@@ -166,7 +166,7 @@ ${loop}    }
 }
 
 function mapSource(src, game) {
-  const modern = ['minguo', 'kangzhan'].includes(game);
+  const modern = ['minguo', 'kangzhan', 'ww1', 'ww2', 'napoleon'].includes(game); // 磚造建築；其他用城樓
   // 只借用三國的筆觸，山林位置來自各作，排除三國專屬的額外樹叢。
   const helpers = [
     // 三國的山林會跟著季節換色（#42）；六款沒有季節地圖，固定用原本的樹色
@@ -265,9 +265,10 @@ function uiSource(src, game) {
       } },`);
   }
   // 沿用三國已測過的表格排序、行動狀態及輸入法處理。六款原作以訊息框回報原因。
-  const table = section(ui, '  function tableWin(', '  // 數值輸入').replace('toast(r.why); ', '');
+  const table = section(ui, '  function tableWin(', '  // 數值輸入').replace('toast(r.why); ', '')
+    .replaceAll('武將', src.includes("'我方將領'") ? '將領' : '武將').replace('姓名、城市或特技', src.includes("'我方將領'") ? '姓名或城市' : '姓名、城市或特技'); // 歐洲三款稱「將領」
   src = swap(src, '  function tableWin(', '  // 數值輸入', table);
-  src = src.replace(/tableWin\('我方武將',.*?\{ (?:roster: true, )?width: 1040, x: 120, maxH: \d+ \}/,
+  src = src.replace(/tableWin\('我方(?:武將|將領)',.*?\{ (?:roster: true, )?width: 1040, x: 120, maxH: \d+ \}/,
     line => line.slice(0, line.lastIndexOf('{')) + '{ roster: true, width: 1040, x: 120, maxH: 475 }');
   if (!src.includes('roster: true')) throw Error(game + ' 找不到武將名冊');
   const marker = '  // 系列地圖控制';
