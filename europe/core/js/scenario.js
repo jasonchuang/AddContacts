@@ -3,6 +3,8 @@
  *  factions: { 代號: [名稱, 陣營或 null（中立）, 元首, { core 核心城市, major 主要國家, lean 中立國的傾向 }] }
  *  cities:   { 代號: '城:兵力 城:兵力 …' }（沒列出的城是不參戰的中立地區）
  *  map:      地圖代號（TK.MAPS），沒寫就是歐洲；events：這個劇本專用的事件清單，沒寫就用 TK.EVENT_LIB
+ *  peace:    自由模式的開戰月份（給有「尚未參戰」國家的劇本；國家選項寫 calm: true）
+ *  halt:     [[從, 到, 國, 國], …] 這段期間兩國的電腦都不主動進攻對方（例：1939 年的靜坐戰）
  *  people:   { 代號: { 城: '人物 人物 …' } }；waiting：之後由事件登場的人物 */
 (function (TK) {
   'use strict';
@@ -40,7 +42,7 @@
       for (const c of (o || {}).core || []) if (!by[c]) bad(`找不到核心城市 ${c}`);
       return Object.assign({ id, name, side: side || null, dormant: side ? undefined : true, ruler, color: TK.COLORS[id], strategist: (d.strategists || {})[id] || null, core: [] }, o);
     });
-    return { id: d.id, map: d.map, epilogue: d.epilogue, title: d.title, year: d.year, month: d.month, tag: d.tag, desc: d.desc, sides: d.sides, limit: d.limit, flags: d.flags || {}, plan: d.plan || [], guard: d.guard || {}, convoy: !!d.convoy, factions, cities, generals, roads: W.roads, sea: W.sea,
+    return { id: d.id, map: d.map, epilogue: d.epilogue, title: d.title, year: d.year, month: d.month, tag: d.tag, desc: d.desc, sides: d.sides, limit: d.limit, flags: d.flags || {}, plan: d.plan || [], guard: d.guard || {}, convoy: !!d.convoy, peace: d.peace || null, halt: d.halt || [], factions, cities, generals, roads: W.roads, sea: W.sea,
       events: (d.events || TK.EVENT_LIB || []).filter((e) => !e.cond.from || e.cond.from[0] * 12 + e.cond.from[1] >= d.year * 12 + d.month) };
   }
   TK.SCENARIOS = TK.DEFS.map(build);

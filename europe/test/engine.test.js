@@ -6,7 +6,7 @@ const games = process.argv[2] ? [process.argv[2]] : ['ww1', 'ww2', 'napoleon'].f
 let failed = 0, count = 0;
 for (const game of games) {
   const TK = load(game), E = TK.Engine, W = TK.TUNING.war;
-  const start = (fid, sc, mode) => { TK.SCENARIO = sc ? TK.scenarioById(sc) : TK.SCENARIOS[0]; return E.newGame(fid || TK.SCENARIO.factions.find((f) => f.side).id, 7, mode || 'historical', 'normal'); };
+  const start = (fid, sc, mode) => { TK.SCENARIO = sc ? TK.scenarioById(sc) : TK.SCENARIOS[0]; const s = E.newGame(fid || TK.SCENARIO.factions.find((f) => f.side).id, 7, mode || 'historical', 'normal'); if (!mode || mode !== 'calm') for (const f of Object.values(s.factions)) f.calm = false; return s; }; // 一般規則都在交戰狀態下測；mode 寫 'calm' 保留「尚未參戰」
   const test = (name, fn) => { count++; try { fn(); console.log(`  ✓ [${game}] ${name}`); } catch (e) { failed++; console.log(`  ✗ [${game}] ${name}\n    ${e.message}`); } };
   // 找一組「我方城 → 相鄰敵城（陸路）」
   const front = (s, fid) => { for (const c of E.citiesOf(s, fid)) for (const [t, via] of Object.entries(E.reach(s, c.id))) if (!E.isSea(s, via, t) && E.officers(s, c.id).length) return [c, s.cities[t], via]; return []; };
@@ -34,10 +34,10 @@ for (const game of games) {
         for (const c of [e.city].concat(e.cities || []).filter(Boolean)) assert(city.has(c), `${ev.id} 城市 ${c}`);
       }
       for (const [k, v] of Object.entries(ev.cond)) {
-        if (['fighting', 'neutral'].includes(k)) for (const f of v) assert(fids.has(f), `${ev.id} 條件 ${f}`);
+        if (['fighting', 'neutral', 'calm'].includes(k)) for (const f of v) assert(fids.has(f), `${ev.id} 條件 ${f}`);
         if (k === 'owner') for (const [c, f] of Object.entries(v)) assert(city.has(c) && fids.has(f), `${ev.id} 條件 ${c}`);
         if (k === 'active') for (const n of v) assert(names[n], `${ev.id} 條件 ${n}`);
-        assert(['from', 'until', 'month', 'fighting', 'neutral', 'owner', 'active', 'after', 'player', 'not_player', 'flags', 'not_flags', 'losing', 'chance'].includes(k), `${ev.id} 未知條件 ${k}`);
+        assert(['from', 'until', 'month', 'fighting', 'neutral', 'calm', 'owner', 'active', 'after', 'player', 'not_player', 'flags', 'not_flags', 'losing', 'chance'].includes(k), `${ev.id} 未知條件 ${k}`);
       }
       const s = start(null, sc.id);
       s.mode = 'historical'; s.player = null;
@@ -117,6 +117,34 @@ for (const game of games) {
     for (let i = 0; i < 6; i++) { E.endTurn(a); E.endTurn(b); }
     assert.strictEqual(JSON.stringify(a.cities), JSON.stringify(b.cities));
   });
+  if (game === 'ww2') {
+    const run = (s, y, m, pick) => { TK.Events.run(s); while (!s.over && s.year * 12 + s.month < y * 12 + m) { for (const id of (s.choices || []).slice()) TK.Events.choose(s, id, (pick || {})[id] || 0); if (!s.over) E.endTurn(s); } return s; };
+    test('二戰 1938：參戰前可以發展內政但不能進攻，也不會提早分勝負', () => {
+      const s = start('germany', '1938', 'calm'); s.mode = 'historical';
+      const c = s.cities['萊比錫'], g = E.officers(s, c.id)[0], gold = c.gold;
+      assert(/還沒有參戰/.test(E.attackBlock(s, c.id, s.cities['布拉格'], { inf: 9000 }))); assert.deepStrictEqual(E.reach(s, c.id), {});
+      assert(!E.enemies(s, 'germany', 'czech') && !E.allied(s, 'france', 'britain'));
+      assert(E.exec(s, 'germany', { type: 'draft', city: c.id, general: g.id, unit: 'inf', amount: 1000 }).ok); assert(c.gold < gold);
+      run(s, 1939, 8); assert(!s.over); assert.strictEqual(s.cities['布拉格'].owner, 'germany'); assert(E.calm(s, 'poland'));
+    });
+    test('二戰 1938：1939 年 9 月開戰，波蘭東部歸蘇聯，1940 年 5 月低地國參戰', () => {
+      const s = start('britain', '1938', 'calm'); s.mode = 'historical'; run(s, 1939, 9);
+      assert(E.enemies(s, 'germany', 'poland') && E.enemies(s, 'britain', 'germany') && E.enemies(s, 'france', 'germany')); assert.strictEqual(s.cities['但澤'].owner, 'germany');
+      run(s, 1939, 10); assert.strictEqual(s.cities['倫貝格'].owner, 'soviet'); assert(s.cities['倫貝格'].locked); assert.strictEqual(s.cities['里爾'].owner, 'britain');
+      run(s, 1940, 5); assert(E.enemies(s, 'belgium', 'germany')); assert.strictEqual(s.factions.britain.ruler, '邱吉爾'); assert(s.events_done.sickle !== undefined);
+      for (const x of Object.values(s.cities)) assert.strictEqual(E.unitsTotal(E.mixOf(x)), x.troops);
+    });
+    test('二戰 1938：捷克拒絕割讓就立刻開戰；亡國依撐過的月數評等', () => {
+      const s = start('czech', '1938', 'calm'); s.mode = 'historical'; TK.Events.run(s); TK.Events.choose(s, 'munich', 1);
+      assert(E.enemies(s, 'czech', 'germany') && E.calm(s, 'france'));
+      s.year = 1939; s.month = 12; E.leaveWar(s, 'czech'); assert.strictEqual(s.over.rank, '甲等'); assert.strictEqual(s.over.months, 15);
+    });
+    test('二戰 1938：不作保證則英國到 1940 年 5 月才參戰；自由模式到期自動開戰', () => {
+      const s = start('britain', '1938', 'calm'); s.mode = 'historical'; run(s, 1939, 10, { guarantee: 1 }); assert(E.calm(s, 'britain') && !E.calm(s, 'france'));
+      run(s, 1940, 5); assert(!E.calm(s, 'britain'));
+      const f = start('poland', '1938', 'calm'); f.mode = 'free'; run(f, 1939, 9); assert(E.calm(f, 'poland')); run(f, 1939, 11); assert(!E.calm(f, 'poland') || f.over);
+    });
+  }
   if (game === 'ww1') {
     test('一戰：封鎖逐年壓低同盟國收入，潛艇戰壓低英國收入', () => {
       const s = start('germany'); assert.strictEqual(E.incomeMult(s, 'germany'), 1); s.year = 1917; assert(E.incomeMult(s, 'germany') < 0.85);

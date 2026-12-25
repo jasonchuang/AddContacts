@@ -13,6 +13,7 @@
     const f = s.factions[b];
     if (f.out) return '退出戰爭';
     if (neutral(f)) return '中立';
+    if (E().calm(s, b) || E().calm(s, a)) return '尚未參戰';
     return E().enemies(s, a, b) ? '交戰' : '同盟';
   }
   function giftGain(s, fid, target, gold, food, envoy) {
@@ -24,6 +25,7 @@
     const f = s.factions[target], side = E().sideOf(s, fid), G = TK.TUNING.gift;
     if (!side || !neutral(f)) return 0;
     if (action === 'gift') return relOf(s, side, target) >= G.relMax ? 0 : 1;
+    if (E().calm(s, fid)) return 0; // 自己都還沒參戰，不能邀別人參戰
     const foe = side === 'A' ? 'B' : 'A';
     const edge = (E().sideCities(s, side) - s.start[side] - E().sideCities(s, foe) + s.start[foe]) * G.inviteEdge;
     const lean = f.lean === side ? G.inviteLean : f.lean ? -G.inviteLean : 0;
@@ -67,7 +69,7 @@
     if (s.mode !== 'free') return;
     const G = TK.TUNING.gift;
     for (const f of Object.values(s.factions)) {
-      if (!neutral(f) || !f.lean || E().rand(s) >= G.driftChance) continue;
+      if (!neutral(f) || !f.lean || !Object.values(s.factions).some((x) => x.side && E().active(x) && !x.calm) || E().rand(s) >= G.driftChance) continue;
       const other = f.lean === 'A' ? 'B' : 'A';
       E().joinWar(s, f.id, relOf(s, other, f.id) > relOf(s, f.lean, f.id) + 30 ? other : f.lean);
     }

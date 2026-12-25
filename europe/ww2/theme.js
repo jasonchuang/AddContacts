@@ -1,5 +1,5 @@
 /* 二戰（歐洲）：名稱、兵種、陣營旗號與專屬規則（數字在 tuning.js）。
- * 德國旗一律用中性的純色旗，不使用納粹標誌；遊戲不提供任何針對平民的指令。 */
+ * 德國旗用灰底鐵十字（當時軍隊的識別標誌），不使用納粹標誌；遊戲不提供任何針對平民的指令。 */
 (function (TK) {
   'use strict';
   const W = () => TK.TUNING.war, E = () => TK.Engine;
@@ -23,7 +23,7 @@
   const fuel = (s) => (s.flags.usa && E().active(s.factions.britain) ? Math.max(W().fuelMin, 1 - Math.max(0, now(s) - at(W().fuelFrom)) * W().fuelPerMonth) : 1);
   const usArmy = (s) => Math.round(W().usMonthly * (now(s) >= at(W().usSurge) ? W().usSurgeMult : 1));
   TK.THEME = {
-    id: 'ww2', name: '二戰 燃燒大陸', brand: '二戰燃燒大陸', seal: ['二', '戰'], sub: '敦克爾克到柏林・鋼鐵與冰雪的六年', pick: '從 1940 年的春天到 1945 年的廢墟，選一個時刻登場',
+    id: 'ww2', name: '二戰 燃燒大陸', brand: '二戰燃燒大陸', seal: ['二', '戰'], sub: '布拉格到柏林・鋼鐵與冰雪的七年', pick: '從 1938 年的秋天到 1945 年的廢墟，選一個時刻登場',
     advisorHello: '閣下，請在地圖上點選城市，再按右下的指令按鈕；將領卡片可以點開看詳細資料。',
     rulerHello: '局勢瞬息萬變。諸位，各就各位！',
     // 二戰時期的城名（建立地圖時換掉，座標不變）
@@ -38,9 +38,10 @@
     beats: '步剋砲・砲剋裝甲・裝甲剋步',
     idle: ['閣下，請下令。', '裝甲部隊跑得快，但油料和步兵要跟得上。', '抬頭看看：天空是誰的，戰場就是誰的。', '冬天的東線，兩邊的敵人都是嚴寒。', '後方的工廠和前線一樣重要。'],
     flags: {
+      poland: ['h2', '#ffffff', '#d2233c'], czech: ['wedge', '#ffffff', '#d2233c', '#1f4d92'],
       britain: ['union'], usa: ['stars'], france: ['v', '#26408b', '#ffffff', '#d8303c'], vichy: ['v', '#5a6c9c', '#efe9da', '#b8606a'], soviet: ['redstar'],
       belgium: ['v', '#1c1c1c', '#f6d33c', '#d8303c'], netherlands: ['h', '#b8283a', '#ffffff', '#26468b'], yugoslavia: ['h', '#26468b', '#ffffff', '#c6363c'], greece: ['cross', '#2a5ca8', '#ffffff'],
-      germany: ['plain', '#4c4f57'], italy: ['v', '#2c8c4c', '#ffffff', '#ce2b37'], finland: ['cross', '#ffffff', '#2a5490'], hungary: ['h', '#c8202c', '#ffffff', '#2f7d3c'], romania: ['v', '#1f3f8c', '#f6cf2c', '#c8203a'], bulgaria: ['h', '#ffffff', '#2f7d4c', '#c8202c'],
+      germany: ['iron', '#9a9d9a'], italy: ['v', '#2c8c4c', '#ffffff', '#ce2b37'], finland: ['cross', '#ffffff', '#2a5490'], hungary: ['h', '#c8202c', '#ffffff', '#2f7d3c'], romania: ['v', '#1f3f8c', '#f6cf2c', '#c8203a'], bulgaria: ['h', '#ffffff', '#2f7d4c', '#c8202c'],
     },
     epilogue: '這場戰爭在歐洲奪走了四千萬以上的生命，平民比士兵還多，其中六百萬猶太人死於納粹德國的大屠殺。人們在廢墟上建立聯合國，希望不要再有下一次。',
     scenes: { dunkirk: 'sea', naval: 'sea', uboat: 'sea', landing: 'sea', eastfront: 'field_plain', winter: 'field_snow', stalingrad: 'field_snow', tank: 'field_plain', air: 'field_plain', desert: 'field_plain', bridge: 'field_river', balkan: 'field_mountain', ardennes: 'field_snow' },
@@ -50,7 +51,7 @@
       // 收入：大西洋潛艇戰壓低英國；租借法案補助英國與蘇聯；1943 年起戰略轟炸壓低德國
       income(s, fid) {
         const w = W();
-        if (fid === 'britain') return (s.flags.atlantic ? 1 : w.uboat) * (s.flags.lendlease ? w.lendLease : 1);
+        if (fid === 'britain') return (s.flags.atlantic || E().calm(s, fid) ? 1 : w.uboat) * (s.flags.lendlease ? w.lendLease : 1);
         if (fid === 'soviet') return s.flags.lendlease ? w.lendLease : 1;
         if (fid === 'germany' && E().active(s.factions.britain)) return Math.max(w.bombingMin, 1 - Math.max(0, (now(s) - at(w.bombingFrom)) / 12) * w.bombingPerYear);
         return 1;
@@ -80,13 +81,14 @@
       },
       status(s) {
         const w = W(), out = [], side = s.player && E().sideOf(s, s.player);
-        if (side) {
+        if (side && E().calm(s, s.player)) out.push(['和平時期', '還沒有參戰：可以徵兵、訓練、發展內政與調動部隊，不能進攻。局勢由歷史事件推進']);
+        else if (side) {
           const p = airShare(s, side);
           out.push([`制空 ${Math.round(p * 100)}%`, `我方陣營的空軍佔全戰場的 ${Math.round(p * 100)}%：戰力 ×${(1 + (p - 0.5) * 2 * w.airEdge).toFixed(2)}`]);
         }
         const g = this.income(s, 'germany');
         if (E().active(s.factions.germany) && g < 1) out.push([`轟炸 −${Math.round((1 - g) * 100)}%`, '英美戰略轟炸：德國的收入逐年下降']);
-        if (E().active(s.factions.britain) && !s.flags.atlantic) out.push(['潛艇戰', `大西洋之戰：英國收入 ×${w.uboat}`]);
+        if (E().active(s.factions.britain) && !E().calm(s, 'britain') && !s.flags.atlantic) out.push(['潛艇戰', `大西洋之戰：英國收入 ×${w.uboat}`]);
         if (E().active(s.factions.germany) && noOil(s)) out.push(['油料短缺', `布加勒斯特的油田落入同盟國手中：德國戰力 ×${w.noOil}`]);
         if (E().active(s.factions.germany) && fuel(s) < 1) out.push([`缺油 −${Math.round((1 - fuel(s)) * 100)}%`, '合成油廠遭到轟炸：德國戰力逐月下降']);
         if (s.flags.lendlease) out.push(['租借法案', `美國援助：英國與蘇聯收入 ×${w.lendLease}`]);

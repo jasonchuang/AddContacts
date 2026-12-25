@@ -36,7 +36,7 @@ async function settle(p) {
 }
 async function newGame(p, o = {}) {
   await p.click('.title-menu li:has-text("新遊戲")');
-  await p.click(`.scard >> nth=${o.scenario || 0}`);
+  await p.click(`.scard >> nth=${o.scenario === undefined ? WAR : o.scenario}`);
   await p.click(`.fcard:has-text("${o.nation}")`);
   if (o.mode) await p.click(`.seg button:has-text("${o.mode}")`);
   await p.click('.setup-win .start'); await p.waitForTimeout(1600);
@@ -48,7 +48,8 @@ const row = (p, n) => p.click(`#layer .win:last-child table tr:has(td) >> nth=${
 // 選一座城（直接用遊戲提供的測試入口，不依賴地圖座標）
 const pickCity = (p, id) => p.evaluate((x) => TK.UI.select(x), id);
 
-const SC = TK.SCENARIOS, main = SC[0].factions.find((f) => f.side && f.major), tests = [];
+// WAR：第一個開局就在交戰的劇本（二戰的 1938 劇本開局是和平時期），一般功能都用它測
+const SC = TK.SCENARIOS, WAR = SC.findIndex((s) => !s.factions.some((f) => f.calm)), main = SC[WAR].factions.find((f) => f.side && f.major), tests = [];
 const only = (process.env.ONLY || '').split(',').filter(Boolean), [shard, shards] = (process.env.SHARD || '1/1').split('/').map(Number);
 let order = 0;
 const test = (name, fn) => { if ((!only.length || only.some((k) => name.includes(k))) && order++ % shards === shard - 1) tests.push([name, fn]); };
@@ -57,7 +58,7 @@ for (const mobile of [false, true]) {
   const who = mobile ? '手機' : '桌機';
   test(`${who}：從標題開局，事件演出後可以下指令`, async (b, base) => {
     const p = await open(b, base, mobile); await shot(p, who + '-標題');
-    await newGame(p, { nation: main.name, keep: true });
+    await newGame(p, { scenario: 0, nation: SC[0].factions.find((f) => f.side && f.major).name, keep: true });
     assert(await p.$('.scene'), '開局沒有演出事件'); await p.waitForTimeout(1200); await shot(p, who + '-事件');
     await settle(p); await shot(p, who + '-主畫面');
     const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert(over <= 0, `橫向超出 ${over}px`);
@@ -93,6 +94,16 @@ SC.forEach((sc, i) => test(`劇本「${sc.title}」：換月三次不出錯`, as
   for (let k = 0; k < 3 && !(await p.$('.over-text')); k++) await endMonth(p);
   await shot(p, `劇本${sc.id}`); return p;
 }));
+if (WAR > 0) for (const mobile of [false, true]) test(`${mobile ? '手機' : '桌機'}：和平時期不能進攻；慕尼黑拒絕割讓後開戰，亡國顯示評等`, async (b, base) => {
+  const p = await open(b, base, mobile), who = mobile ? '手機' : '桌機'; await newGame(p, { scenario: 0, nation: '捷克', keep: true });
+  for (let i = 0; i < 80 && !(await p.$('.choice li')); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(150); }
+  await p.waitForTimeout(300); await shot(p, who + '-慕尼黑'); assert((await state(p)).factions.czech.calm, '開局應該還沒參戰');
+  await p.click('.choice li:has-text("拒絕割讓")'); await settle(p); const s = await state(p);
+  assert(!s.factions.czech.calm && !s.factions.germany.calm && s.factions.france.calm, '拒絕後應該只有捷克與德國開戰'); await shot(p, who + '-捷克開戰');
+  await p.evaluate(() => { const S = TK.UI.state(); S.year = 1939; S.month = 8; TK.Engine.leaveWar(S, 'czech'); S.over = null; S.factions.czech.out = false; S.cities['布拉格'].owner = 'germany'; S.factions.czech.lost = 9; });
+  await p.click('#status .endturn'); for (let i = 0; i < 150 && !(await p.$('.over-text')); i++) { if (await p.$('.battle, .scene')) await p.keyboard.press('Escape'); await p.waitForTimeout(150); }
+  assert(/撐了 \d+ 個月/.test(await p.textContent('#layer')), '沒有顯示撐過的月數'); assert(/敵國城市/.test(await p.textContent('#cmd-win')), '亡國後，被佔的首都應標示為敵國城市'); await shot(p, who + '-亡國'); return p;
+});
 test('外交：援助中立國', async (b, base) => {
   const i = SC.findIndex((s) => s.factions.some((f) => !f.side)); if (i < 0) return null;
   const p = await open(b, base); await newGame(p, { scenario: i, nation: SC[i].factions.find((f) => f.side && f.major).name, mode: '自由模式' });

@@ -8,12 +8,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="二戰燃燒大陸">
   <title>【預覽】二戰 燃燒大陸</title>
-  <link rel="preload" href="fonts/body.woff2?v=a8bf011a" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/kai.woff2?v=ba5651a5" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/body.woff2?v=b52bf0f9" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kai.woff2?v=1f61cf2e" as="font" type="font/woff2" crossorigin>
 <style>
 /* 三國 逐鹿中原：與 Godot 版一致的宣紙風格。紙底面板、墨色字、朱紅重點、深色資訊列。 */
-@font-face { font-family: Body; src: url("fonts/body.woff2?v=a8bf011a") format("woff2"); font-display: block; }
-@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=ba5651a5") format("woff2"); font-display: block; }
+@font-face { font-family: Body; src: url("fonts/body.woff2?v=b52bf0f9") format("woff2"); font-display: block; }
+@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=1f61cf2e") format("woff2"); font-display: block; }
 :root {
   --paper: #efe5cf;
   --panel: #f8f1df;
@@ -1003,7 +1003,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
             <div class="title-seal">二<br>戰</div>
             <div class="title-logo">二戰 燃燒大陸</div>
           </div>
-          <div class="title-sub">敦克爾克到柏林・鋼鐵與冰雪的六年</div>
+          <div class="title-sub">布拉格到柏林・鋼鐵與冰雪的七年</div>
           <div id="title-menu"></div>
         </div>
         <div class="title-foot">滑鼠點選，或用方向鍵與 Enter・Music by PeriTune (CC BY 4.0)</div>
@@ -1056,7 +1056,9 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       usMonthly: 9000, usSurge: [1944, 6], usSurgeMult: 1.8, usSupply: 0.35, uralMonthly: 11000, uralGold: 260, uralFood: 1500,
       scoreSide: 2, scoreMine: 3, rankA: 70, rankB: 50, rankC: 35,
       // 停戰評等門檻 [甲, 乙, 丙]，依劇本與陣營：和電腦代打的平均表現相比，做得更好才有高評等
-      ranks: { 1940: { A: [110, 85, 60], B: [80, 55, 30] }, 1942: { A: [150, 120, 90], B: [45, 15, -20] }, 1944: { A: [110, 90, 65], B: [30, 0, -40] } },
+      // 小國亡國時的評等 [甲, 乙, 丙]：參戰後撐過的月數
+      hold: { 1938: { poland: [10, 6, 4], czech: [14, 9, 5] } },
+      ranks: { 1938: { A: [135, 105, 75], B: [65, 45, 20] }, 1940: { A: [110, 85, 60], B: [80, 55, 30] }, 1942: { A: [150, 120, 90], B: [45, 15, -20] }, 1944: { A: [110, 90, 65], B: [30, 0, -40] } },
     },
     // 太平洋（中途島劇本）：島嶼戰場的兵種加權；日本失去油源與遭潛艇封鎖的減收；美國增產與每月援軍
     isle: { navy: 1.25, air: 1.3, art: 0.9, tank: 0.5 },
@@ -1078,7 +1080,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   <script>
 /* js/theme.js */
 /* 二戰（歐洲）：名稱、兵種、陣營旗號與專屬規則（數字在 tuning.js）。
- * 德國旗一律用中性的純色旗，不使用納粹標誌；遊戲不提供任何針對平民的指令。 */
+ * 德國旗用灰底鐵十字（當時軍隊的識別標誌），不使用納粹標誌；遊戲不提供任何針對平民的指令。 */
 (function (TK) {
   'use strict';
   const W = () => TK.TUNING.war, E = () => TK.Engine;
@@ -1102,7 +1104,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   const fuel = (s) => (s.flags.usa && E().active(s.factions.britain) ? Math.max(W().fuelMin, 1 - Math.max(0, now(s) - at(W().fuelFrom)) * W().fuelPerMonth) : 1);
   const usArmy = (s) => Math.round(W().usMonthly * (now(s) >= at(W().usSurge) ? W().usSurgeMult : 1));
   TK.THEME = {
-    id: 'ww2', name: '二戰 燃燒大陸', brand: '二戰燃燒大陸', seal: ['二', '戰'], sub: '敦克爾克到柏林・鋼鐵與冰雪的六年', pick: '從 1940 年的春天到 1945 年的廢墟，選一個時刻登場',
+    id: 'ww2', name: '二戰 燃燒大陸', brand: '二戰燃燒大陸', seal: ['二', '戰'], sub: '布拉格到柏林・鋼鐵與冰雪的七年', pick: '從 1938 年的秋天到 1945 年的廢墟，選一個時刻登場',
     advisorHello: '閣下，請在地圖上點選城市，再按右下的指令按鈕；將領卡片可以點開看詳細資料。',
     rulerHello: '局勢瞬息萬變。諸位，各就各位！',
     // 二戰時期的城名（建立地圖時換掉，座標不變）
@@ -1117,9 +1119,10 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     beats: '步剋砲・砲剋裝甲・裝甲剋步',
     idle: ['閣下，請下令。', '裝甲部隊跑得快，但油料和步兵要跟得上。', '抬頭看看：天空是誰的，戰場就是誰的。', '冬天的東線，兩邊的敵人都是嚴寒。', '後方的工廠和前線一樣重要。'],
     flags: {
+      poland: ['h2', '#ffffff', '#d2233c'], czech: ['wedge', '#ffffff', '#d2233c', '#1f4d92'],
       britain: ['union'], usa: ['stars'], france: ['v', '#26408b', '#ffffff', '#d8303c'], vichy: ['v', '#5a6c9c', '#efe9da', '#b8606a'], soviet: ['redstar'],
       belgium: ['v', '#1c1c1c', '#f6d33c', '#d8303c'], netherlands: ['h', '#b8283a', '#ffffff', '#26468b'], yugoslavia: ['h', '#26468b', '#ffffff', '#c6363c'], greece: ['cross', '#2a5ca8', '#ffffff'],
-      germany: ['plain', '#4c4f57'], italy: ['v', '#2c8c4c', '#ffffff', '#ce2b37'], finland: ['cross', '#ffffff', '#2a5490'], hungary: ['h', '#c8202c', '#ffffff', '#2f7d3c'], romania: ['v', '#1f3f8c', '#f6cf2c', '#c8203a'], bulgaria: ['h', '#ffffff', '#2f7d4c', '#c8202c'],
+      germany: ['iron', '#9a9d9a'], italy: ['v', '#2c8c4c', '#ffffff', '#ce2b37'], finland: ['cross', '#ffffff', '#2a5490'], hungary: ['h', '#c8202c', '#ffffff', '#2f7d3c'], romania: ['v', '#1f3f8c', '#f6cf2c', '#c8203a'], bulgaria: ['h', '#ffffff', '#2f7d4c', '#c8202c'],
     },
     epilogue: '這場戰爭在歐洲奪走了四千萬以上的生命，平民比士兵還多，其中六百萬猶太人死於納粹德國的大屠殺。人們在廢墟上建立聯合國，希望不要再有下一次。',
     scenes: { dunkirk: 'sea', naval: 'sea', uboat: 'sea', landing: 'sea', eastfront: 'field_plain', winter: 'field_snow', stalingrad: 'field_snow', tank: 'field_plain', air: 'field_plain', desert: 'field_plain', bridge: 'field_river', balkan: 'field_mountain', ardennes: 'field_snow' },
@@ -1129,7 +1132,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       // 收入：大西洋潛艇戰壓低英國；租借法案補助英國與蘇聯；1943 年起戰略轟炸壓低德國
       income(s, fid) {
         const w = W();
-        if (fid === 'britain') return (s.flags.atlantic ? 1 : w.uboat) * (s.flags.lendlease ? w.lendLease : 1);
+        if (fid === 'britain') return (s.flags.atlantic || E().calm(s, fid) ? 1 : w.uboat) * (s.flags.lendlease ? w.lendLease : 1);
         if (fid === 'soviet') return s.flags.lendlease ? w.lendLease : 1;
         if (fid === 'germany' && E().active(s.factions.britain)) return Math.max(w.bombingMin, 1 - Math.max(0, (now(s) - at(w.bombingFrom)) / 12) * w.bombingPerYear);
         return 1;
@@ -1159,13 +1162,14 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       },
       status(s) {
         const w = W(), out = [], side = s.player && E().sideOf(s, s.player);
-        if (side) {
+        if (side && E().calm(s, s.player)) out.push(['和平時期', '還沒有參戰：可以徵兵、訓練、發展內政與調動部隊，不能進攻。局勢由歷史事件推進']);
+        else if (side) {
           const p = airShare(s, side);
           out.push([`制空 ${Math.round(p * 100)}%`, `我方陣營的空軍佔全戰場的 ${Math.round(p * 100)}%：戰力 ×${(1 + (p - 0.5) * 2 * w.airEdge).toFixed(2)}`]);
         }
         const g = this.income(s, 'germany');
         if (E().active(s.factions.germany) && g < 1) out.push([`轟炸 −${Math.round((1 - g) * 100)}%`, '英美戰略轟炸：德國的收入逐年下降']);
-        if (E().active(s.factions.britain) && !s.flags.atlantic) out.push(['潛艇戰', `大西洋之戰：英國收入 ×${w.uboat}`]);
+        if (E().active(s.factions.britain) && !E().calm(s, 'britain') && !s.flags.atlantic) out.push(['潛艇戰', `大西洋之戰：英國收入 ×${w.uboat}`]);
         if (E().active(s.factions.germany) && noOil(s)) out.push(['油料短缺', `布加勒斯特的油田落入同盟國手中：德國戰力 ×${w.noOil}`]);
         if (E().active(s.factions.germany) && fuel(s) < 1) out.push([`缺油 −${Math.round((1 - fuel(s)) * 100)}%`, '合成油廠遭到轟炸：德國戰力逐月下降']);
         if (s.flags.lendlease) out.push(['租借法案', `美國援助：英國與蘇聯收入 ×${w.lendLease}`]);
@@ -1252,6 +1256,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   const P = {
     // ---------- 英國與大英國協 ----------
     邱吉爾: [64, 50, 84, 86, 95, '英國首相', 'Winston Churchill', '1874－1965', '1940 年 5 月德軍進攻西歐當天出任首相。「我能奉獻的，只有熱血、辛勞、眼淚與汗水。」'],
+    張伯倫: [40, 24, 60, 76, 58, '英國首相', 'Neville Chamberlain', '1869－1940', '從慕尼黑帶回一紙協議，宣稱換來了「我們時代的和平」。半年後協議破裂，1939 年 9 月由他向德國宣戰。'],
     戈特: [66, 78, 54, 52, 62, '英國遠征軍總司令', 'Lord Gort', '1886－1946', '一戰時獲頒維多利亞十字勳章的勇將。1940 年 5 月不顧反攻的命令，決定把遠征軍撤往海岸，保住了英國陸軍。'],
     布魯克: [84, 64, 86, 74, 70, '帝國參謀總長', 'Alan Brooke', '1883－1963', '敦克爾克撤退時指揮後衛，之後長年擔任帝國參謀總長，負責在會議桌前勸住邱吉爾的奇想。'],
     蒙哥馬利: [88, 68, 80, 66, 86, '第八集團軍司令', 'Bernard Montgomery', '1887－1976', '敦克爾克時的師長。1942 年在阿拉曼擊敗隆美爾，1944 年指揮諾曼第登陸的地面部隊。準備充分才出手，也以固執出名。'],
@@ -1271,6 +1276,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     霍奇斯: [74, 62, 66, 58, 58, '第一集團軍司令', 'Courtney Hodges', '1887－1966', '從士兵一路升上來的將軍，所部最先搶到萊茵河上還沒炸斷的橋。'],
     斯帕茨: [78, 60, 76, 66, 62, '美國戰略空軍司令', 'Carl Spaatz', '1891－1974', '主張先摧毀德國的煉油廠與空軍，讓護航戰鬥機主動出擊，1944 年奪下了制空權。'],
     // ---------- 法國 ----------
+    達拉第: [44, 40, 58, 72, 60, '法國總理', 'Édouard Daladier', '1884－1970', '當過歷史老師的政治家。從慕尼黑回到巴黎時，看見歡呼的人群，他並不相信和平真的到來。'],
     雷諾: [46, 25, 70, 78, 68, '法國總理', 'Paul Reynaud', '1878－1966', '戰前就支持裝甲部隊的政治家，1940 年主張撤往北非續戰，內閣卻多數傾向停戰，只得辭職。'],
     甘末林: [56, 44, 62, 62, 48, '法軍總司令', 'Maurice Gamelin', '1872－1958', '把主力派往比利時，沒料到德軍裝甲會穿過阿登森林。司令部裡連無線電都沒有。'],
     魏剛: [70, 56, 72, 64, 70, '法軍總司令', 'Maxime Weygand', '1867－1965', '福煦當年的參謀長，七十三歲時臨危受命接掌法軍，在索姆河布置最後的防線。'],
@@ -1300,6 +1306,12 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     諾維科夫: [76, 60, 72, 58, 56, '紅軍空軍司令', 'Alexander Novikov', '1900－1976', '重建開戰初期幾乎全毀的紅軍空軍，在史達林格勒切斷了德軍的空中補給。'],
     奧克佳布里斯基: [66, 58, 58, 52, 52, '黑海艦隊司令', 'Filipp Oktyabrsky', '1899－1969', '指揮黑海艦隊守衛敖德薩與塞瓦斯托波爾，讓塞瓦斯托波爾堅守了兩百五十天。'],
     // ---------- 低地國、巴爾幹、北歐 ----------
+    貝奈斯: [40, 26, 80, 82, 74, '捷克斯洛伐克總統', 'Edvard Beneš', '1884－1948', '捷克斯洛伐克的建國者之一。慕尼黑會議後辭職流亡，後來在倫敦領導流亡政府。'],
+    哈赫: [30, 20, 48, 62, 44, '捷克斯洛伐克總統', 'Emil Hácha', '1872－1945', '年老體弱的法官，1938 年底被推上總統之位。1939 年 3 月在柏林被逼著簽字，交出了國家。'],
+    西羅維: [70, 72, 56, 58, 72, '捷克斯洛伐克總理兼將軍', 'Jan Syrový', '1888－1970', '一戰時失去右眼的捷克軍團英雄。1938 年秋天出任總理，負責動員，又得宣布接受慕尼黑的條件。'],
+    '雷茲-希米格維': [66, 66, 54, 62, 66, '波蘭軍總司令', 'Edward Rydz-Śmigły', '1886－1941', '波蘭元帥，1939 年把兵力沿著漫長的邊境展開，結果很快被裝甲部隊切斷。'],
+    庫切巴: [80, 72, 76, 58, 68, '波茲南軍團司令', 'Tadeusz Kutrzeba', '1886－1947', '1939 年 9 月在布楚拉河發動反攻，是波蘭戰役中規模最大的一仗，讓德軍措手不及。'],
+    西科爾斯基: [72, 60, 74, 78, 80, '波蘭流亡政府總理', 'Władysław Sikorski', '1881－1943', '波蘭淪陷後，在法國與英國重建波蘭軍隊，1943 年因飛機失事去世。'],
     利奧波德三世: [52, 46, 50, 58, 60, '比利時國王', 'Leopold III', '1901－1983', '1940 年親自指揮比利時軍，苦戰十八天後決定投降，與流亡的政府意見分歧。'],
     溫克爾曼: [60, 56, 56, 56, 60, '荷蘭軍總司令', 'Henri Winkelman', '1876－1952', '荷蘭軍總司令。鹿特丹遭轟炸後，為免其他城市受難而下令投降。'],
     彼得二世: [40, 34, 46, 50, 58, '南斯拉夫國王', 'Peter II', '1923－1970', '1941 年 3 月的政變讓十七歲的他親政，十天後德軍入侵，只得流亡倫敦。'],
@@ -1334,7 +1346,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     梅塞: [78, 72, 70, 56, 66, '義大利第一集團軍司令', 'Giovanni Messe', '1883－1968', '公認義大利軍中最能幹的將領，1943 年在突尼斯堅持到最後。'],
     加里博爾迪: [58, 52, 48, 50, 48, '義軍將領', 'Italo Gariboldi', '1879－1970', '先後在北非與東線指揮義軍，1943 年初率第八集團軍從頓河的冰雪中撤退。'],
   };
-  const civil = '邱吉爾 雷諾 史達林 希特勒 墨索里尼';
+  const civil = '張伯倫 達拉第 貝奈斯 哈赫 邱吉爾 雷諾 史達林 希特勒 墨索里尼';
   const STATS = {}, BIOS = {}, title = {};
   for (const [n, [a, b, c, d, e, t, en, life, bio]] of Object.entries(P)) { STATS[n] = [a, b, c, d, e]; title[n] = t; BIOS[n] = { zi: en, home: '', life, bio, tale: '' }; }
   TK.PEOPLE = {
@@ -1354,19 +1366,54 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
 </script>
   <script>
 /* js/scenarios.js */
-/* 二戰（歐洲）劇本：1940 法國戰役與敦克爾克、1942 史達林格勒、1944 諾曼第到柏林。兵力為本作自行設定。
+/* 二戰（歐洲）劇本：1938 從布拉格到巴黎、1940 法國戰役與敦克爾克、1942 史達林格勒、1944 諾曼第到柏林。兵力為本作自行設定。
  * 城市代號沿用共用地圖（察里津＝史達林格勒、聖彼得堡＝列寧格勒、里爾＝敦克爾克、君士坦丁堡＝伊斯坦堡，見 theme.js 的 cityNames）。 */
 (function (TK) {
   'use strict';
-  TK.COLORS = { britain: '#b5303c', usa: '#3a6a9a', france: '#2f6fc4', vichy: '#6a7aa8', soviet: '#a8452a', belgium: '#c9942a', netherlands: '#d07a2a', yugoslavia: '#7a4a9c', greece: '#5aa0d8', germany: '#4c4f57', italy: '#2f9a6a', finland: '#6f94b8', hungary: '#8a7a3a', romania: '#c8a02a', bulgaria: '#6f8a3a' };
+  TK.COLORS = { britain: '#b5303c', usa: '#3a6a9a', france: '#2f6fc4', vichy: '#6a7aa8', soviet: '#a8452a', belgium: '#c9942a', poland: '#c25a78', czech: '#4a8f9a', netherlands: '#d07a2a', yugoslavia: '#7a4a9c', greece: '#5aa0d8', germany: '#4c4f57', italy: '#2f9a6a', finland: '#6f94b8', hungary: '#8a7a3a', romania: '#c8a02a', bulgaria: '#6f8a3a' };
   const sides = { A: '同盟國', B: '軸心國' };
   const CORE = {
     britain: { core: ['倫敦'], major: true }, usa: { core: [], major: true }, france: { core: ['巴黎'], major: true }, vichy: { core: ['里昂'] }, soviet: { core: ['莫斯科', '察里津'], major: true, hardy: true },
     belgium: { core: ['布魯塞爾'] }, netherlands: { core: ['阿姆斯特丹'] }, yugoslavia: { core: ['貝爾格勒'], lean: 'A' }, greece: { core: ['雅典'], lean: 'A' },
+    czech: { core: ['布拉格'] }, poland: { core: ['華沙'] },
     germany: { core: ['柏林'], major: true }, italy: { core: ['羅馬'], lean: 'B' }, finland: { core: ['赫爾辛基'], lean: 'B', hardy: true }, hungary: { core: ['布達佩斯'], lean: 'B' }, romania: { core: ['布加勒斯特'], lean: 'B' }, bulgaria: { core: ['索菲亞'], lean: 'B' },
   };
   const F = (id, name, side, ruler, more) => ({ [id]: [name, side, ruler, Object.assign({}, CORE[id], more)] });
+  // 1940 年 5 月以後的攻勢計畫（1938 與 1940 兩個劇本共用）
+  const PLAN40 = [[1940, 5, 'germany', '布魯塞爾 阿姆斯特丹'], [1940, 6, 'germany', '里爾 巴黎 凡爾登'], [1940, 9, 'italy', '亞歷山卓'], [1940, 11, 'italy', '薩洛尼卡'], [1940, 12, 'britain', '班加西 的黎波里'], [1941, 4, 'germany', '貝爾格勒 薩洛尼卡 雅典'], [1941, 6, 'germany', '明斯克 維爾紐斯 倫貝格 基輔 斯摩棱斯克'], [1941, 6, 'finland', '聖彼得堡'], [1941, 10, 'germany', '莫斯科 哈爾科夫'], [1942, 6, 'germany', '察里津 塞瓦斯托波爾'], [1943, 7, 'britain', '巴勒摩 那不勒斯 羅馬'], [1944, 6, 'britain', '康城 巴黎']];
+  const CALM = { calm: true }; // 開局還沒參戰
   TK.DEFS = [
+    {
+      id: '1938', title: '從布拉格到巴黎', year: 1938, month: 9, limit: [1945, 5], tag: '戰前危機・閃電戰・七年全程', sides, peace: [1939, 9], convoy: true,
+      desc: '1938 年 9 月，德國要求捷克斯洛伐克割讓蘇台德區，歐洲站在戰爭邊緣。英、法、德、義的領袖準備在慕尼黑開會，捷克的代表卻只能在隔壁房間等消息。之後的兩年裡，布拉格、華沙、巴黎會一座接一座地陷落。',
+      factions: Object.assign({}, F('germany', '德國', 'B', '希特勒', CALM), F('france', '法國', 'A', '達拉第', CALM), F('britain', '英國', 'A', '張伯倫', CALM), F('poland', '波蘭', 'A', '雷茲-希米格維', CALM), F('czech', '捷克斯洛伐克', 'A', '貝奈斯', CALM),
+        F('belgium', '比利時', null, '利奧波德三世', { lean: 'A' }), F('netherlands', '荷蘭', null, '溫克爾曼', { lean: 'A' }), F('italy', '義大利', null, '墨索里尼'), F('soviet', '蘇聯', null, '史達林'), F('finland', '芬蘭', null, '曼納海姆'), F('hungary', '匈牙利', null, '霍爾蒂'), F('romania', '羅馬尼亞', null, '安東內斯庫'), F('bulgaria', '保加利亞', null, '鮑里斯三世'), F('yugoslavia', '南斯拉夫', null, '彼得二世'), F('greece', '希臘', null, '帕帕戈斯')),
+      cities: {
+        germany: '柏林:30000 漢堡:20000 科隆:38000 法蘭克福:30000 慕尼黑:28000 萊比錫:36000 布雷斯勞:34000 柯尼斯堡:18000 維也納:24000',
+        czech: '布拉格:52000', poland: '華沙:42000 克拉科夫:30000 倫貝格:15000 維爾紐斯:14000',
+        france: '巴黎:38000 里爾:22000 康城:10000 布雷斯特:12000 凡爾登:30000 史特拉斯堡:35000 里昂:22000 馬賽:16000 波爾多:12000 阿爾及爾:18000 突尼斯:12000 大馬士革:12000',
+        britain: '倫敦:26000 曼徹斯特:15000 愛丁堡:18000 普利茅斯:22000 直布羅陀:10000 馬爾他:10000 亞歷山卓:20000 耶路撒冷:10000',
+        belgium: '布魯塞爾:18000', netherlands: '阿姆斯特丹:18000',
+        italy: '米蘭:45000 羅馬:28000 那不勒斯:20000 巴勒摩:15000 的里雅斯特:28000 的黎波里:20000 班加西:30000',
+        soviet: '聖彼得堡:45000 莫斯科:60000 斯摩棱斯克:30000 明斯克:50000 基輔:50000 敖德薩:30000 塞瓦斯托波爾:20000 哈爾科夫:22000 察里津:15000 第比利斯:22000',
+        finland: '赫爾辛基:28000', hungary: '布達佩斯:28000', romania: '布加勒斯特:42000', bulgaria: '索菲亞:28000', yugoslavia: '貝爾格勒:35000 塞拉耶佛:18000', greece: '雅典:18000 薩洛尼卡:24000',
+      },
+      people: {
+        germany: { 柏林: '希特勒 戈林 哈爾德 凱塞林', 漢堡: '雷德爾 鄧尼茨', 科隆: '李布 莫德爾', 法蘭克福: '隆美爾', 慕尼黑: '古德里安', 萊比錫: '霍特 包路斯', 布雷斯勞: '倫德施泰特 曼斯坦', 柯尼斯堡: '波克', 維也納: '克萊斯特' },
+        czech: { 布拉格: '貝奈斯 哈赫 西羅維' }, poland: { 華沙: '雷茲-希米格維 庫切巴', 維爾紐斯: '安德斯' },
+        france: { 巴黎: '達拉第 甘末林 雷諾', 凡爾登: '喬治', 里爾: '布朗夏爾 吉羅', 史特拉斯堡: '塔西尼', 里昂: '貝當', 布雷斯特: '勒克萊爾', 大馬士革: '魏剛' },
+        britain: { 倫敦: '張伯倫 道丁', 普利茅斯: '拉姆齊', 曼徹斯特: '哈里斯', 亞歷山卓: '韋維爾 坎寧安', 耶路撒冷: '奧金萊克' },
+        belgium: { 布魯塞爾: '利奧波德三世' }, netherlands: { 阿姆斯特丹: '溫克爾曼' }, italy: { 羅馬: '墨索里尼 巴多格里奧', 米蘭: '梅塞', 班加西: '格拉齊亞尼', 的黎波里: '加里博爾迪' },
+        soviet: { 莫斯科: '史達林 沙波什尼科夫 華西列夫斯基', 明斯克: '巴夫洛夫 切爾尼亞霍夫斯基', 斯摩棱斯克: '鐵木辛哥 科涅夫', 基輔: '朱可夫 羅科索夫斯基 瓦圖京', 聖彼得堡: '戈沃羅夫 諾維科夫 葉廖緬科', 敖德薩: '馬利諾夫斯基 崔可夫', 塞瓦斯托波爾: '奧克佳布里斯基', 第比利斯: '托爾布欣' },
+        finland: { 赫爾辛基: '曼納海姆' }, hungary: { 布達佩斯: '霍爾蒂' }, romania: { 布加勒斯特: '安東內斯庫' }, bulgaria: { 索菲亞: '鮑里斯三世' }, yugoslavia: { 貝爾格勒: '彼得二世' }, greece: { 雅典: '帕帕戈斯' },
+      },
+      waiting: '邱吉爾 戈特 布魯克 蒙哥馬利 亞歷山大 西科爾斯基 戴高樂 艾森豪 巴頓 布萊德雷 斯帕茨 克拉克 狄托 米霍夫',
+      strategists: { germany: '曼斯坦', france: '甘末林', poland: '庫切巴', czech: '西羅維', italy: '巴多格里奧', soviet: '沙波什尼科夫' },
+      mix: { germany: { tank: 0.14, air: 0.1, inf: 0.58, art: 0.18 }, czech: { tank: 0.08, art: 0.3, air: 0.04 }, poland: { tank: 0.03, art: 0.18, air: 0.03 }, france: { tank: 0.06, art: 0.24, air: 0.04 }, britain: { tank: 0.04, air: 0.12, navy: 0.16 }, soviet: { tank: 0.08, art: 0.24, air: 0.05 }, italy: { tank: 0.02, air: 0.06 } },
+      guard: { 倫敦: 55000, 普利茅斯: 20000, 里爾: 45000, 柏林: 45000, 漢堡: 30000, 科隆: 30000, 但澤: 20000 },
+      halt: [[[1939, 9], [1940, 4], 'germany', 'france'], [[1939, 9], [1940, 4], 'germany', 'britain'], [[1940, 5], [1940, 5], 'germany', 'netherlands']],
+      plan: [[1938, 9, 'germany', '布拉格'], [1939, 9, 'germany', '華沙 克拉科夫'], [1940, 5, 'germany', '布魯塞爾']].concat(PLAN40.slice(1)),
+    },
     {
       id: '1940', title: '敦克爾克大撤退', year: 1940, month: 5, limit: [1945, 5], tag: '閃電戰・六年全程', sides,
       desc: '1940 年 5 月 10 日，德軍攻入荷蘭、比利時與盧森堡。英法把主力派往比利時迎戰，德國的裝甲部隊卻穿過阿登森林，直奔海峽，三十多萬盟軍被逼到敦克爾克的海灘上。',
@@ -1393,7 +1440,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       strategists: { germany: '曼斯坦', france: '甘末林', britain: '布魯克', italy: '巴多格里奧', soviet: '沙波什尼科夫' },
       mix: { germany: { tank: 0.17, air: 0.1, inf: 0.55, art: 0.18 }, france: { tank: 0.06, art: 0.24, air: 0.04 }, britain: { tank: 0.04, air: 0.12, navy: 0.16 }, soviet: { tank: 0.08, art: 0.24, air: 0.05 }, italy: { tank: 0.02, air: 0.06 } },
       guard: { 倫敦: 55000, 普利茅斯: 20000 },
-      plan: [[1940, 5, 'germany', '布魯塞爾 阿姆斯特丹'], [1940, 6, 'germany', '里爾 巴黎 凡爾登'], [1940, 9, 'italy', '亞歷山卓'], [1940, 11, 'italy', '薩洛尼卡'], [1940, 12, 'britain', '班加西 的黎波里'], [1941, 4, 'germany', '貝爾格勒 薩洛尼卡 雅典'], [1941, 6, 'germany', '明斯克 維爾紐斯 倫貝格 基輔 斯摩棱斯克'], [1941, 6, 'finland', '聖彼得堡'], [1941, 10, 'germany', '莫斯科 哈爾科夫'], [1942, 6, 'germany', '察里津 塞瓦斯托波爾'], [1943, 7, 'britain', '巴勒摩 那不勒斯 羅馬'], [1944, 6, 'britain', '康城 巴黎']],
+      plan: PLAN40,
     },
     {
       id: '1942', title: '史達林格勒', year: 1942, month: 7, limit: [1945, 5], tag: '東線轉捩點・巷戰與嚴冬', sides, trenches: '察里津 莫斯科 聖彼得堡 亞歷山卓 斯摩棱斯克', trenchLevel: 2,
@@ -1457,6 +1504,93 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   // 發電機行動：人員幾乎全數救回，重裝備丟在海灘上
   const DYNAMO = { do: 'evacuate', faction: 'britain', city: '里爾', to: ['倫敦', '普利茅斯', '曼徹斯特'], keep: { inf: 0.9, art: 0.1, tank: 0.05, air: 0.8, navy: 0.8 }, give: 'france', garrison: 9000 };
   TK.EVENT_LIB = [
+    // ========== 1938～1940 年春：從慕尼黑到靜坐戰（1938 劇本） ==========
+    { id: 'munich', title: '慕尼黑會議', scene: 'palace', chooser: 'czech', aiChoice: 0, cond: { from: [1938, 9], until: [1938, 10], calm: ['czech', 'germany'] },
+      lines: [[N, '1938 年 9 月 29 日，英、法、德、義四國領袖在慕尼黑開會，決定捷克斯洛伐克的命運。捷克代表沒有獲准進入會場。'], ['張伯倫', '為了一個遙遠國家裡的爭端，要我們的人民在這裡挖戰壕、試戴防毒面具，未免太不可思議了。'], ['達拉第', '如果今天讓步，明天他會要得更多。……可是我們的空軍還沒準備好。'], ['貝奈斯', '他們討論我們的事，卻不讓我們說話。']],
+      choices: [
+        { label: '接受協議，割讓蘇台德區', desc: '邊境要塞全部交出：布拉格工事 −330、守軍減三成；貝奈斯辭職，由哈赫繼任', effects: [{ do: 'city_add', city: '布拉格', field: 'defense', amount: -330 }, { do: 'lose', faction: 'czech', city: '布拉格', ratio: 0.3 }, { do: 'troops', faction: 'germany', city: '萊比錫', amount: 10000, mix: ARMY }, { do: 'ruler', faction: 'czech', heir: '哈赫', why: '貝奈斯辭職流亡，哈赫接任捷克斯洛伐克總統。' }, { do: 'flag', name: 'munich' }], lines: [['西羅維', '我們被拋棄了，孤立無援。這是我一生中最沉重的一刻。'], [N, '士兵流著淚離開了沒開過一槍的要塞。倫敦的群眾歡呼和平到來。']] },
+        { label: '拒絕割讓，全國動員', desc: '假想情節：捷克與德國立刻開戰，布拉格增兵 18000。撐到 1939 年 3 月，英法就會參戰', effects: [{ do: 'join_war', faction: 'germany', side: 'B' }, { do: 'join_war', faction: 'czech', side: 'A' }, { do: 'troops', faction: 'czech', city: '布拉格', amount: 18000, mix: { inf: 0.6, art: 0.32, tank: 0.08 } }, { do: 'morale', faction: 'czech', mult: 1.1 }, { do: 'flag', name: 'czech_war' }], lines: [['西羅維', '一百萬人在兩天之內就報到了。要塞裡都是人，砲口朝著邊界。'], ['貝奈斯', '就算只剩我們自己，也要讓全世界看見我們在抵抗。'], [N, '（假想情節）1938 年秋天，戰爭提早一年開始了。巴黎和倫敦還在爭論要不要出兵。']] },
+      ] },
+    { id: 'czech_holds', title: '布拉格還在抵抗', scene: 'mobilize', cond: { from: [1939, 3], until: [1939, 8], flags: ['czech_war'], fighting: ['czech', 'germany'], owner: { 布拉格: 'czech' }, calm: ['france', 'britain'] }, effects: [{ do: 'join_war', faction: 'france', side: 'A' }, { do: 'join_war', faction: 'britain', side: 'A' }],
+      lines: [[N, '（假想情節）整個冬天過去，布拉格仍然沒有陷落。巴黎街頭擠滿了要求履行盟約的人。'], ['達拉第', '他們替我們爭取了半年。現在輪到法國了。'], ['張伯倫', '我曾經以為可以用一張紙換到和平。我錯了。']] },
+    { id: 'prague', title: '併吞捷克', scene: 'palace', cond: { from: [1939, 3], until: [1939, 8], not_player: 'czech', calm: ['czech', 'germany'], owner: { 布拉格: 'czech' } },
+      effects: [{ do: 'cede', from: 'czech', faction: 'germany', cities: ['布拉格'], garrison: 12000, why: '哈赫被迫簽字，捷克斯洛伐克從地圖上消失。' }, { do: 'troops', faction: 'germany', city: '布拉格', amount: 16000, mix: TANKS }, { do: 'flag', name: 'prague' }],
+      lines: [[N, '1939 年 3 月 15 日凌晨，年老的捷克總統在柏林被逼問到昏倒，醒來後簽下了文件。'], ['哈赫', '他們說，如果我不簽，幾個小時後布拉格就會被炸平。'], [N, '清晨的大雪裡，德軍開進布拉格。街上的人流著淚唱國歌。捷克的戰車與兵工廠落入德國手中。'], ['張伯倫', '他說過，蘇台德區是他最後的領土要求。']] },
+    { id: 'prague_cz', title: '柏林的凌晨', scene: 'palace', chooser: 'czech', cond: { from: [1939, 3], until: [1939, 8], player: 'czech', calm: ['czech', 'germany'], owner: { 布拉格: 'czech' } },
+      lines: [[N, '1939 年 3 月 15 日凌晨一點，你被帶進柏林的總理府。桌上擺著一份已經擬好的文件。'], ['戈林', '簽字，不然天亮以後，半個布拉格會變成瓦礫。'], ['哈赫', '……我需要打電話給布拉格。']],
+      choices: [
+        { label: '下令抵抗', desc: '假想情節：立刻與德國開戰，布拉格增兵 10000。撐到 9 月，波蘭、法國與英國就會參戰', effects: [{ do: 'join_war', faction: 'germany', side: 'B' }, { do: 'join_war', faction: 'czech', side: 'A' }, { do: 'troops', faction: 'czech', city: '布拉格', amount: 10000 }, { do: 'morale', faction: 'czech', mult: 1.1 }], lines: [['西羅維', '要塞已經沒有了。但是兵工廠還在，人也還在。'], [N, '（假想情節）電話線的另一頭沉默了很久，然後傳來動員的命令。']] },
+        { label: '簽字，不流血', desc: '布拉格交給德國，捷克斯洛伐克滅亡，遊戲結束', effects: [{ do: 'leave_war', faction: 'czech', why: '哈赫簽字，捷克斯洛伐克從地圖上消失。' }], lines: [[N, '清晨的大雪裡，德軍開進布拉格。街上的人流著淚唱國歌。']] },
+      ] },
+    { id: 'guarantee', title: '給波蘭的保證', scene: 'palace', chooser: 'britain', aiChoice: 0, cond: { from: [1939, 3], until: [1939, 8], calm: ['britain', 'poland'] },
+      lines: [[N, '布拉格的消息傳到倫敦，綏靖政策一夜之間破產。下一個目標，很可能是波蘭。'], ['張伯倫', '如果波蘭的獨立受到威脅，英國政府會不會給予全力支援？今天必須回答這個問題。']],
+      choices: [
+        { label: '保證波蘭獨立', desc: '波蘭遭到進攻時立刻對德宣戰；倫敦增兵 12000，波蘭士氣上升', effects: [{ do: 'flag', name: 'guarantee' }, { do: 'troops', faction: 'britain', city: '倫敦', amount: 12000 }, { do: 'morale', faction: 'poland', mult: 1.05 }], lines: [['張伯倫', '英國會盡全力支援波蘭。法國授權我，代表他們表示同樣的立場。'], [N, '英國在和平時期第一次實施徵兵。']] },
+        { label: '不作承諾，專心重整軍備', desc: '假想情節：1940 年 5 月才參戰；倫敦增加陸空軍 30000，得金 1500，波蘭士氣下降', effects: [{ do: 'troops', faction: 'britain', city: '倫敦', amount: 30000, mix: { inf: 0.5, air: 0.35, art: 0.15 } }, { do: 'gold', faction: 'britain', amount: 1500 }, { do: 'morale', faction: 'poland', mult: 0.92 }], lines: [['道丁', '每多一個月，我就多一個中隊的戰鬥機。'], ['雷茲-希米格維', '那麼，波蘭知道自己該靠誰了。']] },
+      ] },
+    { id: 'pact', title: '莫斯科的香檳', scene: 'palace', chooser: 'germany', aiChoice: 0, cond: { from: [1939, 8], until: [1939, 8], calm: ['poland'], neutral: ['soviet'] },
+      lines: [[N, '1939 年 8 月，兩個彼此咒罵了多年的政權，突然在莫斯科坐到同一張桌子前。'], ['史達林', '多年來我們互相潑了不少髒水。現在可以停一停了。'], ['倫德施泰特', '只要東邊的大國不動手，我們就不必同時打兩面戰爭。']],
+      choices: [
+        { label: '簽訂互不侵犯條約', desc: '蘇聯保持中立；波蘭東部（倫貝格、維爾紐斯）日後歸蘇聯', effects: [{ do: 'flag', name: 'pact' }], lines: [[N, '條約附有一份秘密協定，在地圖上畫了一條線，把波蘭和波羅的海國家分成兩半。'], ['沙波什尼科夫', '這張紙能替我們買到多少時間？']] },
+        { label: '不簽，獨自解決波蘭', desc: '假想情節：波蘭東部不必讓出，布雷斯勞增加裝甲部隊 24000；但蘇聯會在 10 月參戰', effects: [{ do: 'flag', name: 'no_pact' }, { do: 'troops', faction: 'germany', city: '布雷斯勞', amount: 24000, mix: TANKS }], lines: [['哈爾德', '這是在賭。賭他們來不及動員。'], [N, '（假想情節）莫斯科轉而重新接見英法的代表團。']] },
+      ] },
+    { id: 'fall_weiss', title: '進攻波蘭', scene: 'tank', chooser: 'poland', aiChoice: 0, cond: { from: [1939, 9], until: [1939, 12], calm: ['poland'] },
+      effects: [{ do: 'join_war', faction: 'germany', side: 'B' }, { do: 'join_war', faction: 'poland', side: 'A' }, { do: 'cede', from: null, faction: 'germany', cities: ['但澤'], garrison: 14000 },
+        { do: 'troops', faction: 'germany', city: '布雷斯勞', amount: 45000, mix: { inf: 0.55, tank: 0.24, art: 0.15, air: 0.06 } }, { do: 'troops', faction: 'germany', city: '柯尼斯堡', amount: 26000, mix: ARMY }, { do: 'troops', faction: 'germany', city: '但澤', amount: 12000, mix: ARMY }, { do: 'morale', faction: 'germany', mult: 1.08 }, { do: 'morale', faction: 'poland', mult: 0.88 }],
+      lines: [[N, '1939 年 9 月 1 日清晨四點四十五分，停在但澤港的德國軍艦對著波蘭守軍開砲。一百五十萬德軍越過邊界。'], ['古德里安', '不要一點一點地用，要用就用一整個拳頭。戰車先走，步兵跟上。'], ['雷茲-希米格維', '邊界有兩千多公里長。守住邊境，工業區就在那裡；退到河後面，才有機會等到法國人。'], ['庫切巴', '他們的側翼拉得很長。只要給我一個機會。']],
+      choices: [
+        { label: '守住邊境與工業區', desc: '克拉科夫增兵 14000、工事 +60；華沙守軍調走一成五', effects: [{ do: 'troops', faction: 'poland', city: '克拉科夫', amount: 14000 }, { do: 'city_add', city: '克拉科夫', field: 'defense', amount: 60 }, { do: 'lose', faction: 'poland', city: '華沙', ratio: 0.15 }], lines: [[N, '波軍沿著邊境一字排開。俯衝轟炸機切斷了鐵路與電話線，裝甲部隊從縫隙裡鑽了過去。'], ['庫切巴', '天上全是他們的飛機。我們只能在晚上走路。']] },
+        { label: '退到維斯瓦河，死守華沙', desc: '華沙增兵 16000、工事 +60；克拉科夫只留一半守軍', effects: [{ do: 'troops', faction: 'poland', city: '華沙', amount: 16000 }, { do: 'city_add', city: '華沙', field: 'defense', amount: 60 }, { do: 'lose', faction: 'poland', city: '克拉科夫', ratio: 0.5 }], lines: [['雷茲-希米格維', '讓出土地，換取時間。法國人答應過，兩個星期內就會進攻。'], [N, '市民在華沙的街上挖戰壕，把電車推倒當作路障。']] },
+      ] },
+    { id: 'declare', title: '倫敦與巴黎宣戰', scene: 'radio', cond: { from: [1939, 9], until: [1939, 12], flags: ['guarantee'], fighting: ['poland', 'germany'], calm: ['france', 'britain'] },
+      effects: [{ do: 'join_war', faction: 'britain', side: 'A' }, { do: 'join_war', faction: 'france', side: 'A' }, { do: 'troops', faction: 'france', city: '巴黎', amount: 12000 }, { do: 'troops', faction: 'france', city: '凡爾登', amount: 10000 }, { do: 'troops', faction: 'britain', city: '倫敦', amount: 14000 }],
+      lines: [['張伯倫', '今天早上十一點以前，我們沒有收到德國撤軍的答覆。因此，我國與德國進入戰爭狀態。'], [N, '1939 年 9 月 3 日，英國與法國先後對德宣戰。倫敦的孩子掛著名牌，搭火車疏散到鄉下。']] },
+    { id: 'declare_fr', title: '巴黎單獨宣戰', scene: 'radio', cond: { from: [1939, 9], until: [1939, 12], not_flags: ['guarantee'], fighting: ['poland', 'germany'], calm: ['france'] },
+      effects: [{ do: 'join_war', faction: 'france', side: 'A' }, { do: 'troops', faction: 'france', city: '巴黎', amount: 12000 }, { do: 'troops', faction: 'france', city: '凡爾登', amount: 10000 }],
+      lines: [['達拉第', '我們和波蘭有盟約。英國人可以猶豫，法國不行。'], [N, '（假想情節）法國獨自對德宣戰，倫敦仍在觀望。']] },
+    { id: 'soviet_east', title: '來自東方的進攻', scene: 'eastfront', cond: { from: [1939, 10], until: [1940, 4], flags: ['pact'], neutral: ['soviet'], fighting: ['germany'] },
+      effects: [{ do: 'cede', from: 'poland', faction: 'soviet', cities: ['倫貝格', '維爾紐斯'], garrison: 40000 }, { do: 'cede', from: 'germany', faction: 'soviet', cities: ['倫貝格', '維爾紐斯'], garrison: 40000 }],
+      lines: [[N, '1939 年 9 月 17 日，紅軍從東邊越過波蘭邊界。根據秘密協定，波蘭東部由蘇聯佔領。'], ['安德斯', '我們正在和一個敵人作戰，另一個敵人從背後來了。'], [N, '兩萬多名被俘的波蘭軍官與公務員，隔年春天在卡廷等地遭到蘇聯秘密警察殺害。']] },
+    { id: 'soviet_joins39', title: '蘇聯對德宣戰', scene: 'eastfront', cond: { from: [1939, 10], until: [1940, 4], flags: ['no_pact'], neutral: ['soviet'], fighting: ['germany'] },
+      effects: [{ do: 'join_war', faction: 'soviet', side: 'A' }, { do: 'flag', name: 'barbarossa' }, { do: 'flag', name: 'invaded' }],
+      lines: [['史達林', '與其等他們走到我們的邊界，不如在別人的土地上打。'], [N, '（假想情節）沒有條約束縛的蘇聯加入了戰爭。德國必須同時面對東西兩線。']] },
+    { id: 'warsaw_falls', title: '華沙陷落', scene: 'ruins', cond: { from: [1939, 9], until: [1941, 12], not_player: 'poland', fighting: ['poland', 'germany'], owner: { 華沙: 'germany' } },
+      effects: [{ do: 'arrive', general: '西科爾斯基', faction: 'france', city: '巴黎' }, { do: 'troops', faction: 'france', city: '巴黎', amount: 8000, mix: { inf: 1 } }, { do: 'cede', from: 'poland', faction: 'germany', cities: ['華沙', '克拉科夫', '倫貝格', '維爾紐斯'], garrison: 9000, why: '華沙守軍彈盡糧絕，波蘭全境被佔領。政府流亡海外，繼續作戰。' }, { do: 'leave_war', faction: 'poland', why: '波蘭全境被佔領，政府流亡海外，繼續作戰。' }],
+      lines: [[N, '華沙在轟炸與砲擊下斷水斷電，守了二十天才放下武器。'], ['西科爾斯基', '波蘭沒有投降。我們只是換一個地方繼續打。'], [N, '波蘭是第一個遭到入侵的國家，在佔領下失去了將近六百萬人，其中一半是猶太人。']] },
+    { id: 'bef', title: '遠征軍渡過海峽', scene: 'mobilize', cond: { from: [1939, 10], until: [1940, 5], fighting: ['britain', 'france', 'germany'], owner: { 里爾: 'france' } },
+      effects: [{ do: 'cede', from: 'france', faction: 'britain', cities: ['里爾'], garrison: 40000 }, { do: 'troops', faction: 'france', city: '凡爾登', amount: 12000 }, { do: 'arrive', general: '邱吉爾', faction: 'britain', city: '倫敦' }, { do: 'arrive', general: '戈特', faction: 'britain', city: '里爾' }, { do: 'arrive', general: '布魯克', faction: 'britain', city: '里爾' }, { do: 'arrive', general: '蒙哥馬利', faction: 'britain', city: '里爾' }, { do: 'arrive', general: '亞歷山大', faction: 'britain', city: '里爾' }],
+      lines: [[N, '英國遠征軍渡過海峽，接防法國北部靠近比利時的防線。原本駐守的法軍調往凡爾登。'], ['戈特', '壕溝挖好了，酒館也找到了。就是沒看見德國人。'], ['邱吉爾', '回到海軍部，像是二十五年沒離開過這張椅子。']] },
+    { id: 'phoney', title: '靜坐戰', scene: 'staff', chooser: 'france', aiChoice: 1, cond: { from: [1939, 10], until: [1940, 2], fighting: ['france', 'germany'], neutral: ['belgium'] },
+      lines: [[N, '德軍主力還在東邊，萊茵河對岸只留下少數部隊。法國士兵在馬奇諾防線裡打牌，偶爾朝對岸喊話。'], ['甘末林', '防線是用鋼筋混凝土造的。為什麼要離開它？'], ['雷諾', '等他們從波蘭回來，就不會再有這種機會了。']],
+      choices: [
+        { label: '全力進攻薩爾', desc: '假想情節：法蘭克福守軍損失三成五、工事 −150；史特拉斯堡增加裝甲部隊 16000；凡爾登損失一成', effects: [{ do: 'lose', faction: 'germany', city: '法蘭克福', ratio: 0.35 }, { do: 'city_add', city: '法蘭克福', field: 'defense', amount: -150 }, { do: 'troops', faction: 'france', city: '史特拉斯堡', amount: 16000, mix: TANKS }, { do: 'lose', faction: 'france', city: '凡爾登', ratio: 0.1 }], lines: [[N, '（假想情節）法軍跨過邊界，發現對面的碉堡裡幾乎沒有人。'], ['李布', '我手上沒有戰車，也沒有飛機。請儘快把部隊調回來！']] },
+        { label: '守在馬奇諾防線後面', desc: '凡爾登工事 +90、史特拉斯堡工事 +90；巴黎得金 900', effects: [{ do: 'city_add', city: '凡爾登', field: 'defense', amount: 90 }, { do: 'city_add', city: '史特拉斯堡', field: 'defense', amount: 90 }, { do: 'gold', faction: 'france', amount: 900 }], lines: [['甘末林', '時間站在我們這一邊。'], [N, '接下來八個月，西線幾乎沒有戰鬥。英國人叫它「假戰爭」，德國人叫它「靜坐戰」。']] },
+      ] },
+    { id: 'winter_war', title: '冬季戰爭', scene: 'winter', cond: { from: [1939, 11], until: [1940, 2], flags: ['pact'], neutral: ['soviet', 'finland'] }, effects: [],
+      lines: [[N, '1939 年 11 月 30 日，蘇聯進攻芬蘭。芬蘭人穿著白色斗篷、踩著滑雪板，在森林裡切斷了蘇軍的縱隊。'], ['曼納海姆', '他們有的是人。我們有的是雪。'], [N, '芬蘭抵抗了一百零五天，最後割地求和。紅軍的笨拙，柏林全都看在眼裡。']] },
+    { id: 'reynaud', title: '巴黎換了總理', scene: 'palace', cond: { from: [1940, 3], until: [1940, 5], fighting: ['france', 'germany'], active: ['達拉第', '雷諾'] }, effects: [{ do: 'ruler', faction: 'france', heir: '雷諾', why: '達拉第內閣倒台，雷諾接任法國總理。' }],
+      lines: [[N, '法國國會對什麼都沒做的戰爭失去了耐心。達拉第辭職，雷諾只多一票就任總理。'], ['雷諾', '戰爭要嘛打贏，要嘛輸掉。沒有第三種。']] },
+    { id: 'weserubung', title: '進攻丹麥與挪威', scene: 'naval', cond: { from: [1940, 4], until: [1940, 4], fighting: ['germany'] },
+      effects: [{ do: 'cede', from: null, faction: 'germany', cities: ['哥本哈根', '奧斯陸'], garrison: 12000 }, { do: 'lose', faction: 'germany', city: '漢堡', ratio: 0.1 }],
+      lines: [[N, '1940 年 4 月 9 日，德軍同時在丹麥與挪威登陸。丹麥在幾個小時內就停止了抵抗，挪威打了兩個月。'], ['雷德爾', '我們保住了鐵礦的航線，但賠掉了三分之一的驅逐艦。']] },
+    { id: 'fall_gelb', title: '五月十日', scene: 'tank', cond: { from: [1940, 5], until: [1940, 8], fighting: ['germany', 'france'], neutral: ['belgium', 'netherlands'] },
+      effects: [{ do: 'join_war', faction: 'belgium', side: 'A' }, { do: 'join_war', faction: 'netherlands', side: 'A' }, { do: 'join_war', faction: 'britain', side: 'A' }, { do: 'ruler', faction: 'britain', heir: '邱吉爾', why: '張伯倫辭職，邱吉爾接任英國首相，組成聯合政府。' },
+        { do: 'troops', faction: 'germany', city: '科隆', amount: 30000, mix: { inf: 0.52, tank: 0.24, art: 0.16, air: 0.08 } }, { do: 'troops', faction: 'germany', city: '法蘭克福', amount: 20000, mix: { inf: 0.5, tank: 0.3, art: 0.14, air: 0.06 } },
+        // 電腦的法軍照計畫北上比利時，馬奇諾防線留守
+        { do: 'deploy', faction: 'france', to: { 巴黎: 18, 布魯塞爾: 4, 康城: 5, 布雷斯特: 6, 凡爾登: 15, 史特拉斯堡: 20, 里昂: 12, 馬賽: 7, 波爾多: 5 }, people: { 巴黎: '雷諾 甘末林 魏剛', 凡爾登: '喬治 吉羅', 康城: '布朗夏爾', 史特拉斯堡: '塔西尼', 里昂: '貝當', 布雷斯特: '勒克萊爾' } },
+        { do: 'flag', name: 'gelb' }, { do: 'baseline' }],
+      lines: [[N, '1940 年 5 月 10 日，德國結束了靜坐戰，不宣而戰攻入荷蘭、比利時與盧森堡。'], ['溫克爾曼', '傘兵降落在橋上、機場上，還有海牙的公園裡。'], ['邱吉爾', '我沒有別的可以奉獻，只有熱血、辛勞、眼淚與汗水。'], [N, '同一天傍晚，邱吉爾出任英國首相。']] },
+    { id: 'sichelschnitt', title: '曼斯坦的計畫', scene: 'staff', chooser: 'germany', aiChoice: 0, cond: { from: [1940, 5], until: [1940, 5], flags: ['gelb'], fighting: ['germany', 'france'] },
+      lines: [['哈爾德', '參謀本部原來的計畫，是從北邊穿過比利時。和 1914 年一模一樣。'], ['曼斯坦', '那正是法國人在等的。讓他們往北走，我們從中間切過去。'], ['古德里安', '戰車過得了阿登森林。我親自走過那些路。']],
+      choices: [
+        { label: '照計畫部署，主力向西集結', desc: '本土與西線的部隊自動重新分配：四成在科隆、四分之一在法蘭克福，並囤好軍糧；將領就位', effects: [{ do: 'deploy', force: true, faction: 'germany', supply: 0.6, to: { 科隆: 42, 法蘭克福: 26, 慕尼黑: 8, 柏林: 6, 漢堡: 7, 萊比錫: 4, 布雷斯勞: 3, 布拉格: 2, 維也納: 2 }, people: { 科隆: '波克 霍特 隆美爾 包路斯', 法蘭克福: '倫德施泰特 古德里安 克萊斯特', 慕尼黑: '李布', 萊比錫: '曼斯坦', 華沙: '凱塞林' } }], lines: [[N, '一列接一列的火車在夜裡往西開。西線的兩座集結城擠滿了戰車、卡車和油罐車。']] },
+        { label: '我自己調兵', desc: '維持目前的部署；柏林得到裝甲部隊 12000', effects: [{ do: 'troops', faction: 'germany', city: '柏林', amount: 12000, mix: TANKS }], lines: [['哈爾德', '那麼，請您在地圖上親自指示。']] },
+      ] },
+    { id: 'rotterdam', title: '荷蘭投降', scene: 'ruins', cond: { from: [1940, 6], until: [1940, 8], flags: ['gelb'], not_player: 'netherlands', fighting: ['netherlands', 'germany'], owner: { 阿姆斯特丹: 'netherlands' } },
+      effects: [{ do: 'cede', from: 'netherlands', faction: 'germany', cities: ['阿姆斯特丹'], garrison: 14000, why: '荷蘭軍隊放下武器，女王與政府流亡倫敦。' }],
+      lines: [[N, '鹿特丹的市中心在轟炸中燒成一片火海。德軍揚言，下一個就是烏特勒支。'], ['溫克爾曼', '我們不得不放下武器，因為沒有別的辦法。'], [N, '荷蘭只抵抗了五天。女王與政府流亡倫敦。']] },
+    { id: 'baltic', title: '波羅的海三國', scene: 'eastfront', cond: { from: [1940, 6], until: [1940, 8], flags: ['pact'], neutral: ['soviet'] }, effects: [{ do: 'cede', from: null, faction: 'soviet', cities: ['里加'], garrison: 30000 }],
+      lines: [[N, '趁著全世界都在看巴黎，蘇聯開進立陶宛、拉脫維亞與愛沙尼亞，把三個國家併入自己的版圖。']] },
     // ========== 1940 ==========
     { id: 'sickle', title: '穿過阿登森林', scene: 'tank', cond: { from: [1940, 5], until: [1940, 5], fighting: ['germany', 'france', 'britain'] },
       effects: [{ do: 'morale', faction: 'germany', mult: 1.12 }, { do: 'morale', faction: 'france', mult: 0.85 }, { do: 'morale', faction: 'belgium', mult: 0.9 }, { do: 'morale', faction: 'netherlands', mult: 0.9 }],
@@ -2091,6 +2225,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
  *  factions: { 代號: [名稱, 陣營或 null（中立）, 元首, { core 核心城市, major 主要國家, lean 中立國的傾向 }] }
  *  cities:   { 代號: '城:兵力 城:兵力 …' }（沒列出的城是不參戰的中立地區）
  *  map:      地圖代號（TK.MAPS），沒寫就是歐洲；events：這個劇本專用的事件清單，沒寫就用 TK.EVENT_LIB
+ *  peace:    自由模式的開戰月份（給有「尚未參戰」國家的劇本；國家選項寫 calm: true）
+ *  halt:     [[從, 到, 國, 國], …] 這段期間兩國的電腦都不主動進攻對方（例：1939 年的靜坐戰）
  *  people:   { 代號: { 城: '人物 人物 …' } }；waiting：之後由事件登場的人物 */
 (function (TK) {
   'use strict';
@@ -2128,7 +2264,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       for (const c of (o || {}).core || []) if (!by[c]) bad(`找不到核心城市 ${c}`);
       return Object.assign({ id, name, side: side || null, dormant: side ? undefined : true, ruler, color: TK.COLORS[id], strategist: (d.strategists || {})[id] || null, core: [] }, o);
     });
-    return { id: d.id, map: d.map, epilogue: d.epilogue, title: d.title, year: d.year, month: d.month, tag: d.tag, desc: d.desc, sides: d.sides, limit: d.limit, flags: d.flags || {}, plan: d.plan || [], guard: d.guard || {}, convoy: !!d.convoy, factions, cities, generals, roads: W.roads, sea: W.sea,
+    return { id: d.id, map: d.map, epilogue: d.epilogue, title: d.title, year: d.year, month: d.month, tag: d.tag, desc: d.desc, sides: d.sides, limit: d.limit, flags: d.flags || {}, plan: d.plan || [], guard: d.guard || {}, convoy: !!d.convoy, peace: d.peace || null, halt: d.halt || [], factions, cities, generals, roads: W.roads, sea: W.sea,
       events: (d.events || TK.EVENT_LIB || []).filter((e) => !e.cond.from || e.cond.from[0] * 12 + e.cond.from[1] >= d.year * 12 + d.month) };
   }
   TK.SCENARIOS = TK.DEFS.map(build);
@@ -2195,19 +2331,28 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   // ---------- 陣營 ----------
   function active(f) { return !!f && f.alive && !f.dormant && !f.out; }
   function sideOf(s, fid) { const f = fid && s.factions[fid]; return active(f) ? f.side : null; }
-  function enemies(s, a, b) { const x = sideOf(s, a), y = sideOf(s, b); return !!x && !!y && x !== y; }
-  function allied(s, a, b) { const x = sideOf(s, a); return !!x && x === sideOf(s, b); }
+  // 尚未參戰（calm）：已經有陣營、照常發展內政，但還不是任何人的敵人或盟友，由事件或 joinWar 正式參戰
+  const calm = (s, fid) => !!(fid && s.factions[fid] && s.factions[fid].calm);
+  function enemies(s, a, b) { const x = sideOf(s, a), y = sideOf(s, b); return !!x && !!y && x !== y && !calm(s, a) && !calm(s, b); }
+  function allied(s, a, b) { const x = sideOf(s, a); return !!x && x === sideOf(s, b) && (a === b || (!calm(s, a) && !calm(s, b))); }
   function sideName(s, side) { return side && s.sides[side] ? s.sides[side] : '中立'; }
   // 中立國參戰
   // force：已經參戰的國家換邊（事件用）。scoreJoin 為 0 時，參戰國帶來的城不算進評等
   function joinWar(s, fid, side, why, force) {
-    const f = s.factions[fid], from = active(f) ? f.side : null;
-    if (!f || !f.alive || f.out || (f.side && !f.dormant && !force) || from === side) return false;
-    f.side = side; f.dormant = false;
-    if (T.war.scoreJoin === 0) { const n = citiesOf(s, fid).length; s.start[side] += n; if (from) s.start[from] -= n; }
+    const f = s.factions[fid], from = active(f) && !f.calm ? f.side : null, counted = !!f && !!f.calm && f.side === side;
+    if (!f || !f.alive || f.out || (f.side && !f.dormant && !f.calm && !force) || from === side) return false;
+    f.side = side; f.dormant = false; f.calm = false; f.warAt = ymOf(s);
+    if (T.war.scoreJoin === 0 && !counted) { const n = citiesOf(s, fid).length; s.start[side] += n; if (from) s.start[from] -= n; }
     for (const c of citiesOf(s, fid)) c.locked = false;
     addLog(s, `${f.name}${from ? '轉而' : ''}加入${sideName(s, side)}參戰${why ? `（${why}）` : ''}！`, 'major', [fid]);
     return true;
+  }
+  // 小國亡國時的評等：從參戰起撐了幾個月（tuning 的 war.hold：{ 劇本: { 國家: [甲, 乙, 丙] } }）
+  function fallRank(s, f) {
+    const H = ((T.war.hold || {})[s.scenario] || {})[f.id];
+    if (!H) return {};
+    const months = f.warAt === undefined ? 0 : ymOf(s) - f.warAt;
+    return { months, rank: months >= H[0] ? '甲等' : months >= H[1] ? '乙等' : months >= H[2] ? '丙等' : '丁等' };
   }
   // 退出戰爭：投降或單獨媾和。剩下的城不再參戰（鎖定）；沒有城了，將領投奔盟友繼續作戰
   function leaveWar(s, fid, why) {
@@ -2216,7 +2361,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const side = f.side, home = citiesOf(s, fid);
     addLog(s, why || `${f.name}投降，退出了戰爭。`, 'major', [fid]);
     if (fid === s.player) {
-      f.out = true; s.over = { result: 'lose', out: true };
+      f.out = true; s.over = Object.assign({ result: 'lose', out: true }, fallRank(s, f));
       if (!home.length) for (const g of Object.values(s.generals)) if (g.faction === fid && ['active', 'away'].includes(g.status)) Object.assign(g, { status: 'retired', city: null });
       return;
     }
@@ -2325,7 +2470,9 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   const seaNeed = (s, fid) => rules('seaNavy', s, fid) || T.war.seaNavy;
   // 能不能進攻：中立國不能打；最後一段是海路時（登陸），海軍要帶足
   function attackBlock(s, from, target, units) {
+    if (calm(s, s.cities[from].owner)) return `${factionName(s, s.cities[from].owner)}還沒有參戰，不能進攻`;
     if (target.locked || !sideOf(s, target.owner)) return `${target.name}是中立的，不能進攻`;
+    if (calm(s, target.owner)) return `${factionName(s, target.owner)}還沒有參戰，不能進攻`;
     const via = reach(s, from)[target.id];
     if (!via) return '無法進攻該城';
     if (isSea(s, via, target.id)) {
@@ -2819,7 +2966,9 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   }
 
   function warTick(s) {
-    const W = T.war, now = ymOf(s);
+    const W = T.war, now = ymOf(s), sc = TK.scenarioById(s.scenario);
+    // 沒有歷史事件的自由模式：到了劇本的開戰月份（peace），各國自動參戰
+    if (s.mode !== 'historical' && sc && sc.peace && now >= ym(...sc.peace)) for (const f of Object.values(s.factions)) if (f.calm && f.alive) joinWar(s, f.id, f.side);
     // 戰壕：接敵的城每月加深，脫離前線就慢慢荒廢
     const dig = W.trenchMax && now >= ym(...W.trenchFrom);
     for (const c of Object.values(s.cities)) {
@@ -2937,7 +3086,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   TK.Engine = {
     MAX, DEV, KEY_LABEL, ORDERS, UNITS, UNIT_KEYS, LAND, BEATS, FACILITY, APT_MULT, DIFFICULTY, diff,
     rand, rint, pick, clamp, ymOf, ym, newGame, exec, endTurn, monthEnd, checkEnd, settle, warTick,
-    active, sideOf, rulesOf, lostCore, cityNames, enemies, allied, sideName, joinWar, leaveWar, rulerChange, reach, railTo, aidTo, attackBlock, seaNeed, isSea,
+    active, sideOf, calm, rulesOf, lostCore, cityNames, enemies, allied, sideName, joinWar, leaveWar, rulerChange, reach, railTo, aidTo, attackBlock, seaNeed, isSea,
     neighbors, citiesOf, sideCities, generalsIn, officers, factionName, dateStr, addLog, powerOf,
     battle, battleStart, battleRound, battleEnd, trenchMult, coldMult, coldMonth, powerMult, incomeMult,
     matchup, unlocked, canDraft, draftWhy, aptitude, emptyUnits, unitWeight, mixOf, scaleMix, addUnits, takeUnits, unitsTotal, mixName, fractions,
@@ -2995,6 +3144,12 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   const guardOf = (s, city) => { const sc = TK.scenarioById(s.scenario); return (sc && sc.guard && sc.guard[city.id]) || 0; };
   // 劇本寫 convoy: true：電腦會把後方大軍沿鐵路送上前線
   const convoyOf = (s) => { const sc = TK.scenarioById(s.scenario); return !!(sc && sc.convoy); };
+  // 靜坐戰（劇本 halt）：這段期間兩國的電腦不主動進攻對方；對方已經佔了自己的城就不受限
+  function halted(s, a, b) {
+    const sc = TK.scenarioById(s.scenario), now = s.year * 12 + s.month;
+    return ((sc && sc.halt) || []).some(([from, to, x, y]) => ((x === a && y === b) || (x === b && y === a)) && now >= from[0] * 12 + from[1] && now <= to[0] * 12 + to[1])
+      && !Object.values(s.cities).some((c) => c.home === a && c.owner === b);
+  }
   const seaOk = (s, city, id, via) => !E().isSea(s, via, id) || E().mixOf(city).navy >= city.troops * E().seaNeed(s, city.owner) * 1.2;
 
   // 作戰計畫：選出最有希望攻下的目標，指定一座相鄰的我方城作為集結地，其他鄰近我方城把兵送過去
@@ -3008,7 +3163,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       const pool = city.troops * 0.8 + feeders.reduce((a, c) => a + c.troops * 0.5, 0);
       for (const [n, via] of Object.entries(Eng.reach(s, city.id))) {
         const t = s.cities[n];
-        if (!seaOk(s, city, n, via)) continue;
+        if (!seaOk(s, city, n, via) || halted(s, fid, t.owner)) continue;
         const score = atkPow(s, city, pool) * Eng.powerMult(s, fid) * Eng.coldMult(s, fid, t) / (defPow(s, t, city) * Eng.powerMult(s, t.owner))
           * (1 + (t.pop / 1e7)) // 大城優先
           * (goals.has(t.id) ? 1.4 : 1); // 歷史攻勢目標
@@ -3124,6 +3279,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     // 依作戰計畫集結兵力
     concentrate(s, fid, p);
 
+    if (Eng.calm(s, fid)) return; // 還沒參戰就沒有前線，部隊留在駐地
+
     // 後方往前線輸送兵力與武將：有作戰計畫時，沿著我方領土的最短路線送往集結地
     const dist = p ? distances(s, fid, p.staging) : null;
     for (const city of Eng.citiesOf(s, fid)) {
@@ -3204,7 +3361,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const avail = idle(s, city.id, fid).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
     const all = Eng.officers(s, city.id);
     if (!avail.length || city.troops < 8000) return;
-    const targets = Object.entries(Eng.reach(s, city.id)).filter(([id, via]) => seaOk(s, city, id, via)).map(([id]) => s.cities[id]);
+    const targets = Object.entries(Eng.reach(s, city.id)).filter(([id, via]) => seaOk(s, city, id, via)).map(([id]) => s.cities[id]).filter((t) => !halted(s, fid, t.owner));
     if (!targets.length) return;
 
     const army = avail.slice(0, Math.min(3, all.length > 1 ? Math.min(avail.length, all.length - 1) : 1));
@@ -3247,6 +3404,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const f = s.factions[b];
     if (f.out) return '退出戰爭';
     if (neutral(f)) return '中立';
+    if (E().calm(s, b) || E().calm(s, a)) return '尚未參戰';
     return E().enemies(s, a, b) ? '交戰' : '同盟';
   }
   function giftGain(s, fid, target, gold, food, envoy) {
@@ -3258,6 +3416,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const f = s.factions[target], side = E().sideOf(s, fid), G = TK.TUNING.gift;
     if (!side || !neutral(f)) return 0;
     if (action === 'gift') return relOf(s, side, target) >= G.relMax ? 0 : 1;
+    if (E().calm(s, fid)) return 0; // 自己都還沒參戰，不能邀別人參戰
     const foe = side === 'A' ? 'B' : 'A';
     const edge = (E().sideCities(s, side) - s.start[side] - E().sideCities(s, foe) + s.start[foe]) * G.inviteEdge;
     const lean = f.lean === side ? G.inviteLean : f.lean ? -G.inviteLean : 0;
@@ -3301,7 +3460,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     if (s.mode !== 'free') return;
     const G = TK.TUNING.gift;
     for (const f of Object.values(s.factions)) {
-      if (!neutral(f) || !f.lean || E().rand(s) >= G.driftChance) continue;
+      if (!neutral(f) || !f.lean || !Object.values(s.factions).some((x) => x.side && E().active(x) && !x.calm) || E().rand(s) >= G.driftChance) continue;
       const other = f.lean === 'A' ? 'B' : 'A';
       E().joinWar(s, f.id, relOf(s, other, f.id) > relOf(s, f.lean, f.id) + 30 ? other : f.lean);
     }
@@ -3325,7 +3484,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       lines: [['', '天氣和暖，各地麥穗飽滿，今年可望豐收。']] },
   ];
   const at = (a) => E().ym(...a);
-  const fighting = (s, id) => E().active(s.factions[id]);
+  const alive = (s, id) => E().active(s.factions[id]), fighting = (s, id) => alive(s, id) && !s.factions[id].calm;
 
   function check(s, c) {
     const now = E().ymOf(s), done = s.events_done, flags = s.flags || {};
@@ -3334,13 +3493,14 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     if (c.month && s.month !== c.month) return false;
     if ((c.fighting || []).some((f) => !fighting(s, f))) return false;            // 這些國家都在參戰
     if ((c.neutral || []).some((f) => !TK.Diplomacy.neutral(s.factions[f]))) return false; // 這些國家還是中立
+    if ((c.calm || []).some((f) => !alive(s, f) || !s.factions[f].calm)) return false;    // 這些國家有陣營但還沒參戰
     for (const [city, f] of Object.entries(c.owner || {})) if (s.cities[city].owner !== f) return false;
     if ((c.active || []).some((n) => !s.generals[n] || s.generals[n].status !== 'active')) return false;
     if ((c.after || []).some((id) => done[id] === undefined)) return false;
     if (c.player && s.player !== c.player) return false;
     if (c.not_player && s.player === c.not_player) return false;
     // 這個陣營的城比開戰時少（居於劣勢）
-    if (c.losing && E().sideCities(s, c.losing) >= s.start[c.losing]) return false;
+    if (c.losing && E().sideCities(s, c.losing) >= (s.base || s.start)[c.losing]) return false;
     if ((c.flags || []).some((f) => !flags[f])) return false;
     if ((c.not_flags || []).some((f) => flags[f])) return false;
     return !(c.chance && E().rand(s) >= c.chance);
@@ -3349,7 +3509,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
 
   function apply(s, e) {
     const Eng = E(), c = e.city && s.cities[e.city];
-    if (e.faction && !['join_war', 'ruler', 'cede'].includes(e.do) && !fighting(s, e.faction)) return;
+    if (e.faction && !['join_war', 'ruler', 'cede'].includes(e.do) && !alive(s, e.faction)) return;
     if (e.if_owner && (!c || c.owner !== e.if_owner)) return;
     switch (e.do) {
       case 'harvest_mult': s.harvest_mult = e.mult; break;
@@ -3375,7 +3535,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
         if (x.owner !== e.from) continue;
         const back = Eng.citiesOf(s, e.from).find((y) => !e.cities.includes(y.id));
         for (const g of Eng.officers(s, id)) g.city = back ? back.id : g.city;
-        Object.assign(x, { owner: e.faction, troops: e.garrison || 8000, mix: null, trench: 0, locked: false });
+        Object.assign(x, { owner: e.faction, troops: e.garrison || 8000, mix: null, trench: 0, governor: null, locked: !Eng.sideOf(s, e.faction) });
         Eng.mixOf(x);
       }
         if (s.factions[e.from] && s.factions[e.from].alive && !Eng.citiesOf(s, e.from).length) Eng.leaveWar(s, e.from, e.why);
@@ -3393,6 +3553,20 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
         s.flags.evacuated = (s.flags.evacuated || 0) + Eng.unitsTotal(u);
         break;
       }
+      // 電腦重新部署：把 to 列出的己方城的兵合在一起，依比例重新分配（可以分給盟友的城），將領就位、囤好軍糧（supply）；玩家的國家不動，除非是玩家自己選的（force）
+      case 'deploy': {
+        if (e.faction === s.player && !e.force) break;
+        const ids = Object.keys(e.to).filter((id) => s.cities[id].owner === e.faction || Eng.allied(s, e.faction, s.cities[id].owner)), own = ids.filter((id) => s.cities[id].owner === e.faction);
+        const pool = Eng.emptyUnits(), sum = ids.reduce((a, id) => a + e.to[id], 0);
+        for (const id of own) { const m = Eng.mixOf(s.cities[id]); for (const k of Eng.UNIT_KEYS) pool[k] += m[k]; }
+        for (const id of own) Object.assign(s.cities[id], { troops: 0, mix: Eng.emptyUnits() });
+        for (const id of ids) { const u = Eng.emptyUnits(); for (const k of Eng.UNIT_KEYS) u[k] = Math.floor(pool[k] * e.to[id] / sum); Eng.addUnits(s.cities[id], u, 65); }
+        if (e.supply) for (const id of own) s.cities[id].food = Math.max(s.cities[id].food, Math.round(s.cities[id].troops * e.supply)); // 開戰前囤積的軍糧（每兵幾份）
+        for (const [id, names] of Object.entries(e.people || {})) if (s.cities[id].owner === e.faction) for (const n of names.split(' ')) { const g = s.generals[n]; if (g && g.faction === e.faction && g.status === 'active') g.city = id; }
+        break;
+      }
+      // 重設「開戰時的城數」：給 losing 條件用（例：1938 劇本到 1940 年才全面開戰）
+      case 'baseline': s.base = { A: Eng.sideCities(s, 'A'), B: Eng.sideCities(s, 'B') }; break;
       // 改變核心城市（例：政府遷往海外繼續作戰）
       case 'core': { const f = s.factions[e.faction]; f.core = e.cities.slice(); f.lost = 0; break; }
       // 人物登場：加入勢力
@@ -4066,7 +4240,7 @@ function svg(g, color, mode, t) {
   <script>
 /* js/flags.js */
 /* 旗幟（歐洲三款共用）：各款 theme.js 的 flags 指定樣式與顏色，這裡只負責畫。
- * 樣式：v 三直條、h 三橫條、cross 十字、union 米字、crescent 新月、saltire 斜十字、stars 藍底白星與紅白條、plain 單色加邊、eagle 單色加飾帶。
+ * 樣式：v 三直條、h 三橫條、h2 兩橫條、wedge 兩橫條加左側三角、cross 十字、union 米字、crescent 新月、saltire 斜十字、stars 藍底白星與紅白條、plain 單色加邊、iron 灰底鐵十字、eagle 單色加飾帶。
  * 用一組簡單的圖形指令同時提供畫布（地圖）與 SVG（介面）兩種畫法；座標為 30×20。 */
 (function (TK) {
   'use strict';
@@ -4084,6 +4258,9 @@ function svg(g, color, mode, t) {
   const KIND = {
     v: (a, b, c) => [rect(0, 0, 10, 20, a), rect(10, 0, 10, 20, b), rect(20, 0, 10, 20, c)],
     h: (a, b, c) => [rect(0, 0, 30, 6.7, a), rect(0, 6.7, 30, 6.7, b), rect(0, 13.4, 30, 6.6, c)],
+    // 兩橫條；左側加三角（捷克斯洛伐克）
+    h2: (a, b) => [rect(0, 0, 30, 10, a), rect(0, 10, 30, 10, b)],
+    wedge: (a, b, c) => [rect(0, 0, 30, 10, a), rect(0, 10, 30, 10, b), poly([[0, 0], [15, 10], [0, 20]], c)],
     cross: (a, b) => [rect(0, 0, 30, 20, a), rect(12, 0, 6, 20, b), rect(0, 7, 30, 6, b)],
     saltire: (a, b) => [rect(0, 0, 30, 20, a), band(0, 0, 30, 20, 4, b), band(30, 0, 0, 20, 4, b)],
     union: () => [rect(0, 0, 30, 20, '#1f3a7a'), band(0, 0, 30, 20, 4, '#fff'), band(30, 0, 0, 20, 4, '#fff'), band(0, 0, 30, 20, 1.4, '#c8202c'), band(30, 0, 0, 20, 1.4, '#c8202c'),
@@ -4096,6 +4273,10 @@ function svg(g, color, mode, t) {
     southern: () => [rect(0, 0, 30, 20, '#23407f'), rect(0, 0, 14, 10, '#1f3a7a'), band(0, 0, 14, 10, 2, '#fff'), band(14, 0, 0, 10, 2, '#fff'), rect(5.4, 0, 3.2, 10, '#fff'), rect(0, 3.4, 14, 3.2, '#fff'), rect(6.1, 0, 1.8, 10, '#c8202c'), rect(0, 4.1, 14, 1.8, '#c8202c'),
       star(7, 15.2, 2.6, '#fff'), star(22, 3.6, 1.5, '#fff'), star(18.6, 9, 1.5, '#fff'), star(25.4, 8, 1.5, '#fff'), star(22, 16.2, 1.7, '#fff')],
     plain: (a, b) => [rect(0, 0, 30, 20, b || '#f3ead2'), rect(1.6, 1.6, 26.8, 16.8, a)],
+    // 灰底鐵十字：外白內黑、四臂向外張開
+    iron: (bg) => [rect(0, 0, 30, 20, bg)].concat([['#f4f2ea', 9, 5.2, 1.9], ['#1c1d20', 7.9, 4.1, 1.2]].flatMap(([c, r, w, n]) => [
+      poly([[15 - w, 10 - r], [15 + w, 10 - r], [15 + n, 10], [15 + w, 10 + r], [15 - w, 10 + r], [15 - n, 10]], c),
+      poly([[15 - r, 10 - w], [15, 10 - n], [15 + r, 10 - w], [15 + r, 10 + w], [15, 10 + n], [15 - r, 10 + w]], c)])),
     redstar: () => [rect(0, 0, 30, 20, '#c8202c'), star(7, 6.5, 4, '#f6cf2c')],
   };
   const shapes = (fid) => { const f = TK.THEME.flags[fid] || ['plain', '#8a8272']; return KIND[f[0]](...f.slice(1)); };
@@ -6023,7 +6204,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     return Object.keys(E.reach(S, c.id));
   }
   // 與玩家的關係（地圖上的圓點）
-  const relation = (fid) => (fid === S.player ? 'mine' : !E.sideOf(S, fid) ? 'neutral' : E.enemies(S, fid, S.player) ? 'enemy' : 'ally');
+  const relation = (fid) => (fid === S.player ? 'mine' : !E.sideOf(S, fid) || E.calm(S, fid) || E.calm(S, S.player) ? 'neutral' : E.sideOf(S, fid) !== S.factions[S.player].side ? 'enemy' : 'ally'); // 比陣營，不用 enemies()：自己退出戰爭後，敵國仍是敵國
 
   // 系列地圖控制
   const mapOptions = (function mapControls(h, store, parent, key, redraw) {
@@ -6786,11 +6967,13 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     if (!S.over) return false;
     const o = S.over, me = S.factions[S.player], win = o.result === 'win';
     if (win || (o.result === 'end' && o.score >= TK.TUNING.war.rankB)) SND.win(); else SND.lose();
+    let title2 = '';
     const foe = me.side === 'A' ? 'B' : 'A', held = `${me.name}從 ${o.start} 城到 ${o.cities} 城；${S.sides[me.side]} ${o.us} 城、${S.sides[foe]} ${o.them} 城。評等：${o.rank}（${o.score} 分）。`;
     const [title, text] = win ? [`${S.sides[me.side]}勝利・${o.rank}`, `${S.sides[foe]}的主要國家全部投降，戰爭結束了。${held}${(TK.scenarioById(S.scenario) || {}).epilogue || TH.epilogue}`]
       : o.result === 'end' ? [`停戰・${o.rank}`, `${E.dateStr(S)}，砲聲停了。${held}${(TK.scenarioById(S.scenario) || {}).epilogue || TH.epilogue}`]
-        : ['退出戰爭', me.out && S.flags.brest && me.id === 'russia' ? '俄國簽下和約，退出了戰爭。和平來了，但國家失去了廣大的土地，內戰也才正要開始。' : `${me.name}的核心城市落入敵手，只能接受敵方的條件，退出戰爭。`];
-    menuWin(title, [{ label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }], null, { center: true, width: 480, shade: true });
+        : ['退出戰爭', me.out && S.flags.brest && me.id === 'russia' ? '俄國簽下和約，退出了戰爭。和平來了，但國家失去了廣大的土地，內戰也才正要開始。' : `${me.name}的核心城市落入敵手，只能接受敵方的條件，退出戰爭。${o.rank ? `參戰後撐了 ${o.months} 個月。` : ''}`];
+    if (o.result === 'lose' && o.rank) title2 = `退出戰爭・${o.rank}`;
+    menuWin(title2 || title, [{ label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }], null, { center: true, width: 480, shade: true });
     overText(text);
     return true;
   }

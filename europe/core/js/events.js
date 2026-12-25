@@ -10,7 +10,7 @@
       lines: [['', '天氣和暖，各地麥穗飽滿，今年可望豐收。']] },
   ];
   const at = (a) => E().ym(...a);
-  const fighting = (s, id) => E().active(s.factions[id]);
+  const alive = (s, id) => E().active(s.factions[id]), fighting = (s, id) => alive(s, id) && !s.factions[id].calm;
 
   function check(s, c) {
     const now = E().ymOf(s), done = s.events_done, flags = s.flags || {};
@@ -19,13 +19,14 @@
     if (c.month && s.month !== c.month) return false;
     if ((c.fighting || []).some((f) => !fighting(s, f))) return false;            // 這些國家都在參戰
     if ((c.neutral || []).some((f) => !TK.Diplomacy.neutral(s.factions[f]))) return false; // 這些國家還是中立
+    if ((c.calm || []).some((f) => !alive(s, f) || !s.factions[f].calm)) return false;    // 這些國家有陣營但還沒參戰
     for (const [city, f] of Object.entries(c.owner || {})) if (s.cities[city].owner !== f) return false;
     if ((c.active || []).some((n) => !s.generals[n] || s.generals[n].status !== 'active')) return false;
     if ((c.after || []).some((id) => done[id] === undefined)) return false;
     if (c.player && s.player !== c.player) return false;
     if (c.not_player && s.player === c.not_player) return false;
     // 這個陣營的城比開戰時少（居於劣勢）
-    if (c.losing && E().sideCities(s, c.losing) >= s.start[c.losing]) return false;
+    if (c.losing && E().sideCities(s, c.losing) >= (s.base || s.start)[c.losing]) return false;
     if ((c.flags || []).some((f) => !flags[f])) return false;
     if ((c.not_flags || []).some((f) => flags[f])) return false;
     return !(c.chance && E().rand(s) >= c.chance);
@@ -34,7 +35,7 @@
 
   function apply(s, e) {
     const Eng = E(), c = e.city && s.cities[e.city];
-    if (e.faction && !['join_war', 'ruler', 'cede'].includes(e.do) && !fighting(s, e.faction)) return;
+    if (e.faction && !['join_war', 'ruler', 'cede'].includes(e.do) && !alive(s, e.faction)) return;
     if (e.if_owner && (!c || c.owner !== e.if_owner)) return;
     switch (e.do) {
       case 'harvest_mult': s.harvest_mult = e.mult; break;
@@ -60,7 +61,7 @@
         if (x.owner !== e.from) continue;
         const back = Eng.citiesOf(s, e.from).find((y) => !e.cities.includes(y.id));
         for (const g of Eng.officers(s, id)) g.city = back ? back.id : g.city;
-        Object.assign(x, { owner: e.faction, troops: e.garrison || 8000, mix: null, trench: 0, locked: false });
+        Object.assign(x, { owner: e.faction, troops: e.garrison || 8000, mix: null, trench: 0, governor: null, locked: !Eng.sideOf(s, e.faction) });
         Eng.mixOf(x);
       }
         if (s.factions[e.from] && s.factions[e.from].alive && !Eng.citiesOf(s, e.from).length) Eng.leaveWar(s, e.from, e.why);
@@ -78,6 +79,20 @@
         s.flags.evacuated = (s.flags.evacuated || 0) + Eng.unitsTotal(u);
         break;
       }
+      // 電腦重新部署：把 to 列出的己方城的兵合在一起，依比例重新分配（可以分給盟友的城），將領就位、囤好軍糧（supply）；玩家的國家不動，除非是玩家自己選的（force）
+      case 'deploy': {
+        if (e.faction === s.player && !e.force) break;
+        const ids = Object.keys(e.to).filter((id) => s.cities[id].owner === e.faction || Eng.allied(s, e.faction, s.cities[id].owner)), own = ids.filter((id) => s.cities[id].owner === e.faction);
+        const pool = Eng.emptyUnits(), sum = ids.reduce((a, id) => a + e.to[id], 0);
+        for (const id of own) { const m = Eng.mixOf(s.cities[id]); for (const k of Eng.UNIT_KEYS) pool[k] += m[k]; }
+        for (const id of own) Object.assign(s.cities[id], { troops: 0, mix: Eng.emptyUnits() });
+        for (const id of ids) { const u = Eng.emptyUnits(); for (const k of Eng.UNIT_KEYS) u[k] = Math.floor(pool[k] * e.to[id] / sum); Eng.addUnits(s.cities[id], u, 65); }
+        if (e.supply) for (const id of own) s.cities[id].food = Math.max(s.cities[id].food, Math.round(s.cities[id].troops * e.supply)); // 開戰前囤積的軍糧（每兵幾份）
+        for (const [id, names] of Object.entries(e.people || {})) if (s.cities[id].owner === e.faction) for (const n of names.split(' ')) { const g = s.generals[n]; if (g && g.faction === e.faction && g.status === 'active') g.city = id; }
+        break;
+      }
+      // 重設「開戰時的城數」：給 losing 條件用（例：1938 劇本到 1940 年才全面開戰）
+      case 'baseline': s.base = { A: Eng.sideCities(s, 'A'), B: Eng.sideCities(s, 'B') }; break;
       // 改變核心城市（例：政府遷往海外繼續作戰）
       case 'core': { const f = s.factions[e.faction]; f.core = e.cities.slice(); f.lost = 0; break; }
       // 人物登場：加入勢力

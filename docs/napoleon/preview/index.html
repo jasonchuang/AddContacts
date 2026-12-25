@@ -1593,6 +1593,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
  *  factions: { 代號: [名稱, 陣營或 null（中立）, 元首, { core 核心城市, major 主要國家, lean 中立國的傾向 }] }
  *  cities:   { 代號: '城:兵力 城:兵力 …' }（沒列出的城是不參戰的中立地區）
  *  map:      地圖代號（TK.MAPS），沒寫就是歐洲；events：這個劇本專用的事件清單，沒寫就用 TK.EVENT_LIB
+ *  peace:    自由模式的開戰月份（給有「尚未參戰」國家的劇本；國家選項寫 calm: true）
+ *  halt:     [[從, 到, 國, 國], …] 這段期間兩國的電腦都不主動進攻對方（例：1939 年的靜坐戰）
  *  people:   { 代號: { 城: '人物 人物 …' } }；waiting：之後由事件登場的人物 */
 (function (TK) {
   'use strict';
@@ -1630,7 +1632,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       for (const c of (o || {}).core || []) if (!by[c]) bad(`找不到核心城市 ${c}`);
       return Object.assign({ id, name, side: side || null, dormant: side ? undefined : true, ruler, color: TK.COLORS[id], strategist: (d.strategists || {})[id] || null, core: [] }, o);
     });
-    return { id: d.id, map: d.map, epilogue: d.epilogue, title: d.title, year: d.year, month: d.month, tag: d.tag, desc: d.desc, sides: d.sides, limit: d.limit, flags: d.flags || {}, plan: d.plan || [], guard: d.guard || {}, convoy: !!d.convoy, factions, cities, generals, roads: W.roads, sea: W.sea,
+    return { id: d.id, map: d.map, epilogue: d.epilogue, title: d.title, year: d.year, month: d.month, tag: d.tag, desc: d.desc, sides: d.sides, limit: d.limit, flags: d.flags || {}, plan: d.plan || [], guard: d.guard || {}, convoy: !!d.convoy, peace: d.peace || null, halt: d.halt || [], factions, cities, generals, roads: W.roads, sea: W.sea,
       events: (d.events || TK.EVENT_LIB || []).filter((e) => !e.cond.from || e.cond.from[0] * 12 + e.cond.from[1] >= d.year * 12 + d.month) };
   }
   TK.SCENARIOS = TK.DEFS.map(build);
@@ -1697,19 +1699,28 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   // ---------- 陣營 ----------
   function active(f) { return !!f && f.alive && !f.dormant && !f.out; }
   function sideOf(s, fid) { const f = fid && s.factions[fid]; return active(f) ? f.side : null; }
-  function enemies(s, a, b) { const x = sideOf(s, a), y = sideOf(s, b); return !!x && !!y && x !== y; }
-  function allied(s, a, b) { const x = sideOf(s, a); return !!x && x === sideOf(s, b); }
+  // 尚未參戰（calm）：已經有陣營、照常發展內政，但還不是任何人的敵人或盟友，由事件或 joinWar 正式參戰
+  const calm = (s, fid) => !!(fid && s.factions[fid] && s.factions[fid].calm);
+  function enemies(s, a, b) { const x = sideOf(s, a), y = sideOf(s, b); return !!x && !!y && x !== y && !calm(s, a) && !calm(s, b); }
+  function allied(s, a, b) { const x = sideOf(s, a); return !!x && x === sideOf(s, b) && (a === b || (!calm(s, a) && !calm(s, b))); }
   function sideName(s, side) { return side && s.sides[side] ? s.sides[side] : '中立'; }
   // 中立國參戰
   // force：已經參戰的國家換邊（事件用）。scoreJoin 為 0 時，參戰國帶來的城不算進評等
   function joinWar(s, fid, side, why, force) {
-    const f = s.factions[fid], from = active(f) ? f.side : null;
-    if (!f || !f.alive || f.out || (f.side && !f.dormant && !force) || from === side) return false;
-    f.side = side; f.dormant = false;
-    if (T.war.scoreJoin === 0) { const n = citiesOf(s, fid).length; s.start[side] += n; if (from) s.start[from] -= n; }
+    const f = s.factions[fid], from = active(f) && !f.calm ? f.side : null, counted = !!f && !!f.calm && f.side === side;
+    if (!f || !f.alive || f.out || (f.side && !f.dormant && !f.calm && !force) || from === side) return false;
+    f.side = side; f.dormant = false; f.calm = false; f.warAt = ymOf(s);
+    if (T.war.scoreJoin === 0 && !counted) { const n = citiesOf(s, fid).length; s.start[side] += n; if (from) s.start[from] -= n; }
     for (const c of citiesOf(s, fid)) c.locked = false;
     addLog(s, `${f.name}${from ? '轉而' : ''}加入${sideName(s, side)}參戰${why ? `（${why}）` : ''}！`, 'major', [fid]);
     return true;
+  }
+  // 小國亡國時的評等：從參戰起撐了幾個月（tuning 的 war.hold：{ 劇本: { 國家: [甲, 乙, 丙] } }）
+  function fallRank(s, f) {
+    const H = ((T.war.hold || {})[s.scenario] || {})[f.id];
+    if (!H) return {};
+    const months = f.warAt === undefined ? 0 : ymOf(s) - f.warAt;
+    return { months, rank: months >= H[0] ? '甲等' : months >= H[1] ? '乙等' : months >= H[2] ? '丙等' : '丁等' };
   }
   // 退出戰爭：投降或單獨媾和。剩下的城不再參戰（鎖定）；沒有城了，將領投奔盟友繼續作戰
   function leaveWar(s, fid, why) {
@@ -1718,7 +1729,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const side = f.side, home = citiesOf(s, fid);
     addLog(s, why || `${f.name}投降，退出了戰爭。`, 'major', [fid]);
     if (fid === s.player) {
-      f.out = true; s.over = { result: 'lose', out: true };
+      f.out = true; s.over = Object.assign({ result: 'lose', out: true }, fallRank(s, f));
       if (!home.length) for (const g of Object.values(s.generals)) if (g.faction === fid && ['active', 'away'].includes(g.status)) Object.assign(g, { status: 'retired', city: null });
       return;
     }
@@ -1827,7 +1838,9 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   const seaNeed = (s, fid) => rules('seaNavy', s, fid) || T.war.seaNavy;
   // 能不能進攻：中立國不能打；最後一段是海路時（登陸），海軍要帶足
   function attackBlock(s, from, target, units) {
+    if (calm(s, s.cities[from].owner)) return `${factionName(s, s.cities[from].owner)}還沒有參戰，不能進攻`;
     if (target.locked || !sideOf(s, target.owner)) return `${target.name}是中立的，不能進攻`;
+    if (calm(s, target.owner)) return `${factionName(s, target.owner)}還沒有參戰，不能進攻`;
     const via = reach(s, from)[target.id];
     if (!via) return '無法進攻該城';
     if (isSea(s, via, target.id)) {
@@ -2321,7 +2334,9 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   }
 
   function warTick(s) {
-    const W = T.war, now = ymOf(s);
+    const W = T.war, now = ymOf(s), sc = TK.scenarioById(s.scenario);
+    // 沒有歷史事件的自由模式：到了劇本的開戰月份（peace），各國自動參戰
+    if (s.mode !== 'historical' && sc && sc.peace && now >= ym(...sc.peace)) for (const f of Object.values(s.factions)) if (f.calm && f.alive) joinWar(s, f.id, f.side);
     // 戰壕：接敵的城每月加深，脫離前線就慢慢荒廢
     const dig = W.trenchMax && now >= ym(...W.trenchFrom);
     for (const c of Object.values(s.cities)) {
@@ -2439,7 +2454,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   TK.Engine = {
     MAX, DEV, KEY_LABEL, ORDERS, UNITS, UNIT_KEYS, LAND, BEATS, FACILITY, APT_MULT, DIFFICULTY, diff,
     rand, rint, pick, clamp, ymOf, ym, newGame, exec, endTurn, monthEnd, checkEnd, settle, warTick,
-    active, sideOf, rulesOf, lostCore, cityNames, enemies, allied, sideName, joinWar, leaveWar, rulerChange, reach, railTo, aidTo, attackBlock, seaNeed, isSea,
+    active, sideOf, calm, rulesOf, lostCore, cityNames, enemies, allied, sideName, joinWar, leaveWar, rulerChange, reach, railTo, aidTo, attackBlock, seaNeed, isSea,
     neighbors, citiesOf, sideCities, generalsIn, officers, factionName, dateStr, addLog, powerOf,
     battle, battleStart, battleRound, battleEnd, trenchMult, coldMult, coldMonth, powerMult, incomeMult,
     matchup, unlocked, canDraft, draftWhy, aptitude, emptyUnits, unitWeight, mixOf, scaleMix, addUnits, takeUnits, unitsTotal, mixName, fractions,
@@ -2497,6 +2512,12 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   const guardOf = (s, city) => { const sc = TK.scenarioById(s.scenario); return (sc && sc.guard && sc.guard[city.id]) || 0; };
   // 劇本寫 convoy: true：電腦會把後方大軍沿鐵路送上前線
   const convoyOf = (s) => { const sc = TK.scenarioById(s.scenario); return !!(sc && sc.convoy); };
+  // 靜坐戰（劇本 halt）：這段期間兩國的電腦不主動進攻對方；對方已經佔了自己的城就不受限
+  function halted(s, a, b) {
+    const sc = TK.scenarioById(s.scenario), now = s.year * 12 + s.month;
+    return ((sc && sc.halt) || []).some(([from, to, x, y]) => ((x === a && y === b) || (x === b && y === a)) && now >= from[0] * 12 + from[1] && now <= to[0] * 12 + to[1])
+      && !Object.values(s.cities).some((c) => c.home === a && c.owner === b);
+  }
   const seaOk = (s, city, id, via) => !E().isSea(s, via, id) || E().mixOf(city).navy >= city.troops * E().seaNeed(s, city.owner) * 1.2;
 
   // 作戰計畫：選出最有希望攻下的目標，指定一座相鄰的我方城作為集結地，其他鄰近我方城把兵送過去
@@ -2510,7 +2531,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       const pool = city.troops * 0.8 + feeders.reduce((a, c) => a + c.troops * 0.5, 0);
       for (const [n, via] of Object.entries(Eng.reach(s, city.id))) {
         const t = s.cities[n];
-        if (!seaOk(s, city, n, via)) continue;
+        if (!seaOk(s, city, n, via) || halted(s, fid, t.owner)) continue;
         const score = atkPow(s, city, pool) * Eng.powerMult(s, fid) * Eng.coldMult(s, fid, t) / (defPow(s, t, city) * Eng.powerMult(s, t.owner))
           * (1 + (t.pop / 1e7)) // 大城優先
           * (goals.has(t.id) ? 1.4 : 1); // 歷史攻勢目標
@@ -2626,6 +2647,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     // 依作戰計畫集結兵力
     concentrate(s, fid, p);
 
+    if (Eng.calm(s, fid)) return; // 還沒參戰就沒有前線，部隊留在駐地
+
     // 後方往前線輸送兵力與武將：有作戰計畫時，沿著我方領土的最短路線送往集結地
     const dist = p ? distances(s, fid, p.staging) : null;
     for (const city of Eng.citiesOf(s, fid)) {
@@ -2706,7 +2729,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const avail = idle(s, city.id, fid).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
     const all = Eng.officers(s, city.id);
     if (!avail.length || city.troops < 8000) return;
-    const targets = Object.entries(Eng.reach(s, city.id)).filter(([id, via]) => seaOk(s, city, id, via)).map(([id]) => s.cities[id]);
+    const targets = Object.entries(Eng.reach(s, city.id)).filter(([id, via]) => seaOk(s, city, id, via)).map(([id]) => s.cities[id]).filter((t) => !halted(s, fid, t.owner));
     if (!targets.length) return;
 
     const army = avail.slice(0, Math.min(3, all.length > 1 ? Math.min(avail.length, all.length - 1) : 1));
@@ -2749,6 +2772,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const f = s.factions[b];
     if (f.out) return '退出戰爭';
     if (neutral(f)) return '中立';
+    if (E().calm(s, b) || E().calm(s, a)) return '尚未參戰';
     return E().enemies(s, a, b) ? '交戰' : '同盟';
   }
   function giftGain(s, fid, target, gold, food, envoy) {
@@ -2760,6 +2784,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const f = s.factions[target], side = E().sideOf(s, fid), G = TK.TUNING.gift;
     if (!side || !neutral(f)) return 0;
     if (action === 'gift') return relOf(s, side, target) >= G.relMax ? 0 : 1;
+    if (E().calm(s, fid)) return 0; // 自己都還沒參戰，不能邀別人參戰
     const foe = side === 'A' ? 'B' : 'A';
     const edge = (E().sideCities(s, side) - s.start[side] - E().sideCities(s, foe) + s.start[foe]) * G.inviteEdge;
     const lean = f.lean === side ? G.inviteLean : f.lean ? -G.inviteLean : 0;
@@ -2803,7 +2828,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     if (s.mode !== 'free') return;
     const G = TK.TUNING.gift;
     for (const f of Object.values(s.factions)) {
-      if (!neutral(f) || !f.lean || E().rand(s) >= G.driftChance) continue;
+      if (!neutral(f) || !f.lean || !Object.values(s.factions).some((x) => x.side && E().active(x) && !x.calm) || E().rand(s) >= G.driftChance) continue;
       const other = f.lean === 'A' ? 'B' : 'A';
       E().joinWar(s, f.id, relOf(s, other, f.id) > relOf(s, f.lean, f.id) + 30 ? other : f.lean);
     }
@@ -2827,7 +2852,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       lines: [['', '天氣和暖，各地麥穗飽滿，今年可望豐收。']] },
   ];
   const at = (a) => E().ym(...a);
-  const fighting = (s, id) => E().active(s.factions[id]);
+  const alive = (s, id) => E().active(s.factions[id]), fighting = (s, id) => alive(s, id) && !s.factions[id].calm;
 
   function check(s, c) {
     const now = E().ymOf(s), done = s.events_done, flags = s.flags || {};
@@ -2836,13 +2861,14 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     if (c.month && s.month !== c.month) return false;
     if ((c.fighting || []).some((f) => !fighting(s, f))) return false;            // 這些國家都在參戰
     if ((c.neutral || []).some((f) => !TK.Diplomacy.neutral(s.factions[f]))) return false; // 這些國家還是中立
+    if ((c.calm || []).some((f) => !alive(s, f) || !s.factions[f].calm)) return false;    // 這些國家有陣營但還沒參戰
     for (const [city, f] of Object.entries(c.owner || {})) if (s.cities[city].owner !== f) return false;
     if ((c.active || []).some((n) => !s.generals[n] || s.generals[n].status !== 'active')) return false;
     if ((c.after || []).some((id) => done[id] === undefined)) return false;
     if (c.player && s.player !== c.player) return false;
     if (c.not_player && s.player === c.not_player) return false;
     // 這個陣營的城比開戰時少（居於劣勢）
-    if (c.losing && E().sideCities(s, c.losing) >= s.start[c.losing]) return false;
+    if (c.losing && E().sideCities(s, c.losing) >= (s.base || s.start)[c.losing]) return false;
     if ((c.flags || []).some((f) => !flags[f])) return false;
     if ((c.not_flags || []).some((f) => flags[f])) return false;
     return !(c.chance && E().rand(s) >= c.chance);
@@ -2851,7 +2877,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
 
   function apply(s, e) {
     const Eng = E(), c = e.city && s.cities[e.city];
-    if (e.faction && !['join_war', 'ruler', 'cede'].includes(e.do) && !fighting(s, e.faction)) return;
+    if (e.faction && !['join_war', 'ruler', 'cede'].includes(e.do) && !alive(s, e.faction)) return;
     if (e.if_owner && (!c || c.owner !== e.if_owner)) return;
     switch (e.do) {
       case 'harvest_mult': s.harvest_mult = e.mult; break;
@@ -2877,7 +2903,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
         if (x.owner !== e.from) continue;
         const back = Eng.citiesOf(s, e.from).find((y) => !e.cities.includes(y.id));
         for (const g of Eng.officers(s, id)) g.city = back ? back.id : g.city;
-        Object.assign(x, { owner: e.faction, troops: e.garrison || 8000, mix: null, trench: 0, locked: false });
+        Object.assign(x, { owner: e.faction, troops: e.garrison || 8000, mix: null, trench: 0, governor: null, locked: !Eng.sideOf(s, e.faction) });
         Eng.mixOf(x);
       }
         if (s.factions[e.from] && s.factions[e.from].alive && !Eng.citiesOf(s, e.from).length) Eng.leaveWar(s, e.from, e.why);
@@ -2895,6 +2921,20 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
         s.flags.evacuated = (s.flags.evacuated || 0) + Eng.unitsTotal(u);
         break;
       }
+      // 電腦重新部署：把 to 列出的己方城的兵合在一起，依比例重新分配（可以分給盟友的城），將領就位、囤好軍糧（supply）；玩家的國家不動，除非是玩家自己選的（force）
+      case 'deploy': {
+        if (e.faction === s.player && !e.force) break;
+        const ids = Object.keys(e.to).filter((id) => s.cities[id].owner === e.faction || Eng.allied(s, e.faction, s.cities[id].owner)), own = ids.filter((id) => s.cities[id].owner === e.faction);
+        const pool = Eng.emptyUnits(), sum = ids.reduce((a, id) => a + e.to[id], 0);
+        for (const id of own) { const m = Eng.mixOf(s.cities[id]); for (const k of Eng.UNIT_KEYS) pool[k] += m[k]; }
+        for (const id of own) Object.assign(s.cities[id], { troops: 0, mix: Eng.emptyUnits() });
+        for (const id of ids) { const u = Eng.emptyUnits(); for (const k of Eng.UNIT_KEYS) u[k] = Math.floor(pool[k] * e.to[id] / sum); Eng.addUnits(s.cities[id], u, 65); }
+        if (e.supply) for (const id of own) s.cities[id].food = Math.max(s.cities[id].food, Math.round(s.cities[id].troops * e.supply)); // 開戰前囤積的軍糧（每兵幾份）
+        for (const [id, names] of Object.entries(e.people || {})) if (s.cities[id].owner === e.faction) for (const n of names.split(' ')) { const g = s.generals[n]; if (g && g.faction === e.faction && g.status === 'active') g.city = id; }
+        break;
+      }
+      // 重設「開戰時的城數」：給 losing 條件用（例：1938 劇本到 1940 年才全面開戰）
+      case 'baseline': s.base = { A: Eng.sideCities(s, 'A'), B: Eng.sideCities(s, 'B') }; break;
       // 改變核心城市（例：政府遷往海外繼續作戰）
       case 'core': { const f = s.factions[e.faction]; f.core = e.cities.slice(); f.lost = 0; break; }
       // 人物登場：加入勢力
@@ -3568,7 +3608,7 @@ function svg(g, color, mode, t) {
   <script>
 /* js/flags.js */
 /* 旗幟（歐洲三款共用）：各款 theme.js 的 flags 指定樣式與顏色，這裡只負責畫。
- * 樣式：v 三直條、h 三橫條、cross 十字、union 米字、crescent 新月、saltire 斜十字、stars 藍底白星與紅白條、plain 單色加邊、eagle 單色加飾帶。
+ * 樣式：v 三直條、h 三橫條、h2 兩橫條、wedge 兩橫條加左側三角、cross 十字、union 米字、crescent 新月、saltire 斜十字、stars 藍底白星與紅白條、plain 單色加邊、iron 灰底鐵十字、eagle 單色加飾帶。
  * 用一組簡單的圖形指令同時提供畫布（地圖）與 SVG（介面）兩種畫法；座標為 30×20。 */
 (function (TK) {
   'use strict';
@@ -3586,6 +3626,9 @@ function svg(g, color, mode, t) {
   const KIND = {
     v: (a, b, c) => [rect(0, 0, 10, 20, a), rect(10, 0, 10, 20, b), rect(20, 0, 10, 20, c)],
     h: (a, b, c) => [rect(0, 0, 30, 6.7, a), rect(0, 6.7, 30, 6.7, b), rect(0, 13.4, 30, 6.6, c)],
+    // 兩橫條；左側加三角（捷克斯洛伐克）
+    h2: (a, b) => [rect(0, 0, 30, 10, a), rect(0, 10, 30, 10, b)],
+    wedge: (a, b, c) => [rect(0, 0, 30, 10, a), rect(0, 10, 30, 10, b), poly([[0, 0], [15, 10], [0, 20]], c)],
     cross: (a, b) => [rect(0, 0, 30, 20, a), rect(12, 0, 6, 20, b), rect(0, 7, 30, 6, b)],
     saltire: (a, b) => [rect(0, 0, 30, 20, a), band(0, 0, 30, 20, 4, b), band(30, 0, 0, 20, 4, b)],
     union: () => [rect(0, 0, 30, 20, '#1f3a7a'), band(0, 0, 30, 20, 4, '#fff'), band(30, 0, 0, 20, 4, '#fff'), band(0, 0, 30, 20, 1.4, '#c8202c'), band(30, 0, 0, 20, 1.4, '#c8202c'),
@@ -3598,6 +3641,10 @@ function svg(g, color, mode, t) {
     southern: () => [rect(0, 0, 30, 20, '#23407f'), rect(0, 0, 14, 10, '#1f3a7a'), band(0, 0, 14, 10, 2, '#fff'), band(14, 0, 0, 10, 2, '#fff'), rect(5.4, 0, 3.2, 10, '#fff'), rect(0, 3.4, 14, 3.2, '#fff'), rect(6.1, 0, 1.8, 10, '#c8202c'), rect(0, 4.1, 14, 1.8, '#c8202c'),
       star(7, 15.2, 2.6, '#fff'), star(22, 3.6, 1.5, '#fff'), star(18.6, 9, 1.5, '#fff'), star(25.4, 8, 1.5, '#fff'), star(22, 16.2, 1.7, '#fff')],
     plain: (a, b) => [rect(0, 0, 30, 20, b || '#f3ead2'), rect(1.6, 1.6, 26.8, 16.8, a)],
+    // 灰底鐵十字：外白內黑、四臂向外張開
+    iron: (bg) => [rect(0, 0, 30, 20, bg)].concat([['#f4f2ea', 9, 5.2, 1.9], ['#1c1d20', 7.9, 4.1, 1.2]].flatMap(([c, r, w, n]) => [
+      poly([[15 - w, 10 - r], [15 + w, 10 - r], [15 + n, 10], [15 + w, 10 + r], [15 - w, 10 + r], [15 - n, 10]], c),
+      poly([[15 - r, 10 - w], [15, 10 - n], [15 + r, 10 - w], [15 + r, 10 + w], [15, 10 + n], [15 - r, 10 + w]], c)])),
     redstar: () => [rect(0, 0, 30, 20, '#c8202c'), star(7, 6.5, 4, '#f6cf2c')],
   };
   const shapes = (fid) => { const f = TK.THEME.flags[fid] || ['plain', '#8a8272']; return KIND[f[0]](...f.slice(1)); };
@@ -5525,7 +5572,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     return Object.keys(E.reach(S, c.id));
   }
   // 與玩家的關係（地圖上的圓點）
-  const relation = (fid) => (fid === S.player ? 'mine' : !E.sideOf(S, fid) ? 'neutral' : E.enemies(S, fid, S.player) ? 'enemy' : 'ally');
+  const relation = (fid) => (fid === S.player ? 'mine' : !E.sideOf(S, fid) || E.calm(S, fid) || E.calm(S, S.player) ? 'neutral' : E.sideOf(S, fid) !== S.factions[S.player].side ? 'enemy' : 'ally'); // 比陣營，不用 enemies()：自己退出戰爭後，敵國仍是敵國
 
   // 系列地圖控制
   const mapOptions = (function mapControls(h, store, parent, key, redraw) {
@@ -6288,11 +6335,13 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     if (!S.over) return false;
     const o = S.over, me = S.factions[S.player], win = o.result === 'win';
     if (win || (o.result === 'end' && o.score >= TK.TUNING.war.rankB)) SND.win(); else SND.lose();
+    let title2 = '';
     const foe = me.side === 'A' ? 'B' : 'A', held = `${me.name}從 ${o.start} 城到 ${o.cities} 城；${S.sides[me.side]} ${o.us} 城、${S.sides[foe]} ${o.them} 城。評等：${o.rank}（${o.score} 分）。`;
     const [title, text] = win ? [`${S.sides[me.side]}勝利・${o.rank}`, `${S.sides[foe]}的主要國家全部投降，戰爭結束了。${held}${(TK.scenarioById(S.scenario) || {}).epilogue || TH.epilogue}`]
       : o.result === 'end' ? [`停戰・${o.rank}`, `${E.dateStr(S)}，砲聲停了。${held}${(TK.scenarioById(S.scenario) || {}).epilogue || TH.epilogue}`]
-        : ['退出戰爭', me.out && S.flags.brest && me.id === 'russia' ? '俄國簽下和約，退出了戰爭。和平來了，但國家失去了廣大的土地，內戰也才正要開始。' : `${me.name}的核心城市落入敵手，只能接受敵方的條件，退出戰爭。`];
-    menuWin(title, [{ label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }], null, { center: true, width: 480, shade: true });
+        : ['退出戰爭', me.out && S.flags.brest && me.id === 'russia' ? '俄國簽下和約，退出了戰爭。和平來了，但國家失去了廣大的土地，內戰也才正要開始。' : `${me.name}的核心城市落入敵手，只能接受敵方的條件，退出戰爭。${o.rank ? `參戰後撐了 ${o.months} 個月。` : ''}`];
+    if (o.result === 'lose' && o.rank) title2 = `退出戰爭・${o.rank}`;
+    menuWin(title2 || title, [{ label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }], null, { center: true, width: 480, shade: true });
     overText(text);
     return true;
   }

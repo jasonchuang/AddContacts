@@ -1,16 +1,51 @@
-/* 二戰（歐洲）劇本：1940 法國戰役與敦克爾克、1942 史達林格勒、1944 諾曼第到柏林。兵力為本作自行設定。
+/* 二戰（歐洲）劇本：1938 從布拉格到巴黎、1940 法國戰役與敦克爾克、1942 史達林格勒、1944 諾曼第到柏林。兵力為本作自行設定。
  * 城市代號沿用共用地圖（察里津＝史達林格勒、聖彼得堡＝列寧格勒、里爾＝敦克爾克、君士坦丁堡＝伊斯坦堡，見 theme.js 的 cityNames）。 */
 (function (TK) {
   'use strict';
-  TK.COLORS = { britain: '#b5303c', usa: '#3a6a9a', france: '#2f6fc4', vichy: '#6a7aa8', soviet: '#a8452a', belgium: '#c9942a', netherlands: '#d07a2a', yugoslavia: '#7a4a9c', greece: '#5aa0d8', germany: '#4c4f57', italy: '#2f9a6a', finland: '#6f94b8', hungary: '#8a7a3a', romania: '#c8a02a', bulgaria: '#6f8a3a' };
+  TK.COLORS = { britain: '#b5303c', usa: '#3a6a9a', france: '#2f6fc4', vichy: '#6a7aa8', soviet: '#a8452a', belgium: '#c9942a', poland: '#c25a78', czech: '#4a8f9a', netherlands: '#d07a2a', yugoslavia: '#7a4a9c', greece: '#5aa0d8', germany: '#4c4f57', italy: '#2f9a6a', finland: '#6f94b8', hungary: '#8a7a3a', romania: '#c8a02a', bulgaria: '#6f8a3a' };
   const sides = { A: '同盟國', B: '軸心國' };
   const CORE = {
     britain: { core: ['倫敦'], major: true }, usa: { core: [], major: true }, france: { core: ['巴黎'], major: true }, vichy: { core: ['里昂'] }, soviet: { core: ['莫斯科', '察里津'], major: true, hardy: true },
     belgium: { core: ['布魯塞爾'] }, netherlands: { core: ['阿姆斯特丹'] }, yugoslavia: { core: ['貝爾格勒'], lean: 'A' }, greece: { core: ['雅典'], lean: 'A' },
+    czech: { core: ['布拉格'] }, poland: { core: ['華沙'] },
     germany: { core: ['柏林'], major: true }, italy: { core: ['羅馬'], lean: 'B' }, finland: { core: ['赫爾辛基'], lean: 'B', hardy: true }, hungary: { core: ['布達佩斯'], lean: 'B' }, romania: { core: ['布加勒斯特'], lean: 'B' }, bulgaria: { core: ['索菲亞'], lean: 'B' },
   };
   const F = (id, name, side, ruler, more) => ({ [id]: [name, side, ruler, Object.assign({}, CORE[id], more)] });
+  // 1940 年 5 月以後的攻勢計畫（1938 與 1940 兩個劇本共用）
+  const PLAN40 = [[1940, 5, 'germany', '布魯塞爾 阿姆斯特丹'], [1940, 6, 'germany', '里爾 巴黎 凡爾登'], [1940, 9, 'italy', '亞歷山卓'], [1940, 11, 'italy', '薩洛尼卡'], [1940, 12, 'britain', '班加西 的黎波里'], [1941, 4, 'germany', '貝爾格勒 薩洛尼卡 雅典'], [1941, 6, 'germany', '明斯克 維爾紐斯 倫貝格 基輔 斯摩棱斯克'], [1941, 6, 'finland', '聖彼得堡'], [1941, 10, 'germany', '莫斯科 哈爾科夫'], [1942, 6, 'germany', '察里津 塞瓦斯托波爾'], [1943, 7, 'britain', '巴勒摩 那不勒斯 羅馬'], [1944, 6, 'britain', '康城 巴黎']];
+  const CALM = { calm: true }; // 開局還沒參戰
   TK.DEFS = [
+    {
+      id: '1938', title: '從布拉格到巴黎', year: 1938, month: 9, limit: [1945, 5], tag: '戰前危機・閃電戰・七年全程', sides, peace: [1939, 9], convoy: true,
+      desc: '1938 年 9 月，德國要求捷克斯洛伐克割讓蘇台德區，歐洲站在戰爭邊緣。英、法、德、義的領袖準備在慕尼黑開會，捷克的代表卻只能在隔壁房間等消息。之後的兩年裡，布拉格、華沙、巴黎會一座接一座地陷落。',
+      factions: Object.assign({}, F('germany', '德國', 'B', '希特勒', CALM), F('france', '法國', 'A', '達拉第', CALM), F('britain', '英國', 'A', '張伯倫', CALM), F('poland', '波蘭', 'A', '雷茲-希米格維', CALM), F('czech', '捷克斯洛伐克', 'A', '貝奈斯', CALM),
+        F('belgium', '比利時', null, '利奧波德三世', { lean: 'A' }), F('netherlands', '荷蘭', null, '溫克爾曼', { lean: 'A' }), F('italy', '義大利', null, '墨索里尼'), F('soviet', '蘇聯', null, '史達林'), F('finland', '芬蘭', null, '曼納海姆'), F('hungary', '匈牙利', null, '霍爾蒂'), F('romania', '羅馬尼亞', null, '安東內斯庫'), F('bulgaria', '保加利亞', null, '鮑里斯三世'), F('yugoslavia', '南斯拉夫', null, '彼得二世'), F('greece', '希臘', null, '帕帕戈斯')),
+      cities: {
+        germany: '柏林:30000 漢堡:20000 科隆:38000 法蘭克福:30000 慕尼黑:28000 萊比錫:36000 布雷斯勞:34000 柯尼斯堡:18000 維也納:24000',
+        czech: '布拉格:52000', poland: '華沙:42000 克拉科夫:30000 倫貝格:15000 維爾紐斯:14000',
+        france: '巴黎:38000 里爾:22000 康城:10000 布雷斯特:12000 凡爾登:30000 史特拉斯堡:35000 里昂:22000 馬賽:16000 波爾多:12000 阿爾及爾:18000 突尼斯:12000 大馬士革:12000',
+        britain: '倫敦:26000 曼徹斯特:15000 愛丁堡:18000 普利茅斯:22000 直布羅陀:10000 馬爾他:10000 亞歷山卓:20000 耶路撒冷:10000',
+        belgium: '布魯塞爾:18000', netherlands: '阿姆斯特丹:18000',
+        italy: '米蘭:45000 羅馬:28000 那不勒斯:20000 巴勒摩:15000 的里雅斯特:28000 的黎波里:20000 班加西:30000',
+        soviet: '聖彼得堡:45000 莫斯科:60000 斯摩棱斯克:30000 明斯克:50000 基輔:50000 敖德薩:30000 塞瓦斯托波爾:20000 哈爾科夫:22000 察里津:15000 第比利斯:22000',
+        finland: '赫爾辛基:28000', hungary: '布達佩斯:28000', romania: '布加勒斯特:42000', bulgaria: '索菲亞:28000', yugoslavia: '貝爾格勒:35000 塞拉耶佛:18000', greece: '雅典:18000 薩洛尼卡:24000',
+      },
+      people: {
+        germany: { 柏林: '希特勒 戈林 哈爾德 凱塞林', 漢堡: '雷德爾 鄧尼茨', 科隆: '李布 莫德爾', 法蘭克福: '隆美爾', 慕尼黑: '古德里安', 萊比錫: '霍特 包路斯', 布雷斯勞: '倫德施泰特 曼斯坦', 柯尼斯堡: '波克', 維也納: '克萊斯特' },
+        czech: { 布拉格: '貝奈斯 哈赫 西羅維' }, poland: { 華沙: '雷茲-希米格維 庫切巴', 維爾紐斯: '安德斯' },
+        france: { 巴黎: '達拉第 甘末林 雷諾', 凡爾登: '喬治', 里爾: '布朗夏爾 吉羅', 史特拉斯堡: '塔西尼', 里昂: '貝當', 布雷斯特: '勒克萊爾', 大馬士革: '魏剛' },
+        britain: { 倫敦: '張伯倫 道丁', 普利茅斯: '拉姆齊', 曼徹斯特: '哈里斯', 亞歷山卓: '韋維爾 坎寧安', 耶路撒冷: '奧金萊克' },
+        belgium: { 布魯塞爾: '利奧波德三世' }, netherlands: { 阿姆斯特丹: '溫克爾曼' }, italy: { 羅馬: '墨索里尼 巴多格里奧', 米蘭: '梅塞', 班加西: '格拉齊亞尼', 的黎波里: '加里博爾迪' },
+        soviet: { 莫斯科: '史達林 沙波什尼科夫 華西列夫斯基', 明斯克: '巴夫洛夫 切爾尼亞霍夫斯基', 斯摩棱斯克: '鐵木辛哥 科涅夫', 基輔: '朱可夫 羅科索夫斯基 瓦圖京', 聖彼得堡: '戈沃羅夫 諾維科夫 葉廖緬科', 敖德薩: '馬利諾夫斯基 崔可夫', 塞瓦斯托波爾: '奧克佳布里斯基', 第比利斯: '托爾布欣' },
+        finland: { 赫爾辛基: '曼納海姆' }, hungary: { 布達佩斯: '霍爾蒂' }, romania: { 布加勒斯特: '安東內斯庫' }, bulgaria: { 索菲亞: '鮑里斯三世' }, yugoslavia: { 貝爾格勒: '彼得二世' }, greece: { 雅典: '帕帕戈斯' },
+      },
+      waiting: '邱吉爾 戈特 布魯克 蒙哥馬利 亞歷山大 西科爾斯基 戴高樂 艾森豪 巴頓 布萊德雷 斯帕茨 克拉克 狄托 米霍夫',
+      strategists: { germany: '曼斯坦', france: '甘末林', poland: '庫切巴', czech: '西羅維', italy: '巴多格里奧', soviet: '沙波什尼科夫' },
+      mix: { germany: { tank: 0.14, air: 0.1, inf: 0.58, art: 0.18 }, czech: { tank: 0.08, art: 0.3, air: 0.04 }, poland: { tank: 0.03, art: 0.18, air: 0.03 }, france: { tank: 0.06, art: 0.24, air: 0.04 }, britain: { tank: 0.04, air: 0.12, navy: 0.16 }, soviet: { tank: 0.08, art: 0.24, air: 0.05 }, italy: { tank: 0.02, air: 0.06 } },
+      guard: { 倫敦: 55000, 普利茅斯: 20000, 里爾: 45000, 柏林: 45000, 漢堡: 30000, 科隆: 30000, 但澤: 20000 },
+      halt: [[[1939, 9], [1940, 4], 'germany', 'france'], [[1939, 9], [1940, 4], 'germany', 'britain'], [[1940, 5], [1940, 5], 'germany', 'netherlands']],
+      plan: [[1938, 9, 'germany', '布拉格'], [1939, 9, 'germany', '華沙 克拉科夫'], [1940, 5, 'germany', '布魯塞爾']].concat(PLAN40.slice(1)),
+    },
     {
       id: '1940', title: '敦克爾克大撤退', year: 1940, month: 5, limit: [1945, 5], tag: '閃電戰・六年全程', sides,
       desc: '1940 年 5 月 10 日，德軍攻入荷蘭、比利時與盧森堡。英法把主力派往比利時迎戰，德國的裝甲部隊卻穿過阿登森林，直奔海峽，三十多萬盟軍被逼到敦克爾克的海灘上。',
@@ -37,7 +72,7 @@
       strategists: { germany: '曼斯坦', france: '甘末林', britain: '布魯克', italy: '巴多格里奧', soviet: '沙波什尼科夫' },
       mix: { germany: { tank: 0.17, air: 0.1, inf: 0.55, art: 0.18 }, france: { tank: 0.06, art: 0.24, air: 0.04 }, britain: { tank: 0.04, air: 0.12, navy: 0.16 }, soviet: { tank: 0.08, art: 0.24, air: 0.05 }, italy: { tank: 0.02, air: 0.06 } },
       guard: { 倫敦: 55000, 普利茅斯: 20000 },
-      plan: [[1940, 5, 'germany', '布魯塞爾 阿姆斯特丹'], [1940, 6, 'germany', '里爾 巴黎 凡爾登'], [1940, 9, 'italy', '亞歷山卓'], [1940, 11, 'italy', '薩洛尼卡'], [1940, 12, 'britain', '班加西 的黎波里'], [1941, 4, 'germany', '貝爾格勒 薩洛尼卡 雅典'], [1941, 6, 'germany', '明斯克 維爾紐斯 倫貝格 基輔 斯摩棱斯克'], [1941, 6, 'finland', '聖彼得堡'], [1941, 10, 'germany', '莫斯科 哈爾科夫'], [1942, 6, 'germany', '察里津 塞瓦斯托波爾'], [1943, 7, 'britain', '巴勒摩 那不勒斯 羅馬'], [1944, 6, 'britain', '康城 巴黎']],
+      plan: PLAN40,
     },
     {
       id: '1942', title: '史達林格勒', year: 1942, month: 7, limit: [1945, 5], tag: '東線轉捩點・巷戰與嚴冬', sides, trenches: '察里津 莫斯科 聖彼得堡 亞歷山卓 斯摩棱斯克', trenchLevel: 2,

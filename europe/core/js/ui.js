@@ -729,7 +729,7 @@
     return Object.keys(E.reach(S, c.id));
   }
   // 與玩家的關係（地圖上的圓點）
-  const relation = (fid) => (fid === S.player ? 'mine' : !E.sideOf(S, fid) ? 'neutral' : E.enemies(S, fid, S.player) ? 'enemy' : 'ally');
+  const relation = (fid) => (fid === S.player ? 'mine' : !E.sideOf(S, fid) || E.calm(S, fid) || E.calm(S, S.player) ? 'neutral' : E.sideOf(S, fid) !== S.factions[S.player].side ? 'enemy' : 'ally'); // 比陣營，不用 enemies()：自己退出戰爭後，敵國仍是敵國
 
   function renderMap() {
     MV.render($('map'), S, { selected, hovered, targets: attackTargets(), blink, color, player: S.player });
@@ -1434,11 +1434,13 @@
     if (!S.over) return false;
     const o = S.over, me = S.factions[S.player], win = o.result === 'win';
     if (win || (o.result === 'end' && o.score >= TK.TUNING.war.rankB)) SND.win(); else SND.lose();
+    let title2 = '';
     const foe = me.side === 'A' ? 'B' : 'A', held = `${me.name}從 ${o.start} 城到 ${o.cities} 城；${S.sides[me.side]} ${o.us} 城、${S.sides[foe]} ${o.them} 城。評等：${o.rank}（${o.score} 分）。`;
     const [title, text] = win ? [`${S.sides[me.side]}勝利・${o.rank}`, `${S.sides[foe]}的主要國家全部投降，戰爭結束了。${held}${(TK.scenarioById(S.scenario) || {}).epilogue || TH.epilogue}`]
       : o.result === 'end' ? [`停戰・${o.rank}`, `${E.dateStr(S)}，砲聲停了。${held}${(TK.scenarioById(S.scenario) || {}).epilogue || TH.epilogue}`]
-        : ['退出戰爭', me.out && S.flags.brest && me.id === 'russia' ? '俄國簽下和約，退出了戰爭。和平來了，但國家失去了廣大的土地，內戰也才正要開始。' : `${me.name}的核心城市落入敵手，只能接受敵方的條件，退出戰爭。`];
-    menuWin(title, [{ label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }], null, { center: true, width: 480, shade: true });
+        : ['退出戰爭', me.out && S.flags.brest && me.id === 'russia' ? '俄國簽下和約，退出了戰爭。和平來了，但國家失去了廣大的土地，內戰也才正要開始。' : `${me.name}的核心城市落入敵手，只能接受敵方的條件，退出戰爭。${o.rank ? `參戰後撐了 ${o.months} 個月。` : ''}`];
+    if (o.result === 'lose' && o.rank) title2 = `退出戰爭・${o.rank}`;
+    menuWin(title2 || title, [{ label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }], null, { center: true, width: 480, shade: true });
     overText(text);
     return true;
   }

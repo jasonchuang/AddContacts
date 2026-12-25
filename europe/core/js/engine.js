@@ -54,19 +54,28 @@
   // ---------- 陣營 ----------
   function active(f) { return !!f && f.alive && !f.dormant && !f.out; }
   function sideOf(s, fid) { const f = fid && s.factions[fid]; return active(f) ? f.side : null; }
-  function enemies(s, a, b) { const x = sideOf(s, a), y = sideOf(s, b); return !!x && !!y && x !== y; }
-  function allied(s, a, b) { const x = sideOf(s, a); return !!x && x === sideOf(s, b); }
+  // 尚未參戰（calm）：已經有陣營、照常發展內政，但還不是任何人的敵人或盟友，由事件或 joinWar 正式參戰
+  const calm = (s, fid) => !!(fid && s.factions[fid] && s.factions[fid].calm);
+  function enemies(s, a, b) { const x = sideOf(s, a), y = sideOf(s, b); return !!x && !!y && x !== y && !calm(s, a) && !calm(s, b); }
+  function allied(s, a, b) { const x = sideOf(s, a); return !!x && x === sideOf(s, b) && (a === b || (!calm(s, a) && !calm(s, b))); }
   function sideName(s, side) { return side && s.sides[side] ? s.sides[side] : '中立'; }
   // 中立國參戰
   // force：已經參戰的國家換邊（事件用）。scoreJoin 為 0 時，參戰國帶來的城不算進評等
   function joinWar(s, fid, side, why, force) {
-    const f = s.factions[fid], from = active(f) ? f.side : null;
-    if (!f || !f.alive || f.out || (f.side && !f.dormant && !force) || from === side) return false;
-    f.side = side; f.dormant = false;
-    if (T.war.scoreJoin === 0) { const n = citiesOf(s, fid).length; s.start[side] += n; if (from) s.start[from] -= n; }
+    const f = s.factions[fid], from = active(f) && !f.calm ? f.side : null, counted = !!f && !!f.calm && f.side === side;
+    if (!f || !f.alive || f.out || (f.side && !f.dormant && !f.calm && !force) || from === side) return false;
+    f.side = side; f.dormant = false; f.calm = false; f.warAt = ymOf(s);
+    if (T.war.scoreJoin === 0 && !counted) { const n = citiesOf(s, fid).length; s.start[side] += n; if (from) s.start[from] -= n; }
     for (const c of citiesOf(s, fid)) c.locked = false;
     addLog(s, `${f.name}${from ? '轉而' : ''}加入${sideName(s, side)}參戰${why ? `（${why}）` : ''}！`, 'major', [fid]);
     return true;
+  }
+  // 小國亡國時的評等：從參戰起撐了幾個月（tuning 的 war.hold：{ 劇本: { 國家: [甲, 乙, 丙] } }）
+  function fallRank(s, f) {
+    const H = ((T.war.hold || {})[s.scenario] || {})[f.id];
+    if (!H) return {};
+    const months = f.warAt === undefined ? 0 : ymOf(s) - f.warAt;
+    return { months, rank: months >= H[0] ? '甲等' : months >= H[1] ? '乙等' : months >= H[2] ? '丙等' : '丁等' };
   }
   // 退出戰爭：投降或單獨媾和。剩下的城不再參戰（鎖定）；沒有城了，將領投奔盟友繼續作戰
   function leaveWar(s, fid, why) {
@@ -75,7 +84,7 @@
     const side = f.side, home = citiesOf(s, fid);
     addLog(s, why || `${f.name}投降，退出了戰爭。`, 'major', [fid]);
     if (fid === s.player) {
-      f.out = true; s.over = { result: 'lose', out: true };
+      f.out = true; s.over = Object.assign({ result: 'lose', out: true }, fallRank(s, f));
       if (!home.length) for (const g of Object.values(s.generals)) if (g.faction === fid && ['active', 'away'].includes(g.status)) Object.assign(g, { status: 'retired', city: null });
       return;
     }
@@ -184,7 +193,9 @@
   const seaNeed = (s, fid) => rules('seaNavy', s, fid) || T.war.seaNavy;
   // 能不能進攻：中立國不能打；最後一段是海路時（登陸），海軍要帶足
   function attackBlock(s, from, target, units) {
+    if (calm(s, s.cities[from].owner)) return `${factionName(s, s.cities[from].owner)}還沒有參戰，不能進攻`;
     if (target.locked || !sideOf(s, target.owner)) return `${target.name}是中立的，不能進攻`;
+    if (calm(s, target.owner)) return `${factionName(s, target.owner)}還沒有參戰，不能進攻`;
     const via = reach(s, from)[target.id];
     if (!via) return '無法進攻該城';
     if (isSea(s, via, target.id)) {
@@ -678,7 +689,9 @@
   }
 
   function warTick(s) {
-    const W = T.war, now = ymOf(s);
+    const W = T.war, now = ymOf(s), sc = TK.scenarioById(s.scenario);
+    // 沒有歷史事件的自由模式：到了劇本的開戰月份（peace），各國自動參戰
+    if (s.mode !== 'historical' && sc && sc.peace && now >= ym(...sc.peace)) for (const f of Object.values(s.factions)) if (f.calm && f.alive) joinWar(s, f.id, f.side);
     // 戰壕：接敵的城每月加深，脫離前線就慢慢荒廢
     const dig = W.trenchMax && now >= ym(...W.trenchFrom);
     for (const c of Object.values(s.cities)) {
@@ -796,7 +809,7 @@
   TK.Engine = {
     MAX, DEV, KEY_LABEL, ORDERS, UNITS, UNIT_KEYS, LAND, BEATS, FACILITY, APT_MULT, DIFFICULTY, diff,
     rand, rint, pick, clamp, ymOf, ym, newGame, exec, endTurn, monthEnd, checkEnd, settle, warTick,
-    active, sideOf, rulesOf, lostCore, cityNames, enemies, allied, sideName, joinWar, leaveWar, rulerChange, reach, railTo, aidTo, attackBlock, seaNeed, isSea,
+    active, sideOf, calm, rulesOf, lostCore, cityNames, enemies, allied, sideName, joinWar, leaveWar, rulerChange, reach, railTo, aidTo, attackBlock, seaNeed, isSea,
     neighbors, citiesOf, sideCities, generalsIn, officers, factionName, dateStr, addLog, powerOf,
     battle, battleStart, battleRound, battleEnd, trenchMult, coldMult, coldMonth, powerMult, incomeMult,
     matchup, unlocked, canDraft, draftWhy, aptitude, emptyUnits, unitWeight, mixOf, scaleMix, addUnits, takeUnits, unitsTotal, mixName, fractions,

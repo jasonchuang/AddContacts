@@ -45,6 +45,12 @@
   const guardOf = (s, city) => { const sc = TK.scenarioById(s.scenario); return (sc && sc.guard && sc.guard[city.id]) || 0; };
   // 劇本寫 convoy: true：電腦會把後方大軍沿鐵路送上前線
   const convoyOf = (s) => { const sc = TK.scenarioById(s.scenario); return !!(sc && sc.convoy); };
+  // 靜坐戰（劇本 halt）：這段期間兩國的電腦不主動進攻對方；對方已經佔了自己的城就不受限
+  function halted(s, a, b) {
+    const sc = TK.scenarioById(s.scenario), now = s.year * 12 + s.month;
+    return ((sc && sc.halt) || []).some(([from, to, x, y]) => ((x === a && y === b) || (x === b && y === a)) && now >= from[0] * 12 + from[1] && now <= to[0] * 12 + to[1])
+      && !Object.values(s.cities).some((c) => c.home === a && c.owner === b);
+  }
   const seaOk = (s, city, id, via) => !E().isSea(s, via, id) || E().mixOf(city).navy >= city.troops * E().seaNeed(s, city.owner) * 1.2;
 
   // 作戰計畫：選出最有希望攻下的目標，指定一座相鄰的我方城作為集結地，其他鄰近我方城把兵送過去
@@ -58,7 +64,7 @@
       const pool = city.troops * 0.8 + feeders.reduce((a, c) => a + c.troops * 0.5, 0);
       for (const [n, via] of Object.entries(Eng.reach(s, city.id))) {
         const t = s.cities[n];
-        if (!seaOk(s, city, n, via)) continue;
+        if (!seaOk(s, city, n, via) || halted(s, fid, t.owner)) continue;
         const score = atkPow(s, city, pool) * Eng.powerMult(s, fid) * Eng.coldMult(s, fid, t) / (defPow(s, t, city) * Eng.powerMult(s, t.owner))
           * (1 + (t.pop / 1e7)) // 大城優先
           * (goals.has(t.id) ? 1.4 : 1); // 歷史攻勢目標
@@ -174,6 +180,8 @@
     // 依作戰計畫集結兵力
     concentrate(s, fid, p);
 
+    if (Eng.calm(s, fid)) return; // 還沒參戰就沒有前線，部隊留在駐地
+
     // 後方往前線輸送兵力與武將：有作戰計畫時，沿著我方領土的最短路線送往集結地
     const dist = p ? distances(s, fid, p.staging) : null;
     for (const city of Eng.citiesOf(s, fid)) {
@@ -254,7 +262,7 @@
     const avail = idle(s, city.id, fid).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
     const all = Eng.officers(s, city.id);
     if (!avail.length || city.troops < 8000) return;
-    const targets = Object.entries(Eng.reach(s, city.id)).filter(([id, via]) => seaOk(s, city, id, via)).map(([id]) => s.cities[id]);
+    const targets = Object.entries(Eng.reach(s, city.id)).filter(([id, via]) => seaOk(s, city, id, via)).map(([id]) => s.cities[id]).filter((t) => !halted(s, fid, t.owner));
     if (!targets.length) return;
 
     const army = avail.slice(0, Math.min(3, all.length > 1 ? Math.min(avail.length, all.length - 1) : 1));

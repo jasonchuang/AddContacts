@@ -79,3 +79,12 @@
 5|ww2|格拉齊亞尼|Italian|tall man of about 58, lion-like strong face, thick wavy grey hair swept back, dark eyes, tanned olive skin, clean-shaven|sand-coloured Italian colonial uniform; Libyan fort
 5|ww2|梅塞|Italian|solid man of about 57, round tanned face, dark greying hair, dark eyes, clean-shaven|grey-green Italian general's tunic; dry Tunisian hills
 5|ww2|加里博爾迪|Italian|very tall old man of about 62, long face, big thick white moustache, white hair, tanned skin|grey-green Italian general's greatcoat with an alpine hat without badge; frozen river plain
+# ── 1938 劇本新增（#60）──
+4|ww2|張伯倫|British|tall thin man of about 69, long gaunt face, beaky nose, dark deep-set eyes, grey hair, bushy dark eyebrows, thick grey moustache|old-fashioned black morning coat, stiff white wing collar and dark tie, a furled umbrella on his arm; windy grass airfield
+4|ww2|達拉第|French|stocky bull-necked man of about 54, broad heavy tired face, blue eyes, thinning dark hair combed back, clean-shaven|dark double-breasted 1930s suit; gloomy Paris ministry office at dusk
+4|ww2|貝奈斯|Czech|small slender man of about 54, narrow intelligent face, light brown receding hair, blue eyes, short trimmed moustache|dark grey 1930s suit and tie; tall window over the roofs and spires of Prague
+4|ww2|雷茲-希米格維|Polish|man of about 53, bald shaven head, long oval face, strong dark eyebrows, blue-grey eyes, clean-shaven|khaki-green Polish general's uniform with a high collar and a plain cape; autumn plain with poplars
+4|ww2|西科爾斯基|Polish|upright man of about 58, handsome square face, high forehead, grey hair swept back, blue eyes, neat grey moustache|khaki Polish general's uniform; rainy harbour with soldiers far behind
+5|ww2|哈赫|Czech|frail man of about 66, tired wrinkled face, sad watery eyes, thin white hair, small white moustache|black overcoat with a fur collar and a dark suit; cold marble corridor at night
+5|ww2|西羅維|Czech|solid man of about 50, broad resolute face, black patch over the right eye, short greying brown hair, clean-shaven|khaki Czechoslovak general's uniform; concrete border fort in wooded hills
+5|ww2|庫切巴|Polish|man of about 53, calm long face, high forehead, short grey-brown hair, grey eyes, clean-shaven|khaki-green Polish general's uniform with a field cap in hand; misty river bank at dawn

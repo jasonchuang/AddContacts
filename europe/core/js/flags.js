@@ -1,5 +1,5 @@
 /* 旗幟（歐洲三款共用）：各款 theme.js 的 flags 指定樣式與顏色，這裡只負責畫。
- * 樣式：v 三直條、h 三橫條、cross 十字、union 米字、crescent 新月、saltire 斜十字、stars 藍底白星與紅白條、plain 單色加邊、eagle 單色加飾帶。
+ * 樣式：v 三直條、h 三橫條、h2 兩橫條、wedge 兩橫條加左側三角、cross 十字、union 米字、crescent 新月、saltire 斜十字、stars 藍底白星與紅白條、plain 單色加邊、iron 灰底鐵十字、eagle 單色加飾帶。
  * 用一組簡單的圖形指令同時提供畫布（地圖）與 SVG（介面）兩種畫法；座標為 30×20。 */
 (function (TK) {
   'use strict';
@@ -17,6 +17,9 @@
   const KIND = {
     v: (a, b, c) => [rect(0, 0, 10, 20, a), rect(10, 0, 10, 20, b), rect(20, 0, 10, 20, c)],
     h: (a, b, c) => [rect(0, 0, 30, 6.7, a), rect(0, 6.7, 30, 6.7, b), rect(0, 13.4, 30, 6.6, c)],
+    // 兩橫條；左側加三角（捷克斯洛伐克）
+    h2: (a, b) => [rect(0, 0, 30, 10, a), rect(0, 10, 30, 10, b)],
+    wedge: (a, b, c) => [rect(0, 0, 30, 10, a), rect(0, 10, 30, 10, b), poly([[0, 0], [15, 10], [0, 20]], c)],
     cross: (a, b) => [rect(0, 0, 30, 20, a), rect(12, 0, 6, 20, b), rect(0, 7, 30, 6, b)],
     saltire: (a, b) => [rect(0, 0, 30, 20, a), band(0, 0, 30, 20, 4, b), band(30, 0, 0, 20, 4, b)],
     union: () => [rect(0, 0, 30, 20, '#1f3a7a'), band(0, 0, 30, 20, 4, '#fff'), band(30, 0, 0, 20, 4, '#fff'), band(0, 0, 30, 20, 1.4, '#c8202c'), band(30, 0, 0, 20, 1.4, '#c8202c'),
@@ -29,6 +32,10 @@
     southern: () => [rect(0, 0, 30, 20, '#23407f'), rect(0, 0, 14, 10, '#1f3a7a'), band(0, 0, 14, 10, 2, '#fff'), band(14, 0, 0, 10, 2, '#fff'), rect(5.4, 0, 3.2, 10, '#fff'), rect(0, 3.4, 14, 3.2, '#fff'), rect(6.1, 0, 1.8, 10, '#c8202c'), rect(0, 4.1, 14, 1.8, '#c8202c'),
       star(7, 15.2, 2.6, '#fff'), star(22, 3.6, 1.5, '#fff'), star(18.6, 9, 1.5, '#fff'), star(25.4, 8, 1.5, '#fff'), star(22, 16.2, 1.7, '#fff')],
     plain: (a, b) => [rect(0, 0, 30, 20, b || '#f3ead2'), rect(1.6, 1.6, 26.8, 16.8, a)],
+    // 灰底鐵十字：外白內黑、四臂向外張開
+    iron: (bg) => [rect(0, 0, 30, 20, bg)].concat([['#f4f2ea', 9, 5.2, 1.9], ['#1c1d20', 7.9, 4.1, 1.2]].flatMap(([c, r, w, n]) => [
+      poly([[15 - w, 10 - r], [15 + w, 10 - r], [15 + n, 10], [15 + w, 10 + r], [15 - w, 10 + r], [15 - n, 10]], c),
+      poly([[15 - r, 10 - w], [15, 10 - n], [15 + r, 10 - w], [15 + r, 10 + w], [15, 10 + n], [15 - r, 10 + w]], c)])),
     redstar: () => [rect(0, 0, 30, 20, '#c8202c'), star(7, 6.5, 4, '#f6cf2c')],
   };
   const shapes = (fid) => { const f = TK.THEME.flags[fid] || ['plain', '#8a8272']; return KIND[f[0]](...f.slice(1)); };
