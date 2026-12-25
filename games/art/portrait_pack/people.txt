@@ -13,7 +13,6 @@
 1|mingmo,taiwan|鄭成功|Zheng Chenggong, known as Koxinga|resolute man in his mid 30s, fair oval face, straight brows, thin moustache and small pointed beard; Ming general's gold-edged scale armour under a green embroidered robe, Ming helmet with red plume; war junks on a bright sea
 1|taiwan|劉銘傳|Liu Mingchuan, Qing governor of Taiwan|stern man in his late 40s, square pockmarked face, heavy brows, grey-streaked moustache; dark blue Qing official surcoat with a square lion badge, Qing winter hat with a button finial, shaved forehead; harbour fort and a small steam railway
 1|taiwan|莫那魯道|Mona Rudao, Seediq chief|tall imposing man of about 50, strong jaw, deep-set intense eyes, traditional Seediq forehead and chin tattoo lines, dark skin; red and white handwoven Seediq cape, simple headband; misty cherry-blossom mountain forest; respectful realistic depiction
-1|taiwan|揆一|Frederick Coyett, Swedish-born Dutch governor|worried man in his mid 40s, long pale face, light brown shoulder-length hair, thin moustache and small chin tuft; black 17th-century Dutch coat with a broad white lace collar and wide black hat; brick walls of Fort Zeelandia
 1|chuhan|劉邦|Liu Bang, founder of the Han|easygoing man in his late 40s, high prominent nose, handsome long beard, amused half-smile; loose crimson robe over simple lamellar armour, small cap made of bamboo sheath; army camp in warm evening light
 1|chuhan|項羽|Xiang Yu, Hegemon-King of Western Chu|enormous powerful man in his late 20s, thick brows, blazing eyes with a double-pupil gleam, short dense beard; black and dark indigo lamellar armour, wild hair in a bronze crown; stormy river bank
 1|chuhan|韓信|Han Xin, Han grand general|tall lean man of about 30, narrow proud face, cool calculating eyes, clean-shaven; dark red Han lamellar armour, tied topknot with a red cloth; mountain pass with rows of red banners without writing
@@ -31,8 +30,6 @@
 2|mingmo|通用_朝鮮文官||anonymous Joseon Korean scholar-official, about 45, slim face, thin beard; pale jade-coloured robe, black Joseon official hat; hanok palace courtyard
 2|mingmo|通用_朝鮮武將||anonymous Joseon Korean military officer, about 40, square face, short beard; Joseon studded coat armour and helmet; stone mountain fortress
 2|mingmo|通用_起義軍||anonymous late Ming peasant rebel officer, about 30, sunburnt gaunt face, stubble; patched quilted coat, mismatched armour pieces, cloth headscarf; dry farmland
-2|taiwan|通用_西洋軍官||anonymous 17th-century Dutch or Spanish officer in Asia, about 40, brown shoulder-length hair, pointed beard; steel breastplate over a buff leather coat, broad hat with a feather; coastal brick fort
-2|taiwan|通用_西洋文官||anonymous 17th-century Dutch merchant or missionary, about 50, thin face, grey hair; plain black coat with a flat white collar; wooden desk with maps and a globe
 2|taiwan|通用_原住民頭目||anonymous indigenous Taiwanese chief of the 17th to 19th century, about 40, strong dark-skinned face; handwoven red, black and white garment, headband with shells and a boar-tusk ornament; green mountain valley; respectful realistic depiction
 2|taiwan|通用_明治軍官||anonymous Meiji-era Japanese army officer, about 40, moustache; dark blue 1890s uniform with braid and peaked cap; transport ships in a subtropical bay
 2|sengoku|通用_戰國武將||anonymous Sengoku samurai commander, about 35, angular face, short moustache; dark lacquered lamellar armour with indigo lacing, simple helmet with a plain brass crescent; pine hill camp
@@ -82,7 +79,6 @@
 3|mingmo,sengoku|藤堂高虎|Todo Takatora, samurai lord|giant scarred man in his late 30s, missing fingertip, wide jaw, stubble; dark blue armour with a long-eared helmet; castle construction by the sea
 3|taiwan,mingmo|鄭芝龍|Zheng Zhilong, sea merchant lord|charming man in his mid 30s, tanned face, clever eyes, stylish moustache; rich mixed Ming and Portuguese-style silk coat, gold earring; harbour full of junks
 3|taiwan|樺山資紀|Kabayama Sukenori, Japanese admiral and governor|stout man in his late 50s, round face, big grey moustache and full beard; dark blue Meiji navy dress uniform with gold epaulettes; warships off a green coast
-3|taiwan|孤拔|Amedee Courbet, French admiral|lean severe man in his mid 50s, balding, long grey side whiskers, clean chin; dark French navy double-breasted coat with gold braid; ironclad ships in rain off Keelung
 3|taiwan,mingmo|姚啟聖|Yao Qisheng, Qing governor-general|robust old man of about 58, bold brows, thick white beard; Qing official surcoat, hat with red floss; Fujian coast
 3|taiwan,mingmo|施琅|Shi Lang, Qing admiral|hard-faced sailor of about 60, deep wrinkles, sharp eyes, short white beard; dark blue Qing armour, helmet; fleet off the Penghu islands
 3|taiwan|甘仔轄|the native king of the Middag kingdom|composed man of about 45, brown skin, broad cheekbones, long black hair; deer-hide cape and shell necklaces, headdress of feathers; central Taiwan grassland with deer; respectful realistic depiction
@@ -93,7 +89,6 @@
 3|taiwan|西鄉從道|Saigo Judo, Japanese commander|large broad-shouldered man of about 31, thick brows, full dark beard; early Meiji dark blue uniform with braid; tropical beach camp
 3|taiwan|瓦德斯|Antonio Carreno de Valdes, Spanish commander|sun-browned man of about 40, black hair, pointed beard, proud eyes; steel breastplate, white ruff, red sash; misty Keelung island fort
 3|taiwan|沈葆楨|Shen Baozhen, Qing imperial commissioner|upright man of about 54, lean face, grey beard, clear eyes; Qing surcoat with a crane badge; new brick coastal fort with cannon
-3|taiwan|韋特|Gerard Frederikszoon de With, Dutch commander|blunt man of about 45, reddish hair, full short beard; buff leather coat, orange sash, wide hat; half-built sand-dune fort
 3|taiwan|唐景崧|Tang Jingsong, president of the Republic of Formosa|anxious scholar of about 54, round face, grey moustache; Qing official robe, hat in hand, shaved forehead; Taipei yamen with yellow-and-blue bunting without symbols
 3|taiwan|劉永福|Liu Yongfu, Black Flag commander|short tough man of about 58, dark lined face, big ears, thin white beard; plain black jacket, black turban; Tainan coastal battery
 3|taiwan|石塚英藏|Ishizuka Eizo, governor-general|formal man of about 64, round spectacles, white moustache, thinning hair; black 1930 formal coat; red-brick government building
@@ -103,7 +98,6 @@
 3|taiwan|丘逢甲|Qiu Fengjia, poet and resistance leader|passionate slim man of about 31, high forehead, light moustache; long blue scholar gown and dark vest, queue; central Taiwan village school
 3|taiwan|蔣渭水||warm energetic man of about 40, round face, thick short hair, small moustache; 1920s light western suit and bow tie; lively Taipei street clinic
 3|taiwan|林獻堂||graceful gentleman of about 49, slim face, neat moustache, combed hair; dark three-piece suit; traditional Wufeng garden
-3|taiwan|馬偕|George Leslie Mackay, Canadian missionary|intense man of about 40, very long black beard, high forehead, bright eyes; plain black Victorian clergy coat; red-brick school at Tamsui
 3|chuhan|張良|Zhang Liang, strategist|delicate handsome man of about 40, soft almost feminine features, serene eyes, clean-shaven; pale blue robe, simple white cloth cap; misty bridge
 3|chuhan|蕭何|Xiao He, chancellor|earnest man of about 50, tidy beard, tired kind eyes; dark red robe, black official cap, bundle of bamboo slips; granary
 3|chuhan|范增|Fan Zeng, old adviser of Chu|stooped man of about 70, white eyebrows and long white beard, stern glare; dark indigo robe, jade pendant; banquet tent

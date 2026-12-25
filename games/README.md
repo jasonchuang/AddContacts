@@ -32,7 +32,7 @@ node games/preview.test.cjs
 
 - 明末的豐臣秀吉、石田三成、小早川隆景沿用日本戰國的插畫。
 - 抗戰與民國的真人照片用 `python3 -B games/tone.py <portraits 資料夾…>` 統一成同一種老照片色調（處理過的會略過，插畫不動），`crop.py` 裁完會自動呼叫。原圖保留在各分支的 `art/raw/`。
-- 缺圖的主要人物已經寫好提示詞，交給 agy 生圖：[`art/portrait_pack/`](art/portrait_pack/README.md)、[`art/sengoku_portraits/`](art/sengoku_portraits/README.md)。
+- 缺圖的主要人物已經寫好提示詞，交給 agy 生圖：[`art/portrait_pack/`](art/portrait_pack/README.md)、[`art/western_portraits/`](art/western_portraits/README.md)（西洋人物）、[`art/sengoku_portraits/`](art/sengoku_portraits/README.md)。
 - 可先看[八款人物對照圖](../docs/games/preview/portraits.jpg)。新增同名插畫後，重新建置該款遊戲、同步預覽版，再跑 `node games/preview.cjs`。測試會逐一解碼人物圖，並擋下程式畫的頭像。
 
 ## 發布正式版

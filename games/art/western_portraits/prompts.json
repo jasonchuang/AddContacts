@@ -1,0 +1,1205 @@
+{
+ "aspect_ratio": "4:5",
+ "characters": [
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "通用_西洋近代君主",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "German",
+   "file": "通用_西洋近代君主.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Anonymous European monarch of the 1910s, about 55, long pale face, grey-blue eyes, silver side-parted hair, full grey moustache. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark ceremonial army tunic with gold epaulettes and a plain sash. Background: palace window with curtains. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "通用_西洋近代文官",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "British",
+   "file": "通用_西洋近代文官.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Anonymous European statesman of the 1910s, about 55, narrow pale face, high forehead, grey swept-back hair, thin moustache. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing black frock coat, stiff white wing collar and dark tie. Background: wood-panelled cabinet office. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "通用_西洋近代武將",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "French",
+   "file": "通用_西洋近代武將.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Anonymous European army officer of the 1910s, about 45, ruddy fair skin, straight prominent nose, light brown hair and trimmed moustache. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain field-grey tunic with a high collar, plain peaked cap. Background: muddy trench line under grey sky. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "通用_西洋軍官",
+   "games": [
+    "taiwan"
+   ],
+   "ethnicity": "Dutch",
+   "file": "通用_西洋軍官.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Anonymous 17th-century Dutch or Spanish officer, about 40, fair weathered skin, brown shoulder-length hair, pointed beard. The person is Dutch: draw clearly Dutch facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing steel breastplate over a buff leather coat, broad hat with a feather. Background: coastal brick fort. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "通用_西洋文官",
+   "games": [
+    "taiwan"
+   ],
+   "ethnicity": "Dutch",
+   "file": "通用_西洋文官.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Anonymous 17th-century Dutch merchant or missionary, about 50, thin pale face, blue eyes, grey hair. The person is Dutch: draw clearly Dutch facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain black coat with a flat white collar. Background: wooden desk with maps and a globe. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "揆一",
+   "games": [
+    "taiwan"
+   ],
+   "ethnicity": "Swedish",
+   "file": "揆一.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Worried governor in his mid 40s, long pale face, light brown shoulder-length hair, thin moustache and small chin tuft. The person is Swedish: draw clearly Swedish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing black 17th-century Dutch coat with a broad white lace collar and wide black hat. Background: brick walls of a Dutch fort in Taiwan. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "威廉二世",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "German",
+   "file": "威廉二世.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Man of about 55, proud upright bearing, pale blue-grey eyes, greying dark blond hair, thick moustache with both tips turned sharply upward. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing German field-grey general's uniform with a high collar and a dark army cloak. Background: map room of a headquarters. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "興登堡",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "German",
+   "file": "興登堡.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Massive man of about 67, large square head, very short upright white-grey hair, heavy eyelids, broad thick grey moustache with upturned ends, deep jowls. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing field-grey German marshal's tunic with a high collar, no hat. Background: pine forest and lakes of East Prussia. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "魯登道夫",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "German",
+   "file": "魯登道夫.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Stout stern man of about 50, round fleshy face, double chin, cropped receding fair-grey hair, short thick moustache, cold light eyes. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing field-grey German general's tunic with a high collar. Background: desk covered with railway maps. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "小毛奇",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "German",
+   "file": "小毛奇.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Tall heavy man of about 66, bald crown with short grey hair at the sides, tired gentle eyes with bags, drooping grey moustache, fleshy cheeks. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue-grey Prussian general's tunic with a red collar. Background: dim staff office at night. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "法金漢",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "German",
+   "file": "法金漢.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Slender elegant man of about 53, narrow face, high cheekbones, short thick white-grey hair, dark brows, neat grey moustache, cool ironic look. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing field-grey German general's tunic. Background: misty hills near a fortress. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "里希特霍芬",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "German",
+   "file": "里希特霍芬.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Young man of 24, fair skin, clear blue eyes, short blond hair, clean-shaven, calm confident face with strong jaw. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark leather flying coat with a fur collar, no hat. Background: a bright red three-winged aeroplane on a grass airfield. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "法蘭茲約瑟夫",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Austrian",
+   "file": "法蘭茲約瑟夫.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Very old man of 84, bald head, kind weary blue eyes, big white side whiskers joined to a white moustache, clean-shaven chin. The person is Austrian: draw clearly Austrian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing pale blue-grey Austrian field marshal's tunic with a gold collar. Background: quiet palace study. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "勞合喬治",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "British",
+   "file": "勞合喬治.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Lively Welsh statesman of about 53, bright blue eyes, thick wavy grey hair swept back and rather long, bushy grey moustache, warm shrewd smile. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark three-piece suit with a wing collar and watch chain. Background: munitions factory hall. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "邱吉爾",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "British",
+   "file": "邱吉爾.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Man of about 40, round smooth clean-shaven boyish face, pale skin, light blue eyes, thin receding reddish-fair hair, slightly jutting lower lip. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark suit with a spotted bow tie and an overcoat. Background: harbour with grey warships. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "黑格",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "British",
+   "file": "黑格.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Handsome upright man of about 54, strong square jaw, blue eyes, fair-grey hair, full neat grey moustache. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki British general's service dress with red collar tabs and a peaked cap. Background: chateau headquarters. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "基奇納",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "British",
+   "file": "基奇納.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Tall imposing man of about 64, broad sunburnt face, piercing pale blue eyes, very large thick brown-grey moustache, cleft chin. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki British field marshal's uniform with a red-banded peaked cap. Background: crowd of volunteers far in the background. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "克里蒙梭",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "French",
+   "file": "克里蒙梭.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Vigorous old man of 75, bald round head, heavy white bushy brows, dark deep-set eyes, thick drooping white walrus moustache. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark overcoat with a scarf and a crumpled soft hat. Background: trench at the front. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "霞飛",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "French",
+   "file": "霞飛.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Very stout calm man of about 62, large round face, fair complexion, white hair, thick bushy white moustache, light blue eyes under heavy brows. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing black French general's tunic and a red kepi with gold oak-leaf braid. Background: fields by a river. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "福煦",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "French",
+   "file": "福煦.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Small wiry man of about 65, thin lined face, big grey-blue eyes, prominent nose, grey hair, large untidy grey moustache. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing horizon-blue French general's tunic and a kepi with gold oak-leaf braid. Background: railway carriage in a foggy forest. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "貝當",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "French",
+   "file": "貝當.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Dignified man of about 60, pale marble-like skin, clear blue eyes, short white hair at the sides of a bald head, neat full white moustache. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing horizon-blue French general's tunic. Background: road of supply lorries at dusk. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "尼古拉二世",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Russian",
+   "file": "尼古拉二世.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Gentle man of about 46, soft blue eyes, brown hair parted on the side, full neat reddish-brown beard and moustache. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing simple khaki Russian officer's blouse with shoulder boards. Background: snowy palace garden. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "布魯西洛夫",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Russian",
+   "file": "布魯西洛夫.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Lean elegant man of about 62, narrow face, sharp grey eyes, short grey hair, long thin pointed moustache. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki Russian general's tunic with shoulder boards and leather cross belts. Background: wide summer plain. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "列寧",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Russian",
+   "file": "列寧.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Compact man of 47, high domed bald forehead, slightly narrow keen brown eyes, reddish-brown moustache and short pointed beard. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark three-piece suit and tie. Background: crowded railway station at night, no flags. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "潘興",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "American",
+   "file": "潘興.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Erect stern man of about 57, square jaw, blue-grey eyes, short grey hair, trimmed grey moustache, tight mouth. The person is American: draw clearly American facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing olive-drab American general's uniform with a high collar and a Sam Browne belt. Background: troopship pier. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "凱末爾",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Turkish",
+   "file": "凱末爾.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Lean man of about 34, fair skin, striking pale blue eyes, light brown-blond hair, upturned fair moustache, high cheekbones. The person is Turkish: draw clearly Turkish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki Ottoman officer's uniform with a grey fur-felt Ottoman officer's cap. Background: rocky ridge over a blue strait. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "阿爾貝一世",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Belgian",
+   "file": "阿爾貝一世.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Very tall man of about 39, long fair face, curly blond hair, blond moustache, short-sighted blue eyes behind small pince-nez glasses. The person is Belgian: draw clearly Belgian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain dark khaki Belgian officer's tunic. Background: flooded flat fields and dunes. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "彼得一世",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Serbian",
+   "file": "彼得一世.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Gaunt old man of 70, tanned face, hooked nose, dark eyes, short white hair, long white drooping moustache. The person is Serbian: draw clearly Serbian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing worn grey-green soldier's greatcoat and a soft Serbian army side cap. Background: snowy mountain pass. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "孤拔",
+   "games": [
+    "taiwan"
+   ],
+   "ethnicity": "French",
+   "file": "孤拔.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Lean severe admiral in his mid 50s, balding, long grey side whiskers, clean chin. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark French navy double-breasted coat with gold braid, 1880s. Background: ironclad ships in rain off Keelung. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "馬偕",
+   "games": [
+    "taiwan"
+   ],
+   "ethnicity": "Canadian",
+   "file": "馬偕.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Intense missionary of about 40, fair skin, very long black beard, high forehead, bright eyes. The person is Canadian: draw clearly Canadian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain black Victorian clergy coat. Background: red-brick school by a subtropical river. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "韋特",
+   "games": [
+    "taiwan"
+   ],
+   "ethnicity": "Dutch",
+   "file": "韋特.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Blunt commander of about 45, ruddy skin, reddish hair, full short beard. The person is Dutch: draw clearly Dutch facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing 17th-century buff leather coat, orange sash, wide hat. Background: half-built sand-dune fort. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "普特曼斯",
+   "games": [
+    "taiwan"
+   ],
+   "ethnicity": "Dutch",
+   "file": "普特曼斯.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Composed governor of about 36, fair oval face, wavy dark blond shoulder-length hair, small moustache and chin tuft. The person is Dutch: draw clearly Dutch facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing 1630s black doublet with a wide white lace collar. Background: harbour with Dutch sailing ships. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "奴易茲",
+   "games": [
+    "taiwan"
+   ],
+   "ethnicity": "Dutch",
+   "file": "奴易茲.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Haughty governor of about 30, thin pale face, raised brows, curly brown hair, upturned thin moustache. The person is Dutch: draw clearly Dutch facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing 1620s dark red doublet with a stiff white ruff collar. Background: council room with a map. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "甘治士",
+   "games": [
+    "taiwan"
+   ],
+   "ethnicity": "German-Dutch",
+   "file": "甘治士.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Kind missionary of about 32, soft face, light brown hair, short full beard, blue eyes. The person is German-Dutch: draw clearly German-Dutch facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain black 17th-century preacher's gown with small white collar. Background: village with bamboo houses. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "拉摩提斯",
+   "games": [
+    "taiwan"
+   ],
+   "ethnicity": "Dutch",
+   "file": "拉摩提斯.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Weather-beaten captain of about 40, square jaw, sandy hair and stubble, scar on one cheek. The person is Dutch: draw clearly Dutch facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing 1640s steel breastplate over a buff coat, plain broad hat. Background: ships off a green northern headland. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "瓦德斯",
+   "games": [
+    "taiwan"
+   ],
+   "ethnicity": "Spanish",
+   "file": "瓦德斯.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Dark-eyed commander of about 45, olive skin, black hair greying at the temples, pointed black beard. The person is Spanish: draw clearly Spanish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing 1620s Spanish steel morion helmet, breastplate and small white ruff. Background: stone fort on an island bay. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "波提里奧",
+   "games": [
+    "taiwan"
+   ],
+   "ethnicity": "Portuguese-Spanish",
+   "file": "波提里奧.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Tired governor of about 50, olive skin, deep lines, short grey hair, grey pointed beard. The person is Portuguese-Spanish: draw clearly Portuguese-Spanish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing 1640s black Spanish doublet with a flat white collar and breastplate. Background: rainy fort wall. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "艾斯奇維",
+   "games": [
+    "taiwan"
+   ],
+   "ethnicity": "Spanish",
+   "file": "艾斯奇維.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Gentle priest of about 38, thin olive face, shaved tonsure with dark hair ring, short dark beard. The person is Spanish: draw clearly Spanish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing white Dominican habit with a black cloak. Background: small wooden chapel among green hills. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "李士卑斯",
+   "games": [
+    "taiwan"
+   ],
+   "ethnicity": "French",
+   "file": "李士卑斯.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Energetic rear admiral of about 46, long face, brown side whiskers and moustache, grey eyes. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue 1880s French navy coat with gold braid and a peaked cap. Background: warships at a river mouth. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "阿斯奎斯",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "British",
+   "file": "阿斯奎斯.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Heavy-set statesman of about 62, clean-shaven full pink face, long white hair brushed back, calm heavy-lidded eyes. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark frock coat with a wing collar. Background: parliament library. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "法蘭奇",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "British",
+   "file": "法蘭奇.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Short stocky man of about 62, ruddy round face, white hair, thick white moustache, blue eyes. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki British field marshal's uniform with red collar tabs and a peaked cap. Background: road lined with poplars. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "艾倫比",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "British",
+   "file": "艾倫比.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Big powerful man of about 55, bull neck, square red face, strong nose, short grey moustache. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki desert uniform with red collar tabs and a sun helmet. Background: stone hills of Palestine. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "漢密爾頓",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "British",
+   "file": "漢密爾頓.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Thin elegant man of about 62, long face, grey hair, thin grey moustache, gentle smiling eyes. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing light khaki British general's uniform with a peaked cap. Background: beach with landing boats. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "普勒默",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "British",
+   "file": "普勒默.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Plump elderly-looking man of about 59, round pink face, receding chin, white hair, big bushy white moustache, single eyeglass. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki British general's uniform with red collar tabs. Background: low green ridge. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "羅林森",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "British",
+   "file": "羅林森.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Tall slim man of about 52, long bald-crowned head, sharp nose, fair moustache, amused eyes. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki British general's uniform. Background: early tanks in morning mist. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "蒙納許",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Australian Jewish",
+   "file": "蒙納許.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Solid man of about 52, broad face, dark thoughtful eyes, dark greying hair, trimmed dark moustache. The person is Australian Jewish: draw clearly Australian Jewish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki Australian general's uniform with red collar tabs. Background: planning table with a detailed map. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "勞倫斯",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "British",
+   "file": "勞倫斯.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Small slight man of 28, long jaw, clean-shaven, vivid blue eyes, sunburnt fair skin, fair hair. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing white Arab robe and headcloth with a gold-corded headband. Background: desert with camels. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "傑利科",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "British",
+   "file": "傑利科.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Small neat man of about 55, large nose, clean-shaven tanned face, thin lips, calm brown eyes, greying hair. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark navy double-breasted British admiral's coat and peaked cap. Background: line of battleships at sea. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "貝蒂",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "British",
+   "file": "貝蒂.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Handsome bold man of about 44, clean-shaven, strong chin, wavy dark hair, confident look. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark navy British admiral's coat, peaked cap tilted to one side. Background: fast grey warships in spray. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "普恩加萊",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "French",
+   "file": "普恩加萊.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Short tidy statesman of about 54, high broad forehead, grey-white moustache and short pointed beard, serious blue eyes. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing black frock coat with a wing collar. Background: elegant French state office. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "尼維爾",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "French",
+   "file": "尼維爾.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Well-groomed man of about 59, regular features, grey hair, full grey moustache, assured expression. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing horizon-blue French general's tunic and gold-braided kepi. Background: rows of heavy guns. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "加利埃尼",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "French",
+   "file": "加利埃尼.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Tall thin old man of about 65, bony face, thin pince-nez glasses, white hair, thick white moustache, sharp eyes. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark French general's tunic and kepi. Background: Paris street with old taxi cars. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "卡斯泰爾諾",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "French",
+   "file": "卡斯泰爾諾.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Short sturdy man of about 63, round weathered face, white crew-cut hair, bushy white moustache, warm dark eyes. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing horizon-blue French general's tunic. Background: wooded hills of Lorraine. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "德斯佩雷",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "French",
+   "file": "德斯佩雷.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Stocky fierce man of about 59, bullet-shaped head, very short grey hair, square jaw, dark brush moustache. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing horizon-blue French general's tunic . Background: Balkan mountains. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "芒讓",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "French",
+   "file": "芒讓.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Short tough man of about 50, deeply sunburnt lined face, black upright hair, black bristling moustache, fierce dark eyes. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing horizon-blue French general's tunic with a leather belt. Background: ruined fort. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "薩拉伊",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "French",
+   "file": "薩拉伊.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Tall handsome man of about 59, wavy white hair, fine features, white moustache, blue eyes. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing French general's khaki tunic. Background: harbour of Salonika. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "尼古拉大公",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Russian",
+   "file": "尼古拉大公.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Extremely tall thin man of about 58, long narrow face, fierce blue eyes, short grey hair, grey moustache and small pointed beard. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki Russian general's tunic with a tall grey fur cap. Background: headquarters train in a birch forest. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "阿列克謝耶夫",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Russian",
+   "file": "阿列克謝耶夫.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Plain hard-working man of about 58, slight squint behind small wire glasses, grey crew cut, bushy grey moustache. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing simple khaki Russian general's tunic. Background: desk piled with papers. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "尤登尼奇",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Russian",
+   "file": "尤登尼奇.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Short broad man of about 53, big shaved head, very long thick drooping brown moustache, quiet eyes. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki Russian general's greatcoat. Background: snowy Caucasus mountains. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "克倫斯基",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Russian",
+   "file": "克倫斯基.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Slim pale man of 36, clean-shaven, brush-cut brown hair, prominent nose, tired burning eyes. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain khaki tunic without insignia. Background: balcony over a crowded square. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "埃馬努埃萊三世",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Italian",
+   "file": "埃馬努埃萊三世.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Very short man of about 46, small face, light eyes, greying hair, large moustache. The person is Italian: draw clearly Italian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing grey-green Italian army uniform with a peaked cap. Background: Alpine observation post. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "卡多爾納",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Italian",
+   "file": "卡多爾納.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Stern man of about 65, deeply lined long face, white hair, white moustache, hard dark eyes. The person is Italian: draw clearly Italian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing grey-green Italian general's uniform and kepi. Background: rocky river valley. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "迪亞茲",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Italian",
+   "file": "迪亞茲.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Calm man of about 56, olive skin, short grey hair, thick dark-grey moustache, kind dark eyes. The person is Italian: draw clearly Italian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing grey-green Italian general's uniform. Background: broad river with pontoon bridges. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "韋尼澤洛斯",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Greek",
+   "file": "韋尼澤洛斯.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Statesman of about 51, high bald forehead, round wire glasses, bright smiling eyes, white moustache and short pointed beard. The person is Greek: draw clearly Greek facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark suit and tie. Background: Greek harbour. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "馬肯森",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "German",
+   "file": "馬肯森.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Lean old cavalryman of about 65, sharp cheekbones, hawk nose, white moustache, upright proud look. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing black hussar tunic with silver-white braid and a tall plain black fur busby. Background: Balkan road. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "威廉皇太子",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "German",
+   "file": "威廉皇太子.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Very slim man of 33, long narrow face, long nose, fair hair, clean-shaven or faint fair moustache, light eyes. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing grey hussar-style tunic and a soft peaked cap. Background: wooded hills. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "提爾皮茨",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "German",
+   "file": "提爾皮茨.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Large elderly admiral of about 65, bald crown, very long white beard split into two points, stern blue eyes. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue German admiral's double-breasted coat with gold braid. Background: shipyard. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "康拉德",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Austrian",
+   "file": "康拉德.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Slim nervous man of about 62, short white hair brushed up, thin face with a twitchy sharp look, white upturned moustache. The person is Austrian: draw clearly Austrian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing pike-grey Austrian general's tunic with a high collar. Background: snowy Carpathian ridge. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "卡爾一世",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Austrian",
+   "file": "卡爾一世.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Gentle young man of 29, soft oval face, brown hair, small brown moustache, kind brown eyes. The person is Austrian: draw clearly Austrian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing pike-grey Austrian officer's tunic with a gold collar. Background: palace corridor. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "恩維爾",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Turkish",
+   "file": "恩維爾.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Dapper man of 33, handsome smooth olive face, dark hair, dark moustache with sharply upturned tips, dark eyes. The person is Turkish: draw clearly Turkish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing Ottoman officer's khaki uniform with a high collar and grey fur-felt officer's cap. Background: snowy mountains. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "穆罕默德五世",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Turkish",
+   "file": "穆罕默德五世.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Portly elderly man of 70, pale puffy face, heavy-lidded blue-grey eyes, white beard and moustache. The person is Turkish: draw clearly Turkish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark Ottoman uniform coat with gold braid and a red fez. Background: palace over the Bosphorus. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "斐迪南沙皇",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Bulgarian, of German descent",
+   "file": "斐迪南沙皇.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Large man of about 54, very long prominent nose, blue eyes, fair-grey hair, pointed grey beard and moustache. The person is Bulgarian, of German descent: draw clearly Bulgarian, of German descent facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing grey-green Bulgarian general's uniform with a cape. Background: palace garden with exotic birds. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "薩姆索諾夫",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Russian",
+   "file": "薩姆索諾夫.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Heavy man of about 55, broad face, dark greying hair, thick full dark beard and moustache, kindly eyes. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki Russian general's tunic with shoulder boards. Background: dark pine forest and lake. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "連年坎普夫",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Baltic German in Russian service",
+   "file": "連年坎普夫.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Strong man of about 60, square face, short grey hair, enormous thick fair-grey moustache spreading over the cheeks. The person is Baltic German in Russian service: draw clearly Baltic German in Russian service facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki Russian general's tunic and peaked cap. Background: East Prussian farmland. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "科爾尼洛夫",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Siberian Cossack Russian with partly Kalmyk features",
+   "file": "科爾尼洛夫.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Small wiry man of about 47, tanned face, high cheekbones, narrow dark eyes, dark moustache and small pointed beard. The person is Siberian Cossack Russian with partly Kalmyk features: draw clearly Siberian Cossack Russian with partly Kalmyk features facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki Russian general's tunic with shoulder boards. Background: dusty summer road. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "魯斯基",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Russian",
+   "file": "魯斯基.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Thin sickly man of about 60, pale face, wire glasses, grey crew cut, grey moustache. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki Russian general's tunic. Background: railway station in winter. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "高爾察克",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Russian",
+   "file": "高爾察克.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Clean-shaven admiral of 42, sharp hooked nose, thin lips, dark burning eyes, short dark side-parted hair. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark navy Russian admiral's tunic with shoulder boards. Background: minelayers on a dark sea. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "普特尼克",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Serbian",
+   "file": "普特尼克.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Frail elderly man of about 67, sunken cheeks, sharp dark eyes, white moustache and long pointed white beard. The person is Serbian: draw clearly Serbian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing grey-green Serbian general's greatcoat and army cap. Background: stove-warmed map room. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "米希奇",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Serbian",
+   "file": "米希奇.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Sturdy man of about 59, weathered country face, thick dark brows, big grey handlebar moustache. The person is Serbian: draw clearly Serbian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing grey-green Serbian general's tunic and side cap. Background: autumn hills with plum trees. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "李曼",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Belgian",
+   "file": "李曼.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Heavy stern man of about 63, bald head, grey moustache and short pointed grey beard, small eyes. The person is Belgian: draw clearly Belgian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue Belgian general's tunic. Background: damaged concrete fort. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "卡佩洛",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Italian",
+   "file": "卡佩洛.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Stout energetic man of about 57, round face, shaved head, dark greying moustache, lively eyes. The person is Italian: draw clearly Italian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing grey-green Italian general's uniform. Background: stone plateau. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "斐迪南一世",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Romanian, of German descent",
+   "file": "斐迪南一世.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Shy man of about 50, thin face, protruding ears, blue eyes, short brown-grey hair, brown pointed beard and moustache. The person is Romanian, of German descent: draw clearly Romanian, of German descent facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing grey-blue Romanian general's uniform. Background: wooden country palace. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "阿維雷斯庫",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Romanian",
+   "file": "阿維雷斯庫.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Slim man of about 57, narrow bony face, grey hair, thin grey moustache and small pointed goatee, dark eyes. The person is Romanian: draw clearly Romanian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing grey-blue Romanian general's tunic. Background: Carpathian foothills. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "克魯克",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "German",
+   "file": "克魯克.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Hard-faced man of about 68, strong jaw, scarred cheek, short grey hair, short white moustache, fierce eyes. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing field-grey German general's uniform with a cloak. Background: dusty French road. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "比洛",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "German",
+   "file": "比洛.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Heavy old man of about 68, broad puffy face, white hair, thick white moustache, cautious look. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing field-grey German general's uniform with a peaked cap. Background: bridge over a river. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "魯普雷希特",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "German Bavarian",
+   "file": "魯普雷希特.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Dignified man of about 46, long oval face, brown receding hair, neat brown-grey moustache, thoughtful eyes. The person is German Bavarian: draw clearly German Bavarian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing field-grey Bavarian general's tunic. Background: flat Flanders fields. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "霍夫曼",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "German",
+   "file": "霍夫曼.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Big heavy man of 46, large round smooth face, clean-shaven, short fair hair, pince-nez glasses, clever sleepy eyes. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing field-grey German staff officer's tunic. Background: map table with a lamp. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "胡蒂爾",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "German",
+   "file": "胡蒂爾.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Slim man of about 60, long thin face, grey hair, trimmed white moustache, keen eyes. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing field-grey German general's tunic. Background: river crossing in smoke. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "舍爾",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "German",
+   "file": "舍爾.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Sturdy man of about 53, dark brows, dark hair greying, short dark moustache, tough humorous face. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue German admiral's double-breasted coat and peaked cap. Background: battleships turning at sea. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "希佩爾",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "German Bavarian",
+   "file": "希佩爾.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Lively man of about 52, fair skin, blond-grey hair, moustache and short pointed blond-grey beard. The person is German Bavarian: draw clearly German Bavarian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue German admiral's coat and peaked cap. Background: battlecruisers at dusk. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "博羅耶維奇",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Croatian",
+   "file": "博羅耶維奇.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Compact man of about 58, dark brows, short grey hair, thick dark-grey moustache, stubborn look. The person is Croatian: draw clearly Croatian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing pike-grey Austrian general's tunic. Background: rocky heights over a turquoise river. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "波蒂奧雷克",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Austrian",
+   "file": "波蒂奧雷克.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Thin aloof man of about 61, bald, long face, grey moustache, cold eyes. The person is Austrian: draw clearly Austrian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing pike-grey Austrian general's tunic with a plain cap. Background: Sarajevo hills. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "丹克爾",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Austrian",
+   "file": "丹克爾.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Solid man of about 60, square face, grey crew cut, broad white moustache, single eyeglass. The person is Austrian: draw clearly Austrian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing pike-grey Austrian general's tunic. Background: wheat fields of southern Poland. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "阿爾茲",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Hungarian, Transylvanian",
+   "file": "阿爾茲.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Friendly man of about 59, round face, balding, grey moustache, smiling eyes. The person is Hungarian, Transylvanian: draw clearly Hungarian, Transylvanian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing pike-grey Austro-Hungarian general's tunic. Background: Alpine valley in fog. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "霍爾蒂",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Hungarian",
+   "file": "霍爾蒂.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Athletic man of about 49, square clean-shaven face, strong jaw, dark hair, tanned skin. The person is Hungarian: draw clearly Hungarian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark navy Austro-Hungarian naval officer's coat and peaked cap. Background: cruiser deck in the Adriatic. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "塔拉特",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Turkish",
+   "file": "塔拉特.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Burly man of 41, broad face, olive skin, thick black hair, heavy black moustache, dark eyes. The person is Turkish: draw clearly Turkish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark civilian suit and a red fez. Background: government office. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "傑馬爾",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Turkish",
+   "file": "傑馬爾.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Short strong man of about 43, olive skin, intense black eyes, full thick black beard. The person is Turkish: draw clearly Turkish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing Ottoman general's khaki uniform with grey fur-felt officer's cap. Background: Damascus rooftops. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "桑德斯",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "German",
+   "file": "桑德斯.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Tall man of about 60, long angular face, bushy brows, short grey hair, grey moustache. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing Ottoman khaki general's uniform with a grey fur-felt cap. Background: scrubby hills above a narrow strait. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "熱科夫",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Bulgarian",
+   "file": "熱科夫.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Solid man of about 50, square face, dark receding hair, thick dark upturned moustache. The person is Bulgarian: draw clearly Bulgarian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing grey-green Bulgarian general's uniform. Background: mountain valley. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "托多羅夫",
+   "games": [
+    "ww1"
+   ],
+   "ethnicity": "Bulgarian",
+   "file": "托多羅夫.png",
+   "reference": "docs/taiwan/portraits/_通用近代武將.jpg",
+   "prompt": "Elderly soldier of about 57, broad weathered face, white hair, bushy white moustache. The person is Bulgarian: draw clearly Bulgarian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing grey-green Bulgarian general's greatcoat. Background: river gorge in Macedonia. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people."
+  }
+ ]
+}

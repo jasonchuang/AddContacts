@@ -148,17 +148,6 @@
   {
    "batch": 1,
    "status": "todo",
-   "name_zh": "揆一",
-   "games": [
-    "taiwan"
-   ],
-   "file": "揆一.png",
-   "reference": "sangoku/art/raw/曹操.png",
-   "prompt": "Frederick Coyett, Swedish-born Dutch governor, worried man in his mid 40s, long pale face, light brown shoulder-length hair, thin moustache and small chin tuft; black 17th-century Dutch coat with a broad white lace collar and wide black hat; brick walls of Fort Zeelandia. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
-  },
-  {
-   "batch": 1,
-   "status": "todo",
    "name_zh": "劉邦",
    "games": [
     "chuhan"
@@ -333,28 +322,6 @@
    "file": "通用_起義軍.png",
    "reference": "sangoku/art/raw/曹操.png",
    "prompt": "anonymous late Ming peasant rebel officer, about 30, sunburnt gaunt face, stubble; patched quilted coat, mismatched armour pieces, cloth headscarf; dry farmland. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
-  },
-  {
-   "batch": 2,
-   "status": "todo",
-   "name_zh": "通用_西洋軍官",
-   "games": [
-    "taiwan"
-   ],
-   "file": "通用_西洋軍官.png",
-   "reference": "sangoku/art/raw/曹操.png",
-   "prompt": "anonymous 17th-century Dutch or Spanish officer in Asia, about 40, brown shoulder-length hair, pointed beard; steel breastplate over a buff leather coat, broad hat with a feather; coastal brick fort. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
-  },
-  {
-   "batch": 2,
-   "status": "todo",
-   "name_zh": "通用_西洋文官",
-   "games": [
-    "taiwan"
-   ],
-   "file": "通用_西洋文官.png",
-   "reference": "sangoku/art/raw/曹操.png",
-   "prompt": "anonymous 17th-century Dutch merchant or missionary, about 50, thin face, grey hair; plain black coat with a flat white collar; wooden desk with maps and a globe. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
   },
   {
    "batch": 2,
@@ -894,17 +861,6 @@
   {
    "batch": 3,
    "status": "todo",
-   "name_zh": "孤拔",
-   "games": [
-    "taiwan"
-   ],
-   "file": "孤拔.png",
-   "reference": "sangoku/art/raw/曹操.png",
-   "prompt": "Amedee Courbet, French admiral, lean severe man in his mid 50s, balding, long grey side whiskers, clean chin; dark French navy double-breasted coat with gold braid; ironclad ships in rain off Keelung. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
-  },
-  {
-   "batch": 3,
-   "status": "todo",
    "name_zh": "姚啟聖",
    "games": [
     "taiwan",
@@ -1017,17 +973,6 @@
   {
    "batch": 3,
    "status": "todo",
-   "name_zh": "韋特",
-   "games": [
-    "taiwan"
-   ],
-   "file": "韋特.png",
-   "reference": "sangoku/art/raw/曹操.png",
-   "prompt": "Gerard Frederikszoon de With, Dutch commander, blunt man of about 45, reddish hair, full short beard; buff leather coat, orange sash, wide hat; half-built sand-dune fort. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
-  },
-  {
-   "batch": 3,
-   "status": "todo",
    "name_zh": "唐景崧",
    "games": [
     "taiwan"
@@ -1125,17 +1070,6 @@
    "file": "林獻堂.png",
    "reference": "sangoku/art/raw/曹操.png",
    "prompt": "graceful gentleman of about 49, slim face, neat moustache, combed hair; dark three-piece suit; traditional Wufeng garden. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
-  },
-  {
-   "batch": 3,
-   "status": "todo",
-   "name_zh": "馬偕",
-   "games": [
-    "taiwan"
-   ],
-   "file": "馬偕.png",
-   "reference": "sangoku/art/raw/曹操.png",
-   "prompt": "George Leslie Mackay, Canadian missionary, intense man of about 40, very long black beard, high forehead, bright eyes; plain black Victorian clergy coat; red-brick school at Tamsui. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
   },
   {
    "batch": 3,

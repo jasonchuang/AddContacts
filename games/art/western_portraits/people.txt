@@ -1,0 +1,104 @@
+# 批次|遊戲|名字（檔名）|國籍與族裔（決定臉部特徵）|外型（年齡、臉、髮、鬍）|服裝；背景
+# ── 第 1 批：通用圖（一張很多人共用，先換掉就不會再出現東亞臉）與最重要的人物 ──
+1|ww1|通用_西洋近代君主|German|anonymous European monarch of the 1910s, about 55, long pale face, grey-blue eyes, silver side-parted hair, full grey moustache|dark ceremonial army tunic with gold epaulettes and a plain sash; palace window with curtains
+1|ww1|通用_西洋近代文官|British|anonymous European statesman of the 1910s, about 55, narrow pale face, high forehead, grey swept-back hair, thin moustache|black frock coat, stiff white wing collar and dark tie; wood-panelled cabinet office
+1|ww1|通用_西洋近代武將|French|anonymous European army officer of the 1910s, about 45, ruddy fair skin, straight prominent nose, light brown hair and trimmed moustache|plain field-grey tunic with a high collar, plain peaked cap; muddy trench line under grey sky
+1|taiwan|通用_西洋軍官|Dutch|anonymous 17th-century Dutch or Spanish officer, about 40, fair weathered skin, brown shoulder-length hair, pointed beard|steel breastplate over a buff leather coat, broad hat with a feather; coastal brick fort
+1|taiwan|通用_西洋文官|Dutch|anonymous 17th-century Dutch merchant or missionary, about 50, thin pale face, blue eyes, grey hair|plain black coat with a flat white collar; wooden desk with maps and a globe
+1|taiwan|揆一|Swedish|worried governor in his mid 40s, long pale face, light brown shoulder-length hair, thin moustache and small chin tuft|black 17th-century Dutch coat with a broad white lace collar and wide black hat; brick walls of a Dutch fort in Taiwan
+1|ww1|威廉二世|German|man of about 55, proud upright bearing, pale blue-grey eyes, greying dark blond hair, thick moustache with both tips turned sharply upward|German field-grey general's uniform with a high collar and a dark army cloak; map room of a headquarters
+1|ww1|興登堡|German|massive man of about 67, large square head, very short upright white-grey hair, heavy eyelids, broad thick grey moustache with upturned ends, deep jowls|field-grey German marshal's tunic with a high collar, no hat; pine forest and lakes of East Prussia
+1|ww1|魯登道夫|German|stout stern man of about 50, round fleshy face, double chin, cropped receding fair-grey hair, short thick moustache, cold light eyes|field-grey German general's tunic with a high collar; desk covered with railway maps
+1|ww1|小毛奇|German|tall heavy man of about 66, bald crown with short grey hair at the sides, tired gentle eyes with bags, drooping grey moustache, fleshy cheeks|dark blue-grey Prussian general's tunic with a red collar; dim staff office at night
+1|ww1|法金漢|German|slender elegant man of about 53, narrow face, high cheekbones, short thick white-grey hair, dark brows, neat grey moustache, cool ironic look|field-grey German general's tunic; misty hills near a fortress
+1|ww1|里希特霍芬|German|young man of 24, fair skin, clear blue eyes, short blond hair, clean-shaven, calm confident face with strong jaw|dark leather flying coat with a fur collar, no hat; a bright red three-winged aeroplane on a grass airfield
+1|ww1|法蘭茲約瑟夫|Austrian|very old man of 84, bald head, kind weary blue eyes, big white side whiskers joined to a white moustache, clean-shaven chin|pale blue-grey Austrian field marshal's tunic with a gold collar; quiet palace study
+1|ww1|勞合喬治|British|lively Welsh statesman of about 53, bright blue eyes, thick wavy grey hair swept back and rather long, bushy grey moustache, warm shrewd smile|dark three-piece suit with a wing collar and watch chain; munitions factory hall
+1|ww1|邱吉爾|British|man of about 40, round smooth clean-shaven boyish face, pale skin, light blue eyes, thin receding reddish-fair hair, slightly jutting lower lip|dark suit with a spotted bow tie and an overcoat; harbour with grey warships
+1|ww1|黑格|British|handsome upright man of about 54, strong square jaw, blue eyes, fair-grey hair, full neat grey moustache|khaki British general's service dress with red collar tabs and a peaked cap; chateau headquarters
+1|ww1|基奇納|British|tall imposing man of about 64, broad sunburnt face, piercing pale blue eyes, very large thick brown-grey moustache, cleft chin|khaki British field marshal's uniform with a red-banded peaked cap; crowd of volunteers far in the background
+1|ww1|克里蒙梭|French|vigorous old man of 75, bald round head, heavy white bushy brows, dark deep-set eyes, thick drooping white walrus moustache|dark overcoat with a scarf and a crumpled soft hat; trench at the front
+1|ww1|霞飛|French|very stout calm man of about 62, large round face, fair complexion, white hair, thick bushy white moustache, light blue eyes under heavy brows|black French general's tunic and a red kepi with gold oak-leaf braid; fields by a river
+1|ww1|福煦|French|small wiry man of about 65, thin lined face, big grey-blue eyes, prominent nose, grey hair, large untidy grey moustache|horizon-blue French general's tunic and a kepi with gold oak-leaf braid; railway carriage in a foggy forest
+1|ww1|貝當|French|dignified man of about 60, pale marble-like skin, clear blue eyes, short white hair at the sides of a bald head, neat full white moustache|horizon-blue French general's tunic; road of supply lorries at dusk
+1|ww1|尼古拉二世|Russian|gentle man of about 46, soft blue eyes, brown hair parted on the side, full neat reddish-brown beard and moustache|simple khaki Russian officer's blouse with shoulder boards; snowy palace garden
+1|ww1|布魯西洛夫|Russian|lean elegant man of about 62, narrow face, sharp grey eyes, short grey hair, long thin pointed moustache|khaki Russian general's tunic with shoulder boards and leather cross belts; wide summer plain
+1|ww1|列寧|Russian|compact man of 47, high domed bald forehead, slightly narrow keen brown eyes, reddish-brown moustache and short pointed beard|dark three-piece suit and tie; crowded railway station at night, no flags
+1|ww1|潘興|American|erect stern man of about 57, square jaw, blue-grey eyes, short grey hair, trimmed grey moustache, tight mouth|olive-drab American general's uniform with a high collar and a Sam Browne belt; troopship pier
+1|ww1|凱末爾|Turkish|lean man of about 34, fair skin, striking pale blue eyes, light brown-blond hair, upturned fair moustache, high cheekbones|khaki Ottoman officer's uniform with a grey fur-felt Ottoman officer's cap; rocky ridge over a blue strait
+1|ww1|阿爾貝一世|Belgian|very tall man of about 39, long fair face, curly blond hair, blond moustache, short-sighted blue eyes behind small pince-nez glasses|plain dark khaki Belgian officer's tunic; flooded flat fields and dunes
+1|ww1|彼得一世|Serbian|gaunt old man of 70, tanned face, hooked nose, dark eyes, short white hair, long white drooping moustache|worn grey-green soldier's greatcoat and a soft Serbian army side cap; snowy mountain pass
+# ── 第 2 批：各國主要將領、政治人物，與台灣遊戲的西洋人物 ──
+2|taiwan|孤拔|French|lean severe admiral in his mid 50s, balding, long grey side whiskers, clean chin|dark French navy double-breasted coat with gold braid, 1880s; ironclad ships in rain off Keelung
+2|taiwan|馬偕|Canadian|intense missionary of about 40, fair skin, very long black beard, high forehead, bright eyes|plain black Victorian clergy coat; red-brick school by a subtropical river
+2|taiwan|韋特|Dutch|blunt commander of about 45, ruddy skin, reddish hair, full short beard|17th-century buff leather coat, orange sash, wide hat; half-built sand-dune fort
+2|taiwan|普特曼斯|Dutch|composed governor of about 36, fair oval face, wavy dark blond shoulder-length hair, small moustache and chin tuft|1630s black doublet with a wide white lace collar; harbour with Dutch sailing ships
+2|taiwan|奴易茲|Dutch|haughty governor of about 30, thin pale face, raised brows, curly brown hair, upturned thin moustache|1620s dark red doublet with a stiff white ruff collar; council room with a map
+2|taiwan|甘治士|German-Dutch|kind missionary of about 32, soft face, light brown hair, short full beard, blue eyes|plain black 17th-century preacher's gown with small white collar; village with bamboo houses
+2|taiwan|拉摩提斯|Dutch|weather-beaten captain of about 40, square jaw, sandy hair and stubble, scar on one cheek|1640s steel breastplate over a buff coat, plain broad hat; ships off a green northern headland
+2|taiwan|瓦德斯|Spanish|dark-eyed commander of about 45, olive skin, black hair greying at the temples, pointed black beard|1620s Spanish steel morion helmet, breastplate and small white ruff; stone fort on an island bay
+2|taiwan|波提里奧|Portuguese-Spanish|tired governor of about 50, olive skin, deep lines, short grey hair, grey pointed beard|1640s black Spanish doublet with a flat white collar and breastplate; rainy fort wall
+2|taiwan|艾斯奇維|Spanish|gentle priest of about 38, thin olive face, shaved tonsure with dark hair ring, short dark beard|white Dominican habit with a black cloak; small wooden chapel among green hills
+2|taiwan|李士卑斯|French|energetic rear admiral of about 46, long face, brown side whiskers and moustache, grey eyes|dark blue 1880s French navy coat with gold braid and a peaked cap; warships at a river mouth
+2|ww1|阿斯奎斯|British|heavy-set statesman of about 62, clean-shaven full pink face, long white hair brushed back, calm heavy-lidded eyes|dark frock coat with a wing collar; parliament library
+2|ww1|法蘭奇|British|short stocky man of about 62, ruddy round face, white hair, thick white moustache, blue eyes|khaki British field marshal's uniform with red collar tabs and a peaked cap; road lined with poplars
+2|ww1|艾倫比|British|big powerful man of about 55, bull neck, square red face, strong nose, short grey moustache|khaki desert uniform with red collar tabs and a sun helmet; stone hills of Palestine
+2|ww1|漢密爾頓|British|thin elegant man of about 62, long face, grey hair, thin grey moustache, gentle smiling eyes|light khaki British general's uniform with a peaked cap; beach with landing boats
+2|ww1|普勒默|British|plump elderly-looking man of about 59, round pink face, receding chin, white hair, big bushy white moustache, single eyeglass|khaki British general's uniform with red collar tabs; low green ridge
+2|ww1|羅林森|British|tall slim man of about 52, long bald-crowned head, sharp nose, fair moustache, amused eyes|khaki British general's uniform; early tanks in morning mist
+2|ww1|蒙納許|Australian Jewish|solid man of about 52, broad face, dark thoughtful eyes, dark greying hair, trimmed dark moustache|khaki Australian general's uniform with red collar tabs; planning table with a detailed map
+2|ww1|勞倫斯|British|small slight man of 28, long jaw, clean-shaven, vivid blue eyes, sunburnt fair skin, fair hair|white Arab robe and headcloth with a gold-corded headband; desert with camels
+2|ww1|傑利科|British|small neat man of about 55, large nose, clean-shaven tanned face, thin lips, calm brown eyes, greying hair|dark navy double-breasted British admiral's coat and peaked cap; line of battleships at sea
+2|ww1|貝蒂|British|handsome bold man of about 44, clean-shaven, strong chin, wavy dark hair, confident look|dark navy British admiral's coat, peaked cap tilted to one side; fast grey warships in spray
+2|ww1|普恩加萊|French|short tidy statesman of about 54, high broad forehead, grey-white moustache and short pointed beard, serious blue eyes|black frock coat with a wing collar; elegant French state office
+2|ww1|尼維爾|French|well-groomed man of about 59, regular features, grey hair, full grey moustache, assured expression|horizon-blue French general's tunic and gold-braided kepi; rows of heavy guns
+2|ww1|加利埃尼|French|tall thin old man of about 65, bony face, thin pince-nez glasses, white hair, thick white moustache, sharp eyes|dark French general's tunic and kepi; Paris street with old taxi cars
+2|ww1|卡斯泰爾諾|French|short sturdy man of about 63, round weathered face, white crew-cut hair, bushy white moustache, warm dark eyes|horizon-blue French general's tunic; wooded hills of Lorraine
+2|ww1|德斯佩雷|French|stocky fierce man of about 59, bullet-shaped head, very short grey hair, square jaw, dark brush moustache|horizon-blue French general's tunic ; Balkan mountains
+2|ww1|芒讓|French|short tough man of about 50, deeply sunburnt lined face, black upright hair, black bristling moustache, fierce dark eyes|horizon-blue French general's tunic with a leather belt; ruined fort
+2|ww1|薩拉伊|French|tall handsome man of about 59, wavy white hair, fine features, white moustache, blue eyes|French general's khaki tunic; harbour of Salonika
+2|ww1|尼古拉大公|Russian|extremely tall thin man of about 58, long narrow face, fierce blue eyes, short grey hair, grey moustache and small pointed beard|khaki Russian general's tunic with a tall grey fur cap; headquarters train in a birch forest
+2|ww1|阿列克謝耶夫|Russian|plain hard-working man of about 58, slight squint behind small wire glasses, grey crew cut, bushy grey moustache|simple khaki Russian general's tunic; desk piled with papers
+2|ww1|尤登尼奇|Russian|short broad man of about 53, big shaved head, very long thick drooping brown moustache, quiet eyes|khaki Russian general's greatcoat; snowy Caucasus mountains
+2|ww1|克倫斯基|Russian|slim pale man of 36, clean-shaven, brush-cut brown hair, prominent nose, tired burning eyes|plain khaki tunic without insignia; balcony over a crowded square
+2|ww1|埃馬努埃萊三世|Italian|very short man of about 46, small face, light eyes, greying hair, large moustache|grey-green Italian army uniform with a peaked cap; Alpine observation post
+2|ww1|卡多爾納|Italian|stern man of about 65, deeply lined long face, white hair, white moustache, hard dark eyes|grey-green Italian general's uniform and kepi; rocky river valley
+2|ww1|迪亞茲|Italian|calm man of about 56, olive skin, short grey hair, thick dark-grey moustache, kind dark eyes|grey-green Italian general's uniform; broad river with pontoon bridges
+2|ww1|韋尼澤洛斯|Greek|statesman of about 51, high bald forehead, round wire glasses, bright smiling eyes, white moustache and short pointed beard|dark suit and tie; Greek harbour
+2|ww1|馬肯森|German|lean old cavalryman of about 65, sharp cheekbones, hawk nose, white moustache, upright proud look|black hussar tunic with silver-white braid and a tall plain black fur busby; Balkan road
+2|ww1|威廉皇太子|German|very slim man of 33, long narrow face, long nose, fair hair, clean-shaven or faint fair moustache, light eyes|grey hussar-style tunic and a soft peaked cap; wooded hills
+2|ww1|提爾皮茨|German|large elderly admiral of about 65, bald crown, very long white beard split into two points, stern blue eyes|dark blue German admiral's double-breasted coat with gold braid; shipyard
+2|ww1|康拉德|Austrian|slim nervous man of about 62, short white hair brushed up, thin face with a twitchy sharp look, white upturned moustache|pike-grey Austrian general's tunic with a high collar; snowy Carpathian ridge
+2|ww1|卡爾一世|Austrian|gentle young man of 29, soft oval face, brown hair, small brown moustache, kind brown eyes|pike-grey Austrian officer's tunic with a gold collar; palace corridor
+2|ww1|恩維爾|Turkish|dapper man of 33, handsome smooth olive face, dark hair, dark moustache with sharply upturned tips, dark eyes|Ottoman officer's khaki uniform with a high collar and grey fur-felt officer's cap; snowy mountains
+2|ww1|穆罕默德五世|Turkish|portly elderly man of 70, pale puffy face, heavy-lidded blue-grey eyes, white beard and moustache|dark Ottoman uniform coat with gold braid and a red fez; palace over the Bosphorus
+2|ww1|斐迪南沙皇|Bulgarian, of German descent|large man of about 54, very long prominent nose, blue eyes, fair-grey hair, pointed grey beard and moustache|grey-green Bulgarian general's uniform with a cape; palace garden with exotic birds
+# ── 第 3 批：其他將領 ──
+3|ww1|薩姆索諾夫|Russian|heavy man of about 55, broad face, dark greying hair, thick full dark beard and moustache, kindly eyes|khaki Russian general's tunic with shoulder boards; dark pine forest and lake
+3|ww1|連年坎普夫|Baltic German in Russian service|strong man of about 60, square face, short grey hair, enormous thick fair-grey moustache spreading over the cheeks|khaki Russian general's tunic and peaked cap; East Prussian farmland
+3|ww1|科爾尼洛夫|Siberian Cossack Russian with partly Kalmyk features|small wiry man of about 47, tanned face, high cheekbones, narrow dark eyes, dark moustache and small pointed beard|khaki Russian general's tunic with shoulder boards; dusty summer road
+3|ww1|魯斯基|Russian|thin sickly man of about 60, pale face, wire glasses, grey crew cut, grey moustache|khaki Russian general's tunic; railway station in winter
+3|ww1|高爾察克|Russian|clean-shaven admiral of 42, sharp hooked nose, thin lips, dark burning eyes, short dark side-parted hair|dark navy Russian admiral's tunic with shoulder boards; minelayers on a dark sea
+3|ww1|普特尼克|Serbian|frail elderly man of about 67, sunken cheeks, sharp dark eyes, white moustache and long pointed white beard|grey-green Serbian general's greatcoat and army cap; stove-warmed map room
+3|ww1|米希奇|Serbian|sturdy man of about 59, weathered country face, thick dark brows, big grey handlebar moustache|grey-green Serbian general's tunic and side cap; autumn hills with plum trees
+3|ww1|李曼|Belgian|heavy stern man of about 63, bald head, grey moustache and short pointed grey beard, small eyes|dark blue Belgian general's tunic; damaged concrete fort
+3|ww1|卡佩洛|Italian|stout energetic man of about 57, round face, shaved head, dark greying moustache, lively eyes|grey-green Italian general's uniform; stone plateau
+3|ww1|斐迪南一世|Romanian, of German descent|shy man of about 50, thin face, protruding ears, blue eyes, short brown-grey hair, brown pointed beard and moustache|grey-blue Romanian general's uniform; wooden country palace
+3|ww1|阿維雷斯庫|Romanian|slim man of about 57, narrow bony face, grey hair, thin grey moustache and small pointed goatee, dark eyes|grey-blue Romanian general's tunic; Carpathian foothills
+3|ww1|克魯克|German|hard-faced man of about 68, strong jaw, scarred cheek, short grey hair, short white moustache, fierce eyes|field-grey German general's uniform with a cloak; dusty French road
+3|ww1|比洛|German|heavy old man of about 68, broad puffy face, white hair, thick white moustache, cautious look|field-grey German general's uniform with a peaked cap; bridge over a river
+3|ww1|魯普雷希特|German Bavarian|dignified man of about 46, long oval face, brown receding hair, neat brown-grey moustache, thoughtful eyes|field-grey Bavarian general's tunic; flat Flanders fields
+3|ww1|霍夫曼|German|big heavy man of 46, large round smooth face, clean-shaven, short fair hair, pince-nez glasses, clever sleepy eyes|field-grey German staff officer's tunic; map table with a lamp
+3|ww1|胡蒂爾|German|slim man of about 60, long thin face, grey hair, trimmed white moustache, keen eyes|field-grey German general's tunic; river crossing in smoke
+3|ww1|舍爾|German|sturdy man of about 53, dark brows, dark hair greying, short dark moustache, tough humorous face|dark blue German admiral's double-breasted coat and peaked cap; battleships turning at sea
+3|ww1|希佩爾|German Bavarian|lively man of about 52, fair skin, blond-grey hair, moustache and short pointed blond-grey beard|dark blue German admiral's coat and peaked cap; battlecruisers at dusk
+3|ww1|博羅耶維奇|Croatian|compact man of about 58, dark brows, short grey hair, thick dark-grey moustache, stubborn look|pike-grey Austrian general's tunic; rocky heights over a turquoise river
+3|ww1|波蒂奧雷克|Austrian|thin aloof man of about 61, bald, long face, grey moustache, cold eyes|pike-grey Austrian general's tunic with a plain cap; Sarajevo hills
+3|ww1|丹克爾|Austrian|solid man of about 60, square face, grey crew cut, broad white moustache, single eyeglass|pike-grey Austrian general's tunic; wheat fields of southern Poland
+3|ww1|阿爾茲|Hungarian, Transylvanian|friendly man of about 59, round face, balding, grey moustache, smiling eyes|pike-grey Austro-Hungarian general's tunic; Alpine valley in fog
+3|ww1|霍爾蒂|Hungarian|athletic man of about 49, square clean-shaven face, strong jaw, dark hair, tanned skin|dark navy Austro-Hungarian naval officer's coat and peaked cap; cruiser deck in the Adriatic
+3|ww1|塔拉特|Turkish|burly man of 41, broad face, olive skin, thick black hair, heavy black moustache, dark eyes|dark civilian suit and a red fez; government office
+3|ww1|傑馬爾|Turkish|short strong man of about 43, olive skin, intense black eyes, full thick black beard|Ottoman general's khaki uniform with grey fur-felt officer's cap; Damascus rooftops
+3|ww1|桑德斯|German|tall man of about 60, long angular face, bushy brows, short grey hair, grey moustache|Ottoman khaki general's uniform with a grey fur-felt cap; scrubby hills above a narrow strait
+3|ww1|熱科夫|Bulgarian|solid man of about 50, square face, dark receding hair, thick dark upturned moustache|grey-green Bulgarian general's uniform; mountain valley
+3|ww1|托多羅夫|Bulgarian|elderly soldier of about 57, broad weathered face, white hair, bushy white moustache|grey-green Bulgarian general's greatcoat; river gorge in Macedonia

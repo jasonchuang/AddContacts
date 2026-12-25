@@ -2,7 +2,7 @@
 
 由 `build.py` 產生，請勿手改。批次處理用 `prompts.json`；要單張生圖就複製下面的整段文字。
 
-## 第 1 批：最重要的人物（22 張，待生 22 張）
+## 第 1 批：最重要的人物（21 張，待生 21 張）
 
 ### 皇太極
 
@@ -108,14 +108,6 @@ Liu Mingchuan, Qing governor of Taiwan, stern man in his late 40s, square pockma
 Mona Rudao, Seediq chief, tall imposing man of about 50, strong jaw, deep-set intense eyes, traditional Seediq forehead and chin tattoo lines, dark skin; red and white handwoven Seediq cape, simple headband; misty cherry-blossom mountain forest; respectful realistic depiction. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 揆一
-
-存檔：`揆一.png`
-
-```
-Frederick Coyett, Swedish-born Dutch governor, worried man in his mid 40s, long pale face, light brown shoulder-length hair, thin moustache and small chin tuft; black 17th-century Dutch coat with a broad white lace collar and wide black hat; brick walls of Fort Zeelandia. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
 ### 劉邦
 
 存檔：`劉邦.png`
@@ -180,7 +172,7 @@ Li Mu, Zhao general, calm sturdy man in his mid 40s, wind-burned square face, ge
 gentle intellectual man of about 30, soft oval face, neat side-parted short hair, thick moustache; black western suit with a high white collar and dark tie; early 1910s Shanghai railway station. China in the 1910s and 1920s, period-accurate clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-## 第 2 批：各時代的通用圖（16 張，待生 16 張）
+## 第 2 批：各時代的通用圖（14 張，待生 14 張）
 
 ### 通用_明朝文官
 
@@ -246,22 +238,6 @@ anonymous Joseon Korean military officer, about 40, square face, short beard; Jo
 anonymous late Ming peasant rebel officer, about 30, sunburnt gaunt face, stubble; patched quilted coat, mismatched armour pieces, cloth headscarf; dry farmland. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 通用_西洋軍官
-
-存檔：`通用_西洋軍官.png`
-
-```
-anonymous 17th-century Dutch or Spanish officer in Asia, about 40, brown shoulder-length hair, pointed beard; steel breastplate over a buff leather coat, broad hat with a feather; coastal brick fort. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 通用_西洋文官
-
-存檔：`通用_西洋文官.png`
-
-```
-anonymous 17th-century Dutch merchant or missionary, about 50, thin face, grey hair; plain black coat with a flat white collar; wooden desk with maps and a globe. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
 ### 通用_原住民頭目
 
 存檔：`通用_原住民頭目.png`
@@ -310,7 +286,7 @@ anonymous Warring States to Qin-Han period warrior, about 35, broad face, short 
 anonymous Warring States to Qin-Han period adviser, about 45, thin face, goatee; long deep robe with wide sleeves, tall lacquered cap; wooden hall with bamboo scrolls. Clothing and armour of the late Qin and early Han period of China, around 206 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-## 第 3 批：其他君主與常見人物（111 張，待生 111 張）
+## 第 3 批：其他君主與常見人物（108 張，待生 108 張）
 
 ### 萬曆帝
 
@@ -648,14 +624,6 @@ Zheng Zhilong, sea merchant lord, charming man in his mid 30s, tanned face, clev
 Kabayama Sukenori, Japanese admiral and governor, stout man in his late 50s, round face, big grey moustache and full beard; dark blue Meiji navy dress uniform with gold epaulettes; warships off a green coast. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 孤拔
-
-存檔：`孤拔.png`
-
-```
-Amedee Courbet, French admiral, lean severe man in his mid 50s, balding, long grey side whiskers, clean chin; dark French navy double-breasted coat with gold braid; ironclad ships in rain off Keelung. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
 ### 姚啟聖
 
 存檔：`姚啟聖.png`
@@ -736,14 +704,6 @@ Antonio Carreno de Valdes, Spanish commander, sun-browned man of about 40, black
 Shen Baozhen, Qing imperial commissioner, upright man of about 54, lean face, grey beard, clear eyes; Qing surcoat with a crane badge; new brick coastal fort with cannon. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 韋特
-
-存檔：`韋特.png`
-
-```
-Gerard Frederikszoon de With, Dutch commander, blunt man of about 45, reddish hair, full short beard; buff leather coat, orange sash, wide hat; half-built sand-dune fort. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
 ### 唐景崧
 
 存檔：`唐景崧.png`
@@ -814,14 +774,6 @@ warm energetic man of about 40, round face, thick short hair, small moustache; 1
 
 ```
 graceful gentleman of about 49, slim face, neat moustache, combed hair; dark three-piece suit; traditional Wufeng garden. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 馬偕
-
-存檔：`馬偕.png`
-
-```
-George Leslie Mackay, Canadian missionary, intense man of about 40, very long black beard, high forehead, bright eyes; plain black Victorian clergy coat; red-brick school at Tamsui. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
 ### 張良
