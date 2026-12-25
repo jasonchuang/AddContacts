@@ -459,7 +459,8 @@ body.mobile .battle .side .face { width: 52px; height: 52px; }
 body.mobile .battle .side .face.guard { font-size: 28px; }
 body.mobile .battle .troops { font-size: 24px; line-height: 28px; }
 body.mobile .battle .vs { font-size: 26px; }
-body.mobile .battle .mixline { flex-wrap: wrap; gap: 4px; font-size: 12px; }
+body.mobile .battle .mixline { flex-wrap: wrap; gap: 3px; font-size: 11px; }
+body.mobile .battle .mixline .chip { padding: 0 4px; gap: 1px; } /* 兩個一行，指令才不會被擠出畫面（#54） */
 body.mobile .battle .mixline svg { width: 12px; height: 16px; }
 body.mobile .battle .hi { font-size: 14px; }
 body.mobile .battle .dim { font-size: 12px; }
@@ -911,6 +912,20 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
 .detail .items { margin: 8px 0 4px; padding: 6px 10px; border: 1px solid var(--line, #c8b48a); border-radius: 6px; background: rgba(255, 248, 225, .6); }
 .detail .items .item { margin-top: 2px; }
 .detail .items .iname { font-weight: bold; color: #8a3b12; }
+
+/* 立即提示：不能執行的原因（#54） */
+#toast {
+  position: fixed; left: 50%; bottom: 120px; transform: translate(-50%, 10px); z-index: 9999;
+  max-width: min(560px, calc(100vw - 32px)); padding: 10px 18px; border-radius: 8px;
+  background: rgba(40, 28, 20, .92); color: #fff6e8; font-size: 17px; line-height: 1.5; text-align: center;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* 矮螢幕手機：下令時戰場圖縮矮，全部指令不用捲動就看得到（#54） */
+@media (max-height: 740px) {
+  body.mobile .battle:has(.orders:not(.hidden)) .battlefield { height: 170px; }
+}
 /* 系列地圖與名冊 */
 /* 武將名冊 */
 .roster-tools { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; }
@@ -1033,7 +1048,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       passiveScheme: 1.5,      // 智略 75 以上自動用計（或識破反擊）時的倍率
     },
     units: {
-      counter: 1.3, countered: 0.8, // 陸上相剋（牌剋砲、砲剋銃、銃剋牌）：剋制方、被剋方
+      counter: 1.3, countered: 0.8, // 陸上相剋（步剋火、火剋騎、騎剋步）：剋制方、被剋方
       apt: { S: 1.18, A: 1.07, B: 1, C: 0.9 }, // 主將兵種適性
       tankPower: 1.4,          // 騎兵每兵戰力倍率
       artPower: 1.15,          // 火器每兵戰力倍率
@@ -2375,7 +2390,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   const UNITS = {
     inf: { name: '步兵', short: '步', cost: 100, desc: '刀槍步卒，便宜耐打，守城主力；剋制火器' },
     tank: { name: '騎兵', short: '騎', cost: 300, needs: 'arsenal', desc: '衝擊力最強（八旗、關寧鐵騎）；剋制步兵。只有產馬的城能徵' },
-    art: { name: '火器', short: '銃', cost: 200, desc: '鳥銃與火砲（紅夷大砲），開戰齊射、削減城防；剋制騎兵' },
+    art: { name: '火器', short: '火', cost: 200, desc: '鳥銃與火砲（紅夷大砲），開戰齊射、削減城防；剋制騎兵' },
     air: { name: '（未使用）', short: '－', cost: 600, needs: 'airfield', desc: '本作沒有這個兵種' },
     navy: { name: '水師', short: '水', cost: 300, needs: 'port', desc: '攻守港口城時船砲支援；攻打內陸城幾乎無用。只有港口城能徵' },
   };
@@ -2471,7 +2486,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   function mixName(u) {
     return UNIT_KEYS.filter((k) => u[k] > 0).map((k) => `${UNITS[k].short}${u[k]}`).join('・') || '無兵';
   }
-  // 每兵戰力倍率：鳥銃兵、砲兵較強；水師只在港口城發揮
+  // 每兵戰力倍率：騎兵、火器較強；水師只在港口城發揮
   function unitWeight(k, s, city) {
     const U = T.units;
     if (k === 'tank') return U.tankPower;
@@ -2886,17 +2901,17 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     let ev = null, kind = null;
     let lossA = Math.round(powD * T.battle.lossRate * (0.85 + rand(s) * 0.3) * ctx.sturdyA);
     if (round === 1) {
-      // 開戰：船砲射擊、砲兵齊射、鳥銃齊射（後面的事件蓋過前面的文字）
+      // 開戰：船砲射擊、火器齊射、騎兵衝鋒（後面的事件蓋過前面的文字）
       const winter = s.month === 12 || s.month <= 2;
       if (fA.air >= 0.05) { lossD = Math.round(lossD * (1 + fA.air * T.units.airStrike * (winter ? T.units.airWinter : 1))); ev = `${aName}空軍轟炸！`; kind = 'air-a'; }
       if (fD.air >= 0.05) { lossA = Math.round(lossA * (1 + fD.air * T.units.airStrike * (winter ? T.units.airWinter : 1))); ev = '守軍飛機升空迎擊！'; kind = 'air-d'; }
       if (city.port && fA.navy >= 0.1) { lossD = Math.round(lossD * (1 + fA.navy * T.units.navalGun)); ev = `${aName}戰船開砲！`; kind = 'navy-a'; }
       if (city.port && fD.navy >= 0.1) { lossA = Math.round(lossA * (1 + fD.navy * T.units.navalGun)); ev = '港內水師開砲！'; kind = 'navy-d'; }
-      if (fA.art >= 0.3) { lossD = Math.round(lossD * (1 + fA.art)); ev = `${aName}砲兵齊射！`; kind = 'volley-a'; }
+      if (fA.art >= 0.3) { lossD = Math.round(lossD * (1 + fA.art)); ev = `${aName}火器齊射！`; kind = 'volley-a'; }
       if (fD.art >= 0.3) { lossA = Math.round(lossA * (1 + fD.art)); ev = '城頭砲火猛烈！'; kind = 'volley-d'; }
       if (fA.tank >= 0.2) {
-        if (fD.art >= 0.35) { lossA = Math.round(lossA * T.units.tankIntoArt); ev = '鳥銃兵列陣前進，被砲火轟散！'; kind = 'charge-fail'; }
-        else { lossD = Math.round(lossD * (1 + fA.tank * 1.2)); ev = `${aName}鳥銃齊射！`; kind = 'charge'; }
+        if (fD.art >= 0.35) { lossA = Math.round(lossA * T.units.tankIntoArt); ev = '騎兵衝向火器陣，被銃砲轟散！'; kind = 'charge-fail'; }
+        else { lossD = Math.round(lossD * (1 + fA.tank * 1.2)); ev = `${aName}騎兵衝鋒！`; kind = 'charge'; }
       }
       if (ev) lines.push(ev);
     }
@@ -2922,7 +2937,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     }
     A.troops = Math.max(0, A.troops - lossA);
     D.troops = Math.max(0, D.troops - lossD);
-    // 砲兵越多，城防削得越快
+    // 火器越多，城防削得越快
     city.defense = Math.max(0, city.defense - rint(s, T.battle.wallWearMin, T.battle.wallWearMax) - Math.round(T.units.artWall * fA.art));
     ctx.frames.push({ a: A.troops, d: D.troops, ev, kind });
 
@@ -4434,7 +4449,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
 </script>
   <script>
 /* js/icons.js */
-/* 自繪 SVG 圖示：刀牌兵、鳥銃兵、砲兵、戰船、資源、指令。全部為本作原創的簡單向量圖。 */
+/* 自繪 SVG 圖示：步兵、騎兵、火器、戰船、資源、指令。全部為本作原創的簡單向量圖。 */
 (function (TK) {
   'use strict';
 
@@ -4462,14 +4477,23 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     </g></svg>`;
   }
 
-  // 騎兵（保留給其他劇本使用）：馬與騎手
+  // 騎兵：馬與騎手
   function cavalry(color, opts) {
     opts = opts || {};
-    const flip = opts.flip ? ' transform="translate(32 0) scale(-1 1)"' : '';
-    return `<svg viewBox="0 0 32 32" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
-      <path d="M4 18 Q6 13 14 13 L24 13 Q28 12 29 9 L31 11 Q30 16 26 18 L25 26 L23 26 L22 20 L11 20 L9 26 L7 26 L7 20 Q4 20 4 18 Z" fill="#7a5a3a" stroke="#4a3420" stroke-width=".6"/>
-      <path d="M13 13 Q14 6 17 6 Q20 6 20 13 Z" fill="#5a4a38"/><circle cx="17" cy="4" r="2.4" fill="#f1c99a"/>
-      <rect x="12" y="13" width="8" height="3" fill="${color}"/>
+    const dark = shade(color, -0.25), light = shade(color, 0.18);
+    const flip = opts.flip ? ' transform="translate(40 0) scale(-1 1)"' : '';
+    return `<svg viewBox="0 0 40 36" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
+      <path d="M6 22 Q8 15 18 15 L28 15 Q33 12 35 8 L38 10 Q37 15 33 18 L32 24 Q30 27 26 26 L12 26 Q7 27 6 22 Z" fill="#8a5a33" stroke="#4a2e18" stroke-width=".8"/>
+      <rect x="10" y="25" width="2.6" height="10" fill="#5e3b20"/><rect x="15" y="25" width="2.6" height="10" fill="#5e3b20"/>
+      <rect x="24" y="25" width="2.6" height="10" fill="#5e3b20"/><rect x="29" y="24" width="2.6" height="11" fill="#5e3b20"/>
+      <path d="M5 21 Q1 23 2 29" stroke="#3a2412" stroke-width="2" fill="none"/>
+      <path d="M33 9 L35 4 L36.5 9" fill="#3a2412"/>
+      <rect x="14" y="14" width="12" height="4" rx="1" fill="${color}"/>
+      <path d="M16 15 L17 6 Q20 4 23 6 L24 15 Z" fill="${color}" stroke="${dark}" stroke-width=".8"/>
+      <circle cx="20" cy="3.8" r="3" fill="#f1c99a"/>
+      <path d="M16.8 3.6 Q20 -2 23.2 3.6 Z" fill="${light}" stroke="${dark}" stroke-width=".6"/>
+      <line x1="25" y1="1" x2="31" y2="20" stroke="#7a4a22" stroke-width="1.4"/>
+      <path d="M24.4 -1 L26.5 2.8 L23.6 2.6 Z" fill="#dfe6ea"/>
     </g></svg>`;
   }
 
@@ -4488,24 +4512,6 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       <circle cx="4.5" cy="10.5" r="2.5" fill="#f1c99a"/><path d="M2 10 Q4.5 7 7 10 Z" fill="#3a2e22"/>
       <line x1="6.5" y1="16" x2="10" y2="13" stroke="#8a6a3a" stroke-width="1.2" stroke-linecap="round"/>
       <circle cx="10.3" cy="12.6" r=".9" fill="#e8742a"/>
-    </g></svg>`;
-  }
-
-  // 鳥銃兵：斗笠、長褂、肩上長管火繩槍、腰間火藥袋；斗笠的帶子與腰帶為勢力色
-  function tank(color, opts) {
-    opts = opts || {};
-    const flip = opts.flip ? ' transform="translate(28 0) scale(-1 1)"' : '';
-    return `<svg viewBox="0 0 28 32" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
-      <path d="M9 27 L8 31 M15 27 L16 31" stroke="#3a2e22" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M8 14 Q12 12 16 14 L17 27 L7 27 Z" fill="#46506a" stroke="#2a3040" stroke-width=".6"/>
-      <rect x="7.6" y="20" width="9" height="1.4" fill="${color}"/>
-      <rect x="6" y="21.5" width="2.6" height="3.4" rx=".8" fill="#7a5530"/>
-      <line x1="9" y1="19" x2="27" y2="13" stroke="#5a3a1e" stroke-width="1.8" stroke-linecap="round"/>
-      <line x1="17" y1="16.3" x2="27" y2="13" stroke="#2e2a26" stroke-width="1.1"/>
-      <line x1="15" y1="16" x2="17.5" y2="17.5" stroke="#f1c99a" stroke-width="1.4" stroke-linecap="round"/>
-      <circle cx="12" cy="9.5" r="2.8" fill="#f1c99a"/>
-      <path d="M6 9 L12 4.5 L18 9 Z" fill="#c8a25a" stroke="#7a5a2a" stroke-width=".6"/>
-      <line x1="9" y1="9" x2="10.5" y2="12" stroke="${color}" stroke-width=".8"/>
     </g></svg>`;
   }
 
@@ -4532,7 +4538,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   function plane(color, opts) { return soldier(color, opts); }
 
   function unit(type, color, opts) {
-    if (type === 'tank' || type === 'cav') return tank(color, opts);
+    if (type === 'tank' || type === 'cav') return cavalry(color, opts); // 本作的 tank 欄位是騎兵
     if (type === 'art' || type === 'xbow') return xbowman(color, opts);
     if (type === 'air') return plane(color, opts);
     if (type === 'navy') return ship(color, opts);
@@ -4583,7 +4589,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     return (ICONS[name] || '').replace('<svg ', `<svg class="ico ${cls || ''}" aria-hidden="true" `);
   }
 
-  TK.Icons = { soldier, cavalry, xbowman, tank, plane, ship, unit, flag, icon, shade, ICONS };
+  TK.Icons = { soldier, cavalry, xbowman, plane, ship, unit, flag, icon, shade, ICONS };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -5463,8 +5469,8 @@ function svg(g, color, mode, t) {
 </script>
   <script>
 /* sprites/manifest.js */
-(function (TK) { TK.SPRITES = {"inf":{"height":50,"facing":"right","poses":{"idle":"sprites/inf_idle.png?v=eacc6795","attack":"sprites/inf_attack.png?v=1b1ff263","fall":"sprites/inf_fall.png?v=420302c4"},"masks":{"idle":"sprites/inf_idle_mask.png?v=f77d0e35","attack":"sprites/inf_attack_mask.png?v=2ee0fd37","fall":"sprites/inf_fall_mask.png?v=e9f63dc0"},"size":[176,180]},"tank":{"height":50,"facing":"right","poses":{"idle":"sprites/tank_idle.png?v=25b077e3","attack":"sprites/tank_attack.png?v=692bd5d4","fall":"sprites/tank_fall.png?v=5df1b7e9"},"masks":{"idle":"sprites/tank_idle_mask.png?v=cc124381","attack":"sprites/tank_attack_mask.png?v=55b8911a","fall":"sprites/tank_fall_mask.png?v=66b116e5"},"size":[171,180]}}; })(globalThis.TK = globalThis.TK || {});
-(function (u) { if (typeof window === 'undefined' || !u.length) return; window.addEventListener('load', () => setTimeout(() => u.forEach((x) => { new Image().src = x; }), 4000)); })(["sprites/inf_idle.png?v=eacc6795","sprites/inf_attack.png?v=1b1ff263","sprites/inf_fall.png?v=420302c4","sprites/inf_idle_mask.png?v=f77d0e35","sprites/inf_attack_mask.png?v=2ee0fd37","sprites/inf_fall_mask.png?v=e9f63dc0","sprites/tank_idle.png?v=25b077e3","sprites/tank_attack.png?v=692bd5d4","sprites/tank_fall.png?v=5df1b7e9","sprites/tank_idle_mask.png?v=cc124381","sprites/tank_attack_mask.png?v=55b8911a","sprites/tank_fall_mask.png?v=66b116e5"]);
+(function (TK) { TK.SPRITES = {"inf":{"height":50,"facing":"right","poses":{"idle":"sprites/inf_idle.png?v=eacc6795","attack":"sprites/inf_attack.png?v=1b1ff263","fall":"sprites/inf_fall.png?v=420302c4"},"masks":{"idle":"sprites/inf_idle_mask.png?v=f77d0e35","attack":"sprites/inf_attack_mask.png?v=2ee0fd37","fall":"sprites/inf_fall_mask.png?v=e9f63dc0"},"size":[176,180]},"tank":{"height":64,"facing":"right","poses":{"idle":"sprites/tank_idle.png?v=413b54b6","attack":"sprites/tank_attack.png?v=295311ed","fall":"sprites/tank_fall.png?v=554807ba"},"masks":{"idle":"sprites/tank_idle_mask.png?v=9588b044","attack":"sprites/tank_attack_mask.png?v=39221760","fall":"sprites/tank_fall_mask.png?v=64e245d6"},"size":[181,180]}}; })(globalThis.TK = globalThis.TK || {});
+(function (u) { if (typeof window === 'undefined' || !u.length) return; window.addEventListener('load', () => setTimeout(() => u.forEach((x) => { new Image().src = x; }), 4000)); })(["sprites/inf_idle.png?v=eacc6795","sprites/inf_attack.png?v=1b1ff263","sprites/inf_fall.png?v=420302c4","sprites/inf_idle_mask.png?v=f77d0e35","sprites/inf_attack_mask.png?v=2ee0fd37","sprites/inf_fall_mask.png?v=e9f63dc0","sprites/tank_idle.png?v=413b54b6","sprites/tank_attack.png?v=295311ed","sprites/tank_fall.png?v=554807ba","sprites/tank_idle_mask.png?v=9588b044","sprites/tank_attack_mask.png?v=39221760","sprites/tank_fall_mask.png?v=64e245d6"]);
 </script>
   <script>
 /* scenes/manifest.js */
@@ -6703,7 +6709,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   const MONTHS = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
   const SEASON = (m) => ['春', '夏', '秋', '冬'][Math.floor((m - 1) / 3)];
   const UK = ['inf', 'tank', 'art', 'navy']; // 本作不用 air
-  const UK_SHORT = ['牌', '銃', '砲', '水'];
+  const UK_SHORT = UK.map((k) => E.UNITS[k].short);
 
   let S = null;
   let selected = null;
@@ -6781,6 +6787,17 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   let typing = false;
   let waitResolve = null;
   let currentMsg = null;
+  let toastTimer = null;
+  function toast(text) {
+    let el = document.getElementById('toast');
+    if (!el) { el = h('div', { id: 'toast', role: 'status' }); document.body.append(el); }
+    el.textContent = text;
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+  // 拒絕：錯誤音效＋立即提示＋訊息列。訊息列可能還在播前面的對白，只用 say 會讓人以為按了沒反應（#54）
+  function deny(speaker, text) { SND.error(); toast(text); say(speaker, text); }
   function say(speaker, text, opts) {
     opts = opts || {};
     return new Promise((resolve) => {
@@ -6876,7 +6893,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     開墾: 'farm', 商業: 'commerce', 巡察: 'order', 築城: 'defense', 訓練: 'train',
     徵兵: 'draft', 出征: 'attack', 移動: 'move', 搜索: 'search', 交易: 'commerce', 送禮: 'reward', 登用: 'recruit', 賞賜: 'reward', 俘虜: 'prisoner', 任命: 'appoint', 軍師: 'info', 太守: 'city',
   };
-  const UNIT_BY_NAME = { 刀牌兵: 'inf', 鳥銃兵: 'tank', 砲兵: 'art', 水師: 'navy' };
+  const UNIT_BY_NAME = { 步兵: 'inf', 騎兵: 'tank', 火器: 'art', 水師: 'navy' };
   function svgNode(str) {
     const t = document.createElement('template');
     t.innerHTML = str.trim();
@@ -6903,7 +6920,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     };
     m.choose = () => {
       const it = items[m.index];
-      if (!it || it.off) { SND.error(); if (it && it.why) say(null, it.why); return; }
+      if (!it || it.off) { if (it && it.why) deny(null, it.why); else SND.error(); return; }
       SND.ok();
       onChoose(it, m.index);
     };
@@ -7044,13 +7061,13 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
         if (r.off) { SND.error(); return; }
         if (win.marks.has(win.index)) win.marks.delete(win.index);
         else if (win.marks.size < (opts.max || 99)) win.marks.add(win.index);
-        else { SND.error(); say(null, `最多只能選 ${opts.max} 名。`); return; }
+        else { deny(null, `最多只能選 ${opts.max} 名。`); return; }
         SND.cursor();
         render();
         return;
       }
       const r = rows[win.index];
-      if (!r || r.off) { SND.error(); if (r && r.why) { say(null, r.why); } return; }
+      if (!r || r.off) { if (r && r.why) deny(null, r.why); else SND.error(); return; }
       SND.ok();
       onPick(r, win.index);
     };
@@ -7111,7 +7128,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       h('div', { class: 'win-foot' }, okBtn, h('button', { class: 'act', onclick: () => win.onKey({ key: 'Escape' }) }, '取消')));
     const values = () => { const o = {}; rows.forEach((r, i) => { o[r.key] = vals[i]; }); return o; };
     const adj = (i, d) => { vals[i] = Math.max(0, Math.min(rows[i].max, vals[i] + d)); SND.cursor(); render(); };
-    const ok = () => { const v = values(); if (opts.validate && !opts.validate(v)) { SND.error(); if (opts.why) say(null, opts.why(v)); return; } SND.ok(); onOk(v); };
+    const ok = () => { const v = values(); if (opts.validate && !opts.validate(v)) { if (opts.why) deny(null, opts.why(v)); else SND.error(); return; } SND.ok(); onOk(v); };
     const render = () => {
       box.replaceChildren(...rows.map((r, i) => h('div', {
         class: 'row' + (i === win.index ? ' sel' : ''),
@@ -7696,7 +7713,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   function pickGeneral(c, statKey, title, cb, opts) {
     opts = opts || {};
     const list = E.officers(S, c.id).filter((g) => !g.acted).sort((a, b) => b[statKey] - a[statKey]);
-    if (!list.length) { SND.error(); say(null, '本城沒有可行動的武將。'); return; }
+    if (!list.length) { deny(null, '本城沒有可行動的武將。'); return; }
     tableWin(title, genCols(statKey), genRows(list), (r) => cb(r.g), { side: genSide, width: 800, x: 200, info: opts.info });
   }
 
@@ -7711,7 +7728,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
 
   function run(cmd, speaker, speech) {
     const r = E.exec(S, S.player, cmd);
-    if (!r.ok) { SND.error(); say(null, r.msg); return null; }
+    if (!r.ok) { deny(null, r.msg); return null; }
     if (!r.battle && !r.live) E.addLog(S, r.msg, 'info', [S.player]);
     closeAll();
     render();
@@ -7777,7 +7794,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       const list = role === 'strategist'
         ? Object.values(S.generals).filter((g) => g.faction === S.player && g.status === 'active' && !g.ruler).sort((a, b) => b.int - a.int)
         : E.officers(S, c.id).sort((a, b) => b.pol - a.pol);
-      if (!list.length) { SND.error(); say(null, role === 'strategist' ? '沒有可以擔任軍師的武將。' : '本城沒有武將。'); return; }
+      if (!list.length) { deny(null, role === 'strategist' ? '沒有可以擔任軍師的武將。' : '本城沒有武將。'); return; }
       const title = role === 'strategist' ? '任命軍師（依智略排序）' : `任命${c.name}太守（依政務排序）`;
       tableWin(title, genCols(role === 'strategist' ? 'int' : 'pol', ['所在']), genRows(list, { extra: (g) => [g.city] }), (r) => {
         run({ type: 'appoint', role, city: c.id, target: r.g.id }, r.g, () => (role === 'strategist'
@@ -7794,12 +7811,15 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
 
   function draftFlow(c) {
     pickGeneral(c, 'cha', '徵兵：選擇武將', (g) => {
+      // 金、人口或兵力上限不足以徵 100 人的兵種先變灰，並說明缺什麼（#54）
+      const lack = (k) => (E.maxDraft(S, c, g, k) >= 100 ? '' : c.gold * 10 < E.UNITS[k].cost ? '金不足' : c.pop < 500 ? '人口不足' : '兵力已達上限');
       menuWin('徵兵：選擇兵種', UK.map((k) => ({
-        label: E.UNITS[k].name, hint: E.canDraft(c, k) ? `金${E.UNITS[k].cost}/千　適性${E.aptitude(g, k)}` : `需要${E.FACILITY[E.UNITS[k].needs]}`,
-        off: !E.canDraft(c, k), why: `${c.name}沒有${E.FACILITY[E.UNITS[k].needs] || ''}，不能徵${E.UNITS[k].name}。`,
+        label: E.UNITS[k].name, hint: E.canDraft(c, k) ? `${lack(k) || `金${E.UNITS[k].cost}/千`}　適性${E.aptitude(g, k)}` : `需要${E.FACILITY[E.UNITS[k].needs]}`,
+        off: !E.canDraft(c, k) || !!lack(k),
+        why: E.canDraft(c, k) ? `${c.name}${lack(k)}，無法徵${E.UNITS[k].name}。` : `${c.name}沒有${E.FACILITY[E.UNITS[k].needs] || ''}，不能徵${E.UNITS[k].name}。`,
         act: () => {
           const max = E.maxDraft(S, c, g, k);
-          if (max < 100) { SND.error(); say(g, '金錢或人口不足，無法徵兵。'); return; }
+          if (max < 100) { deny(g, '金錢或人口不足，無法徵兵。'); return; }
           numberWin(`徵募${E.UNITS[k].name}`, {
             min: 100, max, value: Math.min(3000, max), step: 100, pos: { x: 420, y: 240 },
             info: (v) => `花費 金${Math.ceil(v * E.UNITS[k].cost / 1000)}　民心 -${Math.ceil(v / 2000)}\n${E.UNITS[k].desc}`,
@@ -7830,7 +7850,9 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   function attackFlow(c) {
     const targets = E.neighbors(S, c.id).filter((id) => S.cities[id].owner !== S.player && !S.cities[id].locked).map((id) => S.cities[id]);
     tableWin('出征：選擇目標', [{ label: '城' }, { label: '勢力' }, { label: '兵' }, ...UK_SHORT.map((label) => ({ label })), { label: '城防' }],
-      targets.map((t) => { const m = E.mixOf(t); return { t, cells: [t.name, E.factionName(S, t.owner), fmtW(t.troops), ...UK.map((k) => fmtW(m[k])), t.defense] }; }),
+      targets.map((t) => { const m = E.mixOf(t);
+        const r = t.owner && !TK.Diplomacy.canAttack(S, S.player, t.owner) ? TK.Diplomacy.rel(S, S.player, t.owner) : null;
+        return { t, off: !!r, why: r ? `與${E.factionName(S, t.owner)}${TK.Diplomacy.STATE_LABEL[r.state]}中${r.months ? `（還有 ${r.months} 個月）` : ''}，不能進攻${t.name}。要先宣戰或等期滿。` : '', cells: [t.name, E.factionName(S, t.owner), fmtW(t.troops), ...UK.map((k) => fmtW(m[k])), t.defense] }; }),
       (row) => {
         const t = row.t;
         const list = E.officers(S, c.id).filter((g) => !g.acted).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
@@ -7843,7 +7865,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
               const n = E.unitsTotal(u);
               const st = E.strategistOf(S, S.player);
               const est = st ? `\n軍師${st.name}：${oddsText(TK.AI.estimate(S, c, n, t))}` : '\n（任命軍師後可估計勝算）';
-              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}：${verdictOf(u, E.mixOf(t))}（牌剋砲・砲剋銃・銃剋牌）${est}`;
+              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}：${verdictOf(u, E.mixOf(t))}（步剋火・火剋騎・騎剋步）${est}`;
             },
             (u) => {
               const ids = gens.map((g) => g.id);
@@ -8105,7 +8127,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
         ], (v) => `友好度 +${D.giftGain(S, S.player, f.id, v.gold, v.food, g)}（目前 ${D.rel(S, S.player, f.id).rel}，送禮最多到 ${TK.TUNING.gift.relMax}）。友好度高，同盟與停戰較容易成功`, (v) => {
           const res = E.exec(S, S.player, { type: 'diplo', action: 'gift', target: f.id, general: g.id, gold: v.gold, food: v.food });
           closeAll(); render();
-          if (!res.ok) { SND.error(); say(null, res.msg); return; }
+          if (!res.ok) { deny(null, res.msg); return; }
           SND.win();
           say(S.generals[f.ruler] || null, '如此厚禮，盛情難卻。');
           say(g, res.msg);
@@ -8117,7 +8139,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     const r = E.exec(S, S.player, { type: 'diplo', action, target: fid, general: g.id });
     closeAll();
     render();
-    if (!r.ok) { SND.error(); say(null, r.msg); return; }
+    if (!r.ok) { deny(null, r.msg); return; }
     const ruler = S.generals[S.factions[fid].ruler];
     if (action === 'war') { SND.march(); say(S.generals[S.factions[S.player].ruler], `${S.factions[fid].name}，戰場上見分曉吧！`); return; }
     if (r.success) { SND.win(); say(ruler || null, action === 'surrender' ? '……罷了，我願歸順。' : action === 'alliance' ? '好，兩家就此結盟，共進退。' : '也罷，暫且休兵吧。'); }
@@ -8466,7 +8488,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       const duelEl = h('div', { class: 'duel hidden' + (duelArt ? ' art' : ''), style: duelArt ? `--duel-bg:url("${duelArt}")` : '' });
       const duelTimers = [];
       const evEl = h('div', { class: 'bevent' });
-      // 戰場：雙方士兵（鳥銃兵在前、刀牌兵居中、砲兵在後），守方背後是城牆
+      // 戰場：雙方士兵（騎兵在前、步兵居中、火器在後），守方背後是城牆
       const big = Math.max(r.atk.troops, r.def.troops, 1);
       const army = (info, right, col) => {
         const n = Math.max(5, Math.round(32 * info.troops / big));

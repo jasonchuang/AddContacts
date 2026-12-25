@@ -272,6 +272,16 @@ test('武將列傳：關羽的詳細畫面有列傳與立繪', async (b, base) =
   await ctx.close();
 });
 
+test('徵兵：金不足的兵種變灰並說明 #54', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await newGame(p, '劉備軍');
+  await p.evaluate(() => { const S = TK.UI.state(); for (const c of Object.values(S.cities)) if (c.owner === S.player) c.gold = 0; TK.UI.render(); });
+  await ui.cmd(p, '徵兵'); await ui.pickFirstRow(p);
+  await p.waitForSelector('#layer li.off:has-text("槍兵"):has-text("金不足")', { timeout: 3000 });
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
 test('寶物（#31）：關羽詳細畫面有青龍偃月刀；劉備可以把的盧賞給部下；寶物圖鑑列出每件寶物的下落', async (b, base) => {
   const { ctx, p } = await open(b, base);
   await newGame(p, '劉備軍');
