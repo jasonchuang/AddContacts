@@ -132,7 +132,7 @@ test('武將列傳：柴田勝家的詳細畫面有列傳與頭像', async (b, b
   await ctx.close();
 });
 
-test('頭像：每位武將都有專屬肖像，且都載入成功', async (b, base) => {
+test('頭像：有插畫的用專屬插畫，其餘用通用插畫，且都載入成功', async (b, base) => {
   const { ctx, p } = await open(b, base);
   await newGame(p, '織田');
   await p.click('#cmd-win li:has-text("情報")');
@@ -141,12 +141,11 @@ test('頭像：每位武將都有專屬肖像，且都載入成功', async (b, b
   const imgs = await imagesOk(p, '#layer img.face');
   const src = (n) => decodeURIComponent((imgs.find((x) => x.alt === n) || {}).src || '');
   assert(imgs.length >= 3 && imgs.every((x) => x.ok), '有頭像沒有載入：' + imgs.filter((x) => !x.ok).map((x) => x.alt).join('、'));
-  // 有插畫（portraits/<人名>_head.jpg）就用插畫，其餘畫成各自的向量肖像（portraits/looks.js）
+  // 有插畫（portraits/<人名>_head.jpg）就用插畫，其餘用通用插畫；不用程式畫人像
   for (const n of ['織田信長', '柴田勝家', '羽柴秀吉']) {
-    const want = fs.existsSync(path.join(__dirname, '../portraits', `${n}_head.jpg`)) ? `${n}_head.jpg` : 'data:image/svg+xml';
-    assert(src(n).includes(want), `${n}沒有用專屬肖像：${src(n).slice(0, 60)}`);
+    assert(src(n).includes(`${n}_head.jpg`), `${n}沒有用專屬肖像：${src(n).slice(0, 60)}`);
   }
-  assert(!imgs.some((x) => decodeURIComponent(x.src).includes('_通用')), '還有武將用通用頭像');
+  assert(!imgs.some((x) => x.src.startsWith('data:image/svg')), '還有程式畫的頭像');
   assert(p.portraitRequests.every((s) => s === 200 || s === 304), '頭像下載失敗');
   await shot(p, '03-頭像');
   await ctx.close();
@@ -622,7 +621,8 @@ for (const [nth, year, faction, city] of [[1, 1570, '織田', '岐阜'], [2, 158
     await p.waitForTimeout(500); await shot(p, `10-${year}-主畫面`);
     const s = await ui.state(p);
     assert(s.year === year && Object.values(s.cities).some((c) => c.name === city), `找不到 ${city}`);
-    const miss = await p.evaluate(() => Object.keys(TK.UI.state().generals).filter((n) => !TK.PORTRAIT_FILES[n + '_head']));
+    // 沒有專屬插畫的人用通用插畫，但不能沒有圖，也不能是程式畫的
+    const miss = await p.evaluate(() => Object.values(TK.UI.state().generals).filter((g) => !/\.jpg/.test(TK.Portrait.art(g, 'head') || '')).map((g) => g.name));
     assert(!miss.length, '沒有頭像：' + miss);
     const over = await p.evaluate(() => [...document.querySelectorAll('.win, #cmd-win, #cmd-win *')].filter((e) => e.offsetParent && e.getBoundingClientRect().right > innerWidth + 2).length);
     assert(!over, `有 ${over} 個元素超出寬度`);
