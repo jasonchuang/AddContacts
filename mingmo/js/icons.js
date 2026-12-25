@@ -1,4 +1,4 @@
-/* 自繪 SVG 圖示：刀牌兵、鳥銃兵、砲兵、戰船、資源、指令。全部為本作原創的簡單向量圖。 */
+/* 自繪 SVG 圖示：步兵、騎兵、火器、戰船、資源、指令。全部為本作原創的簡單向量圖。 */
 (function (TK) {
   'use strict';
 
@@ -26,14 +26,23 @@
     </g></svg>`;
   }
 
-  // 騎兵（保留給其他劇本使用）：馬與騎手
+  // 騎兵：馬與騎手
   function cavalry(color, opts) {
     opts = opts || {};
-    const flip = opts.flip ? ' transform="translate(32 0) scale(-1 1)"' : '';
-    return `<svg viewBox="0 0 32 32" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
-      <path d="M4 18 Q6 13 14 13 L24 13 Q28 12 29 9 L31 11 Q30 16 26 18 L25 26 L23 26 L22 20 L11 20 L9 26 L7 26 L7 20 Q4 20 4 18 Z" fill="#7a5a3a" stroke="#4a3420" stroke-width=".6"/>
-      <path d="M13 13 Q14 6 17 6 Q20 6 20 13 Z" fill="#5a4a38"/><circle cx="17" cy="4" r="2.4" fill="#f1c99a"/>
-      <rect x="12" y="13" width="8" height="3" fill="${color}"/>
+    const dark = shade(color, -0.25), light = shade(color, 0.18);
+    const flip = opts.flip ? ' transform="translate(40 0) scale(-1 1)"' : '';
+    return `<svg viewBox="0 0 40 36" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
+      <path d="M6 22 Q8 15 18 15 L28 15 Q33 12 35 8 L38 10 Q37 15 33 18 L32 24 Q30 27 26 26 L12 26 Q7 27 6 22 Z" fill="#8a5a33" stroke="#4a2e18" stroke-width=".8"/>
+      <rect x="10" y="25" width="2.6" height="10" fill="#5e3b20"/><rect x="15" y="25" width="2.6" height="10" fill="#5e3b20"/>
+      <rect x="24" y="25" width="2.6" height="10" fill="#5e3b20"/><rect x="29" y="24" width="2.6" height="11" fill="#5e3b20"/>
+      <path d="M5 21 Q1 23 2 29" stroke="#3a2412" stroke-width="2" fill="none"/>
+      <path d="M33 9 L35 4 L36.5 9" fill="#3a2412"/>
+      <rect x="14" y="14" width="12" height="4" rx="1" fill="${color}"/>
+      <path d="M16 15 L17 6 Q20 4 23 6 L24 15 Z" fill="${color}" stroke="${dark}" stroke-width=".8"/>
+      <circle cx="20" cy="3.8" r="3" fill="#f1c99a"/>
+      <path d="M16.8 3.6 Q20 -2 23.2 3.6 Z" fill="${light}" stroke="${dark}" stroke-width=".6"/>
+      <line x1="25" y1="1" x2="31" y2="20" stroke="#7a4a22" stroke-width="1.4"/>
+      <path d="M24.4 -1 L26.5 2.8 L23.6 2.6 Z" fill="#dfe6ea"/>
     </g></svg>`;
   }
 
@@ -52,24 +61,6 @@
       <circle cx="4.5" cy="10.5" r="2.5" fill="#f1c99a"/><path d="M2 10 Q4.5 7 7 10 Z" fill="#3a2e22"/>
       <line x1="6.5" y1="16" x2="10" y2="13" stroke="#8a6a3a" stroke-width="1.2" stroke-linecap="round"/>
       <circle cx="10.3" cy="12.6" r=".9" fill="#e8742a"/>
-    </g></svg>`;
-  }
-
-  // 鳥銃兵：斗笠、長褂、肩上長管火繩槍、腰間火藥袋；斗笠的帶子與腰帶為勢力色
-  function tank(color, opts) {
-    opts = opts || {};
-    const flip = opts.flip ? ' transform="translate(28 0) scale(-1 1)"' : '';
-    return `<svg viewBox="0 0 28 32" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
-      <path d="M9 27 L8 31 M15 27 L16 31" stroke="#3a2e22" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M8 14 Q12 12 16 14 L17 27 L7 27 Z" fill="#46506a" stroke="#2a3040" stroke-width=".6"/>
-      <rect x="7.6" y="20" width="9" height="1.4" fill="${color}"/>
-      <rect x="6" y="21.5" width="2.6" height="3.4" rx=".8" fill="#7a5530"/>
-      <line x1="9" y1="19" x2="27" y2="13" stroke="#5a3a1e" stroke-width="1.8" stroke-linecap="round"/>
-      <line x1="17" y1="16.3" x2="27" y2="13" stroke="#2e2a26" stroke-width="1.1"/>
-      <line x1="15" y1="16" x2="17.5" y2="17.5" stroke="#f1c99a" stroke-width="1.4" stroke-linecap="round"/>
-      <circle cx="12" cy="9.5" r="2.8" fill="#f1c99a"/>
-      <path d="M6 9 L12 4.5 L18 9 Z" fill="#c8a25a" stroke="#7a5a2a" stroke-width=".6"/>
-      <line x1="9" y1="9" x2="10.5" y2="12" stroke="${color}" stroke-width=".8"/>
     </g></svg>`;
   }
 
@@ -96,7 +87,7 @@
   function plane(color, opts) { return soldier(color, opts); }
 
   function unit(type, color, opts) {
-    if (type === 'tank' || type === 'cav') return tank(color, opts);
+    if (type === 'tank' || type === 'cav') return cavalry(color, opts); // 本作的 tank 欄位是騎兵
     if (type === 'art' || type === 'xbow') return xbowman(color, opts);
     if (type === 'air') return plane(color, opts);
     if (type === 'navy') return ship(color, opts);
@@ -147,5 +138,5 @@
     return (ICONS[name] || '').replace('<svg ', `<svg class="ico ${cls || ''}" aria-hidden="true" `);
   }
 
-  TK.Icons = { soldier, cavalry, xbowman, tank, plane, ship, unit, flag, icon, shade, ICONS };
+  TK.Icons = { soldier, cavalry, xbowman, plane, ship, unit, flag, icon, shade, ICONS };
 })(globalThis.TK = globalThis.TK || {});

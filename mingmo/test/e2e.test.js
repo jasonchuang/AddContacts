@@ -331,6 +331,37 @@ test('寶物：持有人的詳細畫面有寶物欄；情報的寶物圖鑑列�
   await ctx.close();
 });
 
+test('兵種：名冊、徵兵與出征都用步騎火水；金不足的兵種變灰並說明 #54', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await newGame(p, '努爾哈赤');
+  await p.click('#cmd-win li:has-text("情報")');
+  await p.click('#layer li:has-text("我方武將")');
+  const head = await p.innerText('#layer tr >> nth=0');
+  assert(/步\s*騎\s*火\s*水/.test(head) && !/牌|銃/.test(head), '名冊的兵種欄位不對：' + head);
+  await p.keyboard.press('Escape'); await p.keyboard.press('Escape');
+  await ui.cmd(p, '徵兵'); await ui.pickFirstRow(p);
+  await p.waitForSelector('#layer li:has-text("火器")');
+  assert(await p.$$eval('#layer .win:last-child li', (a) => a.length === 4 && a.every((x) => x.querySelector('svg'))), '兵種選單缺圖示');
+  await p.keyboard.press('Escape'); await p.keyboard.press('Escape');
+  await p.evaluate(() => { const S = TK.UI.state(); for (const c of Object.values(S.cities)) if (c.owner === S.player) c.gold = 0; });
+  await ui.cmd(p, '徵兵'); await ui.pickFirstRow(p);
+  await p.waitForSelector('#layer li.off:has-text("步兵"):has-text("金不足")', { timeout: 3000 });
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
+test('出征：停戰中的城變灰，點了立刻說原因，不會讓人以為按鈕沒反應 #54', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await newGame(p, '努爾哈赤');
+  await p.evaluate(() => TK.UI.selectCity('遼陽'));
+  await ui.cmd(p, '出征');
+  await p.click('#layer tr.off:has-text("義州")');
+  await p.waitForSelector('#toast.show:has-text("停戰")', { timeout: 1500 });
+  assert(!(await p.$('.win-foot')), '停戰中的城還能繼續選武將');
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
 test('結束本月：月份前進、自動存檔、武將行動次數重置', async (b, base) => {
   const { ctx, p } = await open(b, base);
   await newGame(p, '天啟帝');

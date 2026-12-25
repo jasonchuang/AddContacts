@@ -127,7 +127,7 @@
   const UNITS = {
     inf: { name: '步兵', short: '步', cost: 100, desc: '刀槍步卒，便宜耐打，守城主力；剋制火器' },
     tank: { name: '騎兵', short: '騎', cost: 300, needs: 'arsenal', desc: '衝擊力最強（八旗、關寧鐵騎）；剋制步兵。只有產馬的城能徵' },
-    art: { name: '火器', short: '銃', cost: 200, desc: '鳥銃與火砲（紅夷大砲），開戰齊射、削減城防；剋制騎兵' },
+    art: { name: '火器', short: '火', cost: 200, desc: '鳥銃與火砲（紅夷大砲），開戰齊射、削減城防；剋制騎兵' },
     air: { name: '（未使用）', short: '－', cost: 600, needs: 'airfield', desc: '本作沒有這個兵種' },
     navy: { name: '水師', short: '水', cost: 300, needs: 'port', desc: '攻守港口城時船砲支援；攻打內陸城幾乎無用。只有港口城能徵' },
   };
@@ -223,7 +223,7 @@
   function mixName(u) {
     return UNIT_KEYS.filter((k) => u[k] > 0).map((k) => `${UNITS[k].short}${u[k]}`).join('・') || '無兵';
   }
-  // 每兵戰力倍率：鳥銃兵、砲兵較強；水師只在港口城發揮
+  // 每兵戰力倍率：騎兵、火器較強；水師只在港口城發揮
   function unitWeight(k, s, city) {
     const U = T.units;
     if (k === 'tank') return U.tankPower;
@@ -638,17 +638,17 @@
     let ev = null, kind = null;
     let lossA = Math.round(powD * T.battle.lossRate * (0.85 + rand(s) * 0.3) * ctx.sturdyA);
     if (round === 1) {
-      // 開戰：船砲射擊、砲兵齊射、鳥銃齊射（後面的事件蓋過前面的文字）
+      // 開戰：船砲射擊、火器齊射、騎兵衝鋒（後面的事件蓋過前面的文字）
       const winter = s.month === 12 || s.month <= 2;
       if (fA.air >= 0.05) { lossD = Math.round(lossD * (1 + fA.air * T.units.airStrike * (winter ? T.units.airWinter : 1))); ev = `${aName}空軍轟炸！`; kind = 'air-a'; }
       if (fD.air >= 0.05) { lossA = Math.round(lossA * (1 + fD.air * T.units.airStrike * (winter ? T.units.airWinter : 1))); ev = '守軍飛機升空迎擊！'; kind = 'air-d'; }
       if (city.port && fA.navy >= 0.1) { lossD = Math.round(lossD * (1 + fA.navy * T.units.navalGun)); ev = `${aName}戰船開砲！`; kind = 'navy-a'; }
       if (city.port && fD.navy >= 0.1) { lossA = Math.round(lossA * (1 + fD.navy * T.units.navalGun)); ev = '港內水師開砲！'; kind = 'navy-d'; }
-      if (fA.art >= 0.3) { lossD = Math.round(lossD * (1 + fA.art)); ev = `${aName}砲兵齊射！`; kind = 'volley-a'; }
+      if (fA.art >= 0.3) { lossD = Math.round(lossD * (1 + fA.art)); ev = `${aName}火器齊射！`; kind = 'volley-a'; }
       if (fD.art >= 0.3) { lossA = Math.round(lossA * (1 + fD.art)); ev = '城頭砲火猛烈！'; kind = 'volley-d'; }
       if (fA.tank >= 0.2) {
-        if (fD.art >= 0.35) { lossA = Math.round(lossA * T.units.tankIntoArt); ev = '鳥銃兵列陣前進，被砲火轟散！'; kind = 'charge-fail'; }
-        else { lossD = Math.round(lossD * (1 + fA.tank * 1.2)); ev = `${aName}鳥銃齊射！`; kind = 'charge'; }
+        if (fD.art >= 0.35) { lossA = Math.round(lossA * T.units.tankIntoArt); ev = '騎兵衝向火器陣，被銃砲轟散！'; kind = 'charge-fail'; }
+        else { lossD = Math.round(lossD * (1 + fA.tank * 1.2)); ev = `${aName}騎兵衝鋒！`; kind = 'charge'; }
       }
       if (ev) lines.push(ev);
     }
@@ -674,7 +674,7 @@
     }
     A.troops = Math.max(0, A.troops - lossA);
     D.troops = Math.max(0, D.troops - lossD);
-    // 砲兵越多，城防削得越快
+    // 火器越多，城防削得越快
     city.defense = Math.max(0, city.defense - rint(s, T.battle.wallWearMin, T.battle.wallWearMax) - Math.round(T.units.artWall * fA.art));
     ctx.frames.push({ a: A.troops, d: D.troops, ev, kind });
 

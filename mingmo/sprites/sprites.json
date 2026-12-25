@@ -14,7 +14,7 @@
     }
   },
   "tank": {
-    "height": 50,
+    "height": 64,
     "facing": "right",
     "poses": {
       "idle": "tank_idle.png",
