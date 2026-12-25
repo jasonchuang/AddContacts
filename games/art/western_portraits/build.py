@@ -32,7 +32,7 @@ ERA = {'ww1': 'Europe and the Near East between 1914 and 1918, period-accurate c
        'usa': 'North America between 1775 and 1890: period-accurate clothing that matches the person and decade described; Civil War coats are plain, with no emblems.',
        'taiwan': 'Taiwan between 1624 and 1895: the clothing must match the person and decade described.'}
 REF = 'docs/taiwan/portraits/_通用近代武將.jpg'
-NOTE = {1: '通用圖與最重要的人物', 2: '各國主要將領、政治人物，與台灣遊戲的西洋人物', 3: '一戰的其他將領', 4: '二戰（歐洲與太平洋）的主要人物', 5: '二戰的其他人物', 6: '拿破崙時代的通用圖與主要人物', 7: '拿破崙時代的其他人物', 8: '民國遊戲清末劇本的西洋人物（英法聯軍、八國聯軍）', 9: '美國統一的通用圖與主要人物', 10: '美國統一的其他人物'}
+NOTE = {1: '全部通用圖（最先做）與一戰最重要的人物', 2: '一戰的主要將領、政治人物', 3: '一戰的其他將領', 4: '二戰（歐洲與太平洋）的主要人物', 5: '二戰的其他人物', 6: '拿破崙時代的主要人物', 7: '拿破崙時代的其他人物', 8: '美國統一的主要人物', 9: '美國統一的其他人物', 10: '台灣與民國遊戲的西洋人物（歐美四款做完再做）'}
 read = lambda f: [l.strip() for l in open(os.path.join(D, f), encoding='utf-8') if l.strip() and not l.startswith('#')]
 DONE = set(read('done.txt'))
 rows = []
@@ -43,7 +43,7 @@ for l in [l for f in ['people.txt', 'people_ww2.txt', 'people_pacific.txt', 'peo
 names = [x['name_zh'] for x in rows]
 assert len(names) == len(set(names)), [n for n, c in collections.Counter(names).items() if c > 1]
 assert DONE <= set(names), 'done.txt 有名單外的人'
-rows.sort(key=lambda x: x['batch'])
+rows.sort(key=lambda x: (x['batch'], x['name_zh'] != '通用_西洋近代武將', not x['name_zh'].startswith('通用_')))  # 第一張是之後的畫風參考圖，接著是其他通用圖
 json.dump({'aspect_ratio': '4:5', 'characters': rows}, open(os.path.join(D, 'prompts.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 md = ['# 西洋人物頭像提示詞', '', '由 `build.py` 產生，請勿手改。批次處理用 `prompts.json`；要單張生圖就複製下面的整段文字。', '']
 for b, t in NOTE.items():

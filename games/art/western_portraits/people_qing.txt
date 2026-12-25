@@ -1,25 +1,25 @@
 # 民國遊戲的清末劇本（1856～1901）：批次|遊戲|名字|族裔|外型|服裝；背景
-8|minguo|額爾金|British Scottish|stout man of about 47, round full face, pale skin, white hair at the sides, bald crown, thoughtful blue eyes|dark mid-Victorian frock coat with a high collar and a sash; steamship cabin
-8|minguo|包令|British|thin man of about 64, long narrow face, high bald forehead, white hair, spectacles, clean-shaven|black 1850s tailcoat and white cravat; colonial veranda above a harbour
-8|minguo|巴夏禮|British|slim man of about 30, fair reddish hair and long side whiskers, piercing blue eyes, stubborn mouth|dark consular frock coat; river waterfront with warehouses
-8|minguo|格蘭特|British|tall lean man of about 52, weathered face, grey side whiskers, light eyes|scarlet 1860 British general's coat with a white-covered cap; plain with army tents
-8|minguo|何伯|British|vigorous man of about 52, square pale face, grey side whiskers, clean-shaven chin|dark blue mid-Victorian naval coat with gold epaulettes; gunboat deck
-8|minguo|葛羅|French|refined man of about 65, long face, grey hair, soft brown eyes, clean-shaven|black diplomatic coat with gold embroidery; elegant ship saloon
-8|minguo|蒙托邦|French|sturdy man of about 64, olive skin, white moustache and short pointed beard, dark eyes|dark blue French Second Empire general's tunic, red kepi with gold braid; stone bridge over a canal
-8|minguo|戈登|British|slight man of about 30, curly light brown hair, small moustache, striking pale blue eyes|plain dark blue frock coat, short cane in hand; canal city walls
-8|minguo|華爾|American|wiry man of about 30, long dark hair, dark moustache and small beard, bold dark eyes|plain dark blue frock coat with no insignia; walled town at dawn
-8|minguo|赫德|British Irish|neat man of about 60, balding, full grey beard, mild blue eyes|dark Victorian suit with wing collar; office with ledgers
-8|minguo|西摩爾|British|erect man of about 60, weathered pink face, short white full beard, pale eyes|dark blue late-Victorian admiral's coat; railway line across a flat plain
-8|minguo|竇納樂|British Scottish|tall thin man of about 48, long face, sandy moustache with waxed ends, light eyes|pale linen suit; walled diplomatic compound with sandbags
-8|minguo|畢盛|French|heavy man of about 43, round face, dark hair, thick dark moustache, brown eyes|black frock coat; diplomatic compound garden
-8|minguo|阿列克謝耶夫_minguo|Russian|heavyset man of about 57, broad Slavic face, full greying beard, pale eyes|dark imperial Russian admiral's coat with gold epaulettes; hill-ringed naval harbour
-8|minguo|利涅維奇|Russian|rugged man of about 62, broad face, grey beard, narrow blue eyes|white Russian summer tunic and white peaked cap; city wall gate
-8|minguo|沙飛|American|solid man of about 58, tanned face, white moustache, blue eyes|khaki 1900 American general's tunic and campaign hat; tall city wall
-8|minguo|康格|American|serious man of about 57, square face, full grey beard, grey eyes|dark 1900 business suit; legation room
-8|minguo|瓦德西|German|upright man of about 68, long pink face, white moustache, cold blue eyes|field-grey 1900 German field marshal's coat with a wide-brimmed straw-coloured field hat; palace courtyard
-8|minguo|葉世克|German|tall man of about 49, blond greying hair, blond moustache, blue eyes|dark blue German naval governor's coat; new harbour town with red roofs
-8|minguo|薩爾瓦葛|Italian|elegant man of about 45, olive skin, dark hair, pointed dark beard, brown eyes|dark diplomatic frock coat; warship deck
-8|minguo|加里奧尼|Italian|trim man of about 45, olive skin, black upturned moustache, dark eyes|dark blue 1900 Italian officer's tunic and a hat with dark feathers; dusty road
-8|minguo|特拉普|Austrian|slim man of about 44, brown hair, brushed-up brown moustache, hazel eyes|dark blue Austro-Hungarian naval coat; cruiser bridge
-8|minguo|通用_十九世紀西洋外交官|British|anonymous diplomat of about 50, pale skin, grey side whiskers, light eyes|black 1860s frock coat; writing desk with a ship's lamp
-8|minguo|通用_十九世紀西洋軍官|French|anonymous officer of about 40, fair skin, brown moustache and small chin beard, hazel eyes|plain dark blue 1860s military tunic; coastal camp
+10|minguo|額爾金|British Scottish|stout man of about 47, round full face, pale skin, white hair at the sides, bald crown, thoughtful blue eyes|dark mid-Victorian frock coat with a high collar and a sash; steamship cabin
+10|minguo|包令|British|thin man of about 64, long narrow face, high bald forehead, white hair, spectacles, clean-shaven|black 1850s tailcoat and white cravat; colonial veranda above a harbour
+10|minguo|巴夏禮|British|slim man of about 30, fair reddish hair and long side whiskers, piercing blue eyes, stubborn mouth|dark consular frock coat; river waterfront with warehouses
+10|minguo|格蘭特|British|tall lean man of about 52, weathered face, grey side whiskers, light eyes|scarlet 1860 British general's coat with a white-covered cap; plain with army tents
+10|minguo|何伯|British|vigorous man of about 52, square pale face, grey side whiskers, clean-shaven chin|dark blue mid-Victorian naval coat with gold epaulettes; gunboat deck
+10|minguo|葛羅|French|refined man of about 65, long face, grey hair, soft brown eyes, clean-shaven|black diplomatic coat with gold embroidery; elegant ship saloon
+10|minguo|蒙托邦|French|sturdy man of about 64, olive skin, white moustache and short pointed beard, dark eyes|dark blue French Second Empire general's tunic, red kepi with gold braid; stone bridge over a canal
+10|minguo|戈登|British|slight man of about 30, curly light brown hair, small moustache, striking pale blue eyes|plain dark blue frock coat, short cane in hand; canal city walls
+10|minguo|華爾|American|wiry man of about 30, long dark hair, dark moustache and small beard, bold dark eyes|plain dark blue frock coat with no insignia; walled town at dawn
+10|minguo|赫德|British Irish|neat man of about 60, balding, full grey beard, mild blue eyes|dark Victorian suit with wing collar; office with ledgers
+10|minguo|西摩爾|British|erect man of about 60, weathered pink face, short white full beard, pale eyes|dark blue late-Victorian admiral's coat; railway line across a flat plain
+10|minguo|竇納樂|British Scottish|tall thin man of about 48, long face, sandy moustache with waxed ends, light eyes|pale linen suit; walled diplomatic compound with sandbags
+10|minguo|畢盛|French|heavy man of about 43, round face, dark hair, thick dark moustache, brown eyes|black frock coat; diplomatic compound garden
+10|minguo|阿列克謝耶夫_minguo|Russian|heavyset man of about 57, broad Slavic face, full greying beard, pale eyes|dark imperial Russian admiral's coat with gold epaulettes; hill-ringed naval harbour
+10|minguo|利涅維奇|Russian|rugged man of about 62, broad face, grey beard, narrow blue eyes|white Russian summer tunic and white peaked cap; city wall gate
+10|minguo|沙飛|American|solid man of about 58, tanned face, white moustache, blue eyes|khaki 1900 American general's tunic and campaign hat; tall city wall
+10|minguo|康格|American|serious man of about 57, square face, full grey beard, grey eyes|dark 1900 business suit; legation room
+10|minguo|瓦德西|German|upright man of about 68, long pink face, white moustache, cold blue eyes|field-grey 1900 German field marshal's coat with a wide-brimmed straw-coloured field hat; palace courtyard
+10|minguo|葉世克|German|tall man of about 49, blond greying hair, blond moustache, blue eyes|dark blue German naval governor's coat; new harbour town with red roofs
+10|minguo|薩爾瓦葛|Italian|elegant man of about 45, olive skin, dark hair, pointed dark beard, brown eyes|dark diplomatic frock coat; warship deck
+10|minguo|加里奧尼|Italian|trim man of about 45, olive skin, black upturned moustache, dark eyes|dark blue 1900 Italian officer's tunic and a hat with dark feathers; dusty road
+10|minguo|特拉普|Austrian|slim man of about 44, brown hair, brushed-up brown moustache, hazel eyes|dark blue Austro-Hungarian naval coat; cruiser bridge
+10|minguo|通用_十九世紀西洋外交官|British|anonymous diplomat of about 50, pale skin, grey side whiskers, light eyes|black 1860s frock coat; writing desk with a ship's lamp
+10|minguo|通用_十九世紀西洋軍官|French|anonymous officer of about 40, fair skin, brown moustache and small chin beard, hazel eyes|plain dark blue 1860s military tunic; coastal camp

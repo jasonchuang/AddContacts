@@ -1,9 +1,9 @@
 # 批次|遊戲|名字（檔名）|國籍與族裔（決定臉部特徵）|外型（年齡、臉、髮、鬍）|服裝；背景
 # build.py 的 ERA 要加：'napoleon': 'Europe between 1805 and 1815, period-accurate clothing of the nation described; no 20th-century uniforms, caps or rifles.'
-# ── 第 6 批：通用圖（先做）與主要人物 ──
-6|napoleon|通用_拿破崙時代君主|Austrian|anonymous European monarch of about 1805, about 50, long pale face, blue eyes, short powdered grey hair brushed forward, clean-shaven|white high-collared ceremonial coat with gold embroidery and a plain blue sash; marble palace hall with tall windows
-6|napoleon|通用_拿破崙時代文官|French|anonymous European statesman of about 1805, about 50, narrow fair face, high forehead, short brown hair combed forward, clean-shaven with short side whiskers|dark tailcoat with a high collar and a white cravat; candle-lit study with letters and books
-6|napoleon|通用_拿破崙時代武將|German|anonymous European general of about 1805, about 42, weathered fair skin, straight nose, light brown hair, long side whiskers, clean chin|dark blue high-collared general's coat with gold epaulettes, no hat; misty field with distant rows of tents
+# ── 第 6 批：主要人物（通用圖在第 1 批） ──
+1|napoleon|通用_拿破崙時代君主|Austrian|anonymous European monarch of about 1805, about 50, long pale face, blue eyes, short powdered grey hair brushed forward, clean-shaven|white high-collared ceremonial coat with gold embroidery and a plain blue sash; marble palace hall with tall windows
+1|napoleon|通用_拿破崙時代文官|French|anonymous European statesman of about 1805, about 50, narrow fair face, high forehead, short brown hair combed forward, clean-shaven with short side whiskers|dark tailcoat with a high collar and a white cravat; candle-lit study with letters and books
+1|napoleon|通用_拿破崙時代武將|German|anonymous European general of about 1805, about 42, weathered fair skin, straight nose, light brown hair, long side whiskers, clean chin|dark blue high-collared general's coat with gold epaulettes, no hat; misty field with distant rows of tents
 6|napoleon|拿破崙|French-Corsican|man of about 38, pale olive skin, grey-blue eyes, strong straight nose, small firm mouth, rounded chin, short dark brown hair with a lock falling on the forehead, clean-shaven|dark green colonel's undress coat with white lapels under an open grey overcoat, no hat; grey dawn over a battlefield hill
 6|napoleon|達武|French|man of about 37, round fair face, balding with short dark brown hair and side whiskers, small round spectacles pushed up on his forehead, stern look|dark blue French marshal's coat with gold oak-leaf embroidery; headquarters tent with maps
 6|napoleon|奈伊|French|sturdy man of about 40, ruddy fair skin, bright blue eyes, thick curly red-auburn hair and long side whiskers, broad jaw|dark blue French marshal's coat with gold embroidery, slightly dusty; smoky field at sunset

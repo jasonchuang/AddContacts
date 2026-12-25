@@ -2,7 +2,15 @@
 
 由 `build.py` 產生，請勿手改。批次處理用 `prompts.json`；要單張生圖就複製下面的整段文字。
 
-## 第 1 批：通用圖與最重要的人物（28 張，待生 28 張）
+## 第 1 批：全部通用圖（最先做）與一戰最重要的人物（32 張，待生 32 張）
+
+### 通用_西洋近代武將
+
+存檔：`通用_西洋近代武將.png`
+
+```
+Anonymous European army officer of the 1910s, about 45, ruddy fair skin, straight prominent nose, light brown hair and trimmed moustache. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain field-grey tunic with a high collar, plain peaked cap. Background: muddy trench line under grey sky. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
 
 ### 通用_西洋近代君主
 
@@ -20,36 +28,60 @@ Anonymous European monarch of the 1910s, about 55, long pale face, grey-blue eye
 Anonymous European statesman of the 1910s, about 55, narrow pale face, high forehead, grey swept-back hair, thin moustache. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing black frock coat, stiff white wing collar and dark tie. Background: wood-panelled cabinet office. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 通用_西洋近代武將
+### 通用_拿破崙時代君主
 
-存檔：`通用_西洋近代武將.png`
-
-```
-Anonymous European army officer of the 1910s, about 45, ruddy fair skin, straight prominent nose, light brown hair and trimmed moustache. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain field-grey tunic with a high collar, plain peaked cap. Background: muddy trench line under grey sky. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 通用_西洋軍官
-
-存檔：`通用_西洋軍官.png`
+存檔：`通用_拿破崙時代君主.png`
 
 ```
-Anonymous 17th-century Dutch or Spanish officer, about 40, fair weathered skin, brown shoulder-length hair, pointed beard. The person is Dutch: draw clearly Dutch facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing steel breastplate over a buff leather coat, broad hat with a feather. Background: coastal brick fort. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+Anonymous European monarch of about 1805, about 50, long pale face, blue eyes, short powdered grey hair brushed forward, clean-shaven. The person is Austrian: draw clearly Austrian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing white high-collared ceremonial coat with gold embroidery and a plain blue sash. Background: marble palace hall with tall windows. Europe between 1805 and 1815, period-accurate Napoleonic-era clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 通用_西洋文官
+### 通用_拿破崙時代文官
 
-存檔：`通用_西洋文官.png`
-
-```
-Anonymous 17th-century Dutch merchant or missionary, about 50, thin pale face, blue eyes, grey hair. The person is Dutch: draw clearly Dutch facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain black coat with a flat white collar. Background: wooden desk with maps and a globe. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 揆一
-
-存檔：`揆一.png`
+存檔：`通用_拿破崙時代文官.png`
 
 ```
-Worried governor in his mid 40s, long pale face, light brown shoulder-length hair, thin moustache and small chin tuft. The person is Swedish: draw clearly Swedish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing black 17th-century Dutch coat with a broad white lace collar and wide black hat. Background: brick walls of a Dutch fort in Taiwan. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+Anonymous European statesman of about 1805, about 50, narrow fair face, high forehead, short brown hair combed forward, clean-shaven with short side whiskers. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark tailcoat with a high collar and a white cravat. Background: candle-lit study with letters and books. Europe between 1805 and 1815, period-accurate Napoleonic-era clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_拿破崙時代武將
+
+存檔：`通用_拿破崙時代武將.png`
+
+```
+Anonymous European general of about 1805, about 42, weathered fair skin, straight nose, light brown hair, long side whiskers, clean chin. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue high-collared general's coat with gold epaulettes, no hat. Background: misty field with distant rows of tents. Europe between 1805 and 1815, period-accurate Napoleonic-era clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_美國君主
+
+存檔：`通用_美國君主.png`
+
+```
+Anonymous American statesman of about 1840, about 55, long fair face, grey eyes, brushed-back greying brown hair, clean-shaven with short side whiskers. The person is Anglo-American: draw clearly Anglo-American facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing black frock coat, high white collar and black cravat. Background: study with tall windows and bookshelves. North America between 1775 and 1890: period-accurate clothing that matches the person and decade described; Civil War coats are plain, with no emblems. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_美國文官
+
+存檔：`通用_美國文官.png`
+
+```
+Anonymous American lawyer-politician of about 1840, about 45, narrow fair face, blue eyes, wavy light brown hair, clean-shaven. The person is Anglo-American: draw clearly Anglo-American facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark brown tailcoat with a white cravat. Background: wooden meeting room with papers and an oil lamp. North America between 1775 and 1890: period-accurate clothing that matches the person and decade described; Civil War coats are plain, with no emblems. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_美國武將
+
+存檔：`通用_美國武將.png`
+
+```
+Anonymous American army officer of about 1845, about 38, weathered fair skin, hazel eyes, short reddish-brown hair, full side whiskers and moustache. The person is Irish-American: draw clearly Irish-American facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain dark blue double-breasted officer's coat, no hat. Background: prairie camp with canvas tents. North America between 1775 and 1890: period-accurate clothing that matches the person and decade described; Civil War coats are plain, with no emblems. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_原住民領袖
+
+存檔：`通用_原住民領袖.png`
+
+```
+Anonymous respected community leader of the 19th century, about 50, brown skin, strong cheekbones, calm dark eyes, long black hair with grey strands in two braids. The person is Native American: a real, individual historical person with natural Indigenous facial features and skin tone, realistic and dignified, not a stereotype; no war paint, no large feathered war bonnet, no weapon, no fierce shouting expression, and clothing only as described. Wearing plain hide shirt with modest geometric quillwork and a dark wool blanket over one shoulder. Background: river valley with birch and cottonwood trees at dawn. North America between 1775 and 1890: period-accurate clothing that matches the person and decade described; Civil War coats are plain, with no emblems. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
 ### 威廉二世
@@ -228,95 +260,7 @@ Very tall man of about 39, long fair face, curly blond hair, blond moustache, sh
 Gaunt old man of 70, tanned face, hooked nose, dark eyes, short white hair, long white drooping moustache. The person is Serbian: draw clearly Serbian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing worn grey-green soldier's greatcoat and a soft Serbian army side cap. Background: snowy mountain pass. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-## 第 2 批：各國主要將領、政治人物，與台灣遊戲的西洋人物（44 張，待生 44 張）
-
-### 孤拔
-
-存檔：`孤拔.png`
-
-```
-Lean severe admiral in his mid 50s, balding, long grey side whiskers, clean chin. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark French navy double-breasted coat with gold braid, 1880s. Background: ironclad ships in rain off Keelung. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 馬偕
-
-存檔：`馬偕.png`
-
-```
-Intense missionary of about 40, fair skin, very long black beard, high forehead, bright eyes. The person is Canadian: draw clearly Canadian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain black Victorian clergy coat. Background: red-brick school by a subtropical river. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 韋特
-
-存檔：`韋特.png`
-
-```
-Blunt commander of about 45, ruddy skin, reddish hair, full short beard. The person is Dutch: draw clearly Dutch facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing 17th-century buff leather coat, orange sash, wide hat. Background: half-built sand-dune fort. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 普特曼斯
-
-存檔：`普特曼斯.png`
-
-```
-Composed governor of about 36, fair oval face, wavy dark blond shoulder-length hair, small moustache and chin tuft. The person is Dutch: draw clearly Dutch facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing 1630s black doublet with a wide white lace collar. Background: harbour with Dutch sailing ships. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 奴易茲
-
-存檔：`奴易茲.png`
-
-```
-Haughty governor of about 30, thin pale face, raised brows, curly brown hair, upturned thin moustache. The person is Dutch: draw clearly Dutch facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing 1620s dark red doublet with a stiff white ruff collar. Background: council room with a map. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 甘治士
-
-存檔：`甘治士.png`
-
-```
-Kind missionary of about 32, soft face, light brown hair, short full beard, blue eyes. The person is German-Dutch: draw clearly German-Dutch facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain black 17th-century preacher's gown with small white collar. Background: village with bamboo houses. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 拉摩提斯
-
-存檔：`拉摩提斯.png`
-
-```
-Weather-beaten captain of about 40, square jaw, sandy hair and stubble, scar on one cheek. The person is Dutch: draw clearly Dutch facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing 1640s steel breastplate over a buff coat, plain broad hat. Background: ships off a green northern headland. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 瓦德斯
-
-存檔：`瓦德斯.png`
-
-```
-Dark-eyed commander of about 45, olive skin, black hair greying at the temples, pointed black beard. The person is Spanish: draw clearly Spanish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing 1620s Spanish steel morion helmet, breastplate and small white ruff. Background: stone fort on an island bay. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 波提里奧
-
-存檔：`波提里奧.png`
-
-```
-Tired governor of about 50, olive skin, deep lines, short grey hair, grey pointed beard. The person is Portuguese-Spanish: draw clearly Portuguese-Spanish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing 1640s black Spanish doublet with a flat white collar and breastplate. Background: rainy fort wall. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 艾斯奇維
-
-存檔：`艾斯奇維.png`
-
-```
-Gentle priest of about 38, thin olive face, shaved tonsure with dark hair ring, short dark beard. The person is Spanish: draw clearly Spanish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing white Dominican habit with a black cloak. Background: small wooden chapel among green hills. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 李士卑斯
-
-存檔：`李士卑斯.png`
-
-```
-Energetic rear admiral of about 46, long face, brown side whiskers and moustache, grey eyes. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue 1880s French navy coat with gold braid and a peaked cap. Background: warships at a river mouth. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
+## 第 2 批：一戰的主要將領、政治人物（33 張，待生 33 張）
 
 ### 阿斯奎斯
 
@@ -1700,31 +1644,7 @@ Man of about 64, broad heavy face, narrow eyes, bald head, clean-shaven. The per
 Elderly man of about 77, long gentle face, white bushy eyebrows, white moustache, balding white hair, weary wise eyes. The person is Japanese: natural Japanese facial features and skin tone, realistic and dignified, not a stereotype. Wearing dark formal civilian suit. Background: quiet study with paper sliding doors. Europe, North Africa and the Pacific between 1939 and 1945, period-accurate clothing of the nation described; every uniform is plain, with no emblems, no badges with symbols, no political insignia and no armband. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-## 第 6 批：拿破崙時代的通用圖與主要人物（25 張，待生 25 張）
-
-### 通用_拿破崙時代君主
-
-存檔：`通用_拿破崙時代君主.png`
-
-```
-Anonymous European monarch of about 1805, about 50, long pale face, blue eyes, short powdered grey hair brushed forward, clean-shaven. The person is Austrian: draw clearly Austrian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing white high-collared ceremonial coat with gold embroidery and a plain blue sash. Background: marble palace hall with tall windows. Europe between 1805 and 1815, period-accurate Napoleonic-era clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 通用_拿破崙時代文官
-
-存檔：`通用_拿破崙時代文官.png`
-
-```
-Anonymous European statesman of about 1805, about 50, narrow fair face, high forehead, short brown hair combed forward, clean-shaven with short side whiskers. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark tailcoat with a high collar and a white cravat. Background: candle-lit study with letters and books. Europe between 1805 and 1815, period-accurate Napoleonic-era clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 通用_拿破崙時代武將
-
-存檔：`通用_拿破崙時代武將.png`
-
-```
-Anonymous European general of about 1805, about 42, weathered fair skin, straight nose, light brown hair, long side whiskers, clean chin. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue high-collared general's coat with gold epaulettes, no hat. Background: misty field with distant rows of tents. Europe between 1805 and 1815, period-accurate Napoleonic-era clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
+## 第 6 批：拿破崙時代的主要人物（22 張，待生 22 張）
 
 ### 拿破崙
 
@@ -2304,233 +2224,7 @@ Gentle man of about 44, fair olive skin, dark almond eyes, full dark beard. The 
 Determined man of about 27, fair skin, dark intense eyes, thick black beard. The person is Turkish: draw clearly Turkish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing Ottoman dark red kaftan with fur edge and a large white turban. Background: terrace over a strait. Europe between 1805 and 1815, period-accurate Napoleonic-era clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-## 第 8 批：民國遊戲清末劇本的西洋人物（英法聯軍、八國聯軍）（24 張，待生 24 張）
-
-### 額爾金
-
-存檔：`額爾金.png`
-
-```
-Stout man of about 47, round full face, pale skin, white hair at the sides, bald crown, thoughtful blue eyes. The person is British Scottish: draw clearly British Scottish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark mid-Victorian frock coat with a high collar and a sash. Background: steamship cabin. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 包令
-
-存檔：`包令.png`
-
-```
-Thin man of about 64, long narrow face, high bald forehead, white hair, spectacles, clean-shaven. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing black 1850s tailcoat and white cravat. Background: colonial veranda above a harbour. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 巴夏禮
-
-存檔：`巴夏禮.png`
-
-```
-Slim man of about 30, fair reddish hair and long side whiskers, piercing blue eyes, stubborn mouth. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark consular frock coat. Background: river waterfront with warehouses. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 格蘭特
-
-存檔：`格蘭特.png`
-
-```
-Tall lean man of about 52, weathered face, grey side whiskers, light eyes. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing scarlet 1860 British general's coat with a white-covered cap. Background: plain with army tents. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 何伯
-
-存檔：`何伯.png`
-
-```
-Vigorous man of about 52, square pale face, grey side whiskers, clean-shaven chin. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue mid-Victorian naval coat with gold epaulettes. Background: gunboat deck. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 葛羅
-
-存檔：`葛羅.png`
-
-```
-Refined man of about 65, long face, grey hair, soft brown eyes, clean-shaven. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing black diplomatic coat with gold embroidery. Background: elegant ship saloon. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 蒙托邦
-
-存檔：`蒙托邦.png`
-
-```
-Sturdy man of about 64, olive skin, white moustache and short pointed beard, dark eyes. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue French Second Empire general's tunic, red kepi with gold braid. Background: stone bridge over a canal. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 戈登
-
-存檔：`戈登.png`
-
-```
-Slight man of about 30, curly light brown hair, small moustache, striking pale blue eyes. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain dark blue frock coat, short cane in hand. Background: canal city walls. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 華爾
-
-存檔：`華爾.png`
-
-```
-Wiry man of about 30, long dark hair, dark moustache and small beard, bold dark eyes. The person is American: draw clearly American facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain dark blue frock coat with no insignia. Background: walled town at dawn. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 赫德
-
-存檔：`赫德.png`
-
-```
-Neat man of about 60, balding, full grey beard, mild blue eyes. The person is British Irish: draw clearly British Irish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark Victorian suit with wing collar. Background: office with ledgers. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 西摩爾
-
-存檔：`西摩爾.png`
-
-```
-Erect man of about 60, weathered pink face, short white full beard, pale eyes. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue late-Victorian admiral's coat. Background: railway line across a flat plain. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 竇納樂
-
-存檔：`竇納樂.png`
-
-```
-Tall thin man of about 48, long face, sandy moustache with waxed ends, light eyes. The person is British Scottish: draw clearly British Scottish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing pale linen suit. Background: walled diplomatic compound with sandbags. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 畢盛
-
-存檔：`畢盛.png`
-
-```
-Heavy man of about 43, round face, dark hair, thick dark moustache, brown eyes. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing black frock coat. Background: diplomatic compound garden. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 阿列克謝耶夫_minguo
-
-存檔：`阿列克謝耶夫_minguo.png`
-
-```
-Heavyset man of about 57, broad Slavic face, full greying beard, pale eyes. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark imperial Russian admiral's coat with gold epaulettes. Background: hill-ringed naval harbour. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 利涅維奇
-
-存檔：`利涅維奇.png`
-
-```
-Rugged man of about 62, broad face, grey beard, narrow blue eyes. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing white Russian summer tunic and white peaked cap. Background: city wall gate. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 沙飛
-
-存檔：`沙飛.png`
-
-```
-Solid man of about 58, tanned face, white moustache, blue eyes. The person is American: draw clearly American facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki 1900 American general's tunic and campaign hat. Background: tall city wall. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 康格
-
-存檔：`康格.png`
-
-```
-Serious man of about 57, square face, full grey beard, grey eyes. The person is American: draw clearly American facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark 1900 business suit. Background: legation room. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 瓦德西
-
-存檔：`瓦德西.png`
-
-```
-Upright man of about 68, long pink face, white moustache, cold blue eyes. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing field-grey 1900 German field marshal's coat with a wide-brimmed straw-coloured field hat. Background: palace courtyard. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 葉世克
-
-存檔：`葉世克.png`
-
-```
-Tall man of about 49, blond greying hair, blond moustache, blue eyes. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue German naval governor's coat. Background: new harbour town with red roofs. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 薩爾瓦葛
-
-存檔：`薩爾瓦葛.png`
-
-```
-Elegant man of about 45, olive skin, dark hair, pointed dark beard, brown eyes. The person is Italian: draw clearly Italian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark diplomatic frock coat. Background: warship deck. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 加里奧尼
-
-存檔：`加里奧尼.png`
-
-```
-Trim man of about 45, olive skin, black upturned moustache, dark eyes. The person is Italian: draw clearly Italian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue 1900 Italian officer's tunic and a hat with dark feathers. Background: dusty road. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 特拉普
-
-存檔：`特拉普.png`
-
-```
-Slim man of about 44, brown hair, brushed-up brown moustache, hazel eyes. The person is Austrian: draw clearly Austrian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue Austro-Hungarian naval coat. Background: cruiser bridge. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 通用_十九世紀西洋外交官
-
-存檔：`通用_十九世紀西洋外交官.png`
-
-```
-Anonymous diplomat of about 50, pale skin, grey side whiskers, light eyes. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing black 1860s frock coat. Background: writing desk with a ship's lamp. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 通用_十九世紀西洋軍官
-
-存檔：`通用_十九世紀西洋軍官.png`
-
-```
-Anonymous officer of about 40, fair skin, brown moustache and small chin beard, hazel eyes. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain dark blue 1860s military tunic. Background: coastal camp. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-## 第 9 批：美國統一的通用圖與主要人物（30 張，待生 30 張）
-
-### 通用_美國君主
-
-存檔：`通用_美國君主.png`
-
-```
-Anonymous American statesman of about 1840, about 55, long fair face, grey eyes, brushed-back greying brown hair, clean-shaven with short side whiskers. The person is Anglo-American: draw clearly Anglo-American facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing black frock coat, high white collar and black cravat. Background: study with tall windows and bookshelves. North America between 1775 and 1890: period-accurate clothing that matches the person and decade described; Civil War coats are plain, with no emblems. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 通用_美國文官
-
-存檔：`通用_美國文官.png`
-
-```
-Anonymous American lawyer-politician of about 1840, about 45, narrow fair face, blue eyes, wavy light brown hair, clean-shaven. The person is Anglo-American: draw clearly Anglo-American facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark brown tailcoat with a white cravat. Background: wooden meeting room with papers and an oil lamp. North America between 1775 and 1890: period-accurate clothing that matches the person and decade described; Civil War coats are plain, with no emblems. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 通用_美國武將
-
-存檔：`通用_美國武將.png`
-
-```
-Anonymous American army officer of about 1845, about 38, weathered fair skin, hazel eyes, short reddish-brown hair, full side whiskers and moustache. The person is Irish-American: draw clearly Irish-American facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain dark blue double-breasted officer's coat, no hat. Background: prairie camp with canvas tents. North America between 1775 and 1890: period-accurate clothing that matches the person and decade described; Civil War coats are plain, with no emblems. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
-
-### 通用_原住民領袖
-
-存檔：`通用_原住民領袖.png`
-
-```
-Anonymous respected community leader of the 19th century, about 50, brown skin, strong cheekbones, calm dark eyes, long black hair with grey strands in two braids. The person is Native American: a real, individual historical person with natural Indigenous facial features and skin tone, realistic and dignified, not a stereotype; no war paint, no large feathered war bonnet, no weapon, no fierce shouting expression, and clothing only as described. Wearing plain hide shirt with modest geometric quillwork and a dark wool blanket over one shoulder. Background: river valley with birch and cottonwood trees at dawn. North America between 1775 and 1890: period-accurate clothing that matches the person and decade described; Civil War coats are plain, with no emblems. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
-```
+## 第 8 批：美國統一的主要人物（26 張，待生 26 張）
 
 ### 喬治華盛頓
 
@@ -2740,7 +2434,15 @@ Man of about 36, sunburnt fair skin, bright blue eyes, long wavy golden hair to 
 Woman of about 30, round fair face, blue eyes, small mouth, smooth brown hair parted in the middle and tied back. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue silk gown with a lace collar and a small plain diadem. Background: palace drawing room. North America between 1775 and 1890: period-accurate clothing that matches the person and decade described; Civil War coats are plain, with no emblems. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-## 第 10 批：美國統一的其他人物（68 張，待生 68 張）
+## 第 9 批：美國統一的其他人物（69 張，待生 69 張）
+
+### 喬治三世_usa
+
+存檔：`喬治三世_usa.png`
+
+```
+Sturdy man of about 37, full pink fair face, prominent pale blue eyes, thick lips, light brown hair powdered and tied back, clean-shaven, earnest look. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing scarlet and dark blue court coat with gold trim and a plain blue sash. Background: palace room with tall windows. North America between 1775 and 1890: period-accurate clothing that matches the person and decade described; Civil War coats are plain, with no emblems. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
 
 ### 格林
 
@@ -3284,4 +2986,310 @@ Man of about 49, fair oval face, large pale blue eyes, thinning brown hair, thic
 
 ```
 Very large man of about 36, brown skin, broad strong Polynesian face, dark eyes, wavy black hair, moustache and side whiskers. The person is Native Hawaiian: natural Native Hawaiian facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing dark formal suit with a plain sash. Background: palm-lined harbour. North America between 1775 and 1890: period-accurate clothing that matches the person and decade described; Civil War coats are plain, with no emblems. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+## 第 10 批：台灣與民國遊戲的西洋人物（歐美四款做完再做）（38 張，待生 38 張）
+
+### 通用_西洋軍官
+
+存檔：`通用_西洋軍官.png`
+
+```
+Anonymous 17th-century Dutch or Spanish officer, about 40, fair weathered skin, brown shoulder-length hair, pointed beard. The person is Dutch: draw clearly Dutch facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing steel breastplate over a buff leather coat, broad hat with a feather. Background: coastal brick fort. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_西洋文官
+
+存檔：`通用_西洋文官.png`
+
+```
+Anonymous 17th-century Dutch merchant or missionary, about 50, thin pale face, blue eyes, grey hair. The person is Dutch: draw clearly Dutch facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain black coat with a flat white collar. Background: wooden desk with maps and a globe. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_十九世紀西洋外交官
+
+存檔：`通用_十九世紀西洋外交官.png`
+
+```
+Anonymous diplomat of about 50, pale skin, grey side whiskers, light eyes. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing black 1860s frock coat. Background: writing desk with a ship's lamp. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_十九世紀西洋軍官
+
+存檔：`通用_十九世紀西洋軍官.png`
+
+```
+Anonymous officer of about 40, fair skin, brown moustache and small chin beard, hazel eyes. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain dark blue 1860s military tunic. Background: coastal camp. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 揆一
+
+存檔：`揆一.png`
+
+```
+Worried governor in his mid 40s, long pale face, light brown shoulder-length hair, thin moustache and small chin tuft. The person is Swedish: draw clearly Swedish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing black 17th-century Dutch coat with a broad white lace collar and wide black hat. Background: brick walls of a Dutch fort in Taiwan. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 孤拔
+
+存檔：`孤拔.png`
+
+```
+Lean severe admiral in his mid 50s, balding, long grey side whiskers, clean chin. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark French navy double-breasted coat with gold braid, 1880s. Background: ironclad ships in rain off Keelung. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 馬偕
+
+存檔：`馬偕.png`
+
+```
+Intense missionary of about 40, fair skin, very long black beard, high forehead, bright eyes. The person is Canadian: draw clearly Canadian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain black Victorian clergy coat. Background: red-brick school by a subtropical river. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 韋特
+
+存檔：`韋特.png`
+
+```
+Blunt commander of about 45, ruddy skin, reddish hair, full short beard. The person is Dutch: draw clearly Dutch facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing 17th-century buff leather coat, orange sash, wide hat. Background: half-built sand-dune fort. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 普特曼斯
+
+存檔：`普特曼斯.png`
+
+```
+Composed governor of about 36, fair oval face, wavy dark blond shoulder-length hair, small moustache and chin tuft. The person is Dutch: draw clearly Dutch facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing 1630s black doublet with a wide white lace collar. Background: harbour with Dutch sailing ships. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 奴易茲
+
+存檔：`奴易茲.png`
+
+```
+Haughty governor of about 30, thin pale face, raised brows, curly brown hair, upturned thin moustache. The person is Dutch: draw clearly Dutch facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing 1620s dark red doublet with a stiff white ruff collar. Background: council room with a map. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 甘治士
+
+存檔：`甘治士.png`
+
+```
+Kind missionary of about 32, soft face, light brown hair, short full beard, blue eyes. The person is German-Dutch: draw clearly German-Dutch facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain black 17th-century preacher's gown with small white collar. Background: village with bamboo houses. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 拉摩提斯
+
+存檔：`拉摩提斯.png`
+
+```
+Weather-beaten captain of about 40, square jaw, sandy hair and stubble, scar on one cheek. The person is Dutch: draw clearly Dutch facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing 1640s steel breastplate over a buff coat, plain broad hat. Background: ships off a green northern headland. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 瓦德斯
+
+存檔：`瓦德斯.png`
+
+```
+Dark-eyed commander of about 45, olive skin, black hair greying at the temples, pointed black beard. The person is Spanish: draw clearly Spanish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing 1620s Spanish steel morion helmet, breastplate and small white ruff. Background: stone fort on an island bay. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 波提里奧
+
+存檔：`波提里奧.png`
+
+```
+Tired governor of about 50, olive skin, deep lines, short grey hair, grey pointed beard. The person is Portuguese-Spanish: draw clearly Portuguese-Spanish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing 1640s black Spanish doublet with a flat white collar and breastplate. Background: rainy fort wall. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 艾斯奇維
+
+存檔：`艾斯奇維.png`
+
+```
+Gentle priest of about 38, thin olive face, shaved tonsure with dark hair ring, short dark beard. The person is Spanish: draw clearly Spanish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing white Dominican habit with a black cloak. Background: small wooden chapel among green hills. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 李士卑斯
+
+存檔：`李士卑斯.png`
+
+```
+Energetic rear admiral of about 46, long face, brown side whiskers and moustache, grey eyes. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue 1880s French navy coat with gold braid and a peaked cap. Background: warships at a river mouth. Taiwan between 1624 and 1895: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 額爾金
+
+存檔：`額爾金.png`
+
+```
+Stout man of about 47, round full face, pale skin, white hair at the sides, bald crown, thoughtful blue eyes. The person is British Scottish: draw clearly British Scottish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark mid-Victorian frock coat with a high collar and a sash. Background: steamship cabin. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 包令
+
+存檔：`包令.png`
+
+```
+Thin man of about 64, long narrow face, high bald forehead, white hair, spectacles, clean-shaven. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing black 1850s tailcoat and white cravat. Background: colonial veranda above a harbour. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 巴夏禮
+
+存檔：`巴夏禮.png`
+
+```
+Slim man of about 30, fair reddish hair and long side whiskers, piercing blue eyes, stubborn mouth. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark consular frock coat. Background: river waterfront with warehouses. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 格蘭特
+
+存檔：`格蘭特.png`
+
+```
+Tall lean man of about 52, weathered face, grey side whiskers, light eyes. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing scarlet 1860 British general's coat with a white-covered cap. Background: plain with army tents. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 何伯
+
+存檔：`何伯.png`
+
+```
+Vigorous man of about 52, square pale face, grey side whiskers, clean-shaven chin. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue mid-Victorian naval coat with gold epaulettes. Background: gunboat deck. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 葛羅
+
+存檔：`葛羅.png`
+
+```
+Refined man of about 65, long face, grey hair, soft brown eyes, clean-shaven. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing black diplomatic coat with gold embroidery. Background: elegant ship saloon. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 蒙托邦
+
+存檔：`蒙托邦.png`
+
+```
+Sturdy man of about 64, olive skin, white moustache and short pointed beard, dark eyes. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue French Second Empire general's tunic, red kepi with gold braid. Background: stone bridge over a canal. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 戈登
+
+存檔：`戈登.png`
+
+```
+Slight man of about 30, curly light brown hair, small moustache, striking pale blue eyes. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain dark blue frock coat, short cane in hand. Background: canal city walls. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 華爾
+
+存檔：`華爾.png`
+
+```
+Wiry man of about 30, long dark hair, dark moustache and small beard, bold dark eyes. The person is American: draw clearly American facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain dark blue frock coat with no insignia. Background: walled town at dawn. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 赫德
+
+存檔：`赫德.png`
+
+```
+Neat man of about 60, balding, full grey beard, mild blue eyes. The person is British Irish: draw clearly British Irish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark Victorian suit with wing collar. Background: office with ledgers. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 西摩爾
+
+存檔：`西摩爾.png`
+
+```
+Erect man of about 60, weathered pink face, short white full beard, pale eyes. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue late-Victorian admiral's coat. Background: railway line across a flat plain. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 竇納樂
+
+存檔：`竇納樂.png`
+
+```
+Tall thin man of about 48, long face, sandy moustache with waxed ends, light eyes. The person is British Scottish: draw clearly British Scottish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing pale linen suit. Background: walled diplomatic compound with sandbags. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 畢盛
+
+存檔：`畢盛.png`
+
+```
+Heavy man of about 43, round face, dark hair, thick dark moustache, brown eyes. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing black frock coat. Background: diplomatic compound garden. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 阿列克謝耶夫_minguo
+
+存檔：`阿列克謝耶夫_minguo.png`
+
+```
+Heavyset man of about 57, broad Slavic face, full greying beard, pale eyes. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark imperial Russian admiral's coat with gold epaulettes. Background: hill-ringed naval harbour. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 利涅維奇
+
+存檔：`利涅維奇.png`
+
+```
+Rugged man of about 62, broad face, grey beard, narrow blue eyes. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing white Russian summer tunic and white peaked cap. Background: city wall gate. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 沙飛
+
+存檔：`沙飛.png`
+
+```
+Solid man of about 58, tanned face, white moustache, blue eyes. The person is American: draw clearly American facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki 1900 American general's tunic and campaign hat. Background: tall city wall. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 康格
+
+存檔：`康格.png`
+
+```
+Serious man of about 57, square face, full grey beard, grey eyes. The person is American: draw clearly American facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark 1900 business suit. Background: legation room. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 瓦德西
+
+存檔：`瓦德西.png`
+
+```
+Upright man of about 68, long pink face, white moustache, cold blue eyes. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing field-grey 1900 German field marshal's coat with a wide-brimmed straw-coloured field hat. Background: palace courtyard. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 葉世克
+
+存檔：`葉世克.png`
+
+```
+Tall man of about 49, blond greying hair, blond moustache, blue eyes. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue German naval governor's coat. Background: new harbour town with red roofs. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 薩爾瓦葛
+
+存檔：`薩爾瓦葛.png`
+
+```
+Elegant man of about 45, olive skin, dark hair, pointed dark beard, brown eyes. The person is Italian: draw clearly Italian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark diplomatic frock coat. Background: warship deck. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 加里奧尼
+
+存檔：`加里奧尼.png`
+
+```
+Trim man of about 45, olive skin, black upturned moustache, dark eyes. The person is Italian: draw clearly Italian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue 1900 Italian officer's tunic and a hat with dark feathers. Background: dusty road. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 特拉普
+
+存檔：`特拉普.png`
+
+```
+Slim man of about 44, brown hair, brushed-up brown moustache, hazel eyes. The person is Austrian: draw clearly Austrian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue Austro-Hungarian naval coat. Background: cruiser bridge. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
