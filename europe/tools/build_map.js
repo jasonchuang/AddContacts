@@ -103,7 +103,10 @@ console.log('陸塊', land.length, '湖', lakes.length, '點', land.reduce((a, r
   const q = ([l, b]) => [x(l), (B1 - b) / (B1 - B0) * 720];
   const isle = [], inner = [];
   for (const f of geo.features) for (const poly of f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates) for (const shift of [0, 360]) poly.forEach((ring, i) => {
-    let r = clip(ring.map(([l, b]) => q([l + shift, b])));
+    // 跨 180 度經線的島（例：斐濟）經度會從 180 跳到 -180，先接成連續的
+    let last = null;
+    const line = ring.map(([l, b]) => { if (last !== null) l += Math.round((last - l) / 360) * 360; last = l; return [l, b]; });
+    let r = clip(line.map(([l, b]) => q([l + shift, b])));
     if (r.length < 4 || area(r) < 3) return;
     const half = Math.floor(r.length / 2);
     r = simplify(r.slice(0, half + 1), 1).slice(0, -1).concat(simplify(r.slice(half).concat([r[0]]), 1).slice(0, -1));

@@ -9,7 +9,7 @@
   const genericKind = (g) => (rulerLike(g) ? '君主' : civil(g.name) ? '文官' : '武將');
   function art(g, mode) {
     const F = TK.PORTRAIT_FILES || {}, pick = (k) => (mode === 'head' && F[k + '_head']) || F[k] || null;
-    return pick(g.name) || pick((TK.THEME.generic || '_通用近代') + genericKind(g));
+    return pick(g.name) || pick((TK.THEME.generic || '_通用近代') + genericKind(g)) || pick('_通用近代' + genericKind(g)); // 本款通用圖還沒到位時先用近代的
   }
   TK.Portrait = { art, genericKind, traits, classLabel };
 })(globalThis.TK = globalThis.TK || {});

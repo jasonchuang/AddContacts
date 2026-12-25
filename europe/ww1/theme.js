@@ -23,7 +23,7 @@
     },
     epilogue: '這場戰爭奪走了一千多萬名軍人的性命，平民的死難同樣難以計數。人們稱它為「結束一切戰爭的戰爭」。',
     // 場景：沒有專屬照片時借用的背景；tense：播放緊張音樂的場景
-    scenes: { trench: 'field_plain', verdun: 'field_plain', somme: 'field_plain', storm: 'field_plain', marne: 'field_river', eastfront: 'field_snow', christmas: 'field_snow', alps: 'field_mountain', naval: 'coast', uboat: 'coast', tank: 'field_plain', air: 'field_plain' },
+    scenes: { trench: 'field_plain', verdun: 'field_plain', somme: 'field_plain', storm: 'field_plain', marne: 'field_river', eastfront: 'field_snow', christmas: 'field_snow', alps: 'field_mountain', naval: 'sea', uboat: 'sea', tank: 'field_plain', air: 'field_plain' },
     tense: ['trench', 'verdun', 'somme', 'storm', 'eastfront', 'uboat', 'naval', 'tank', 'revolution', 'alps'],
     rules: {
       // 海上封鎖：英國還在作戰時，同盟國的收入逐年下降；無限制潛艇戰則壓低英國收入

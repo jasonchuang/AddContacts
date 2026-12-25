@@ -24,7 +24,7 @@ for (const game of games) {
     for (const n of Object.keys(TK.PEOPLE.STATS)) { assert(TK.BIOS[n] && TK.BIOS[n].bio.length > 15 && TK.PEOPLE.title[n], `${n} 缺小傳或頭銜`); assert(TK.SCENARIOS.some((sc) => sc.generals.some((g) => g.name === n)), `${n} 沒有在任何劇本登場`); }
   });
   test('事件：說話者、人物、勢力、城市都存在，效果都能執行', () => {
-    const names = TK.PEOPLE.STATS, fids = new Set(TK.SCENARIOS.flatMap((s) => s.factions.map((f) => f.id))), city = new Set(TK.WORLD.cities.map((c) => c.id));
+    const names = TK.PEOPLE.STATS, fids = new Set(TK.SCENARIOS.flatMap((s) => s.factions.map((f) => f.id))), city = new Set(Object.values(TK.MAPS).flatMap((m) => m.cities.map((c) => c.id)));
     for (const sc of TK.SCENARIOS) for (const ev of sc.events) {
       const sets = [ev].concat(ev.choices || []);
       for (const x of sets) for (const [who] of x.lines) assert(!who || names[who], `${ev.id} 說話者 ${who}`);
@@ -58,7 +58,7 @@ for (const game of games) {
   test('戰壕：越深守方越強，砲兵可以抵消，陷落後歸零', () => {
     const [s, c, t] = anyFront(), art = { inf: 0.4, tank: 0, art: 0.6, air: 0, navy: 0, cav: 0 }, inf = { inf: 1, tank: 0, art: 0, air: 0, navy: 0, cav: 0 };
     t.trench = 3;
-    if (W.trenchDef) { assert(E.trenchMult(t, inf) > 1.3); assert(E.trenchMult(t, art) < E.trenchMult(t, inf)); }
+    if (W.trenchDef) { assert(E.trenchMult(t, inf) > 1 + W.trenchDef * 2); assert(E.trenchMult(t, art) < E.trenchMult(t, inf)); }
     c.troops = 200000; c.mix = null; c.train = 100; c.food = 1e5; t.troops = 2000; t.mix = null; E.mixOf(c); E.mixOf(t);
     const g = E.officers(s, c.id)[0], owner = c.owner;
     const r = E.exec(s, owner, { type: 'attack', city: c.id, general: g.id, target: t.id, units: { inf: Math.min(c.mix.inf, 60000), art: Math.min(c.mix.art, 20000) } });
@@ -127,6 +127,72 @@ for (const game of games) {
       TK.Events.run(s); assert(s.choices.includes('uboat')); TK.Events.choose(s, 'uboat', 1);
       s.month = 4; TK.Events.run(s); assert(!s.flags.usa);
       const t = start('germany', '1916'); t.year = 1917; t.month = 2; TK.Events.run(t); TK.Events.choose(t, 'uboat', 0); t.month = 4; TK.Events.run(t); assert(t.flags.usa); assert.strictEqual(t.generals['潘興'].status, 'active');
+    });
+  }
+  if (TK.MAPS.pacific && TK.scenarioById('midway')) {
+    const isle = (k) => TK.MAPS.pacific.cities.find((c) => c.id === k);
+    test('太平洋：地圖、海路與歐洲分開，城市點落在畫面內且不重疊', () => {
+      const cs = TK.MAPS.pacific.cities, s = start('japan', 'midway'), eu = TK.SCENARIOS.find((x) => !x.map);
+      for (const a of cs) { assert(a.x > 0 && a.y > 0, a.id); for (const b of cs) assert(a === b || Math.hypot(a.x - b.x, a.y - b.y) > 40, `${a.id} 與 ${b.id} 太近`); }
+      assert.strictEqual(s.map, 'pacific'); assert(!s.cities['倫敦'] && s.cities['中途島']); assert(isle('中途島').isle);
+      assert(E.isSea(s, '珍珠港', '中途島') || E.isSea(s, '中途島', '珍珠港')); assert(E.neighbors(s, '東京').includes('吳'));
+      if (eu) { const t = start(null, eu.id); assert(!t.cities['中途島'], '歐洲劇本不該有太平洋的島'); }
+      for (const ev of TK.SCENARIOS.filter((x) => !x.map).flatMap((x) => x.events)) assert(!ev.id.startsWith('pac_'), `${ev.id} 不該在歐洲發生`);
+    });
+    test('太平洋：海軍與飛機在島嶼較強，坦克較弱', () => {
+      const s = start('usa', 'midway'), i = s.cities['中途島'], land = Object.assign({}, i, { isle: false });
+      for (const k of ['navy', 'air']) assert(E.unitWeight(k, s, i) > E.unitWeight(k, s, land), k);
+      assert(E.unitWeight('tank', s, i) < E.unitWeight('tank', s, land));
+    });
+    test('太平洋：油源與潛艇壓低日本收入，美國逐年增產並有援軍', () => {
+      const s = start('japan', 'midway'); assert.strictEqual(E.incomeMult(s, 'japan'), 1); assert.strictEqual(E.incomeMult(s, 'usa'), 1);
+      s.cities['峇里巴板'].owner = 'australia'; const oil = E.incomeMult(s, 'japan'); assert(oil < 1);
+      s.year = 1944; assert(E.incomeMult(s, 'japan') < oil); assert(E.incomeMult(s, 'usa') > 1.1);
+      const n = s.cities['珍珠港'].troops; E.warTick(s); assert(s.cities['珍珠港'].troops > n); assert(E.rulesOf(s).status(s).length >= 2);
+    });
+    test('太平洋：防衛圈或據點全部失守才會停戰，只丟一座不算', () => {
+      const fall = (fid, foe, ids) => { const s = start(fid, 'midway'); for (const c of ids) { s.cities[c].owner = foe; } for (let i = 0; i <= W.capitulate; i++) E.warTick(s); return s; };
+      assert(!fall('japan', 'usa', ['塞班']).factions.japan.out); assert(!fall('usa', 'japan', ['中途島', '珍珠港']).factions.usa.out);
+      const a = fall('japan', 'usa', ['塞班', '硫磺島', '沖繩']); assert(a.factions.japan.out || !a.factions.japan.alive); E.checkEnd(a); assert.strictEqual(a.over.result, 'lose');
+      const b = fall('japan', 'usa', []); for (const c of ['珍珠港', '中途島', '荷蘭港', '努美亞']) b.cities[c].owner = 'japan'; for (let i = 0; i <= W.capitulate; i++) E.warTick(b); E.checkEnd(b); assert.strictEqual(b.over.result, 'win');
+    });
+    test('太平洋：破譯密碼與換彈抉擇各有不同後果', () => {
+      const s = start('usa', 'midway'), n = s.cities['中途島'].troops; TK.Events.run(s); assert(s.choices.includes('pac_af')); TK.Events.choose(s, 'pac_af', 0); assert(s.cities['中途島'].troops > n && s.flags.ambush);
+      const play = (i) => { const j = start('japan', 'midway'); TK.Events.run(j); for (const id of j.choices.slice()) TK.Events.choose(j, id, 0); j.month = 6; TK.Events.run(j); assert(j.choices.includes('pac_nagumo'), '沒有換彈抉擇'); const k = j.cities['吳'].troops; TK.Events.choose(j, 'pac_nagumo', i); return [j, j.cities['吳'].troops / k]; };
+      const [a, ra] = play(0), [b, rb] = play(2); assert(ra < 0.7 && rb > 0.85); assert(a.flags.midway_lost && !b.flags.midway_lost);
+      a.month = 7; TK.Events.run(a); assert.strictEqual(a.generals['山口多聞'].status, 'dead'); assert.strictEqual(b.generals['山口多聞'].status, 'active');
+    });
+  }
+  if (game === 'napoleon') {
+    test('拿破崙：大陸封鎖依控制的港口壓低英國收入，盟國領英國補助金', () => {
+      const s = start('france'); assert.strictEqual(E.incomeMult(s, 'britain'), 1); s.flags.blockade = true;
+      const a = E.incomeMult(s, 'britain'); assert(a < 1); s.cities['但澤'].owner = 'france'; s.cities['里斯本'].owner = 'france'; assert(E.incomeMult(s, 'britain') < a);
+      const g = s.cities['維也納'].gold; TK.THEME.rules.tick(s); assert.strictEqual(s.cities['維也納'].gold, g + W.subsidy);
+    });
+    test('拿破崙：英國登陸需要的艦隊較少，特拉法加後法國更難渡海', () => {
+      const s = start('france'), before = E.seaNeed(s, 'france'); assert(E.seaNeed(s, 'britain') < before);
+      s.year = 1805; s.month = 10; TK.Events.run(s); assert(s.choices.includes('trafalgar')); TK.Events.choose(s, 'trafalgar', 0);
+      assert.strictEqual(s.generals['納爾遜'].status, 'dead'); assert(E.seaNeed(s, 'france') > before);
+    });
+    test('拿破崙：外國軍隊深入俄國，冬天折損遠多於夏天，俄軍不受影響', () => {
+      // 補給充足、四周沒有敵人，只剩嚴寒與補給線的損失
+      const lost = (month, owner) => {
+        const s = start('france', '1812', 'free'), c = s.cities['斯摩棱斯克']; s.month = month;
+        for (const x of Object.values(s.cities)) if (x.owner === 'russia' || x.id === c.id) Object.assign(x, { owner, order: 100, food: 1e6, gold: 1e6 });
+        Object.assign(c, { troops: 100000, mix: null }); E.mixOf(c); E.endTurn(s);
+        return 100000 - s.cities['斯摩棱斯克'].troops;
+      };
+      const near = (n, k) => Math.abs(n - 100000 * k) < 1500, w = lost(12, 'france'), m = lost(6, 'france'), r = lost(12, 'russia');
+      assert(near(w, W.coldLoss), `冬 ${w}`); assert(near(m, W.supplyLoss), `夏 ${m}`); assert(r <= 0, `俄 ${r}`); assert(w > m * 2);
+    });
+    test('拿破崙：騎兵衝鋒撞上方陣會失敗；沒有戰壕', () => {
+      const [s, c, t] = anyFront(); s.month = 6; t.troops = 30000; t.mix = Object.assign(E.scaleMix({ inf: 1 }, 30000)); c.troops = 60000; c.mix = E.scaleMix({ inf: 0.6, cav: 0.4 }, 60000); c.food = 1e5;
+      const r = E.exec(s, c.owner, { type: 'attack', city: c.id, general: E.officers(s, c.id)[0].id, target: t.id, units: { inf: 24000, cav: 16000 } }); assert(r.ok, r.msg);
+      assert(r.battle.frames.some((f) => f.kind === 'charge-fail')); for (let i = 0; i < 4; i++) E.endTurn(s); assert(Object.values(s.cities).every((x) => !x.trench));
+    });
+    test('拿破崙：1813 年普魯士轉入同盟；接受調停則奧地利維持中立', () => {
+      const s = start('france', '1812'); s.events_done.tauroggen = 1; s.year = 1813; s.month = 3; const A0 = s.start.A; TK.Events.run(s); assert.strictEqual(s.factions.prussia.side, 'A'); assert(s.start.A > A0);
+      s.month = 6; TK.Events.run(s); assert(s.choices.includes('dresden_meeting')); TK.Events.choose(s, 'dresden_meeting', 0); s.month = 8; TK.Events.run(s); assert(!s.factions.austria.side);
     });
   }
 }

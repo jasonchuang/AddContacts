@@ -40,7 +40,7 @@
       for (const c of (o || {}).core || []) if (!by[c]) bad(`找不到核心城市 ${c}`);
       return Object.assign({ id, name, side: side || null, dormant: side ? undefined : true, ruler, color: TK.COLORS[id], strategist: (d.strategists || {})[id] || null, core: [] }, o);
     });
-    return { id: d.id, map: d.map, epilogue: d.epilogue, title: d.title, year: d.year, month: d.month, tag: d.tag, desc: d.desc, sides: d.sides, limit: d.limit, flags: d.flags || {}, plan: d.plan || [], factions, cities, generals, roads: W.roads, sea: W.sea,
+    return { id: d.id, map: d.map, epilogue: d.epilogue, title: d.title, year: d.year, month: d.month, tag: d.tag, desc: d.desc, sides: d.sides, limit: d.limit, flags: d.flags || {}, plan: d.plan || [], guard: d.guard || {}, factions, cities, generals, roads: W.roads, sea: W.sea,
       events: (d.events || TK.EVENT_LIB || []).filter((e) => !e.cond.from || e.cond.from[0] * 12 + e.cond.from[1] >= d.year * 12 + d.month) };
   }
   TK.SCENARIOS = TK.DEFS.map(build);

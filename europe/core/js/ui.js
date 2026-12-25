@@ -449,6 +449,10 @@
   // ---------- 標題 ----------
   function showTitle() {
     closeAll();
+    // 上一局沒看完的對白不要帶到下一局
+    msgQ.length = 0;
+    if (currentMsg) { currentMsg.wait = false; if (typing) currentMsg.skip(); }
+    if (waitResolve) waitResolve();
     S = null;
     TK.SCENARIO = TK.SCENARIOS ? TK.SCENARIOS[0] : TK.SCENARIO;
     if (TK.Music) { TK.Music.play('title'); TK.Music.prefetch(['domestic', 'battle']); }

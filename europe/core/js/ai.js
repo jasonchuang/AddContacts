@@ -13,7 +13,9 @@
     let t = 0;
     for (const n of E().neighbors(s, city.id)) {
       const c = s.cities[n];
-      if (E().enemies(s, c.owner, city.owner)) t = Math.max(t, c.troops);
+      if (!E().enemies(s, c.owner, city.owner)) continue;
+      // war.seaThreat 開啟時：隔海的敵軍只算海軍載得過來的人數
+      t = Math.max(t, TK.TUNING.war.seaThreat && E().isSea(s, n, city.id) ? Math.min(c.troops, E().mixOf(c).navy / E().seaNeed(s, c.owner)) : c.troops);
     }
     return t;
   }
@@ -39,6 +41,8 @@
     for (const [y, m, f, list] of (sc && sc.plan) || []) if (f === fid && y * 12 + m <= now) for (const c of list.split(/\s+/)) set.add(c);
     return set;
   }
+  // 要地守軍（劇本 guard：{ 城: 兵力 }）：電腦出征或調兵時至少留下這些人；沒寫就是 0
+  const guardOf = (s, city) => { const sc = TK.scenarioById(s.scenario); return (sc && sc.guard && sc.guard[city.id]) || 0; };
   const seaOk = (s, city, id, via) => !E().isSea(s, via, id) || E().mixOf(city).navy >= city.troops * E().seaNeed(s, city.owner) * 1.2;
 
   // 作戰計畫：選出最有希望攻下的目標，指定一座相鄰的我方城作為集結地，其他鄰近我方城把兵送過去
@@ -73,7 +77,7 @@
       const all = Eng.officers(s, c.id);
       if (!movers.length || all.length < 2) continue;
       // 自己若也面臨威脅，只送出超出威脅一半的兵力
-      const keep = Math.max(3000, threatTo(s, c) * 0.35);
+      const keep = Math.max(3000, threatTo(s, c) * 0.35, guardOf(s, c));
       const send = Math.floor(c.troops - keep);
       if (send < 2000) continue;
       Eng.exec(s, fid, { type: 'move', city: c.id, general: movers[0].id, dest: staging.id, troops: send, food: Math.floor(c.food * 0.3) });
@@ -159,6 +163,9 @@
       }
     }
 
+    // 裝甲突破：剛打下的城若還有能行動的將領，當月繼續前進（war.exploit 開啟時）
+    if (TK.TUNING.war.exploit) for (const city of Eng.citiesOf(s, fid)) if (!cities.includes(city)) tryAttack(s, fid, city, null);
+
     // 依作戰計畫集結兵力
     concentrate(s, fid, p);
 
@@ -176,12 +183,13 @@
       const movers = idle(s, city.id, fid).sort((a, b) => b.lead - a.lead);
       const all = Eng.officers(s, city.id);
       // 後方安全的城可以不留武將；兵太少就不必送
-      if (!movers.length || city.troops < 3000) continue;
+      const spare = city.troops - guardOf(s, city);
+      if (!movers.length || city.troops < 3000 || spare < 1000) continue;
       const carrier = movers[0];
       const extra = all.length >= 4 && movers.length >= 2 ? [movers[1].id] : [];
       Eng.exec(s, fid, {
         type: 'move', city: city.id, general: carrier.id, dest: dest.id, generals: extra,
-        troops: Math.floor(city.troops * (all.length < 2 ? 0.9 : 0.7)), gold: Math.floor(city.gold * 0.3), food: Math.floor(city.food * 0.3),
+        troops: Math.min(spare, Math.floor(city.troops * (all.length < 2 ? 0.9 : 0.7))), gold: Math.floor(city.gold * 0.3), food: Math.floor(city.food * 0.3),
       });
     }
   }
@@ -244,7 +252,8 @@
     if (!targets.length) return;
 
     const army = avail.slice(0, Math.min(3, all.length > 1 ? Math.min(avail.length, all.length - 1) : 1));
-    const troops = Math.floor(city.troops * (focus ? 0.85 : 0.75));
+    const troops = Math.min(Math.floor(city.troops * (focus ? 0.85 : 0.75)), city.troops - guardOf(s, city));
+    if (troops < 1000) return;
     const lead = army[0].lead, war = Math.max.apply(null, army.map((g) => g.war));
     const myPow = troops * (0.6 * lead + 0.4 * war) / 100 * (0.7 + city.train / 100 * 0.6) * Eng.powerMult(s, fid);
     const goals = goalsOf(s, fid);

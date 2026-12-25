@@ -1,0 +1,59 @@
+{
+ "_comment": "暫用圖，見 README.md",
+ "inf": {
+  "height": 48,
+  "facing": "right",
+  "poses": {
+   "idle": "inf_idle.png",
+   "attack": "inf_attack.png",
+   "fall": "inf_fall.png"
+  },
+  "masks": {
+   "idle": "inf_idle_mask.png",
+   "attack": "inf_attack_mask.png",
+   "fall": "inf_fall_mask.png"
+  }
+ },
+ "guard": {
+  "height": 53,
+  "facing": "right",
+  "poses": {
+   "idle": "guard_idle.png",
+   "attack": "guard_attack.png",
+   "fall": "guard_fall.png"
+  },
+  "masks": {
+   "idle": "guard_idle_mask.png",
+   "attack": "guard_attack_mask.png",
+   "fall": "guard_fall_mask.png"
+  }
+ },
+ "cav": {
+  "height": 60,
+  "facing": "right",
+  "poses": {
+   "idle": "cav_idle.png",
+   "attack": "cav_attack.png",
+   "fall": "cav_fall.png"
+  },
+  "masks": {
+   "idle": "cav_idle_mask.png",
+   "attack": "cav_attack_mask.png",
+   "fall": "cav_fall_mask.png"
+  }
+ },
+ "art": {
+  "height": 46,
+  "facing": "right",
+  "poses": {
+   "idle": "art_idle.png",
+   "attack": "art_attack.png",
+   "fall": "art_fall.png"
+  },
+  "masks": {
+   "idle": "art_idle_mask.png",
+   "attack": "art_attack_mask.png",
+   "fall": "art_fall_mask.png"
+  }
+ }
+}

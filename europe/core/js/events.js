@@ -60,16 +60,33 @@
         if (x.owner !== e.from) continue;
         const back = Eng.citiesOf(s, e.from).find((y) => !e.cities.includes(y.id));
         for (const g of Eng.officers(s, id)) g.city = back ? back.id : g.city;
-        Object.assign(x, { owner: e.faction, troops: e.garrison || 8000, mix: null, trench: 0 });
+        Object.assign(x, { owner: e.faction, troops: e.garrison || 8000, mix: null, trench: 0, locked: false });
         Eng.mixOf(x);
-      } break;
+      }
+        if (s.factions[e.from] && s.factions[e.from].alive && !Eng.citiesOf(s, e.from).length) Eng.leaveWar(s, e.from, e.why);
+        break;
+      // 海上撤退：城裡的部隊依兵種比例撤到第一座還在手上的城（to），將領全部同行；留下後衛（garrison），城交給盟友（give）接防
+      case 'evacuate': {
+        const to = (e.to || []).map((id) => s.cities[id]).find((x) => x.owner === e.faction);
+        if (!c || c.owner !== e.faction || !to) break;
+        const u = Eng.emptyUnits(), mix = Eng.mixOf(c);
+        for (const k of Eng.UNIT_KEYS) u[k] = Math.floor(mix[k] * (e.keep[k] || 0));
+        Eng.addUnits(to, u, c.train);
+        for (const g of Eng.officers(s, c.id)) g.city = to.id;
+        Object.assign(c, { owner: fighting(s, e.give) ? e.give : c.owner, troops: e.garrison || 5000, mix: null, governor: null });
+        c.mix = Eng.scaleMix({ inf: 0.85, art: 0.15 }, c.troops);
+        s.flags.evacuated = (s.flags.evacuated || 0) + Eng.unitsTotal(u);
+        break;
+      }
+      // 改變核心城市（例：政府遷往海外繼續作戰）
+      case 'core': { const f = s.factions[e.faction]; f.core = e.cities.slice(); f.lost = 0; break; }
       // 人物登場：加入勢力
       case 'arrive': {
         const g = s.generals[e.general], to = c && c.owner === e.faction ? c : capital(s, e.faction);
         if (g && to && g.status === 'waiting') Object.assign(g, { status: 'active', hidden: false, faction: e.faction, city: to.id, acted: false });
         break;
       }
-      case 'die': { const g = s.generals[e.general]; if (g && !g.ruler && g.status !== 'dead') { Object.assign(g, { status: 'dead', city: null }); s.reserve = s.reserve.filter((r) => r.name !== g.name); } break; }
+      case 'die': { const g = s.generals[e.general]; if (g && !g.ruler && g.status !== 'dead') { Object.assign(g, { status: e.status || 'dead', city: null }); s.reserve = s.reserve.filter((r) => r.name !== g.name); } break; }
       case 'strategist': { const g = s.generals[e.general]; if (g && g.faction === e.faction && !g.ruler && e.faction !== s.player) s.factions[e.faction].strategist = g.id; break; }
       case 'settle': if (s.player && !s.over) Eng.settle(s, 'limit'); else if (!s.player) s.over = { result: 'limit' }; break;
       default: throw new Error(`未知的事件效果 ${e.do}`);

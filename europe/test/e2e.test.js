@@ -68,9 +68,9 @@ for (const mobile of [false, true]) {
     const p = await open(b, base, mobile); await newGame(p, { nation: main.name, mode: '自由模式' });
     const s0 = await state(p), cap = Object.values(s0.generals).filter((g) => g.faction === main.id && g.status === 'active').reduce((m, g) => ((m[g.city] = (m[g.city] || 0) + 1), m), {}), id = Object.keys(cap).sort((a, c) => cap[c] - cap[a])[0];
     await pickCity(p, id);
-    await cmd(p, '工業'); await row(p); assert((await state(p)).cities[id].commerce > s0.cities[id].commerce, '工業沒有上升');
+    await cmd(p, await p.evaluate(() => TK.Engine.DEV.commerce.label)); await row(p); assert((await state(p)).cities[id].commerce > s0.cities[id].commerce, '工商業沒有上升');
     await cmd(p, '任命'); await p.click('#layer li:has-text("總督")'); await row(p); assert((await state(p)).cities[id].governor, '總督沒有任命');
-    await cmd(p, '徵兵'); await row(p); await p.click('#layer li:has-text("步兵") >> nth=0'); if (mobile) await p.click('#layer .btns >> text=決定'); else await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+    await cmd(p, '徵兵'); await row(p); await p.click('#layer li:has-text("步兵") >> nth=0'); await p.click('#layer .btns >> text=決定'); await p.waitForTimeout(200);
     assert((await state(p)).cities[id].troops > s0.cities[id].troops, '兵力沒有增加');
     await cmd(p, '情報'); await p.click('#layer li:has-text("各國一覽")'); await p.waitForTimeout(150); await shot(p, who + '-各國');
     return p;
@@ -106,7 +106,8 @@ test('結局：主要敵國全部退出就顯示勝利；讀檔可以接續', as
   const after = await state(p); assert(before.year === after.year && before.month === after.month, '自動存檔沒有接上');
   await p.evaluate(() => { const S = TK.UI.state(), E = TK.Engine; for (const f of Object.values(S.factions)) if (f.major && E.enemies(S, f.id, S.player)) E.leaveWar(S, f.id); });
   await p.click('#status .endturn'); await p.waitForTimeout(300);
-  for (let i = 0; i < 60 && !(await p.$('.over-text')); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(150); }
+  // 只在戰鬥或演出開著時按 Esc，免得把剛跳出的勝利視窗也關掉
+  for (let i = 0; i < 150 && !(await p.$('.over-text')); i++) { if (await p.$('.battle, .scene')) await p.keyboard.press('Escape'); await p.waitForTimeout(150); }
   assert(/勝利/.test(await p.textContent('#layer')), '沒有顯示勝利'); await shot(p, '勝利'); return p;
 });
 

@@ -123,7 +123,26 @@
     </g></svg>`;
   }
 
+  // 風帆戰艦（1800 年代）：木造船身、兩排砲門、三桅橫帆；桅頂旗與船身飾帶為勢力色
+  function sail(color, opts) {
+    opts = opts || {};
+    const flip = opts.flip ? ' transform="translate(48 0) scale(-1 1)"' : '';
+    const mast = (x, t, w) => `<line x1="${x}" y1="${t}" x2="${x}" y2="18" stroke="#4a2e18" stroke-width="1"/><path d="M${x - w} ${t + 5} Q${x + 2} ${t + 6} ${x + w} ${t + 5} L${x + w + 1} 10.6 Q${x + 2} 12 ${x - w - 1} 10.6 Z M${x - w - 1} 11.6 Q${x + 2} 12.8 ${x + w + 1} 11.6 L${x + w + 1.4} 16.6 Q${x + 3} 17.8 ${x - w - 1.4} 16.6 Z" fill="#f1e8d2" stroke="#a89878" stroke-width=".5"/>`;
+    return `<svg viewBox="0 0 48 26" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
+      <path d="M40 17.5 L47.5 12.5" stroke="#4a2e18" stroke-width="1"/><path d="M36 8 L46 13.4 L37 16 Z" fill="#f1e8d2" stroke="#a89878" stroke-width=".5"/>
+      ${mast(12, 2.5, 4)}${mast(22, 0.8, 5)}${mast(32, 1.6, 4.4)}
+      <path d="M4 15.5 L10 17.5 L42 17.5 L40 24 L8 24 Z" fill="#5a3a22" stroke="#2f1d10" stroke-width=".7"/>
+      <path d="M7 19 L41.6 19 L41.2 20.6 L7.4 20.6 Z" fill="${color}"/>
+      ${[11, 15, 19, 23, 27, 31, 35].map((x) => `<rect x="${x}" y="19.2" width="1.5" height="1.2" fill="#241509"/><rect x="${x}" y="21.6" width="1.5" height="1.2" fill="#241509"/>`).join('')}
+      <path d="M22 .8 L28 1.8 L22 3 Z" fill="${color}"/>
+      <path d="M0 24.8 Q6 22.8 12 24.8 T24 24.8 T36 24.8 T48 24.8" fill="none" stroke="#9cc3d8" stroke-width="1"/>
+    </g></svg>`;
+  }
+
   function unit(type, color, opts) {
+    const TH = TK.THEME || {};
+    if (type === 'cav' && TH.units && TH.units.cav) return cavalry(color, opts);
+    if (type === 'navy' && TH.sail) return sail(color, opts);
     if (type === 'tank' || type === 'cav') return tank(color, opts);
     if (type === 'art' || type === 'xbow') return xbowman(color, opts);
     if (type === 'air') return plane(color, opts);
@@ -175,5 +194,5 @@
     return (ICONS[name] || '').replace('<svg ', `<svg class="ico ${cls || ''}" aria-hidden="true" `);
   }
 
-  TK.Icons = { soldier, cavalry, xbowman, tank, plane, ship, unit, flag, icon, shade, ICONS };
+  TK.Icons = { soldier, cavalry, xbowman, tank, plane, ship, sail, unit, flag, icon, shade, ICONS };
 })(globalThis.TK = globalThis.TK || {});

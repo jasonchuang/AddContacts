@@ -279,7 +279,9 @@
   function fractions(u) { const t = unitsTotal(u) || 1, f = {}; for (const k of UNIT_KEYS) f[k] = (u[k] || 0) / t; return f; }
   function mixName(u) { return UNIT_KEYS.filter((k) => u[k] > 0).map((k) => `${UNITS[k].short}${u[k]}`).join('・') || '無兵'; }
   const isWinter = (s) => s.month === 12 || s.month <= 2;
-  function unitWeight(k, s, city) {
+  // 島嶼戰場另有加權（tuning 的 isle）：海軍與飛機較強，坦克施展不開
+  function unitWeight(k, s, city) { return baseWeight(k, s, city) * ((city.isle && T.isle && T.isle[k]) || 1); }
+  function baseWeight(k, s, city) {
     const U = T.units;
     if (k === 'air') return U.airPower * (isWinter(s) ? U.airWinter : 1);
     if (k === 'navy') return city.port ? U.navyPort : U.navyInland;
@@ -618,6 +620,13 @@
     Object.assign(city, { owner, troops: A.troops, mix: aLeft, train: atk.train, trench: 0, order: city.home === owner ? Math.min(100, city.order + 10) : Math.max(10, city.order - 15) });
     if (owner === atk.faction) {
       for (const g of atk.generals) g.city = city.id;
+      // 補給縱隊：從出發城帶上 war.carry 個月的軍糧與軍餉（沒設定就不帶）
+      const home = s.cities[atk.from];
+      if (T.war.carry && home && home.owner === owner) {
+        const f = Math.min(Math.floor(home.food * 0.6), Math.ceil(A.troops / T.economy.foodPer * T.war.carry));
+        const pay = Math.min(Math.floor(home.gold * 0.6), Math.ceil(A.troops / T.economy.upkeepPer * T.war.carry));
+        home.food -= f; city.food += f; home.gold -= pay; city.gold += pay;
+      }
       // 突破：坦克（騎兵）夠多，打下城的部隊當月還能再行動一次
       if (T.war.breakthrough && (fA[SHOCK] || 0) >= T.war.breakthrough) {
         for (const g of atk.generals) g.acted = false;
@@ -755,7 +764,9 @@
     const mine = citiesOf(s, s.player).length, now = { us: sideCities(s, side), them: sideCities(s, foe) };
     const out = Object.values(s.factions).filter((f) => f.side === foe && (f.out || !f.alive)).length; // 已經退出戰爭的敵國
     const score = Math.round(50 + (now.us - s.start[side]) * W.scoreSide + (mine - s.start.mine) * W.scoreMine + out * (W.scoreOut || 0));
-    const rank = kind === 'win' || score >= W.rankA ? '甲等' : score >= W.rankB ? '乙等' : score >= W.rankC ? '丙等' : '丁等';
+    // 評等門檻可以依劇本與陣營另訂（tuning 的 war.ranks：處境較難的一方門檻較低）
+    const R = ((W.ranks || {})[s.scenario] || {})[side] || [W.rankA, W.rankB, W.rankC];
+    const rank = kind === 'win' || score >= R[0] ? '甲等' : score >= R[1] ? '乙等' : score >= R[2] ? '丙等' : '丁等';
     s.over = { result: kind === 'win' ? 'win' : 'end', kind, score, rank, cities: mine, start: s.start.mine, side, us: now.us, them: now.them };
     return s.over;
   }

@@ -8,12 +8,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="一戰壕溝歲月">
   <title>【預覽】一戰 壕溝歲月</title>
-  <link rel="preload" href="fonts/body.woff2?v=6d9392b8" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/kai.woff2?v=1771a741" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/body.woff2?v=0827a4fd" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kai.woff2?v=488b2fca" as="font" type="font/woff2" crossorigin>
 <style>
 /* 三國 逐鹿中原：與 Godot 版一致的宣紙風格。紙底面板、墨色字、朱紅重點、深色資訊列。 */
-@font-face { font-family: Body; src: url("fonts/body.woff2?v=6d9392b8") format("woff2"); font-display: block; }
-@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=1771a741") format("woff2"); font-display: block; }
+@font-face { font-family: Body; src: url("fonts/body.woff2?v=0827a4fd") format("woff2"); font-display: block; }
+@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=488b2fca") format("woff2"); font-display: block; }
 :root {
   --paper: #efe5cf;
   --panel: #f8f1df;
@@ -282,6 +282,7 @@ table.grid tr.sel td.hl { color: var(--hi); }
 .battlefield .units.right { right: 100px; align-content: flex-end; }
 .battlefield .u { width: 34px; height: 45px; transition: opacity .5s, transform .5s; }
 .battlefield .u.u-tank { width: 58px; height: 38px; align-self: flex-end; }
+.battlefield .u.u-cav { width: 52px; height: 47px; }
 .battlefield .u.u-navy { width: 62px; height: 34px; }
 .battlefield .units .sky-units { position: absolute; top: -88px; left: 8%; right: 8%; display: flex; gap: 18px; justify-content: center; pointer-events: none; }
 .battlefield .u.u-air { width: 54px; height: 30px; animation: fly-bob 1.6s ease-in-out infinite; }
@@ -384,7 +385,7 @@ body.mobile .win h3 { font-size: 18px; line-height: 24px; margin-bottom: 4px; }
 
 /* 標題 */
 body.mobile #title { position: relative; min-height: 100dvh; overflow: hidden; }
-body.mobile .title-logo { font-size: 64px !important; line-height: 1.2 !important; letter-spacing: 4px; }
+body.mobile .title-logo { font-size: 64px !important; line-height: 1.2 !important; letter-spacing: 4px; word-break: keep-all; }
 body.mobile .title-seal { font-size: 18px; line-height: 21px; padding: 5px 6px; margin-top: 10px; }
 body.mobile .title-head { gap: 10px; }
 body.mobile .title-sub { font-size: 14px; letter-spacing: .2em; margin-bottom: 18px; }
@@ -467,6 +468,7 @@ body.mobile .battle .dim { font-size: 12px; }
 body.mobile .battlefield { height: 220px; }
 body.mobile .battlefield .u { width: 18px; height: 24px; }
 body.mobile .battlefield .u.u-tank { width: 31px; height: 20px; }
+body.mobile .battlefield .u.u-cav { width: 28px; height: 25px; }
 body.mobile .battlefield .u.u-navy { width: 33px; height: 18px; }
 body.mobile .battlefield .u.u-air { width: 30px; height: 17px; }
 body.mobile .battlefield .units .sky-units { top: -58px; gap: 8px; }
@@ -616,8 +618,8 @@ body.mobile .detail .bio-head { flex-wrap: wrap; gap: 0 10px; }
 .cres { display: flex; align-items: center; gap: 6px; font-size: 16px; }
 .cres svg { width: 20px; height: 20px; flex: none; }
 .cres b { margin-left: auto; font-weight: normal; font-variant-numeric: tabular-nums; }
-#city-win .mixrow { gap: 8px; margin-bottom: 8px; }
-.mixchip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px 1px 4px; border-radius: 12px; background: rgba(59, 51, 42, .07); font-size: 14px; }
+#city-win .mixrow { gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.mixchip { white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px 1px 4px; border-radius: 12px; background: rgba(59, 51, 42, .07); font-size: 14px; }
 .mixchip svg { width: 14px; height: 20px; }
 .mixchip b { font-weight: normal; margin-left: 2px; }
 .cbars { display: flex; flex-direction: column; gap: 5px; }
@@ -1094,7 +1096,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     },
     epilogue: '這場戰爭奪走了一千多萬名軍人的性命，平民的死難同樣難以計數。人們稱它為「結束一切戰爭的戰爭」。',
     // 場景：沒有專屬照片時借用的背景；tense：播放緊張音樂的場景
-    scenes: { trench: 'field_plain', verdun: 'field_plain', somme: 'field_plain', storm: 'field_plain', marne: 'field_river', eastfront: 'field_snow', christmas: 'field_snow', alps: 'field_mountain', naval: 'coast', uboat: 'coast', tank: 'field_plain', air: 'field_plain' },
+    scenes: { trench: 'field_plain', verdun: 'field_plain', somme: 'field_plain', storm: 'field_plain', marne: 'field_river', eastfront: 'field_snow', christmas: 'field_snow', alps: 'field_mountain', naval: 'sea', uboat: 'sea', tank: 'field_plain', air: 'field_plain' },
     tense: ['trench', 'verdun', 'somme', 'storm', 'eastfront', 'uboat', 'naval', 'tank', 'revolution', 'alps'],
     rules: {
       // 海上封鎖：英國還在作戰時，同盟國的收入逐年下降；無限制潛艇戰則壓低英國收入
@@ -1551,7 +1553,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       for (const c of (o || {}).core || []) if (!by[c]) bad(`找不到核心城市 ${c}`);
       return Object.assign({ id, name, side: side || null, dormant: side ? undefined : true, ruler, color: TK.COLORS[id], strategist: (d.strategists || {})[id] || null, core: [] }, o);
     });
-    return { id: d.id, map: d.map, epilogue: d.epilogue, title: d.title, year: d.year, month: d.month, tag: d.tag, desc: d.desc, sides: d.sides, limit: d.limit, flags: d.flags || {}, plan: d.plan || [], factions, cities, generals, roads: W.roads, sea: W.sea,
+    return { id: d.id, map: d.map, epilogue: d.epilogue, title: d.title, year: d.year, month: d.month, tag: d.tag, desc: d.desc, sides: d.sides, limit: d.limit, flags: d.flags || {}, plan: d.plan || [], guard: d.guard || {}, factions, cities, generals, roads: W.roads, sea: W.sea,
       events: (d.events || TK.EVENT_LIB || []).filter((e) => !e.cond.from || e.cond.from[0] * 12 + e.cond.from[1] >= d.year * 12 + d.month) };
   }
   TK.SCENARIOS = TK.DEFS.map(build);
@@ -1843,7 +1845,9 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   function fractions(u) { const t = unitsTotal(u) || 1, f = {}; for (const k of UNIT_KEYS) f[k] = (u[k] || 0) / t; return f; }
   function mixName(u) { return UNIT_KEYS.filter((k) => u[k] > 0).map((k) => `${UNITS[k].short}${u[k]}`).join('・') || '無兵'; }
   const isWinter = (s) => s.month === 12 || s.month <= 2;
-  function unitWeight(k, s, city) {
+  // 島嶼戰場另有加權（tuning 的 isle）：海軍與飛機較強，坦克施展不開
+  function unitWeight(k, s, city) { return baseWeight(k, s, city) * ((city.isle && T.isle && T.isle[k]) || 1); }
+  function baseWeight(k, s, city) {
     const U = T.units;
     if (k === 'air') return U.airPower * (isWinter(s) ? U.airWinter : 1);
     if (k === 'navy') return city.port ? U.navyPort : U.navyInland;
@@ -2182,6 +2186,13 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     Object.assign(city, { owner, troops: A.troops, mix: aLeft, train: atk.train, trench: 0, order: city.home === owner ? Math.min(100, city.order + 10) : Math.max(10, city.order - 15) });
     if (owner === atk.faction) {
       for (const g of atk.generals) g.city = city.id;
+      // 補給縱隊：從出發城帶上 war.carry 個月的軍糧與軍餉（沒設定就不帶）
+      const home = s.cities[atk.from];
+      if (T.war.carry && home && home.owner === owner) {
+        const f = Math.min(Math.floor(home.food * 0.6), Math.ceil(A.troops / T.economy.foodPer * T.war.carry));
+        const pay = Math.min(Math.floor(home.gold * 0.6), Math.ceil(A.troops / T.economy.upkeepPer * T.war.carry));
+        home.food -= f; city.food += f; home.gold -= pay; city.gold += pay;
+      }
       // 突破：坦克（騎兵）夠多，打下城的部隊當月還能再行動一次
       if (T.war.breakthrough && (fA[SHOCK] || 0) >= T.war.breakthrough) {
         for (const g of atk.generals) g.acted = false;
@@ -2319,7 +2330,9 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const mine = citiesOf(s, s.player).length, now = { us: sideCities(s, side), them: sideCities(s, foe) };
     const out = Object.values(s.factions).filter((f) => f.side === foe && (f.out || !f.alive)).length; // 已經退出戰爭的敵國
     const score = Math.round(50 + (now.us - s.start[side]) * W.scoreSide + (mine - s.start.mine) * W.scoreMine + out * (W.scoreOut || 0));
-    const rank = kind === 'win' || score >= W.rankA ? '甲等' : score >= W.rankB ? '乙等' : score >= W.rankC ? '丙等' : '丁等';
+    // 評等門檻可以依劇本與陣營另訂（tuning 的 war.ranks：處境較難的一方門檻較低）
+    const R = ((W.ranks || {})[s.scenario] || {})[side] || [W.rankA, W.rankB, W.rankC];
+    const rank = kind === 'win' || score >= R[0] ? '甲等' : score >= R[1] ? '乙等' : score >= R[2] ? '丙等' : '丁等';
     s.over = { result: kind === 'win' ? 'win' : 'end', kind, score, rank, cities: mine, start: s.start.mine, side, us: now.us, them: now.them };
     return s.over;
   }
@@ -2375,7 +2388,9 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     let t = 0;
     for (const n of E().neighbors(s, city.id)) {
       const c = s.cities[n];
-      if (E().enemies(s, c.owner, city.owner)) t = Math.max(t, c.troops);
+      if (!E().enemies(s, c.owner, city.owner)) continue;
+      // war.seaThreat 開啟時：隔海的敵軍只算海軍載得過來的人數
+      t = Math.max(t, TK.TUNING.war.seaThreat && E().isSea(s, n, city.id) ? Math.min(c.troops, E().mixOf(c).navy / E().seaNeed(s, c.owner)) : c.troops);
     }
     return t;
   }
@@ -2401,6 +2416,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     for (const [y, m, f, list] of (sc && sc.plan) || []) if (f === fid && y * 12 + m <= now) for (const c of list.split(/\s+/)) set.add(c);
     return set;
   }
+  // 要地守軍（劇本 guard：{ 城: 兵力 }）：電腦出征或調兵時至少留下這些人；沒寫就是 0
+  const guardOf = (s, city) => { const sc = TK.scenarioById(s.scenario); return (sc && sc.guard && sc.guard[city.id]) || 0; };
   const seaOk = (s, city, id, via) => !E().isSea(s, via, id) || E().mixOf(city).navy >= city.troops * E().seaNeed(s, city.owner) * 1.2;
 
   // 作戰計畫：選出最有希望攻下的目標，指定一座相鄰的我方城作為集結地，其他鄰近我方城把兵送過去
@@ -2435,7 +2452,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       const all = Eng.officers(s, c.id);
       if (!movers.length || all.length < 2) continue;
       // 自己若也面臨威脅，只送出超出威脅一半的兵力
-      const keep = Math.max(3000, threatTo(s, c) * 0.35);
+      const keep = Math.max(3000, threatTo(s, c) * 0.35, guardOf(s, c));
       const send = Math.floor(c.troops - keep);
       if (send < 2000) continue;
       Eng.exec(s, fid, { type: 'move', city: c.id, general: movers[0].id, dest: staging.id, troops: send, food: Math.floor(c.food * 0.3) });
@@ -2521,6 +2538,9 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       }
     }
 
+    // 裝甲突破：剛打下的城若還有能行動的將領，當月繼續前進（war.exploit 開啟時）
+    if (TK.TUNING.war.exploit) for (const city of Eng.citiesOf(s, fid)) if (!cities.includes(city)) tryAttack(s, fid, city, null);
+
     // 依作戰計畫集結兵力
     concentrate(s, fid, p);
 
@@ -2538,12 +2558,13 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       const movers = idle(s, city.id, fid).sort((a, b) => b.lead - a.lead);
       const all = Eng.officers(s, city.id);
       // 後方安全的城可以不留武將；兵太少就不必送
-      if (!movers.length || city.troops < 3000) continue;
+      const spare = city.troops - guardOf(s, city);
+      if (!movers.length || city.troops < 3000 || spare < 1000) continue;
       const carrier = movers[0];
       const extra = all.length >= 4 && movers.length >= 2 ? [movers[1].id] : [];
       Eng.exec(s, fid, {
         type: 'move', city: city.id, general: carrier.id, dest: dest.id, generals: extra,
-        troops: Math.floor(city.troops * (all.length < 2 ? 0.9 : 0.7)), gold: Math.floor(city.gold * 0.3), food: Math.floor(city.food * 0.3),
+        troops: Math.min(spare, Math.floor(city.troops * (all.length < 2 ? 0.9 : 0.7))), gold: Math.floor(city.gold * 0.3), food: Math.floor(city.food * 0.3),
       });
     }
   }
@@ -2606,7 +2627,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     if (!targets.length) return;
 
     const army = avail.slice(0, Math.min(3, all.length > 1 ? Math.min(avail.length, all.length - 1) : 1));
-    const troops = Math.floor(city.troops * (focus ? 0.85 : 0.75));
+    const troops = Math.min(Math.floor(city.troops * (focus ? 0.85 : 0.75)), city.troops - guardOf(s, city));
+    if (troops < 1000) return;
     const lead = army[0].lead, war = Math.max.apply(null, army.map((g) => g.war));
     const myPow = troops * (0.6 * lead + 0.4 * war) / 100 * (0.7 + city.train / 100 * 0.6) * Eng.powerMult(s, fid);
     const goals = goalsOf(s, fid);
@@ -2772,16 +2794,33 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
         if (x.owner !== e.from) continue;
         const back = Eng.citiesOf(s, e.from).find((y) => !e.cities.includes(y.id));
         for (const g of Eng.officers(s, id)) g.city = back ? back.id : g.city;
-        Object.assign(x, { owner: e.faction, troops: e.garrison || 8000, mix: null, trench: 0 });
+        Object.assign(x, { owner: e.faction, troops: e.garrison || 8000, mix: null, trench: 0, locked: false });
         Eng.mixOf(x);
-      } break;
+      }
+        if (s.factions[e.from] && s.factions[e.from].alive && !Eng.citiesOf(s, e.from).length) Eng.leaveWar(s, e.from, e.why);
+        break;
+      // 海上撤退：城裡的部隊依兵種比例撤到第一座還在手上的城（to），將領全部同行；留下後衛（garrison），城交給盟友（give）接防
+      case 'evacuate': {
+        const to = (e.to || []).map((id) => s.cities[id]).find((x) => x.owner === e.faction);
+        if (!c || c.owner !== e.faction || !to) break;
+        const u = Eng.emptyUnits(), mix = Eng.mixOf(c);
+        for (const k of Eng.UNIT_KEYS) u[k] = Math.floor(mix[k] * (e.keep[k] || 0));
+        Eng.addUnits(to, u, c.train);
+        for (const g of Eng.officers(s, c.id)) g.city = to.id;
+        Object.assign(c, { owner: fighting(s, e.give) ? e.give : c.owner, troops: e.garrison || 5000, mix: null, governor: null });
+        c.mix = Eng.scaleMix({ inf: 0.85, art: 0.15 }, c.troops);
+        s.flags.evacuated = (s.flags.evacuated || 0) + Eng.unitsTotal(u);
+        break;
+      }
+      // 改變核心城市（例：政府遷往海外繼續作戰）
+      case 'core': { const f = s.factions[e.faction]; f.core = e.cities.slice(); f.lost = 0; break; }
       // 人物登場：加入勢力
       case 'arrive': {
         const g = s.generals[e.general], to = c && c.owner === e.faction ? c : capital(s, e.faction);
         if (g && to && g.status === 'waiting') Object.assign(g, { status: 'active', hidden: false, faction: e.faction, city: to.id, acted: false });
         break;
       }
-      case 'die': { const g = s.generals[e.general]; if (g && !g.ruler && g.status !== 'dead') { Object.assign(g, { status: 'dead', city: null }); s.reserve = s.reserve.filter((r) => r.name !== g.name); } break; }
+      case 'die': { const g = s.generals[e.general]; if (g && !g.ruler && g.status !== 'dead') { Object.assign(g, { status: e.status || 'dead', city: null }); s.reserve = s.reserve.filter((r) => r.name !== g.name); } break; }
       case 'strategist': { const g = s.generals[e.general]; if (g && g.faction === e.faction && !g.ruler && e.faction !== s.player) s.factions[e.faction].strategist = g.id; break; }
       case 'settle': if (s.player && !s.over) Eng.settle(s, 'limit'); else if (!s.player) s.over = { result: 'limit' }; break;
       default: throw new Error(`未知的事件效果 ${e.do}`);
@@ -2834,7 +2873,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
 </script>
   <script>
 /* scenes/manifest.js */
-(function (TK) { TK.SCENE_FILES = {"coast":"scenes/coast.jpg?v=4ad43d06","field_mountain":"scenes/field_mountain.jpg?v=175afc6f","field_plain":"scenes/field_plain.jpg?v=c04512d6","field_river":"scenes/field_river.jpg?v=73f9b875","field_snow":"scenes/field_snow.jpg?v=35b2f254","wall":"scenes/wall.png?v=ff102bbf","wall_damaged":"scenes/wall_damaged.png?v=4b076879"}; })(globalThis.TK = globalThis.TK || {});
+(function (TK) { TK.SCENE_FILES = {"coast":"scenes/coast.jpg?v=4ad43d06","field_mountain":"scenes/field_mountain.jpg?v=175afc6f","field_plain":"scenes/field_plain.jpg?v=c04512d6","field_river":"scenes/field_river.jpg?v=73f9b875","field_snow":"scenes/field_snow.jpg?v=35b2f254","sea":"scenes/sea.jpg?v=95cf8ead","wall":"scenes/wall.png?v=ff102bbf","wall_damaged":"scenes/wall_damaged.png?v=4b076879"}; })(globalThis.TK = globalThis.TK || {});
 </script>
   <script>
 /* audio/manifest.js */
@@ -2967,7 +3006,26 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     </g></svg>`;
   }
 
+  // 風帆戰艦（1800 年代）：木造船身、兩排砲門、三桅橫帆；桅頂旗與船身飾帶為勢力色
+  function sail(color, opts) {
+    opts = opts || {};
+    const flip = opts.flip ? ' transform="translate(48 0) scale(-1 1)"' : '';
+    const mast = (x, t, w) => `<line x1="${x}" y1="${t}" x2="${x}" y2="18" stroke="#4a2e18" stroke-width="1"/><path d="M${x - w} ${t + 5} Q${x + 2} ${t + 6} ${x + w} ${t + 5} L${x + w + 1} 10.6 Q${x + 2} 12 ${x - w - 1} 10.6 Z M${x - w - 1} 11.6 Q${x + 2} 12.8 ${x + w + 1} 11.6 L${x + w + 1.4} 16.6 Q${x + 3} 17.8 ${x - w - 1.4} 16.6 Z" fill="#f1e8d2" stroke="#a89878" stroke-width=".5"/>`;
+    return `<svg viewBox="0 0 48 26" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
+      <path d="M40 17.5 L47.5 12.5" stroke="#4a2e18" stroke-width="1"/><path d="M36 8 L46 13.4 L37 16 Z" fill="#f1e8d2" stroke="#a89878" stroke-width=".5"/>
+      ${mast(12, 2.5, 4)}${mast(22, 0.8, 5)}${mast(32, 1.6, 4.4)}
+      <path d="M4 15.5 L10 17.5 L42 17.5 L40 24 L8 24 Z" fill="#5a3a22" stroke="#2f1d10" stroke-width=".7"/>
+      <path d="M7 19 L41.6 19 L41.2 20.6 L7.4 20.6 Z" fill="${color}"/>
+      ${[11, 15, 19, 23, 27, 31, 35].map((x) => `<rect x="${x}" y="19.2" width="1.5" height="1.2" fill="#241509"/><rect x="${x}" y="21.6" width="1.5" height="1.2" fill="#241509"/>`).join('')}
+      <path d="M22 .8 L28 1.8 L22 3 Z" fill="${color}"/>
+      <path d="M0 24.8 Q6 22.8 12 24.8 T24 24.8 T36 24.8 T48 24.8" fill="none" stroke="#9cc3d8" stroke-width="1"/>
+    </g></svg>`;
+  }
+
   function unit(type, color, opts) {
+    const TH = TK.THEME || {};
+    if (type === 'cav' && TH.units && TH.units.cav) return cavalry(color, opts);
+    if (type === 'navy' && TH.sail) return sail(color, opts);
     if (type === 'tank' || type === 'cav') return tank(color, opts);
     if (type === 'art' || type === 'xbow') return xbowman(color, opts);
     if (type === 'air') return plane(color, opts);
@@ -3019,7 +3077,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     return (ICONS[name] || '').replace('<svg ', `<svg class="ico ${cls || ''}" aria-hidden="true" `);
   }
 
-  TK.Icons = { soldier, cavalry, xbowman, tank, plane, ship, unit, flag, icon, shade, ICONS };
+  TK.Icons = { soldier, cavalry, xbowman, tank, plane, ship, sail, unit, flag, icon, shade, ICONS };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -3452,6 +3510,10 @@ function svg(g, color, mode, t) {
     crescent: (a, b) => [rect(0, 0, 30, 20, a), circle(12, 10, 5.6, b), circle(13.8, 10, 4.5, a), star(20, 10, 2.8, b)],
     stars: () => Array.from({ length: 7 }, (_, i) => rect(0, i * 20 / 7, 30, 20 / 7 + 0.05, i % 2 ? '#fff' : '#b22234')).concat([rect(0, 0, 13, 11.5, '#33406e')],
       [2.5, 6.5, 10.5].flatMap((x) => [2.6, 5.8, 9].map((y) => star(x, y, 1.3, '#fff')))),
+    // 白底圓（日本）；南十字：左上米字、右側白星（澳洲）
+    disc: (a, b) => [rect(0, 0, 30, 20, a), circle(15, 10, 5.8, b)],
+    southern: () => [rect(0, 0, 30, 20, '#23407f'), rect(0, 0, 14, 10, '#1f3a7a'), band(0, 0, 14, 10, 2, '#fff'), band(14, 0, 0, 10, 2, '#fff'), rect(5.4, 0, 3.2, 10, '#fff'), rect(0, 3.4, 14, 3.2, '#fff'), rect(6.1, 0, 1.8, 10, '#c8202c'), rect(0, 4.1, 14, 1.8, '#c8202c'),
+      star(7, 15.2, 2.6, '#fff'), star(22, 3.6, 1.5, '#fff'), star(18.6, 9, 1.5, '#fff'), star(25.4, 8, 1.5, '#fff'), star(22, 16.2, 1.7, '#fff')],
     plain: (a, b) => [rect(0, 0, 30, 20, b || '#f3ead2'), rect(1.6, 1.6, 26.8, 16.8, a)],
     redstar: () => [rect(0, 0, 30, 20, '#c8202c'), star(7, 6.5, 4, '#f6cf2c')],
   };
@@ -3493,7 +3555,7 @@ function svg(g, color, mode, t) {
   const genericKind = (g) => (rulerLike(g) ? '君主' : civil(g.name) ? '文官' : '武將');
   function art(g, mode) {
     const F = TK.PORTRAIT_FILES || {}, pick = (k) => (mode === 'head' && F[k + '_head']) || F[k] || null;
-    return pick(g.name) || pick((TK.THEME.generic || '_通用近代') + genericKind(g));
+    return pick(g.name) || pick((TK.THEME.generic || '_通用近代') + genericKind(g)) || pick('_通用近代' + genericKind(g)); // 本款通用圖還沒到位時先用近代的
   }
   TK.Portrait = { art, genericKind, traits, classLabel };
 })(globalThis.TK = globalThis.TK || {});
@@ -5096,6 +5158,10 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   // ---------- 標題 ----------
   function showTitle() {
     closeAll();
+    // 上一局沒看完的對白不要帶到下一局
+    msgQ.length = 0;
+    if (currentMsg) { currentMsg.wait = false; if (typing) currentMsg.skip(); }
+    if (waitResolve) waitResolve();
     S = null;
     TK.SCENARIO = TK.SCENARIOS ? TK.SCENARIOS[0] : TK.SCENARIO;
     if (TK.Music) { TK.Music.play('title'); TK.Music.prefetch(['domestic', 'battle']); }
