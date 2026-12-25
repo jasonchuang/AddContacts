@@ -1,0 +1,182 @@
+# 二戰 燃燒大陸：規格
+
+1940～1945 年。玩家指揮一個國家，和盟國一起對抗另一個陣營；一回合一個月。共用規則（陣營、中立、投降、外交、鐵路、登陸）同 `europe/ww1/SPEC.md`，這裡只寫不同處。
+
+## 原則
+- 語氣中性，不美化侵略。德國旗用中性純色，不出現納粹標誌。沒有針對平民的指令；屠殺、圍城與轟炸平民只以事件文字交代。
+- 人物頭像只用照片或卡通插畫。對白為原創，數字與年月依公開史料；與史實不同的分支會註明「假想情節」。
+
+## 劇本
+- **1940 敦克爾克大撤退**：5 月開局。義大利、蘇聯、巴爾幹各國、芬蘭為中立，依史實陸續參戰。英國遠征軍在里爾（顯示為敦克爾克）。
+- **1942 史達林格勒**：7 月開局，東線進入夏季攻勢，北非在阿拉曼對峙；維琪法國中立。
+- **1944 諾曼第到柏林**：6 月開局，可選美國、自由法國、南斯拉夫。
+- **中途島（太平洋）**：在 `pacific.js`，有自己的地圖與規則。
+- 城市代號沿用共用地圖，只改顯示名稱（`theme.js` 的 `cityNames`）：里爾＝敦克爾克、察里津＝史達林格勒、聖彼得堡＝列寧格勒、君士坦丁堡＝伊斯坦堡。寫資料用代號，寫對白用顯示名稱。
+
+## 重要抉擇
+- **敦克爾克**：德軍拿下布魯塞爾、英軍還在里爾時觸發，三國各有一版。
+  - 英國：全員撤回（人回來、重裝備丟光）／往南突圍到康城／死守。
+  - 法國：掩護撤退／要求英軍留下夾擊。
+  - 德國：停止前進整補裝甲（英軍撤走）／直取海岸（英軍來不及撤，兩邊都有損失）。
+  - 後續：撤回過軍隊，英國得到重建部隊；沒有撤回則治安下降。
+- **法國淪陷**：巴黎失守後，電腦的法國停戰（北部割讓、南部鎖定為維琪）；玩家的法國可遷往北非（核心城市改為阿爾及爾）或死守本土。
+- **巴巴羅薩**：德國可暫緩；暫緩則蘇聯在 1942 年夏天主動參戰（假想）。
+- **史達林格勒**：蘇聯決定逐屋死守或保留預備隊，11 月決定天王星（夾擊兩翼）或火星（打中央）；德國決定突圍或死守，死守則包路斯於 1943 年 2 月投降。
+- **1942 以後**：火炬行動、庫爾斯克、最長的一日、裝甲預備隊位置、巴格拉基昂、市場花園、阿登。
+
+## 特別規則
+- **裝甲突破**：坦克比例達 `war.breakthrough`，攻下城的部隊當月可再行動；`war.exploit` 開啟時電腦也會連續推進。
+- **補給縱隊**：攻下城時從出發城帶上最多 `war.carry` 個月的軍糧與軍餉。
+- **制空權**：空軍佔比高的陣營戰力上升，最多 ±`war.airEdge`。
+- **大西洋與租借法案**：潛艇戰讓英國收入 ×`war.uboat`，到 1943 年 5 月為止；1941 年 3 月起英、蘇收入 ×`war.lendLease`。
+- **戰略轟炸**：`war.bombingFrom` 起德國收入逐年下降，最低 `war.bombingMin`。
+- **羅馬尼亞油田**：布加勒斯特落入同盟國手中，德國戰力 ×`war.noOil`。
+- **東線冬季**：非本地部隊冬天戰力 ×`war.coldPower`，並有凍傷。
+- **援軍**：1941 年 12 月起美軍每月抵達西線（`war.usMonthly`，`war.usSurge` 起加倍率）；莫斯科保衛戰後烏拉爾工廠每月補充蘇聯。
+- **威脅判斷**：`war.seaThreat` 開啟時，電腦只把海軍載得過來的敵軍算成隔海威脅。
+- **評等**：依劇本與陣營各有門檻（`war.ranks`），處境較難的一方較低；勝利一律甲等。
+
+## 手感數值
+由 `europe/build.js` 依 `tuning.js` 自動更新，請勿手改。
+
+<!-- tuning:start -->
+| 數值 | 目前 |
+|---|---|
+| `battle.lossRate` | 0.075 |
+| `battle.wallPerDefense` | 2800 |
+| `battle.wallWearMin` | 3 |
+| `battle.wallWearMax` | 12 |
+| `battle.maxRounds` | 20 |
+| `battle.routDefender` | 0.22 |
+| `battle.routAttacker` | 0.35 |
+| `battle.retreatLoss` | 0.08 |
+| `battle.phaseRounds` | 4 |
+| `orders.assault.dealt` | 1.35 |
+| `orders.assault.taken` | 1.25 |
+| `orders.hold.dealt` | 0.75 |
+| `orders.hold.taken` | 0.65 |
+| `orders.schemeSuccess` | 1.9 |
+| `orders.schemeFail` | 1.2 |
+| `orders.schemeMin` | 0.15 |
+| `orders.schemeMax` | 0.85 |
+| `orders.passiveScheme` | 1.4 |
+| `units.counter` | 1.25 |
+| `units.countered` | 0.82 |
+| `units.apt.S` | 1.18 |
+| `units.apt.A` | 1.07 |
+| `units.apt.B` | 1 |
+| `units.apt.C` | 0.9 |
+| `units.tankPower` | 1.7 |
+| `units.artPower` | 1.15 |
+| `units.airPower` | 1.4 |
+| `units.airWinter` | 0.5 |
+| `units.airStrike` | 2 |
+| `units.navyPort` | 1.6 |
+| `units.navyInland` | 0.3 |
+| `units.navalGun` | 2 |
+| `units.infSturdy` | 0.1 |
+| `units.airSturdy` | 0.4 |
+| `units.tankIntoArt` | 1.25 |
+| `units.artWall` | 18 |
+| `war.seaNavy` | 0.15 |
+| `war.railRange` | 3 |
+| `war.aggro` | 0.96 |
+| `war.trenchFrom` | [1939,9] |
+| `war.trenchMax` | 2 |
+| `war.trenchDef` | 0.12 |
+| `war.trenchArt` | 1 |
+| `war.trenchTank` | 2.5 |
+| `war.trenchFloor` | 0.35 |
+| `war.breakthrough` | 0.2 |
+| `war.exploit` | true |
+| `war.seaThreat` | true |
+| `war.carry` | 6 |
+| `war.coldPower` | 0.75 |
+| `war.coldLoss` | 0.04 |
+| `war.capitulate` | 3 |
+| `war.escape` | 0.7 |
+| `war.captiveMonths` | 5 |
+| `war.airEdge` | 0.15 |
+| `war.uboat` | 0.88 |
+| `war.lendLease` | 1.2 |
+| `war.bombingFrom` | [1943,1] |
+| `war.bombingPerYear` | 0.2 |
+| `war.bombingMin` | 0.5 |
+| `war.noOil` | 0.88 |
+| `war.usMonthly` | 9000 |
+| `war.usSurge` | [1944,6] |
+| `war.usSurgeMult` | 1.8 |
+| `war.uralMonthly` | 11000 |
+| `war.uralGold` | 260 |
+| `war.uralFood` | 1500 |
+| `war.scoreSide` | 2 |
+| `war.scoreMine` | 3 |
+| `war.rankA` | 70 |
+| `war.rankB` | 50 |
+| `war.rankC` | 35 |
+| `war.ranks.1940.A` | [110,85,60] |
+| `war.ranks.1940.B` | [80,55,30] |
+| `war.ranks.1942.A` | [150,120,90] |
+| `war.ranks.1942.B` | [45,15,-20] |
+| `war.ranks.1944.A` | [110,90,65] |
+| `war.ranks.1944.B` | [30,0,-40] |
+| `isle.navy` | 1.25 |
+| `isle.air` | 1.3 |
+| `isle.art` | 0.9 |
+| `isle.tank` | 0.5 |
+| `pacific.oil` | 0.12 |
+| `pacific.subFrom` | [1943,1] |
+| `pacific.subPerYear` | 0.15 |
+| `pacific.subMax` | 0.35 |
+| `pacific.incomeMin` | 0.45 |
+| `pacific.usFrom` | [1943,1] |
+| `pacific.usPerYear` | 0.25 |
+| `pacific.usMax` | 1.6 |
+| `pacific.usMonthly` | 7000 |
+| `economy.commerceGold` | 0.35 |
+| `economy.harvestMonth` | 8 |
+| `economy.harvestPerFarm` | 30 |
+| `economy.upkeepPer` | 250 |
+| `economy.foodPer` | 40 |
+| `economy.troopCapPop` | 0.08 |
+| `economy.troopCapMin` | 20000 |
+| `economy.draftPerCha` | 100 |
+| `economy.occupied` | 0.4 |
+| `economy.desertUnpaid` | 0.05 |
+| `economy.desertStarve` | 0.1 |
+| `trade.minCommerce` | 200 |
+| `trade.buyPrice` | 12 |
+| `trade.sellPrice` | 8 |
+| `trade.harvestMult` | 0.8 |
+| `trade.springMult` | 1.25 |
+| `trade.polBonus` | 0.004 |
+| `trade.maxPerCommerce` | 20 |
+| `gift.relPer100` | 3 |
+| `gift.foodPerGold` | 10 |
+| `gift.relMax` | 60 |
+| `gift.chaBonus` | 0.005 |
+| `gift.inviteBase` | 0.25 |
+| `gift.inviteRel` | 0.6 |
+| `gift.inviteEdge` | 0.015 |
+| `gift.inviteLean` | 0.12 |
+| `gift.inviteMax` | 0.6 |
+| `gift.driftChance` | 0.02 |
+| `difficulty.easy.label` | 容易 |
+| `difficulty.easy.playerIncome` | 1.25 |
+| `difficulty.easy.aiIncome` | 0.85 |
+| `difficulty.easy.playerPower` | 1.15 |
+| `difficulty.easy.aiPower` | 1 |
+| `difficulty.easy.aiAggro` | 1.15 |
+| `difficulty.normal.label` | 中等 |
+| `difficulty.normal.playerIncome` | 1 |
+| `difficulty.normal.aiIncome` | 1 |
+| `difficulty.normal.playerPower` | 1 |
+| `difficulty.normal.aiPower` | 1 |
+| `difficulty.normal.aiAggro` | 1 |
+| `difficulty.hard.label` | 困難 |
+| `difficulty.hard.playerIncome` | 1 |
+| `difficulty.hard.aiIncome` | 1.2 |
+| `difficulty.hard.playerPower` | 1 |
+| `difficulty.hard.aiPower` | 1.1 |
+| `difficulty.hard.aiAggro` | 0.92 |
+<!-- tuning:end -->

@@ -56,7 +56,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        game: [ww1, napoleon]
+        game: [ww1, ww2, napoleon]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
