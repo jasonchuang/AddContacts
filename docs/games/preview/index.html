@@ -82,7 +82,7 @@
       desc: '武昌起義推翻滿清、孫中山建立中華民國；袁世凱稱帝之後，北洋各系與南方政府分合爭戰，直到北伐統一。',
       scen: ['辛亥革命', '護國戰爭', '府院之爭', '直皖戰爭', '直奉大戰', '國民革命軍北伐', '東北易幟'] },
     { id: 'kangzhan', name: '烽火 十四年', path: '../../kangzhan/preview/', key: 'kangzhan.auto.v1', cover: '../../kangzhan/preview/scenes/mukden.jpg?v=78587056', era: '1931–1945',
-      desc: '從九一八事變到抗戰勝利，十四年的烽火與堅持。',
+      desc: '從九一八事變到抗戰勝利，十四年的烽火與堅持。中日雙方都能選。',
       scen: ['九一八事變', '長城抗戰', '西安事變', '七七事變', '台兒莊與武漢', '相持階段'] },
     { id: 'mingmo', name: '明末 天下', path: '../../mingmo/preview/', key: 'mingmo.auto.v1', cover: '../../mingmo/preview/scenes/busan.jpg?v=f7c05043', era: '1592–1683',
       desc: '豐臣秀吉出兵朝鮮、李舜臣與明軍東征；努爾哈赤崛起，薩爾滸、寧遠、松錦；李自成攻破北京、吳三桂衝冠一怒，直到三藩之亂。',
@@ -104,7 +104,7 @@
     } catch (e) { return ''; }
   }
   // 版本號：每次發布改一下，網址不同就不會讀到瀏覽器裡的舊版快取
-  const VER = 'e91e0a85';
+  const VER = '3f17767a';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   document.getElementById('list').innerHTML = GAMES.map((g) => {
     const sv = saveInfo(g.key);
