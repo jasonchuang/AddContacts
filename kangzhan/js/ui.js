@@ -89,6 +89,17 @@
   let typing = false;
   let waitResolve = null;
   let currentMsg = null;
+  let toastTimer = null;
+  function toast(text) {
+    let el = document.getElementById('toast');
+    if (!el) { el = h('div', { id: 'toast', role: 'status' }); document.body.append(el); }
+    el.textContent = text;
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+  // 拒絕：錯誤音效＋立即提示＋訊息列。訊息列可能還在播前面的對白，只用 say 會讓人以為按了沒反應（#54）
+  function deny(speaker, text) { SND.error(); toast(text); say(speaker, text); }
   function say(speaker, text, opts) {
     opts = opts || {};
     return new Promise((resolve) => {
@@ -211,7 +222,7 @@
     };
     m.choose = () => {
       const it = items[m.index];
-      if (!it || it.off) { SND.error(); if (it && it.why) say(null, it.why); return; }
+      if (!it || it.off) { if (it && it.why) deny(null, it.why); else SND.error(); return; }
       SND.ok();
       onChoose(it, m.index);
     };
@@ -318,13 +329,13 @@
         if (r.off) { SND.error(); return; }
         if (win.marks.has(win.index)) win.marks.delete(win.index);
         else if (win.marks.size < (opts.max || 99)) win.marks.add(win.index);
-        else { SND.error(); say(null, `最多只能選 ${opts.max} 名。`); return; }
+        else { deny(null, `最多只能選 ${opts.max} 名。`); return; }
         SND.cursor();
         render();
         return;
       }
       const r = rows[win.index];
-      if (!r || r.off) { SND.error(); if (r && r.why) say(null, r.why); return; }
+      if (!r || r.off) { if (r && r.why) deny(null, r.why); else SND.error(); return; }
       SND.ok();
       onPick(r, win.index);
     };
@@ -384,7 +395,7 @@
       h('div', { class: 'win-foot' }, okBtn, h('button', { class: 'act', onclick: () => win.onKey({ key: 'Escape' }) }, '取消')));
     const values = () => { const o = {}; rows.forEach((r, i) => { o[r.key] = vals[i]; }); return o; };
     const adj = (i, d) => { vals[i] = Math.max(0, Math.min(rows[i].max, vals[i] + d)); SND.cursor(); render(); };
-    const ok = () => { const v = values(); if (opts.validate && !opts.validate(v)) { SND.error(); if (opts.why) say(null, opts.why(v)); return; } SND.ok(); onOk(v); };
+    const ok = () => { const v = values(); if (opts.validate && !opts.validate(v)) { if (opts.why) deny(null, opts.why(v)); else SND.error(); return; } SND.ok(); onOk(v); };
     const render = () => {
       box.replaceChildren(...rows.map((r, i) => h('div', {
         class: 'row' + (i === win.index ? ' sel' : ''),
@@ -568,7 +579,7 @@
   // 選擇劇本
   function chooseScenario() {
     const list = TK.SCENARIOS || [TK.SCENARIO];
-    cardsWin('選擇劇本', '從九一八事變到日本投降，選一個時代登場（自訂劇本排在最後）', list.map((sc) => ({
+    cardsWin('選擇劇本', '從九一八事變到國共內戰，選一個時代登場（自訂劇本排在最後）', list.map((sc) => ({
       el: h('div', { class: 'scard' },
         h('div', { class: 'sc-year' }, h('b', {}, String(sc.year)), '年'),
         h('div', { class: 'sc-name' }, sc.title),
@@ -913,7 +924,7 @@
   function pickGeneral(c, statKey, title, cb, opts) {
     opts = opts || {};
     const list = E.officers(S, c.id).filter((g) => !g.acted).sort((a, b) => b[statKey] - a[statKey]);
-    if (!list.length) { SND.error(); say(null, '本城沒有可行動的武將。'); return; }
+    if (!list.length) { deny(null, '本城沒有可行動的武將。'); return; }
     tableWin(title, genCols(statKey), genRows(list), (r) => cb(r.g), { side: genSide, width: 800, x: 200, info: opts.info });
   }
 
@@ -928,7 +939,7 @@
 
   function run(cmd, speaker, speech) {
     const r = E.exec(S, S.player, cmd);
-    if (!r.ok) { SND.error(); say(null, r.msg); return null; }
+    if (!r.ok) { deny(null, r.msg); return null; }
     if (!r.battle && !r.live) E.addLog(S, r.msg, 'info', [S.player]);
     closeAll();
     render();
@@ -994,7 +1005,7 @@
       const list = role === 'strategist'
         ? Object.values(S.generals).filter((g) => g.faction === S.player && g.status === 'active' && !g.ruler).sort((a, b) => b.int - a.int)
         : E.officers(S, c.id).sort((a, b) => b.pol - a.pol);
-      if (!list.length) { SND.error(); say(null, role === 'strategist' ? '沒有可以擔任軍師的武將。' : '本城沒有武將。'); return; }
+      if (!list.length) { deny(null, role === 'strategist' ? '沒有可以擔任軍師的武將。' : '本城沒有武將。'); return; }
       const title = role === 'strategist' ? '任命軍師（依智略排序）' : `任命${c.name}太守（依政務排序）`;
       tableWin(title, genCols(role === 'strategist' ? 'int' : 'pol', ['所在']), genRows(list, { extra: (g) => [g.city] }), (r) => {
         run({ type: 'appoint', role, city: c.id, target: r.g.id }, r.g, () => (role === 'strategist'
@@ -1011,12 +1022,15 @@
 
   function draftFlow(c) {
     pickGeneral(c, 'cha', '徵兵：選擇武將', (g) => {
+      // 金、人口或兵力上限不足以徵 100 人的兵種先變灰，並說明缺什麼（#54）
+      const lack = (k) => (E.maxDraft(S, c, g, k) >= 100 ? '' : c.gold * 10 < E.UNITS[k].cost ? '金不足' : c.pop < 500 ? '人口不足' : '兵力已達上限');
       menuWin('徵兵：選擇兵種', UK.map((k) => ({
-        label: E.UNITS[k].name, hint: E.canDraft(c, k) ? `金${E.UNITS[k].cost}/千　適性${E.aptitude(g, k)}` : `需要${E.FACILITY[E.UNITS[k].needs]}`,
-        off: !E.canDraft(c, k), why: `${c.name}沒有${E.FACILITY[E.UNITS[k].needs] || ''}，不能徵${E.UNITS[k].name}。`,
+        label: E.UNITS[k].name, hint: E.canDraft(c, k) ? `${lack(k) || `金${E.UNITS[k].cost}/千`}　適性${E.aptitude(g, k)}` : `需要${E.FACILITY[E.UNITS[k].needs]}`,
+        off: !E.canDraft(c, k) || !!lack(k),
+        why: E.canDraft(c, k) ? `${c.name}${lack(k)}，無法徵${E.UNITS[k].name}。` : `${c.name}沒有${E.FACILITY[E.UNITS[k].needs] || ''}，不能徵${E.UNITS[k].name}。`,
         act: () => {
           const max = E.maxDraft(S, c, g, k);
-          if (max < 100) { SND.error(); say(g, '金錢或人口不足，無法徵兵。'); return; }
+          if (max < 100) { deny(g, '金錢或人口不足，無法徵兵。'); return; }
           numberWin(`徵募${E.UNITS[k].name}`, {
             min: 100, max, value: Math.min(3000, max), step: 100, pos: { x: 420, y: 240 },
             info: (v) => `花費 金${Math.ceil(v * E.UNITS[k].cost / 1000)}　民心 -${Math.ceil(v / 2000)}\n${E.UNITS[k].desc}`,
@@ -1047,7 +1061,9 @@
   function attackFlow(c) {
     const targets = E.neighbors(S, c.id).filter((id) => S.cities[id].owner !== S.player && !S.cities[id].locked).map((id) => S.cities[id]);
     tableWin('出征：選擇目標', [{ label: '城' }, { label: '勢力' }, { label: '兵' }, ...UK_SHORT.map((label) => ({ label })), { label: '城防' }],
-      targets.map((t) => { const m = E.mixOf(t); return { t, cells: [t.name, E.factionName(S, t.owner), fmtW(t.troops), ...UK.map((k) => fmtW(m[k])), t.defense] }; }),
+      targets.map((t) => { const m = E.mixOf(t);
+        const r = t.owner && !TK.Diplomacy.canAttack(S, S.player, t.owner) ? TK.Diplomacy.rel(S, S.player, t.owner) : null;
+        return { t, off: !!r, why: r ? `與${E.factionName(S, t.owner)}${TK.Diplomacy.STATE_LABEL[r.state]}中${r.months ? `（還有 ${r.months} 個月）` : ''}，不能進攻${t.name}。要先宣戰或等期滿。` : '', cells: [t.name, E.factionName(S, t.owner), fmtW(t.troops), ...UK.map((k) => fmtW(m[k])), t.defense] }; }),
       (row) => {
         const t = row.t;
         const list = E.officers(S, c.id).filter((g) => !g.acted).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
@@ -1055,7 +1071,15 @@
           const gens = picked.map((r) => r.g);
           const mix = E.mixOf(c);
           const cmdr = gens.slice().sort((a, b) => b.lead - a.lead)[0];
-          allocWin(`出征${t.name}：派遣兵力`, UK.map((k) => ({ key: k, label: E.UNITS[k].name, max: mix[k], init: Math.floor(mix[k] * 0.7 / 100) * 100, icon: unitIcon(k) })),
+          // 預設帶七成兵；渡海時海軍全帶，其他兵種縮到符合海軍比例（海軍太少仍會說明原因）（#54）
+          const init = Object.fromEntries(UK.map((k) => [k, Math.floor(mix[k] * 0.7 / 100) * 100]));
+          if (E.attackBlock(S, c.id, t, init) && E.isSea(S, c.id, t.id)) {
+            init.navy = Math.floor(mix.navy / 100) * 100;
+            const others = UK.filter((k) => k !== 'navy'), sum = others.reduce((a, k) => a + init[k], 0), sea = TK.TUNING.war.seaNavy;
+            const f = Math.min(1, init.navy * (1 - sea) / sea / (sum || 1));
+            for (const k of others) init[k] = Math.floor(init[k] * f / 100) * 100;
+          }
+          allocWin(`出征${t.name}：派遣兵力`, UK.map((k) => ({ key: k, label: E.UNITS[k].name, max: mix[k], init: init[k], icon: unitIcon(k) })),
             (u) => {
               const n = E.unitsTotal(u);
               const st = E.strategistOf(S, S.player);
@@ -1303,7 +1327,7 @@
         ], (v) => `友好度 +${D.giftGain(S, S.player, f.id, v.gold, v.food, g)}（目前 ${D.rel(S, S.player, f.id).rel}，送禮最多到 ${TK.TUNING.gift.relMax}）。友好度高，同盟與停戰較容易成功`, (v) => {
           const res = E.exec(S, S.player, { type: 'diplo', action: 'gift', target: f.id, general: g.id, gold: v.gold, food: v.food });
           closeAll(); render();
-          if (!res.ok) { SND.error(); say(null, res.msg); return; }
+          if (!res.ok) { deny(null, res.msg); return; }
           SND.win();
           say(S.generals[f.ruler] || null, '如此厚禮，盛情難卻。');
           say(g, res.msg);
@@ -1315,7 +1339,7 @@
     const r = E.exec(S, S.player, { type: 'diplo', action, target: fid, general: g.id });
     closeAll();
     render();
-    if (!r.ok) { SND.error(); say(null, r.msg); return; }
+    if (!r.ok) { deny(null, r.msg); return; }
     const ruler = S.generals[S.factions[fid].ruler];
     if (action === 'war') { SND.march(); say(S.generals[S.factions[S.player].ruler], `${S.factions[fid].name}，戰場上見分曉吧！`); return; }
     if (r.success) { SND.win(); say(ruler || null, action === 'surrender' ? '……罷了，我願歸順。' : action === 'alliance' ? '好，兩家就此結盟，共進退。' : '也罷，暫且休兵吧。'); }

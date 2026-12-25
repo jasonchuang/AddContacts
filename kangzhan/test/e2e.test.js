@@ -304,6 +304,20 @@ test('演出出錯不卡死：月底結算丟出錯誤時，「結束本月」�
   await ctx.close();
 });
 
+test('渡海出征：預設編隊自動符合海軍比例，按決定就能開戰 #54', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await newGame(p, '國民政府');
+  // 按 Tab 換到上海（只有一條海路通沖繩）
+  for (let i = 0; i < 30 && !(await p.evaluate(() => document.querySelector('#city-win').innerText.startsWith('上海'))); i++) { await p.keyboard.press('Tab'); await p.waitForTimeout(80); }
+  await ui.cmd(p, '出征');
+  await p.click('#layer tr:has-text("沖繩")');
+  await p.click('.win-foot .act.primary');
+  await p.click('.win-foot .act.primary >> nth=-1');
+  await p.waitForSelector('.orders:not(.hidden)', { timeout: 15000 });
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
 test('結束本月：月份前進、自動存檔、武將行動次數重置', async (b, base) => {
   const { ctx, p } = await open(b, base);
   await newGame(p, '國民政府');
