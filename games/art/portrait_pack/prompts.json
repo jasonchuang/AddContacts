@@ -1,0 +1,1662 @@
+{
+ "aspect_ratio": "4:5",
+ "characters": [
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "皇太極",
+   "games": [
+    "mingmo"
+   ],
+   "file": "皇太極.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Hong Taiji, the Manchu emperor who founded the Qing, sturdy heavy-set man in his early 40s, broad ruddy face, high cheekbones, narrow calm eyes, thin drooping moustache and short chin beard; bright yellow robe with coiled dragons, fur-trimmed Manchu winter court hat with red silk floss; snowy Mukden palace roofs. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "努爾哈赤",
+   "games": [
+    "mingmo"
+   ],
+   "file": "努爾哈赤.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Nurhaci, Jurchen khan, weathered powerful man in his late 50s, long bony face, hooked nose, piercing eyes, grey moustache and beard; dark blue brigandine armour with brass studs, tall Manchu helmet with a red tassel spike; pine forest and wooden hill fort at dawn. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "崇禎帝",
+   "games": [
+    "mingmo"
+   ],
+   "file": "崇禎帝.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "the Chongzhen Emperor, last Ming ruler, pale thin man of about 30, tired anxious eyes, sparse black moustache and small beard; deep red Ming imperial robe with round gold dragon badges, black winged gauze crown with gold trim; dim palace hall with one lamp. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "李自成",
+   "games": [
+    "mingmo"
+   ],
+   "file": "李自成.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Li Zicheng, peasant rebel leader, lean tough man in his mid 30s, high cheekbones, deep-set eyes, strong nose, stubbly short beard; wide-brimmed white felt hat, plain blue quilted coat under a worn cloak; dusty yellow loess plateau. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "吳三桂",
+   "games": [
+    "mingmo"
+   ],
+   "file": "吳三桂.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Wu Sangui, Ming frontier general, handsome cold man in his early 30s, straight nose with a small scar across the bridge, trimmed moustache, wary sideways look; polished silver Ming scale armour, plumed iron helmet; the Great Wall meeting the sea. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "多爾袞",
+   "games": [
+    "mingmo"
+   ],
+   "file": "多爾袞.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Dorgon, Manchu prince regent, slim sharp-featured man of about 30, thin face, keen intelligent eyes, thin moustache; white brigandine armour with red edging, Manchu helmet with white fur trim; smoky sky over a captured city gate. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "康熙帝",
+   "games": [
+    "mingmo"
+   ],
+   "file": "康熙帝.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "the young Kangxi Emperor, slender man of about 20, clean-shaven, long oval face with a few faint pockmarks, bright steady eyes; dark blue Manchu surcoat over yellow dragon robe, summer court hat with red floss; bright palace terrace, clear sky. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "袁崇煥",
+   "games": [
+    "mingmo"
+   ],
+   "file": "袁崇煥.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Yuan Chonghuan, Ming commander, short wiry man in his mid 40s, dark tanned face, burning determined eyes, thin beard; red Ming official robe under partial armour, black winged gauze hat; large bronze cannon on a snowy fortress wall. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "李舜臣",
+   "games": [
+    "mingmo"
+   ],
+   "file": "李舜臣.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Yi Sun-sin, Korean admiral, dignified man in his late 40s, long calm face, clear eyes, neat black moustache and long thin beard; Joseon red and dark blue general's coat with scale armour, Joseon helmet with a trident finial; blue sea with armoured turtle ships. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "張獻忠",
+   "games": [
+    "mingmo"
+   ],
+   "file": "張獻忠.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Zhang Xianzhong, rebel warlord, tall gaunt man in his mid 30s, yellowish complexion, long jaw, fierce wide eyes, bristling side whiskers; tiger-fur collar over dark green armour, red headscarf; river gorge under storm clouds. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "鄭成功",
+   "games": [
+    "mingmo",
+    "taiwan"
+   ],
+   "file": "鄭成功.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Zheng Chenggong, known as Koxinga, resolute man in his mid 30s, fair oval face, straight brows, thin moustache and small pointed beard; Ming general's gold-edged scale armour under a green embroidered robe, Ming helmet with red plume; war junks on a bright sea. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "劉銘傳",
+   "games": [
+    "taiwan"
+   ],
+   "file": "劉銘傳.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Liu Mingchuan, Qing governor of Taiwan, stern man in his late 40s, square pockmarked face, heavy brows, grey-streaked moustache; dark blue Qing official surcoat with a square lion badge, Qing winter hat with a button finial, shaved forehead; harbour fort and a small steam railway. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "莫那魯道",
+   "games": [
+    "taiwan"
+   ],
+   "file": "莫那魯道.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Mona Rudao, Seediq chief, tall imposing man of about 50, strong jaw, deep-set intense eyes, traditional Seediq forehead and chin tattoo lines, dark skin; red and white handwoven Seediq cape, simple headband; misty cherry-blossom mountain forest; respectful realistic depiction. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "揆一",
+   "games": [
+    "taiwan"
+   ],
+   "file": "揆一.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Frederick Coyett, Swedish-born Dutch governor, worried man in his mid 40s, long pale face, light brown shoulder-length hair, thin moustache and small chin tuft; black 17th-century Dutch coat with a broad white lace collar and wide black hat; brick walls of Fort Zeelandia. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "劉邦",
+   "games": [
+    "chuhan"
+   ],
+   "file": "劉邦.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Liu Bang, founder of the Han, easygoing man in his late 40s, high prominent nose, handsome long beard, amused half-smile; loose crimson robe over simple lamellar armour, small cap made of bamboo sheath; army camp in warm evening light. Clothing and armour of the late Qin and early Han period of China, around 206 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "項羽",
+   "games": [
+    "chuhan"
+   ],
+   "file": "項羽.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Xiang Yu, Hegemon-King of Western Chu, enormous powerful man in his late 20s, thick brows, blazing eyes with a double-pupil gleam, short dense beard; black and dark indigo lamellar armour, wild hair in a bronze crown; stormy river bank. Clothing and armour of the late Qin and early Han period of China, around 206 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "韓信",
+   "games": [
+    "chuhan"
+   ],
+   "file": "韓信.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Han Xin, Han grand general, tall lean man of about 30, narrow proud face, cool calculating eyes, clean-shaven; dark red Han lamellar armour, tied topknot with a red cloth; mountain pass with rows of red banners without writing. Clothing and armour of the late Qin and early Han period of China, around 206 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "秦始皇",
+   "games": [
+    "chuhan"
+   ],
+   "file": "秦始皇.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "the First Emperor of Qin, commanding man in his late 40s, sharp high nose, long narrow eyes, full black beard; black imperial robe with subtle gold patterns, flat-topped crown with hanging jade bead strings; vast dark palace steps. Clothing and armour of the late Qin and early Han period of China, around 206 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "嬴政",
+   "games": [
+    "zhanguo"
+   ],
+   "file": "嬴政.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Ying Zheng, young King of Qin, intense young man in his early 20s, high nose, long narrow eyes, faint moustache only; black robe with dark gold trim, tall black royal cap; dawn over the Qin palace of Xianyang. Clothing and armour of the late Warring States period of China, around 250 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "白起",
+   "games": [
+    "zhanguo"
+   ],
+   "file": "白起.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Bai Qi, Qin general, small-headed man of about 50 with a sharp chin, clear unblinking eyes, thin grey beard; black Qin terracotta-style lamellar armour, topknot tilted to one side; grey battlefield mist with crows. Clothing and armour of the late Warring States period of China, around 250 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "李牧",
+   "games": [
+    "zhanguo"
+   ],
+   "file": "李牧.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Li Mu, Zhao general, calm sturdy man in his mid 40s, wind-burned square face, gentle but alert eyes, short full beard; golden-yellow leather armour with a fur collar for the northern frontier; grassland with a beacon tower. Clothing and armour of the late Warring States period of China, around 250 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 1,
+   "status": "todo",
+   "name_zh": "宋教仁",
+   "games": [
+    "minguo"
+   ],
+   "file": "宋教仁.png",
+   "reference": "docs/minguo/portraits/孫中山.jpg",
+   "prompt": "gentle intellectual man of about 30, soft oval face, neat side-parted short hair, thick moustache; black western suit with a high white collar and dark tie; early 1910s Shanghai railway station. China in the 1910s and 1920s, period-accurate clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "通用_明朝文官",
+   "games": [
+    "mingmo"
+   ],
+   "file": "通用_明朝文官.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "anonymous Ming dynasty scholar-official, about 45, thin face, long neat beard; blue Ming robe with a square crane badge, black winged gauze hat; ministry courtyard. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "通用_明朝武將",
+   "games": [
+    "mingmo"
+   ],
+   "file": "通用_明朝武將.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "anonymous Ming dynasty officer, about 35, broad face, short beard; iron brigandine armour with brass studs, Ming helmet with a red plume; beacon tower on the Great Wall. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "通用_滿洲武將",
+   "games": [
+    "mingmo"
+   ],
+   "file": "通用_滿洲武將.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "anonymous Manchu banner officer, about 35, flat broad face, thin moustache; plain blue banner brigandine armour, conical Manchu helmet with a red tassel; snowy plain. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "通用_清朝文官",
+   "games": [
+    "mingmo",
+    "taiwan"
+   ],
+   "file": "通用_清朝文官.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "anonymous Qing dynasty official, about 50, mild round face, drooping moustache; dark blue surcoat with a square bird badge, Qing hat with red floss and button, shaved forehead; government hall. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "通用_清朝武將",
+   "games": [
+    "mingmo",
+    "taiwan"
+   ],
+   "file": "通用_清朝武將.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "anonymous Qing dynasty Green Standard officer, about 40, tanned hard face, moustache; dark blue padded armour with metal studs, Qing helmet; coastal fort. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "通用_朝鮮文官",
+   "games": [
+    "mingmo"
+   ],
+   "file": "通用_朝鮮文官.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "anonymous Joseon Korean scholar-official, about 45, slim face, thin beard; pale jade-coloured robe, black Joseon official hat; hanok palace courtyard. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "通用_朝鮮武將",
+   "games": [
+    "mingmo"
+   ],
+   "file": "通用_朝鮮武將.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "anonymous Joseon Korean military officer, about 40, square face, short beard; Joseon studded coat armour and helmet; stone mountain fortress. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "通用_起義軍",
+   "games": [
+    "mingmo"
+   ],
+   "file": "通用_起義軍.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "anonymous late Ming peasant rebel officer, about 30, sunburnt gaunt face, stubble; patched quilted coat, mismatched armour pieces, cloth headscarf; dry farmland. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "通用_西洋軍官",
+   "games": [
+    "taiwan"
+   ],
+   "file": "通用_西洋軍官.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "anonymous 17th-century Dutch or Spanish officer in Asia, about 40, brown shoulder-length hair, pointed beard; steel breastplate over a buff leather coat, broad hat with a feather; coastal brick fort. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "通用_西洋文官",
+   "games": [
+    "taiwan"
+   ],
+   "file": "通用_西洋文官.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "anonymous 17th-century Dutch merchant or missionary, about 50, thin face, grey hair; plain black coat with a flat white collar; wooden desk with maps and a globe. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "通用_原住民頭目",
+   "games": [
+    "taiwan"
+   ],
+   "file": "通用_原住民頭目.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "anonymous indigenous Taiwanese chief of the 17th to 19th century, about 40, strong dark-skinned face; handwoven red, black and white garment, headband with shells and a boar-tusk ornament; green mountain valley; respectful realistic depiction. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "通用_明治軍官",
+   "games": [
+    "taiwan"
+   ],
+   "file": "通用_明治軍官.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "anonymous Meiji-era Japanese army officer, about 40, moustache; dark blue 1890s uniform with braid and peaked cap; transport ships in a subtropical bay. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "通用_戰國武將",
+   "games": [
+    "sengoku"
+   ],
+   "file": "通用_戰國武將.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "anonymous Sengoku samurai commander, about 35, angular face, short moustache; dark lacquered lamellar armour with indigo lacing, simple helmet with a plain brass crescent; pine hill camp. Japan in the 16th century, period-accurate clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "通用_戰國文臣",
+   "games": [
+    "sengoku"
+   ],
+   "file": "通用_戰國文臣.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "anonymous Sengoku-period Japanese retainer or court noble, about 50, narrow face, thin beard; formal hitatare robe and tall black eboshi cap; quiet temple garden. Japan in the 16th century, period-accurate clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "通用_先秦武將",
+   "games": [
+    "chuhan",
+    "zhanguo"
+   ],
+   "file": "通用_先秦武將.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "anonymous Warring States to Qin-Han period warrior, about 35, broad face, short beard; laced lamellar armour like the terracotta warriors, side-tilted topknot, no helmet; rammed-earth city wall. Clothing and armour of the late Qin and early Han period of China, around 206 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 2,
+   "status": "todo",
+   "name_zh": "通用_先秦文官",
+   "games": [
+    "chuhan",
+    "zhanguo"
+   ],
+   "file": "通用_先秦文官.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "anonymous Warring States to Qin-Han period adviser, about 45, thin face, goatee; long deep robe with wide sleeves, tall lacquered cap; wooden hall with bamboo scrolls. Clothing and armour of the late Qin and early Han period of China, around 206 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "萬曆帝",
+   "games": [
+    "mingmo"
+   ],
+   "file": "萬曆帝.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "the Wanli Emperor, fat pale man of about 30, sleepy heavy eyelids, small moustache; yellow Ming dragon robe, gold filigree winged crown; lavish inner palace. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "天啟帝",
+   "games": [
+    "mingmo"
+   ],
+   "file": "天啟帝.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "the Tianqi Emperor, slight boyish man of about 20, round clean-shaven face, distracted eyes; red Ming imperial robe, black winged crown; carpentry workshop with a wooden palace model. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "宣祖",
+   "games": [
+    "mingmo"
+   ],
+   "file": "宣祖.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "King Seonjo of Joseon, nervous man of about 40, long face, thin beard; crimson Joseon royal robe with a round gold dragon badge, black royal hat; palace in the rain. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "光海君",
+   "games": [
+    "mingmo"
+   ],
+   "file": "光海君.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Gwanghaegun of Joseon, guarded man in his late 30s, narrow face, wary eyes, trimmed moustache; dark blue Joseon royal robe, black royal hat; autumn palace garden. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "仁祖",
+   "games": [
+    "mingmo"
+   ],
+   "file": "仁祖.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "King Injo of Joseon, mournful man of about 40, square soft face, drooping moustache; red Joseon royal robe, black royal hat; snow-covered mountain fortress. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "林丹汗",
+   "games": [
+    "mingmo"
+   ],
+   "file": "林丹汗.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Ligdan Khan of the Chahar Mongols, proud stocky man in his 30s, wide face, thin long moustache; gold-embroidered Mongol robe, fur-brimmed hat; golden steppe with white tents. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "納林布祿",
+   "games": [
+    "mingmo"
+   ],
+   "file": "納林布祿.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Narimbulu, Yehe chieftain, arrogant man of about 40, heavy jaw, thick moustache; brown leather and fur over chain mail, fur hat; wooden stockade in autumn woods. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "金台石",
+   "games": [
+    "mingmo"
+   ],
+   "file": "金台石.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Gintaisi, Yehe chieftain, defiant broad man of about 50, scarred cheek, grey beard; dark red studded armour, Jurchen helmet; burning tower at night. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "鄭經",
+   "games": [
+    "mingmo",
+    "taiwan"
+   ],
+   "file": "鄭經.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Zheng Jing, ruler of Tungning, refined man of about 30, slightly weary eyes, light moustache; pale green Ming robe with silver embroidery, gauze cap; subtropical island harbour. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "耿精忠",
+   "games": [
+    "mingmo"
+   ],
+   "file": "耿精忠.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Geng Jingzhong, feudatory prince, vain young man in his late 20s, plump face, thin moustache; purple dragon-pattern Qing robe, Qing court hat; Fujian mountains. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "尚之信",
+   "games": [
+    "mingmo"
+   ],
+   "file": "尚之信.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Shang Zhixin, feudatory prince, brutal-looking man in his late 30s, puffy eyes, coarse beard; dark red Qing robe over armour; Guangzhou river port at dusk. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "王輔臣",
+   "games": [
+    "mingmo"
+   ],
+   "file": "王輔臣.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Wang Fuchen, general nicknamed for his horsemanship, tall handsome man of about 45, pale face, long eyebrows, no beard; white and silver armour, Qing helmet; dry northwest hills. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "布爾尼",
+   "games": [
+    "mingmo"
+   ],
+   "file": "布爾尼.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Burni, Chahar Mongol prince, hot-headed young man in his early 20s, sunburnt round face, braided hair; blue Mongol coat and fur hat; galloping herd on spring steppe. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "代善",
+   "games": [
+    "mingmo"
+   ],
+   "file": "代善.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Daisan, Manchu prince, solid patient man of about 45, thick neck, full moustache; plain red banner armour; frozen river. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "多鐸",
+   "games": [
+    "mingmo"
+   ],
+   "file": "多鐸.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Dodo, Manchu prince, bold cheerful man in his late 20s, round face, bright eyes, small moustache; white banner armour with a fur mantle; southern river city. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "豪格",
+   "games": [
+    "mingmo"
+   ],
+   "file": "豪格.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Hooge, eldest son of Hong Taiji, burly man in his early 30s, thick brows, frustrated frown, short beard; yellow-edged blue armour; rocky mountain pass. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "鰲拜",
+   "games": [
+    "mingmo"
+   ],
+   "file": "鰲拜.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Oboi, Manchu regent, massive old warrior of about 55, bull neck, glaring eyes, thick grey moustache; ornate yellow-bordered armour and dark surcoat; shadowed palace gate. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "范文程",
+   "games": [
+    "mingmo"
+   ],
+   "file": "范文程.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Fan Wencheng, Han adviser to the Qing, tall composed man of about 45, long face, long thin beard; dark blue Manchu robe with a crane badge, Qing hat, shaved forehead; study with maps. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "洪承疇",
+   "games": [
+    "mingmo"
+   ],
+   "file": "洪承疇.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Hong Chengchou, Ming governor-general, thoughtful tired man of about 50, hollow cheeks, long greying beard; red Ming robe with a square crane badge, black winged hat; besieged walls in winter. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "孫承宗",
+   "games": [
+    "mingmo"
+   ],
+   "file": "孫承宗.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Sun Chengzong, Ming grand secretary, vigorous old man of about 65, iron-grey spear-like beard and moustache, square face; red Ming robe under a travelling cloak, winged hat; frontier fortress. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "盧象昇",
+   "games": [
+    "mingmo"
+   ],
+   "file": "盧象昇.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Lu Xiangsheng, Ming commander, white-faced slender man in his late 30s, surprisingly muscular, resolute eyes, short beard; white mourning sash over iron armour; snowy battlefield. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "孫傳庭",
+   "games": [
+    "mingmo"
+   ],
+   "file": "孫傳庭.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Sun Chuanting, Ming commander, tall proud man of about 45, long face, thick black beard; dark iron armour and red cloak; Tong Pass gate. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "史可法",
+   "games": [
+    "mingmo"
+   ],
+   "file": "史可法.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Shi Kefa, defender of Yangzhou, short dark-skinned man of about 43, bright eyes, short beard; modest red Ming robe with plain armour; rainy city wall. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "毛文龍",
+   "games": [
+    "mingmo"
+   ],
+   "file": "毛文龍.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Mao Wenlong, Ming island commander, cunning man of about 50, weathered face, crooked smile, scruffy moustache; naval cloak over scale armour; foggy island anchorage. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "祖大壽",
+   "games": [
+    "mingmo"
+   ],
+   "file": "祖大壽.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Zu Dashou, Ming frontier general, hard-bitten man of about 55, broad flat nose, grey beard; heavy dark armour with a fur collar; besieged fortress in snow. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "熊廷弼",
+   "games": [
+    "mingmo"
+   ],
+   "file": "熊廷弼.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Xiong Tingbi, Ming commissioner, very tall fierce-tempered man of about 50, glaring eyes, long dark beard; red Ming robe with an archer's thumb ring; Liaodong plain. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "李成梁",
+   "games": [
+    "mingmo"
+   ],
+   "file": "李成梁.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Li Chengliang, old Ming general, imposing old man of about 70, white beard, hawk-like face; gilded Ming armour and red cloak; Liaodong mountains. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "李如松",
+   "games": [
+    "mingmo"
+   ],
+   "file": "李如松.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Li Rusong, Ming general, dashing hot-tempered man in his mid 40s, strong nose, pointed beard; bright steel armour with red plume; snowy walls of Pyongyang. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "陳璘",
+   "games": [
+    "mingmo"
+   ],
+   "file": "陳璘.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Chen Lin, Ming admiral, stubborn man of about 55, sea-tanned, thick grey side whiskers; blue-green naval armour; night sea battle glow. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "魏忠賢",
+   "games": [
+    "mingmo"
+   ],
+   "file": "魏忠賢.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Wei Zhongxian, Ming court eunuch, smooth beardless man of about 55, fleshy cheeks, false smile, cold eyes; lavish purple python robe, black eunuch hat; candlelit palace corridor. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "李定國",
+   "games": [
+    "mingmo"
+   ],
+   "file": "李定國.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Li Dingguo, loyal general, tall noble-looking man of about 30, warm brave eyes, short beard; dark green armour, red scarf; southwestern jungle with war elephants. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "孫可望",
+   "games": [
+    "mingmo"
+   ],
+   "file": "孫可望.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Sun Kewang, ambitious general, sleek man of about 35, narrow eyes, thin lips, neat goatee; gold-trimmed purple robe over armour; Guizhou karst hills. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "劉宗敏",
+   "games": [
+    "mingmo"
+   ],
+   "file": "劉宗敏.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Liu Zongmin, rebel general and former blacksmith, bald-browed brawny man of about 35, soot-dark skin, broken nose, thick beard; rough iron plates over bare arms; forge sparks. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "左良玉",
+   "games": [
+    "mingmo"
+   ],
+   "file": "左良玉.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Zuo Liangyu, Ming general, tall red-faced man of about 45, long arms, heavy beard; tarnished armour with a rich brocade cloak; Yangtze fleet at sunset. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "權慄",
+   "games": [
+    "mingmo"
+   ],
+   "file": "權慄.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Gwon Yul, Korean general, sturdy fatherly man of about 55, grey beard, firm mouth; Joseon armour under a plain coat; hilltop palisade at Haengju. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "柳成龍",
+   "games": [
+    "mingmo"
+   ],
+   "file": "柳成龍.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Ryu Seong-ryong, Korean minister, wise slender man of about 50, kind tired eyes, long thin beard; red Joseon official robe with a crane badge, black official hat; riverside pavilion. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "郭再祐",
+   "games": [
+    "mingmo"
+   ],
+   "file": "郭再祐.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Gwak Jae-u, Korean volunteer leader, free-spirited man of about 40, windswept beard, bold grin; bright red coat, wide black Korean hat; reed marsh by a river. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "小西行長",
+   "games": [
+    "mingmo",
+    "sengoku"
+   ],
+   "file": "小西行長.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Konishi Yukinaga, Christian daimyo, courteous merchant-born man in his mid 30s, smooth oval face, thin moustache; white and dark blue Japanese armour with a small rosary, no helmet, topknot; ships at Busan. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "黑田長政",
+   "games": [
+    "mingmo",
+    "sengoku"
+   ],
+   "file": "黑田長政.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Kuroda Nagamasa, samurai lord, energetic man in his mid 20s, thick eyebrows, square chin, clean-shaven; black armour and a helmet with one curved flat gold plate; Korean hills. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "藤堂高虎",
+   "games": [
+    "mingmo",
+    "sengoku"
+   ],
+   "file": "藤堂高虎.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Todo Takatora, samurai lord, giant scarred man in his late 30s, missing fingertip, wide jaw, stubble; dark blue armour with a long-eared helmet; castle construction by the sea. East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "鄭芝龍",
+   "games": [
+    "taiwan",
+    "mingmo"
+   ],
+   "file": "鄭芝龍.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Zheng Zhilong, sea merchant lord, charming man in his mid 30s, tanned face, clever eyes, stylish moustache; rich mixed Ming and Portuguese-style silk coat, gold earring; harbour full of junks. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "樺山資紀",
+   "games": [
+    "taiwan"
+   ],
+   "file": "樺山資紀.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Kabayama Sukenori, Japanese admiral and governor, stout man in his late 50s, round face, big grey moustache and full beard; dark blue Meiji navy dress uniform with gold epaulettes; warships off a green coast. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "孤拔",
+   "games": [
+    "taiwan"
+   ],
+   "file": "孤拔.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Amedee Courbet, French admiral, lean severe man in his mid 50s, balding, long grey side whiskers, clean chin; dark French navy double-breasted coat with gold braid; ironclad ships in rain off Keelung. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "姚啟聖",
+   "games": [
+    "taiwan",
+    "mingmo"
+   ],
+   "file": "姚啟聖.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Yao Qisheng, Qing governor-general, robust old man of about 58, bold brows, thick white beard; Qing official surcoat, hat with red floss; Fujian coast. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "施琅",
+   "games": [
+    "taiwan",
+    "mingmo"
+   ],
+   "file": "施琅.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Shi Lang, Qing admiral, hard-faced sailor of about 60, deep wrinkles, sharp eyes, short white beard; dark blue Qing armour, helmet; fleet off the Penghu islands. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "甘仔轄",
+   "games": [
+    "taiwan"
+   ],
+   "file": "甘仔轄.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "the native king of the Middag kingdom, composed man of about 45, brown skin, broad cheekbones, long black hair; deer-hide cape and shell necklaces, headdress of feathers; central Taiwan grassland with deer; respectful realistic depiction. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "林爽文",
+   "games": [
+    "taiwan"
+   ],
+   "file": "林爽文.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Lin Shuangwen, uprising leader, rugged farmer of about 30, sunburnt, thick brows, short stubble; dark cotton jacket, black head wrap, queue; bamboo-walled village at night with torches. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "莊大田",
+   "games": [
+    "taiwan"
+   ],
+   "file": "莊大田.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Zhuang Datian, southern uprising leader, heavy-set farmer of about 50, round weathered face, moustache; brown jacket, red sash, head wrap, queue; sugar-cane fields. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "李率泰",
+   "games": [
+    "taiwan"
+   ],
+   "file": "李率泰.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Li Shuaitai, Qing governor-general, gaunt official of about 53, sunken cheeks, grey goatee; Qing surcoat and fur-brimmed hat; evacuated coastline. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "阿祿古",
+   "games": [
+    "taiwan"
+   ],
+   "file": "阿祿古.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Paiwan chief Aruqu of Mudan, proud man of about 50, strong nose, dark skin; Paiwan embroidered jacket with glass beads, headdress with a boar-tusk disc and eagle feather; Stone Gate gorge; respectful realistic depiction. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "西鄉從道",
+   "games": [
+    "taiwan"
+   ],
+   "file": "西鄉從道.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Saigo Judo, Japanese commander, large broad-shouldered man of about 31, thick brows, full dark beard; early Meiji dark blue uniform with braid; tropical beach camp. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "瓦德斯",
+   "games": [
+    "taiwan"
+   ],
+   "file": "瓦德斯.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Antonio Carreno de Valdes, Spanish commander, sun-browned man of about 40, black hair, pointed beard, proud eyes; steel breastplate, white ruff, red sash; misty Keelung island fort. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "沈葆楨",
+   "games": [
+    "taiwan"
+   ],
+   "file": "沈葆楨.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Shen Baozhen, Qing imperial commissioner, upright man of about 54, lean face, grey beard, clear eyes; Qing surcoat with a crane badge; new brick coastal fort with cannon. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "韋特",
+   "games": [
+    "taiwan"
+   ],
+   "file": "韋特.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Gerard Frederikszoon de With, Dutch commander, blunt man of about 45, reddish hair, full short beard; buff leather coat, orange sash, wide hat; half-built sand-dune fort. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "唐景崧",
+   "games": [
+    "taiwan"
+   ],
+   "file": "唐景崧.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Tang Jingsong, president of the Republic of Formosa, anxious scholar of about 54, round face, grey moustache; Qing official robe, hat in hand, shaved forehead; Taipei yamen with yellow-and-blue bunting without symbols. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "劉永福",
+   "games": [
+    "taiwan"
+   ],
+   "file": "劉永福.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Liu Yongfu, Black Flag commander, short tough man of about 58, dark lined face, big ears, thin white beard; plain black jacket, black turban; Tainan coastal battery. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "石塚英藏",
+   "games": [
+    "taiwan"
+   ],
+   "file": "石塚英藏.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Ishizuka Eizo, governor-general, formal man of about 64, round spectacles, white moustache, thinning hair; black 1930 formal coat; red-brick government building. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "鄭克塽",
+   "games": [
+    "taiwan"
+   ],
+   "file": "鄭克塽.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Zheng Keshuang, last ruler of Tungning, timid boy ruler of about 13, soft round face, clean-shaven; oversized green Ming robe and jade-trimmed cap; palace veranda by the sea. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "陳永華",
+   "games": [
+    "taiwan",
+    "mingmo"
+   ],
+   "file": "陳永華.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Chen Yonghua, Tungning minister, gentle wise man of about 45, slender face, long black beard; simple grey-blue Ming scholar robe, square scholar cap; new Confucian temple with banyan. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "劉國軒",
+   "games": [
+    "taiwan",
+    "mingmo"
+   ],
+   "file": "劉國軒.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Liu Guoxuan, Tungning general, bold rough man of about 45, scar on the chin, short thick beard; Ming naval armour, red scarf; stormy Penghu sea. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "丘逢甲",
+   "games": [
+    "taiwan"
+   ],
+   "file": "丘逢甲.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Qiu Fengjia, poet and resistance leader, passionate slim man of about 31, high forehead, light moustache; long blue scholar gown and dark vest, queue; central Taiwan village school. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "蔣渭水",
+   "games": [
+    "taiwan"
+   ],
+   "file": "蔣渭水.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "warm energetic man of about 40, round face, thick short hair, small moustache; 1920s light western suit and bow tie; lively Taipei street clinic. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "林獻堂",
+   "games": [
+    "taiwan"
+   ],
+   "file": "林獻堂.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "graceful gentleman of about 49, slim face, neat moustache, combed hair; dark three-piece suit; traditional Wufeng garden. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "馬偕",
+   "games": [
+    "taiwan"
+   ],
+   "file": "馬偕.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "George Leslie Mackay, Canadian missionary, intense man of about 40, very long black beard, high forehead, bright eyes; plain black Victorian clergy coat; red-brick school at Tamsui. Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "張良",
+   "games": [
+    "chuhan"
+   ],
+   "file": "張良.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Zhang Liang, strategist, delicate handsome man of about 40, soft almost feminine features, serene eyes, clean-shaven; pale blue robe, simple white cloth cap; misty bridge. Clothing and armour of the late Qin and early Han period of China, around 206 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "蕭何",
+   "games": [
+    "chuhan"
+   ],
+   "file": "蕭何.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Xiao He, chancellor, earnest man of about 50, tidy beard, tired kind eyes; dark red robe, black official cap, bundle of bamboo slips; granary. Clothing and armour of the late Qin and early Han period of China, around 206 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "范增",
+   "games": [
+    "chuhan"
+   ],
+   "file": "范增.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Fan Zeng, old adviser of Chu, stooped man of about 70, white eyebrows and long white beard, stern glare; dark indigo robe, jade pendant; banquet tent. Clothing and armour of the late Qin and early Han period of China, around 206 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "樊噲",
+   "games": [
+    "chuhan"
+   ],
+   "file": "樊噲.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Fan Kuai, Han warrior, bull-like man of about 40, bulging eyes, hair standing up, thick beard; rough iron-plate armour, big shield; camp gate. Clothing and armour of the late Qin and early Han period of China, around 206 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "章邯",
+   "games": [
+    "chuhan"
+   ],
+   "file": "章邯.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Zhang Han, last great Qin general, grim man of about 45, squared grey-flecked beard, heavy eyes; black Qin armour with general's ribbons; muddy river crossing. Clothing and armour of the late Qin and early Han period of China, around 206 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "英布",
+   "games": [
+    "chuhan"
+   ],
+   "file": "英布.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Ying Bu, warlord with a tattooed face, rugged man in his 30s, old convict tattoo mark as plain lines on one cheek, no letters, curly beard; green-brown armour; Yangtze marsh. Clothing and armour of the late Qin and early Han period of China, around 206 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "彭越",
+   "games": [
+    "chuhan"
+   ],
+   "file": "彭越.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Peng Yue, guerrilla leader, sly old fisherman-turned-general of about 50, wrinkled tan face, wispy beard; straw cape over leather armour; great reed lake. Clothing and armour of the late Qin and early Han period of China, around 206 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "陳勝",
+   "games": [
+    "chuhan"
+   ],
+   "file": "陳勝.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Chen Sheng, first rebel leader, defiant farmer of about 35, sunburnt, burning eyes, rough stubble; torn brown tunic with a scavenged breastplate; heavy rain and mud. Clothing and armour of the late Qin and early Han period of China, around 206 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "胡亥",
+   "games": [
+    "chuhan"
+   ],
+   "file": "胡亥.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Huhai, Second Emperor of Qin, spoiled youth of about 21, soft cheeks, bored smile; black and gold robe with a beaded crown slightly crooked; wine table in the palace. Clothing and armour of the late Qin and early Han period of China, around 206 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "項梁",
+   "games": [
+    "chuhan"
+   ],
+   "file": "項梁.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Xiang Liang, Chu noble, experienced man of about 50, strong family nose, grey-black beard; indigo robe over armour; Wu district river town. Clothing and armour of the late Qin and early Han period of China, around 206 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "田榮",
+   "games": [
+    "chuhan"
+   ],
+   "file": "田榮.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Tian Rong, King of Qi, stubborn man of about 45, square red face, bushy moustache; blue lamellar armour; Shandong hills. Clothing and armour of the late Qin and early Han period of China, around 206 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "趙高",
+   "games": [
+    "chuhan"
+   ],
+   "file": "趙高.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Zhao Gao, Qin court eunuch, thin sly man of about 50, beardless, hooded eyes, thin smile; black court robe and tall black cap; shadowed corridor with a deer statue. Clothing and armour of the late Qin and early Han period of China, around 206 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "李斯",
+   "games": [
+    "chuhan",
+    "zhanguo"
+   ],
+   "file": "李斯.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Li Si, Qin chancellor, sharp intellectual of about 50, high forehead, narrow beard; black official robe, tall cap, writing brush; archive of bamboo scrolls. Clothing and armour of the late Qin and early Han period of China, around 206 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "蒙恬",
+   "games": [
+    "chuhan",
+    "zhanguo"
+   ],
+   "file": "蒙恬.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Meng Tian, Qin general, broad steady man of about 40, wind-chapped face, short beard; heavy Qin lamellar armour, dark cloak; Great Wall under construction. Clothing and armour of the late Qin and early Han period of China, around 206 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "嬴稷",
+   "games": [
+    "zhanguo"
+   ],
+   "file": "嬴稷.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "King Zhaoxiang of Qin, shrewd old king of about 65, deep wrinkles, white beard, hard eyes; black royal robe with gold trim, tall royal crown; torch-lit throne hall. Clothing and armour of the late Warring States period of China, around 250 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "趙丹",
+   "games": [
+    "zhanguo"
+   ],
+   "file": "趙丹.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "King Xiaocheng of Zhao, restless man of about 25, thin face, small moustache; golden-yellow robe and cap; Handan terrace. Clothing and armour of the late Warring States period of China, around 250 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "熊完",
+   "games": [
+    "zhanguo"
+   ],
+   "file": "熊完.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "King Kaolie of Chu, languid man of about 35, wide face, soft beard; red robe with phoenix patterns, very tall Chu cap; southern lake palace. Clothing and armour of the late Warring States period of China, around 250 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "魏圉",
+   "games": [
+    "zhanguo"
+   ],
+   "file": "魏圉.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "King Anxi of Wei, suspicious man of about 40, pinched mouth, pointed beard; purple robe and royal cap; Daliang canals. Clothing and armour of the late Warring States period of China, around 250 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "韓然",
+   "games": [
+    "zhanguo"
+   ],
+   "file": "韓然.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "King Huanhui of Han, frail man of about 45, stooped, sparse beard; blue-green robe; small hill city. Clothing and armour of the late Warring States period of China, around 250 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "姬喜",
+   "games": [
+    "zhanguo"
+   ],
+   "file": "姬喜.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "King Xi of Yan, foolishly confident man of about 40, puffy face, short beard; dusty pink and brown robe; cold northern plain. Clothing and armour of the late Warring States period of China, around 250 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "田建",
+   "games": [
+    "zhanguo"
+   ],
+   "file": "田建.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "King Jian of Qi, mild complacent man of about 30, round face, clean moustache; blue robe with shell ornaments; seaside palace. Clothing and armour of the late Warring States period of China, around 250 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "王翦",
+   "games": [
+    "zhanguo"
+   ],
+   "file": "王翦.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Wang Jian, Qin general, crafty veteran of about 60, half-closed smiling eyes, long white beard; black Qin armour with a plain cloak; huge army camp. Clothing and armour of the late Warring States period of China, around 250 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "廉頗",
+   "games": [
+    "zhanguo"
+   ],
+   "file": "廉頗.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Lian Po, Zhao general, mighty old man of about 65, broad shoulders, bristling white beard, fierce pride; golden-yellow armour; Changping ramparts. Clothing and armour of the late Warring States period of China, around 250 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "藺相如",
+   "games": [
+    "zhanguo"
+   ],
+   "file": "藺相如.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Lin Xiangru, Zhao minister, slim fearless man of about 45, upright gaze, neat beard; yellow official robe, tall cap; palace pillar hall. Clothing and armour of the late Warring States period of China, around 250 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "信陵君",
+   "games": [
+    "zhanguo"
+   ],
+   "file": "信陵君.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Lord Xinling of Wei, generous noble of about 40, open handsome face, trimmed beard; purple robe with a sword; city gate at dawn. Clothing and armour of the late Warring States period of China, around 250 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "項燕",
+   "games": [
+    "zhanguo"
+   ],
+   "file": "項燕.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Xiang Yan, Chu general, towering man of about 50, heavy brows, dark full beard; red-lacquered leather Chu armour; southern river forest. Clothing and armour of the late Warring States period of China, around 250 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "荊軻",
+   "games": [
+    "zhanguo"
+   ],
+   "file": "荊軻.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Jing Ke, assassin, quiet intense man of about 35, long loose hair, faint sad smile, stubble; white travelling robe; cold windy Yi River. Clothing and armour of the late Warring States period of China, around 250 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "呂不韋",
+   "games": [
+    "zhanguo"
+   ],
+   "file": "呂不韋.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Lu Buwei, merchant-chancellor, prosperous man of about 45, full cheeks, knowing smile, groomed beard; rich dark robe with jade; treasury hall. Clothing and armour of the late Warring States period of China, around 250 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "韓非",
+   "games": [
+    "zhanguo"
+   ],
+   "file": "韓非.png",
+   "reference": "sangoku/art/raw/曹操.png",
+   "prompt": "Han Fei, philosopher, introverted thin man of about 40, furrowed brow, tight lips, sparse beard; blue-green scholar robe; moonlit study. Clothing and armour of the late Warring States period of China, around 250 BC. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "載灃",
+   "games": [
+    "minguo"
+   ],
+   "file": "載灃.png",
+   "reference": "docs/minguo/portraits/孫中山.jpg",
+   "prompt": "mild aristocratic man of about 28, long pale face, clean-shaven, shaved forehead; dark Qing prince surcoat with round dragon badges, court hat; quiet Beijing palace. China in the 1910s and 1920s, period-accurate clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "譚延闓",
+   "games": [
+    "minguo"
+   ],
+   "file": "譚延闓.png",
+   "reference": "docs/minguo/portraits/孫中山.jpg",
+   "prompt": "plump cultured man of about 40, round face, small moustache, gentle smile; dark long gown and jacket; library with calligraphy tools but no visible writing. China in the 1910s and 1920s, period-accurate clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "劉顯世",
+   "games": [
+    "minguo"
+   ],
+   "file": "劉顯世.png",
+   "reference": "docs/minguo/portraits/孫中山.jpg",
+   "prompt": "provincial strongman of about 45, long face, drooping moustache; dark dress uniform with epaulettes; Guizhou hills. China in the 1910s and 1920s, period-accurate clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "盧永祥",
+   "games": [
+    "minguo"
+   ],
+   "file": "盧永祥.png",
+   "reference": "docs/minguo/portraits/孫中山.jpg",
+   "prompt": "burly general of about 50, square jaw, upturned moustache; blue-grey dress uniform with medals; Hangzhou lake. China in the 1910s and 1920s, period-accurate clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "熊克武",
+   "games": [
+    "minguo"
+   ],
+   "file": "熊克武.png",
+   "reference": "docs/minguo/portraits/孫中山.jpg",
+   "prompt": "lean officer of about 35, sharp cheekbones, clean-shaven; khaki field uniform; Sichuan river city. China in the 1910s and 1920s, period-accurate clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "胡景翼",
+   "games": [
+    "minguo"
+   ],
+   "file": "胡景翼.png",
+   "reference": "docs/minguo/portraits/孫中山.jpg",
+   "prompt": "very fat jolly general of about 32, round face, shaved head; grey field uniform; yellow loess hills. China in the 1910s and 1920s, period-accurate clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "馬福祥",
+   "games": [
+    "minguo"
+   ],
+   "file": "馬福祥.png",
+   "reference": "docs/minguo/portraits/孫中山.jpg",
+   "prompt": "dignified Hui Muslim general of about 45, full dark beard, white cap; dark long coat; northwest desert town. China in the 1910s and 1920s, period-accurate clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "陳誠",
+   "games": [
+    "minguo",
+    "kangzhan"
+   ],
+   "file": "陳誠.png",
+   "reference": "docs/minguo/portraits/孫中山.jpg",
+   "prompt": "short trim officer of about 35, neat brush-cut hair, clean-shaven, serious eyes; pressed olive-green 1930s uniform; military academy. China in the 1910s and 1920s, period-accurate clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "馬占山",
+   "games": [
+    "kangzhan"
+   ],
+   "file": "馬占山.png",
+   "reference": "docs/minguo/portraits/孫中山.jpg",
+   "prompt": "small wiry cavalry general of about 45, hollow cheeks, thin moustache, fierce eyes; heavy fur-collared coat and fur hat; frozen Nen River bridge. China in the 1930s and 1940s, period-accurate clothing, no flags and no political symbols. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "佟麟閣",
+   "games": [
+    "kangzhan",
+    "minguo"
+   ],
+   "file": "佟麟閣.png",
+   "reference": "docs/minguo/portraits/孫中山.jpg",
+   "prompt": "kind sturdy general of about 44, broad face, round glasses, clean-shaven; grey 1930s uniform; Beiping suburb with an old stone bridge. China in the 1930s and 1940s, period-accurate clothing, no flags and no political symbols. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "趙登禹",
+   "games": [
+    "kangzhan"
+   ],
+   "file": "趙登禹.png",
+   "reference": "docs/minguo/portraits/孫中山.jpg",
+   "prompt": "very tall strong general of about 38, square face, shaved head; grey uniform with a big sword on the back; Great Wall pass at night. China in the 1930s and 1940s, period-accurate clothing, no flags and no political symbols. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "高志航",
+   "games": [
+    "kangzhan"
+   ],
+   "file": "高志航.png",
+   "reference": "docs/minguo/portraits/孫中山.jpg",
+   "prompt": "daring pilot of about 29, handsome lean face, slight grin; brown leather flying jacket, helmet and goggles pushed up; biplane at an airfield. China in the 1930s and 1940s, period-accurate clothing, no flags and no political symbols. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "徐向前",
+   "games": [
+    "kangzhan"
+   ],
+   "file": "徐向前.png",
+   "reference": "docs/minguo/portraits/孫中山.jpg",
+   "prompt": "quiet thin commander of about 35, long face, deep-set eyes, clean-shaven; plain grey cotton uniform and soft cap; mountain village. China in the 1930s and 1940s, period-accurate clothing, no flags and no political symbols. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "張靈甫",
+   "games": [
+    "kangzhan"
+   ],
+   "file": "張靈甫.png",
+   "reference": "docs/minguo/portraits/孫中山.jpg",
+   "prompt": "tall handsome officer of about 40, straight nose, stern look; neat olive uniform with a walking stick; rocky hills. China in the 1930s and 1940s, period-accurate clothing, no flags and no political symbols. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "鄧小平",
+   "games": [
+    "kangzhan"
+   ],
+   "file": "鄧小平.png",
+   "reference": "docs/minguo/portraits/孫中山.jpg",
+   "prompt": "short compact man in his early 40s, round face, broad forehead, cropped black hair, confident eyes; plain grey-blue padded cotton uniform; northern mountain village. China in the 1930s and 1940s, period-accurate clothing, no flags and no political symbols. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "羅榮桓",
+   "games": [
+    "kangzhan"
+   ],
+   "file": "羅榮桓.png",
+   "reference": "docs/minguo/portraits/孫中山.jpg",
+   "prompt": "calm scholarly man in his mid 40s, round black-rimmed glasses, full face; plain padded uniform; northeastern snowfield. China in the 1930s and 1940s, period-accurate clothing, no flags and no political symbols. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "陳賡",
+   "games": [
+    "kangzhan"
+   ],
+   "file": "陳賡.png",
+   "reference": "docs/minguo/portraits/孫中山.jpg",
+   "prompt": "witty officer in his early 40s, oval face, round glasses, playful smile; plain padded uniform and soft cap; Shanxi loess ridge. China in the 1930s and 1940s, period-accurate clothing, no flags and no political symbols. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  },
+  {
+   "batch": 3,
+   "status": "todo",
+   "name_zh": "盧漢",
+   "games": [
+    "kangzhan"
+   ],
+   "file": "盧漢.png",
+   "reference": "docs/minguo/portraits/孫中山.jpg",
+   "prompt": "provincial general of about 40, square dark face, thick brows; neat khaki uniform with a French-style helmet; Yunnan lake. China in the 1930s and 1940s, period-accurate clothing, no flags and no political symbols. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people."
+  }
+ ]
+}

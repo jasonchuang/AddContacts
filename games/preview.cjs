@@ -2,7 +2,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-const looks = require('./art/looks.json');
 const crops = require('./art/raw/crops.json');
 const frames = require('./art/photo-frames.json');
 const arrangeField = require('./battle.cjs');
@@ -78,7 +77,7 @@ for (const [game, [event, base]] of Object.entries(openings)) {
     return 'TK.SCENE_FILES = ' + JSON.stringify(files) + ';';
   });
   html = portraits(html, game);
-  if (!looks[game]) {
+  if (game === 'minguo' || game === 'kangzhan') {
     html = replace(html, /TK\.PORTRAIT_FILES = (\{[^\n]*?\});/, (_, json) => {
       const files = JSON.parse(json);
       for (const name of Object.keys({...frames, ...crops})) {

@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const looks = require('./art/looks.json');
+const older = ['chuhan','zhanguo','mingmo','taiwan','sengoku']; // 古代的五款，另外檢查後期劇本
 const fs = require('node:fs');
 const frames = require('./art/photo-frames.json');
 const crops = require('./art/raw/crops.json');
@@ -15,38 +15,33 @@ const shots = path.resolve(__dirname, '../sangoku/test/e2e-shots');
 const scenario = { taiwan: '鄭成功攻台' };
 const events = { sanguo:'locusts', chuhan:'shaqiu', zhanguo:'shangdang', minguo:'wuchang', kangzhan:'mukden', mingmo:'busan', taiwan:'luermen', sengoku:'yoshimoto' };
 
-// 逐款按姓名去重，使用遊戲的實際取圖函式。分批解碼避免同時持有上百張大圖。
+// 逐款按姓名去重，使用遊戲的實際取圖函式。頭像只能是照片或插畫檔，不可以是程式畫的 SVG（#52）。
 async function checkPortraits(p, game) {
   const totals = await p.evaluate(async () => {
     const people = new Map(TK.SCENARIOS.flatMap(sc => sc.generals.map(g => [g.name,g])));
-    const seen = new Set();
-    let vector = 0;
-    const decode = async g => {
+    const seen = new Set(), images = new Set();
+    let own = 0;
+    for (const g of people.values()) {
       const full = TK.Portrait.art(g,'full'), head = TK.Portrait.art(g,'head');
-      if (!full || !head || decodeURIComponent(head).includes('_通用')) throw Error(g.name + ' 缺少專屬頭像');
-      if (seen.has(head)) throw Error(g.name + ' 重複頭像');
-      seen.add(head);
-      const drawn = full.startsWith('data:image/svg');
-      if (drawn) {
-        vector++;
-        if (decodeURIComponent(full).split('<defs>')[1] !== decodeURIComponent(head).split('<defs>')[1])
-          throw Error(g.name + ' 半身像與頭像底稿不同');
+      if (!full || !head) throw Error(g.name + ' 沒有頭像，會退回程式畫的版本');
+      if ([full,head].some(s => s.startsWith('data:image/svg'))) throw Error(g.name + ' 還在用程式畫的頭像');
+      if (!decodeURIComponent(head).includes('_通用')) {
+        if (seen.has(head)) throw Error(g.name + ' 重複頭像');
+        seen.add(head); own++;
       }
-      for (const src of [head,full]) {
-        const image = new Image();
-        image.src = src;
-        try { await image.decode(); } catch { throw Error(g.name + ' 肖像解碼失敗'); }
-        if (drawn && (src === head ? image.naturalWidth !== image.naturalHeight : image.naturalWidth * 5 !== image.naturalHeight * 4))
-          throw Error(g.name + ' 肖像比例不符');
-      }
-    };
-    const all = [...people.values()];
-    for (let i=0; i<all.length; i+=6) await Promise.all(all.slice(i,i+6).map(decode));
-    return { total: people.size, vector, original: people.size - vector };
+      images.add(full).add(head);
+    }
+    const all = [...images];
+    for (let i=0; i<all.length; i+=12) await Promise.all(all.slice(i,i+12).map(async src => {
+      const image = new Image();
+      image.src = src;
+      try { await image.decode(); } catch { throw Error('肖像解碼失敗 ' + src); }
+    }));
+    return { total: people.size, own, generic: people.size - own };
   });
   assert.ok(totals.total > 0);
-  if (game === 'kangzhan') assert.ok(totals.original >= 101, '烽火原有肖像被覆蓋');
-  if (game === 'minguo') assert.ok(totals.original >= 72, '民國原有肖像被覆蓋');
+  const least = { kangzhan: 107, minguo: 72, sengoku: 28, mingmo: 3 }[game] || 0;
+  assert.ok(totals.own >= least, game + ' 專屬圖變少了');
   console.log(game, '內建人物', totals);
 }
 
@@ -204,7 +199,7 @@ async function laterRulers(p, shot) {
       await img.decode();
       return img.src;
     })));
-    assert.equal(new Set(srcs).size, srcs.length, '同劇本有重複肖像');
+    assert.ok(!srcs.some(s => s.startsWith('data:image/svg')), '還有程式畫的頭像');
     if (i === count - 1) await shot('later');
     await p.keyboard.press('Escape');
   }
@@ -244,18 +239,16 @@ async function check(browser, width) {
       }
       if (game !== 'sanguo' && width === 1280) await checkPortraits(p, game);
       await p.locator('.title-menu li:has-text("新遊戲")').click();
-      if (looks[game]) await laterRulers(p, shot);
+      if (older.includes(game)) await laterRulers(p, shot);
       await (scenario[game] ? p.locator('.scard', { hasText: scenario[game] }) : p.locator('.scard')).first().click();
       await p.locator('.fcard').first().waitFor();
       const faces = await p.locator('.fcard img.face').evaluateAll(nodes => Promise.all(nodes.map(async img => {
         await img.decode();
         return img.src;
       })));
-      if (looks[game]) {
-        assert.ok(faces.length >= 3);
-        assert.equal(new Set(faces).size, faces.length, game + ' 君主重複');
-      }
-      const names = Object.keys(looks[game] || {});
+      if (older.includes(game)) assert.ok(faces.length >= 3);
+      assert.ok(!faces.some(s => s.startsWith('data:image/svg')), game + ' 君主還在用程式畫的頭像');
+      const names = [];
       if (game === 'kangzhan' || game === 'minguo') {
         names.push(...Object.keys({...crops,...frames}).filter(n =>
           fs.existsSync(path.resolve(__dirname, '../docs',game,'preview/portraits', n + '.jpg'))));

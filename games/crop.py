@@ -35,7 +35,7 @@ with TemporaryDirectory() as tmp:
             for suffix in (('.jpg', '_head.jpg') if name in crops else ('_head.jpg',)):
                 shutil.copyfile(Path(tmp) / (name + suffix), target / (name + suffix))
 
-# 裁完再統一色調（抗戰老照片、民國插畫暖色；處理過的圖會自動略過）
+# 裁完再把照片統一成同一種老照片色調（處理過的圖會自動略過，插畫不動）
 import tone
-for g, target in zip(('kangzhan', 'minguo'), destinations):
-    tone.run(g, target)
+for target in destinations:
+    tone.run(target)

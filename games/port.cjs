@@ -5,7 +5,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const looks = require('./art/looks.json');
 const frames = require('./art/photo-frames.json');
 const crops = require('./art/raw/crops.json');
 const arrangeField = require('./battle.cjs');
@@ -116,4 +115,4 @@ if (modern) {
   write(path.join(rawDir, 'head-frames.json'), JSON.stringify(frames, null, 2) + '\n');
   console.log(`已更新照片肖像 ${n} 張`);
 }
-console.log(`${game}：移植完成（開場 ${event}${focus ? '、手機焦點 ' + focus + '%' : ''}${battle ? '、戰場' : ''}${looks[game] ? '、向量肖像 ' + Object.keys(looks[game]).length + ' 位' : ''}）`);
+console.log(`${game}：移植完成（開場 ${event}${focus ? '、手機焦點 ' + focus + '%' : ''}${battle ? '、戰場' : ''}）`);
