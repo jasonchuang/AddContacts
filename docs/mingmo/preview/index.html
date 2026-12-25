@@ -6974,7 +6974,8 @@ function svg(g, color, mode, t) {
   document.addEventListener('keydown', (e) => {
     if (e.repeat && (e.key === 'Enter' || e.key === ' ')) return;
     if (battleKey) { if (battleKey(e)) e.preventDefault(); return; }
-    if ((e.key === 'Enter' || e.key === ' ') && advanceMsg()) { e.preventDefault(); return; }
+    // 視窗開著時 Enter 一律給視窗，下方的對話用點的（#59）
+    if ((e.key === 'Enter' || e.key === ' ') && !stack.length && advanceMsg()) { e.preventDefault(); return; }
     const top = stack[stack.length - 1];
     if (top && top.onKey) { if (top.onKey(e)) e.preventDefault(); return; }
     if ((e.key === 'm' || e.key === 'M') && S && !stack.length && !e.ctrlKey && !e.metaKey) { toggleMsg(); e.preventDefault(); return; }
@@ -6984,6 +6985,10 @@ function svg(g, color, mode, t) {
   // ---------- 標題 ----------
   function showTitle() {
     closeAll();
+    // 上一局沒看完的對白不要帶到下一局（#59）
+    msgQ.length = 0;
+    if (currentMsg) { currentMsg.wait = false; if (typing) currentMsg.skip(); }
+    if (waitResolve) waitResolve();
     S = null;
     TK.SCENARIO = TK.SCENARIOS ? TK.SCENARIOS[0] : TK.SCENARIO;
     if (TK.Music) { TK.Music.play('title'); TK.Music.prefetch(['domestic', 'battle']); }
@@ -8530,6 +8535,6 @@ function svg(g, color, mode, t) {
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
-<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/12/25 10:29</div>
+<div style="position:fixed;left:6px;bottom:6px;z-index:9999;padding:2px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:12px;opacity:.85;pointer-events:none">預覽版 2026/12/25 13:54</div>
 </body>
 </html>
