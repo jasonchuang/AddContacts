@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'sangoku' / 'tools'))
 import import_portraits
+sys.path.insert(0, str(ROOT / 'games'))
 
 art = ROOT / 'games' / 'art'
 raw = art / 'raw'
@@ -33,3 +34,8 @@ with TemporaryDirectory() as tmp:
                 continue
             for suffix in (('.jpg', '_head.jpg') if name in crops else ('_head.jpg',)):
                 shutil.copyfile(Path(tmp) / (name + suffix), target / (name + suffix))
+
+# 裁完再統一色調（抗戰老照片、民國插畫暖色；處理過的圖會自動略過）
+import tone
+for g, target in zip(('kangzhan', 'minguo'), destinations):
+    tone.run(g, target)

@@ -5486,6 +5486,13 @@ function svg(g, color, mode, t) {
     const v = parseInt(hex.slice(1), 16);
     return '#' + [v >> 16 & 255, v >> 8 & 255, v & 255].map(c => Math.round(c * (1 - k)).toString(16).padStart(2, '0')).join('');
   }
+  // 太暗的衣色提亮成插畫用的中間調，色相不變
+  function lift(hex) {
+    const v = parseInt(hex.slice(1), 16), c = [v >> 16 & 255, v >> 8 & 255, v & 255];
+    const m = Math.max(...c), k = m < 128 ? 128 / Math.max(m, 40) : 1;
+    return '#' + c.map(x => Math.min(255, Math.round(x * k)).toString(16).padStart(2, '0')).join('');
+  }
+  const photo = game === 'kangzhan'; // 抗戰以老照片為主，手繪也轉成同一色調
   function design(g) {
     const n = g.name;
     const t = { ...TK.Portrait.traits(g), ...profiles[n] };
@@ -5504,7 +5511,12 @@ function svg(g, color, mode, t) {
     const steppe = ['houjin','jianzhou','chahar','yehe'].includes(g.faction);
     const official = t.robe || g.pol > g.war && g.int > g.lead;
     let hat = t.hat;
-    if (game === 'mingmo' && g.faction === 'japan') hat = 'kabuto';
+    if (game === 'mingmo' && g.faction === 'japan') {
+      hat = 'kabuto';
+      let k = 0;
+      for (const c of n) k = k * 31 + c.codePointAt(0) >>> 0;
+      t.crest = t.crest || ['horns','sun','crescent','blade'][k % 4];
+    }
     else if (court || steppe || is('福康安 海蘭察 沈葆楨 唐景崧')) hat = 'qing';
     else if (g.faction === 'seediq' || g.faction === 'paiwan' || is('鐵木瓦力斯 甘仔轄')) hat = 'woven';
     else if (is('馬偕 甘治士 艾斯奇維')) hat = 'part';
@@ -5522,7 +5534,16 @@ function svg(g, color, mode, t) {
     if (is('張良 韓信 項羽 趙括 荊軻 廖添丁 姜紹祖')) Object.assign(t, { beard:'none', age:'young' });
     if (is('樊噲 英布 項羽 廉頗 鰲拜 龍且')) t.jaw = 'square';
     if (modern && g.faction === 'ccp' && hat === 'cap') hat = 'field';
-    if (['part','cap','field'].includes(hat)) t.beard = t.age === 'old' ? 'mustache' : 'none';
+    if (['part','cap','field'].includes(hat)) {
+      t.beard = t.age === 'old' ? 'mustache' : 'none';
+      // 民國將領人多，用八字鬍與脫帽拉開差別（照姓名固定）
+      if (game === 'minguo') {
+        let k = 7;
+        for (const c of n) k = k * 33 + c.codePointAt(0) >>> 0;
+        if (k % 5 < 2) t.beard = 'mustache';
+        if (hat === 'cap' && (k >>> 4) % 4 === 0) Object.assign(t, { bare: true, haircut: ['high','swept','part'][(k >>> 7) % 3] });
+      }
+    }
     return { ...t, hat, ...individual[n] };
   }
 
@@ -5537,19 +5558,23 @@ function svg(g, color, mode, t) {
     const hime = hat === 'hime', lady = hat === 'wave' || hime, tunic = suit && person.faction === 'ccp';
     const helm = ['plume','helmet','kabuto'].includes(hat);
     const rank = ['crown','emperor','wing'].includes(hat);
-    const bronze = t.color || pick(['#704034','#304e60','#345c57','#6e2831','#6b533f','#3b4059','#714731','#4e3b50']);
+    // 衣色取中間調，暗部另外算，避免整片漸層到全黑（和三國插畫的平塗一致）
+    const khaki = roll(5);
+    const bronze = lift(t.color || uniform && ['#85744c','#6f7349','#5b677f','#77614b','#6b6f66'][khaki] || pick(['#8a4638','#3f6488','#3f6f60','#8c3540','#80603c','#4c4c80','#8a5a34','#6a4470']));
+    const deep = mix(bronze, .34);
     const cloth = t.band || bronze;
-    const ink = '#251c22', gold = 'url(#gold)', skin = 'url(#skin)', metal = 'url(#metal)', silk = 'url(#silk)';
-    const [hair,glint] = ({white:['#aba5a0','#fff8db'],grey:['#49454a','#c8c4b7'],red:['#612716','#c76c39'],brown:['#37201e','#895345']})[t.hair] || ['#1e1c25','#545365'];
-    const [hi,mid,low] = ({fair:['#ffe9cc','#f3c5a0','#b5745c'],tan:['#ffdcb0','#e6ab7b','#a4644a'],dark:['#efc698','#cd9063','#8a5040']})[t.skin] || ['#ffe0b8','#ebb285','#a9684d'];
-    const [sky,fog,ridge] = pick([['#356476','#f6d59d','#384e54'],['#a65538','#ffdf9d','#684235'],['#465464','#f3c886','#324450'],['#58786c','#ffdea5','#394f4e'],['#793e31','#edb774','#50303b']]);
+    const ink = '#33221e', gold = 'url(#gold)', skin = 'url(#skin)', metal = 'url(#metal)', silk = 'url(#silk)', felt = '#3a3a4a';
+    const [hair,glint] = ({white:['#aba5a0','#fff8db'],grey:['#49454a','#c8c4b7'],red:['#612716','#c76c39'],brown:['#37201e','#895345']})[t.hair] || ['#2b2021','#5d463c'];
+    const [hi,mid,low] = ({fair:['#f8d3a8','#eebb8a','#c08459'],tan:['#ebb47c','#d99a60','#a4683f'],dark:['#dda06b','#c48450','#8a5434']})[t.skin] || ['#f3c491','#e5a971','#b57749'];
+    const dusk = roll(2);
+    const [sky,fog,ridge,cloud] = game === 'sengoku' && dusk ? ['#c07a45','#f0c88e','#7c5c54','#ffe0b0'] : pick([['#3f6fa8','#a9cbe0','#5d7f94','#f6efdc'],['#4a7bb0','#bcd6e2','#6c8a80','#fbf3e0'],['#c98a4e','#f3d6a0','#8a6a5c','#ffe9bf'],['#3b6496','#93b6d2','#55748c','#eee9da']]);
     const flip = roll(2), tilt = t.tilt ?? roll(15) - 7;
     const w = ((broad ? 108 : young ? 91 : 97) + roll(9)) / 100;
     const length = ((young ? 94 : 98) + roll(9)) / 100;
     let out = '';
     const add = s => { out += s; };
     const path = (d, fill, stroke = 'none', width = 1, alpha = 1) =>
-      add(`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}" opacity="${alpha}"/>`);
+      add(`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${stroke === ink ? width * .62 : width}" opacity="${alpha}"/>`);
     const line = (d, color, width = 1, alpha = 1) => path(d,'none',color,width,alpha);
     const dot = (x,y,r,c) => add(`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`);
     const group = (tr,fn) => { add(`<g transform="${tr}">`); fn(); add('</g>'); };
@@ -5559,28 +5584,37 @@ function svg(g, color, mode, t) {
       add('</linearGradient>');
     };
     add('<defs>');
-    grad('sky',[sky,fog,'#faf1cb'],0);
+    grad('sky',photo ? ['#d8d2c4','#a8a195','#6d675e'] : [sky,fog],0);
     grad('skin',[hi,hi,mid],'1','.45');
-    grad('gold',['#935322','#fff0a8','#cc8133','#ffe293','#89421f']);
-    grad('silk',[bronze,'#191821',bronze,'#171621']);
-    grad('metal',['#171825','#617176','#293541','#161823','#555564']);
-    grad('hair',[hair,glint,hair,hair,glint],1,'.15');
-    add('</defs>');
-    // 遠山與逆光，邊緣保留亮色讓髮絲和深色盔帽清楚可見。
-    path('M0 0H300V375H0Z','url(#sky)');
-    dot(flip ? 221 : 79,105,65,'#fff3c9');
-    for(let i=0;i<10;i++){
-      const x=roll(380)-100,y=25+roll(150);
-      path(`M${x} ${y}q22 -7 47 -4q30 -14 68 0l45 3Z`,'#ffebbc','none',0,.35);
-    }
-    for(let i=0;i<3;i++){
-      let d='M-10 275';
-      for(let x=-10;x<=315;x+=15) d+='L'+x+' '+(125+i*42+roll(31)+Math.round(27*Math.sin(.039*x+i)));
-      path(d+'V375H0Z',ridge,'none',0,.23+i*.18);
-    }
-    for(let i=0;i<48;i++){
-      const x=roll(300),y=roll(317);
-      path(`M${x} ${y}l${roll(9)+2} -4l-3 4Z`,'#ffdf90','none',0,.68);
+    grad('gold',['#c98a35','#edc169','#d59a42','#b87a2e']);
+    grad('silk',[bronze,bronze,deep,bronze,deep]);
+    grad('metal',hat==='kabuto' ? ['#35363f','#5b5e6b','#3e404b','#292a33'] : ['#444b64','#6c7590','#4f5771','#353b52']);
+    // 手繪感：線條微微起伏，再疊一層紙張顆粒；抗戰另外轉成老照片的褐色調
+    add(`<filter id="paint" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="1" seed="${seed % 97}"/><feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G" result="a"/>`
+      + `<feTurbulence type="fractalNoise" baseFrequency=".32 .4" numOctaves="3" seed="7"/><feColorMatrix values=".33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1"/><feComposite in2="a" operator="arithmetic" k2="${photo ? .3 : .16}" k3="1" k4="${photo ? -.15 : -.08}"/>`
+      + (photo ? '<feColorMatrix values=".42 .5 .22 0 -.05 .42 .5 .22 0 -.05 .42 .5 .22 0 -.05 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".05 .2 .44 .7 .88"/><feFuncG type="table" tableValues=".06 .18 .38 .63 .82"/><feFuncB type="table" tableValues=".09 .15 .3 .5 .7"/></feComponentTransfer>' : '<feColorMatrix type="saturate" values=".86"/>') + '</filter>');
+    add('</defs><g filter="url(#paint)">');
+    path('M-9 -9H309V384H-9Z','url(#sky)');
+    if (photo) {
+      // 照相館的素色布幕：頭後方亮、四周暗
+      add('<radialGradient id="lamp" cx=".5" cy=".36" r=".62"><stop stop-color="#efe8d8"/><stop offset="1" stop-color="#efe8d8" stop-opacity="0"/></radialGradient>');
+      path('M-9 -9H309V384H-9Z','url(#lamp)');
+      for(let i=0;i<7;i++){const x=roll(320)-10;line(`M${x} -9Q${x+roll(30)-15} 180 ${x+roll(20)-10} 384`,'#5c564e',9+roll(16),.07);}
+    } else {
+      // 藍天積雲與遠山，和三國插畫的背景一致
+      for(let i=0;i<4;i++){
+        const x=roll(330)-20,y=36+roll(190),k=.7+roll(8)/10;
+        let c='';
+        for(let j=0;j<6;j++)c+=`<ellipse cx="${x+j*17*k-42*k}" cy="${y-(j%3)*7*k}" rx="${(16+roll(12))*k}" ry="${(9+roll(8))*k}"/>`;
+        add(`<g fill="${fog}" opacity=".8" transform="translate(5 6)">${c}</g><g fill="${cloud}" opacity=".92">${c}</g>`);
+      }
+      for(let i=0;i<2;i++){
+        let d='M-10 384';
+        const lean=roll(7),y=x=>208+i*34+Math.round(15*Math.sin(.031*x+i*2+lean)+7*Math.sin(.09*x+lean));
+        d+='L-10 '+y(-10);
+        for(let x=16;x<=320;x+=26) d+=`Q${x-13} ${y(x-13)-9} ${x} ${y(x)}`;
+        path(d+'V384Z',i?ridge:fog,'none',0,i?.75:.9);
+      }
     }
     if(flip) add('<g transform="translate(300 0) scale(-1 1)">');
     if (hime) {
@@ -5620,7 +5654,7 @@ function svg(g, color, mode, t) {
     } else if(uniform || suit){
       path('M66 240L93 224L123 264L189 209L218 232L130 347Z',suit?'#f1e5c8':bronze,ink,3);
       if(suit) path('M118 258L132 263L126 277L140 341L101 341L117 275L110 266Z',ink);
-      path('M85 220L51 252L65 274L42 281L110 372L127 343ZM199 207L226 224L210 262L237 270L116 375L92 375Z',metal,ink,3);
+      path('M85 220L51 252L65 274L42 281L110 372L127 343ZM199 207L226 224L210 262L237 270L116 375L92 375Z',deep,ink,3);
       if(uniform){
         path('M209 250L277 254L291 269L225 266Z',gold,ink,2);
         for(let i=0;i<3;i++) dot(231+i*16,258+i,4,ink);
@@ -5668,7 +5702,7 @@ function svg(g, color, mode, t) {
       path('M178 108L189 145L194 134L191 148L181 163Z',glint);
       const stern = t.eyes === 'fierce', sly = t.eyes === 'sly';
       const slant = (stern ? -3 : sly ? -1 : 4) + (roll(9) - 4) * .6; // 平常人的眉眼平視；猛將也只微微上揚
-      const open = lady ? 14 : (young ? 12 : old || sly ? 8 : 9) + roll(4);
+      const open = lady ? 13 : (young ? 10 : old || sly ? 7 : 8) + roll(3);
       const gaze = roll(6)-4, spacing = roll(6)-2;
       function eye(far) {
         const thick = t.eyebrow || (broad ? 9 : young ? 5 : 6)+roll(4);
@@ -5692,7 +5726,7 @@ function svg(g, color, mode, t) {
       path(`M115 132L123 147L${nose} 171L117 176L130 166L135 174L116 181L${nose-3} 174L112 150Z`,low,'none',0,.42);
       line(`M116 145Q115 155 ${nose-2} 171L${nose+4} 176M125 177Q130 172 135 175`,'#8a4c3c',1.8);
       path(`M123 145L${nose+5} 171L119 173L125 165Z`,hi);
-      path('M100 194Q115 185 124 190L148 189L125 201L111 201Z',lady?'#af3439':'#cf9076');
+      path('M100 194Q115 185 124 190L148 189L125 201L111 201Z',lady?'#af3439':'#c98560');
       const smile = lady || sly ? 186 : stern ? 191 : 187+roll(4);
       line(`M99 195Q110 192 120 193Q134 193 147 ${smile}`,'#572426',2.6);
       line('M111 197L124 198',hi,1.6);
@@ -5800,17 +5834,17 @@ function svg(g, color, mode, t) {
           dot(x,81,32,ink);dot(x,81,28,gold);dot(x,81,25,metal);
           line(`M${x-19} 84l17 -21M${x-14} 89l12 -14`,'#fcf7dc',3);
         }
-      } else if(hat==='qing' || uniform || foreign){
+      } else if(hat==='qing' || uniform && !t.bare || foreign){
         if(hat==='qing'){
           path('M45 103Q77 48 133 37Q196 47 244 94Q137 79 45 103Z','#992825',ink,3);
           for(let i=0;i<10;i++)line(`M130 40Q${93+8*i} 59 ${67+17*i} 90`,'#ec8642',2,.8);
-          path('M37 83Q128 96 245 67L230 122Q167 91 60 119Z',metal,ink,4);
+          path('M37 83Q128 96 245 67L230 122Q167 91 60 119Z',felt,ink,4);
           line('M48 85Q129 97 242 69',gold,4);
           dot(132,34,14,gold);dot(132,28,10,bronze);dot(129,25,4,'#fff4db');
         } else if(foreign){
-          path('M66 91L95 29Q150 17 202 38L216 88Z',silk,ink,3);
-          line('M75 71L205 63',gold,10);
-          path('M7 94Q66 62 198 78Q248 80 275 50Q280 119 220 123Q160 70 7 100Z',metal,ink,3);
+          path('M66 91L95 29Q150 17 202 38L216 88Z',felt,ink,3);
+          line('M75 71L205 63',cloth,10);
+          path('M7 94Q66 62 198 78Q248 80 275 50Q280 119 220 123Q160 70 7 100Z',felt,ink,3);
           line('M22 90Q126 60 220 85Q254 84 274 54',gold,3);
           path('M194 74Q221 -12 288 8L256 19L267 24Q217 44 194 74Z','#f6dca5',ink,1.4);
         } else {
@@ -5852,7 +5886,7 @@ function svg(g, color, mode, t) {
           dot(119,83,10,bronze);dot(116,79,4,'#f9d598');
         } else {
           const cut = t.haircut || pick(['swept','high','part']);
-          if(!suit)path('M97 51Q83 8 150 9Q197 12 183 52Z',hair,ink,3);
+          if(!suit && !uniform)path('M97 51Q83 8 150 9Q197 12 183 52Z',hair,ink,3);
           if(cut==='high'){
             path('M74 130L80 89Q113 53 165 72L181 117L175 101L134 109L97 105Z',skin);
             path('M73 125Q63 49 134 54Q98 64 90 86Z',hair);
@@ -5868,6 +5902,7 @@ function svg(g, color, mode, t) {
       }
     });
     if (flip) add('</g>');
+    add('</g>');
     return out;
   }
 
