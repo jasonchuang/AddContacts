@@ -1,5 +1,5 @@
 // 歐洲三款共用的打包：core/（引擎與介面）＋ <遊戲>/（主題、數值、人物、劇本、事件、圖片）。
-// 執行：node europe/build.js <ww1|ww2|napoleon>
+// 執行：node europe/build.js <ww1|ww2|napoleon|usa>
 //   → <遊戲>/dist/<遊戲>.html（單檔版，圖片與字型內嵌、可離線）
 //   → docs/<遊戲>/preview/（預覽版）；正式版用 node games/release.cjs <遊戲> 從預覽版升級
 'use strict';
@@ -8,7 +8,7 @@ const strategy = require('../games/strategy.cjs');
 const { logicOf, fileOf } = require('./tools/load.js');
 const game = process.argv[2];
 const CORE = path.join(__dirname, 'core'), OWN = path.join(__dirname, game || '');
-if (!game || !fs.existsSync(path.join(OWN, 'theme.js'))) throw new Error('用法：node europe/build.js <ww1|ww2|napoleon>');
+if (!game || !fs.existsSync(path.join(OWN, 'theme.js'))) throw new Error('用法：node europe/build.js <ww1|ww2|napoleon|usa>');
 const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 const VIEW = ['icons', 'anime', 'sprite', 'flags', 'portraits', 'mapview', 'scenes', 'audio', 'sound', 'music', 'voice', 'ui'];
 const TK = require('./tools/load.js').load(game), TH = TK.THEME;
@@ -33,7 +33,7 @@ function assets(dir, re) {
   return map;
 }
 const names = new Set(Object.keys(TK.PEOPLE.STATS));
-const portraits = Object.fromEntries(Object.entries(assets('portraits', /\.(jpg|png|webp)$/)).filter(([k]) => k.startsWith('_') || names.has(k.replace(/_head$/, ''))));
+const portraits = Object.fromEntries(Object.entries(assets('portraits', /\.(jpg|png|webp)$/)).filter(([k]) => /^(_|通用_)/.test(k) || names.has(k.replace(/_head$/, ''))));
 const scenes = assets('scenes', /\.(jpg|png|webp)$/), audio = assets('audio', /\.(m4a|mp3)$/), fonts = assets('fonts', /\.woff2$/);
 const spriteDir = fs.existsSync(path.join(OWN, 'sprites/sprites.json')) ? path.join(OWN, 'sprites') : path.join(CORE, 'sprites');
 const spriteCfg = JSON.parse(fs.readFileSync(path.join(spriteDir, 'sprites.json'), 'utf8'));

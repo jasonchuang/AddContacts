@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """網頁版字型：把遊戲用到的字從思源宋體 Noto Serif TC（內文）與霞鶩文楷 LXGW WenKai TC（標題、名字）抽出成 WOFF2（皆 OFL-1.1）。
 
-執行：python3 europe/tools/build_font.py <ww1|ww2|napoleon>
+執行：python3 europe/tools/build_font.py <ww1|ww2|napoleon|usa>
 需要：pip install fonttools brotli，以及 npm（用來下載字型套件）
 輸出：europe/<遊戲>/fonts/body.woff2、kai.woff2 與授權檔
 """

@@ -227,6 +227,153 @@
   },
   {
    "status": "todo",
+   "game": "usa",
+   "file": "usa/lexington.png",
+   "use": "萊辛頓、牛奔河",
+   "prompt": "A New England village green at dawn in April 1775, wooden meeting house with a plain steeple, stone walls, bare elm trees, thin mist over the grass, a low road leading away. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate North American setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "usa",
+   "file": "usa/harbor.png",
+   "use": "波士頓撤退、禁運、阿拉斯加、排華法案",
+   "prompt": "A North American port around 1800 at grey morning, wooden wharves with barrels and rope, tall sailing ships at anchor, brick warehouses, gulls. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate North American setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "usa",
+   "file": "usa/delaware.png",
+   "use": "渡過德拉瓦河",
+   "prompt": "A wide dark river full of broken ice at night in a snowstorm, long flat black boats pulled up at the bank, lantern light on the snow, bare trees. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate North American setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "usa",
+   "file": "usa/valleyforge.png",
+   "use": "福吉谷",
+   "prompt": "Rows of rough log huts on a snowy hillside in the winter of 1778, thin smoke from clay chimneys, trampled paths, a pale cold sun. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate North American setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "usa",
+   "file": "usa/saratoga.png",
+   "use": "薩拉托加、夏洛、安提坦",
+   "prompt": "An autumn field between dark forests, split-rail fences, trampled corn, bronze cannon, drifting white smoke in golden light. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate North American setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "usa",
+   "file": "usa/forest.png",
+   "use": "森林與原住民家園的事件",
+   "prompt": "A deep old hardwood forest in eastern North America in early autumn, a clear river bend, a cornfield clearing and bark-covered longhouses in the distance. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate North American setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "usa",
+   "file": "usa/yorktown.png",
+   "use": "約克鎮",
+   "prompt": "Siege trenches and wicker baskets facing a small Virginia river town in October, burning ship masts far out on a wide bay, low evening sun. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate North American setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "usa",
+   "file": "usa/seabattle.png",
+   "use": "海戰、登陸、鐵甲船",
+   "prompt": "Wooden warships in line firing across a grey bay, great banks of white smoke, torn sails, choppy water. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate North American setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "usa",
+   "file": "usa/prairie.png",
+   "use": "大平原",
+   "prompt": "An endless tallgrass prairie under a huge sky with storm light, a herd of bison far away, a shallow winding river with cottonwoods. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate North American setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "usa",
+   "file": "usa/river.png",
+   "use": "大河與渡口",
+   "prompt": "A very wide brown river at sunset, flatboats and a small canoe on a sandy bank, forested bluffs on the far side. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate North American setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "usa",
+   "file": "usa/mountains.png",
+   "use": "落磯山、黑山、淘金",
+   "prompt": "High snow-capped mountains above dark pine slopes and a green valley with a braided stream, early summer morning. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate North American setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "usa",
+   "file": "usa/trail.png",
+   "use": "淚之路",
+   "prompt": "A narrow frozen road through a bare winter forest at dusk, wagon ruts and many footprints in the snow, a few abandoned bundles beside the road, a small distant campfire, silent and sorrowful mood. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate North American setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "usa",
+   "file": "usa/plaza.png",
+   "use": "國會、宮廷、街頭",
+   "prompt": "An early American assembly hall interior in the 19th century, rows of wooden desks with papers without readable text, tall windows, a heavy curtain, warm afternoon light. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate North American setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "usa",
+   "file": "usa/desert.png",
+   "use": "西南沙漠",
+   "prompt": "A red and ochre desert of the American Southwest, adobe buildings beside a dry wash, saguaro and distant mesas in hard sunlight. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate North American setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "usa",
+   "file": "usa/siege.png",
+   "use": "圍城、第五十四團",
+   "prompt": "A sand-walled coastal fort at dusk, muddy trenches with log supports, a dark sea with distant ship lights. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate North American setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "usa",
+   "file": "usa/gettysburg.png",
+   "use": "蓋茨堡",
+   "prompt": "A long low ridge with a stone wall above a mile of open wheat fields in July heat, a small farm and orchard, a line of silent cannon, tall summer clouds. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate North American setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "usa",
+   "file": "usa/railroad.png",
+   "use": "鐵路、向海進軍",
+   "prompt": "Two newly laid railway tracks meeting on a dry high plain, stacks of wooden ties, two steam locomotives facing each other in the distance, tents of a work camp. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate North American setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "usa",
+   "file": "usa/bighorn.png",
+   "use": "小大角、山脊",
+   "prompt": "A winding green river in a wide valley of rolling grass hills in June, hundreds of tipis along the far bank, long ridge in the foreground, hot hazy light. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate North American setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "usa",
+   "file": "usa/wounded.png",
+   "use": "沃希托河、傷膝溪",
+   "prompt": "A snow-covered creek in a bare winter prairie at first light, a few silent tipis, wind-blown snow, grey and mournful atmosphere, no bodies. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate North American setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "usa",
+   "file": "usa/fort.png",
+   "use": "要塞與營地",
+   "prompt": "A wooden palisade fort on a river point, blockhouses, a gate standing open, supply wagons, cloudy afternoon. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate North American setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
+   "game": "usa",
+   "file": "usa/statehood.png",
+   "use": "建州與重要宣言",
+   "prompt": "A small-town square with a new courthouse at golden hour, wooden bandstand, festoons of plain red, white and blue cloth, empty chairs after a gathering, wide open land behind the town. Painted background art for an original historical strategy game, cel-shaded with painterly detail, period-accurate North American setting, cinematic wide landscape composition, rich atmosphere and lighting. No people in the foreground (at most tiny distant silhouettes), no gore, no flags, no political symbols, no text, no letters, no watermark, no user interface. Keep the lower third calm and slightly darker (a dialogue box will cover it) and leave the left and right edges uncluttered (character portraits will stand there). Do not imitate any existing game or film. Landscape 3:2, at least 1536x1024."
+  },
+  {
+   "status": "todo",
    "game": "ww1",
    "file": "ww1/mobilize.png",
    "use": "八月動員、各國參戰",

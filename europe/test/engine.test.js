@@ -1,8 +1,8 @@
-// 歐洲共用引擎的單元測試。執行：node europe/test/engine.test.js [ww1|ww2|napoleon，預設全部]
+// 歐洲共用引擎的單元測試。執行：node europe/test/engine.test.js [ww1|ww2|napoleon|usa，預設全部]
 'use strict';
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const { load } = require('../tools/load.js');
-const games = process.argv[2] ? [process.argv[2]] : ['ww1', 'ww2', 'napoleon'].filter((g) => fs.existsSync(path.join(__dirname, '..', g, 'theme.js')));
+const games = process.argv[2] ? [process.argv[2]] : ['ww1', 'ww2', 'napoleon', 'usa'].filter((g) => fs.existsSync(path.join(__dirname, '..', g, 'theme.js')));
 let failed = 0, count = 0;
 for (const game of games) {
   const TK = load(game), E = TK.Engine, W = TK.TUNING.war;
@@ -189,6 +189,56 @@ for (const game of games) {
       const play = (i) => { const j = start('japan', 'midway'); TK.Events.run(j); for (const id of j.choices.slice()) TK.Events.choose(j, id, 0); j.month = 6; TK.Events.run(j); assert(j.choices.includes('pac_nagumo'), '沒有換彈抉擇'); const k = j.cities['吳'].troops; TK.Events.choose(j, 'pac_nagumo', i); return [j, j.cities['吳'].troops / k]; };
       const [a, ra] = play(0), [b, rb] = play(2); assert(ra < 0.7 && rb > 0.85); assert(a.flags.midway_lost && !b.flags.midway_lost);
       a.month = 7; TK.Events.run(a); assert.strictEqual(a.generals['山口多聞'].status, 'dead'); assert.strictEqual(b.generals['山口多聞'].status, 'active');
+    });
+  }
+  if (game === 'usa') {
+    const U = TK.USA, F = TK.TUNING.frontier, at = (fid, id, y, m) => { const s = start(fid, id, 'calm'); s.mode = 'historical'; if (y) { s.year = y; s.month = m; } return s; };
+    test('美國：各劇本開局的星數正確，一季制的回合推進三個月', () => {
+      for (const [id, n] of [['1775', 13], ['1803', 17], ['1846', 28], ['1861', 34], ['1866', 36]]) assert.strictEqual(U.stars(at(null, id)), n, id);
+      const s = at('usa', '1803'); s.mode = 'free'; E.endTurn(s); assert.deepStrictEqual([s.year, s.month], [1803, 7]);
+      const t = at('usa', '1775'); t.mode = 'free'; E.endTurn(t); assert.deepStrictEqual([t.year, t.month], [1775, 5]);
+    });
+    test('美國：準州達到條件就成為州，國旗多一顆星；民心不足就不行', () => {
+      const s = at('usa', '1803'), c = s.cities['底特律'], n = U.stars(s); assert(U.territory(s, c));
+      Object.assign(c, { settle: 100, order: F.stateOrder - 20 }); TK.THEME.scenarioRules['1803'].tick(s); assert(!c.state); assert.strictEqual(U.stars(s), n);
+      c.order = 90; TK.THEME.scenarioRules['1803'].tick(s); assert(c.state); assert.strictEqual(U.stars(s), n + 1); assert(s.news.some((x) => /密西根/.test(x.title) && x.flag === 'usa'));
+    });
+    test('美國：路易斯安那購地不經戰鬥移轉，兩種抉擇結果不同；取得主權的空地可以設領地', () => {
+      const buy = (i) => { const s = at('usa', '1803'); TK.Events.run(s); assert(s.choices.includes('louisiana')); TK.Events.choose(s, 'louisiana', i); return s; };
+      const a = buy(0), b = buy(1); assert.strictEqual(a.cities['聖路易'].owner, 'usa'); assert(a.cities['小岩城'].claim); assert(!a.factions.france.alive || a.factions.france.out);
+      assert.strictEqual(b.cities['紐奧良'].owner, 'usa'); assert.notStrictEqual(b.cities['聖路易'].owner, 'usa');
+      const c = a.cities['聖路易'], g = E.officers(a, '路易斯維爾')[0]; g.city = c.id; Object.assign(c, { gold: 5000, food: 20000, troops: 12000, mix: null }); E.mixOf(c);
+      const r = E.exec(a, 'usa', { type: 'settle', city: c.id, general: g.id, act: 'found', target: '小岩城' }); assert(r.ok, r.msg); assert.strictEqual(a.cities['小岩城'].owner, 'usa'); assert.strictEqual(g.city, '小岩城'); assert.strictEqual(c.troops, 12000 - F.foundTroops);
+    });
+    test('美國：外交購地成功就移轉並付款，錢不夠不能買', () => {
+      const s = at('usa', '1866'), g = E.officers(s, '華盛頓')[0], c = s.cities['華盛頓']; TK.Diplomacy.addRel(s, 'A', 'russia', 100);
+      for (const x of E.citiesOf(s, 'usa')) x.gold = 0; assert(!E.exec(s, 'usa', { type: 'buy', city: c.id, general: g.id, target: '錫特卡' }).ok);
+      c.gold = 90000; let r; for (let i = 0; i < 60 && s.cities['錫特卡'].owner !== 'usa'; i++) { g.acted = false; r = E.exec(s, 'usa', { type: 'buy', city: c.id, general: g.id, target: '錫特卡' }); }
+      assert.strictEqual(s.cities['錫特卡'].owner, 'usa'); assert(c.gold < 90000 && r.success);
+    });
+    test('美國：原住民依守住的家園與時間評等，團結度會下降，電腦只在家園一帶作戰', () => {
+      const s = at('lakota', '1866'), early = U.homeScore(s, 'lakota'); s.year = 1885; assert(U.homeScore(s, 'lakota') > early); const full = U.homeScore(s, 'lakota'); s.cities['拉勒米堡'].owner = 'usa'; assert(U.homeScore(s, 'lakota') < full);
+      const t = at('lakota', '1866'), c = t.cities['黑山'], g = E.officers(t, c.id)[0]; c.gold = 500; assert(E.exec(t, 'lakota', { type: 'council', city: c.id, general: g.id }).ok); const m = t.meter.lakota; assert(m > 0 && E.powerMult(t, 'lakota') > E.powerMult(at('lakota', '1866'), 'lakota')); TK.THEME.scenarioRules['1866'].tick(t); assert(t.meter.lakota < m);
+      const W2 = TK.THEME.scenarioRules['1866'].aiWants; assert(!W2(t, 'lakota', t.cities['芝加哥']) && W2(t, 'lakota', t.cities['曼丹村']) && W2(t, 'usa', t.cities['黑山']));
+    });
+    test('美國：切羅基自治夠高就能留在家鄉，否則 1838 年面對淚之路', () => {
+      const play = (m) => { const s = at('cherokee', '1803', 1834, 1), c = s.cities['新埃科塔']; s.flags.removal = true; s.meter.cherokee = m; c.order = 95; TK.Events.run(s); s.year = 1838; s.month = 4; TK.Events.run(s); return s; };
+      const a = play(95), b = play(20); assert(a.flags.saved && !(a.choices || []).includes('trail_own')); assert(!b.flags.saved && b.choices.includes('trail_own'));
+      TK.Events.choose(b, 'trail_own', 0); E.checkEnd(b); assert.strictEqual(b.over.result, 'lose'); assert.notStrictEqual(b.over.rank, '甲等');
+    });
+    test('美國：戰意歸零就談和；根特和約恢復原來的邊界', () => {
+      const s = at('usa', '1775'); s.will = { britain: 0.1 }; TK.THEME.scenarioRules['1775'].tick(s); E.checkEnd(s); assert.strictEqual(s.over.result, 'win');
+      const t = at('usa', '1803', 1815, 1); for (const f of ['britain', 'shawnee']) t.factions[f].calm = false; t.cities['底特律'].owner = 'britain'; t.cities['多倫多'].owner = 'usa'; t.events_done = {};
+      const ev = TK.scenarioById('1803').events.find((x) => x.id === 'ghent'); for (const e of ev.effects) TK.Events.apply(t, e);
+      assert(E.calm(t, 'britain') && !E.enemies(t, 'usa', 'britain')); assert.strictEqual(t.cities['底特律'].owner, 'usa'); assert.strictEqual(t.cities['多倫多'].owner, 'britain');
+    });
+    test('美國：封鎖壓低邦聯收入，解放宣言後黑人志願兵加入北軍', () => {
+      const s = at('usa', '1861'), a = E.incomeMult(s, 'csa'); s.year = 1864; const b = E.incomeMult(s, 'csa'); s.cities['紐奧良'].owner = 'usa'; const c = E.incomeMult(s, 'csa'); assert(a > b && b > c);
+      const n = () => E.citiesOf(s, 'usa').reduce((x, y) => x + y.troops, 0), n0 = n(); s.flags.emancipation = true; TK.THEME.scenarioRules['1861'].tick(s); assert.strictEqual(n() - n0, TK.TUNING.blockade.volunteers);
+    });
+    test('美國：橫貫鐵路要一路接到舊金山才算通車；邦聯旗用中性圖樣', () => {
+      const s = at('usa', '1866'); for (const id of ['得梅因', '萊文沃思堡', '舊金山']) U.layRail(s, s.cities[id]); assert(!s.flags.transcon); U.layRail(s, s.cities['鹽湖城']); assert(s.flags.transcon);
+      assert.strictEqual(TK.THEME.flags.csa[0], 'h2');
     });
   }
   if (game === 'napoleon') {

@@ -51,6 +51,8 @@
     return ((sc && sc.halt) || []).some(([from, to, x, y]) => ((x === a && y === b) || (x === b && y === a)) && now >= from[0] * 12 + from[1] && now <= to[0] * 12 + to[1])
       && !Object.values(s.cities).some((c) => c.home === a && c.owner === b);
   }
+  // 該款遊戲可以限制電腦的攻擊目標（例：美國統一的原住民各族只在家園一帶作戰）
+  const wants = (s, fid, t) => { const f = E().rulesOf(s).aiWants; return !f || f(s, fid, t); };
   const seaOk = (s, city, id, via) => !E().isSea(s, via, id) || E().mixOf(city).navy >= city.troops * E().seaNeed(s, city.owner) * 1.2;
 
   // 作戰計畫：選出最有希望攻下的目標，指定一座相鄰的我方城作為集結地，其他鄰近我方城把兵送過去
@@ -64,7 +66,7 @@
       const pool = city.troops * 0.8 + feeders.reduce((a, c) => a + c.troops * 0.5, 0);
       for (const [n, via] of Object.entries(Eng.reach(s, city.id))) {
         const t = s.cities[n];
-        if (!seaOk(s, city, n, via) || halted(s, fid, t.owner)) continue;
+        if (!seaOk(s, city, n, via) || halted(s, fid, t.owner) || !wants(s, fid, t)) continue;
         const score = atkPow(s, city, pool) * Eng.powerMult(s, fid) * Eng.coldMult(s, fid, t) / (defPow(s, t, city) * Eng.powerMult(s, t.owner))
           * (1 + (t.pop / 1e7)) // 大城優先
           * (goals.has(t.id) ? 1.4 : 1); // 歷史攻勢目標
@@ -262,7 +264,7 @@
     const avail = idle(s, city.id, fid).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
     const all = Eng.officers(s, city.id);
     if (!avail.length || city.troops < 8000) return;
-    const targets = Object.entries(Eng.reach(s, city.id)).filter(([id, via]) => seaOk(s, city, id, via)).map(([id]) => s.cities[id]).filter((t) => !halted(s, fid, t.owner));
+    const targets = Object.entries(Eng.reach(s, city.id)).filter(([id, via]) => seaOk(s, city, id, via)).map(([id]) => s.cities[id]).filter((t) => !halted(s, fid, t.owner) && wants(s, fid, t));
     if (!targets.length) return;
 
     const army = avail.slice(0, Math.min(3, all.length > 1 ? Math.min(avail.length, all.length - 1) : 1));

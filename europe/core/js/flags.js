@@ -36,9 +36,20 @@
     iron: (bg) => [rect(0, 0, 30, 20, bg)].concat([['#f4f2ea', 9, 5.2, 1.9], ['#1c1d20', 7.9, 4.1, 1.2]].flatMap(([c, r, w, n]) => [
       poly([[15 - w, 10 - r], [15 + w, 10 - r], [15 + n, 10], [15 + w, 10 + r], [15 - w, 10 + r], [15 - n, 10]], c),
       poly([[15 - r, 10 - w], [15, 10 - n], [15 + r, 10 - w], [15 + r, 10 + w], [15, 10 + n], [15 - r, 10 + w]], c)])),
+    // 藍底白星與紅白條，星數可變（美國：每多一州多一顆星）；13 顆排成一圈
+    canton: (n) => {
+      const out = Array.from({ length: 13 }, (_, i) => rect(0, i * 20 / 13, 30, 20 / 13 + 0.05, i % 2 ? '#fff' : '#b22234')).concat([rect(0, 0, 13, 20 * 7 / 13, '#33406e')]), H = 20 * 7 / 13;
+      if (n <= 13) return out.concat(Array.from({ length: n }, (_, i) => star(6.5 + 3.9 * Math.sin(i * 2 * Math.PI / n), H / 2 - 3.9 * Math.cos(i * 2 * Math.PI / n), 0.95, '#fff')));
+      const cols = Math.ceil(Math.sqrt(n * 13 / H)), rows = Math.ceil(n / cols), r = Math.min(13 / cols, H / rows) * 0.42;
+      for (let i = 0; i < n; i++) { const y = Math.floor(i / cols), inRow = y === rows - 1 ? n - cols * (rows - 1) : cols; out.push(star((i % cols + 0.5) * 13 / inRow, (y + 0.5) * H / rows, r, '#fff')); }
+      return out;
+    },
+    // 原住民各族：素底加一圈雙線與四方位的菱形（通用圖樣，不代表任何一族真正的旗幟）
+    four: (a, b) => [rect(0, 0, 30, 20, a), circle(15, 10, 7.2, b), circle(15, 10, 6, a), poly([[15, 4.6], [16.8, 7.6], [15, 10], [13.2, 7.6]], b), poly([[15, 10], [16.8, 12.4], [15, 15.4], [13.2, 12.4]], b), poly([[9.6, 10], [12.6, 8.2], [15, 10], [12.6, 11.8]], b), poly([[15, 10], [17.4, 8.2], [20.4, 10], [17.4, 11.8]], b)],
     redstar: () => [rect(0, 0, 30, 20, '#c8202c'), star(7, 6.5, 4, '#f6cf2c')],
   };
-  const shapes = (fid) => { const f = TK.THEME.flags[fid] || ['plain', '#8a8272']; return KIND[f[0]](...f.slice(1)); };
+  // 旗幟可以是函式：依目前的局面決定（例：美國的星數）
+  const shapes = (fid) => { let f = TK.THEME.flags[fid] || ['plain', '#8a8272']; if (typeof f === 'function') f = f((TK.UI && TK.UI.state && TK.UI.state()) || null); return KIND[f[0]](...f.slice(1)); };
   const clean = (n) => Math.max(0, Math.min(30, n));
 
   function draw(ctx, x, y, w, h, fid, border) {

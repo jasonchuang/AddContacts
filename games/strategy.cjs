@@ -177,7 +177,7 @@ ${loop}    }
 }
 
 function mapSource(src, game) {
-  const modern = ['minguo', 'kangzhan', 'ww1', 'ww2', 'napoleon'].includes(game); // 磚造建築；其他用城樓
+  const modern = ['minguo', 'kangzhan', 'ww1', 'ww2', 'napoleon', 'usa'].includes(game); // 磚造建築；其他用城樓
   // 只借用三國的筆觸，山林位置來自各作，排除三國專屬的額外樹叢。
   const helpers = [
     // 三國的山林會跟著季節換色（#42）；六款沒有季節地圖，固定用原本的樹色

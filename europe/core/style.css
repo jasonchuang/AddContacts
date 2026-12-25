@@ -335,6 +335,7 @@ table.grid tr.sel td.hl { color: var(--hi); }
 /* ---------- 事件場景 ---------- */
 .scene { position: absolute; inset: 0; z-index: 30; overflow: hidden; background: #000; animation: fade .4s ease-out; cursor: pointer; }
 .scene-bg { position: absolute; inset: 0; background-size: cover; background-position: center; animation: kenburns 18s ease-out both; }
+.scene-bg.flagbg { background-position: left top; animation: none; } /* 國旗背景：不縮放，左上角的星才不會被裁掉 */
 @keyframes kenburns { from { transform: scale(1.06); } to { transform: scale(1); } }
 @keyframes fade { from { opacity: 0; } }
 .scene .actor { position: absolute; bottom: 176px; width: 420px; height: 525px; transition: filter .3s, transform .3s, opacity .3s; filter: brightness(.55) saturate(.7); }
@@ -601,6 +602,9 @@ body.mobile .detail .bio-head { flex-wrap: wrap; gap: 0 10px; }
 .city-head .name { font-size: 34px; }
 .city-head .owner { margin-bottom: 0; border-radius: 10px; padding: 1px 10px; }
 .city-head .gov { margin-left: auto; font-size: 15px; }
+.ctags { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: -2px 0 6px; font-size: 14px; color: var(--ink-2); }
+.ctags span { border: 1px solid rgba(90, 70, 40, .28); border-radius: 9px; padding: 0 8px; }
+.ctags .state { background: #2f5f9f; border-color: #2f5f9f; color: #fff; }
 .cres-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin-bottom: 8px; }
 .cres { display: flex; align-items: center; gap: 6px; font-size: 16px; }
 .cres svg { width: 20px; height: 20px; flex: none; }

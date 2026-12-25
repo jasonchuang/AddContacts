@@ -37,7 +37,7 @@
     if (!a) return { ok: false, msg: '未知的外交行動' };
     if (!neutral(f)) return { ok: false, msg: '只能和還沒參戰的中立國交涉' };
     if (!g || g.faction !== fid || g.status !== 'active') return { ok: false, msg: '使者不正確' };
-    if (g.acted) return { ok: false, msg: `${g.name}本月已行動` };
+    if (g.acted) return { ok: false, msg: `${g.name}本回合已行動` };
     const city = s.cities[g.city];
     if (city.gold < a.cost) return { ok: false, msg: `金不足（需 ${a.cost}）` };
     const p = chance(s, fid, cmd.target, cmd.action, g);

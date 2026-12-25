@@ -8,12 +8,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="二戰燃燒大陸">
   <title>【預覽】二戰 燃燒大陸</title>
-  <link rel="preload" href="fonts/body.woff2?v=b52bf0f9" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/kai.woff2?v=1f61cf2e" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/body.woff2?v=49b1cf32" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kai.woff2?v=fb501f39" as="font" type="font/woff2" crossorigin>
 <style>
 /* 三國 逐鹿中原：與 Godot 版一致的宣紙風格。紙底面板、墨色字、朱紅重點、深色資訊列。 */
-@font-face { font-family: Body; src: url("fonts/body.woff2?v=b52bf0f9") format("woff2"); font-display: block; }
-@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=1f61cf2e") format("woff2"); font-display: block; }
+@font-face { font-family: Body; src: url("fonts/body.woff2?v=49b1cf32") format("woff2"); font-display: block; }
+@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=fb501f39") format("woff2"); font-display: block; }
 :root {
   --paper: #efe5cf;
   --panel: #f8f1df;
@@ -348,6 +348,7 @@ table.grid tr.sel td.hl { color: var(--hi); }
 /* ---------- 事件場景 ---------- */
 .scene { position: absolute; inset: 0; z-index: 30; overflow: hidden; background: #000; animation: fade .4s ease-out; cursor: pointer; }
 .scene-bg { position: absolute; inset: 0; background-size: cover; background-position: center; animation: kenburns 18s ease-out both; }
+.scene-bg.flagbg { background-position: left top; animation: none; } /* 國旗背景：不縮放，左上角的星才不會被裁掉 */
 @keyframes kenburns { from { transform: scale(1.06); } to { transform: scale(1); } }
 @keyframes fade { from { opacity: 0; } }
 .scene .actor { position: absolute; bottom: 176px; width: 420px; height: 525px; transition: filter .3s, transform .3s, opacity .3s; filter: brightness(.55) saturate(.7); }
@@ -614,6 +615,9 @@ body.mobile .detail .bio-head { flex-wrap: wrap; gap: 0 10px; }
 .city-head .name { font-size: 34px; }
 .city-head .owner { margin-bottom: 0; border-radius: 10px; padding: 1px 10px; }
 .city-head .gov { margin-left: auto; font-size: 15px; }
+.ctags { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: -2px 0 6px; font-size: 14px; color: var(--ink-2); }
+.ctags span { border: 1px solid rgba(90, 70, 40, .28); border-radius: 9px; padding: 0 8px; }
+.ctags .state { background: #2f5f9f; border-color: #2f5f9f; color: #fff; }
 .cres-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin-bottom: 8px; }
 .cres { display: flex; align-items: center; gap: 6px; font-size: 16px; }
 .cres svg { width: 20px; height: 20px; flex: none; }
@@ -2225,6 +2229,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
  *  factions: { 代號: [名稱, 陣營或 null（中立）, 元首, { core 核心城市, major 主要國家, lean 中立國的傾向 }] }
  *  cities:   { 代號: '城:兵力 城:兵力 …' }（沒列出的城是不參戰的中立地區）
  *  map:      地圖代號（TK.MAPS），沒寫就是歐洲；events：這個劇本專用的事件清單，沒寫就用 TK.EVENT_LIB
+ *  step:     一回合幾個月（預設 1）；open：不以打敗對方為目標；names：這個劇本專用的城市名稱 { 代號: 名稱 }
  *  peace:    自由模式的開戰月份（給有「尚未參戰」國家的劇本；國家選項寫 calm: true）
  *  halt:     [[從, 到, 國, 國], …] 這段期間兩國的電腦都不主動進攻對方（例：1939 年的靜坐戰）
  *  people:   { 代號: { 城: '人物 人物 …' } }；waiting：之後由事件登場的人物 */
@@ -2236,7 +2241,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     if (!W) throw new Error(`劇本 ${d.title}：沒有地圖 ${d.map}`);
     const cities = JSON.parse(JSON.stringify(W.cities)), by = Object.fromEntries(cities.map((c) => [c.id, c])), generals = [];
     const bad = (why) => { throw new Error(`劇本 ${d.title}：${why}`); };
-    for (const c of cities) { c.troops = 6000; c.locked = true; }
+    for (const c of cities) { c.troops = 6000; c.locked = true; if ((d.names || {})[c.id]) c.name = d.names[c.id]; }
     for (const [fid, list] of Object.entries(d.cities)) for (const x of split(list)) {
       const [id, n] = x.split(':'), c = by[id];
       if (!c) bad(`找不到城市 ${id}`);
@@ -2264,7 +2269,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       for (const c of (o || {}).core || []) if (!by[c]) bad(`找不到核心城市 ${c}`);
       return Object.assign({ id, name, side: side || null, dormant: side ? undefined : true, ruler, color: TK.COLORS[id], strategist: (d.strategists || {})[id] || null, core: [] }, o);
     });
-    return { id: d.id, map: d.map, epilogue: d.epilogue, title: d.title, year: d.year, month: d.month, tag: d.tag, desc: d.desc, sides: d.sides, limit: d.limit, flags: d.flags || {}, plan: d.plan || [], guard: d.guard || {}, convoy: !!d.convoy, peace: d.peace || null, halt: d.halt || [], factions, cities, generals, roads: W.roads, sea: W.sea,
+    return { id: d.id, map: d.map, step: d.step, open: !!d.open, epilogue: d.epilogue, title: d.title, year: d.year, month: d.month, tag: d.tag, desc: d.desc, sides: d.sides, limit: d.limit, flags: d.flags || {}, plan: d.plan || [], guard: d.guard || {}, convoy: !!d.convoy, peace: d.peace || null, halt: d.halt || [], factions, cities, generals, roads: W.roads, sea: W.sea,
       events: (d.events || TK.EVENT_LIB || []).filter((e) => !e.cond.from || e.cond.from[0] * 12 + e.cond.from[1] >= d.year * 12 + d.month) };
   }
   TK.SCENARIOS = TK.DEFS.map(build);
@@ -2296,6 +2301,9 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   function pick(s, arr) { return arr[Math.floor(rand(s) * arr.length)]; }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   const ymOf = (s) => s.year * 12 + s.month - 1;
+  // 一回合幾個月（劇本的 step，預設 1；跨越數十年的劇本以一季為一回合）；monthHit：這回合有沒有經過某個月
+  const stepOf = (s) => s.step || 1;
+  const monthHit = (s, m) => (m - s.month + 12) % 12 < stepOf(s);
   const ym = (y, m) => y * 12 + m - 1;
 
   // ---------- 難易度 ----------
@@ -2311,7 +2319,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   const DIFFICULTY = Object.fromEntries(Object.entries(T.difficulty).map(([k, d]) => [k, Object.assign({ desc: diffDesc(d) }, d)]));
   const diff = (s) => DIFFICULTY[s.difficulty] || DIFFICULTY.normal;
   // 專屬規則：地圖有自己的規則（theme.mapRules）就用地圖的，否則用 theme.rules
-  const rulesOf = (s) => (s && s.map && TH.mapRules && TH.mapRules[s.map]) || TH.rules || {};
+  // 劇本也可以有自己的規則（theme.scenarioRules），優先於地圖的
+  const rulesOf = (s) => (s && TH.scenarioRules && TH.scenarioRules[s.scenario]) || (s && s.map && TH.mapRules && TH.mapRules[s.map]) || TH.rules || {};
   function rules(name, s, ...args) { const r = rulesOf(s); return r[name] ? r[name](s, ...args) : undefined; }
   function incomeMult(s, fid) {
     const own = rules('income', s, fid) || 1;
@@ -2361,7 +2370,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const side = f.side, home = citiesOf(s, fid);
     addLog(s, why || `${f.name}投降，退出了戰爭。`, 'major', [fid]);
     if (fid === s.player) {
-      f.out = true; s.over = Object.assign({ result: 'lose', out: true }, fallRank(s, f));
+      f.out = true; s.over = Object.assign({ result: 'lose', out: true }, rules('fall', s, f) || fallRank(s, f));
       if (!home.length) for (const g of Object.values(s.generals)) if (g.faction === fid && ['active', 'away'].includes(g.status)) Object.assign(g, { status: 'retired', city: null });
       return;
     }
@@ -2390,12 +2399,13 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       version: 1, year: sc.year, month: sc.month, seed: (seed === undefined ? Date.now() : seed) | 0, player: playerFaction,
       factions: {}, cities: {}, generals: {}, roads: sc.roads, sea: sc.sea, sides: sc.sides, limit: sc.limit,
       log: [], over: null, mode: mode || 'historical', difficulty: DIFFICULTY[difficulty] ? difficulty : 'normal',
-      relations: {}, events_done: {}, flags: Object.assign({}, sc.flags), morale: {}, harvest_mult: 1, pending: [], reserve: [], scenario: sc.id, map: sc.map,
+      relations: {}, events_done: {}, flags: Object.assign({}, sc.flags), morale: {}, harvest_mult: 1, pending: [], reserve: [], scenario: sc.id, map: sc.map, step: sc.step,
     };
     for (const f of sc.factions) s.factions[f.id] = Object.assign({ alive: true }, f);
     for (const c of sc.cities) { s.cities[c.id] = c; c.home = c.owner; mixOf(c); }
     for (const g of sc.generals) s.generals[g.id] = Object.assign({ acted: false }, g);
     s.start = { A: sideCities(s, 'A'), B: sideCities(s, 'B'), mine: playerFaction ? citiesOf(s, playerFaction).length : 0 };
+    rules('setup', s);
     addLog(s, `${s.year}年，${sc.title}。${sc.desc}`, 'sys');
     return s;
   }
@@ -2631,7 +2641,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     if (cmd.type !== 'appoint') {
       g = s.generals[cmd.general];
       if (!g || g.faction !== fid || g.status !== 'active' || g.city !== city.id) return fail('將領不在此城');
-      if (g.acted) return fail(`${g.name}本月已行動`);
+      if (g.acted) return fail(`${g.name}本回合已行動`);
     }
     if (DEV[cmd.type]) {
       const d = DEV[cmd.type];
@@ -2644,6 +2654,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       g.acted = true;
       return ok(`${g.name}於${city.name}主持${d.label}，${KEY_LABEL[d.key]} +${gain}`);
     }
+    // 各款專屬指令（theme.commands）：{ 代號: { exec(s, fid, city, g, cmd) } }
+    if (TH.commands && TH.commands[cmd.type]) return TH.commands[cmd.type].exec(s, fid, city, g, cmd);
     const army = () => {
       const list = uniq([g.id].concat(cmd.generals || [])).map((id) => s.generals[id]);
       return list.every((m) => m && m.faction === fid && m.city === city.id && m.status === 'active' && !m.acted) ? list : null;
@@ -2890,7 +2902,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     };
     // 一座城都不剩：這個國家退出戰爭
     const loser = ctx.defOwner;
-    if (result === 'win' && loser && !citiesOf(s, loser).length) leaveWar(s, loser, `${factionName(s, loser)}的國土全部淪陷，退出了戰爭。`);
+    if (result === 'win' && loser && !citiesOf(s, loser).length) leaveWar(s, loser, s.factions[loser].quit || `${factionName(s, loser)}的國土全部淪陷，退出了戰爭。`);
     if (TK.Engine && typeof TK.Engine.onBattle === 'function') TK.Engine.onBattle(res);
     return res;
   }
@@ -2918,7 +2930,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       // 突破：坦克（騎兵）夠多，打下城的部隊當月還能再行動一次
       if (T.war.breakthrough && (fA[SHOCK] || 0) >= T.war.breakthrough) {
         for (const g of atk.generals) g.acted = false;
-        lines.push(`${TH.breakText || ''}突破敵陣！部隊本月還能再行動一次`);
+        lines.push(`${TH.breakText || ''}突破敵陣！部隊這回合還能再行動一次`);
       }
     } else lines.push(`${city.name}交還${factionName(s, owner)}`);
     const escapes = neighbors(s, city.id).filter((id) => s.cities[id].owner === old);
@@ -2930,7 +2942,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
         // 被俘：過幾個月經交換回國
         Object.assign(g, { status: 'away', city: null });
         s.reserve.push({ name: g.name, faction: old, at: ymOf(s) + T.war.captiveMonths });
-        lines.push(`${g.name}被俘，要 ${T.war.captiveMonths} 個月後才能經交換回國`);
+        lines.push(`${g.name}被俘，要 ${T.war.captiveMonths} ${s.step > 1 ? '季' : '個月'}後才能經交換回國`);
       }
     }
   }
@@ -2954,7 +2966,9 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rand(s) * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
     for (const fid of order) { if (active(s.factions[fid]) && !s.over) TK.AI.run(s, fid); checkEnd(s); }
     monthEnd(s);
-    const fired = TK.Events ? TK.Events.run(s) : [];
+    // news：專屬規則在月底產生的消息（例：新州加入聯邦），排在歷史事件之前演出
+    const news = s.news || []; delete s.news;
+    const fired = news.concat(TK.Events ? TK.Events.run(s) : []);
     checkEnd(s);
     return fired;
   }
@@ -2988,7 +3002,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       if (!active(f) || !f.core || !f.core.length) continue;
       const lost = lostCore(s, f);
       f.lost = lost ? (f.lost || 0) + 1 : 0;
-      if (f.lost === 1) addLog(s, `${f.name}的${cityNames(s, lost)}淪陷！${W.capitulate} 個月內不能收復，就會${f.quitTo || '投降'}。`, 'major', [f.id]);
+      if (f.lost === 1) addLog(s, `${f.name}的${cityNames(s, lost)}淪陷！${W.capitulate} ${s.step > 1 ? '季' : '個月'}內不能收復，就會${f.quitTo || '投降'}。`, 'major', [f.id]);
       if (f.lost > W.capitulate) leaveWar(s, f.id, f.quit);
     }
     // 被俘將領交換回國；預定到任的將領報到
@@ -3019,7 +3033,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       c.gold += Math.round(goldIncome(c, s) * mult);
       const gov = governorOf(s, c);
       if (gov && gov.cha >= 60 && c.order < 100) c.order += 1;
-      if (s.month === E1.harvestMonth) {
+      if (monthHit(s, E1.harvestMonth)) {
         const harvest = Math.round(c.farm * E1.harvestPerFarm * (0.5 + c.order / 200) * s.harvest_mult);
         c.food += harvest;
         if (c.owner === s.player) addLog(s, `${c.name}收成，得糧 ${harvest}`, 'info', [c.owner]);
@@ -3041,11 +3055,11 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       c.pop = Math.max(10000, Math.round(c.pop * (1 + (c.order - 40) / 20000)));
       if (c.train > 50 && c.troops > 0 && rand(s) < 0.3) c.train -= 1;
     }
-    if (s.month === T.economy.harvestMonth) s.harvest_mult = 1;
+    if (monthHit(s, T.economy.harvestMonth)) s.harvest_mult = 1;
     if (TK.Diplomacy) TK.Diplomacy.monthTick(s);
     for (const g of Object.values(s.generals)) g.acted = false;
-    s.month += 1;
-    if (s.month > 12) { s.month = 1; s.year += 1; }
+    s.month += stepOf(s);
+    if (s.month > 12) { s.month -= 12; s.year += 1; }
   }
 
   // 結算：依陣營的消長與自己國家的得失評等。打滿 50 分是維持開戰時的局面
@@ -3053,7 +3067,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const side = s.factions[s.player].side, foe = side === 'A' ? 'B' : 'A', W = T.war;
     const mine = citiesOf(s, s.player).length, now = { us: sideCities(s, side), them: sideCities(s, foe) };
     const out = Object.values(s.factions).filter((f) => f.side === foe && (f.out || !f.alive)).length; // 已經退出戰爭的敵國
-    const score = Math.round(50 + (now.us - s.start[side]) * W.scoreSide + (mine - s.start.mine) * W.scoreMine + out * (W.scoreOut || 0));
+    const own = rules('score', s, s.player); // 專屬規則可以自訂分數（例：守住家園的比例）
+    const score = own !== undefined ? own : Math.round(50 + (now.us - s.start[side]) * W.scoreSide + (mine - s.start.mine) * W.scoreMine + out * (W.scoreOut || 0));
     // 評等門檻可以依劇本與陣營另訂（tuning 的 war.ranks：處境較難的一方門檻較低）
     const R = ((W.ranks || {})[s.scenario] || {})[side] || [W.rankA, W.rankB, W.rankC];
     const rank = kind === 'win' || score >= R[0] ? '甲等' : score >= R[1] ? '乙等' : score >= R[2] ? '丙等' : '丁等';
@@ -3062,14 +3077,15 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   }
   function checkEnd(s) {
     if (s.over) return s.over;
+    const open = !!(TK.scenarioById(s.scenario) || {}).open; // 不以打敗對方為目標的劇本：美國一方只看期限
     const majors = (side) => Object.values(s.factions).filter((f) => f.major && f.side === side);
     const beaten = (side) => majors(side).length && majors(side).every((f) => !f.alive || f.out);
     if (s.player) {
       const me = s.factions[s.player];
       if (!me.alive || me.out) { s.over = { result: 'lose' }; return s.over; }
       const foe = me.side === 'A' ? 'B' : 'A';
-      if (beaten(foe)) { settle(s, 'win'); addLog(s, `${sideName(s, foe)}的主要國家全部投降，${sideName(s, me.side)}贏得了戰爭！`, 'major', [s.player]); return s.over; }
-    } else for (const side of ['A', 'B']) if (beaten(side)) { s.over = { result: 'unified', side: side === 'A' ? 'B' : 'A' }; return s.over; }
+      if (beaten(foe) && !(open && me.side === 'A')) { settle(s, 'win'); addLog(s, `${sideName(s, foe)}的主要國家全部投降，${sideName(s, me.side)}贏得了戰爭！`, 'major', [s.player]); return s.over; }
+    } else for (const side of open ? ['A'] : ['A', 'B']) if (beaten(side)) { s.over = { result: 'unified', side: side === 'A' ? 'B' : 'A' }; return s.over; }
     if (s.limit && ymOf(s) >= ym(...s.limit)) {
       if (!s.player) { s.over = { result: 'limit' }; return s.over; }
       settle(s, 'limit');
@@ -3085,7 +3101,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
 
   TK.Engine = {
     MAX, DEV, KEY_LABEL, ORDERS, UNITS, UNIT_KEYS, LAND, BEATS, FACILITY, APT_MULT, DIFFICULTY, diff,
-    rand, rint, pick, clamp, ymOf, ym, newGame, exec, endTurn, monthEnd, checkEnd, settle, warTick,
+    rand, rint, pick, clamp, ymOf, ym, stepOf, monthHit, newGame, exec, endTurn, monthEnd, checkEnd, settle, warTick,
     active, sideOf, calm, rulesOf, lostCore, cityNames, enemies, allied, sideName, joinWar, leaveWar, rulerChange, reach, railTo, aidTo, attackBlock, seaNeed, isSea,
     neighbors, citiesOf, sideCities, generalsIn, officers, factionName, dateStr, addLog, powerOf,
     battle, battleStart, battleRound, battleEnd, trenchMult, coldMult, coldMonth, powerMult, incomeMult,
@@ -3150,6 +3166,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     return ((sc && sc.halt) || []).some(([from, to, x, y]) => ((x === a && y === b) || (x === b && y === a)) && now >= from[0] * 12 + from[1] && now <= to[0] * 12 + to[1])
       && !Object.values(s.cities).some((c) => c.home === a && c.owner === b);
   }
+  // 該款遊戲可以限制電腦的攻擊目標（例：美國統一的原住民各族只在家園一帶作戰）
+  const wants = (s, fid, t) => { const f = E().rulesOf(s).aiWants; return !f || f(s, fid, t); };
   const seaOk = (s, city, id, via) => !E().isSea(s, via, id) || E().mixOf(city).navy >= city.troops * E().seaNeed(s, city.owner) * 1.2;
 
   // 作戰計畫：選出最有希望攻下的目標，指定一座相鄰的我方城作為集結地，其他鄰近我方城把兵送過去
@@ -3163,7 +3181,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       const pool = city.troops * 0.8 + feeders.reduce((a, c) => a + c.troops * 0.5, 0);
       for (const [n, via] of Object.entries(Eng.reach(s, city.id))) {
         const t = s.cities[n];
-        if (!seaOk(s, city, n, via) || halted(s, fid, t.owner)) continue;
+        if (!seaOk(s, city, n, via) || halted(s, fid, t.owner) || !wants(s, fid, t)) continue;
         const score = atkPow(s, city, pool) * Eng.powerMult(s, fid) * Eng.coldMult(s, fid, t) / (defPow(s, t, city) * Eng.powerMult(s, t.owner))
           * (1 + (t.pop / 1e7)) // 大城優先
           * (goals.has(t.id) ? 1.4 : 1); // 歷史攻勢目標
@@ -3361,7 +3379,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const avail = idle(s, city.id, fid).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
     const all = Eng.officers(s, city.id);
     if (!avail.length || city.troops < 8000) return;
-    const targets = Object.entries(Eng.reach(s, city.id)).filter(([id, via]) => seaOk(s, city, id, via)).map(([id]) => s.cities[id]).filter((t) => !halted(s, fid, t.owner));
+    const targets = Object.entries(Eng.reach(s, city.id)).filter(([id, via]) => seaOk(s, city, id, via)).map(([id]) => s.cities[id]).filter((t) => !halted(s, fid, t.owner) && wants(s, fid, t));
     if (!targets.length) return;
 
     const army = avail.slice(0, Math.min(3, all.length > 1 ? Math.min(avail.length, all.length - 1) : 1));
@@ -3428,7 +3446,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     if (!a) return { ok: false, msg: '未知的外交行動' };
     if (!neutral(f)) return { ok: false, msg: '只能和還沒參戰的中立國交涉' };
     if (!g || g.faction !== fid || g.status !== 'active') return { ok: false, msg: '使者不正確' };
-    if (g.acted) return { ok: false, msg: `${g.name}本月已行動` };
+    if (g.acted) return { ok: false, msg: `${g.name}本回合已行動` };
     const city = s.cities[g.city];
     if (city.gold < a.cost) return { ok: false, msg: `金不足（需 ${a.cost}）` };
     const p = chance(s, fid, cmd.target, cmd.action, g);
@@ -3490,7 +3508,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const now = E().ymOf(s), done = s.events_done, flags = s.flags || {};
     if (c.from && now < at(c.from)) return false;
     if (c.until && now > at(c.until)) return false;
-    if (c.month && s.month !== c.month) return false;
+    if (c.month && !E().monthHit(s, c.month)) return false;
     if ((c.fighting || []).some((f) => !fighting(s, f))) return false;            // 這些國家都在參戰
     if ((c.neutral || []).some((f) => !TK.Diplomacy.neutral(s.factions[f]))) return false; // 這些國家還是中立
     if ((c.calm || []).some((f) => !alive(s, f) || !s.factions[f].calm)) return false;    // 這些國家有陣營但還沒參戰
@@ -3528,7 +3546,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
         break;
       }
       case 'lose': { if (c && c.owner === e.faction) { c.troops = Math.round(c.troops * (1 - e.ratio)); Eng.mixOf(c); } break; }
-      case 'city_add': if (c) c[e.field] = Math.max(0, Math.min(Eng.MAX[e.field] || Infinity, c[e.field] + e.amount)); break;
+      case 'city_add': if (c) c[e.field] = Math.max(0, Math.min(Eng.MAX[e.field] || Infinity, (c[e.field] || 0) + e.amount)); break;
       // 割讓：城若還在 from 手上就轉給 faction（原守將退走）
       case 'cede': for (const id of e.cities) {
         const x = s.cities[id];
@@ -3576,7 +3594,22 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
         break;
       }
       case 'die': { const g = s.generals[e.general]; if (g && !g.ruler && g.status !== 'dead') { Object.assign(g, { status: e.status || 'dead', city: null }); s.reserve = s.reserve.filter((r) => r.name !== g.name); } break; }
+      // 將領調動：指定的將領前往自己國家的某座城
+      case 'move': { const to = s.cities[e.to]; if (to && to.owner === e.from) for (const n of e.generals) { const g = s.generals[n]; if (g && g.status === 'active' && g.faction === e.from) g.city = to.id; } break; }
       case 'strategist': { const g = s.generals[e.general]; if (g && g.faction === e.faction && !g.ruler && e.faction !== s.player) s.factions[e.faction].strategist = g.id; break; }
+      // 停戰：這些國家回到「尚未交戰」；restore：互相佔領的城還給原主
+      case 'truce': {
+        for (const id of e.factions) if (alive(s, id)) { s.factions[id].calm = true; s.factions[id].lost = 0; }
+        if (e.restore) for (const x of Object.values(s.cities)) if (x.home && x.home !== x.owner && e.restore.includes(x.home) && e.restore.includes(x.owner) && alive(s, x.home)) {
+          const from = x.owner;
+          for (const g of Eng.officers(s, x.id)) { const back = Eng.citiesOf(s, from).find((y) => y.id !== x.id && y.home === from); if (back) g.city = back.id; }
+          Object.assign(x, { owner: x.home, governor: null });
+        }
+        break;
+      }
+      // 改國號（例：西班牙殖民地獨立為墨西哥）；專屬規則自訂的效果
+      case 'rename': s.factions[e.faction].name = e.name; break;
+      case 'rule': { const R = Eng.rulesOf(s); R[e.call](s, e); break; }
       case 'settle': if (s.player && !s.over) Eng.settle(s, 'limit'); else if (!s.player) s.over = { result: 'limit' }; break;
       default: throw new Error(`未知的事件效果 ${e.do}`);
     }
@@ -3613,7 +3646,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     E().checkEnd(s);
     return c;
   }
-  TK.Events = { COMMON, run, check, choose, findEvent, capital };
+  TK.Events = { COMMON, apply, run, check, choose, findEvent, capital };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -4277,9 +4310,20 @@ function svg(g, color, mode, t) {
     iron: (bg) => [rect(0, 0, 30, 20, bg)].concat([['#f4f2ea', 9, 5.2, 1.9], ['#1c1d20', 7.9, 4.1, 1.2]].flatMap(([c, r, w, n]) => [
       poly([[15 - w, 10 - r], [15 + w, 10 - r], [15 + n, 10], [15 + w, 10 + r], [15 - w, 10 + r], [15 - n, 10]], c),
       poly([[15 - r, 10 - w], [15, 10 - n], [15 + r, 10 - w], [15 + r, 10 + w], [15, 10 + n], [15 - r, 10 + w]], c)])),
+    // 藍底白星與紅白條，星數可變（美國：每多一州多一顆星）；13 顆排成一圈
+    canton: (n) => {
+      const out = Array.from({ length: 13 }, (_, i) => rect(0, i * 20 / 13, 30, 20 / 13 + 0.05, i % 2 ? '#fff' : '#b22234')).concat([rect(0, 0, 13, 20 * 7 / 13, '#33406e')]), H = 20 * 7 / 13;
+      if (n <= 13) return out.concat(Array.from({ length: n }, (_, i) => star(6.5 + 3.9 * Math.sin(i * 2 * Math.PI / n), H / 2 - 3.9 * Math.cos(i * 2 * Math.PI / n), 0.95, '#fff')));
+      const cols = Math.ceil(Math.sqrt(n * 13 / H)), rows = Math.ceil(n / cols), r = Math.min(13 / cols, H / rows) * 0.42;
+      for (let i = 0; i < n; i++) { const y = Math.floor(i / cols), inRow = y === rows - 1 ? n - cols * (rows - 1) : cols; out.push(star((i % cols + 0.5) * 13 / inRow, (y + 0.5) * H / rows, r, '#fff')); }
+      return out;
+    },
+    // 原住民各族：素底加一圈雙線與四方位的菱形（通用圖樣，不代表任何一族真正的旗幟）
+    four: (a, b) => [rect(0, 0, 30, 20, a), circle(15, 10, 7.2, b), circle(15, 10, 6, a), poly([[15, 4.6], [16.8, 7.6], [15, 10], [13.2, 7.6]], b), poly([[15, 10], [16.8, 12.4], [15, 15.4], [13.2, 12.4]], b), poly([[9.6, 10], [12.6, 8.2], [15, 10], [12.6, 11.8]], b), poly([[15, 10], [17.4, 8.2], [20.4, 10], [17.4, 11.8]], b)],
     redstar: () => [rect(0, 0, 30, 20, '#c8202c'), star(7, 6.5, 4, '#f6cf2c')],
   };
-  const shapes = (fid) => { const f = TK.THEME.flags[fid] || ['plain', '#8a8272']; return KIND[f[0]](...f.slice(1)); };
+  // 旗幟可以是函式：依目前的局面決定（例：美國的星數）
+  const shapes = (fid) => { let f = TK.THEME.flags[fid] || ['plain', '#8a8272']; if (typeof f === 'function') f = f((TK.UI && TK.UI.state && TK.UI.state()) || null); return KIND[f[0]](...f.slice(1)); };
   const clean = (n) => Math.max(0, Math.min(30, n));
 
   function draw(ctx, x, y, w, h, fid, border) {
@@ -4315,9 +4359,17 @@ function svg(g, color, mode, t) {
   function traits(g) { return { title: TK.PEOPLE.title[g.name] || '', hair: '', age: '' }; }
   const classLabel = (g) => TK.PEOPLE.title[g.name] || '將領';
   const genericKind = (g) => (rulerLike(g) ? '君主' : civil(g.name) ? '文官' : '武將');
+  // 名字牌：通用圖明顯不合身分的人（原住民、女性、黑人等）在專屬圖到位前只顯示名字，不用不相干的臉
+  function nameTile(g) {
+    const n = g.name.length <= 2 ? g.name : g.name.slice(0, 1), col = (TK.COLORS || {})[g.faction || g.formerFaction] || '#6a5a48', size = n.length > 1 ? 92 : 130;
+    const text = [...n].map((c, i) => `<text x="120" y="${n.length > 1 ? 118 + i * 102 : 170}" font-size="${size}" text-anchor="middle" fill="#fff6e0" font-family="Kai,'LXGW WenKai TC','Noto Serif TC',serif">${c}</text>`).join('');
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 250"><rect width="240" height="250" fill="${col}"/><rect x="10" y="10" width="220" height="230" fill="none" stroke="#fff6e0" stroke-opacity=".5" stroke-width="3"/>${text}</svg>`)}`;
+  }
   function art(g, mode) {
     const F = TK.PORTRAIT_FILES || {}, pick = (k) => (mode === 'head' && F[k + '_head']) || F[k] || null;
-    return pick(g.name) || pick((TK.THEME.generic || '_通用近代') + genericKind(g)) || pick('_通用近代' + genericKind(g)); // 本款通用圖還沒到位時先用近代的
+    const tile = TK.THEME.nameTile && TK.THEME.nameTile(g.name);
+    const own = TK.THEME.genericOf && TK.THEME.genericOf(g.name); // 這款另外指定的通用圖（例：美國統一的原住民領袖）
+    return pick(g.name) || (own && pick(own)) || (tile && nameTile(g)) || pick((TK.THEME.generic || '_通用近代') + genericKind(g)) || pick('_通用近代' + genericKind(g)); // 本款通用圖還沒到位時先用近代的
   }
   TK.Portrait = { art, genericKind, traits, classLabel };
 })(globalThis.TK = globalThis.TK || {});
@@ -4658,6 +4710,12 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       ctx.font = `italic ${Math.round(size * s)}px ${FONT}`; ctx.fillStyle = 'rgba(40,72,84,.42)';
       ctx.fillText(name, ...P([x, y]));
     }
+    // 內插圖框（例：阿拉斯加、夏威夷不在同一個比例尺上）
+    for (const [x, y, w, hh, label] of ((TK.MAPS[mapId] || {}).insets || [])) {
+      const [ix, iy] = P([x, y]);
+      ctx.fillStyle = '#8fa9a8'; ctx.fillRect(ix, iy, w * s, hh * s); ctx.strokeStyle = 'rgba(41,36,26,.6)'; ctx.lineWidth = 1.5 * s; ctx.strokeRect(ix, iy, w * s, hh * s);
+      ctx.font = `${Math.round(9 * s + 3)}px ${FONT}`; ctx.fillStyle = 'rgba(40,32,22,.8)'; ctx.textAlign = 'left'; ctx.fillText(label, ix + 5 * s, iy + 9 * s); ctx.textAlign = 'center';
+    }
     outline(ctx, LANDS);
     ctx.fillStyle = PAPER; ctx.fill();
     // 島嶼戰場：陸地太小，改在海面畫出各島的勢力範圍
@@ -4837,7 +4895,9 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     return F[ev.id] || F[String(ev.id).replace(/_\d+$/, '')] || F[k] || F[alias] || null;
   }
   const SKY = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6470"/><stop offset=".62" stop-color="#b9aa8e"/><stop offset=".63" stop-color="#5a4f40"/><stop offset="1" stop-color="#2e281f"/></linearGradient></defs><rect width="1280" height="800" fill="url(#g)"/></svg>');
-  const urlFor = (ev) => fileFor(ev) || SKY;
+  // ev.flag：以那個國家目前的旗幟為背景（例：新州加入聯邦）
+  const flagBg = (fid) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(TK.Flags.svg(fid).replace('viewBox="0 0 30 20"', 'viewBox="0 0 30 20" preserveAspectRatio="xMinYMin slice"').replace(/ (class|aria-hidden)="[^"]*"/g, ''));
+  const urlFor = (ev) => (ev.flag ? flagBg(ev.flag) : fileFor(ev) || SKY);
   TK.Scenes = { urlFor, fileFor, forEvent };
 })(globalThis.TK = globalThis.TK || {});
 
@@ -6113,8 +6173,9 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
 
   function newGame(fid, mode, difficulty) {
     S = E.newGame(fid, undefined, mode, difficulty);
+    const goal = E.rulesOf(S).goal ? E.rulesOf(S).goal(S, fid) : ''; // 專屬目標
     const f0 = S.factions[fid], foe = f0.side === 'A' ? 'B' : 'A', lim = S.limit ? `；打到 ${S.limit[0]} 年 ${S.limit[1]} 月會停戰結算` : '';
-    E.addLog(S, `你領導${f0.name}（${S.sides[f0.side]}）。目標：讓${S.sides[foe]}的主要國家全部投降${lim}。守住${E.cityNames(S, f0.core)}${(f0.lifeline || []).map((x) => `，也不能讓${E.cityNames(S, x)}全部失守`).join('')}！`, 'major', [fid]);
+    E.addLog(S, `你領導${f0.name}（${S.sides[f0.side]}）。目標：${goal || `讓${S.sides[foe]}的主要國家全部投降${lim}`}。守住${E.cityNames(S, f0.core)}${(f0.lifeline || []).map((x) => `，也不能讓${E.cityNames(S, x)}全部失守`).join('')}！`, 'major', [fid]);
     enterGame();
     const ruler = S.generals[S.factions[fid].ruler];
     busy = true;
@@ -6125,6 +6186,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       const adv = advisor();
       // 開場對話不擋住操作（不必先點掉訊息才能下指令）
       if (adv && adv !== ruler) say(adv, TH.advisorHello, { wait: true });
+      if (goal) say(adv && adv !== ruler ? adv : null, `目標：${goal}。`, { wait: true });
       await playEvents(opening);
     }).catch((e) => console.error(e)).then(() => { // 演出出錯也不能卡死：記下錯誤後照樣繼續
       busy = false;
@@ -6193,11 +6255,12 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       h('div', { class: 'grow' }),
       btn('存檔', '存檔', () => slotMenu(true)),
       btn('讀檔', '讀檔', () => slotMenu(false), 'snd'),
-      btn('標題', '回到標題畫面', () => confirmWin('回到標題畫面？（每月會自動存檔）', showTitle), 'snd'),
+      btn('標題', '回到標題畫面', () => confirmWin(`回到標題畫面？（每${turnWord()}會自動存檔）`, showTitle), 'snd'),
       btn(TK.Music && TK.Music.isOn() ? '♪' : '♪̸', '音樂開關', () => { if (TK.Music) TK.Music.toggle(); renderStatus(); }, 'snd'),
-      h('button', { class: 'tb endturn', disabled: busy || !!S.over, title: '結束本月（E）', onclick: (e) => { e.stopPropagation(); endMonth(); } }, '結束本月'));
+      h('button', { class: 'tb endturn', disabled: busy || !!S.over, title: `結束本${turnWord()}（E）`, onclick: (e) => { e.stopPropagation(); endMonth(); } }, `結束本${turnWord()}`));
   }
 
+  const turnWord = () => (S && S.step > 1 ? '季' : '月'); // 一回合是一個月；跨數十年的劇本是一季
   function attackTargets() {
     const c = S.cities[selected];
     if (!c || c.owner !== S.player) return [];
@@ -6272,7 +6335,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   const income = (c) => Math.round(E.goldIncome(c, S) * E.incomeMult(S, c.owner));
   function netGold(c) {
     const net = income(c) - E.upkeep(c);
-    return h('small', { class: net >= 0 ? 'up' : 'down', title: `收入 ${income(c)}，軍餉 ${E.upkeep(c)}` }, ` ${net >= 0 ? '+' : ''}${net}/月`);
+    return h('small', { class: net >= 0 ? 'up' : 'down', title: `收入 ${income(c)}，軍餉 ${E.upkeep(c)}` }, ` ${net >= 0 ? '+' : ''}${net}/${turnWord()}`);
   }
   // 數值長條的評語
   function rating(v, max) {
@@ -6296,12 +6359,14 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       h('span', { class: 'track' }, h('i', { style: `width:${Math.min(100, 100 * c[k] / max)}%;background:${col}` })),
       h('span', { class: 'val' }, c[k]), h('span', { class: 'rate' }, rating(c[k], max)));
     const res = (icon, label, v) => h('div', { class: 'cres' }, svgNode(TK.Icons.icon(icon)), h('span', { class: 'dim' }, label), h('b', {}, v));
+    const tags = (E.rulesOf(S).cityTags || (() => []))(S, c); // 該款遊戲的城市標籤（例：美國統一的準州進度、原居民）
     box.replaceChildren(
       h('div', { class: 'city-head' }, h('span', { class: 'name' }, c.name),
         h('span', { class: 'owner', style: `background:${color(c.owner)}` }, E.factionName(S, c.owner)),
         c.owner ? h('span', { class: 'gov dim' }, `總督 ${gov ? gov.name : '空缺'}`) : null,
         c.home && c.home !== c.owner ? h('span', { class: 'gov dim', title: '佔領地的收入減半；交還給盟友不會自動發生' }, '佔領地') : null,
         c.trench ? h('span', { class: 'gov dim', title: `戰壕 ${c.trench} 級：守軍防禦 +${Math.round(c.trench * TK.TUNING.war.trenchDef * 100)}%，砲兵與${UK.includes('tank') ? E.UNITS.tank.name : '騎兵'}可以抵消一部分` }, `戰壕 ${'▮'.repeat(c.trench)}`) : null),
+      ...(tags.length ? [h('div', { class: 'ctags' }, tags.map(([text, title, hot]) => h('span', { class: hot ? 'state' : '', title }, text)))] : []),
       h('div', { class: 'cres-row' },
         res('gold', '金', mine ? h('span', {}, fmt(c.gold), netGold(c)) : fmt(c.gold)), res('food', '糧', fmtW(c.food)),
         res('troops', '兵', mine ? h('span', { title: '可養兵力上限（依人口）' }, fmtW(c.troops), h('small', { class: 'dim' }, `／${fmtW(E.troopCap(c))}`)) : fmtW(c.troops)),
@@ -6332,7 +6397,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     const items = [];
     if (mine) {
       const idle = E.officers(S, c.id).some((g) => !g.acted);
-      const why = '本城的將領本月都已行動了。';
+      const why = `本城的將領本${turnWord()}都已行動了。`;
       for (const type of ['farm', 'commerce', 'order', 'defense', 'train']) {
         const d = E.DEV[type];
         items.push({ label: d.label, hint: d.cost ? `金${d.cost}` : '', off: busy || !idle || c.gold < d.cost, why: !idle ? why : '金不足。', act: () => devAct(c, type) });
@@ -6344,6 +6409,11 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       items.push({ label: '支援', hint: '給盟友', off: busy || !idle || !allies.length, why: !idle ? why : '附近沒有盟友的城市。', act: () => aidFlow(c, allies) });
       items.push({ label: '交易', hint: '買賣軍糧', off: busy || !idle || c.commerce < TK.TUNING.trade.minCommerce, why: !idle ? why : `${E.DEV.commerce.label}需達 ${TK.TUNING.trade.minCommerce} 才能交易。`, act: () => tradeFlow(c) });
       items.push({ label: '任命', hint: '參謀長・總督', off: busy, act: () => appointMenu(c) });
+      // 各款專屬指令（theme.commands）：menu 列出可做的事，選將領後送進引擎
+      for (const [type, d] of Object.entries(TH.commands || {})) if (d.show(S, c)) {
+        const list = d.menu(S, c);
+        items.push({ label: d.label(S, c), icon: d.icon, hint: d.hint(S, c), off: busy || !idle || !list.length, why: !idle ? why : d.none, act: () => (list.length === 1 && !list[0].off ? specialAct(c, type, list[0]) : menuWin(d.label(S, c), list.map((x) => Object.assign({}, x, { act: () => specialAct(c, type, x) })), null, { x: 480, y: 260, width: 560 })) });
+      }
     }
     items.push({ label: '外交', off: busy || !!S.over, act: diplomacyFlow });
     items.push({ label: '情報', act: () => infoMenu(c) });
@@ -6443,7 +6513,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
           max: maxBuy, min: 100, value: Math.min(maxBuy, 2000), info: (v) => `花費金 ${Math.ceil(v * q.buy / 100)}（城中有金 ${fmt(c.gold)}）`,
         }, (v) => run({ type: 'trade', city: c.id, general: g.id, mode: 'buy', amount: v }, g, () => `買進了糧 ${fmt(v)}，花了金 ${Math.ceil(v * q.buy / 100)}。`)) },
         { label: '賣糧', hint: `每 100 糧 金${q.sell}`, off: maxSell < 100, why: '糧不足。', act: () => numberWin('賣出多少糧？', {
-          max: maxSell, min: 100, value: Math.min(maxSell, 2000), info: (v) => `得到金 ${Math.floor(v * q.sell / 100)}（城中有糧 ${fmt(c.food)}，每月吃 ${Math.ceil(c.troops / TK.TUNING.economy.foodPer)}）`,
+          max: maxSell, min: 100, value: Math.min(maxSell, 2000), info: (v) => `得到金 ${Math.floor(v * q.sell / 100)}（城中有糧 ${fmt(c.food)}，每${turnWord()}吃 ${Math.ceil(c.troops / TK.TUNING.economy.foodPer)}）`,
         }, (v) => run({ type: 'trade', city: c.id, general: g.id, mode: 'sell', amount: v }, g, () => `賣出了糧 ${fmt(v)}，得到金 ${Math.floor(v * q.sell / 100)}。`)) },
       ], null, { center: true, width: 520, shade: true });
     });
@@ -6456,8 +6526,8 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
 
   // 職務：參謀長（全國一位）與總督（本城一位）
   const ROLE_TEXT = {
-    strategist: '參謀長：每月提出建議並估計進攻勝算；戰鬥時以參謀長的謀略施展佯攻。',
-    governor: '總督：依政務增加本城每月金收入；聲望 60 以上時民心每月 +1。',
+    strategist: '參謀長：定期提出建議並估計進攻勝算；戰鬥時以參謀長的謀略施展佯攻。',
+    governor: '總督：依政務增加本城的金收入；聲望 60 以上時民心每回合 +1。',
   };
   function appointMenu(c) {
     const st = E.strategistOf(S, S.player), gov = E.governorOf(S, c);
@@ -6478,6 +6548,10 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       { label: '總督', hint: gov ? gov.name : '空缺', act: () => pick('governor') },
       ...(st ? [{ label: '解除參謀長', hint: st.name, act: () => run({ type: 'appoint', role: 'strategist', city: c.id, target: null }) }] : []),
     ], null, { x: 640, y: 300, width: 340 });
+  }
+
+  function specialAct(c, type, x) {
+    pickGeneral(c, x.stat, x.title || x.label, (g) => run(Object.assign({ type, city: c.id, general: g.id }, x.cmd), g, x.speech), { info: x.info });
   }
 
   function draftFlow(c) {
@@ -6674,7 +6748,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       { label: `音樂：${TK.Music && TK.Music.isOn() ? '開' : '關'}`, act: () => { if (TK.Music) TK.Music.toggle(); popWin(); systemMenu(); } },
       ...(TK.Voice && TK.Voice.available() ? [{ label: `事件語音：${TK.Voice.isOn() ? '開' : '關'}`, act: () => { TK.Voice.toggle(); popWin(); systemMenu(); } }] : []),
       { label: '聲音診斷', hint: '沒有聲音時用', act: soundCheck },
-      { label: '回到標題', act: () => confirmWin('回到標題畫面？（每月會自動存檔）', showTitle) },
+      { label: '回到標題', act: () => confirmWin(`回到標題畫面？（每${turnWord()}會自動存檔）`, showTitle) },
     ], null, SUB);
   }
 
@@ -6717,19 +6791,24 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       const p = E.powerOf(S, f.id), foe = side === 'A' ? 'B' : 'A';
       return { f, cells: [f.name, f.ruler, p.cities, fmtW(p.troops), sideText(f), D.relOf(S, side, f.id), D.relOf(S, foe, f.id)] };
     });
-    if (!rows.length) { deny(null, '各國都已選邊站，沒有可以交涉的中立國了。'); return; }
+    if (!rows.length) { deny(null, '沒有可以交涉的中立國。'); return; }
     tableWin('外交：與中立國交涉', [{ label: '國家' }, { label: '元首' }, { label: '城' }, { label: '兵力' }, { label: '態度' }, { label: '對我方' }, { label: '對敵方' }], rows, (row) => {
       const fid = row.f.id;
       const envoys = Object.values(S.generals).filter((g) => g.faction === S.player && g.status === 'active' && !g.acted);
       const best = envoys.slice().sort((a, b) => b.cha - a.cha)[0];
       const p = best ? D.chance(S, S.player, fid, 'invite', best) : 0, room = D.relOf(S, side, fid) < TK.TUNING.gift.relMax;
       menuWin(`對${row.f.name}`, [
-        { label: '援助', icon: 'reward', hint: room ? `友好 ${D.relOf(S, side, fid)}／${TK.TUNING.gift.relMax}` : '已達上限', off: !best || !room, why: best ? '友好度已經達到上限。' : '本月沒有可以出使的將領。', act: () => giftFlow(row.f, envoys) },
-        { label: '邀請參戰', icon: 'diplo', hint: p > 0 ? `約${Math.round(p * 100)}%　金${D.ACTIONS.invite.cost}` : '時機未到', off: !best || p <= 0, why: best ? '對方還沒有參戰的意思。先援助以提高友好度，戰局有利時也較容易。' : '本月沒有可以出使的將領。',
+        { label: '援助', icon: 'reward', hint: room ? `友好 ${D.relOf(S, side, fid)}／${TK.TUNING.gift.relMax}` : '已達上限', off: !best || !room, why: best ? '友好度已經達到上限。' : `本${turnWord()}沒有可以出使的將領。`, act: () => giftFlow(row.f, envoys) },
+        { label: '邀請參戰', icon: 'diplo', hint: p > 0 ? `約${Math.round(p * 100)}%　金${D.ACTIONS.invite.cost}` : '時機未到', off: !best || p <= 0, why: best ? '對方還沒有參戰的意思。先援助以提高友好度，戰局有利時也較容易。' : `本${turnWord()}沒有可以出使的將領。`,
           act: () => tableWin(`邀請${row.f.name}參戰：選擇使者（金${D.ACTIONS.invite.cost}，由使者所在城支出）`, genCols('cha', ['所在', '成功率']),
             genRows(envoys.sort((x, y) => y.cha - x.cha), { extra: (g) => [g.city, `${Math.round(D.chance(S, S.player, fid, 'invite', g) * 100)}%`], off: (g) => S.cities[g.city].gold < D.ACTIONS.invite.cost, why: '使者所在城的金不足。' }),
             (r2) => sendEnvoy(fid, r2.g), { side: genSide, width: 960, x: 160 }) },
-      ], null, { x: 560, y: 260, width: 420 });
+        // 購地：不經戰鬥取得領土（有拓荒規則的劇本才有；金由全國各城分攤）
+        ...(E.rulesOf(S).forSale ? E.rulesOf(S).forSale(S, S.player, fid) : []).map((x) => ({
+          label: `購地：${S.cities[x.city].name}`, icon: 'gold', hint: best && x.can ? `約${Math.round(x.chance(best) * 100)}%　金${fmt(x.price)}` : x.can ? '沒有使者' : '國庫不足', off: !best || !x.can, why: best ? `國庫不足，需要金 ${fmt(x.price)}。` : `本${turnWord()}沒有可以出使的將領。`,
+          act: () => tableWin(`向${row.f.name}購買${S.cities[x.city].name}（金 ${fmt(x.price)}，由各城分攤）`, genCols('cha', ['所在', '成功率']), genRows(envoys.sort((a, b) => b.cha - a.cha), { extra: (g) => [g.city, `${Math.round(x.chance(g) * 100)}%`] }),
+            (r2) => { const r = run({ type: 'buy', city: r2.g.city, general: r2.g.id, target: x.city }, r2.g); if (r) (r.success ? SND.win : SND.lose)(); }, { side: genSide, width: 960, x: 160 }) })),
+      ].filter((x) => x.label !== '邀請參戰' || !E.rulesOf(S).noInvite), null, { x: 560, y: 260, width: 420 });
     }, { width: 860, x: 200, side: (r) => h('div', {}, face(S.generals[r.f.ruler], 'head', 36, 36), h('div', { class: 'desc', style: `color:${r.f.color}` }, `■ ${r.f.name}`)) });
   }
 
@@ -6771,7 +6850,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       const kind = TK.Scenes.forEvent(ev);
       const prevTrack = TK.Music ? TK.Music.current() : null;
       if (TK.Music) TK.Music.play((TH.tense || []).includes(kind) ? 'tense' : 'event');
-      const bg = h('div', { class: 'scene-bg', style: TK.Scenes ? `background-image:url("${TK.Scenes.urlFor(ev)}")` : '' });
+      const bg = h('div', { class: 'scene-bg' + (ev.flag ? ' flagbg' : ''), style: TK.Scenes ? `background-image:url("${TK.Scenes.urlFor(ev)}")` : '' });
       const actors = { left: h('div', { class: 'actor left' }), right: h('div', { class: 'actor right' }) };
       const nameEl = h('div', { class: 'sc-name' }), textEl = h('div', { class: 'sc-text' });
       const root = h('div', { class: 'scene scene-' + kind }, bg, actors.left, actors.right,
@@ -6906,11 +6985,11 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     const mine = E.citiesOf(S, S.player);
     if (S.month === TK.TUNING.economy.harvestMonth % 12 + 1) out.push('收成結束，各城的糧倉都充實了。');
     const me = S.factions[S.player];
-    if (me.lost) out.push(`${E.cityNames(S, E.lostCore(S, me) || me.core)}落入敵手，${TK.TUNING.war.capitulate + 1 - me.lost} 個月內不收復，我國就只能${me.quitTo || '投降'}了！`);
+    if (me.lost) out.push(`${E.cityNames(S, E.lostCore(S, me) || me.core)}落入敵手，${TK.TUNING.war.capitulate + 1 - me.lost} ${S.step > 1 ? '季' : '個月'}內不收復，我國就只能${me.quitTo || '投降'}了！`);
     const ally = Object.values(S.factions).find((f) => E.allied(S, f.id, S.player) && f.id !== S.player && f.major && f.lost);
-    if (ally) out.push(`${ally.name}的${E.cityNames(S, E.lostCore(S, ally) || ally.core)}失守，${TK.TUNING.war.capitulate + 1 - ally.lost} 個月內不收復就會投降，請出兵相助。`);
+    if (ally) out.push(`${ally.name}的${E.cityNames(S, E.lostCore(S, ally) || ally.core)}失守，${TK.TUNING.war.capitulate + 1 - ally.lost} ${S.step > 1 ? '季' : '個月'}內不收復就會投降，請出兵相助。`);
     for (const c of mine) {
-      if (c.troops > 0 && c.food < c.troops / TK.TUNING.economy.foodPer * 3) { out.push(`${c.name}的糧食只夠撐三個月，請盡快運糧、買糧或發展農業。`); break; }
+      if (c.troops > 0 && c.food < c.troops / TK.TUNING.economy.foodPer * 3) { out.push(`${c.name}的糧食只夠撐三${turnWord() === '季' ? '季' : '個月'}，請盡快運糧、買糧或發展農業。`); break; }
     }
     for (const c of mine) {
       if (income(c) < E.upkeep(c) && c.gold < E.upkeep(c) * 6) { out.push(`${c.name}的軍餉比收入還多，金庫快見底了。發展${E.DEV.commerce.label}，或把兵調到別城。`); break; }
@@ -6969,10 +7048,12 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     if (win || (o.result === 'end' && o.score >= TK.TUNING.war.rankB)) SND.win(); else SND.lose();
     let title2 = '';
     const foe = me.side === 'A' ? 'B' : 'A', held = `${me.name}從 ${o.start} 城到 ${o.cities} 城；${S.sides[me.side]} ${o.us} 城、${S.sides[foe]} ${o.them} 城。評等：${o.rank}（${o.score} 分）。`;
-    const [title, text] = win ? [`${S.sides[me.side]}勝利・${o.rank}`, `${S.sides[foe]}的主要國家全部投降，戰爭結束了。${held}${(TK.scenarioById(S.scenario) || {}).epilogue || TH.epilogue}`]
+    const custom = E.rulesOf(S).ending ? E.rulesOf(S).ending(S, o) : null; // 專屬結局文字
+    if (custom) title2 = custom[0];
+    const [title, text] = custom || (win ? [`${S.sides[me.side]}勝利・${o.rank}`, `${S.sides[foe]}的主要國家全部投降，戰爭結束了。${held}${(TK.scenarioById(S.scenario) || {}).epilogue || TH.epilogue}`]
       : o.result === 'end' ? [`停戰・${o.rank}`, `${E.dateStr(S)}，砲聲停了。${held}${(TK.scenarioById(S.scenario) || {}).epilogue || TH.epilogue}`]
-        : ['退出戰爭', me.out && S.flags.brest && me.id === 'russia' ? '俄國簽下和約，退出了戰爭。和平來了，但國家失去了廣大的土地，內戰也才正要開始。' : `${me.name}的核心城市落入敵手，只能接受敵方的條件，退出戰爭。${o.rank ? `參戰後撐了 ${o.months} 個月。` : ''}`];
-    if (o.result === 'lose' && o.rank) title2 = `退出戰爭・${o.rank}`;
+        : ['退出戰爭', me.out && S.flags.brest && me.id === 'russia' ? '俄國簽下和約，退出了戰爭。和平來了，但國家失去了廣大的土地，內戰也才正要開始。' : `${me.name}的核心城市落入敵手，只能接受敵方的條件，退出戰爭。${o.rank ? `參戰後撐了 ${o.months} 個月。` : ''}`]);
+    if (!custom && o.result === 'lose' && o.rank) title2 = `退出戰爭・${o.rank}`;
     menuWin(title2 || title, [{ label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }], null, { center: true, width: 480, shade: true });
     overText(text);
     return true;

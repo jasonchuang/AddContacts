@@ -19,6 +19,9 @@
   function pick(s, arr) { return arr[Math.floor(rand(s) * arr.length)]; }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   const ymOf = (s) => s.year * 12 + s.month - 1;
+  // 一回合幾個月（劇本的 step，預設 1；跨越數十年的劇本以一季為一回合）；monthHit：這回合有沒有經過某個月
+  const stepOf = (s) => s.step || 1;
+  const monthHit = (s, m) => (m - s.month + 12) % 12 < stepOf(s);
   const ym = (y, m) => y * 12 + m - 1;
 
   // ---------- 難易度 ----------
@@ -34,7 +37,8 @@
   const DIFFICULTY = Object.fromEntries(Object.entries(T.difficulty).map(([k, d]) => [k, Object.assign({ desc: diffDesc(d) }, d)]));
   const diff = (s) => DIFFICULTY[s.difficulty] || DIFFICULTY.normal;
   // 專屬規則：地圖有自己的規則（theme.mapRules）就用地圖的，否則用 theme.rules
-  const rulesOf = (s) => (s && s.map && TH.mapRules && TH.mapRules[s.map]) || TH.rules || {};
+  // 劇本也可以有自己的規則（theme.scenarioRules），優先於地圖的
+  const rulesOf = (s) => (s && TH.scenarioRules && TH.scenarioRules[s.scenario]) || (s && s.map && TH.mapRules && TH.mapRules[s.map]) || TH.rules || {};
   function rules(name, s, ...args) { const r = rulesOf(s); return r[name] ? r[name](s, ...args) : undefined; }
   function incomeMult(s, fid) {
     const own = rules('income', s, fid) || 1;
@@ -84,7 +88,7 @@
     const side = f.side, home = citiesOf(s, fid);
     addLog(s, why || `${f.name}投降，退出了戰爭。`, 'major', [fid]);
     if (fid === s.player) {
-      f.out = true; s.over = Object.assign({ result: 'lose', out: true }, fallRank(s, f));
+      f.out = true; s.over = Object.assign({ result: 'lose', out: true }, rules('fall', s, f) || fallRank(s, f));
       if (!home.length) for (const g of Object.values(s.generals)) if (g.faction === fid && ['active', 'away'].includes(g.status)) Object.assign(g, { status: 'retired', city: null });
       return;
     }
@@ -113,12 +117,13 @@
       version: 1, year: sc.year, month: sc.month, seed: (seed === undefined ? Date.now() : seed) | 0, player: playerFaction,
       factions: {}, cities: {}, generals: {}, roads: sc.roads, sea: sc.sea, sides: sc.sides, limit: sc.limit,
       log: [], over: null, mode: mode || 'historical', difficulty: DIFFICULTY[difficulty] ? difficulty : 'normal',
-      relations: {}, events_done: {}, flags: Object.assign({}, sc.flags), morale: {}, harvest_mult: 1, pending: [], reserve: [], scenario: sc.id, map: sc.map,
+      relations: {}, events_done: {}, flags: Object.assign({}, sc.flags), morale: {}, harvest_mult: 1, pending: [], reserve: [], scenario: sc.id, map: sc.map, step: sc.step,
     };
     for (const f of sc.factions) s.factions[f.id] = Object.assign({ alive: true }, f);
     for (const c of sc.cities) { s.cities[c.id] = c; c.home = c.owner; mixOf(c); }
     for (const g of sc.generals) s.generals[g.id] = Object.assign({ acted: false }, g);
     s.start = { A: sideCities(s, 'A'), B: sideCities(s, 'B'), mine: playerFaction ? citiesOf(s, playerFaction).length : 0 };
+    rules('setup', s);
     addLog(s, `${s.year}年，${sc.title}。${sc.desc}`, 'sys');
     return s;
   }
@@ -354,7 +359,7 @@
     if (cmd.type !== 'appoint') {
       g = s.generals[cmd.general];
       if (!g || g.faction !== fid || g.status !== 'active' || g.city !== city.id) return fail('將領不在此城');
-      if (g.acted) return fail(`${g.name}本月已行動`);
+      if (g.acted) return fail(`${g.name}本回合已行動`);
     }
     if (DEV[cmd.type]) {
       const d = DEV[cmd.type];
@@ -367,6 +372,8 @@
       g.acted = true;
       return ok(`${g.name}於${city.name}主持${d.label}，${KEY_LABEL[d.key]} +${gain}`);
     }
+    // 各款專屬指令（theme.commands）：{ 代號: { exec(s, fid, city, g, cmd) } }
+    if (TH.commands && TH.commands[cmd.type]) return TH.commands[cmd.type].exec(s, fid, city, g, cmd);
     const army = () => {
       const list = uniq([g.id].concat(cmd.generals || [])).map((id) => s.generals[id]);
       return list.every((m) => m && m.faction === fid && m.city === city.id && m.status === 'active' && !m.acted) ? list : null;
@@ -613,7 +620,7 @@
     };
     // 一座城都不剩：這個國家退出戰爭
     const loser = ctx.defOwner;
-    if (result === 'win' && loser && !citiesOf(s, loser).length) leaveWar(s, loser, `${factionName(s, loser)}的國土全部淪陷，退出了戰爭。`);
+    if (result === 'win' && loser && !citiesOf(s, loser).length) leaveWar(s, loser, s.factions[loser].quit || `${factionName(s, loser)}的國土全部淪陷，退出了戰爭。`);
     if (TK.Engine && typeof TK.Engine.onBattle === 'function') TK.Engine.onBattle(res);
     return res;
   }
@@ -641,7 +648,7 @@
       // 突破：坦克（騎兵）夠多，打下城的部隊當月還能再行動一次
       if (T.war.breakthrough && (fA[SHOCK] || 0) >= T.war.breakthrough) {
         for (const g of atk.generals) g.acted = false;
-        lines.push(`${TH.breakText || ''}突破敵陣！部隊本月還能再行動一次`);
+        lines.push(`${TH.breakText || ''}突破敵陣！部隊這回合還能再行動一次`);
       }
     } else lines.push(`${city.name}交還${factionName(s, owner)}`);
     const escapes = neighbors(s, city.id).filter((id) => s.cities[id].owner === old);
@@ -653,7 +660,7 @@
         // 被俘：過幾個月經交換回國
         Object.assign(g, { status: 'away', city: null });
         s.reserve.push({ name: g.name, faction: old, at: ymOf(s) + T.war.captiveMonths });
-        lines.push(`${g.name}被俘，要 ${T.war.captiveMonths} 個月後才能經交換回國`);
+        lines.push(`${g.name}被俘，要 ${T.war.captiveMonths} ${s.step > 1 ? '季' : '個月'}後才能經交換回國`);
       }
     }
   }
@@ -677,7 +684,9 @@
     for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rand(s) * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
     for (const fid of order) { if (active(s.factions[fid]) && !s.over) TK.AI.run(s, fid); checkEnd(s); }
     monthEnd(s);
-    const fired = TK.Events ? TK.Events.run(s) : [];
+    // news：專屬規則在月底產生的消息（例：新州加入聯邦），排在歷史事件之前演出
+    const news = s.news || []; delete s.news;
+    const fired = news.concat(TK.Events ? TK.Events.run(s) : []);
     checkEnd(s);
     return fired;
   }
@@ -711,7 +720,7 @@
       if (!active(f) || !f.core || !f.core.length) continue;
       const lost = lostCore(s, f);
       f.lost = lost ? (f.lost || 0) + 1 : 0;
-      if (f.lost === 1) addLog(s, `${f.name}的${cityNames(s, lost)}淪陷！${W.capitulate} 個月內不能收復，就會${f.quitTo || '投降'}。`, 'major', [f.id]);
+      if (f.lost === 1) addLog(s, `${f.name}的${cityNames(s, lost)}淪陷！${W.capitulate} ${s.step > 1 ? '季' : '個月'}內不能收復，就會${f.quitTo || '投降'}。`, 'major', [f.id]);
       if (f.lost > W.capitulate) leaveWar(s, f.id, f.quit);
     }
     // 被俘將領交換回國；預定到任的將領報到
@@ -742,7 +751,7 @@
       c.gold += Math.round(goldIncome(c, s) * mult);
       const gov = governorOf(s, c);
       if (gov && gov.cha >= 60 && c.order < 100) c.order += 1;
-      if (s.month === E1.harvestMonth) {
+      if (monthHit(s, E1.harvestMonth)) {
         const harvest = Math.round(c.farm * E1.harvestPerFarm * (0.5 + c.order / 200) * s.harvest_mult);
         c.food += harvest;
         if (c.owner === s.player) addLog(s, `${c.name}收成，得糧 ${harvest}`, 'info', [c.owner]);
@@ -764,11 +773,11 @@
       c.pop = Math.max(10000, Math.round(c.pop * (1 + (c.order - 40) / 20000)));
       if (c.train > 50 && c.troops > 0 && rand(s) < 0.3) c.train -= 1;
     }
-    if (s.month === T.economy.harvestMonth) s.harvest_mult = 1;
+    if (monthHit(s, T.economy.harvestMonth)) s.harvest_mult = 1;
     if (TK.Diplomacy) TK.Diplomacy.monthTick(s);
     for (const g of Object.values(s.generals)) g.acted = false;
-    s.month += 1;
-    if (s.month > 12) { s.month = 1; s.year += 1; }
+    s.month += stepOf(s);
+    if (s.month > 12) { s.month -= 12; s.year += 1; }
   }
 
   // 結算：依陣營的消長與自己國家的得失評等。打滿 50 分是維持開戰時的局面
@@ -776,7 +785,8 @@
     const side = s.factions[s.player].side, foe = side === 'A' ? 'B' : 'A', W = T.war;
     const mine = citiesOf(s, s.player).length, now = { us: sideCities(s, side), them: sideCities(s, foe) };
     const out = Object.values(s.factions).filter((f) => f.side === foe && (f.out || !f.alive)).length; // 已經退出戰爭的敵國
-    const score = Math.round(50 + (now.us - s.start[side]) * W.scoreSide + (mine - s.start.mine) * W.scoreMine + out * (W.scoreOut || 0));
+    const own = rules('score', s, s.player); // 專屬規則可以自訂分數（例：守住家園的比例）
+    const score = own !== undefined ? own : Math.round(50 + (now.us - s.start[side]) * W.scoreSide + (mine - s.start.mine) * W.scoreMine + out * (W.scoreOut || 0));
     // 評等門檻可以依劇本與陣營另訂（tuning 的 war.ranks：處境較難的一方門檻較低）
     const R = ((W.ranks || {})[s.scenario] || {})[side] || [W.rankA, W.rankB, W.rankC];
     const rank = kind === 'win' || score >= R[0] ? '甲等' : score >= R[1] ? '乙等' : score >= R[2] ? '丙等' : '丁等';
@@ -785,14 +795,15 @@
   }
   function checkEnd(s) {
     if (s.over) return s.over;
+    const open = !!(TK.scenarioById(s.scenario) || {}).open; // 不以打敗對方為目標的劇本：美國一方只看期限
     const majors = (side) => Object.values(s.factions).filter((f) => f.major && f.side === side);
     const beaten = (side) => majors(side).length && majors(side).every((f) => !f.alive || f.out);
     if (s.player) {
       const me = s.factions[s.player];
       if (!me.alive || me.out) { s.over = { result: 'lose' }; return s.over; }
       const foe = me.side === 'A' ? 'B' : 'A';
-      if (beaten(foe)) { settle(s, 'win'); addLog(s, `${sideName(s, foe)}的主要國家全部投降，${sideName(s, me.side)}贏得了戰爭！`, 'major', [s.player]); return s.over; }
-    } else for (const side of ['A', 'B']) if (beaten(side)) { s.over = { result: 'unified', side: side === 'A' ? 'B' : 'A' }; return s.over; }
+      if (beaten(foe) && !(open && me.side === 'A')) { settle(s, 'win'); addLog(s, `${sideName(s, foe)}的主要國家全部投降，${sideName(s, me.side)}贏得了戰爭！`, 'major', [s.player]); return s.over; }
+    } else for (const side of open ? ['A'] : ['A', 'B']) if (beaten(side)) { s.over = { result: 'unified', side: side === 'A' ? 'B' : 'A' }; return s.over; }
     if (s.limit && ymOf(s) >= ym(...s.limit)) {
       if (!s.player) { s.over = { result: 'limit' }; return s.over; }
       settle(s, 'limit');
@@ -808,7 +819,7 @@
 
   TK.Engine = {
     MAX, DEV, KEY_LABEL, ORDERS, UNITS, UNIT_KEYS, LAND, BEATS, FACILITY, APT_MULT, DIFFICULTY, diff,
-    rand, rint, pick, clamp, ymOf, ym, newGame, exec, endTurn, monthEnd, checkEnd, settle, warTick,
+    rand, rint, pick, clamp, ymOf, ym, stepOf, monthHit, newGame, exec, endTurn, monthEnd, checkEnd, settle, warTick,
     active, sideOf, calm, rulesOf, lostCore, cityNames, enemies, allied, sideName, joinWar, leaveWar, rulerChange, reach, railTo, aidTo, attackBlock, seaNeed, isSea,
     neighbors, citiesOf, sideCities, generalsIn, officers, factionName, dateStr, addLog, powerOf,
     battle, battleStart, battleRound, battleEnd, trenchMult, coldMult, coldMonth, powerMult, incomeMult,

@@ -1,0 +1,22 @@
+# 場景檔名|用在哪些事件|畫面
+lexington|萊辛頓、牛奔河|a New England village green at dawn in April 1775, wooden meeting house with a plain steeple, stone walls, bare elm trees, thin mist over the grass, a low road leading away
+harbor|波士頓撤退、禁運、阿拉斯加、排華法案|a North American port around 1800 at grey morning, wooden wharves with barrels and rope, tall sailing ships at anchor, brick warehouses, gulls
+delaware|渡過德拉瓦河|a wide dark river full of broken ice at night in a snowstorm, long flat black boats pulled up at the bank, lantern light on the snow, bare trees
+valleyforge|福吉谷|rows of rough log huts on a snowy hillside in the winter of 1778, thin smoke from clay chimneys, trampled paths, a pale cold sun
+saratoga|薩拉托加、夏洛、安提坦|an autumn field between dark forests, split-rail fences, trampled corn, bronze cannon, drifting white smoke in golden light
+forest|森林與原住民家園的事件|a deep old hardwood forest in eastern North America in early autumn, a clear river bend, a cornfield clearing and bark-covered longhouses in the distance
+yorktown|約克鎮|siege trenches and wicker baskets facing a small Virginia river town in October, burning ship masts far out on a wide bay, low evening sun
+seabattle|海戰、登陸、鐵甲船|wooden warships in line firing across a grey bay, great banks of white smoke, torn sails, choppy water
+prairie|大平原|an endless tallgrass prairie under a huge sky with storm light, a herd of bison far away, a shallow winding river with cottonwoods
+river|大河與渡口|a very wide brown river at sunset, flatboats and a small canoe on a sandy bank, forested bluffs on the far side
+mountains|落磯山、黑山、淘金|high snow-capped mountains above dark pine slopes and a green valley with a braided stream, early summer morning
+trail|淚之路|a narrow frozen road through a bare winter forest at dusk, wagon ruts and many footprints in the snow, a few abandoned bundles beside the road, a small distant campfire, silent and sorrowful mood
+plaza|國會、宮廷、街頭|an early American assembly hall interior in the 19th century, rows of wooden desks with papers without readable text, tall windows, a heavy curtain, warm afternoon light
+desert|西南沙漠|a red and ochre desert of the American Southwest, adobe buildings beside a dry wash, saguaro and distant mesas in hard sunlight
+siege|圍城、第五十四團|a sand-walled coastal fort at dusk, muddy trenches with log supports, a dark sea with distant ship lights
+gettysburg|蓋茨堡|a long low ridge with a stone wall above a mile of open wheat fields in July heat, a small farm and orchard, a line of silent cannon, tall summer clouds
+railroad|鐵路、向海進軍|two newly laid railway tracks meeting on a dry high plain, stacks of wooden ties, two steam locomotives facing each other in the distance, tents of a work camp
+bighorn|小大角、山脊|a winding green river in a wide valley of rolling grass hills in June, hundreds of tipis along the far bank, long ridge in the foreground, hot hazy light
+wounded|沃希托河、傷膝溪|a snow-covered creek in a bare winter prairie at first light, a few silent tipis, wind-blown snow, grey and mournful atmosphere, no bodies
+fort|要塞與營地|a wooden palisade fort on a river point, blockhouses, a gate standing open, supply wagons, cloudy afternoon
+statehood|建州與重要宣言|a small-town square with a new courthouse at golden hour, wooden bandstand, festoons of plain red, white and blue cloth, empty chairs after a gathering, wide open land behind the town

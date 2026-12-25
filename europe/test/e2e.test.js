@@ -1,5 +1,5 @@
-// 歐洲三款的畫面（E2E）測試：用 Chromium 實際打開打包好的網頁，模擬玩家操作（桌機與手機）。
-// 執行：node europe/test/e2e.test.js <ww1|ww2|napoleon> [網址路徑，預設預覽版]；SHARD=1/3 分組、ONLY=名稱片段。截圖在 europe/test/e2e-shots/（不進版控）
+// 西洋四款的畫面（E2E）測試：用 Chromium 實際打開打包好的網頁，模擬玩家操作（桌機與手機）。
+// 執行：node europe/test/e2e.test.js <ww1|ww2|napoleon|usa> [網址路徑，預設預覽版]；SHARD=1/3 分組、ONLY=名稱片段。截圖在 europe/test/e2e-shots/（不進版控）
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium, devices } = require('playwright');
@@ -78,7 +78,7 @@ for (const mobile of [false, true]) {
   });
   test(`${who}：進攻並手動指揮一場戰鬥`, async (b, base) => {
     const p = await open(b, base, mobile); await newGame(p, { nation: main.name, mode: '自由模式' });
-    const from = await p.evaluate(() => { const S = TK.UI.state(), E = TK.Engine; const c = E.citiesOf(S, S.player).find((x) => E.officers(S, x.id).length && Object.entries(E.reach(S, x.id)).some(([t, v]) => !E.isSea(S, v, t))); c.troops = 90000; c.food = 99999; E.mixOf(c); return c.id; });
+    const from = await p.evaluate(() => { const S = TK.UI.state(), E = TK.Engine; const c = E.citiesOf(S, S.player).find((x) => E.officers(S, x.id).length && Object.entries(E.reach(S, x.id)).some(([t, v]) => !E.isSea(S, v, t))); c.troops = 90000; c.food = 99999; E.mixOf(c); for (const t of Object.keys(E.reach(S, c.id))) { S.cities[t].troops = Math.max(S.cities[t].troops, 15000); E.mixOf(S.cities[t]); } return c.id; }); // 守軍太少會一回合就結束，看不到演出
     await pickCity(p, from); await cmd(p, '進攻'); await p.waitForTimeout(150); await shot(p, who + '-選目標');
     const land = await p.evaluate(() => [...document.querySelectorAll('#layer table tr')].filter((r) => r.querySelector('td')).findIndex((r) => !r.textContent.includes('登陸')));
     await row(p, land); await p.click('#layer button:has-text("決定（已選") >> nth=-1'); await p.waitForTimeout(200); await shot(p, who + '-派兵');
@@ -111,6 +111,24 @@ test('外交：援助中立國', async (b, base) => {
   await p.click('#layer button:has-text("決定") >> nth=-1'); await p.waitForTimeout(200);
   assert(Object.keys((await state(p)).relations).length > 0, '友好度沒有變化'); return p;
 });
+if (game === 'usa') for (const mobile of [false, true]) { const who = mobile ? '手機' : '桌機', at = (id) => SC.findIndex((x) => x.id === id);
+  test(`${who}：拓荒開墾、建州事件多一顆星、購地選單`, async (b, base) => {
+    const p = await open(b, base, mobile); await newGame(p, { scenario: at('1803'), nation: '美國' }); const n = await p.evaluate(() => TK.USA.stars(TK.UI.state()));
+    await pickCity(p, '底特律'); await p.evaluate(() => { const S = TK.UI.state(), c = S.cities['底特律']; c.gold = 3000; TK.Engine.officers(S, '華盛頓')[1].city = c.id; TK.UI.select(c.id); });
+    await p.waitForTimeout(200); await shot(p, who + '-準州'); await cmd(p, '拓荒'); await p.waitForTimeout(200); await shot(p, who + '-拓荒'); const m0 = (await state(p)).cities['底特律'].settle;
+    if (await p.$('#layer li:has-text("開墾")')) await p.click('#layer li:has-text("開墾")'); await row(p); await p.click('#layer button:has-text("決定") >> nth=-1', { timeout: 1500 }).catch(() => {}); await p.waitForTimeout(400);
+    assert((await state(p)).cities['底特律'].settle > m0, '建州進度沒有上升'); await settle(p);
+    await p.evaluate(() => { const c = TK.UI.state().cities['底特律']; c.settle = 100; c.order = 90; }); await p.click('#status .endturn');
+    for (let i = 0; i < 200 && !(await p.$('.scene:has-text("加入")')); i++) { if (await p.$('.choice li')) await p.click('.choice li'); else if (await p.$('.scene, .battle')) await p.keyboard.press('Escape'); await p.waitForTimeout(100); }
+    await p.waitForTimeout(600); await shot(p, who + '-建州'); await settle(p); assert(await p.evaluate(() => TK.USA.stars(TK.UI.state())) === n + 1, '國旗沒有多一顆星');
+    await cmd(p, '外交'); await p.waitForTimeout(150); await p.click('#layer tr:has-text("西班牙")'); await p.waitForTimeout(200); await shot(p, who + '-購地'); assert(await p.$('#layer li:has-text("購")'), '外交選單沒有購地'); return p;
+  });
+  test(`${who}：原住民勢力可以舉行大會，1866 地圖顯示小圖`, async (b, base) => {
+    const p = await open(b, base, mobile); await newGame(p, { scenario: at('1866'), nation: '拉科塔' }); await pickCity(p, '黑山'); await p.waitForTimeout(200); await shot(p, who + '-拉科塔');
+    await p.evaluate(() => { const S = TK.UI.state(); S.cities['黑山'].gold = 900; TK.UI.select('黑山'); }); await cmd(p, '各部大會'); await p.waitForTimeout(200); await row(p); await p.waitForTimeout(400);
+    if (await p.$('#layer button:has-text("決定")')) await p.click('#layer button:has-text("決定") >> nth=-1'); await p.waitForTimeout(300); assert((await state(p)).meter.lakota > 0, '團結度沒有上升'); return p;
+  });
+}
 test('結局：主要敵國全部退出就顯示勝利；讀檔可以接續', async (b, base) => {
   const p = await open(b, base); await newGame(p, { nation: main.name, mode: '自由模式' }); await endMonth(p);
   const before = await state(p); await p.reload(); await p.waitForSelector('.title-menu li'); await p.click('.title-menu li:has-text("繼續遊戲")'); await p.waitForTimeout(300);

@@ -16,7 +16,7 @@
     const now = E().ymOf(s), done = s.events_done, flags = s.flags || {};
     if (c.from && now < at(c.from)) return false;
     if (c.until && now > at(c.until)) return false;
-    if (c.month && s.month !== c.month) return false;
+    if (c.month && !E().monthHit(s, c.month)) return false;
     if ((c.fighting || []).some((f) => !fighting(s, f))) return false;            // 這些國家都在參戰
     if ((c.neutral || []).some((f) => !TK.Diplomacy.neutral(s.factions[f]))) return false; // 這些國家還是中立
     if ((c.calm || []).some((f) => !alive(s, f) || !s.factions[f].calm)) return false;    // 這些國家有陣營但還沒參戰
@@ -54,7 +54,7 @@
         break;
       }
       case 'lose': { if (c && c.owner === e.faction) { c.troops = Math.round(c.troops * (1 - e.ratio)); Eng.mixOf(c); } break; }
-      case 'city_add': if (c) c[e.field] = Math.max(0, Math.min(Eng.MAX[e.field] || Infinity, c[e.field] + e.amount)); break;
+      case 'city_add': if (c) c[e.field] = Math.max(0, Math.min(Eng.MAX[e.field] || Infinity, (c[e.field] || 0) + e.amount)); break;
       // 割讓：城若還在 from 手上就轉給 faction（原守將退走）
       case 'cede': for (const id of e.cities) {
         const x = s.cities[id];
@@ -102,7 +102,22 @@
         break;
       }
       case 'die': { const g = s.generals[e.general]; if (g && !g.ruler && g.status !== 'dead') { Object.assign(g, { status: e.status || 'dead', city: null }); s.reserve = s.reserve.filter((r) => r.name !== g.name); } break; }
+      // 將領調動：指定的將領前往自己國家的某座城
+      case 'move': { const to = s.cities[e.to]; if (to && to.owner === e.from) for (const n of e.generals) { const g = s.generals[n]; if (g && g.status === 'active' && g.faction === e.from) g.city = to.id; } break; }
       case 'strategist': { const g = s.generals[e.general]; if (g && g.faction === e.faction && !g.ruler && e.faction !== s.player) s.factions[e.faction].strategist = g.id; break; }
+      // 停戰：這些國家回到「尚未交戰」；restore：互相佔領的城還給原主
+      case 'truce': {
+        for (const id of e.factions) if (alive(s, id)) { s.factions[id].calm = true; s.factions[id].lost = 0; }
+        if (e.restore) for (const x of Object.values(s.cities)) if (x.home && x.home !== x.owner && e.restore.includes(x.home) && e.restore.includes(x.owner) && alive(s, x.home)) {
+          const from = x.owner;
+          for (const g of Eng.officers(s, x.id)) { const back = Eng.citiesOf(s, from).find((y) => y.id !== x.id && y.home === from); if (back) g.city = back.id; }
+          Object.assign(x, { owner: x.home, governor: null });
+        }
+        break;
+      }
+      // 改國號（例：西班牙殖民地獨立為墨西哥）；專屬規則自訂的效果
+      case 'rename': s.factions[e.faction].name = e.name; break;
+      case 'rule': { const R = Eng.rulesOf(s); R[e.call](s, e); break; }
       case 'settle': if (s.player && !s.over) Eng.settle(s, 'limit'); else if (!s.player) s.over = { result: 'limit' }; break;
       default: throw new Error(`未知的事件效果 ${e.do}`);
     }
@@ -139,5 +154,5 @@
     E().checkEnd(s);
     return c;
   }
-  TK.Events = { COMMON, run, check, choose, findEvent, capital };
+  TK.Events = { COMMON, apply, run, check, choose, findEvent, capital };
 })(globalThis.TK = globalThis.TK || {});

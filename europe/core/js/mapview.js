@@ -196,6 +196,12 @@
       ctx.font = `italic ${Math.round(size * s)}px ${FONT}`; ctx.fillStyle = 'rgba(40,72,84,.42)';
       ctx.fillText(name, ...P([x, y]));
     }
+    // 內插圖框（例：阿拉斯加、夏威夷不在同一個比例尺上）
+    for (const [x, y, w, hh, label] of ((TK.MAPS[mapId] || {}).insets || [])) {
+      const [ix, iy] = P([x, y]);
+      ctx.fillStyle = '#8fa9a8'; ctx.fillRect(ix, iy, w * s, hh * s); ctx.strokeStyle = 'rgba(41,36,26,.6)'; ctx.lineWidth = 1.5 * s; ctx.strokeRect(ix, iy, w * s, hh * s);
+      ctx.font = `${Math.round(9 * s + 3)}px ${FONT}`; ctx.fillStyle = 'rgba(40,32,22,.8)'; ctx.textAlign = 'left'; ctx.fillText(label, ix + 5 * s, iy + 9 * s); ctx.textAlign = 'center';
+    }
     outline(ctx, LANDS);
     ctx.fillStyle = PAPER; ctx.fill();
     // 島嶼戰場：陸地太小，改在海面畫出各島的勢力範圍
@@ -320,6 +326,13 @@
       ctx.strokeRect(px - w / 2, py, w, 22 * S2);
       ctx.fillStyle = c.owner ? '#fcf7ea' : INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(c.name, px, py + 11.5 * S2);
+      // 已經是一州的領地：名牌右上角一顆金星（美國統一）
+      if (c.state) {
+        const [ax, ay] = Q(20, 12), R = 7 * S2;
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? R * 0.42 : R; ctx[i ? 'lineTo' : 'moveTo'](ax + k * Math.cos(a), ay + k * Math.sin(a)); }
+        ctx.closePath(); ctx.fillStyle = '#ffd34d'; ctx.strokeStyle = '#5a3a10'; ctx.lineWidth = 1.2 * S2; ctx.fill(); ctx.stroke();
+      }
       // 可進攻目標
       // 名牌左上的圓點：金＝自己、藍＝盟友、紅＝敵國、灰＝中立；名牌下的鋸齒線＝戰壕深度
       if (opts.player) {
