@@ -61,6 +61,7 @@ function main() {
         統一年數: win.length ? (win.reduce((a, x) => a + x.years, 0) / win.length).toFixed(1) : '-',
         敗亡年數: lose.length ? (lose.reduce((a, x) => a + x.years, 0) / lose.length).toFixed(1) : '-',
         最多城: Math.max(...res.map((x) => x.peak)),
+        結算: res.filter((x) => x.s.over && x.s.over.axis).map((x) => `${x.s.over.axis} ${x.s.over.cities}城${x.s.over.rank}`).join('；') || '-',
         超時剩餘勢力: res.filter((x) => x.result === 'timeout').map((x) => x.alive).join(',') || '-',
       });
     }

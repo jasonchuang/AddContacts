@@ -97,10 +97,10 @@ test('海軍在港口城才有用、空軍冬季減半', () => {
   assert(winter < summer * 0.6, `夏 ${summer} 冬 ${winter}`);
 });
 
-test('日方：電腦專用、不能外交；印章為「日」；裝備優勢', () => {
+test('日方：不能外交；印章為「日」；裝備優勢', () => {
   TK.SCENARIO = TK.scenarioById('1937');
   const s = E.newGame('kmt', 3);
-  assert(s.factions.japan.npc && s.factions.japan.side === 'axis');
+  assert(!s.factions.japan.npc && s.factions.japan.side === 'axis');
   const r = E.exec(s, 'kmt', { type: 'diplo', action: 'truce', target: 'japan', general: '何應欽' });
   assert(!r.ok && /敵我/.test(r.msg), JSON.stringify(r));
   assert.strictEqual(D.chance(s, 'kmt', 'japan', 'alliance', s.generals['何應欽']), 0);
@@ -110,6 +110,107 @@ test('日方：電腦專用、不能外交；印章為「日」；裝備優勢',
   // 和日方作戰不單挑
   const ctx = E.battleStart(s, { faction: 'song', from: '北京', generals: [s.generals['張自忠']], troops: 10000, train: 50, units: { inf: 10000 } }, '承德');
   assert(!ctx.canDuel && !ctx.dueled, '和日軍作戰出現單挑');
+});
+
+test('玩家選日軍 #55：七個抗戰劇本都能選；指揮官依年代到任，戰敗撤離後重回前線；不登用、不處決', () => {
+  for (const sc of TK.SCENARIOS.filter((x) => x.id !== '1946')) {
+    const f = sc.factions.find((x) => x.id === 'japan');
+    assert(f && !f.npc && !f.dormant, sc.title);
+  }
+  for (const [n] of TK.WORLD.RESERVE) assert(TK.WORLD.STATS[n] && TK.WORLD.japanese.includes(n), n);
+  TK.SCENARIO = TK.scenarioById('1937');
+  const s = E.newGame('japan', 5);
+  const n0 = E.powerOf(s, 'japan').generals;
+  assert(!s.generals['岡村寧次'], '岡村寧次 1938 年 6 月才到任');
+  for (let i = 0; i < 4; i++) E.monthEnd(s);
+  assert(E.powerOf(s, 'japan').generals > n0, '指揮官沒有陸續到任');
+  while (s.year * 12 + s.month < 1938 * 12 + 6) E.monthEnd(s);
+  assert.strictEqual(s.generals['岡村寧次'].status, 'active');
+  // 城破撤離 → 三個月後回來
+  const g = s.generals['岡村寧次'], c = s.cities[g.city];
+  for (const x of E.neighbors(s, c.id)) if (s.cities[x].owner === 'japan') s.cities[x].owner = 'kmt';
+  const from = E.neighbors(s, c.id).map((x) => s.cities[x]).find((x) => x.owner === 'kmt');
+  Object.assign(c, { troops: 100, mix: null, defense: 0 });
+  const boss = s.generals['蔣介石'];
+  const r = E.battle(s, { faction: 'kmt', from: from.id, generals: [boss], troops: 90000, train: 90, units: { inf: 90000, tank: 0, art: 0, air: 0, navy: 0 } }, c.id);
+  assert.strictEqual(r.result, 'win');
+  assert.strictEqual(g.status, 'away');
+  for (let i = 0; i < TK.TUNING.war.axisReturn; i++) E.monthEnd(s);
+  assert.strictEqual(g.status, 'active', '撤離的指揮官沒有回來');
+  // 俘虜不處決；中方領袖被俘只會軟禁或釋放
+  const home = E.citiesOf(s, 'japan')[0], p = Object.values(s.generals).find((x) => x.faction === 'kmt' && x.status === 'active' && !x.ruler);
+  Object.assign(p, { status: 'prisoner', formerFaction: 'kmt', faction: null, city: home.id });
+  assert(!E.exec(s, 'japan', { type: 'execute', city: home.id, target: p.id }).ok);
+  Object.assign(boss, { status: 'prisoner', formerFaction: 'kmt', faction: null, city: home.id });
+  E.settleRuler(s, boss, true);
+  assert.strictEqual(boss.status, 'retired');
+  assert(s.factions.kmt.alive && s.factions.kmt.ruler !== '蔣介石', '國府由繼承人接任');
+});
+
+test('玩家選日軍 #55：1945 年 8 月依城數評等；不和美國開戰就沒有投降，打到期限結算；佔滿目標城數獲勝；失去所有城才算失敗', () => {
+  const play = (id, pick, until) => {
+    TK.SCENARIO = TK.scenarioById(id);
+    const s = E.newGame('japan', 9), seen = [];
+    EV.run(s);
+    for (let i = 0; i < 260 && !s.over; i++) {
+      for (const ev of (s.choices || []).slice()) { seen.push(ev); EV.choose(s, ev, pick[ev] || 0); }
+      if (s.over || (until && s.year >= until)) break;
+      E.monthEnd(s); EV.run(s); E.checkEnd(s);
+    }
+    return { s, seen };
+  };
+  const a = play('1937', {});
+  assert.deepStrictEqual(a.seen, ['jp_expand', 'jp_south', 'jp_pearl', 'jp_ichigo', 'jp_potsdam']);
+  assert.strictEqual(a.s.over.axis, 'surrender');
+  assert.strictEqual(a.s.year * 100 + a.s.month, 194508);
+  assert(/等$/.test(a.s.over.rank) && a.s.over.cities > 0);
+  assert.strictEqual(a.s.generals['山本五十六'].status, 'dead', '1943 年戰死');
+  const b = play('1937', { jp_potsdam: 1 });
+  assert.strictEqual(b.s.over.axis, 'early');
+  assert.strictEqual(b.s.year * 100 + b.s.month, 194507);
+  // 美軍在大陸的據點被打下來，波茨坦公告照樣會來
+  TK.SCENARIO = TK.scenarioById('1944');
+  const u = E.newGame('japan', 9);
+  Object.assign(u, { year: 1945, month: 7 }); u.factions.usa.alive = false;
+  EV.run(u);
+  assert(u.choices.includes('jp_potsdam'));
+  assert.strictEqual(E.axisLate(u), TK.TUNING.war.axisLate);
+  const c = play('1937', { jp_south: 1 });
+  assert(!c.seen.includes('jp_pearl') && c.s.factions.usa.dormant, '不南進就不會和美國開戰');
+  assert.strictEqual(c.s.over.axis, 'limit');
+  assert.strictEqual(c.s.year, TK.TUNING.war.axisLimitYear);
+  const d = play('1937', { jp_pearl: 1 }, 1944);
+  assert(d.s.factions.usa.dormant && !d.s.over);
+  assert(E.axisLate(d.s) < E.axisLate(c.s) || TK.TUNING.war.axisEmbargo >= TK.TUNING.war.axisRestrain, '石油禁運比出口限制更吃緊');
+  const e = play('1937', { jp_expand: 1 }, 1938);
+  assert.strictEqual(D.stateOf(e.s, 'japan', 'kmt'), 'truce', '不擴大：與中方停戰');
+  assert(!e.s.events_done.songhu && !e.s.events_done.quanmian);
+  const f = play('1933', { jp_league: 1 }, 1934);
+  assert(!f.s.events_done.rehe && f.s.cities['承德'].owner !== 'japan', '接受調停就不進攻熱河');
+  // 佔滿目標城數
+  const w = E.newGame('japan', 9);
+  Object.values(w.cities).filter((x) => !x.locked).slice(0, TK.TUNING.war.axisWinCities).forEach((x) => { x.owner = 'japan'; });
+  for (const x of Object.values(w.cities)) if (x.owner !== 'japan') x.owner = 'kmt';
+  E.checkEnd(w);
+  assert.strictEqual(w.over.result, 'win'); assert.strictEqual(w.over.axis, 'front');
+  const l = E.newGame('japan', 9);
+  for (const x of E.citiesOf(l, 'japan')) x.owner = 'kmt';
+  l.factions.japan.alive = false;
+  E.checkEnd(l);
+  assert.strictEqual(l.over.result, 'lose');
+});
+
+test('選中方時不受影響 #55：沒有日軍專用的抉擇、補員與倍率，珍珠港照常發生', () => {
+  TK.SCENARIO = TK.scenarioById('1940');
+  const s = E.newGame('kmt', 4);
+  assert(!s.reserve && !s.flags);
+  const W = TK.TUNING.war;
+  assert.strictEqual(E.axisLate(s), W.axisMid);
+  for (let i = 0; i < 24; i++) { E.monthEnd(s); EV.run(s); }
+  assert(s.events_done.pearl_harbor !== undefined);
+  assert(!Object.keys(s.events_done).some((k) => k.startsWith('jp_')));
+  s.year = 1943;
+  assert.strictEqual(E.axisLate(s), W.axisLate);
 });
 
 test('進攻限制：英國屬地不能進攻；渡海要帶足海軍', () => {

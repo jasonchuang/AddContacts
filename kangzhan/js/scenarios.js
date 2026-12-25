@@ -5,7 +5,7 @@
   'use strict';
   const W = TK.WORLD;
 
-  // 日方陣營（side: 'axis'）由電腦控制、不能選，也不能與之外交
+  // 日方陣營（side: 'axis'）：可以選（#55），但和中方、盟軍不能外交
   const COL = { japan: '#4d4d4d', ccp: '#c8102e', song: '#6b8e23', dongbei: '#b8860b', xibei: '#708090', yue: '#c71585', usa: '#4a90d9', manchu: '#b8a07a', wang: '#9a9a6a', duan: '#2e6fd8', zhi: '#2fa84a', feng: '#d4a017', jin: '#8a6a3a', kmt: '#1f4fa0', gui: '#16a085',
     dian: '#8e44ad', chuan: '#d35400', qian: '#7f8c8d', ma: '#b0703a', guomin: '#5a7a9a', sun: '#e67ea8', xun: '#4a4a4a' };
 
@@ -34,7 +34,7 @@
       factions: [['kmt', '國民政府', '蔣介石', '陳誠'], ['dongbei', '東北軍', '張學良', '于學忠'], ['ccp', '中共', '毛澤東', '周恩來'], ['jin', '晉綏軍', '閻錫山', '傅作義'],
         ['xibei', '西北軍', '楊虎城', '孫蔚如'], ['yue', '粵系', '陳濟棠', '余漢謀'], ['gui', '桂系', '李宗仁', '白崇禧'], ['chuan', '川軍', '劉湘', '鄧錫侯'],
         ['dian', '滇軍', '龍雲', '盧漢'], ['ma', '西北馬家', '馬步芳', '馬鴻逵'], ['japan', '日軍', '裕仁'], USA],
-      npc: ['japan'], dormant: ['usa'],
+      axis: ['japan'], dormant: ['usa'],
       cities: Object.assign({ 瀋陽: ['japan', 50000],
         長春: ['dongbei', 30000], 哈爾濱: ['dongbei', 30000], 錦州: ['dongbei', 40000], 承德: ['dongbei', 20000], 北京: ['dongbei', 60000], 天津: ['dongbei', 30000],
         保定: ['dongbei', 25000], 張家口: ['dongbei', 15000], 太原: ['jin', 35000], 大同: ['jin', 15000], 包頭: ['jin', 12000],
@@ -64,7 +64,7 @@
       factions: [['kmt', '國民政府', '蔣介石', '陳誠'], ['dongbei', '東北軍', '張學良', '于學忠'], ['song', '第二十九軍', '宋哲元', '張自忠'], ['ccp', '中共', '毛澤東', '周恩來'],
         ['jin', '晉綏軍', '閻錫山', '傅作義'], ['xibei', '西北軍', '楊虎城', '孫蔚如'], ['yue', '粵系', '陳濟棠', '余漢謀'], ['gui', '桂系', '李宗仁', '白崇禧'],
         ['chuan', '川軍', '劉湘', '鄧錫侯'], ['dian', '滇軍', '龍雲', '盧漢'], ['ma', '西北馬家', '馬步芳', '馬鴻逵'], ['japan', '日軍', '裕仁'], USA],
-      npc: ['japan'], dormant: ['usa'],
+      axis: ['japan'], dormant: ['usa'],
       cities: Object.assign({ 瀋陽: ['japan', 60000], 長春: ['japan', 40000], 哈爾濱: ['japan', 30000], 錦州: ['japan', 70000],
         承德: ['dongbei', 25000], 北京: ['dongbei', 50000], 天津: ['dongbei', 25000], 保定: ['song', 25000], 張家口: ['song', 20000],
         太原: ['jin', 35000], 大同: ['jin', 15000], 包頭: ['jin', 12000],
@@ -94,7 +94,7 @@
       factions: [['kmt', '國民政府', '蔣介石', '陳誠'], ['dongbei', '東北軍・西北軍', '張學良', '于學忠', '楊虎城'], ['ccp', '中共', '毛澤東', '周恩來'], ['song', '第二十九軍', '宋哲元', '張自忠'],
         ['jin', '晉綏軍', '閻錫山', '傅作義'], ['gui', '桂系', '李宗仁', '白崇禧'], ['chuan', '川軍', '劉湘', '鄧錫侯'], ['dian', '滇軍', '龍雲', '盧漢'],
         ['ma', '西北馬家', '馬步芳', '馬鴻逵'], ['japan', '日軍', '裕仁'], USA],
-      npc: ['japan'], dormant: ['usa'],
+      axis: ['japan'], dormant: ['usa'],
       cities: Object.assign({ 瀋陽: ['japan', 60000], 長春: ['japan', 40000], 哈爾濱: ['japan', 35000], 錦州: ['japan', 60000], 承德: ['japan', 70000],
         北京: ['song', 30000], 天津: ['song', 15000], 保定: ['song', 20000], 張家口: ['song', 12000], 西安: ['dongbei', 40000], 洛陽: ['dongbei', 20000], 延安: ['ccp', 25000],
         太原: ['jin', 35000], 大同: ['jin', 15000], 包頭: ['jin', 15000],
@@ -122,7 +122,7 @@
       factions: [['kmt', '國民政府', '蔣介石', '陳誠'], ['ccp', '中共', '毛澤東', '周恩來'], ['song', '第二十九軍', '宋哲元', '張自忠'], ['jin', '晉綏軍', '閻錫山', '傅作義'],
         ['gui', '桂系', '李宗仁', '白崇禧'], ['chuan', '川軍', '劉湘', '鄧錫侯'], ['dian', '滇軍', '龍雲', '盧漢'], ['ma', '西北馬家', '馬步芳', '馬鴻逵'],
         ['japan', '日軍', '裕仁'], USA],
-      npc: ['japan'], dormant: ['usa'], coop: 70,
+      axis: ['japan'], dormant: ['usa'], coop: 70,
       cities: Object.assign({ 南京: ['kmt', 50000], 上海: ['kmt', 45000], 杭州: ['kmt', 20000], 南昌: ['kmt', 20000], 武漢: ['kmt', 35000], 長沙: ['kmt', 20000],
         福州: ['kmt', 15000], 合肥: ['kmt', 15000], 徐州: ['kmt', 30000], 鄭州: ['kmt', 25000], 洛陽: ['kmt', 15000], 西安: ['kmt', 25000], 瑞金: ['kmt', 8000],
         宜昌: ['kmt', 12000], 衡陽: ['kmt', 12000], 芷江: ['kmt', 8000], 貴陽: ['kmt', 12000], 廣州: ['kmt', 30000], 濟南: ['kmt', 25000], 青島: ['kmt', 12000],
@@ -154,7 +154,7 @@
       desc: '南京失守後，國民政府移駐武漢。日軍南北夾擊，要打通津浦鐵路、會師徐州。李宗仁坐鎮徐州，在台兒莊布下口袋陣。武漢、廣州也將是下一個目標。',
       factions: [['kmt', '國民政府', '蔣介石', '陳誠'], ['gui', '桂系・第五戰區', '李宗仁', '白崇禧'], ['ccp', '中共', '毛澤東', '周恩來'], ['jin', '晉綏軍', '閻錫山', '傅作義'],
         ['chuan', '川軍', '鄧錫侯', '劉文輝'], ['dian', '滇軍', '龍雲', '盧漢'], ['ma', '西北馬家', '馬步芳', '馬鴻逵'], ['japan', '日軍', '裕仁'], USA],
-      npc: ['japan'], dormant: ['usa'], coop: 65,
+      axis: ['japan'], dormant: ['usa'], coop: 65,
       cities: Object.assign({ 瀋陽: ['japan', 50000], 長春: ['japan', 30000], 哈爾濱: ['japan', 30000], 錦州: ['japan', 30000], 承德: ['japan', 25000],
         北京: ['japan', 50000], 天津: ['japan', 40000], 保定: ['japan', 40000], 張家口: ['japan', 20000], 大同: ['japan', 25000], 太原: ['japan', 40000],
         濟南: ['japan', 60000], 青島: ['japan', 20000], 上海: ['japan', 50000], 南京: ['japan', 70000], 杭州: ['japan', 30000], 金門: ['japan', 10000],
@@ -181,7 +181,7 @@
       desc: '武漢、廣州失守後，國民政府退守重慶，日軍則困於廣大的佔領區。汪精衛在南京另立政權。正面戰場與敵後游擊並行，國共之間的摩擦卻也日益加深。',
       factions: [['kmt', '國民政府', '蔣介石', '陳誠'], ['ccp', '中共', '毛澤東', '周恩來'], ['gui', '桂系', '李宗仁', '白崇禧'], ['jin', '晉綏軍', '閻錫山', '傅作義'],
         ['chuan', '川軍', '鄧錫侯', '劉文輝'], ['dian', '滇軍', '龍雲', '盧漢'], ['ma', '西北馬家', '馬步芳', '馬鴻逵'], ['japan', '日軍', '裕仁'], USA],
-      npc: ['japan'], dormant: ['usa'], coop: 50,
+      axis: ['japan'], dormant: ['usa'], coop: 50,
       cities: Object.assign({ 瀋陽: ['japan', 50000], 長春: ['japan', 30000], 哈爾濱: ['japan', 30000], 錦州: ['japan', 25000], 承德: ['japan', 20000],
         北京: ['japan', 50000], 天津: ['japan', 30000], 保定: ['japan', 30000], 張家口: ['japan', 20000], 大同: ['japan', 20000], 太原: ['japan', 40000],
         濟南: ['japan', 40000], 青島: ['japan', 20000], 徐州: ['japan', 40000], 合肥: ['japan', 30000], 上海: ['japan', 40000], 南京: ['japan', 50000], 杭州: ['japan', 25000],
@@ -208,7 +208,7 @@
       desc: '太平洋戰爭進入第三年，美軍節節進逼。日軍在中國發動規模最大的「一號作戰」，想打通從華北到越南的大陸交通線；中國遠征軍與美軍則在滇緬發動反攻。勝利已在望，但最後一段路最艱難。',
       factions: [['kmt', '國民政府', '蔣介石', '陳誠'], USA, ['ccp', '中共', '毛澤東', '周恩來'], ['gui', '桂系', '李宗仁', '白崇禧'], ['jin', '晉綏軍', '閻錫山', '傅作義'],
         ['chuan', '川軍', '鄧錫侯', '劉文輝'], ['dian', '滇軍', '龍雲', '盧漢'], ['ma', '西北馬家', '馬步芳', '馬鴻逵'], ['japan', '日軍', '裕仁']],
-      npc: ['japan'], coop: 35,
+      axis: ['japan'], coop: 35,
       cities: Object.assign({ 瀋陽: ['japan', 50000], 長春: ['japan', 30000], 哈爾濱: ['japan', 30000], 錦州: ['japan', 25000], 承德: ['japan', 20000],
         北京: ['japan', 50000], 天津: ['japan', 30000], 保定: ['japan', 30000], 張家口: ['japan', 20000], 大同: ['japan', 20000], 太原: ['japan', 40000],
         濟南: ['japan', 40000], 青島: ['japan', 20000], 徐州: ['japan', 40000], 合肥: ['japan', 30000], 上海: ['japan', 40000], 南京: ['japan', 50000], 杭州: ['japan', 25000],
@@ -302,13 +302,13 @@
     },
     {
       id: 'rehe', title: '熱河失守', scene: 'field',
-      cond: { from: [1933, 3], until: [1933, 6], alive: ['japan'], city_owner_not: { 承德: 'japan' } },
+      cond: { not_flags: ['league'], from: [1933, 3], until: [1933, 6], alive: ['japan'], city_owner_not: { 承德: 'japan' } },
       effects: [{ do: 'seize', city: '承德', faction: 'japan' }, { do: 'troops_scale', city: '承德', mult: 0.5 }, { do: 'troops', city: '承德', unit: 'inf', amount: 30000, if_owner: 'japan' }, { do: 'loyalty', faction: 'dongbei', amount: -10 }],
       lines: [['', '日軍以一百多名騎兵先頭部隊長驅直入，熱河省主席棄城而走，承德不戰而失。'], ['', '全國輿論譁然，張學良引咎辭職，出國考察。']],
     },
     {
       id: 'xifengkou', title: '喜峰口大刀隊', scene: 'night',
-      cond: { from: [1933, 3], until: [1933, 5], general_faction: { 宋哲元: 'song' } },
+      cond: { not_flags: ['league'], from: [1933, 3], until: [1933, 5], general_faction: { 宋哲元: 'song' } },
       effects: [{ do: 'loyalty', faction: 'song', amount: 10 }],
       lines: [['趙登禹', '槍砲不如人，就趁夜摸進敵營，用大刀砍！'], ['', '第二十九軍大刀隊夜襲喜峰口外的日軍砲兵陣地，消息傳開，《大刀進行曲》傳唱全國。']],
     },
@@ -360,27 +360,27 @@
         },
         {
           id: 'nanyuan', title: '南苑之戰', scene: 'field',
-          cond: { from: [1937, 8], until: [1937, 10], alive: ['song', 'japan'], general_faction: { 佟麟閣: 'song' } },
+          cond: { not_flags: ['no_expand'], from: [1937, 8], until: [1937, 10], alive: ['song', 'japan'], general_faction: { 佟麟閣: 'song' } },
           effects: [{ do: 'die', general: '佟麟閣' }, { do: 'troops_scale', city: '北京', mult: 0.6 }],
           lines: [['', '日軍集中飛機、大砲猛攻北平南苑。'], ['', '第二十九軍副軍長佟麟閣、師長趙登禹相繼殉國，北平、天津先後失守。']],
         },
         {
           id: 'songhu', title: '淞滬會戰', scene: 'fire',
-          cond: { from: [1937, 8], until: [1937, 11], alive: ['kmt', 'japan'], owns: { kmt: ['上海'] } },
+          cond: { not_flags: ['no_expand'], from: [1937, 8], until: [1937, 11], alive: ['kmt', 'japan'], owns: { kmt: ['上海'] } },
           effects: [{ do: 'relation', a: 'japan', b: 'kmt', state: 'war' }],
           lines: [['', '8 月 13 日，戰火燒到上海。國軍精銳逐次投入，與日軍在市區與郊外反覆爭奪。'],
             ['張治中', '把日軍趕下黃浦江！'], ['', '這場會戰持續三個月，打破了日方「三個月滅亡中國」的盤算。']],
         },
         {
           id: 'sihang', title: '四行倉庫', scene: 'night',
-          cond: { from: [1937, 10], until: [1937, 12], alive: ['kmt'], general_faction: { 謝晉元: 'kmt' } },
+          cond: { not_flags: ['no_expand'], from: [1937, 10], until: [1937, 12], alive: ['kmt'], general_faction: { 謝晉元: 'kmt' } },
           effects: [{ do: 'loyalty', faction: 'kmt', amount: 8 }],
           lines: [['', '國軍撤出上海之際，謝晉元率領約四百名官兵留守蘇州河北岸的四行倉庫。'],
             ['謝晉元', '我們的身後就是租界，全世界都在看著。'], ['', '女童軍楊惠敏冒險送來一面國旗，倉庫頂上升起青天白日旗，對岸的上海市民歡聲雷動。']],
         },
         {
           id: 'pingxingguan', title: '平型關', scene: 'field',
-          cond: { from: [1937, 9], until: [1937, 12], alive: ['ccp', 'japan'], general_faction: { 林彪: 'ccp' } },
+          cond: { not_flags: ['no_expand'], from: [1937, 9], until: [1937, 12], alive: ['ccp', 'japan'], general_faction: { 林彪: 'ccp' } },
           effects: [{ do: 'loyalty', faction: 'ccp', amount: 10 }],
           lines: [['', '紅軍改編為國民革命軍第八路軍，開赴山西前線。'],
             ['林彪', '日軍輜重部隊會經過平型關的山溝，我們在兩側高地設伏。'], ['', '八路軍第一一五師伏擊日軍後勤部隊，是全面抗戰以來的一次重要勝仗。']],
@@ -423,7 +423,7 @@
         },
         {
           id: 'pearl_harbor', title: '珍珠港事件', scene: 'river',
-          cond: { from: [1941, 12], alive: ['japan', 'usa'] },
+          cond: { not_player: 'japan', from: [1941, 12], alive: ['japan', 'usa'] },
           effects: [{ do: 'activate', faction: 'usa', side: 'allies' }, { do: 'relation', a: 'usa', b: 'japan', state: 'war' },
             { do: 'relation', a: 'usa', b: 'kmt', state: 'alliance', months: 48 }, { do: 'relation', a: 'usa', b: 'ccp', state: 'alliance', months: 48 },
             { do: 'loyalty', faction: 'kmt', amount: 10 }],
@@ -452,16 +452,123 @@
         },
         {
           id: 'surrender', title: '日本投降', scene: 'palace',
-          cond: { from: [1945, 8], alive: ['japan'] },
+          cond: { not_flags: ['no_us_war'], from: [1945, 8], alive: ['japan'] },
           effects: [{ do: 'axis_surrender' }],
           lines: [['', '1945 年 8 月，美國在廣島、長崎投下原子彈，蘇聯對日宣戰。'],
             ['', '8 月 15 日，日本宣布無條件投降。9 月 9 日，中國戰區受降典禮在南京舉行。'],
             ['', '10 月 25 日，臺灣省受降典禮在臺北舉行，臺灣重歸中國。'],
             ['', '十四年的抗戰，軍民死傷數以千萬計，終於迎來勝利。']],
         },
+    // ---------- 玩家選日軍時的抉擇（#55）：史實的決策與改寫歷史的另一條路 ----------
+    {
+      id: 'jp_league', title: '國際聯盟的報告書', scene: 'palace',
+      cond: { player: 'japan', from: [1933, 2], until: [1933, 3], alive: ['japan'] },
+      chooser: 'japan', aiChoice: 0,
+      lines: [['', '1933 年 2 月，國際聯盟以 42 票對 1 票通過報告書，認定日本在東北的軍事行動不是自衛，也不承認「滿洲國」。'],
+        ['', '唯一的反對票來自日本。日本代表松岡洋右退出會場。'], ['', '關東軍同時正準備進攻熱河。東京必須表態。']],
+      choices: [
+        { label: '退出國聯，進兵熱河', desc: '（史實）不受約束，繼續向長城推進；日本從此在國際上走向孤立',
+          effects: [], lines: [['', '1933 年 3 月 27 日，日本正式宣布退出國際聯盟。'], ['', '軍部的行動，從此更沒有人能夠約束。']] },
+        { label: '接受調停，停止進兵', desc: '（改寫歷史）與中方各勢力停戰 12 個月，熱河不動兵；軍部不滿，部下忠誠 −8',
+          effects: [{ do: 'flag', name: 'league' }, { do: 'truce_all', faction: 'japan', months: 12 }, { do: 'loyalty', faction: 'japan', amount: -8 }],
+          lines: [['', '東京命令關東軍停在長城以北，與中國方面展開談判。'], ['', '東北的問題沒有解決，但這一年的長城沒有響起槍聲。']] },
+      ],
+    },
+    {
+      id: 'jp_expand', title: '擴大，還是不擴大', scene: 'palace',
+      cond: { player: 'japan', from: [1937, 7], until: [1937, 8], alive: ['japan'] },
+      chooser: 'japan', aiChoice: 0,
+      lines: [['', '盧溝橋的消息傳到東京。陸軍內部分成兩派。'], ['石原莞爾', '一旦打下去，就會像拿破崙陷在西班牙一樣，掉進沒有底的泥沼。'],
+        ['', '另一派則主張「對華一擊」，認為只要增兵，中國很快就會屈服。']],
+      choices: [
+        { label: '增兵華北，擴大戰事', desc: '（史實）大軍開往華北與上海，全面侵華戰爭爆發',
+          effects: [{ do: 'fire', event: 'quanmian', if_ok: true }], lines: [['', '內閣決定派兵。華北與上海相繼燃起戰火。'], ['', '陸軍大臣估計一個月左右就能解決。這場戰爭，後來打了八年。']] },
+        { label: '就地停戰，不擴大', desc: '（改寫歷史）與中方各勢力停戰 12 個月，期間增援降到戰前水準；部下忠誠 −5',
+          effects: [{ do: 'flag', name: 'no_expand' }, { do: 'truce_all', faction: 'japan', months: 12 }, { do: 'loyalty', faction: 'japan', amount: -5 }],
+          lines: [['石原莞爾', '趁還收得住的時候收手。'], ['', '雙方在現地簽訂停戰協定。但中國已經決心不再退讓，和平能維持多久，沒有人知道。']] },
+      ],
+    },
+    {
+      id: 'jp_trautmann', title: '陶德曼調停', scene: 'palace',
+      cond: { player: 'japan', from: [1938, 1], until: [1938, 2], alive: ['japan', 'kmt'], owns: { japan: ['南京'] } },
+      chooser: 'japan', aiChoice: 0,
+      lines: [['', '德國駐華大使陶德曼一直在中日之間傳話。南京陷落後，日方開出的條件愈來愈苛刻。'],
+        ['', '參謀本部擔心陷入長期戰，主張繼續談；內閣則認為中國已經沒有還手之力。']],
+      choices: [
+        { label: '「不以國民政府為對手」', desc: '（史實）中止談判，戰爭長期化；國民政府部下忠誠 +5',
+          effects: [{ do: 'loyalty', faction: 'kmt', amount: 5 }], lines: [['', '1938 年 1 月 16 日，近衛內閣發表聲明：「今後不以國民政府為對手。」'], ['', '談判的門關上了，也沒有人說得出這場戰爭該怎麼結束。']] },
+        { label: '放寬條件，與國府停戰', desc: '（改寫歷史）與國民政府停戰 12 個月，其他勢力仍在交戰；部下忠誠 −8',
+          effects: [{ do: 'truce_all', faction: 'japan', only: ['kmt'], months: 12 }, { do: 'loyalty', faction: 'japan', amount: -8 }],
+          lines: [['', '雙方同意暫時停火。國民政府在西南整頓軍隊，各地的抵抗並沒有停止。']] },
+      ],
+    },
+    {
+      id: 'jp_south', title: '南進，還是停下來', scene: 'river',
+      cond: { player: 'japan', from: [1941, 7], until: [1941, 11], alive: ['japan', 'usa'] },
+      chooser: 'japan', aiChoice: 0,
+      lines: [['', '中國戰場已經僵持了三年。石油、橡膠、鐵礦都要靠進口，其中大部分石油來自美國。'],
+        ['', '1941 年 7 月的御前會議上，南進的方案擺在桌上：進駐法屬印度支那南部，再指向東南亞的油田。'], ['山本五十六', '往南走，就要有和美國開戰的覺悟。']],
+      choices: [
+        { label: '進駐印度支那南部', desc: '（史實）美國凍結資產並禁運石油，每月增援降為 6 成；年底要決定是否對美開戰',
+          effects: [{ do: 'flag', name: 'embargo' }, { do: 'flag', name: 'south' }], lines: [['', '日軍進駐西貢。美國隨即凍結日本資產，8 月 1 日起全面禁運石油。'], ['', '海軍的油庫，每過一天就少一天的量。']] },
+        { label: '不南進，縮短戰線', desc: '（改寫歷史）美國不參戰，也不會有 1945 年 8 月的投降；出口限制仍在，每月增援降為 8 成；部下忠誠 −5',
+          effects: [{ do: 'flag', name: 'no_us_war' }, { do: 'flag', name: 'restrain' }, { do: 'loyalty', faction: 'japan', amount: -5 }],
+          lines: [['', '南進的計畫擱置了。太平洋維持著緊張的平靜。'], ['', '但中國的戰爭還是沒有結束的辦法。戰線愈長，要守的地方就愈多。']] },
+      ],
+    },
+    {
+      id: 'jp_pearl', title: '對美開戰', scene: 'river',
+      cond: { player: 'japan', from: [1941, 12], alive: ['japan', 'usa'], flags: ['south'] },
+      chooser: 'japan', aiChoice: 0,
+      lines: [['', '11 月底，美國國務卿赫爾提出備忘錄，要求日本從中國與印度支那撤軍。'], ['山本五十六', '如果非打不可，最初半年到一年，我可以打給你們看。但再久，我就沒有把握了。'],
+        ['', '石油只夠再撐一、兩年。12 月 1 日，御前會議要做出決定。']],
+      choices: [
+        { label: '偷襲珍珠港', desc: '（史實）解除石油困境，但美國參戰：1943 年起增援大減，1945 年 8 月投降，依城數評等',
+          effects: [{ do: 'fire', event: 'pearl_harbor' }], lines: [['', '1941 年 12 月 7 日，日本海軍偷襲美國夏威夷珍珠港。'], ['羅斯福', '這是一個永遠活在恥辱中的日子。'],
+            ['', '美國、英國對日宣戰，國民政府也正式對日宣戰。戰場從中國延伸到整個太平洋。']] },
+        { label: '繼續談判，不開戰', desc: '（改寫歷史）美國不參戰，也不會有 1945 年 8 月的投降；石油禁運持續，每月增援維持 6 成；部下忠誠 −10',
+          effects: [{ do: 'flag', name: 'no_us_war' }, { do: 'loyalty', faction: 'japan', amount: -10 }],
+          lines: [['', '艦隊在最後一刻接到返航的命令。'], ['', '太平洋沒有開戰。但油庫一天天見底，中國戰場的泥沼也還在原地。']] },
+      ],
+    },
+    {
+      id: 'jp_ichigo', title: '一號作戰', scene: 'field',
+      cond: { player: 'japan', from: [1944, 4], until: [1944, 6], alive: ['japan'] },
+      chooser: 'japan', aiChoice: 0,
+      lines: [['', '海上運輸線不斷被切斷。大本營計畫動員約五十萬人，打通從華北到越南的「大陸交通線」。'], ['', '這是日本陸軍在中國規模最大的一次作戰，也會抽空各地的守備兵力。']],
+      choices: [
+        { label: '發動一號作戰', desc: '（史實）武漢增兵 5 萬，向河南、湖南、廣西進攻',
+          effects: [{ do: 'fire', event: 'ichigo' }], lines: [['', '1944 年 4 月，日軍渡過黃河南下。河南、湖南、廣西相繼化為戰場，數百萬人流離失所。']] },
+        { label: '收縮戰線，固守要地', desc: '（改寫歷史）上海、南京、廣州各增兵 1 萬 5 千，城防 +100',
+          effects: ['上海', '南京', '廣州'].flatMap((c) => [{ do: 'troops', city: c, unit: 'inf', amount: 15000, if_owner: 'japan' }, { do: 'city_add', city: c, field: 'defense', amount: 100, if_owner: 'japan' }]),
+          lines: [['', '進攻計畫取消，兵力調往沿海與沿江的大城。'], ['', '河南與湖南的百姓，暫時躲過了這一場戰火。']] },
+      ],
+    },
+    {
+      id: 'jp_potsdam', title: '波茨坦公告', scene: 'palace',
+      cond: { player: 'japan', from: [1945, 7], until: [1945, 7], alive: ['japan'], not_flags: ['no_us_war'] },
+      chooser: 'japan', aiChoice: 0,
+      lines: [['', '1945 年 7 月 26 日，中、美、英三國發表《波茨坦公告》，要求日本無條件投降。'], ['', '海軍幾乎全滅，各大城市在空襲中化為焦土。最高戰爭指導會議的意見仍然對立。']],
+      choices: [
+        { label: '「默殺」，繼續作戰', desc: '（史實）不予回應，戰爭拖到 8 月',
+          effects: [], lines: [['', '首相鈴木貫太郎對記者表示「默殺」。'], ['', '九天後，第一顆原子彈落在廣島。']] },
+        { label: '接受公告，立即投降', desc: '（改寫歷史）戰爭提早結束，依守住的城數評等並加 20 分',
+          effects: [{ do: 'axis_surrender', early: true }], lines: [['', '1945 年 7 月底，日本宣布接受《波茨坦公告》。'], ['', '廣島與長崎沒有落下原子彈，前線的士兵與占領區的百姓，早了兩個星期等到停火。']] },
+      ],
+    },
+    {
+      id: 'jp_muto', title: '武藤信義病逝', scene: 'palace',
+      cond: { player: 'japan', from: [1933, 7], until: [1933, 9], general_faction: { 武藤信義: 'japan' } },
+      effects: [{ do: 'die', general: '武藤信義' }], lines: [['', '關東軍司令官武藤信義在長春病逝。']],
+    },
+    {
+      id: 'jp_yamamoto', title: '山本五十六戰死', scene: 'river',
+      cond: { player: 'japan', from: [1943, 4], until: [1943, 6], after: ['pearl_harbor'], general_faction: { 山本五十六: 'japan' } },
+      effects: [{ do: 'die', general: '山本五十六' }], lines: [['', '1943 年 4 月 18 日，美軍破譯電報，在所羅門群島上空擊落了山本五十六的座機。'], ['', '太平洋上的攻守，早已在前一年的中途島逆轉。']],
+    },
     {
       id: 'quanmian', title: '日軍大舉增兵', scene: 'river',
-      cond: { from: [1937, 7], until: [1937, 9], alive: ['japan'], before_scenario: 1937 },
+      cond: { not_player: 'japan', from: [1937, 7], until: [1937, 9], alive: ['japan'], before_scenario: 1937 },
       effects: [{ do: 'troops', city: '承德', unit: 'inf', amount: 60000, if_owner: 'japan' }, { do: 'troops', city: '承德', unit: 'tank', amount: 10000, if_owner: 'japan' },
         { do: 'troops', city: '錦州', unit: 'inf', amount: 40000, if_owner: 'japan' }, { do: 'troops', city: '沖繩', unit: 'inf', amount: 50000, if_owner: 'japan' },
         { do: 'troops', city: '沖繩', unit: 'navy', amount: 20000, if_owner: 'japan' }],
@@ -523,7 +630,7 @@
     },
     {
       id: 'ichigo', title: '一號作戰（豫湘桂）', scene: 'fire',
-      cond: { from: [1944, 4], until: [1944, 6], alive: ['japan'] },
+      cond: { not_player: 'japan', from: [1944, 4], until: [1944, 6], alive: ['japan'] },
       effects: [{ do: 'troops', city: '武漢', unit: 'inf', amount: 40000, if_owner: 'japan' }, { do: 'troops', city: '武漢', unit: 'tank', amount: 10000, if_owner: 'japan' }],
       lines: [['', '日軍集結五十萬兵力發動「一號作戰」，要打通從華北經湖南、廣西到越南的交通線，並摧毀美軍在華的機場。'],
         ['', '河南、湖南、廣西的國軍節節敗退，大片國土再度淪陷。']],
@@ -712,7 +819,7 @@
       r.ruler = true;
       r.loyalty = 100;
       return { id, name, ruler, color: COL[id], npc: (d.npc || []).includes(id), dormant: (d.dormant || []).includes(id) || undefined,
-        side: (d.npc || []).includes(id) || ['manchu', 'wang'].includes(id) ? 'axis' : (d.dormant || []).includes(id) ? 'neutral' : 'allies', heirs: heirs.filter((h) => generals.some((g) => g.name === h && g.faction === id)), strategist: (d.strategists || {})[id] || null };
+        side: (d.axis || []).includes(id) || ['manchu', 'wang'].includes(id) ? 'axis' : (d.dormant || []).includes(id) ? 'neutral' : 'allies', heirs: heirs.filter((h) => generals.some((g) => g.name === h && g.faction === id)), strategist: (d.strategists || {})[id] || null };
     });
     for (const f of factions) if (!cities.some((c) => c.owner === f.id)) throw new Error(`劇本 ${d.title}：${f.name} 沒有城`);
     return { id: d.id, tag: d.tag, title: d.title, year: d.year, month: d.month, desc: d.desc, aptitude: W.aptitude,

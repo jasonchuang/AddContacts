@@ -102,6 +102,57 @@
     return side * (fid === s.player ? d.playerPower : d.aiPower);
   }
   function preWar(s) { return s.year * 12 + s.month < T.war.fullWarYear * 12 + T.war.fullWarMonth; }
+  // 玩家是不是日軍（#55）；相關規則只在這時啟用，選中方時規則不變
+  function playerAxis(s) { return !!(s.player && s.factions[s.player] && s.factions[s.player].side === 'axis'); }
+  const ymOf = (s) => s.year * 12 + s.month - 1;
+  // 日方每月增援的時期倍率
+  function axisLate(s) {
+    const W = T.war, base = s.year >= 1939 ? W.axisMid : 1, pre = preWar(s) ? W.preWarReinforce : 1;
+    if (!playerAxis(s)) return (s.year >= 1943 ? W.axisLate : base) * pre;
+    // 沒有和美國開戰，就沒有太平洋戰線的消耗；但有石油禁運或出口限制。和中方全面停戰時，增援降到戰前水準
+    const f = s.flags || {}, usa = s.factions.usa, pacific = !!usa && !usa.dormant && usa.side === 'allies'; // 美軍在大陸的據點丟了，太平洋的戰爭也還在打
+    const foes = Object.values(s.factions).filter((x) => active(x) && x.side === 'allies');
+    const truce = foes.length && TK.Diplomacy && foes.every((x) => TK.Diplomacy.stateOf(s, s.player, x.id) === 'truce');
+    return (pacific && s.year >= 1943 ? W.axisLate : base) * (truce ? W.preWarReinforce : pre)
+      * (pacific ? 1 : f.embargo ? W.axisEmbargo : f.restrain ? W.axisRestrain : 1);
+  }
+  // 日方指揮官到任：開局排好名單，之後每月檢查；戰敗撤離的人過幾個月回來
+  function reserveInit(s) {
+    const now = ymOf(s);
+    let wait = 0;
+    s.reserve = [];
+    for (const [name, y, m, until, city] of TK.WORLD.RESERVE || []) {
+      if (s.generals[name] || until < s.year) continue;
+      const at = y * 12 + m - 1;
+      s.reserve.push({ name, city, at: at > now ? at : now + (++wait) * T.war.axisArrive });
+    }
+  }
+  function reserveTick(s) {
+    if (!playerAxis(s) || !s.reserve || !s.factions[s.player].alive) return;
+    const now = ymOf(s), fid = s.player, mine = citiesOf(s, fid);
+    if (!mine.length) return;
+    const count = (c) => officers(s, c.id).length;
+    for (const r of s.reserve.filter((x) => x.at <= now)) {
+      const st = TK.WORLD.STATS[r.name], old = s.generals[r.name];
+      if (!st || (old && old.status !== 'away')) continue;
+      // 優先到指定的城；否則派到沒有指揮官、兵最多的城
+      const want = r.city && s.cities[r.city];
+      const dest = want && want.owner === fid ? want : mine.slice().sort((a, b) => count(a) - count(b) || b.troops - a.troops)[0];
+      s.generals[r.name] = Object.assign(old || { id: r.name, name: r.name, lead: st[0], war: st[1], int: st[2], pol: st[3], cha: st[4], formerFaction: null },
+        { faction: fid, city: dest.id, status: 'active', hidden: false, ruler: false, loyalty: 82, acted: false });
+      addLog(s, `${r.name}${old ? '重回前線' : '到任'}，進駐${dest.name}。`, 'info', [fid]);
+    }
+    s.reserve = s.reserve.filter((x) => x.at > now);
+  }
+  // 日軍的結算：依握有的城數評等
+  function axisSettle(s, kind, bonus) {
+    const W = T.war, cities = citiesOf(s, s.player).length, total = Object.values(s.cities).filter((c) => !c.locked).length;
+    const score = Math.round(cities / total * 100) + (bonus || 0);
+    const rank = kind === 'front' || score >= W.axisRankA ? '甲等' : score >= W.axisRankB ? '乙等' : score >= W.axisRankC ? '丙等' : '丁等';
+    s.over = { result: kind === 'front' ? 'win' : 'end', axis: kind, score, rank, cities, total };
+    return s.over;
+  }
+
   // 日方補給線：佔領越多城、戰線越長，戰力越低
   function supplyMult(s, fid) {
     const n = citiesOf(s, fid).length;
@@ -149,6 +200,7 @@
     for (const f of sc.factions) s.factions[f.id] = Object.assign({ alive: true }, f);
     for (const c of sc.cities) { s.cities[c.id] = c; mixOf(c); }
     for (const g of sc.generals) s.generals[g.id] = Object.assign({ acted: false, formerFaction: null }, g);
+    if (playerAxis(s)) { s.flags = {}; reserveInit(s); }
     for (const [a, b, st, months] of sc.relations || []) {
       if (TK.Diplomacy && s.factions[a] && s.factions[b]) TK.Diplomacy.setState(s, a, b, st, months || (st === 'truce' ? 12 : 0));
     }
@@ -499,6 +551,7 @@
       case 'execute': {
         const t = s.generals[cmd.target];
         if (!t || t.city !== city.id || t.status !== 'prisoner') return fail('找不到俘虜');
+        if (cmd.type === 'execute' && playerAxis(s) && fid === s.player) return fail('不處決俘虜，只能繼續關押或釋放');
         if (t.ruler) return ok(settleRuler(s, t, cmd.type === 'execute'));
         if (cmd.type === 'release') {
           t.status = 'free';
@@ -813,6 +866,12 @@
           if (back) { g.city = back.id; continue; }
         }
         if (axisDef && !(escapes.length && (g.ruler || rand(s) < 0.5 + g.war / 400))) {
+          if (playerAxis(s) && !g.ruler) { // 玩家的指揮官：撤離後回國待命，之後重回前線
+            Object.assign(g, { status: 'away', city: null, faction: null });
+            (s.reserve = s.reserve || []).push({ name: g.name, city: null, at: ymOf(s) + T.war.axisReturn });
+            lines.push(`${g.name}撤離戰場，${T.war.axisReturn} 個月後重回前線`);
+            continue;
+          }
           Object.assign(g, { status: 'dead', city: null, faction: null, ruler: false });
           lines.push(`${g.name}撤離戰場`);
           continue;
@@ -844,6 +903,12 @@
   function settleRuler(s, t, execute) {
     const fid = t.formerFaction, f = s.factions[fid];
     const reigning = f && f.alive && f.ruler === t.name;
+    // 玩家是日軍時不處決：軟禁（離開舞台，由繼承人接任）
+    if (execute && playerAxis(s) && t.city && s.cities[t.city].owner === s.player) {
+      if (reigning) rulerDies(s, fid, `${t.name}遭到軟禁，離開了政治舞台。`);
+      Object.assign(t, { status: 'retired', ruler: false, city: null });
+      return `軟禁了${t.name}`;
+    }
     if (execute) {
       if (reigning) { rulerDies(s, fid, `${t.name}被處斬了。`); return `處斬了${t.name}`; }
       t.status = 'dead'; t.ruler = false; t.city = null;
@@ -929,7 +994,7 @@
   function warTick(s) {
     const W = T.war;
     const axis = Object.values(s.factions).filter((f) => f.alive && f.side === 'axis');
-    const late = (s.year >= 1943 ? W.axisLate : s.year >= 1939 ? W.axisMid : 1) * (preWar(s) ? W.preWarReinforce : 1);
+    const late = axisLate(s);
     for (const f of axis) {
       const mine = citiesOf(s, f.id);
       const front = mine.filter((c) => neighbors(s, c.id).some((n) => s.cities[n].owner && s.cities[n].owner !== f.id && !s.cities[n].locked));
@@ -1081,6 +1146,7 @@
     for (const g of Object.values(s.generals)) g.acted = false;
     s.month += 1;
     if (s.month > 12) { s.month = 1; s.year += 1; }
+    reserveTick(s);
   }
 
   function checkEnd(s) {
@@ -1089,6 +1155,15 @@
     if (s.player && s.factions[s.player] && !s.factions[s.player].alive) {
       s.over = { result: 'lose' };
       addLog(s, '我軍覆滅……', 'major', [s.player]);
+    } else if (playerAxis(s)) {
+      const n = citiesOf(s, s.player).length, W = T.war;
+      if (n >= W.axisWinCities) {
+        axisSettle(s, 'front');
+        addLog(s, `日軍佔有 ${n} 城，正面戰場的抵抗瓦解；敵後的游擊戰仍未平息。`, 'major', [s.player]);
+      } else if (ymOf(s) >= W.axisLimitYear * 12 + W.axisLimitMonth - 1) {
+        axisSettle(s, 'limit');
+        addLog(s, `長年戰爭耗盡國力，日本被迫停戰。日軍仍握有 ${n} 城，評等：${s.over.rank}。`, 'major', [s.player]);
+      }
     } else if (s.player && (Object.values(s.cities).every((c) => c.locked || c.owner === s.player)
       || (Object.values(s.factions).some((f) => f.side === 'axis') && !Object.values(s.factions).some((f) => f.alive && f.side === 'axis')))) {
       s.over = { result: 'win' };
@@ -1113,6 +1188,7 @@
   }
 
   TK.Engine = {
+    playerAxis, axisSettle, axisLate,
     duel,
     destroyFaction, DIFFICULTY, diff, tradeQuote, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
     MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, ensure,

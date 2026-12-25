@@ -61,6 +61,11 @@
     for (const id of cond.after || []) if (!(s.events_done || {})[id] && (s.events_done || {})[id] !== 0) return false;
     for (const n of cond.general_dead || []) if (!s.generals[n] || s.generals[n].status !== 'dead') return false;
     if (cond.civil && !s.civil) return false;
+    // 日軍玩家專用的事件（#55）：player 只在玩家是該勢力時發生；not_player 相反；flags／not_flags 看先前的抉擇
+    if (cond.player && s.player !== cond.player) return false;
+    if (cond.not_player && s.player === cond.not_player) return false;
+    if ((cond.flags || []).some((f) => !(s.flags || {})[f])) return false;
+    if ((cond.not_flags || []).some((f) => (s.flags || {})[f])) return false;
     if (cond.before_scenario && !(TK.scenarioById && TK.scenarioById(s.scenario).year < cond.before_scenario)) return false;
     if (cond.coop_below !== undefined && !(s.coop !== null && s.coop !== undefined && s.coop < cond.coop_below)) return false;
     if (cond.chance && E().rand(s) >= cond.chance) return false;
@@ -87,9 +92,14 @@
   }
 
   // 日本投降：日方各城交還中國（臺灣、東北、華北……），太平洋的島嶼交給美軍；遊戲結束並評分
-  function surrender(s) {
+  function surrender(s, early) {
     const axis = Object.values(s.factions).filter((f) => f.alive && f.side === 'axis');
     if (!axis.length) return;
+    // 玩家是日軍：先依投降前守住的城評等，再交還各城
+    if (E().playerAxis(s)) {
+      const o = E().axisSettle(s, early ? 'early' : 'surrender', early ? TK.TUNING.war.axisEarlyPeace : 0);
+      E().addLog(s, `日本投降。投降前守住 ${o.cities} 城（全國 ${o.total} 城），評等：${o.rank}。`, 'major', [s.player]);
+    }
     const pick = (c) => {
       if (['沖繩', '塞班'].includes(c.id) && alive(s, 'usa')) return 'usa';
       if (alive(s, 'kmt')) return 'kmt';
@@ -213,7 +223,21 @@
       // 軟禁、出國等：離開舞台（不是去世）
       case 'retire': { const g = s.generals[e.general]; if (g && g.status !== 'dead') { if (g.ruler && g.status === 'active') E().rulerDies(s, g.faction); Object.assign(g, { status: 'retired', city: null, faction: null, ruler: false }); } break; }
       case 'gather': for (const g of Object.values(s.generals)) if (g.faction === e.faction && g.status === 'active' && s.cities[e.city] && s.cities[e.city].owner === e.faction) g.city = e.city; break;
-      case 'axis_surrender': surrender(s); break;
+      case 'axis_surrender': surrender(s, e.early); break;
+      // 記下抉擇，之後的事件與規則會看（s.flags）
+      case 'flag': (s.flags = s.flags || {})[e.name] = e.value === undefined ? true : e.value; break;
+      // 照演某個歷史事件的效果，並視為已發生（後續事件的 after 才接得上）；if_ok：條件不符就略過
+      case 'fire': {
+        const ev = findEvent(s, e.event);
+        if (!ev || (e.if_ok && !check(s, Object.assign({}, ev.cond, { not_player: undefined })))) break;
+        s.events_done[ev.id] = ym(s.year, s.month);
+        for (const x of ev.effects || []) apply(s, x);
+        break;
+      }
+      // 與中方停戰：only 指定勢力，否則全部
+      case 'truce_all':
+        for (const f of Object.values(s.factions)) if (f.alive && !f.dormant && f.side === 'allies' && f.id !== 'usa' && (!e.only || e.only.includes(f.id))) D().setState(s, e.faction, f.id, 'truce', e.months);
+        break;
       case 'civil_settle': civilSettle(s); break;
       // 一致抗日：所有中方勢力（彼此沒有交戰的）結為同盟
       case 'united_front': {

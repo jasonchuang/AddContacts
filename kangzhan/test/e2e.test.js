@@ -103,7 +103,10 @@ function assert(c, msg) { if (!c) throw new Error(msg); }
 
 // ---------- 測試 ----------
 const tests = [];
-const test = (name, fn) => tests.push({ name, fn });
+const only = (process.env.ONLY || '').split(',').filter(Boolean); // 逗號分隔：只跑名稱含其中一個的
+const [shard, shards] = (process.env.SHARD || '1/1').split('/').map(Number); // SHARD=1/3：分三組同時跑
+let order = 0;
+const test = (name, fn) => { if ((!only.length || only.some((k) => name.includes(k))) && order++ % shards === shard - 1) tests.push({ name, fn }); };
 
 test('開新局：標題畫面不下載頭像，開局後可以下指令，沒有 JS 錯誤', async (b, base) => {
   const { ctx, p } = await open(b, base);
@@ -314,6 +317,30 @@ test('渡海出征：預設編隊自動符合海軍比例，按決定就能開�
   await p.click('.win-foot .act.primary');
   await p.click('.win-foot .act.primary >> nth=-1');
   await p.waitForSelector('.orders:not(.hidden)', { timeout: 15000 });
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
+test('選日軍 #55：可以開局；開場白與目標是日軍版本；重大決策可以選；投降後顯示城數與評等', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await ui.setup(p, '日軍', '歷史劇本');
+  // 開場事件：1937 年 7 月要決定擴大與否
+  for (let i = 0; i < 60 && !(await p.$('.win.choice')); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(200); }
+  const text = await p.innerText('.win.choice');
+  assert(/增兵華北/.test(text) && /就地停戰/.test(text), text);
+  await p.screenshot({ path: path.join(SHOTS, '07-日軍抉擇.png') });
+  await p.click('.win.choice li:has-text("就地停戰")');
+  for (let i = 0; i < 60 && ((await p.$('.scene')) || !(await p.$('#cmd-win li:has-text("開墾"):not(.off)'))); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(200); }
+  const st = await ui.state(p);
+  assert(st.player === 'japan', st.player);
+  assert(st.log.some((l) => /你指揮日軍/.test(l.text)) && !st.log.some((l) => /收復失土/.test(l.text)));
+  assert(!(await p.$('#cmd-win li:has-text("遷移")')), '日軍不該有遷移指令');
+  // 直接跳到 1945 年 7 月底，結束本月看結局
+  await p.evaluate(() => { const S = TK.UI.state(); S.year = 1945; S.month = 7; S.events_done.jp_potsdam = 0; });
+  await p.click('#status .endturn');
+  for (let i = 0; i < 120 && !(await p.$('.win:has-text("日本投降・評等")')); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(200); }
+  assert(await p.$('.win:has-text("日本投降・評等")'), '沒有顯示投降結局');
+  await p.screenshot({ path: path.join(SHOTS, '08-日軍結局.png') });
   assert(!p.errors.length, p.errors.join('\n'));
   await ctx.close();
 });

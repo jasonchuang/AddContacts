@@ -694,14 +694,17 @@
 
   function newGame(fid, mode, difficulty) {
     S = E.newGame(fid, undefined, mode, difficulty);
-    E.addLog(S, `你成為了${S.factions[fid].name}的君主。目標：抗戰到底，收復失土！`, 'major', [fid]);
+    const jp = E.playerAxis(S), W = TK.TUNING.war; // 玩家選日軍：開場白與目標不同（#55）
+    E.addLog(S, jp ? `你指揮日軍。${S.mode === 'historical' ? '1945 年 8 月依守住的城數評等' : `${W.axisLimitYear} 年依守住的城數評等`}；佔有 ${W.axisWinCities} 城，正面戰場就會結束。`
+      : `你成為了${S.factions[fid].name}的君主。目標：抗戰到底，收復失土！`, 'major', [fid]);
     enterGame();
     const ruler = S.generals[S.factions[fid].ruler];
     busy = true;
     renderCmd(); // 開場對話與事件播放時，指令先鎖住
     const opening = TK.Events ? TK.Events.run(S) : [];
     banner().then(async () => {
-      say(ruler, '國難當頭，寸土必爭。諸位，抗戰到底！', { wait: true });
+      if (jp) say(null, `這一局從日軍的角度，看這場侵略戰爭如何開始、又如何收場。${S.mode === 'historical' ? '重大決策由你決定：可以照史實走，也可以在還來得及的時候停下來。' : '佔的城越多，補給線越長，游擊隊也越多。'}`, { wait: true });
+      else say(ruler, '國難當頭，寸土必爭。諸位，抗戰到底！', { wait: true });
       const adv = advisor();
       // 開場對話不擋住操作（不必先點掉訊息才能下指令）
       if (adv && adv !== ruler) say(adv, '長官，請在地圖上點選城市，再按右下的指令按鈕；武將卡片可以點開看詳細資料。', { wait: true });
@@ -868,12 +871,12 @@
       items.push({ label: '搜索', off: busy || !idle, why, act: () => pickGeneral(c, 'int', '搜索：選擇武將', (g) => run({ type: 'search', city: c.id, general: g.id }, g, searchSpeech)) });
       const evac = E.evacDests(S, S.player, c);
       const axisNear = adj.some((id) => S.cities[id].owner && S.factions[S.cities[id].owner] && S.factions[S.cities[id].owner].side === 'axis');
-      if (Object.values(S.factions).some((f) => f.alive && f.side === 'axis')) items.push({ label: '遷移', hint: '西遷大後方', off: busy || !idle || c.evacuated || !evac.length || !axisNear,
+      if (!E.playerAxis(S) && Object.values(S.factions).some((f) => f.alive && f.side === 'axis')) items.push({ label: '遷移', hint: '西遷大後方', off: busy || !idle || c.evacuated || !evac.length || !axisNear,
         why: c.evacuated ? '這座城已經遷移過了。' : !axisNear ? '只有與日軍接壤的城需要遷移。' : !evac.length ? '沒有安全的大後方城市可以遷往。' : why,
         act: () => pickGeneral(c, 'pol', '遷移：選擇主持的武將', (g) => menuWin('遷往哪裡？', evac.map((d) => ({ label: d.name, hint: `商業${d.commerce}`,
           act: () => { popWin(); run({ type: 'evacuate', city: c.id, general: g.id, dest: d.id }, g, () => `遵命，${c.name}的工廠與學校即日起西遷${d.name}。`); } })), null, { width: 420 })) });
       items.push({ label: '交易', hint: '買賣軍糧', off: busy || !idle || c.commerce < TK.TUNING.trade.minCommerce, why: !idle ? why : `商業需達 ${TK.TUNING.trade.minCommerce} 才能交易。`, act: () => tradeFlow(c) });
-      items.push({ label: '登用', off: busy || !idle || !cand.length, why: cand.length ? why : '城中沒有可登用的人才，先搜索看看吧。', act: () => recruitFlow(c, cand) });
+      items.push({ label: '登用', off: busy || !idle || !cand.length || E.playerAxis(S), why: E.playerAxis(S) ? '日軍不登用當地人才；指揮官會依年代陸續到任。' : cand.length ? why : '城中沒有可登用的人才，先搜索看看吧。', act: () => recruitFlow(c, cand) });
       items.push({ label: '賞賜', hint: '金100', off: busy || c.gold < 100 || !hasNonRuler, why: c.gold < 100 ? '金不足。' : '沒有可以賞賜的武將。', act: () => rewardFlow(c) });
       items.push({ label: '任命', hint: '軍師・太守', off: busy, act: () => appointMenu(c) });
       items.push({ label: '俘虜', off: busy || !pris.length, why: '沒有俘虜。', act: () => prisonerFlow(c, pris) });
@@ -1140,18 +1143,19 @@
     const t = E.capturedRulers(S, S.player)[0];
     if (!t) { done(); return; }
     const f = S.factions[t.formerFaction];
-    const heirNote = f && f.alive ? `斬首後，${f.name}將由繼承人接任；釋放則${t.name}回到本國。` : '';
+    const jp = E.playerAxis(S), kill = jp ? '軟禁' : '斬首'; // 日軍玩家不處決俘虜（#55）
+    const heirNote = f && f.alive ? `${kill}後，${f.name}將由繼承人接任；釋放則${t.name}回到本國。` : '';
     const decide = (exec) => {
       popWin();
       const msg = E.settleRuler(S, t, exec);
       E.addLog(S, msg, 'info', [S.player]);
       render();
-      say(exec ? null : t, exec ? `${msg}。` : '……今日之恩，他日必報。');
+      say(exec || jp ? null : t, exec || jp ? `${msg}。` : '……今日之恩，他日必報。');
       rulerCaptiveFlow(done);
     };
     say(t, `${t.name}被俘了。${heirNote}`);
     menuWin(`處置被俘的君主：${t.name}`, [
-      { label: '斬首', act: () => decide(true) },
+      { label: kill, act: () => decide(true) },
       { label: '釋放', act: () => decide(false) },
     ], null, { x: 620, y: 300, width: 320, noCancel: true, shade: true });
   }
@@ -1160,9 +1164,9 @@
     tableWin('俘虜', genCols(null), genRows(pris), (r) => {
       const t = r.g;
       menuWin(`處置${t.name}`, [
-        { label: '登用', off: t.ruler || !E.officers(S, c.id).some((g) => !g.acted), why: t.ruler ? '君主不會投降。' : '沒有可派遣的武將。', act: () => recruitFlow(c, [t]) },
+        ...(E.playerAxis(S) ? [] : [{ label: '登用', off: t.ruler || !E.officers(S, c.id).some((g) => !g.acted), why: t.ruler ? '君主不會投降。' : '沒有可派遣的武將。', act: () => recruitFlow(c, [t]) }]),
         { label: '釋放', act: () => run({ type: 'release', city: c.id, target: t.id }, t, () => '……這份恩情，我記下了。') },
-        { label: '處斬', act: () => confirmWin(`真的要處斬${t.name}嗎？`, () => run({ type: 'execute', city: c.id, target: t.id }, null, () => `${t.name}已被處斬。`)) },
+        ...(E.playerAxis(S) ? [] : [{ label: '處斬', act: () => confirmWin(`真的要處斬${t.name}嗎？`, () => run({ type: 'execute', city: c.id, target: t.id }, null, () => `${t.name}已被處斬。`)) }]),
       ], null, { x: 620, y: 300, width: 300 });
     }, { side: genSide, width: 800, x: 200 });
   }
@@ -1527,8 +1531,10 @@
     }
     for (const c of mine) {
       const free = E.generalsIn(S, c.id, (g) => g.status === 'free' && !g.hidden);
-      if (free.length) { out.push(`${c.name}有在野人才${free[0].name}，不妨派人登用。`); break; }
+      if (free.length && !E.playerAxis(S)) { out.push(`${c.name}有在野人才${free[0].name}，不妨派人登用。`); break; }
     }
+    if (E.playerAxis(S) && mine.length > TK.TUNING.war.supplyFree) out.push(`佔城已有 ${mine.length} 座，補給線拉得太長，戰力只剩 ${Math.round(E.supplyMult(S, S.player) * 100)}%。`);
+    if (!out.length && E.playerAxis(S)) out.push(['閣下，請下令。', '佔領區並不安定，後方也要留兵。', '兵力有限，要先想清楚守哪裡。', '補給船隊的損失越來越大。'][S.month % 4]);
     if (!out.length) out.push(['長官，請下令。', '戰局瞬息萬變，不可大意。', '保存實力、以空間換取時間。', '後方安定，前線才能久戰。'][S.month % 4]);
     return out.slice(0, 2);
   }
@@ -1563,10 +1569,25 @@
     for (const t of tips()) say(adv, t);
   }
 
+  // 玩家是日軍的結局（#55）
+  function axisOver() {
+    const o = S.over, held = `守住 ${o.cities} 城（全國 ${o.total} 城），評等：${o.rank}。`;
+    const [title, text] = {
+      surrender: [`日本投降・評等${o.rank}`, `1945 年 8 月，日本宣布投降，佔領的土地全部交還。投降前${held}這場戰爭讓中國軍民死傷數以千萬計，日本也賠上了約三百萬人的性命。`],
+      early: [`提早結束戰爭・評等${o.rank}`, `日本接受《波茨坦公告》，戰爭在原子彈落下之前結束。投降前${held}`],
+      front: [`正面戰場結束・評等${o.rank}`, `日軍佔有 ${o.cities} 城，正面戰場的抵抗瓦解了。但敵後的游擊戰沒有停過，這裡沒有真正的和平。`],
+      limit: [`戰爭耗盡國力・評等${o.rank}`, `打到 ${S.year} 年，國力已經耗盡，日本被迫停戰。最後${held}`],
+    }[o.axis] || ['日軍瓦解', '日軍失去了所有的據點，這場戰爭以徹底的失敗告終。'];
+    say(null, text);
+    menuWin(title, [{ label: '回到標題', act: showTitle }, { label: '繼續觀看', act: () => { popWin(); say(null, text); } }], null, { center: true, width: 420, shade: true });
+    return true;
+  }
+
   function checkOver() {
     if (!S.over) return false;
     const win = S.over.result === 'win';
     if (win) SND.win(); else SND.lose();
+    if (E.playerAxis(S)) return axisOver();
     const ruler = S.generals[S.factions[S.player].ruler];
     const v = S.over.victory;
     const civil = S.over.civil;
