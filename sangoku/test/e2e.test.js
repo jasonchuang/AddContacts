@@ -97,7 +97,10 @@ const ui = {
       await p.keyboard.press(i % 3 === 2 ? 'Escape' : 'Enter');
       await p.waitForTimeout(150);
     }
-    throw new Error('結束本月後一直回不到可下指令的狀態');
+    // 很少發生、不好重現：把卡住當下的畫面內容一起印出來
+    const at = await p.evaluate(() => ['layer', 'msg-win', 'cmd-win'].map((id) => `${id}：${(document.getElementById(id).innerText || '').replace(/\s+/g, ' ').slice(0, 160)}`).join('｜'));
+    await shot(p, '99-結束本月卡住');
+    throw new Error(`結束本月後一直回不到可下指令的狀態（${at}）`);
   },
   sounds: (p) => p.evaluate(() => window.__sounds),
 };
