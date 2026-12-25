@@ -356,6 +356,82 @@ test('歷史劇本：開局事件以場景演出，可以一路按完並開始�
   return sawScene;
 });
 
+// ---------- 清末劇本 ----------
+async function openQing(p, title, faction) {
+  await p.click('.title-menu li:has-text("新遊戲")');
+  await p.click(`.scard:has(.sc-name:text-is("${title}"))`);
+  await p.click(`.fcard:has(.fc-name:has-text("${faction}"))`);
+  await p.click('.setup-win .start');
+  for (let i = 0; i < 80; i++) {
+    if (await p.$('#cmd-win li:has-text("訓練"):not(.off)') && !(await p.$('.scene')) && !(await p.$('.choice'))) return;
+    await p.keyboard.press(i % 3 === 2 ? 'Escape' : 'Enter');
+    await p.waitForTimeout(150);
+  }
+  throw new Error('開局後一直無法下指令');
+}
+
+test('清末：八國聯軍選義大利，借道盟軍進攻天津，艦隊沒有徵兵與內政', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await openQing(p, '八國聯軍', '義大利');
+  const labels = await p.$$eval('#cmd-win li', (a) => a.map((x) => x.textContent));
+  assert(!labels.some((t) => /徵兵|開墾/.test(t)), '艦隊不該有內政指令：' + labels);
+  await p.click('#cmd-win li:has-text("目標")');
+  assert((await p.textContent('.goal-win')).includes('大沽'), '目標視窗沒有關鍵城');
+  await shot(p, '20-清末目標');
+  await p.click('.goal-win .act.primary');
+  await p.evaluate(() => {
+    const s = TK.UI.state();
+    TK.Diplomacy.setState(s, 'it', 'qing', 'war');
+    s.cities['大沽'].owner = 'jp';
+    Object.values(s.generals).filter((g) => g.city === '大沽').forEach((g) => { g.city = '北京'; });
+    s.cities['天津'].troops = 800; s.cities['天津'].mix = null;
+    s.cities['義國艦隊'].troops = 20000; s.cities['義國艦隊'].mix = null;
+  });
+  await ui.cmd(p, '出征');
+  const rows = await p.textContent('#layer table');
+  assert(rows.includes('天津') && !rows.includes('大沽'), '可進攻的城不對：' + rows);
+  assert(/騎/.test(rows) && !/坦|空/.test(rows), '兵種欄應該是步騎砲水');
+  await p.click('#layer tr:has-text("天津")');
+  await p.click('.win-foot .act.primary');
+  await p.click('.win-foot .act.primary >> nth=-1');
+  await p.waitForSelector('.orders:not(.hidden)', { timeout: 15000 });
+  await shot(p, '21-清末戰鬥');
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
+test('清末：拿下北京後顯示評等與尾聲，可以接續辛亥革命', async (b, base) => {
+  const { ctx, p } = await open(b, base);
+  await openQing(p, '八國聯軍', '日本');
+  await p.evaluate(() => {
+    const s = TK.UI.state();
+    for (const c of ['大沽', '天津', '北京']) { s.cities[c].owner = 'jp'; s.cities[c].troops = 30000; s.cities[c].mix = null; }
+    for (const g of Object.values(s.generals)) if (['大沽', '天津', '北京'].includes(g.city) && g.faction === 'qing') g.city = '保定';
+  });
+  await p.click('#status .endturn');
+  for (let i = 0; i < 120 && !(await p.$('.win:has-text("戰局終了")')); i++) { await p.keyboard.press(i % 3 === 2 ? 'Escape' : 'Enter'); await p.waitForTimeout(120); }
+  const text = await p.textContent('.win:has-text("戰局終了")');
+  assert(text.includes('甲等') && text.includes('辛丑'), '結局畫面不對：' + text);
+  await shot(p, '22-清末結局');
+  await p.click('.win:has-text("戰局終了") li:has-text("辛亥革命")');
+  await p.waitForSelector('.fcard:has-text("湖北軍政府")');
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
+test('清末：太平天國開局有騎兵與水師，地圖有安慶與亳州；手機版也能開', async (b, base) => {
+  for (const mobile of [false, true]) {
+    const { ctx, p } = await open(b, base, mobile);
+    await openQing(p, '太平天國', '太平天國');
+    const mix = await p.textContent('.mixrow');
+    assert(/騎/.test(mix) && /水/.test(mix) && !/空/.test(mix), '兵種列不對：' + mix);
+    assert(await p.evaluate(() => !!TK.UI.state().cities['安慶'] && !!TK.UI.state().cities['亳州']), '缺少安慶或亳州');
+    await shot(p, mobile ? '23-太平天國-手機' : '23-太平天國');
+    assert(!p.errors.length, p.errors.join('\n'));
+    await ctx.close();
+  }
+});
+
 (async () => {
   const srv = await serve();
   const base = `http://localhost:${srv.address().port}`;
@@ -365,13 +441,17 @@ test('歷史劇本：開局事件以場景演出，可以一路按完並開始�
   }
   const browser = await chromium.launch();
   let failed = 0;
-  for (const t of tests) {
+  // SHARD=1/3 分組同時跑；ONLY=名稱片段（逗號分隔）只跑部分
+  const [part, parts] = (process.env.SHARD || '1/1').split('/').map(Number);
+  const only = (process.env.ONLY || '').split(',').filter(Boolean);
+  const picked = tests.filter((t) => !only.length || only.some((x) => t.name.includes(x))).filter((_, i) => i % parts === part - 1);
+  for (const t of picked) {
     const t0 = Date.now();
     try { await t.fn(browser, base); console.log(`ok  - ${t.name}（${((Date.now() - t0) / 1000).toFixed(1)}s）`); }
     catch (e) { failed++; console.log(`FAIL- ${t.name}\n      ${e.message.split('\n').join('\n      ')}`); }
   }
   await browser.close();
   srv.close();
-  console.log(`\n${tests.length - failed}/${tests.length} E2E tests passed（截圖：minguo/test/e2e-shots/）`);
+  console.log(`\n${picked.length - failed}/${picked.length} E2E tests passed（截圖：minguo/test/e2e-shots/）`);
   process.exit(failed ? 1 : 0);
 })();

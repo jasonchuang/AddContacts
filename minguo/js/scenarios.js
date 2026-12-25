@@ -599,25 +599,30 @@
 
   function build(d) {
     const owner = {};
-    const cities = W.cities.map((c0) => {
+    // 清末劇本（js/qing.js）：額外的城與航線、不參戰的城、兵種年代、目標與期限
+    const spots = W.cities.concat((d.extra || []).map((c) => Object.assign({ owner: null, troops: 6000, gold: 800, food: 8000, order: 60, train: 40 }, c, { name: c.id })));
+    const cities = spots.map((c0) => {
       const c = JSON.parse(JSON.stringify(c0));
       // 金門沒有特別指定時，跟著福州的勢力（兵力較少）
       const fz = d.cities['福州'];
       const o = d.cities[c.id] || (c.id === '金門' && fz && fz[0] ? [fz[0], Math.round(fz[1] * 0.3)] : null);
       c.owner = o ? o[0] : null;
       c.troops = o ? o[1] : 6000;
-      if (o && o[2]) Object.assign(c, o[2]);
       c.train = c.owner ? 55 : 40;
       c.gold = c.owner ? Math.max(800, Math.round(c.troops / 250 * 12)) : 400;
       c.food = Math.max(6000, Math.round(c.troops * 0.5));
+      if (d.era === 'qing') { c.arsenal = false; c.airfield = false; }
+      if (d.aside && !o && !c.locked) { c.locked = true; c.label = d.aside; }
+      if (d.moved && d.moved[c.id]) Object.assign(c, d.moved[c.id]);
+      if (o && o[2]) Object.assign(c, o[2]);
       owner[c.id] = c.owner;
       return c;
     });
     const generals = [];
     const add = (name, faction, city, status) => {
-      const st = W.STATS[name];
+      const st = W.STATS[name] || (TK.QING_STATS || {})[name];
       if (!st) throw new Error(`劇本 ${d.title}：找不到人物 ${name}`);
-      if (!W.cities.some((c) => c.id === city)) throw new Error(`劇本 ${d.title}：找不到城市 ${city}`);
+      if (!spots.some((c) => c.id === city)) throw new Error(`劇本 ${d.title}：找不到城市 ${city}`);
       if (generals.some((g) => g.name === name)) throw new Error(`劇本 ${d.title}：人物重複 ${name}`);
       const loy = (d.loyalty && d.loyalty[name]) || 82;
       generals.push({ id: name, name, faction, city, lead: st[0], war: st[1], int: st[2], pol: st[3], cha: st[4],
@@ -648,14 +653,15 @@
       if (!r || r.faction !== id) throw new Error(`劇本 ${d.title}：${name} 的首領 ${ruler} 不在勢力中`);
       r.ruler = true;
       r.loyalty = 100;
-      return { id, name, ruler, color: COL[id], heirs: heirs.filter((h) => generals.some((g) => g.name === h && g.faction === id)), strategist: (d.strategists || {})[id] || null };
+      return { id, name, ruler, color: COL[id] || (TK.QING_COL || {})[id], old: !!d.old && !(TK.QING_WEST || []).includes(ruler), heirs: heirs.filter((h) => generals.some((g) => g.name === h && g.faction === id)), strategist: (d.strategists || {})[id] || null };
     });
     for (const f of factions) if (!cities.some((c) => c.owner === f.id)) throw new Error(`劇本 ${d.title}：${f.name} 沒有城`);
     return { id: d.id, tag: d.tag, title: d.title, year: d.year, month: d.month, desc: d.desc, aptitude: W.aptitude,
-      factions, cities, roads: W.roads, generals, relations: d.relations || [], events: (d.events || []).concat(LOCAL).map((e) => Object.assign({ historical: true }, e)) };
+      era: d.era || 'modern', old: !!d.old, rules: d.rules || null, opening: d.opening || null, next: d.next || null, stars: d.stars || null, epilogue: d.epilogue || null,
+      factions, cities, roads: d.roads ? W.roads.filter(([a, b]) => !(d.noRoads || []).some(([x, y]) => x === a && y === b)).concat(d.roads) : W.roads, generals, relations: d.relations || [], events: (d.events || []).concat(LOCAL).map((e) => Object.assign({ historical: true }, e)) };
   }
 
-  TK.SCENARIOS = DEFS.map(build);
-  TK.SCENARIO = TK.SCENARIOS[0];
-  TK.scenarioById = (id) => TK.SCENARIOS.find((s) => s.id === id) || TK.SCENARIOS[0];
+  TK.SCENARIOS = (TK.QING_DEFS || []).concat(DEFS).map(build);
+  TK.SCENARIO = TK.SCENARIOS.find((s) => s.id === '1911');
+  TK.scenarioById = (id) => TK.SCENARIOS.find((s) => s.id === id) || TK.SCENARIOS.find((s) => s.id === '1911');
 })(globalThis.TK = globalThis.TK || {});

@@ -22,7 +22,9 @@
       cities: sc.cities.map((c) => {
         const o = { id: c.id, x: c.x, y: c.y, owner: c.owner, troops: c.troops, gold: c.gold, food: c.food, pop: c.pop,
           farm: c.farm, commerce: c.commerce, defense: c.defense, order: c.order, train: c.train };
-        for (const k of ['arsenal', 'airfield', 'port']) if (c[k]) o[k] = true;
+        for (const k of ['arsenal', 'airfield', 'port', 'sea', 'locked']) if (c[k]) o[k] = true;
+        if (c.label) o.label = c.label;
+        if (c.tag) o.tag = c.tag; // 地圖上的短名
         return o;
       }),
       roads: sc.roads,
@@ -31,6 +33,7 @@
       relations: sc.relations || [],
       aptitude: apt,
       events: sc.events || [],
+      ...(sc.era && sc.era !== 'modern' ? { era: sc.era, old: sc.old, rules: sc.rules } : {}),
       bios,
     };
   }
@@ -96,7 +99,8 @@
         heirs: (f.heirs || []).filter((h) => generals.some((g) => g.name === h && g.faction === f.id)), strategist: f.strategist || null })),
       cities: cities.map((c) => Object.assign({ name: c.id, gold: 800, food: 8000, pop: 300000, farm: 400, commerce: 400, defense: 400, order: 60, train: 40 }, c,
         { owner: c.owner || null })),
-      roads: roads.map((r) => [r[0], r[1]]),
+      roads: roads.map((r) => (r[2] === 'sea' ? r.slice(0, 4) : [r[0], r[1]])),
+      era: d.era === 'qing' ? 'qing' : 'modern', old: !!d.old, rules: d.rules && typeof d.rules === 'object' ? d.rules : null,
       generals: generals.map((g) => {
         const fac = factions.find((f) => f.id === g.faction);
         return { id: g.name, name: g.name, faction: g.faction || null, city: g.city, lead: g.lead, war: g.war, int: g.int, pol: g.pol, cha: g.cha,

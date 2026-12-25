@@ -41,7 +41,7 @@
   }
   function canAttack(s, a, b) {
     if (!b) return true;
-    if (a === b) return false;
+    if (a === b || E().blocOf(s, a).includes(b)) return false; // 同陣營的聯軍不互打
     const st = stateOf(s, a, b);
     return st !== 'alliance' && st !== 'truce';
   }
@@ -105,6 +105,7 @@
     const target = cmd.target;
     if (!a) return { ok: false, msg: '未知的外交行動' };
     if (!target || target === fid || !s.factions[target] || !s.factions[target].alive) return { ok: false, msg: '對象不正確' };
+    if (E().rulesOf(s).fixed) return { ok: false, msg: '這場戰爭的和與戰由歷史事件決定' };
     const g = s.generals[cmd.general];
     if (!g || g.faction !== fid || g.status !== 'active') return { ok: false, msg: '使者不正確' };
     if (g.acted) return { ok: false, msg: `${g.name}本月已行動` };
@@ -168,6 +169,7 @@
 
   // 電腦勢力的外交判斷；對玩家的提案放入 s.pending
   function aiConsider(s, fid) {
+    if (E().rulesOf(s).fixed) return;
     const myP = power(s, fid);
     for (const f of Object.values(s.factions)) {
       if (!f.alive || f.id === fid) continue;

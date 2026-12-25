@@ -32,17 +32,23 @@
     return Math.max(1, t.troops * (0.6 * tl + 0.4 * tw) / 100 * (0.7 + t.train / 100 * 0.6) * (1 + t.defense / 2500));
   }
 
+  // 有「拿下關鍵城」目標的電腦勢力，只打關鍵城與指定的方向（also），不會在內陸亂跑
+  function wants(s, fid, city) {
+    const g = E().goalOf(s, fid);
+    return !g || g.type !== 'take' || g.keys.includes(city.id) || (g.also || []).includes(city.id);
+  }
+
   // 作戰計畫：選出最有希望攻下的目標，指定一座相鄰的我方城作為集結地，其他鄰近我方城把兵送過去
   function plan(s, fid) {
     const Eng = E();
     let best = null;
     for (const city of Eng.citiesOf(s, fid)) {
       if (!Eng.officers(s, city.id).length) continue;
-      const feeders = Eng.neighbors(s, city.id).map((id) => s.cities[id]).filter((c) => c.owner === fid);
+      const feeders = Eng.reach(s, city.id).map((id) => s.cities[id]).filter((c) => c.owner === fid);
       const pool = city.troops * 0.8 + feeders.reduce((a, c) => a + c.troops * 0.5, 0);
-      for (const n of Eng.neighbors(s, city.id)) {
+      for (const n of Eng.reach(s, city.id)) {
         const t = s.cities[n];
-        if (t.owner === fid || t.locked || (t.owner && TK.Diplomacy && !TK.Diplomacy.canAttack(s, fid, t.owner))) continue;
+        if (t.owner === fid || t.locked || !wants(s, fid, t) || (t.owner && TK.Diplomacy && !TK.Diplomacy.canAttack(s, fid, t.owner))) continue;
         const neutralRel = t.owner && TK.Diplomacy && TK.Diplomacy.stateOf(s, fid, t.owner) === 'neutral';
         const score = atkPow(s, city, pool) / defPow(s, t) * (t.owner ? 1 : 1.2) * (neutralRel ? 0.8 : 1)
           * (1 + (t.pop / 1e6)); // 大城優先
@@ -56,7 +62,7 @@
     const Eng = E();
     if (!p || p.score < 1.1 * (s.player ? Eng.diff(s).aiAggro : 1)) return;
     const staging = s.cities[p.staging];
-    for (const n of Eng.neighbors(s, staging.id)) {
+    for (const n of Eng.reach(s, staging.id)) {
       const c = s.cities[n];
       if (c.owner !== fid) continue;
       const movers = idle(s, c.id, fid).sort((a, b) => b.lead - a.lead);
@@ -151,6 +157,7 @@
           Eng.exec(s, fid, { type: 'search', city: city.id, general: g.id });
           continue;
         }
+        if (city.sea) { Eng.exec(s, fid, { type: 'train', city: city.id, general: g.id }); continue; } // 海上艦隊只能操練
         const opts = [
           ['order', city.order < 60 ? 3 : city.order < 90 ? 1 : 0],
           ['farm', city.farm < 999 ? 2 : 0],
@@ -172,7 +179,7 @@
     const dist = p ? distances(s, fid, p.staging) : null;
     for (const city of Eng.citiesOf(s, fid)) {
       if (threatTo(s, city) > 0 || hasNeutralNeighbor(s, city)) continue;
-      const fronts = Eng.neighbors(s, city.id).map((id) => s.cities[id]).filter((c) => c.owner === fid);
+      const fronts = Eng.reach(s, city.id).map((id) => s.cities[id]).filter((c) => c.owner === fid);
       if (!fronts.length) continue;
       let dest;
       if (dist && dist[city.id] != null) {
@@ -199,7 +206,7 @@
     const q = [from];
     while (q.length) {
       const cur = q.shift();
-      for (const n of Eng.neighbors(s, cur)) {
+      for (const n of Eng.reach(s, cur)) {
         if (d[n] != null || s.cities[n].owner !== fid) continue;
         d[n] = d[cur] + 1;
         q.push(n);
@@ -212,14 +219,14 @@
   function draftUnit(s, city, g) {
     const Eng = E();
     const enemy = Eng.emptyUnits();
-    for (const n of Eng.neighbors(s, city.id)) {
+    for (const n of Eng.reach(s, city.id)) {
       const c = s.cities[n];
       if (c.owner === city.owner) continue;
       const m = Eng.mixOf(c);
       for (const k of Eng.UNIT_KEYS) enemy[k] += m[k];
     }
     const own = Eng.fractions(Eng.mixOf(city));
-    const foes = Eng.neighbors(s, city.id).map((n) => s.cities[n]).filter((c) => c.owner !== city.owner);
+    const foes = Eng.reach(s, city.id).map((n) => s.cities[n]).filter((c) => c.owner !== city.owner);
     let best = 'inf', bestScore = -1;
     for (const k of Eng.UNIT_KEYS) {
       if (!Eng.canDraft(city, k)) continue;
@@ -238,7 +245,8 @@
   }
 
   function hasNeutralNeighbor(s, city) {
-    return E().neighbors(s, city.id).some((id) => s.cities[id].owner !== city.owner);
+    const bloc = city.owner ? E().blocOf(s, city.owner) : [];
+    return E().neighbors(s, city.id).some((id) => s.cities[id].owner !== city.owner && !s.cities[id].locked && !bloc.includes(s.cities[id].owner));
   }
 
   function tryAttack(s, fid, city, focus) {
@@ -246,7 +254,7 @@
     const avail = idle(s, city.id, fid).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
     const all = Eng.officers(s, city.id);
     if (!avail.length || city.troops < 8000) return;
-    const targets = Eng.neighbors(s, city.id).map((id) => s.cities[id]).filter((c) => c.owner !== fid && !c.locked && (!TK.Diplomacy || TK.Diplomacy.canAttack(s, fid, c.owner)));
+    const targets = Eng.reach(s, city.id).map((id) => s.cities[id]).filter((c) => c.owner !== fid && !c.locked && wants(s, fid, c) && (!TK.Diplomacy || TK.Diplomacy.canAttack(s, fid, c.owner)));
     if (!targets.length) return;
 
     const army = avail.slice(0, Math.min(3, all.length > 1 ? Math.min(avail.length, all.length - 1) : 1));
@@ -267,7 +275,8 @@
     }
     // 留守兵力也要夠應付其他鄰敵
     const remain = city.troops - troops;
-    const aggro = s.player ? Eng.diff(s).aiAggro : 1;
+    const goal = Eng.goalOf(s, fid);
+    const aggro = (s.player ? Eng.diff(s).aiAggro : 1) * (goal && goal.type === 'take' ? TK.TUNING.foreign.haste : 1); // 有期限的進攻方不能等
     if (best && bestRatio > (focus && best.id === focus ? 1.12 : 1.25) * aggro && (remain >= threatTo(s, city) * 0.5 || Eng.rand(s) < 0.08) && city.food > troops / 10 + 1000) {
       Eng.exec(s, fid, { type: 'attack', city: city.id, general: army[0].id, generals: army.map((g) => g.id), target: best.id, troops });
     }

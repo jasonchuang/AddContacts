@@ -2,7 +2,7 @@
 'use strict';
 const assert = require('assert');
 const path = require('path');
-for (const f of ['tuning.js', 'data.js', 'scenarios.js', 'engine.js', 'ai.js', 'diplomacy.js', 'events.js', 'bios.js', 'mod.js']) require(path.join(__dirname, '..', 'js', f));
+for (const f of ['tuning.js', 'data.js', 'qing.js', 'scenarios.js', 'engine.js', 'ai.js', 'diplomacy.js', 'events.js', 'bios.js', 'mod.js']) require(path.join(__dirname, '..', 'js', f));
 const { Engine: E } = globalThis.TK;
 
 let passed = 0;
@@ -39,8 +39,8 @@ test('被俘的君主：不能登用；斬首後由繼承人接任，釋放則�
   assert.strictEqual(E.capturedRulers(s2, a).length, 0, '月底一定會被處置');
 });
 
-test('劇本：七個劇本都能開局，每個勢力有首領與城，AI 跑五年不出錯', () => {
-  assert.deepStrictEqual(TK.SCENARIOS.map((x) => x.id), ['1911', '1915', '1917', '1920', '1924', '1926', '1928']);
+test('劇本：十一個劇本都能開局，每個勢力有首領與城，AI 跑五年不出錯', () => {
+  assert.deepStrictEqual(TK.SCENARIOS.map((x) => x.id), ['1853', '1856', '1894', '1900', '1911', '1915', '1917', '1920', '1924', '1926', '1928']);
   for (const sc of TK.SCENARIOS) {
     TK.SCENARIO = sc;
     const s = E.newGame(null, 7);
@@ -224,9 +224,186 @@ test('東北易幟：電腦控制奉系時易幟歸順；玩家扮演奉系可�
   assert(p.factions.feng.alive);
 });
 
+// ---------- 清末劇本 ----------
+const run = (id, fid, seed, months, bot) => { // 讓電腦照策略代打 months 個月，回傳局面
+  TK.SCENARIO = TK.scenarioById(id);
+  const s = E.newGame(fid, seed);
+  EV.run(s);
+  for (let i = 0; i < months && !s.over; i++) {
+    for (const x of (s.choices || []).slice()) EV.choose(s, x, EV.findEvent(s, x).aiChoice || 0);
+    if (bot !== false) TK.AI.run(s, fid);
+    E.endTurn(s);
+  }
+  return s;
+};
+
+test('清末兵種：步騎砲水，相剋為步剋騎、騎剋砲、砲剋步；沒有空軍；民國劇本不受影響', () => {
+  TK.SCENARIO = TK.scenarioById('1853');
+  assert.deepStrictEqual(E.unitKeys(), ['inf', 'tank', 'art', 'navy']);
+  assert.strictEqual(E.UNITS.tank.name, '騎兵');
+  assert.strictEqual(E.UNITS.navy.name, '水師');
+  const C = TK.TUNING.units.counter;
+  assert.strictEqual(E.matchup('inf', 'tank'), C);
+  assert.strictEqual(E.matchup('tank', 'art'), C);
+  assert.strictEqual(E.matchup('art', 'inf'), C);
+  const s = E.newGame('qing', 3);
+  const bj = s.cities['北京']; bj.gold = 9000;
+  assert(E.maxDraft(s, bj, s.generals['僧格林沁'], 'tank') > 0, '騎兵不需要兵工廠');
+  assert.strictEqual(E.maxDraft(s, bj, s.generals['僧格林沁'], 'air'), 0);
+  for (const c of Object.values(s.cities)) assert.strictEqual(c.mix.air, 0, c.id);
+  TK.SCENARIO = TK.scenarioById('1917');
+  assert.strictEqual(E.UNITS.tank.name, '坦克');
+  assert.strictEqual(E.unitKeys().length, 5);
+  assert.strictEqual(E.matchup('inf', 'art'), C);
+});
+
+test('清末才有的城只在清末劇本出現', () => {
+  for (const sc of TK.SCENARIOS) {
+    const ids = sc.cities.map((c) => c.id);
+    for (const c of ['大沽', '旅順', '威海衛', '平壤', '安慶', '亳州', '日本艦隊']) if (sc.era !== 'qing') assert(!ids.includes(c), `${sc.id} ${c}`);
+  }
+  assert(TK.scenarioById('1894').cities.some((c) => c.id === '平壤'));
+});
+
+test('太平天國：天京事變由玩家抉擇，忍讓東王可保住兵力；曾國藩練成湘軍', () => {
+  TK.SCENARIO = TK.scenarioById('1853');
+  const s = E.newGame('taiping', 5);
+  const at = (y, m) => { s.year = y; s.month = m; return EV.run(s); };
+  const before = s.cities['長沙'].troops;
+  at(1853, 9);
+  assert(s.cities['長沙'].troops > before + 10000);
+  assert.strictEqual(s.generals['彭玉麟'].faction, 'qing');
+  at(1856, 9);
+  assert(s.choices.includes('tp_infight'));
+  EV.choose(s, 'tp_infight', 1);
+  assert.strictEqual(s.generals['楊秀清'].status, 'active');
+  at(1857, 6);
+  assert(s.events_done.tp_shi_leaves === undefined, '沒有內訌，石達開就不會出走');
+  const q = E.newGame('qing', 5);
+  q.year = 1856; q.month = 9; EV.run(q);
+  assert.strictEqual(q.generals['楊秀清'].status, 'dead');
+  q.year = 1861; q.month = 11; EV.run(q);
+  assert.strictEqual(q.factions.qing.ruler, '慈禧太后');
+});
+
+test('聯軍：可借道盟友的城進攻，不能互打；海上艦隊不能被攻打、不能發展', () => {
+  TK.SCENARIO = TK.scenarioById('1900');
+  const s = E.newGame('it', 5);
+  s.year = 1900; s.month = 6; EV.run(s);
+  assert.strictEqual(D.stateOf(s, 'it', 'qing'), 'war');
+  assert(E.reach(s, '義國艦隊').includes('大沽'));
+  assert(!E.reach(s, '義國艦隊').includes('天津'));
+  s.cities['大沽'].owner = 'jp';
+  assert(E.reach(s, '義國艦隊').includes('天津'), '日軍拿下大沽後，義軍可以借道');
+  assert(!D.canAttack(s, 'it', 'jp'));
+  const r = E.exec(s, 'it', { type: 'farm', city: '義國艦隊', general: '加里奧尼' });
+  assert(!r.ok && /基地/.test(r.msg), JSON.stringify(r));
+  assert.strictEqual(E.maxDraft(s, s.cities['義國艦隊'], s.generals['加里奧尼'], 'inf'), 0);
+  assert(!D.exec(s, 'it', { type: 'diplo', act: 'truce', target: 'qing', general: '加里奧尼' }).ok, '和戰由事件決定');
+});
+
+test('期限與評等：聯軍拿下北京就勝利並評等，清廷丟了北京就失敗，守到期限評甲等', () => {
+  TK.SCENARIO = TK.scenarioById('1900');
+  const win = E.newGame('jp', 5);
+  for (const [c, f] of [['大沽', 'gb'], ['天津', 'ru'], ['北京', 'jp']]) win.cities[c].owner = f;
+  E.judge(win);
+  assert.strictEqual(win.over.result + win.over.rank, 'win甲等');
+  const part = E.newGame('it', 5);
+  for (const [c, f] of [['大沽', 'gb'], ['天津', 'it'], ['北京', 'jp']]) part.cities[c].owner = f;
+  E.judge(part);
+  assert.strictEqual(part.over.rank, '乙等');
+  const lose = E.newGame('qing', 5);
+  lose.cities['北京'].owner = 'jp';
+  E.judge(lose);
+  assert.strictEqual(lose.over.result + lose.over.rank, 'lose丁等');
+  const hold = E.newGame('qing', 5);
+  E.judge(hold); assert(!hold.over);
+  hold.year = 1901; hold.month = 10;
+  E.judge(hold);
+  assert.strictEqual(hold.over.result + hold.over.rank, 'win甲等');
+  const mid = E.newGame('qing', 5);
+  mid.cities['大沽'].owner = 'jp';
+  E.judge(mid, true); // 提前議和
+  assert.strictEqual(mid.over.result + mid.over.rank, 'end乙等');
+});
+
+test('東南督撫：互保後不參戰，五城民心決定評等；北京陷落後聯軍依約撤出', () => {
+  TK.SCENARIO = TK.scenarioById('1900');
+  const s = E.newGame('dongnan', 5);
+  s.year = 1900; s.month = 6; EV.run(s);
+  assert(s.choices.includes('gz_mutual'));
+  EV.choose(s, 'gz_mutual', 0);
+  assert.strictEqual(D.stateOf(s, 'dongnan', 'jp'), 'truce');
+  for (const c of ['大沽', '天津', '北京']) s.cities[c].owner = 'jp';
+  s.month = 9; EV.run(s);
+  assert.strictEqual(s.cities['北京'].owner, 'qing');
+  assert.strictEqual(D.stateOf(s, 'jp', 'qing'), 'truce');
+  for (const c of ['南京', '武漢', '上海', '廣州', '濟南']) s.cities[c].order = 90;
+  s.year = 1901; s.month = 10; E.judge(s);
+  assert.strictEqual(s.over.rank, '甲等');
+});
+
+test('英法聯軍：1858 年北上航線開通；天津條約後退出大沽並停戰；大沽之戰後戰爭重啟', () => {
+  TK.SCENARIO = TK.scenarioById('1856');
+  const s = E.newGame('taiping', 5);
+  const at = (y, m) => { s.year = y; s.month = m; return EV.run(s); };
+  assert(!E.neighbors(s, '香港').includes('大沽'));
+  at(1857, 10);
+  assert.strictEqual(s.factions.gb.ruler, '額爾金');
+  assert.strictEqual(D.stateOf(s, 'qing', 'fr'), 'war');
+  at(1858, 4);
+  assert(E.neighbors(s, '香港').includes('大沽'));
+  s.cities['大沽'].owner = 'gb';
+  const hk = s.cities['香港'].troops;
+  at(1858, 6);
+  assert.strictEqual(s.cities['大沽'].owner, 'qing');
+  assert(s.cities['香港'].troops > hk);
+  assert.strictEqual(D.stateOf(s, 'qing', 'gb'), 'truce');
+  at(1859, 6);
+  assert.strictEqual(D.stateOf(s, 'qing', 'gb'), 'war');
+});
+
+test('甲午戰爭：黃海海戰後日軍才能登陸旅順、威海衛；避戰保船則水師無損', () => {
+  TK.SCENARIO = TK.scenarioById('1894');
+  const s = E.newGame('qing', 5);
+  const at = (y, m) => { s.year = y; s.month = m; return EV.run(s); };
+  assert(!E.neighbors(s, '日本艦隊').includes('旅順'));
+  assert(s.cities['南京'].locked && E.ownerName(s, s.cities['南京']) === '各省觀望');
+  at(1894, 8); EV.choose(s, 'jw_policy', 0);
+  at(1894, 9);
+  const navy = s.cities['威海衛'].mix.navy;
+  EV.choose(s, 'jw_yellow', 1);
+  assert.strictEqual(s.cities['威海衛'].mix.navy, navy);
+  assert.strictEqual(s.generals['鄧世昌'].status, 'active');
+  assert(E.neighbors(s, '日本艦隊').includes('旅順'));
+});
+
+test('清末四個劇本：每個勢力由電腦代打到結束，不出錯且期限劇本一定有結果', () => {
+  for (const id of ['1856', '1894', '1900']) {
+    for (const f of TK.scenarioById(id).factions) {
+      const s = run(id, f.id, 11, 60);
+      assert(s.over && s.over.rank, `${id} ${f.name} 沒有結果：${s.year}/${s.month}`);
+      for (const c of Object.values(s.cities)) assert(Number.isFinite(c.troops) && c.troops >= 0, `${id} ${c.name}`);
+    }
+  }
+  const s = run('1853', 'nian', 11, 48);
+  for (const c of Object.values(s.cities)) assert(Number.isFinite(c.gold) && c.troops >= 0);
+});
+
+test('清末劇本匯出再匯入，規則與航線都保留', () => {
+  const M = TK.Mod;
+  const d = JSON.parse(JSON.stringify(M.exportScenario(TK.scenarioById('1894'))));
+  d.id = 'qingtest';
+  const sc = M.register(M.importScenario(d));
+  assert.strictEqual(sc.era, 'qing');
+  assert(sc.rules.goals.jp && sc.roads.some((r) => r[2] === 'sea'));
+  M.remove(sc.id);
+});
+
 test('列傳：每一篇都對應到劇本中的武將，且欄位完整', () => {
   const names = new Set();
   for (const sc of TK.SCENARIOS) for (const g of sc.generals || []) names.add(g.name);
+  for (const n of Object.keys(TK.QING_STATS)) names.add(n); // 清末人物有些由事件登場
   for (const [n, b] of Object.entries(TK.BIOS)) {
     assert(names.has(n), `列傳 ${n} 不在任何劇本`);
     assert(b.bio && b.bio.length > 20 && b.life !== undefined && b.home, `列傳 ${n} 欄位不完整`);

@@ -429,7 +429,12 @@
   function art(g, mode) {
     const files = TK.PORTRAIT_FILES || {};
     const pick = (name) => (mode === 'head' && files[name + '_head']) || files[name] || null;
-    return pick(g.name) || pick('_通用' + genericKind(g));
+    if (files[g.name]) return pick(g.name);
+    // 清末劇本：清朝與太平天國人物用古裝插畫，外國人一律用近代軍裝；女性先用名牌
+    if ((TK.QING_FOREIGN || []).includes(g.name)) return pick(g.ruler || genericKind(g) === '文官' ? '_通用君主' : '_通用武將');
+    if (['慈禧太后', '傅善祥'].includes(g.name)) return pick('_通用清末女性');
+    if ((TK.QING_STATS || {})[g.name]) return pick('_通用清末' + (['咸豐帝', '光緒帝', '洪秀全'].includes(g.name) ? '君主' : genericKind(Object.assign({}, g, { ruler: false }))));
+    return pick('_通用' + genericKind(g));
   }
 
   TK.Portrait = { svg, svgInk, svgChibi, setStyle, getStyle, traits, classLabel, genericKind, art, mute, WEAPON_NAME };

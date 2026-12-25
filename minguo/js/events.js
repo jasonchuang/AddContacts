@@ -62,6 +62,12 @@
     for (const n of cond.general_dead || []) if (!s.generals[n] || s.generals[n].status !== 'dead') return false;
     // 某個抉擇事件選了指定的選項
     for (const [id, idx] of Object.entries(cond.chose || {})) if ((s.event_choice || {})[id] !== idx) return false;
+    // 清末劇本：玩家的國家、城在某些勢力手上、玩家的關鍵城已失守幾座
+    if (cond.player && s.player !== cond.player) return false;
+    if (cond.not_player && s.player === cond.not_player) return false;
+    for (const [c, fs] of Object.entries(cond.held_by || {})) if (!fs.includes(s.cities[c].owner)) return false;
+    if (cond.lost_keys) { const st = E().goalStatus(s); if (!st || st.total - st.held.length < cond.lost_keys) return false; }
+    if (cond.state && D().stateOf(s, cond.state[0], cond.state[1]) !== cond.state[2]) return false;
     if (cond.chance && E().rand(s) >= cond.chance) return false;
     return true;
   }
@@ -105,9 +111,11 @@
       case 'city_add': s.cities[e.city][e.field] = Math.max(0, s.cities[e.city][e.field] + e.amount); break;
       case 'troops': {
         const c = s.cities[e.city];
+        if (e.owner && c.owner !== e.owner) break; // 指定勢力時，城已易手就不增減
         const m = E().mixOf(c);
-        m[e.unit] += e.amount;
-        c.troops += e.amount;
+        const n = Math.max(-m[e.unit], e.amount);
+        m[e.unit] += n;
+        c.troops += n;
         break;
       }
       case 'give_city': {
@@ -137,6 +145,7 @@
       }
       case 'troops_scale': {
         const c = s.cities[e.city];
+        if (e.owner && c.owner !== e.owner) break;
         c.troops = Math.round(c.troops * e.mult);
         E().mixOf(c);
         break;
@@ -176,6 +185,46 @@
         }
         break;
       }
+      // ---------- 清末劇本 ----------
+      // 開通航線（新陣列，讓鄰接快取重算）
+      case 'road': if (!s.roads.some((r) => r[0] === e.road[0] && r[1] === e.road[1])) s.roads = s.roads.concat([e.road]); break;
+      // 依約撤軍：這些城還給 to，原佔領軍連人帶兵回到自己的基地
+      case 'withdraw':
+        if (!alive(s, e.to)) break;
+        for (const id of e.cities) {
+          const c = s.cities[id], base = s.cities[(e.base || {})[c.owner]];
+          if (!base) continue;
+          const from = E().mixOf(c), into = E().mixOf(base);
+          for (const k of E().UNIT_KEYS) into[k] += from[k];
+          base.troops += c.troops;
+          base.food += c.food;
+          for (const g of Object.values(s.generals)) if (g.city === id && g.faction === c.owner && g.status === 'active') g.city = base.id;
+          Object.assign(c, { owner: e.to, troops: e.garrison, food: Math.max(6000, e.garrison), mix: null, governor: null });
+          E().mixOf(c);
+        }
+        break;
+      // 本國援軍：兵力依援軍比例加到基地；基地已失就作罷
+      case 'land': {
+        const c = s.cities[e.city];
+        if (c.owner !== e.faction) break;
+        E().mixOf(c);
+        const add = E().scaleMix(TK.TUNING.foreign.landMix, e.amount);
+        for (const k of E().UNIT_KEYS) c.mix[k] += add[k];
+        c.troops += e.amount;
+        c.food += Math.round(e.amount * 0.6);
+        break;
+      }
+      // 還沒登場的人物：事件發生時加入指定勢力（人物能力在 js/qing.js）
+      case 'appear': {
+        if (!alive(s, e.faction)) break;
+        const g = s.generals[e.general] || (s.generals[e.general] = E().makeGeneral(e.general));
+        if (g.status === 'dead' || g.ruler) break;
+        const dest = s.cities[e.city] && s.cities[e.city].owner === e.faction ? e.city : capital(s, e.faction);
+        if (dest) Object.assign(g, { faction: e.faction, status: 'active', hidden: false, loyalty: 90, city: dest });
+        break;
+      }
+      case 'settle': E().judge(s, true); break;
+      case 'finish': E().finish(s, (e.win || []).includes(s.player) ? 'win' : 'end', (e.rank || {})[s.player] || '丙等', e.text); break;
       default: break;
     }
   }

@@ -42,6 +42,18 @@ const DOCS = [
     [['infSturdy', 'airSturdy'], '步兵、空軍比例減少的損失'],
     [['tankIntoArt'], '坦克衝上砲兵陣地（守方砲兵 ≥ 35%）時我方損失倍率'],
     [['artWall'], '攻方砲兵比例 ×此值，每回合額外削減城防'],
+    [['cavPower', 'cavCost'], '清末劇本：騎兵每兵戰力倍率、每 1000 騎兵所需金（取代坦克）'],
+    [['cavBlock'], '清末劇本：守方步兵達此比例，騎兵衝鋒會撞上排槍（我方損失用 tankIntoArt）'],
+  ] },
+  { key: 'foreign', title: '清末：外國軍隊與期限劇本', rows: [
+    [['fleetMix.inf', 'fleetMix.tank', 'fleetMix.art', 'fleetMix.air', 'fleetMix.navy'], '海上艦隊開局的兵種比例（步、騎、砲、空、水師）'],
+    [['landMix.inf', 'landMix.tank', 'landMix.art', 'landMix.air', 'landMix.navy'], '每月援軍的兵種比例'],
+    [['fleetCap'], '基地兵力達此數，本國就不再增援'],
+    [['train'], '援軍的訓練度'],
+    [['qingIncome'], '甲午、庚子劇本：清廷國庫空虛，收入倍率'],
+    [['haste'], '有期限的電腦進攻方，出兵門檻乘此值（越小越敢打）'],
+    [['rankB', 'rankC'], '到期時守住（拿下）的關鍵城達此比例：乙等、丙等，再低是丁等；全部守住是甲等'],
+    [['guardOrder.0', 'guardOrder.1'], '東南督撫：到期時關鍵城平均民心達此值：甲等、乙等'],
   ] },
   { key: 'duel', title: '單挑', rows: [
     [['autoChance'], '電腦戰鬥中，雙方猛將（武力 ≥ 70 與 ≥ 50）自動單挑的機率'],

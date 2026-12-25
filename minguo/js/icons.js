@@ -124,7 +124,8 @@
   }
 
   function unit(type, color, opts) {
-    if (type === 'tank' || type === 'cav') return tank(color, opts);
+    if (type === 'cav' || (type === 'tank' && TK.SCENARIO && TK.SCENARIO.era === 'qing')) return cavalry(color, opts); // 清末劇本的 tank 欄是騎兵
+    if (type === 'tank') return tank(color, opts);
     if (type === 'art' || type === 'xbow') return xbowman(color, opts);
     if (type === 'air') return plane(color, opts);
     if (type === 'navy') return ship(color, opts);
@@ -142,6 +143,7 @@
 
   // 資源與指令圖示（每個都有自己的配色）
   const ICONS = {
+    goal: `<svg viewBox="0 0 24 24"><circle cx="11" cy="13" r="9" fill="#f6eedb" stroke="#8a2a1f" stroke-width="1.6"/><circle cx="11" cy="13" r="5.4" fill="#c0392b"/><circle cx="11" cy="13" r="2" fill="#f6eedb"/><path d="M11 13 L20 4 M20 4 L17 3.6 M20 4 L20.4 7" fill="none" stroke="#4a3018" stroke-width="1.8" stroke-linecap="round"/></svg>`,
     gold: `<svg viewBox="0 0 24 24"><ellipse cx="12" cy="17" rx="9" ry="4" fill="#b8860b"/><ellipse cx="12" cy="15" rx="9" ry="4" fill="#f2c94c" stroke="#b8860b"/><ellipse cx="12" cy="10" rx="7" ry="3.2" fill="#f7d76b" stroke="#b8860b"/><rect x="10" y="8.6" width="4" height="2.8" fill="#b8860b"/></svg>`,
     food: `<svg viewBox="0 0 24 24"><path d="M5 9 Q12 5 19 9 L20 20 Q12 23 4 20 Z" fill="#c9a26b" stroke="#7a5a2c"/><path d="M6 9 Q12 12 18 9" fill="none" stroke="#7a5a2c"/><path d="M12 9 Q10 3 12 1 Q14 3 12 9" fill="#e9c46a"/><path d="M12 9 Q7 5 6 2 Q10 3 12 9" fill="#f4d58d"/><path d="M12 9 Q17 5 18 2 Q14 3 12 9" fill="#f4d58d"/><text x="12" y="19" font-size="7" text-anchor="middle" fill="#5a3d16" font-weight="700">米</text></svg>`,
     troops: `<svg viewBox="0 0 24 24"><line x1="17" y1="1" x2="17" y2="23" stroke="#7a4a22" stroke-width="1.6"/><path d="M17 0 L19 4 L15 4 Z" fill="#dfe6ea"/><circle cx="10" cy="7" r="3.2" fill="#f1c99a"/><path d="M6.6 6.6 Q10 1 13.4 6.6 Z" fill="#c0392b"/><path d="M6 11 Q10 9.5 14 11 L14.5 20 L5.5 20 Z" fill="#c0392b"/><ellipse cx="5.5" cy="15" rx="3.2" ry="4.5" fill="#7b241c" stroke="#f2c94c"/></svg>`,

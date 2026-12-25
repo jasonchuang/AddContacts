@@ -213,6 +213,16 @@ table.grid tr.sel td.hl { color: var(--hi); }
 .fc-main { flex: 1; min-width: 0; font-size: 16px; line-height: 25px; }
 .fc-name { font-family: Kai, Body; font-size: 28px; line-height: 36px; display: flex; align-items: center; gap: 8px; }
 .fc-name .seal { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 5px; color: #fff; font-size: 18px; }
+.fc-goal { font-size: 13px; line-height: 1.5; margin: 2px 0; }
+.menu-text { max-width: 480px; margin: 4px 6px 12px; line-height: 1.7; }
+.goal-win { width: 560px; max-width: calc(100% - 24px); }
+.goal-win p { margin: 4px 6px 12px; line-height: 1.7; }
+.goal-keys { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 6px 12px; }
+.goal-key { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid #b7a78a; border-radius: 6px; opacity: .8; }
+.goal-key i { width: 12px; height: 12px; border-radius: 3px; }
+.goal-key.ok { border-color: #2e8b57; background: rgba(46,139,87,.12); opacity: 1; }
+.goal-left { margin: 0 6px 12px; font-weight: bold; }
+.battlefield .u.u-horse { align-self: flex-end; }
 .fc-diff { color: var(--red); } .fc-diff span { letter-spacing: 1px; }
 .fc-army { display: flex; align-self: flex-start; margin-top: 6px; }
 .fc-army svg { width: 18px; height: 26px; margin-left: -4px; }
@@ -826,6 +836,7 @@ body.mobile .battle .duel .dbody.gun { width: 42vw; height: 40vw; }
 body.mobile .battle .duel .dbody.gun .u.pose { --h: 36vw; }
 
 /* 地圖縮放按鈕 */
+body.era-qing #map-win .zoom-ctl { right: auto; left: 10px; bottom: 56px; }
 #map-win .zoom-ctl { position: absolute; right: 10px; bottom: 12px; z-index: 3; display: flex; flex-direction: column; gap: 6px; }
 #map-win .zbtn { width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: rgba(248, 241, 223, .92); color: var(--ink); font-size: 20px; line-height: 32px; cursor: pointer; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
 #map-win .zbtn:hover { background: #fff; }

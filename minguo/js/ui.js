@@ -7,8 +7,18 @@
   const $ = (id) => document.getElementById(id);
   const MONTHS = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
   const SEASON = (m) => ['春', '夏', '秋', '冬'][Math.floor((m - 1) / 3)];
-  const UK = ['inf', 'tank', 'art', 'air', 'navy'];
-  const UK_SHORT = ['步', '坦', '砲', '空', '海'];
+  // 畫面上的兵種欄：清末劇本是步騎砲水，民國是步坦砲空海（進劇本時由 syncEra 更新）
+  let UK = ['inf', 'tank', 'art', 'air', 'navy'];
+  let UK_SHORT = ['步', '坦', '砲', '空', '海'];
+  function syncEra() { UK = E.unitKeys(); UK_SHORT = UK.map((k) => E.UNITS[k].short); document.body.classList.toggle('era-qing', E.era() === 'qing'); }
+  const isQing = () => E.era() === 'qing';
+  // 戰場上的士兵圖：清末的騎兵騎馬；1890 年以前的中國軍隊用冷兵器的步兵
+  function unitArt(k, fid) {
+    if (!isQing()) return k;
+    if (k === 'tank') return 'horse';
+    const f = fid && S.factions[fid];
+    return k === 'inf' && TK.SCENARIO.year < 1890 && (!f || f.old) ? 'spear' : k;
+  }
 
   let S = null;
   let selected = null;
@@ -188,11 +198,11 @@
 
   // 選單圖示：依項目名稱自動配上彩色圖示（也可在項目上指定 icon / unit）
   const MENU_ICON = {
-    內政: 'domestic', 軍事: 'military', 人事: 'personnel', 外交: 'diplo', 情報: 'info', 系統: 'system', 結束本月: 'endturn',
+    內政: 'domestic', 軍事: 'military', 人事: 'personnel', 外交: 'diplo', 情報: 'info', 目標: 'goal', 系統: 'system', 結束本月: 'endturn',
     開墾: 'farm', 商業: 'commerce', 巡察: 'order', 築城: 'defense', 訓練: 'train',
     徵兵: 'draft', 出征: 'attack', 移動: 'move', 搜索: 'search', 交易: 'commerce', 送禮: 'reward', 登用: 'recruit', 賞賜: 'reward', 俘虜: 'prisoner', 任命: 'appoint', 軍師: 'info', 太守: 'city',
   };
-  const UNIT_BY_NAME = { 步兵: 'inf', 坦克: 'tank', 砲兵: 'art', 空軍: 'air', 海軍: 'navy' };
+  const UNIT_BY_NAME = { 步兵: 'inf', 坦克: 'tank', 砲兵: 'art', 空軍: 'air', 海軍: 'navy', 騎兵: 'tank', 水師: 'navy' };
   function svgNode(str) {
     const t = document.createElement('template');
     t.innerHTML = str.trim();
@@ -239,7 +249,7 @@
 
   function menuWin(title, items, onCancel, opts) {
     opts = opts || {};
-    const el = h('div', { class: 'win pop' + (opts.cls ? ' ' + opts.cls : '') }, title ? h('h3', {}, title) : null);
+    const el = h('div', { class: 'win pop' + (opts.cls ? ' ' + opts.cls : '') }, title ? h('h3', {}, title) : null, opts.text ? h('p', { class: 'menu-text' }, opts.text) : null);
     const win = { el };
     const m = makeMenu(items, (it) => it.act(), opts);
     el.append(m.ul);
@@ -455,7 +465,7 @@
     if (currentMsg) { currentMsg.wait = false; if (typing) currentMsg.skip(); }
     if (waitResolve) waitResolve();
     S = null;
-    TK.SCENARIO = TK.SCENARIOS ? TK.SCENARIOS[0] : TK.SCENARIO;
+    TK.SCENARIO = TK.scenarioById('1911');
     if (TK.Music) { TK.Music.play('title'); TK.Music.prefetch(['domestic', 'battle']); }
     $('game').classList.add('hidden');
     $('title').classList.remove('hidden');
@@ -581,7 +591,7 @@
   // 選擇劇本
   function chooseScenario() {
     const list = TK.SCENARIOS || [TK.SCENARIO];
-    cardsWin('選擇劇本', '從辛亥革命到東北易幟，選一個時代登場（自訂劇本排在最後）', list.map((sc) => ({
+    cardsWin('選擇劇本', '從太平天國到東北易幟，選一個時代登場（自訂劇本排在最後）', list.map((sc) => ({
       el: h('div', { class: 'scard' },
         h('div', { class: 'sc-year' }, h('b', {}, String(sc.year)), '年'),
         h('div', { class: 'sc-name' }, sc.title),
@@ -592,14 +602,16 @@
     })));
   }
 
+  const goalText = (sc, fid) => (((sc.rules || {}).goals || {})[fid] || {}).text || '';
   // 選擇君主：勢力卡片
   function chooseFaction() {
     const sc = TK.SCENARIO;
+    syncEra();
     const cards = sc.factions.map((f) => {
       const cities = sc.cities.filter((c) => c.owner === f.id);
       const gens = sc.generals.filter((g) => g.faction === f.id).length;
       const troops = cities.reduce((a, c) => a + c.troops, 0);
-      const diff = troops >= 60000 ? 1 : troops >= 40000 ? 2 : troops >= 30000 ? 3 : troops >= 15000 ? 4 : 5;
+      const diff = (sc.stars || {})[f.id] ? sc.stars[f.id] : troops >= 60000 ? 1 : troops >= 40000 ? 2 : troops >= 30000 ? 3 : troops >= 15000 ? 4 : 5;
       const ruler = Object.assign({ id: f.ruler }, sc.generals.find((g) => g.id === f.ruler));
       const army = Math.max(1, Math.min(4, Math.round(troops / 15000)));
       return {
@@ -609,6 +621,7 @@
             h('div', { class: 'fc-name' }, f.name, h('span', { class: 'seal', style: `background:${f.color}` }, sealChar(f.ruler))),
             h('div', { class: 'dim' }, `君主 ${f.ruler}｜${cities.slice(0, 8).map((c) => c.name).join('、') || '—'}${cities.length > 8 ? ` 等 ${cities.length} 城` : ''}`),
             h('div', { class: 'dim' }, `武將 ${gens} 名｜兵 ${fmtW(troops)}`),
+            goalText(sc, f.id) ? h('div', { class: 'fc-goal' }, `目標：${goalText(sc, f.id)}`) : null,
             h('div', { class: 'fc-diff' }, '難度 ', h('span', {}, '★'.repeat(diff) + '☆'.repeat(5 - diff)))),
           h('div', { class: 'fc-army' }, Array.from({ length: army }, () => svgNode(TK.Icons.unit('inf', f.color))))),
         act: () => setupGame(f, ruler),
@@ -696,14 +709,14 @@
 
   function newGame(fid, mode, difficulty) {
     S = E.newGame(fid, undefined, mode, difficulty);
-    E.addLog(S, `你成為了${S.factions[fid].name}的君主。目標：統一天下！`, 'major', [fid]);
+    E.addLog(S, `你成為了${S.factions[fid].name}的君主。目標：${goalText(TK.SCENARIO, fid) || '統一天下！'}`, 'major', [fid]);
     enterGame();
     const ruler = S.generals[S.factions[fid].ruler];
     busy = true;
     renderCmd(); // 開場對話與事件播放時，指令先鎖住
     const opening = TK.Events ? TK.Events.run(S) : [];
     banner().then(async () => {
-      say(ruler, '天下大亂，正是英雄用武之時。諸位，隨我平定四方！', { wait: true });
+      say(ruler, TK.SCENARIO.opening || '天下大亂，正是英雄用武之時。諸位，隨我平定四方！', { wait: true });
       const adv = advisor();
       // 開場對話不擋住操作（不必先點掉訊息才能下指令）
       if (adv && adv !== ruler) say(adv, '大帥，請在地圖上點選城市，再按右下的指令按鈕；武將卡片可以點開看詳細資料。', { wait: true });
@@ -716,6 +729,7 @@
 
   function enterGame() {
     closeAll();
+    syncEra();
     if (TK.Music) TK.Music.play('domestic');
     $('title').classList.add('hidden');
     $('game').classList.remove('hidden');
@@ -768,7 +782,7 @@
       h('div', { class: 'chips' },
         h('span', { class: 'chip-s' }, E.DIFFICULTY[S.difficulty || 'normal'].label),
         h('span', { class: 'chip-s', title: '軍師：在「任命」指定' }, `軍師 ${strat ? strat.name : '空缺'}`),
-        hov ? h('span', { class: 'chip-s hov' }, `${hov.name}・${E.factionName(S, hov.owner)}・兵${fmtW(hov.troops)}`) : null),
+        hov ? h('span', { class: 'chip-s hov' }, `${hov.name}・${E.ownerName(S, hov)}・兵${fmtW(hov.troops)}`) : null),
       h('div', { class: 'grow' }),
       btn('存檔', '存檔', () => slotMenu(true)),
       btn('讀檔', '讀檔', () => slotMenu(false), 'snd'),
@@ -780,7 +794,7 @@
   function attackTargets() {
     const c = S.cities[selected];
     if (!c || c.owner !== S.player) return [];
-    return E.neighbors(S, c.id).filter((id) => S.cities[id].owner !== S.player);
+    return E.reach(S, c.id).filter((id) => TK.Diplomacy ? S.cities[id].owner !== S.player && !E.blocOf(S, S.player).includes(S.cities[id].owner) : S.cities[id].owner !== S.player);
   }
 
   function renderMap() {
@@ -818,7 +832,7 @@
     const res = (icon, label, v) => h('div', { class: 'cres' }, svgNode(TK.Icons.icon(icon)), h('span', { class: 'dim' }, label), h('b', {}, v));
     box.replaceChildren(
       h('div', { class: 'city-head' }, h('span', { class: 'name' }, c.name),
-        h('span', { class: 'owner', style: `background:${color(c.owner)}` }, E.factionName(S, c.owner)),
+        h('span', { class: 'owner', style: `background:${color(c.owner)}` }, E.ownerName(S, c)),
         c.owner ? h('span', { class: 'gov dim' }, `太守 ${gov ? gov.name : '空缺'}`) : null),
       h('div', { class: 'cres-row' },
         res('gold', '金', mine ? h('span', {}, fmt(c.gold), netGold(c)) : fmt(c.gold)), res('food', '糧', fmtW(c.food)),
@@ -854,25 +868,26 @@
     if (mine) {
       const idle = E.officers(S, c.id).some((g) => !g.acted);
       const why = '本城的武將本月都已行動了。';
-      const adj = E.neighbors(S, c.id);
+      const adj = E.reach(S, c.id);
       const cand = E.generalsIn(S, c.id, (g) => (g.status === 'free' && !g.hidden) || (g.status === 'prisoner' && !g.ruler));
       const pris = E.generalsIn(S, c.id, (g) => g.status === 'prisoner');
       const hasNonRuler = E.officers(S, c.id).some((g) => !g.ruler);
-      for (const type of ['farm', 'commerce', 'order', 'defense', 'train']) {
+      for (const type of c.sea ? ['train'] : ['farm', 'commerce', 'order', 'defense', 'train']) {
         const d = E.DEV[type];
         items.push({ label: d.label, hint: d.cost ? `金${d.cost}` : '', off: busy || !idle || c.gold < d.cost, why: !idle ? why : '金不足。', act: () => devAct(c, type) });
       }
-      items.push({ label: '徵兵', off: busy || !idle, why, act: () => draftFlow(c) });
-      items.push({ label: '出征', off: busy || !idle || !adj.some((id) => S.cities[id].owner !== S.player && !S.cities[id].locked), why: !idle ? why : '附近沒有可進攻的城。', act: () => attackFlow(c) });
+      if (!c.sea) items.push({ label: '徵兵', off: busy || !idle, why, act: () => draftFlow(c) });
+      items.push({ label: '出征', off: busy || !idle || !adj.some((id) => S.cities[id].owner !== S.player && !S.cities[id].locked && !E.blocOf(S, S.player).includes(S.cities[id].owner)), why: !idle ? why : '附近沒有可進攻的城。', act: () => attackFlow(c) });
       items.push({ label: '移動', off: busy || !idle || !adj.some((id) => S.cities[id].owner === S.player), why: !idle ? why : '沒有相鄰的我方城市。', act: () => moveFlow(c) });
-      items.push({ label: '搜索', off: busy || !idle, why, act: () => pickGeneral(c, 'int', '搜索：選擇武將', (g) => run({ type: 'search', city: c.id, general: g.id }, g, searchSpeech)) });
-      items.push({ label: '交易', hint: '買賣軍糧', off: busy || !idle || c.commerce < TK.TUNING.trade.minCommerce, why: !idle ? why : `商業需達 ${TK.TUNING.trade.minCommerce} 才能交易。`, act: () => tradeFlow(c) });
+      if (!c.sea) items.push({ label: '搜索', off: busy || !idle, why, act: () => pickGeneral(c, 'int', '搜索：選擇武將', (g) => run({ type: 'search', city: c.id, general: g.id }, g, searchSpeech)) });
+      if (!c.sea) items.push({ label: '交易', hint: '買賣軍糧', off: busy || !idle || c.commerce < TK.TUNING.trade.minCommerce, why: !idle ? why : `商業需達 ${TK.TUNING.trade.minCommerce} 才能交易。`, act: () => tradeFlow(c) });
       items.push({ label: '登用', off: busy || !idle || !cand.length, why: cand.length ? why : '城中沒有可登用的人才，先搜索看看吧。', act: () => recruitFlow(c, cand) });
       items.push({ label: '賞賜', hint: '金100', off: busy || c.gold < 100 || !hasNonRuler, why: c.gold < 100 ? '金不足。' : '沒有可以賞賜的武將。', act: () => rewardFlow(c) });
       items.push({ label: '任命', hint: '軍師・太守', off: busy, act: () => appointMenu(c) });
       items.push({ label: '俘虜', off: busy || !pris.length, why: '沒有俘虜。', act: () => prisonerFlow(c, pris) });
     }
-    items.push({ label: '外交', off: busy || !!S.over, act: diplomacyFlow });
+    if (E.rulesOf(S).goals) items.push({ label: '目標', act: goalWin });
+    items.push({ label: '外交', off: busy || !!S.over || !!E.rulesOf(S).fixed, why: '這場戰爭的和與戰，由歷史事件決定。', act: diplomacyFlow });
     items.push({ label: '情報', act: () => infoMenu(c) });
     items.push({ label: '系統', act: systemMenu });
     const keep = rootMenu ? rootMenu.index : 0;
@@ -880,7 +895,7 @@
     rootMenu.index = Math.min(keep, items.length - 1);
     rootMenu.ul.classList.add('tiles');
     rootMenu.render();
-    $('cmd-win').replaceChildren(h('h3', {}, mine ? `${c.name}・指令` : `${c ? c.name : ''}・他國城市`), rootMenu.ul);
+    $('cmd-win').replaceChildren(h('h3', {}, mine ? `${c.name}・指令` : `${c ? c.name : ''}・${c && E.blocOf(S, S.player).includes(c.owner) ? '盟軍城市' : c && !c.owner && c.label ? c.label : '他國城市'}`), rootMenu.ul);
     const et = document.querySelector('#status .endturn');
     if (et) et.disabled = busy || !!S.over;
   }
@@ -1053,7 +1068,7 @@
   }
 
   function attackFlow(c) {
-    const targets = E.neighbors(S, c.id).filter((id) => S.cities[id].owner !== S.player && !S.cities[id].locked).map((id) => S.cities[id]);
+    const targets = E.reach(S, c.id).filter((id) => S.cities[id].owner !== S.player && !S.cities[id].locked && !E.blocOf(S, S.player).includes(S.cities[id].owner)).map((id) => S.cities[id]);
     tableWin('出征：選擇目標', [{ label: '城' }, { label: '勢力' }, { label: '兵' }, ...UK_SHORT.map((label) => ({ label })), { label: '城防' }],
       targets.map((t) => { const m = E.mixOf(t);
         const r = t.owner && !TK.Diplomacy.canAttack(S, S.player, t.owner) ? TK.Diplomacy.rel(S, S.player, t.owner) : null;
@@ -1070,7 +1085,7 @@
               const n = E.unitsTotal(u);
               const st = E.strategistOf(S, S.player);
               const est = st ? `\n軍師${st.name}：${oddsText(TK.AI.estimate(S, c, n, t))}` : '\n（任命軍師後可估計勝算）';
-              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}：${verdictOf(u, E.mixOf(t))}（步剋砲・砲剋坦克・坦克剋步）${est}`;
+              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}：${verdictOf(u, E.mixOf(t))}（${E.beatsText()}）${est}`;
             },
             (u) => {
               const ids = gens.map((g) => g.id);
@@ -1087,7 +1102,7 @@
   }
 
   function moveFlow(c) {
-    const dests = E.neighbors(S, c.id).filter((id) => S.cities[id].owner === S.player);
+    const dests = E.reach(S, c.id).filter((id) => S.cities[id].owner === S.player);
     menuWin('移動：目的地', dests.map((id) => ({
       label: id, hint: `兵${fmtW(S.cities[id].troops)}`,
       act: () => {
@@ -1470,7 +1485,7 @@
     let best = null;
     for (const c of E.citiesOf(S, S.player)) {
       if (!E.officers(S, c.id).length || c.troops < 3000) continue;
-      for (const n of E.neighbors(S, c.id)) {
+      for (const n of E.reach(S, c.id)) {
         const t = S.cities[n];
         if (t.owner === S.player || (t.owner && !TK.Diplomacy.canAttack(S, S.player, t.owner))) continue;
         const r = TK.AI.estimate(S, c, c.troops * 0.85, t);
@@ -1503,7 +1518,7 @@
     }
     let warned = false;
     for (const c of mine) {
-      for (const n of E.neighbors(S, c.id)) {
+      for (const n of E.reach(S, c.id)) {
         const o = S.cities[n];
         if (!warned && o.owner && o.owner !== S.player && (!TK.Diplomacy || TK.Diplomacy.canAttack(S, o.owner, S.player)) && o.troops > c.troops * 1.5 && o.troops > 8000) {
           out.push(`${E.factionName(S, o.owner)}在${o.name}屯兵${fmtW(o.troops)}，${c.name}恐有危險。`);
@@ -1549,13 +1564,40 @@
     for (const t of tips()) say(adv, t);
   }
 
+  // 有期限的劇本：顯示目標、關鍵城的現況與剩下的月數
+  function goalWin() {
+    const st = E.goalStatus(S);
+    if (!st) return;
+    const g = st.goal, bloc = E.blocOf(S, S.player);
+    const el = h('div', { class: 'win pop goal-win' }, h('h3', {}, '本劇本的目標'),
+      h('p', {}, g.text),
+      h('div', { class: 'goal-keys' }, g.keys.map((k) => {
+        const c = S.cities[k], ok = bloc.includes(c.owner);
+        return h('span', { class: 'goal-key' + (ok ? ' ok' : '') }, h('i', { style: `background:${color(c.owner)}` }), k, h('small', {}, `${E.ownerName(S, c)}${g.type === 'guard' ? `・民心${c.order}` : ''}`));
+      })),
+      h('div', { class: 'goal-left' }, st.left >= 0 ? `還有 ${st.left + 1} 個月` : '期限已到', h('span', { class: 'dim' }, `　目前 ${st.held.length}／${st.total} 城${g.type === 'guard' ? `・平均民心 ${st.order}` : ''}`)),
+      h('div', { class: 'win-foot' }, h('button', { class: 'act primary', onclick: (e) => { e.stopPropagation(); SND.ok(); popWin(); } }, '知道了')));
+    pushWin({ el, onKey: (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { popWin(); return true; } return false; } }, { center: true, shade: true });
+  }
+
   function checkOver() {
     if (!S.over) return false;
-    const win = S.over.result === 'win';
-    if (win) SND.win(); else SND.lose();
+    const o = S.over, win = o.result === 'win', sc = TK.scenarioById(S.scenario), end = !!o.text;
+    if (win || o.result === 'end') SND.win(); else SND.lose();
     const ruler = S.generals[S.factions[S.player].ruler];
-    say(ruler, win ? '天下終於平定了。從今以後，百姓可以安居樂業了。' : '……大勢已去。只恨未能完成大業。');
-    menuWin(win ? '天下統一' : '勢力覆滅', [{ label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }], null, { center: true, width: 440, shade: true });
+    if (ruler) say(ruler, end ? (win ? '目標達成了。戰爭結束，但該怎麼往前走，才正要開始。' : o.result === 'end' ? '仗打到這裡，該停了。' : '……大勢已去。') : win ? '天下終於平定了。從今以後，百姓可以安居樂業了。' : '……大勢已去。只恨未能完成大業。');
+    const show = () => {
+      const items = [{ label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }];
+      const next = sc && sc.next && TK.scenarioById(sc.next);
+      if (next) items.unshift({ label: `接續：${next.year} ${next.title}`, act: () => { closeAll(); TK.SCENARIO = next; chooseFaction(); } });
+      menuWin(end ? `戰局終了・${o.rank}` : win ? '天下統一' : '勢力覆滅', items, null, { text: end ? o.text + '。' : '', center: true, width: end ? 560 : 440, shade: true });
+    };
+    // 劇本尾聲（例如庚子之後到武昌起義）
+    if (sc && sc.epilogue && end && !S.epilogue) {
+      S.epilogue = true;
+      busy = true;
+      playEvents(sc.epilogue.map((e, i) => Object.assign({ id: `${sc.id}_epilogue${i}` }, e))).catch((e) => console.error(e)).then(() => { busy = false; render(); show(); });
+    } else show();
     return true;
   }
 
@@ -1566,10 +1608,10 @@
     const later = (ms, fn) => timers.push(setTimeout(fn, ms));
     const ga = S.generals[f.duel[0]], gd = S.generals[f.duel[1]];
     // 上方名牌：頭像、名字、武力、體力條；下方戰場：兩位武將騎馬對衝（騎兵姿勢圖依勢力換色，沒有圖時用立繪）
-    const mounted = TK.Sprite && TK.Sprite.hasPose && (TK.Sprite.hasPose('general') || TK.Sprite.hasPose('cav'));
+    const mounted = TK.Sprite && TK.Sprite.hasPose && (TK.Sprite.hasPose('general') || TK.Sprite.hasPose('cav') || (isQing() && TK.Sprite.hasPose('horse')));
     // 近代：不騎馬，兩人持槍對射（用步兵姿勢圖：待命、跪射、倒地）
     const gun = !mounted && TK.Sprite && TK.Sprite.hasPose && TK.Sprite.hasPose('inf');
-    const gunman = (col, right) => { const el = TK.Sprite.make('inf', col, right); el.classList.remove('march'); el.classList.add('gunman'); return el; };
+    const gunman = (g, col, right) => { const el = TK.Sprite.make(unitArt('inf', g.faction), col, right); el.classList.remove('march'); el.classList.add('gunman'); return el; };
     const fighter = (g, right) => {
       const col = color(g.faction);
       const hp = h('div', { class: 'dhp-fill', style: `background:${col}` });
@@ -1578,7 +1620,7 @@
         h('div', { class: 'dinfo' },
           h('div', { class: 'dname' }, g.name, h('small', {}, `武力 ${g.war}`)),
           h('div', { class: 'dhp' }, hp)));
-      const rider = mounted ? leaderSprite(g, col, right) : gun ? gunman(col, right) : face(g, 'full', 0, 0, 'dface');
+      const rider = mounted ? leaderSprite(g, col, right) : gun ? gunman(g, col, right) : face(g, 'full', 0, 0, 'dface');
       if (mounted) rider.classList.remove('march');
       const body = h('div', { class: 'dbody' + (mounted ? ' mounted' : gun ? ' gun' : '') }, rider);
       const root = h('div', { class: 'fighter' + (right ? ' right' : '') }, body);
@@ -1640,7 +1682,7 @@
   function leaderSprite(g, col, right) {
     if (!g || !TK.Sprite || !TK.Sprite.hasPose) return null;
     // 有主將專屬圖（sprites.json 的 general）就用，否則沿用騎兵
-    const kind = TK.Sprite.hasPose('general') ? 'general' : TK.Sprite.hasPose('cav') ? 'cav' : null;
+    const kind = TK.Sprite.hasPose('general') ? 'general' : TK.Sprite.hasPose('cav') ? 'cav' : isQing() && TK.Sprite.hasPose('horse') ? 'horse' : null;
     if (!kind) return null;
     const el = TK.Sprite.make(kind, col, right);
     if (kind === 'general') el.classList.add('own');
@@ -1685,7 +1727,7 @@
         for (const k of ['tank', 'inf', 'art', 'navy']) for (let i = 0; i < cnt[k]; i++) list.push(k);
         const units = list.map((k, i) => {
           // 有 sprite sheet（sprites/sprites.json）就用動畫圖，否則用程式畫的士兵
-          const sp = TK.Sprite && TK.Sprite.make(k, col, right);
+          const sp = TK.Sprite && TK.Sprite.make(unitArt(k, info.faction), col, right);
           if (sp) return sp;
           const u = svgNode(TK.Icons.unit(k, col, { flip: right, cls: `u u-${k} march` }));
           u.style.animationDelay = `${(i % 5) * 0.12}s`;
@@ -1744,7 +1786,7 @@
           fleet.append(...ships);
           army.append(fleet);
         }
-      })(field, cityObj, true);
+      })(field, cityObj, !isQing());
       /* 戰場結束 */
       const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${r.city || ''}攻防戰`), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl, duelEl,
         h('div', { class: 'info', style: 'text-align:right' }, '點一下或 Enter：略過'));

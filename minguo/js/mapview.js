@@ -11,6 +11,8 @@
   // 臺灣（1895～1945 日本統治）：只畫出島嶼與標示，不是可以爭奪的城
   const KINMEN = [[850, 718], [860, 714], [868, 720], [862, 728], [852, 727]];
   const TAIWAN = [[946, 628], [956, 640], [962, 664], [960, 690], [950, 712], [938, 724], [928, 708], [926, 682], [932, 654]];
+  // 朝鮮半島：只有平壤登場的劇本（甲午戰爭）才畫
+  const KOREA = [[1040, 34], [1002, 48], [980, 78], [970, 104], [976, 128], [990, 150], [996, 182], [1002, 214], [1002, 250], [1012, 272], [1040, 276]];
   const RIVERS = [
     { name: '黃河', label: [455, 302], pts: [[-10, 252], [60, 238], [120, 232], [180, 244], [230, 262], [290, 276], [330, 284], [380, 298], [430, 310], [470, 312], [520, 295], [560, 270], [610, 252], [660, 242], [700, 238], [750, 250], [790, 258], [815, 242], [836, 222]] },
     { name: '長江', label: [262, 622], pts: [[40, 515], [100, 530], [150, 548], [210, 568], [270, 590], [330, 594], [380, 592], [430, 598], [480, 606], [520, 612], [570, 606], [610, 598], [660, 584], [720, 560], [760, 554], [800, 552], [860, 548], [920, 550], [975, 552]] },
@@ -117,6 +119,12 @@
     const off = render.off || (render.off = document.createElement('canvas'));
     off.width = canvas.width; off.height = canvas.height;
     const o = off.getContext('2d');
+    const terr = render.terr || (render.terr = document.createElement('canvas'));
+    const terrKey = JSON.stringify([view.W, view.H, view.ox, view.oy, view.s, state.roads, cities.map((c) => [c.id, c.x, c.y, c.owner && color(c.owner)])]);
+    if (render.terrKey !== terrKey) {
+      render.terrKey = terrKey;
+      terr.width = canvas.width; terr.height = canvas.height;
+      const ctx = terr.getContext('2d');
     for (const fid of owners) {
       const col = color(fid);
       o.clearRect(0, 0, off.width, off.height);
@@ -138,6 +146,8 @@
       ctx.drawImage(off, 0, 0);
       ctx.restore();
     }
+    }
+    ctx.drawImage(terr, 0, 0);
 
     // 海面蓋在領土色塊上（領土只留在陸地）
     smooth(ctx, COAST);
@@ -165,7 +175,16 @@
       ctx.fillStyle = 'rgba(59,51,42,.75)';
       ctx.fillText('臺灣', x, y - 9 * s);
       ctx.font = `${Math.round(9 * s + 4)}px ${FONT}`;
-      ctx.fillText('（日治）', x, y + 10 * s);
+      ctx.fillText(state.year < 1895 || (state.year === 1895 && state.month < 5) ? '（清治）' : '（日治）', x, y + 10 * s);
+    }
+    if (byId['平壤']) {
+      smooth(ctx, KOREA); ctx.closePath();
+      ctx.fillStyle = '#e4dcc6'; ctx.fill();
+      ctx.strokeStyle = 'rgba(41,36,26,.55)'; ctx.lineWidth = 2 * s + 1; ctx.stroke();
+      const [x, y] = P([1016, 196]);
+      ctx.font = `${Math.round(13 * s + 5)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(59,51,42,.75)';
+      ctx.fillText('朝', x, y - 9 * s); ctx.fillText('鮮', x, y + 9 * s);
     }
 
     // 河流
@@ -197,9 +216,9 @@
     // 道路
     ctx.setLineDash([2 * s, 6 * s + 2]);
     ctx.lineCap = 'butt';
-    for (const [a, b] of state.roads) {
-      ctx.strokeStyle = 'rgba(107,90,69,.6)'; ctx.lineWidth = 2 * s;
-      ctx.beginPath(); ctx.moveTo(...P([byId[a].x, byId[a].y])); ctx.lineTo(...P([byId[b].x, byId[b].y])); ctx.stroke();
+    for (const [a, b, sea, via] of state.roads) { // 海上航線走中途點
+      ctx.strokeStyle = sea ? '#236285' : 'rgba(107,90,69,.6)'; ctx.lineWidth = 2 * s;
+      smooth(ctx, [[byId[a].x, byId[a].y], ...(via || []), [byId[b].x, byId[b].y]]); ctx.stroke();
     }
     ctx.setLineDash([]);
 
@@ -218,6 +237,10 @@
         ctx.beginPath(); ctx.arc(x, y, 30 * S2, 0, 7); ctx.stroke();
       }
       // 城池剪影
+      if (c.sea && !c.shore) { // 海上艦隊：畫一艘船
+        ctx.fillStyle = ink; ctx.beginPath(); ctx.moveTo(...Q(-20, 4)); ctx.lineTo(...Q(20, 4)); ctx.lineTo(...Q(13, 13)); ctx.lineTo(...Q(-14, 13)); ctx.fill();
+        ctx.fillRect(...Q(-1, -20), 2 * S2, 24 * S2); ctx.fillRect(...Q(-10, -4), 6 * S2, 8 * S2); ctx.fillStyle = fc; ctx.fillRect(...Q(1, -20), 12 * S2, 8 * S2);
+      } else {
       ctx.fillStyle = ink;
       ctx.beginPath(); ctx.moveTo(...Q(-19, 13)); ctx.lineTo(...Q(-16, -1)); ctx.lineTo(...Q(16, -1)); ctx.lineTo(...Q(19, 13)); ctx.fill();
       for (const bx of [-16, -8, 4, 12]) ctx.fillRect(...Q(bx, -5), 4 * S2, 4 * S2);
@@ -228,6 +251,7 @@
         ctx.beginPath(); ctx.moveTo(...Q(-11, -24)); ctx.lineTo(...Q(0, -31)); ctx.lineTo(...Q(11, -24)); ctx.fill();
       }
       ctx.fillStyle = PAPER; ctx.fillRect(...Q(-4, 6), 8 * S2, 7 * S2);
+      }
       // 勢力印章
       if (c.owner) {
         const [sx, sy] = Q(13, -33);
@@ -240,7 +264,7 @@
       }
       // 名牌
       ctx.font = `bold ${Math.round(15 * S2)}px ${FONT}`;
-      const w = ctx.measureText(c.name).width + 14 * S2;
+      const w = ctx.measureText(c.tag || c.name).width + 14 * S2;
       const [px, py] = Q(0, 17);
       const mine = c.owner && c.owner === opts.player;
       ctx.fillStyle = c.owner ? fc : 'rgba(242,235,214,.95)';
@@ -249,7 +273,7 @@
       ctx.lineWidth = (mine ? 2.5 : 1) * S2;
       ctx.strokeRect(px - w / 2, py, w, 22 * S2);
       ctx.fillStyle = c.owner ? '#fcf7ea' : INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(c.name, px, py + 11.5 * S2);
+      ctx.fillText(c.tag || c.name, px, py + 11.5 * S2);
       // 可進攻目標
       if (opts.targets.includes(c.id)) {
         const [tx, ty] = Q(0, -44);

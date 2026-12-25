@@ -54,7 +54,11 @@
   const DIFFICULTY = {};
   for (const [k, d] of Object.entries(T.difficulty)) DIFFICULTY[k] = Object.assign({ desc: diffDesc(d) }, d);
   function diff(s) { return DIFFICULTY[(s && s.difficulty) || 'normal'] || DIFFICULTY.normal; }
-  function incomeMult(s, fid) { if (!fid) return 1; const d = diff(s); return fid === s.player ? d.playerIncome : d.aiIncome; }
+  function incomeMult(s, fid) {
+    if (!fid) return 1;
+    const d = diff(s), own = (rulesOf(s).income || {})[fid] || 1; // 清末：國庫空虛的勢力收入打折
+    return (fid === s.player ? d.playerIncome : d.aiIncome) * own;
+  }
   function powerMult(s, fid) { if (!fid || !s.player) return 1; const d = diff(s); return fid === s.player ? d.playerPower : d.aiPower; }
 
   function newGame(playerFaction, seed, mode, difficulty) {
@@ -102,6 +106,26 @@
     }
     return adj[cityId] || [];
   }
+  // 劇本規則：goals 目標、sides 陣營、until 期限、fixed 和戰由事件決定、humane 不處斬不招降敵將
+  const NO_RULES = {};
+  function rulesOf(s) { const sc = TK.scenarioById && s.scenario ? TK.scenarioById(s.scenario) : null; return (sc && sc.rules) || NO_RULES; }
+  // 同陣營的勢力（聯軍）；沒有陣營就是自己
+  function blocOf(s, fid) { return Object.values(rulesOf(s).sides || {}).find((a) => a.includes(fid)) || [fid]; }
+  // 從某城一個月內到得了的城：相鄰的城；聯軍還可以借道盟友的城
+  function reach(s, cityId) {
+    const own = s.cities[cityId].owner, bloc = own ? blocOf(s, own) : [];
+    if (bloc.length < 2) return neighbors(s, cityId);
+    const seen = new Set([cityId]), q = [cityId];
+    while (q.length) for (const n of neighbors(s, q.shift())) {
+      if (seen.has(n)) continue;
+      const c = s.cities[n];
+      if (c.sea && c.owner !== own) continue;
+      seen.add(n);
+      if (c.owner !== own && bloc.includes(c.owner)) q.push(n);
+    }
+    seen.delete(cityId);
+    return [...seen];
+  }
   function citiesOf(s, fid) { return Object.values(s.cities).filter((c) => c.owner === fid); }
   function generalsIn(s, cityId, pred) {
     return Object.values(s.generals).filter((g) => g.city === cityId && (!pred || pred(g)));
@@ -120,25 +144,41 @@
   // ---------- 兵種 ----------
   // 陸軍三種互相剋制：步兵剋砲兵（衝進砲兵陣地）、砲兵剋坦克、坦克剋步兵。
   // 空軍、海軍不參加相剋，改成有條件的加成。cost＝每 1000 兵所需金；needs＝徵兵需要的城市設施
-  const UNITS = {
+  // 清末劇本（era: 'qing'）沒有坦克與空軍：tank 欄位改當騎兵，海軍改稱水師，相剋方向也不同
+  const ERA_UNITS = { modern: {
     inf: { name: '步兵', short: '步', cost: 100, desc: '便宜耐打，守城主力；剋制砲兵' },
     tank: { name: '坦克', short: '坦', cost: 400, needs: 'arsenal', desc: '攻擊力最強，開戰衝鋒；剋制步兵。只有兵工廠城能徵' },
     art: { name: '砲兵', short: '砲', cost: 200, desc: '開戰砲擊、削減城防；剋制坦克' },
     air: { name: '空軍', short: '空', cost: 600, needs: 'airfield', desc: '戰前轟炸、不受地面部隊剋制，冬季效果減半。只有機場城能徵' },
     navy: { name: '海軍', short: '海', cost: 300, needs: 'port', desc: '攻守沿海、沿江城時艦砲支援；攻打內陸城幾乎無用。只有港口城能徵' },
-  };
+  }, qing: {
+    inf: { name: '步兵', short: '步', cost: 100, desc: '便宜耐打，守城主力；排槍與長矛剋制騎兵' },
+    tank: { name: '騎兵', short: '騎', cost: T.units.cavCost, desc: '開戰衝鋒；剋制砲兵，怕密集的步兵' },
+    art: { name: '砲兵', short: '砲', cost: 200, desc: '開戰砲擊、削減城防；剋制步兵' },
+    air: { name: '空軍', short: '空', cost: 600, needs: 'airfield', desc: '這個年代還沒有飛機' },
+    navy: { name: '水師', short: '水', cost: 300, needs: 'port', desc: '攻守沿海、沿江城時艦砲支援；攻打內陸城幾乎無用。只有港口城能徵' },
+  } };
+  const era = () => (TK.SCENARIO && TK.SCENARIO.era) || 'modern';
+  const UNITS = {};
+  for (const k of ['inf', 'tank', 'art', 'air', 'navy']) Object.defineProperty(UNITS, k, { enumerable: true, get: () => ERA_UNITS[era()][k] });
   const UNIT_KEYS = ['inf', 'tank', 'art', 'air', 'navy'];
+  // 這個年代用得到的兵種（畫面顯示用；內部一律存五欄）
+  const unitKeys = () => (era() === 'qing' ? ['inf', 'tank', 'art', 'navy'] : UNIT_KEYS.slice());
   const LAND = ['inf', 'tank', 'art'];
   const BEATS = { inf: 'art', art: 'tank', tank: 'inf' };
+  const BEATS_QING = { inf: 'tank', tank: 'art', art: 'inf' };
+  const beatsNow = () => (era() === 'qing' ? BEATS_QING : BEATS);
+  const beatsText = () => (era() === 'qing' ? '步剋騎・騎剋砲・砲剋步' : '步剋砲・砲剋坦克・坦克剋步');
   const FACILITY = { arsenal: '兵工廠', airfield: '機場', port: '港口' };
   const APT_MULT = T.units.apt;
 
   function matchup(a, d) {
-    if (!BEATS[a] || !BEATS[d] || a === d) return 1;
-    return BEATS[a] === d ? T.units.counter : T.units.countered;
+    const B = beatsNow();
+    if (!B[a] || !B[d] || a === d) return 1;
+    return B[a] === d ? T.units.counter : T.units.countered;
   }
   // 這座城能不能徵這種兵
-  function canDraft(city, type) { const n = UNITS[type] && UNITS[type].needs; return !n || !!city[n]; }
+  function canDraft(city, type) { if (city.sea) return false; const n = UNITS[type] && UNITS[type].needs; return !n || !!city[n]; } // 海上艦隊的兵由本國派來
 
   // 武將兵種適性：劇本可指定，否則依能力推得
   function aptitude(g, type) {
@@ -154,6 +194,7 @@
 
   // 開局各城的兵種比例（依城市設施）
   function defaultMix(c) {
+    if (c.sea) return scaleMix(T.foreign.fleetMix, c.troops);
     const r = !c.owner ? { inf: 0.75, tank: 0, art: 0.25, air: 0, navy: 0 }
       : { inf: 0.62, tank: c.arsenal ? 0.1 : 0.04, art: 0.22, air: c.airfield ? 0.05 : 0, navy: c.port ? 0.07 : 0 };
     return scaleMix(r, c.troops);
@@ -222,7 +263,7 @@
   // 每兵戰力倍率：坦克、砲兵較強；空軍冬季減半；海軍只在沿海沿江城發揮
   function unitWeight(k, s, city) {
     const U = T.units;
-    if (k === 'tank') return U.tankPower;
+    if (k === 'tank') return era() === 'qing' ? U.cavPower : U.tankPower;
     if (k === 'art') return U.artPower;
     if (k === 'air') return U.airPower * (s.month === 12 || s.month <= 2 ? U.airWinter : 1);
     if (k === 'navy') return city.port ? U.navyPort : U.navyInland;
@@ -277,7 +318,7 @@
   }
 
   function recruitChance(s, g, target) {
-    if (target.ruler) return 0;
+    if (target.ruler || (target.status === 'prisoner' && rulesOf(s).humane)) return 0;
     const bonus = g.faction === s.player ? diff(s).recruit : 0;
     if (target.status === 'free') return clamp(T.recruit.freeBase + (g.cha / 100) * T.recruit.freeCha + bonus, 0, T.recruit.freeMax);
     if (target.status === 'prisoner') return clamp(T.recruit.prisonerBase + (g.cha / 100) * T.recruit.prisonerCha - (target.loyalty - 50) / 200, 0.02, T.recruit.prisonerMax);
@@ -310,6 +351,7 @@
       if (g.acted) return fail(`${g.name}本月已行動`);
     }
 
+    if (city.sea && !['move', 'attack', 'train', 'reward', 'release', 'execute', 'appoint', 'recruit'].includes(cmd.type)) return fail(`${city.name}是本國派兵的基地，只能操練、輸送與出征；兵與補給由本國送來`);
     if (DEV[cmd.type]) {
       const d = DEV[cmd.type];
       if (city.gold < d.cost) return fail('金不足');
@@ -456,8 +498,8 @@
       }
       case 'attack': {
         const target = s.cities[cmd.target];
-        if (!target || target.owner === fid || !neighbors(s, city.id).includes(target.id)) return fail('無法進攻該城');
-        if (target.locked) return fail(`${target.name}是外國屬地，不在爭霸範圍內`);
+        if (!target || target.owner === fid || !reach(s, city.id).includes(target.id)) return fail('無法進攻該城');
+        if (target.locked) return fail(lockedWhy(target));
         if (TK.Diplomacy && !TK.Diplomacy.canAttack(s, fid, target.owner)) {
           return fail(`與${factionName(s, target.owner)}處於${TK.Diplomacy.STATE_LABEL[TK.Diplomacy.stateOf(s, fid, target.owner)]}，不能進攻`);
         }
@@ -489,6 +531,9 @@
     }
   }
 
+  function lockedWhy(c) { return c.sea ? `${c.name}${c.label || '停在外海，無法進攻'}` : c.label ? `${c.name}${c.label}，不在這場戰爭的範圍內` : `${c.name}是外國屬地，不在爭霸範圍內`; }
+  // 城的所屬：不參戰的城顯示說明文字
+  function ownerName(s, c) { return !c.owner && c.label ? c.label : factionName(s, c.owner); }
   function ok(msg, extra) { return Object.assign({ ok: true, msg }, extra ? { battle: extra } : {}); }
   function fail(msg) { return { ok: false, msg }; }
   function uniq(a) { return Array.from(new Set(a)); }
@@ -635,8 +680,9 @@
       if (fA.art >= 0.3) { lossD = Math.round(lossD * (1 + fA.art)); ev = `${aName}砲兵齊射！`; kind = 'volley-a'; }
       if (fD.art >= 0.3) { lossA = Math.round(lossA * (1 + fD.art)); ev = '城頭砲火猛烈！'; kind = 'volley-d'; }
       if (fA.tank >= 0.2) {
-        if (fD.art >= 0.35) { lossA = Math.round(lossA * T.units.tankIntoArt); ev = '坦克衝鋒，撞上砲兵陣地！'; kind = 'charge-fail'; }
-        else { lossD = Math.round(lossD * (1 + fA.tank * 1.2)); ev = `${aName}坦克衝鋒！`; kind = 'charge'; }
+        const cav = era() === 'qing';
+        if (cav ? fD.inf >= T.units.cavBlock : fD.art >= 0.35) { lossA = Math.round(lossA * T.units.tankIntoArt); ev = cav ? '騎兵衝鋒，撞上排槍與長矛！' : '坦克衝鋒，撞上砲兵陣地！'; kind = 'charge-fail'; }
+        else { lossD = Math.round(lossD * (1 + fA.tank * 1.2)); ev = `${aName}${UNITS.tank.name}衝鋒！`; kind = 'charge'; }
       }
       if (ev) lines.push(ev);
     }
@@ -747,6 +793,12 @@
   }
 
   // 被俘的君主不能關押：只能斬首（對方由繼承人接任）或釋放（回到本國）
+  // 開局後才登場的人物（事件效果 appear 用）
+  function makeGeneral(name) {
+    const st = (TK.QING_STATS || {})[name] || TK.WORLD.STATS[name];
+    if (!st) throw new Error('找不到人物 ' + name);
+    return { id: name, name, faction: null, city: null, lead: st[0], war: st[1], int: st[2], pol: st[3], cha: st[4], loyalty: 0, status: 'free', hidden: false, ruler: false, acted: false, formerFaction: null };
+  }
   function capturedRulers(s, fid) {
     return Object.values(s.generals).filter((g) => g.status === 'prisoner' && g.ruler && g.city && s.cities[g.city].owner === fid);
   }
@@ -771,7 +823,7 @@
   }
   // 電腦方（以及沒處理的玩家）當場決定被俘君主的去留
   function aiSettleRulers(s, fid) {
-    for (const t of capturedRulers(s, fid)) settleRuler(s, t, rand(s) < T.recruit.rulerExecute);
+    for (const t of capturedRulers(s, fid)) settleRuler(s, t, rand(s) < T.recruit.rulerExecute && !rulesOf(s).humane);
   }
 
   // 君主去世：由繼承人（資料指定，否則魅力最高者）接任
@@ -829,10 +881,62 @@
     monthEnd(s);
     const fired = TK.Events ? TK.Events.run(s) : [];
     checkEnd(s);
+    judge(s);
     return fired;
   }
 
+  // ---------- 有目標與期限的劇本（英法聯軍、甲午、八國聯軍） ----------
+  const goalOf = (s, fid) => (rulesOf(s).goals || {})[fid || s.player] || null;
+  // 目標進度：守住或拿下的關鍵城、剩下幾個月、城防民心
+  function goalStatus(s, fid) {
+    const g = goalOf(s, fid);
+    if (!g) return null;
+    const bloc = blocOf(s, fid || s.player), until = g.until || rulesOf(s).until;
+    const held = g.keys.filter((c) => bloc.includes(s.cities[c].owner));
+    const order = Math.round(g.keys.reduce((a, c) => a + s.cities[c].order, 0) / g.keys.length);
+    return { goal: g, held, total: g.keys.length, left: until[0] * 12 + until[1] - (s.year * 12 + s.month), order };
+  }
+  function finish(s, result, rank, text) {
+    if (s.over) return;
+    s.over = { result, rank, text };
+    addLog(s, `${text}（${rank}）`, 'major', [s.player]);
+  }
+  // 月底判定：進攻方拿下全部關鍵城就勝利；防守方失去要地就失敗；到期依守住（拿下）的城數評等。settle＝提前議和
+  function judge(s, settle) {
+    const st = s.player && !s.over ? goalStatus(s) : null;
+    if (!st) return s.over;
+    const g = st.goal, n = st.held.length, own = (c) => s.cities[c].owner === s.player;
+    if (g.type === 'take' && n === st.total) {
+      const rank = g.fast ? (s.year * 12 + s.month <= g.fast[0] * 12 + g.fast[1] ? '甲等' : '乙等') : own(g.capital) ? '甲等' : g.keys.some(own) ? '乙等' : '丙等';
+      finish(s, 'win', rank, g.win);
+    } else if (g.type !== 'take' && g.lose && g.lose.every((c) => !own(c))) finish(s, 'lose', '丁等', g.fall);
+    else if (st.left < 0 || settle) {
+      const R = T.foreign;
+      if (g.type === 'guard') {
+        const rank = n < st.total ? '丁等' : st.order >= R.guardOrder[0] ? '甲等' : st.order >= R.guardOrder[1] ? '乙等' : '丙等';
+        finish(s, n === st.total && !settle ? 'win' : 'end', rank, g.end);
+      } else {
+        const r = n / st.total;
+        const rank = g.type === 'hold' && r === 1 ? (settle ? '乙等' : '甲等') : r >= R.rankB ? '乙等' : r >= R.rankC ? '丙等' : '丁等';
+        finish(s, r === 1 && !settle ? 'win' : 'end', rank, r === 1 && !settle ? g.win : g.end);
+      }
+    }
+    return s.over;
+  }
+
+  // 本國每月派來的援軍與補給（基地還在自己手上、期限內、未達上限才有）
+  function reinforce(s) {
+    for (const r of rulesOf(s).reinforce || []) {
+      const c = s.cities[r.city], now = s.year * 12 + s.month;
+      if (!c || c.owner !== r.faction || (r.from && now < r.from[0] * 12 + r.from[1]) || (r.until && now > r.until[0] * 12 + r.until[1])) continue;
+      c.gold += r.gold || 0; c.food += r.food || 0;
+      const n = Math.min(r.troops || 0, Math.max(0, (r.cap || T.foreign.fleetCap) - c.troops));
+      if (n > 0) addUnits(c, scaleMix(T.foreign.landMix, n), T.foreign.train);
+    }
+  }
+
   function monthEnd(s) {
+    reinforce(s);
     for (const fid of Object.keys(s.factions)) aiSettleRulers(s, fid);
     for (const c of Object.values(s.cities)) {
       if (!c.owner) {
@@ -881,10 +985,10 @@
     if (s.player && s.factions[s.player] && !s.factions[s.player].alive) {
       s.over = { result: 'lose' };
       addLog(s, '我軍覆滅……', 'major', [s.player]);
-    } else if (s.player && Object.values(s.cities).every((c) => c.locked || c.owner === s.player)) {
+    } else if (s.player && !goalOf(s) && Object.values(s.cities).every((c) => c.locked || c.owner === s.player)) {
       s.over = { result: 'win' };
       addLog(s, `${s.factions[s.player].name}統一天下！`, 'major', [s.player]);
-    } else if (!s.player || !s.factions[s.player]) {
+    } else if ((!s.player || !s.factions[s.player]) && !rulesOf(s).goals) {
       if (alive.length === 1 && Object.values(s.cities).every((c) => c.locked || c.owner === alive[0].id)) {
         s.over = { result: 'unified', faction: alive[0].id };
       }
@@ -906,8 +1010,8 @@
   TK.Engine = {
     duel,
     destroyFaction, DIFFICULTY, diff, tradeQuote, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
-    MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, ensure,
-    neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
+    MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, makeGeneral, capturedRulers, settleRuler, ensure,
+    neighbors, reach, rulesOf, blocOf, goalOf, goalStatus, judge, finish, era, unitKeys, beatsText, lockedWhy, ownerName, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
     maxDraft, recruitChance, powerOf, rand, rint, pick, clamp,
     UNITS, UNIT_KEYS, LAND, BEATS, FACILITY, APT_MULT, matchup, canDraft, emptyUnits, unitWeight, aptitude, mixOf, scaleMix, unitsTotal, mixName, fractions,
   };

@@ -68,5 +68,33 @@
       "attack": "navy_attack_mask.png",
       "fall": "navy_fall_mask.png"
     }
+  },
+  "horse": {
+    "height": 64,
+    "facing": "right",
+    "poses": {
+      "idle": "horse_idle.png",
+      "attack": "horse_attack.png",
+      "fall": "horse_fall.png"
+    },
+    "masks": {
+      "idle": "horse_idle_mask.png",
+      "attack": "horse_attack_mask.png",
+      "fall": "horse_fall_mask.png"
+    }
+  },
+  "spear": {
+    "height": 50,
+    "facing": "right",
+    "poses": {
+      "idle": "spear_idle.png",
+      "attack": "spear_attack.png",
+      "fall": "spear_fall.png"
+    },
+    "masks": {
+      "idle": "spear_idle_mask.png",
+      "attack": "spear_attack_mask.png",
+      "fall": "spear_fall_mask.png"
+    }
   }
 }
