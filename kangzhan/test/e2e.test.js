@@ -340,6 +340,7 @@ test('選日軍 #55：可以開局；開場白與目標是日軍版本；重大�
   await p.click('#status .endturn');
   for (let i = 0; i < 120 && !(await p.$('.win:has-text("日本投降・評等")')); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(200); }
   assert(await p.$('.win:has-text("日本投降・評等")'), '沒有顯示投降結局');
+  assert(/全國 \d+ 城/.test(await p.innerText('.over-text')), '結局視窗沒有說明');
   await p.screenshot({ path: path.join(SHOTS, '08-日軍結局.png') });
   assert(!p.errors.length, p.errors.join('\n'));
   await ctx.close();

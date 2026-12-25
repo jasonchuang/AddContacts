@@ -917,3 +917,6 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
 @media (max-height: 740px) {
   body.mobile .battle:has(.orders:not(.hidden)) .battlefield { height: 170px; }
 }
+
+/* 結局視窗的說明文字（#55） */
+.over-text { padding: 2px 8px 12px; font-size: 17px; line-height: 1.7; }

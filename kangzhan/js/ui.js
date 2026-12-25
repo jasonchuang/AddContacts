@@ -1569,6 +1569,11 @@
     for (const t of tips()) say(adv, t);
   }
 
+  // 結局說明直接寫在視窗裡（訊息列可能還排著別的對白，玩家看不到）
+  function overText(text) {
+    const el = stack[stack.length - 1].el;
+    el.insertBefore(h('div', { class: 'over-text' }, text), el.querySelector('h3').nextSibling);
+  }
   // 玩家是日軍的結局（#55）
   function axisOver() {
     const o = S.over, held = `守住 ${o.cities} 城（全國 ${o.total} 城），評等：${o.rank}。`;
@@ -1578,8 +1583,8 @@
       front: [`正面戰場結束・評等${o.rank}`, `日軍佔有 ${o.cities} 城，正面戰場的抵抗瓦解了。但敵後的游擊戰沒有停過，這裡沒有真正的和平。`],
       limit: [`戰爭耗盡國力・評等${o.rank}`, `打到 ${S.year} 年，國力已經耗盡，日本被迫停戰。最後${held}`],
     }[o.axis] || ['日軍瓦解', '日軍失去了所有的據點，這場戰爭以徹底的失敗告終。'];
-    say(null, text);
-    menuWin(title, [{ label: '回到標題', act: showTitle }, { label: '繼續觀看', act: () => { popWin(); say(null, text); } }], null, { center: true, width: 420, shade: true });
+    menuWin(title, [{ label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }], null, { center: true, width: 460, shade: true });
+    overText(text);
     return true;
   }
 
@@ -1591,12 +1596,14 @@
     const ruler = S.generals[S.factions[S.player].ruler];
     const v = S.over.victory;
     const civil = S.over.civil;
-    say(ruler, civil ? `內戰告一段落，海峽兩岸分治。${S.factions[S.player].name}握有 ${S.over.cities} 城，評等：${S.over.rank}。`
+    const text = (civil ? `內戰告一段落，海峽兩岸分治。${S.factions[S.player].name}握有 ${S.over.cities} 城，評等：${S.over.rank}。`
       : v ? `十四年的苦戰，終於等到這一天。${S.factions[S.player].name}握有 ${S.over.cities} 城，評等：${S.over.rank}。` : win ? '戰爭終於結束了。' : '……大勢已去。只恨未能看到勝利的那一天。');
+    say(ruler, text);
     // 抗戰勝利後可以接著玩國共內戰篇
     const canGoOn = v && !S.civil && S.factions.kmt && S.factions.kmt.alive && S.factions.ccp && S.factions.ccp.alive && S.factions[S.player].side !== 'axis';
     menuWin(civil ? `海峽對峙・評等${S.over.rank}` : v ? `抗戰勝利・評等${S.over.rank}` : win ? '勝利' : '勢力覆滅', [
       ...(canGoOn ? [{ label: '繼續：國共內戰（1945～1950）', act: () => { E.continueCivil(S); closeAll(); render(); say(null, '抗戰勝利了，但國共之間的戰爭才正要開始。'); } }] : []), { label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }], null, { center: true, width: 440, shade: true });
+    overText(text);
     return true;
   }
 
