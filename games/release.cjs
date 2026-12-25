@@ -6,6 +6,7 @@ const fs = require('node:fs'), path = require('node:path');
 const { createHash } = require('node:crypto');
 const docs = path.resolve(__dirname, '../docs');
 const ALL = ['chuhan', 'zhanguo', 'mingmo', 'taiwan', 'minguo', 'kangzhan', 'sengoku'];
+const EARLY = ['ww1', 'ww2', 'napoleon', 'usa']; // 還沒有正式版，大廳直接連預覽版
 const args = process.argv.slice(2), check = args.includes('--check');
 const games = args.filter(a => !a.startsWith('--'));
 for (const g of games) if (!ALL.includes(g)) throw Error('沒有這款遊戲：' + g);
@@ -41,7 +42,7 @@ for (const game of games.length ? games : ALL) {
 // 正式大廳的版本號跟著內容變，避免瀏覽器讀到舊版快取
 if (!check) {
   const hub = path.join(docs, 'games/index.html');
-  const ver = createHash('md5').update(ALL.map(g => fs.readFileSync(path.join(docs, g, 'index.html'))).join()).digest('hex').slice(0, 8);
+  const ver = createHash('md5').update([...ALL, ...EARLY.map(g => g + '/preview')].map(g => fs.readFileSync(path.join(docs, g, 'index.html'))).join()).digest('hex').slice(0, 8);
   fs.writeFileSync(hub, fs.readFileSync(hub, 'utf8')
     .replace(/const VER = '[^']+'/, `const VER = '${ver}'`)
     // 封面圖換過時，網址的雜湊也要跟著換

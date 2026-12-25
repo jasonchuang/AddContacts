@@ -37,6 +37,9 @@ function portraits(html, game) {
     block + '/* 系列肖像 */\n' + src + '/* 肖像結束 */\n');
 }
 
+// 西洋四款由 europe/build.js 打包，這裡只取內容雜湊，讓大廳的版本號跟著變
+for (const g of ['ww1', 'ww2', 'napoleon', 'usa']) versions[g] = hash(fs.readFileSync(path.join(docs, g, 'preview/index.html')));
+
 const covers = { sanguo: 'scenes/chibi_fire.jpg?v=' + hash(fs.readFileSync(path.join(docs, 'preview/scenes/chibi_fire.jpg'))) };
 for (const [game, [event, base]] of Object.entries(openings)) {
   const dir = path.join(docs, game, 'preview');
@@ -122,6 +125,8 @@ let page = read(path.join(hub, 'index.html'))
       const path = '../' + url + 'preview/';
       return prefix + path + mid + path + covers[game] + "'" + end;
     });
+// 只有預覽版的遊戲（early）：路徑本來就指向預覽版，只要改成從 games/preview/ 出發
+page = page.replace(/(early: true, name: '[^']+', path: ')([^']+)(', key: '[^']+', cover: ')([^']+)'/g, "$1../$2$3../$4'");
 page = replace(page, /<div class="acts">.*<\/div>/, () =>
   '<div class="acts"><a class="play" href="${g.path}index.html?v=${VER}">${sv ? "繼續" : "開始"}預覽</a></div>');
 fs.writeFileSync(path.join(target, 'index.html'), page);

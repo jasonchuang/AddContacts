@@ -16,7 +16,7 @@ node games/preview.test.cjs
 - 裁圖沿用 `sangoku/tools/import_portraits.py`。第一批五人從 `art/raw` 和其中的 `crops.json` 取圖。另 79 位依 `art/photo-frames.json` 的取景座標，從《烽火》原有的 480 × 600 半身圖裁出小頭像。兩款相同角色共用裁切座標。
 - `preview.cjs` 讀取現有的預覽 HTML，更新圖片清單及內容雜湊，並以正式大廳為樣板輸出 `docs/games/preview/index.html`。如個別分支已修改清單的打包格式，先核對樣板。正式頁面和個別遊戲來源分支均不會被改寫。
 - `node sangoku/build.js` 讓《三國》預覽版的「更多遊戲」返回預覽大廳。若單獨建置《三國》且沒有預覽大廳，仍會連向正式站。
-- `preview.test.cjs` 靜音檢查桌機和手機寬度下的八張封面、第一幕、肖像載入、君主辨識與港口佈陣。截圖輸出到 `sangoku/test/e2e-shots/`。使用本機 Chrome 可設定 `PW_CHANNEL=chrome`。
+- `preview.test.cjs` 靜音檢查桌機和手機寬度下的十二張封面、第一幕、肖像載入、君主辨識與港口佈陣。截圖輸出到 `sangoku/test/e2e-shots/`。使用本機 Chrome 可設定 `PW_CHANNEL=chrome`。
 - **頭像只用真人照片或卡通插畫，不用程式畫人像**（使用者決定，#52）。有同名圖就用專屬圖，沒有的用卡通通用插畫（君主、文官、武將）。`portraits.cjs` 只處理台灣：1874 年以後的外國軍人、文官，以及歐洲人，改用近代服裝的通用插畫（取自民國版）。
 
 | 遊戲 | 專屬圖 | 通用插畫 | 人物合計 |
@@ -34,6 +34,10 @@ node games/preview.test.cjs
 - 抗戰與民國的真人照片用 `python3 -B games/tone.py <portraits 資料夾…>` 統一成同一種老照片色調（處理過的會略過，插畫不動），`crop.py` 裁完會自動呼叫。原圖保留在各分支的 `art/raw/`。
 - 缺圖的主要人物已經寫好提示詞，交給 agy 生圖：[`art/portrait_pack/`](art/portrait_pack/README.md)、[`art/western_portraits/`](art/western_portraits/README.md)（西洋人物）、[`art/sengoku_portraits/`](art/sengoku_portraits/README.md)。
 - 可先看[八款人物對照圖](../docs/games/preview/portraits.jpg)。新增同名插畫後，重新建置該款遊戲、同步預覽版，再跑 `node games/preview.cjs`。測試會逐一解碼人物圖，並擋下程式畫的頭像。
+
+## 西洋四款（一戰、二戰、拿破崙、美國統一）
+
+大廳有卡片，但標「預覽版」並直接連到 `docs/<遊戲>/preview/`（`docs/games/index.html` 的 `early: true`）。封面暫用地圖截圖，由 `node games/covers.cjs` 產生在 `docs/games/covers/`。出正式版時：拿掉 `early`、路徑改成 `../<遊戲>/`、封面換成場景圖，並加進 `release.cjs` 的 `ALL`。
 
 ## 發布正式版
 

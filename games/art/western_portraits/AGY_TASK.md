@@ -37,13 +37,18 @@
    - **第一張先生 `通用_西洋近代武將`**，附上 `reference` 欄位的圖。臉要一眼就是歐洲人，不合格就重生到合格為止。
    - 之後的每一張（`ethnicity` 是 Japanese 的除外）都改附剛完成的 `inbox/通用_西洋近代武將.png` 當畫風參考，避免又畫成東亞臉。
    - `ethnicity` 是 Japanese 的人，仍附 `reference` 欄位的圖。
+   - **2026-12-25 驗收後補充**：前 14 張的畫風合格，但附參考圖會讓大家的臉都像同一個人（同樣朝右、同樣的眉眼和鼻子）。
+     從 `興登堡` 開始，每張先**不附參考圖**，在提示詞最前面加這一句；畫風明顯跑掉才改回附圖重生：
+     `Semi-realistic hand-inked comic portrait, fine dark outlines, soft watercolour shading, muted natural colours, painted period background.`
+     頭的角度輪流用：正面、微朝左、微朝右。交出前和前幾張並排看，臉型、眼睛、鼻子要分得出是不同的人。
+   - **`威廉二世.png` 請重畫一次**：鬍子兩端要明顯往上翹，臉不要和 `通用_西洋近代武將` 一樣。直接覆蓋舊檔。其他 13 張不用重做。
 
    提示詞是下面這一句，後面接上該人的 `prompt` 原文，不要改寫：
    `Use the attached image only as a reference for line work and colouring. Do not copy its face, ethnicity, costume, pose or background.`
    如果臉和參考圖太像，或還是像東亞人，就不附參考圖再生一次。
 3. 直式，輸出至少 864×1152；工具有 4:5 就選 4:5，沒有就選 3:4。
 4. 存成 PNG，檔名用 `file` 欄位，例如 `威廉二世.png`，不要改名、不要加編號。
-5. 已經存在的檔案跳過；失敗的重試兩次，仍失敗或被工具拒絕，就記下名字，繼續下一位。
+5. 已經存在的檔案跳過（第 2 條點名重畫的除外）；失敗的重試兩次，仍失敗或被工具拒絕，就記下名字，繼續下一位。
 
 ## 每張圖交出前先檢查，不合格就重生
 

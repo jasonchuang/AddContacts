@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>【預覽】歷史策略遊戲</title>
-<meta name="description" content="三國、楚漢、戰國、民國、抗戰：原創回合制歷史策略網頁遊戲總覽。">
+<meta name="description" content="三國、楚漢、戰國、民國、抗戰，到世界大戰、拿破崙與美國統一：原創回合制歷史策略網頁遊戲總覽。">
 <style>
   /* 遊戲總覽：與各遊戲標題畫面相同的宣紙與朱紅色調 */
   :root {
@@ -93,6 +93,19 @@
     { id: 'sengoku', name: '日本戰國 上洛之路', path: '../../sengoku/preview/', key: 'sengoku.auto.v1', cover: '../../sengoku/preview/scenes/yoshimoto.jpg?v=6a38c76e', era: '1560–1615',
       desc: '從桶狹間的暴雨，到本能寺的烈火、關原的濃霧：織田信長、武田信玄、上杉謙信、伊達政宗、真田信繁……四個時代，誰能上洛、一統天下？',
       scen: ['桶狹間', '信長包圍網', '本能寺之變', '關原'] },
+    // 西洋四款還在預覽階段（early）：只有預覽版，等專屬頭像到位才出正式版
+    { id: 'ww1', early: true, name: '一戰 壕溝歲月', path: '../../ww1/preview/', key: 'ww1.auto.v1', cover: '../covers/ww1.jpg?v=4b2e4175', era: '1914–1918',
+      desc: '塞拉耶佛的槍聲把整個歐洲拖進壕溝。德、法、英、俄、奧匈都能選，毒氣、坦克與飛機陸續登場。',
+      scen: ['塞拉耶佛的槍聲', '凡爾登與索姆河', '皇帝會戰'] },
+    { id: 'ww2', early: true, name: '二戰 燃燒大陸', path: '../../ww2/preview/', key: 'ww2.auto.v1', cover: '../covers/ww2.jpg?v=7e6299c3', era: '1938–1945',
+      desc: '從併吞捷克、閃電戰、敦克爾克，到史達林格勒與諾曼第；另有太平洋的中途島海戰。',
+      scen: ['從布拉格到巴黎', '敦克爾克大撤退', '史達林格勒', '諾曼第到柏林', '中途島'] },
+    { id: 'napoleon', early: true, name: '拿破崙 鷹旗歲月', path: '../../napoleon/preview/', key: 'napoleon.auto.v1', cover: '../covers/napoleon.jpg?v=08990eed', era: '1805–1815',
+      desc: '大軍團東進奧斯特里茨，在俄國的嚴冬裡潰退，最後從厄爾巴島歸來，走向滑鐵盧。',
+      scen: ['奧斯特里茨的太陽', '遠征俄國', '百日與滑鐵盧'] },
+    { id: 'usa', early: true, name: '美國統一', path: '../../usa/preview/', key: 'usa.auto.v1', cover: '../covers/usa.jpg?v=399870eb', era: '1775–1890',
+      desc: '從十三州獨立、西部大拓荒、美墨戰爭、南北戰爭，到橫貫鐵路與大平原。拓荒建州，也能選原住民各部守住家園。',
+      scen: ['十三州的槍聲', '西部大拓荒', '格蘭德河兩岸', '分裂之家', '鋼軌與大平原'] },
   ];
   // 讀自動存檔（同一網域，各遊戲的存檔都讀得到）
   function saveInfo(key) {
@@ -104,12 +117,12 @@
     } catch (e) { return ''; }
   }
   // 版本號：每次發布改一下，網址不同就不會讀到瀏覽器裡的舊版快取
-  const VER = '3f57b275';
+  const VER = 'c75eb8b4';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   document.getElementById('list').innerHTML = GAMES.map((g) => {
     const sv = saveInfo(g.key);
     return `<article class="game">
-      <div class="cover" style="background-image:url('${g.cover}')"><span class="era">${esc(g.era)}</span><h2>${esc(g.name)}</h2></div>
+      <div class="cover" style="background-image:url('${g.cover}')"><span class="era">${g.early ? '預覽版・' : ''}${esc(g.era)}</span><h2>${esc(g.name)}</h2></div>
       <div class="body">
         <p class="desc">${esc(g.desc)}</p>
         <div class="scen">${g.scen.map((x) => `<span>${esc(x)}</span>`).join('')}</div>
