@@ -5,5 +5,11 @@
   "_通用文官": "portraits/_通用文官.jpg",
   "_通用文官_head": "portraits/_通用文官_head.jpg",
   "_通用武將": "portraits/_通用武將.jpg",
-  "_通用武將_head": "portraits/_通用武將_head.jpg"
+  "_通用武將_head": "portraits/_通用武將_head.jpg",
+  "_通用近代君主": "portraits/_通用近代君主.jpg",
+  "_通用近代君主_head": "portraits/_通用近代君主_head.jpg",
+  "_通用近代文官": "portraits/_通用近代文官.jpg",
+  "_通用近代文官_head": "portraits/_通用近代文官_head.jpg",
+  "_通用近代武將": "portraits/_通用近代武將.jpg",
+  "_通用近代武將_head": "portraits/_通用近代武將_head.jpg"
 }; })(globalThis.TK = globalThis.TK || {});
