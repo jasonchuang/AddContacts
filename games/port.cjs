@@ -72,7 +72,7 @@ if (battle) {
   code = code.replace(line, (l, ind) => l
     + `${ind}/* 系列戰場 */\n`
     + `${ind}if (TK.SCENE_FILES && TK.SCENE_FILES.coast) field.style.setProperty('--coast', \`url("\${TK.SCENE_FILES.coast}")\`);\n`
-    + `${ind}(${arrangeField.toString().split('\n').join('\n' + ind)})(field, cityObj, ${modern});\n`
+    + `${ind}(${arrangeField.toString().split('\n').join('\n' + ind)})(field, cityObj, ${game === 'minguo' ? '!isQing()' : modern});\n`
     + `${ind}/* 戰場結束 */\n`);
   write(ui, code);
 }

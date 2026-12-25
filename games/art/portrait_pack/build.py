@@ -14,20 +14,21 @@ ERA = {
     'chuhan': 'Clothing and armour of the late Qin and early Han period of China, around 206 BC.',
     'mingmo': 'East Asia around 1592 to 1680: the costume must match the nation described (Ming, Manchu, Joseon Korean, Mongol or Japanese); no Three Kingdoms or Han-dynasty clothing.',
     'taiwan': 'Taiwan between 1626 and 1930: the costume must match the person and decade described; no Three Kingdoms or Han-dynasty clothing.',
+    'qing': 'China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing.',
     'minguo': 'China in the 1910s and 1920s, period-accurate clothing.',
     'kangzhan': 'China in the 1930s and 1940s, period-accurate clothing, no flags and no political symbols.',
     'sengoku': 'Japan in the 16th century, period-accurate clothing.',
 }
 REF = {'old': 'sangoku/art/raw/曹操.png', 'new': 'docs/minguo/portraits/孫中山.jpg'}
-NOTE = {1: '最重要的人物', 2: '各時代的通用圖', 3: '其他君主與常見人物'}
+NOTE = {1: '最重要的人物', 2: '各時代的通用圖', 3: '其他君主與常見人物', 4: '民國遊戲的清末劇本'}
 read = lambda f: [l.strip() for l in open(os.path.join(D, f), encoding='utf-8') if l.strip() and not l.startswith('#')]
 DONE = set(read('done.txt'))
 rows = []
 for l in read('people.txt'):
     b, games, n, en, d = l.split('|')
     games = games.split(',')
-    rows.append({'batch': int(b), 'status': 'done' if n in DONE else 'todo', 'name_zh': n, 'games': games, 'file': n + '.png',
-                 'reference': REF['new' if games[0] in ('minguo', 'kangzhan') else 'old'],
+    rows.append({'batch': int(b), 'status': 'done' if n in DONE else 'todo', 'name_zh': n, 'games': ['minguo' if g == 'qing' else g for g in games], 'file': n + '.png',
+                 'reference': REF['new' if games[0] in ('minguo', 'kangzhan', 'qing') else 'old'],
                  'prompt': f"{(en + ', ') if en else ''}{d}. {ERA[games[0]]} {STYLE}"})
 names = [x['name_zh'] for x in rows]
 assert len(names) == len(set(names)), [n for n, c in collections.Counter(names).items() if c > 1]

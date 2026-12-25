@@ -109,6 +109,17 @@ function station(g, fc, capital) {
   }
 }
 
+function steamer(g, fc) {
+  // 清末劇本的外國艦隊：蒸汽軍艦，桅杆上掛勢力色旗
+  g.fillStyle = '#23628533';
+  g.beginPath(); g.ellipse(0, 12, 25, 5, 0, 0, 7); g.fill();
+  paint(g, new Path2D('M-22 1 H22 L15 12 H-15 Z'), gradient(g, 0, 12, '#5b5148', '#2f2923'), INK, 1.4);
+  paint(g, new Path2D('M-9 1 V-6 H9 V1 Z'), '#efe2c4', INK, 1.1);
+  paint(g, new Path2D('M-4 -6 V-16 H2 V-6 Z'), '#8a4a32', INK, 1.1);
+  g.stroke(new Path2D('M12 1 V-24 M-15 1 V-17'));
+  g.fillStyle = fc || '#7c7664'; g.fillRect(12, -24, 12, 8);
+}
+
 function tenshu(g, fc, capital) {
   // 日本戰國的山城：梯形石垣、白牆、深色屋簷；大名居城多一層天守與金鯱
   g.fillStyle = '#47321e55';
@@ -176,7 +187,8 @@ function mapSource(src, game) {
     section(map, '  function mountains(', '    for (const [x, y] of [[') + '  }',
     section(map, '  const wall =', '  const banner ='),
     modern ? station : game === 'sengoku' ? tenshu : section(map, '  function castle(', '  function badge('),
-    drawHills, drawPlaque,
+    ...(game === 'minguo' ? [section(map, '  function castle(', '  function badge('), steamer] : []), // 清末劇本用城樓與軍艦
+    drawHills, game === 'minguo' ? drawPlaque.toString().replace(/c\.name/g, '(c.tag || c.name)') : drawPlaque, // 清末艦隊用短名
     '  const cityLabels = new Map();',
   ].join('\n');
   const marker = '  // 系列地圖筆觸';
@@ -191,11 +203,11 @@ function mapSource(src, game) {
       ctx.save();
       ctx.lineCap = 'round';
       const w = Math.min(s, 2.4);
-      for (const [a, b] of state.roads) {
+      for (const [a, b${game === 'minguo' ? ', route, via' : ''}] of state.roads) {
         const A = byId[a], B = byId[b];
-        const ship = ${src.includes('const sea =') ? "sea.has(a + '|' + b) || sea.has(b + '|' + a)" : 'false'};
+        const ship = ${game === 'minguo' ? "route === 'sea'" : src.includes('const sea =') ? "sea.has(a + '|' + b) || sea.has(b + '|' + a)" : 'false'};
         const near = a === opts.selected || b === opts.selected;
-        ctx.beginPath(); ctx.moveTo(...P([A.x, A.y])); ctx.lineTo(...P([B.x, B.y]));
+        ${game === 'minguo' ? 'smooth(ctx, [[A.x, A.y], ...(via || []), [B.x, B.y]]);' : 'ctx.beginPath(); ctx.moveTo(...P([A.x, A.y])); ctx.lineTo(...P([B.x, B.y]));'}
         ctx.setLineDash([]);
         ctx.strokeStyle = near ? '#fff3c8' : '#ffefd178'; ctx.lineWidth = (near ? 6 : 4) * w; ctx.stroke();
         ctx.setLineDash(ship ? [6*w, 5*w] : [2*w, 4*w]);
@@ -214,7 +226,7 @@ function mapSource(src, game) {
 `);
   src = swap(src, '      // 城池剪影', '      // 勢力', `      // 城池剪影
       ctx.save(); ctx.translate(x, y); ctx.scale(S2, S2);
-      ${modern ? 'station' : game === 'sengoku' ? 'tenshu' : 'castle'}(ctx, c.owner ? fc : null, rulerCity[c.id] && c.owner);
+      ${game === 'minguo' ? "(c.sea && !c.shore ? steamer : TK.SCENARIO && TK.SCENARIO.era === 'qing' ? castle : station)" : modern ? 'station' : game === 'sengoku' ? 'tenshu' : 'castle'}(ctx, c.owner ? fc : null, rulerCity[c.id] && c.owner);
       ctx.restore();
 `);
   // 城市密集處，旗號不得遮蓋右上方鄰城的名牌。放大拉開距離後再顯示。

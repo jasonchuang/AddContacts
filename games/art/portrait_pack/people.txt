@@ -145,3 +145,31 @@
 3|kangzhan|羅榮桓||calm scholarly man in his mid 40s, round black-rimmed glasses, full face; plain padded uniform; northeastern snowfield
 3|kangzhan|陳賡||witty officer in his early 40s, oval face, round glasses, playful smile; plain padded uniform and soft cap; Shanxi loess ridge
 3|kangzhan|盧漢||provincial general of about 40, square dark face, thick brows; neat khaki uniform with a French-style helmet; Yunnan lake
+# ── 第 4 批：民國遊戲的清末劇本（1853～1901） ──
+4|qing|慈禧太后|Empress Dowager Cixi, Qing regent|dignified woman in her mid 60s, oval face, firm mouth, calm commanding eyes, few wrinkles; richly embroidered imperial-yellow Manchu robe, Manchu headdress with flowers and pearl tassels; palace hall with a phoenix-pattern screen
+4|qing|洪秀全|Hong Xiuquan, Heavenly King of the Taiping|tall man of about 40, long face, high nose, large dreamy eyes, long black beard, full head of long unshaven hair; yellow silk robe with dragon embroidery, golden crown-like cap; bright palace terrace
+4|qing|楊秀清|Yang Xiuqing, Taiping East King|thin man of about 30, hollow cheeks, sharp ambitious eyes, sparse beard, long hair; yellow-trimmed red silk robe, high decorated cap; command hall
+4|qing|石達開|Shi Dakai, Taiping Wing King|handsome young man of about 24, broad forehead, clear brave eyes, thin moustache, long black hair; red and yellow Taiping general's coat, yellow silk head wrap; river gorge with cliffs
+4|qing|李秀成|Li Xiucheng, Taiping Loyal King|lean tanned man of about 36, high cheekbones, honest tired eyes, short beard, long hair; yellow coat with red edging, yellow head wrap; canal city walls
+4|qing|陳玉成|Chen Yucheng, Taiping Heroic King|very young general of about 22, fine-featured, one small mole beneath each eye, determined look, long hair; red battle coat, yellow head wrap; misty battlefield
+4|qing|洪仁玕|Hong Rengan, Taiping Shield King|round-faced cultured man of about 38, gentle eyes, short moustache, long hair; yellow court robe and soft yellow cap; study with a globe and books
+4|qing|傅善祥|Fu Shanxiang, Taiping woman scholar|intelligent woman of about 20, clear bright eyes, quiet confident smile, hair simply pinned; red silk robe with yellow trim; writing desk by a window
+4|qing|張樂行|Zhang Lexing, leader of the Nian|stocky man in his mid 40s, weather-beaten square face, thick beard, bold grin; rough sheepskin-lined blue coat, red head wrap; wide dusty plain with horsemen
+4|qing|咸豐帝|the Xianfeng Emperor|pale delicate man of about 25, narrow face with a few faint pockmarks, weary eyes, clean-shaven, shaved forehead; yellow dragon robe, Qing court hat with red floss; lamplit palace
+4|qing|光緒帝|the Guangxu Emperor|slender young man of about 25, oval face, large sad earnest eyes, clean-shaven, shaved forehead; dark blue surcoat with round dragon badges over a yellow robe, Qing court hat; small island palace on a lake
+4|qing|奕訢|Prince Gong|thin man of about 28, long bony face, heavy-lidded shrewd eyes, clean-shaven, shaved forehead; dark surcoat with round dragon badges, Qing hat with a red button; ministry courtyard
+4|qing|曾國藩|Zeng Guofan, founder of the Xiang Army|stern man in his early 50s, triangular deep-set eyes, long face, long thin beard, shaved forehead; dark blue surcoat with a square crane badge, Qing winter hat; army tent with maps
+4|qing|左宗棠|Zuo Zongtang, Qing governor-general|stout man of about 55, round full face, bright proud eyes, grey moustache and beard, shaved forehead; dark blue surcoat with a square badge, Qing hat; desert road lined with young willows
+4|qing|李鴻章|Li Hongzhang, Qing statesman|very tall man of about 70, long face, heavy eye bags, white moustache and goatee, shaved forehead; dark padded jacket over a long robe, Qing hat with a peacock feather; harbour with ironclad steamers
+4|qing|僧格林沁|Sengge Rinchen, Mongol prince and cavalry general|robust Mongol man of about 48, broad ruddy face, high cheekbones, thick moustache; blue brigandine armour, Qing helmet with red tassel; coastal earth fort with cannon
+4|qing|丁汝昌|Ding Ruchang, Beiyang Fleet admiral|solemn man in his late 50s, square tired face, grey drooping moustache, shaved forehead; dark blue Qing naval jacket with cuff bands, Qing hat; deck of an ironclad warship
+4|qing|鄧世昌|Deng Shichang, captain of the cruiser Zhiyuan|resolute man of about 45, square jaw, burning eyes, thick black moustache, shaved forehead; dark blue Qing naval officer jacket, Qing hat; ship's bridge, smoke over the sea
+4|qing|劉步蟾|Liu Buchan, captain of the battleship Dingyuan|proud man of about 42, slim face, narrow eyes, neat moustache, shaved forehead; dark blue Qing naval officer jacket, Qing hat; gun turret and rough sea
+4|qing|聶士成|Nie Shicheng, Qing general|hard-bitten man in his early 60s, thin tanned face, white moustache, shaved forehead; dark blue military jacket with frogging, riding boots, Qing hat; railway embankment under smoke
+4|qing|張之洞|Zhang Zhidong, Qing governor-general|small man in his early 60s, long face, large nose, very long white beard, keen eyes, shaved forehead; dark blue surcoat with a square crane badge, Qing hat; river city with an ironworks
+4|qing|劉坤一|Liu Kunyi, governor-general at Nanjing|calm man of about 70, broad face, white beard, shaved forehead; dark blue surcoat with a square badge, Qing hat; river port at dawn
+4|qing|伊藤博文|Ito Hirobumi, Japanese prime minister|man in his early 50s, broad forehead, receding hair, full greying beard, confident eyes, natural Japanese features; black frock coat with white collar; Meiji-era office
+4|qing|伊東祐亨|Ito Sukeyuki, Japanese admiral|sturdy man of about 51, round head, grey beard and moustache, steady eyes, natural Japanese features; dark navy double-breasted Meiji naval uniform; steel cruiser at sea
+4|qing|通用_清末文官||anonymous late Qing official, about 45, mild face, thin moustache, shaved forehead; dark blue surcoat with a square bird badge, Qing hat with red floss; government hall
+4|qing|通用_清末武將||anonymous late Qing officer, about 40, tanned hard face, moustache, shaved forehead; dark blue military jacket with frogging, Qing hat; earthwork battery with modern field guns
+4|qing|通用_太平軍將領||anonymous Taiping officer, about 30, lean tanned face, short beard, long unshaven hair; red coat with yellow edging, yellow head wrap; wooden stockade by a river

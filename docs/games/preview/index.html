@@ -78,9 +78,9 @@
     { id: 'zhanguo', name: '戰國 七雄爭霸', path: '../../zhanguo/preview/', key: 'zhanguo.auto.v1', cover: '../../zhanguo/preview/scenes/shangdang.jpg?v=f3a100eb', era: '前260–前224',
       desc: '長平之戰後，秦與六國的最後角力。合縱連橫，名將輩出。',
       scen: ['長平之戰', '信陵君合縱', '李牧守趙', '王翦滅楚'] },
-    { id: 'minguo', name: '民國 群雄並起', path: '../../minguo/preview/', key: 'minguo.auto.v1', cover: '../../minguo/preview/scenes/wuchang.jpg?v=3945512f', era: '1911–1928',
-      desc: '武昌起義推翻滿清、孫中山建立中華民國；袁世凱稱帝之後，北洋各系與南方政府分合爭戰，直到北伐統一。',
-      scen: ['辛亥革命', '護國戰爭', '府院之爭', '直皖戰爭', '直奉大戰', '國民革命軍北伐', '東北易幟'] },
+    { id: 'minguo', name: '民國 群雄並起', path: '../../minguo/preview/', key: 'minguo.auto.v1', cover: '../../minguo/preview/scenes/wuchang.jpg?v=3945512f', era: '1853–1928',
+      desc: '太平天國、英法聯軍、甲午戰爭、八國聯軍，清廷與外國都能選；接著武昌起義推翻滿清、孫中山建立中華民國；袁世凱稱帝之後，北洋各系與南方政府分合爭戰，直到北伐統一。',
+      scen: ['太平天國', '英法聯軍', '甲午戰爭', '八國聯軍', '辛亥革命', '護國戰爭', '府院之爭', '直皖戰爭', '直奉大戰', '國民革命軍北伐', '東北易幟'] },
     { id: 'kangzhan', name: '烽火 十四年', path: '../../kangzhan/preview/', key: 'kangzhan.auto.v1', cover: '../../kangzhan/preview/scenes/mukden.jpg?v=78587056', era: '1931–1945',
       desc: '從九一八事變到抗戰勝利，十四年的烽火與堅持。中日雙方都能選。',
       scen: ['九一八事變', '長城抗戰', '西安事變', '七七事變', '台兒莊與武漢', '相持階段'] },
@@ -104,7 +104,7 @@
     } catch (e) { return ''; }
   }
   // 版本號：每次發布改一下，網址不同就不會讀到瀏覽器裡的舊版快取
-  const VER = '0329e85c';
+  const VER = '3f57b275';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   document.getElementById('list').innerHTML = GAMES.map((g) => {
     const sv = saveInfo(g.key);

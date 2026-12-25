@@ -12,7 +12,7 @@ const OFFICIAL = !!process.env.OFFICIAL;
 const hub = pathToFileURL(path.resolve(__dirname, OFFICIAL ? '../docs/games/index.html' : '../docs/games/preview/index.html')).href;
 const shots = path.resolve(__dirname, '../sangoku/test/e2e-shots');
 // 首幕所在的劇本（沒列的用第一個劇本）
-const scenario = { taiwan: '鄭成功攻台' };
+const scenario = { minguo: '辛亥革命', taiwan: '鄭成功攻台' };
 const events = { sanguo:'locusts', chuhan:'shaqiu', zhanguo:'shangdang', minguo:'wuchang', kangzhan:'mukden', mingmo:'busan', taiwan:'luermen', sengoku:'yoshimoto' };
 
 // 逐款按姓名去重，使用遊戲的實際取圖函式。頭像只能是照片或插畫檔，不可以是程式畫的 SVG（#52）。

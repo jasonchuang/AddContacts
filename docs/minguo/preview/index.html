@@ -8,12 +8,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="群雄並起">
   <title>【預覽】民國 群雄並起</title>
-  <link rel="preload" href="fonts/body.woff2?v=90e687f6" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/kai.woff2?v=071bbd28" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/body.woff2?v=45f68d6c" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kai.woff2?v=2d11084f" as="font" type="font/woff2" crossorigin>
 <style>
 /* 三國 逐鹿中原：與 Godot 版一致的宣紙風格。紙底面板、墨色字、朱紅重點、深色資訊列。 */
-@font-face { font-family: Body; src: url("fonts/body.woff2?v=90e687f6") format("woff2"); font-display: block; }
-@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=071bbd28") format("woff2"); font-display: block; }
+@font-face { font-family: Body; src: url("fonts/body.woff2?v=45f68d6c") format("woff2"); font-display: block; }
+@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=2d11084f") format("woff2"); font-display: block; }
 :root {
   --paper: #efe5cf;
   --panel: #f8f1df;
@@ -226,6 +226,16 @@ table.grid tr.sel td.hl { color: var(--hi); }
 .fc-main { flex: 1; min-width: 0; font-size: 16px; line-height: 25px; }
 .fc-name { font-family: Kai, Body; font-size: 28px; line-height: 36px; display: flex; align-items: center; gap: 8px; }
 .fc-name .seal { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 5px; color: #fff; font-size: 18px; }
+.fc-goal { font-size: 13px; line-height: 1.5; margin: 2px 0; }
+.menu-text { max-width: 480px; margin: 4px 6px 12px; line-height: 1.7; }
+.goal-win { width: 560px; max-width: calc(100% - 24px); }
+.goal-win p { margin: 4px 6px 12px; line-height: 1.7; }
+.goal-keys { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 6px 12px; }
+.goal-key { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid #b7a78a; border-radius: 6px; opacity: .8; }
+.goal-key i { width: 12px; height: 12px; border-radius: 3px; }
+.goal-key.ok { border-color: #2e8b57; background: rgba(46,139,87,.12); opacity: 1; }
+.goal-left { margin: 0 6px 12px; font-weight: bold; }
+.battlefield .u.u-horse { align-self: flex-end; }
 .fc-diff { color: var(--red); } .fc-diff span { letter-spacing: 1px; }
 .fc-army { display: flex; align-self: flex-start; margin-top: 6px; }
 .fc-army svg { width: 18px; height: 26px; margin-left: -4px; }
@@ -839,6 +849,7 @@ body.mobile .battle .duel .dbody.gun { width: 42vw; height: 40vw; }
 body.mobile .battle .duel .dbody.gun .u.pose { --h: 36vw; }
 
 /* 地圖縮放按鈕 */
+body.era-qing #map-win .zoom-ctl { right: auto; left: 10px; bottom: 56px; }
 #map-win .zoom-ctl { position: absolute; right: 10px; bottom: 12px; z-index: 3; display: flex; flex-direction: column; gap: 6px; }
 #map-win .zbtn { width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: rgba(248, 241, 223, .92); color: var(--ink); font-size: 20px; line-height: 32px; cursor: pointer; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
 #map-win .zbtn:hover { background: #fff; }
@@ -1061,6 +1072,20 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       airSturdy: 0.4,          // 空軍比例減少的損失（地面部隊打不到飛機）
       tankIntoArt: 1.25,       // 坦克衝上砲兵陣地（守方砲兵 ≥ 35%）時我方損失倍率
       artWall: 15,             // 攻方砲兵比例 ×此值，每回合額外削減城防
+      cavPower: 1.25,          // 清末劇本：騎兵每兵戰力倍率（取代坦克）
+      cavCost: 220,            // 清末劇本：每 1000 騎兵所需金
+      cavBlock: 0.8,           // 清末劇本：守方步兵達此比例，騎兵衝鋒會撞上排槍
+    },
+    // ---------- 清末：外國軍隊與期限劇本 ----------
+    foreign: {
+      fleetMix: { inf: 0.6, tank: 0, art: 0.2, air: 0, navy: 0.2 }, // 海上艦隊開局的兵種比例
+      landMix: { inf: 0.68, tank: 0.04, art: 0.2, air: 0, navy: 0.08 }, // 每月援軍的兵種比例
+      fleetCap: 30000,         // 基地兵力達此數，本國就不再增援
+      train: 75,               // 援軍的訓練度
+      qingIncome: 0.6,         // 甲午、庚子劇本：清廷國庫空虛，收入倍率
+      haste: 0.86,             // 有期限的電腦進攻方，出兵門檻乘此值（越小越敢打）
+      rankB: 0.7, rankC: 0.4,  // 到期時守住（拿下）的關鍵城達此比例：乙等、丙等
+      guardOrder: [80, 65],    // 東南互保：到期時關鍵城平均民心達此值：甲等、乙等
     },
     // ---------- 單挑 ----------
     duel: {
@@ -1270,6 +1295,568 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   };
 
   TK.WORLD = { cities, roads, STATS, aptitude, looks };
+})(globalThis.TK = globalThis.TK || {});
+
+</script>
+  <script>
+/* js/qing.js */
+/* 清末劇本（1853～1901）：人物、當年才有的城與航線、四個劇本與事件。
+ * 人物與史事取自公開史料；能力值、兵力與對話為本作自行設定，不代表對任何人物或國家的評價。
+ * 1911 年以後的劇本不受這個檔案影響。載入順序：data.js → qing.js → scenarios.js */
+(function (TK) {
+  'use strict';
+
+  // 人物：統率, 武力（作戰）, 智略, 政務, 魅力
+  TK.QING_STATS = {
+    // 清廷
+    咸豐帝: [44, 30, 60, 58, 62], 慈禧太后: [50, 20, 88, 78, 76], 光緒帝: [40, 24, 66, 68, 70], 奕訢: [50, 30, 82, 88, 74], 奕譞: [54, 40, 58, 60, 60],
+    肅順: [44, 30, 80, 82, 50], 桂良: [36, 20, 64, 72, 58], 官文: [52, 42, 58, 62, 58], 琦善: [50, 32, 58, 64, 40], 葉名琛: [34, 20, 52, 66, 44],
+    向榮: [70, 70, 58, 50, 54], 和春: [66, 66, 50, 46, 48], 張國樑: [78, 88, 54, 40, 60], 僧格林沁: [85, 88, 54, 46, 66], 勝保: [62, 64, 46, 48, 42],
+    袁甲三: [66, 54, 64, 64, 58], 江忠源: [78, 74, 74, 68, 74], 駱秉章: [52, 30, 76, 88, 80],
+    // 湘軍、淮軍
+    曾國藩: [84, 40, 92, 92, 90], 胡林翼: [80, 50, 88, 90, 84], 左宗棠: [90, 62, 92, 88, 78], 李鴻章: [80, 48, 90, 92, 82], 彭玉麟: [82, 76, 74, 72, 80],
+    楊岳斌: [80, 80, 62, 56, 66], 羅澤南: [80, 72, 80, 66, 76], 塔齊布: [78, 88, 50, 44, 66], 李續賓: [82, 80, 64, 56, 72], 曾國荃: [84, 78, 66, 58, 62],
+    鮑超: [82, 93, 48, 36, 62], 多隆阿: [84, 86, 62, 46, 62], 沈葆楨: [60, 40, 82, 90, 80], 程學啟: [80, 86, 62, 44, 54], 劉銘傳: [82, 84, 74, 74, 70],
+    華爾: [72, 80, 62, 40, 62], 戈登: [84, 78, 78, 64, 72],
+    // 太平天國
+    洪秀全: [60, 50, 66, 50, 92], 楊秀清: [86, 60, 90, 82, 70], 韋昌輝: [68, 66, 66, 56, 38], 石達開: [94, 88, 90, 84, 95], 秦日綱: [72, 74, 50, 44, 50],
+    林鳳祥: [82, 86, 66, 46, 64], 李開芳: [80, 84, 66, 46, 62], 羅大綱: [80, 82, 68, 50, 64], 陳玉成: [90, 94, 80, 62, 82], 李秀成: [92, 82, 88, 82, 88],
+    李世賢: [84, 82, 66, 54, 64], 洪仁玕: [46, 30, 86, 90, 78], 譚紹光: [78, 82, 62, 52, 62], 賴文光: [82, 80, 78, 56, 70], 蒙得恩: [40, 36, 56, 58, 46],
+    傅善祥: [20, 20, 82, 84, 76], 洪天貴福: [20, 20, 40, 40, 50], 楊輔清: [74, 74, 56, 46, 54], 劉麗川: [64, 66, 58, 46, 64],
+    // 捻軍
+    張樂行: [74, 74, 60, 52, 76], 龔得樹: [76, 82, 62, 44, 58], 張宗禹: [84, 84, 76, 50, 68], 任化邦: [86, 92, 58, 36, 68], 苗沛霖: [72, 66, 78, 56, 38],
+    // 英國
+    包令: [44, 30, 72, 76, 56], 額爾金: [66, 40, 84, 84, 70], 巴夏禮: [50, 52, 80, 72, 54], 西馬糜各厘: [82, 66, 74, 60, 64], 何伯: [78, 74, 66, 54, 60],
+    格蘭特: [84, 74, 78, 60, 74], 威妥瑪: [36, 30, 82, 76, 62], 納皮爾: [80, 72, 74, 62, 66], 卜魯斯: [40, 28, 74, 74, 58],
+    竇納樂: [70, 64, 72, 70, 62], 西摩爾: [78, 70, 70, 60, 68], 蓋斯利: [82, 72, 76, 60, 66], 赫德: [40, 20, 84, 92, 78],
+    // 法國
+    布爾布隆: [40, 28, 74, 74, 58], 葛羅: [60, 34, 82, 82, 68], 蒙托邦: [84, 76, 74, 58, 60], 沙內: [80, 70, 72, 60, 62], 科林諾: [74, 78, 60, 46, 56],
+    畢盛: [44, 30, 76, 78, 62], 福里: [78, 72, 70, 54, 60], 華倫: [76, 68, 68, 56, 58],
+    // 日本
+    伊藤博文: [66, 40, 90, 92, 80], 陸奧宗光: [40, 24, 90, 84, 62], 山縣有朋: [84, 58, 80, 82, 64], 大山巖: [88, 70, 82, 66, 82], 伊東祐亨: [86, 74, 78, 58, 74],
+    乃木希典: [76, 76, 62, 54, 78], 野津道貫: [80, 78, 66, 48, 62], 立見尚文: [86, 84, 74, 44, 68], 川上操六: [82, 60, 90, 68, 66], 桂太郎: [74, 60, 76, 82, 62],
+    東鄉平八郎: [84, 76, 80, 56, 76], 山地元治: [80, 82, 62, 44, 58], 大島義昌: [76, 74, 62, 48, 56],
+    福島安正: [80, 70, 88, 64, 72], 山口素臣: [80, 72, 72, 54, 64], 秋山好古: [82, 84, 70, 48, 72], 柴五郎: [76, 72, 80, 62, 78],
+    // 俄、美、德、義、奧
+    阿列克謝耶夫: [74, 54, 70, 72, 52], 利涅維奇: [82, 76, 68, 52, 64], 斯特塞爾: [70, 70, 54, 46, 50], 格里布斯基: [70, 66, 54, 50, 44],
+    沙飛: [82, 78, 74, 58, 72], 康格: [44, 40, 72, 74, 64], 利斯庫姆: [70, 80, 58, 44, 68], 巴特勒: [66, 86, 56, 36, 70],
+    瓦德西: [80, 58, 78, 66, 60], 葉世克: [68, 58, 66, 74, 56], 萊塞爾: [76, 70, 66, 50, 54], 穆默: [36, 24, 74, 76, 58],
+    薩爾瓦葛: [48, 40, 72, 72, 66], 加里奧尼: [74, 72, 64, 50, 60], 蒙特庫科利: [76, 64, 70, 62, 62], 特拉普: [64, 78, 62, 40, 66],
+    // 甲午、庚子的清廷文武
+    翁同龢: [36, 20, 74, 82, 66], 丁汝昌: [76, 70, 62, 58, 70], 鄧世昌: [76, 86, 66, 50, 88], 劉步蟾: [80, 76, 76, 54, 60], 林泰曾: [74, 66, 70, 54, 62],
+    林永升: [70, 76, 62, 48, 70], 方伯謙: [62, 54, 66, 48, 36], 左寶貴: [80, 86, 58, 48, 78], 葉志超: [48, 44, 42, 40, 30], 聶士成: [86, 84, 74, 54, 78],
+    衛汝貴: [50, 56, 40, 34, 28], 馬玉崑: [80, 82, 60, 46, 66], 宋慶: [76, 74, 58, 52, 68], 依克唐阿: [74, 80, 54, 48, 64], 徐邦道: [78, 82, 58, 44, 64],
+    吳大澂: [44, 34, 58, 74, 60], 張蔭桓: [30, 20, 78, 82, 58], 康有為: [30, 24, 82, 74, 76], 漢納根: [70, 66, 74, 46, 52],
+    張之洞: [66, 34, 84, 92, 78], 劉坤一: [76, 58, 78, 84, 78], 盛宣懷: [40, 24, 88, 92, 62], 榮祿: [70, 50, 76, 74, 60], 載漪: [40, 44, 38, 40, 36],
+    剛毅: [44, 40, 40, 58, 40], 董福祥: [80, 84, 50, 40, 60], 羅榮光: [78, 78, 58, 50, 74], 裕祿: [40, 34, 46, 60, 48], 李秉衡: [52, 46, 48, 66, 58],
+    壽山: [68, 72, 52, 52, 66], 增祺: [48, 40, 50, 58, 44], 許景澄: [30, 20, 84, 82, 76], 袁昶: [30, 20, 80, 80, 74],
+    曹福田: [58, 72, 40, 28, 62], 張德成: [54, 66, 46, 26, 64], 唐才常: [50, 48, 76, 66, 78], 鄭士良: [66, 70, 66, 48, 72],
+  };
+
+  // 適性（沒列出的都是 B）
+  Object.assign(TK.WORLD.aptitude, {
+    僧格林沁: { tank: 'S', inf: 'B' }, 多隆阿: { tank: 'S', inf: 'A' }, 鮑超: { inf: 'S' }, 曾國藩: { navy: 'A', inf: 'A' }, 彭玉麟: { navy: 'S' }, 楊岳斌: { navy: 'S' },
+    左宗棠: { inf: 'S', art: 'A' }, 李鴻章: { art: 'A', inf: 'A', navy: 'A' }, 劉銘傳: { inf: 'S', art: 'A' }, 曾國荃: { inf: 'S' }, 程學啟: { inf: 'A', art: 'S' },
+    戈登: { art: 'S', inf: 'A' }, 華爾: { inf: 'A', art: 'A' }, 石達開: { inf: 'S', navy: 'A' }, 陳玉成: { inf: 'S', tank: 'A' }, 李秀成: { inf: 'S', art: 'A' },
+    羅大綱: { navy: 'A', inf: 'A' }, 林鳳祥: { inf: 'S' }, 李開芳: { inf: 'A' }, 賴文光: { tank: 'A', inf: 'A' }, 張宗禹: { tank: 'S' }, 任化邦: { tank: 'S' }, 龔得樹: { tank: 'A' }, 張樂行: { tank: 'A' },
+    西馬糜各厘: { navy: 'S' }, 何伯: { navy: 'S' }, 格蘭特: { inf: 'S', art: 'S' }, 納皮爾: { inf: 'A', art: 'A' }, 蒙托邦: { inf: 'S', art: 'A' }, 沙內: { navy: 'S' }, 科林諾: { inf: 'A' },
+    伊東祐亨: { navy: 'S' }, 東鄉平八郎: { navy: 'S' }, 大山巖: { inf: 'S', art: 'A' }, 立見尚文: { inf: 'S' }, 乃木希典: { inf: 'A' }, 秋山好古: { tank: 'S' }, 福島安正: { inf: 'A' }, 山口素臣: { inf: 'A', art: 'A' },
+    丁汝昌: { navy: 'A' }, 鄧世昌: { navy: 'S' }, 劉步蟾: { navy: 'S' }, 林泰曾: { navy: 'A' }, 林永升: { navy: 'A' }, 聶士成: { inf: 'S', art: 'A' }, 左寶貴: { inf: 'A', art: 'A' }, 馬玉崑: { inf: 'A' },
+    依克唐阿: { tank: 'A' }, 董福祥: { tank: 'A', inf: 'A' }, 羅榮光: { art: 'S' }, 漢納根: { art: 'A', navy: 'A' },
+    西摩爾: { navy: 'S' }, 蓋斯利: { inf: 'S' }, 利涅維奇: { inf: 'S', tank: 'A' }, 沙飛: { inf: 'A', tank: 'A' }, 巴特勒: { inf: 'A' }, 福里: { inf: 'A', art: 'A' }, 瓦德西: { inf: 'A' }, 蒙特庫科利: { navy: 'A' }, 特拉普: { navy: 'A' }, 加里奧尼: { inf: 'A' },
+  });
+
+  Object.assign(TK.WORLD.looks, {
+    曾國藩: { title: '湘軍統帥' }, 左宗棠: { title: '左季高' }, 李鴻章: { title: '淮軍統帥' }, 慈禧太后: { title: '垂簾聽政' }, 光緒帝: { title: '維新之君' }, 奕訢: { title: '恭親王' },
+    僧格林沁: { title: '科爾沁親王' }, 洪秀全: { title: '天王' }, 楊秀清: { title: '東王' }, 韋昌輝: { title: '北王' }, 石達開: { title: '翼王' }, 李秀成: { title: '忠王' }, 陳玉成: { title: '英王' },
+    洪仁玕: { title: '干王' }, 傅善祥: { title: '天國女狀元' }, 張樂行: { title: '捻軍盟主' }, 張宗禹: { title: '小閻王' }, 鄧世昌: { title: '致遠艦管帶' }, 丁汝昌: { title: '北洋水師提督' },
+    伊藤博文: { title: '內閣總理' }, 大山巖: { title: '第二軍司令' }, 伊東祐亨: { title: '聯合艦隊司令' }, 額爾金: { title: '英國全權代表' }, 葛羅: { title: '法國全權代表' }, 瓦德西: { title: '聯軍統帥' },
+    西摩爾: { title: '英國海軍中將' }, 戈登: { title: '常勝軍統領' }, 華爾: { title: '洋槍隊統領' }, 張之洞: { title: '湖廣總督' }, 劉坤一: { title: '兩江總督' }, 盛宣懷: { title: '電報與輪船' }, 赫德: { title: '總稅務司' },
+    彭玉麟: { title: '湘軍水師' }, 聶士成: { title: '武衛前軍' }, 羅榮光: { title: '大沽守將' }, 左寶貴: { title: '玄武門守將' }, 康有為: { title: '公車上書' }, 柴五郎: { title: '使館守將' },
+  });
+
+  TK.QING_COL = { taiping: '#c0392b', nian: '#5f6f7a', gb: '#b0304a', fr: '#2c5fa8', jp: '#d06a7c', ru: '#2f7d57', us: '#3f7fb5', de: '#4d4d4d', it: '#5c9a3c', at: '#a56b2a', dongnan: '#7a4fa3' };
+  // 外國首領：開局畫面與通用插畫用近代軍裝
+  TK.QING_WEST = ['包令', '額爾金', '布爾布隆', '葛羅', '伊藤博文', '山縣有朋', '竇納樂', '畢盛', '阿列克謝耶夫', '沙飛', '葉世克', '薩爾瓦葛', '蒙特庫科利'];
+
+  // 外國人物與留洋軍官以外的人，一律用古裝通用插畫（名單給 portraits.js 用）
+  TK.QING_FOREIGN = ('包令 額爾金 巴夏禮 西馬糜各厘 何伯 格蘭特 威妥瑪 納皮爾 卜魯斯 竇納樂 西摩爾 蓋斯利 赫德 布爾布隆 葛羅 蒙托邦 沙內 科林諾 畢盛 福里 華倫 華爾 戈登 漢納根 '
+    + '伊藤博文 陸奧宗光 山縣有朋 大山巖 伊東祐亨 乃木希典 野津道貫 立見尚文 川上操六 桂太郎 東鄉平八郎 山地元治 大島義昌 福島安正 山口素臣 秋山好古 柴五郎 '
+    + '阿列克謝耶夫 利涅維奇 斯特塞爾 格里布斯基 沙飛 康格 利斯庫姆 巴特勒 瓦德西 葉世克 萊塞爾 穆默 薩爾瓦葛 加里奧尼 蒙特庫科利 特拉普').split(' ');
+
+  // ---------- 當年才有的城 ----------
+  const SPOT = {
+    安慶: { id: '安慶', x: 748, y: 535, pop: 260000, farm: 520, commerce: 380, defense: 560, port: true },
+    亳州: { id: '亳州', x: 715, y: 405, pop: 240000, farm: 480, commerce: 240, defense: 420 },
+    大沽: { id: '大沽', x: 837, y: 191, pop: 90000, farm: 160, commerce: 260, defense: 780, port: true },
+    旅順: { id: '旅順', x: 893, y: 180, pop: 80000, farm: 140, commerce: 260, defense: 820, port: true },
+    威海衛: { id: '威海衛', x: 955, y: 254, pop: 90000, farm: 180, commerce: 240, defense: 760, port: true },
+    平壤: { id: '平壤', x: 990, y: 102, pop: 200000, farm: 380, commerce: 260, defense: 520, port: true },
+  };
+  // 海上艦隊、海外基地：不能進攻、不能發展，兵與補給由本國送來
+  const fleet = (id, x, y, extra) => Object.assign({ id, x, y, tag: id.replace('艦隊', ''), pop: 10000, farm: 0, commerce: 0, defense: 600, order: 80, train: 75, port: true, sea: true, locked: true }, extra);
+  // 航線：第四個欄位是中途點，讓航線走在海上
+  const sail = (a, b, via) => [a, b, 'sea', via || []];
+
+  const all = (list, n, extra) => Object.fromEntries(list.split(' ').map((c) => [c, ['qing', n, Object.assign({}, extra)]]));
+  const say = (n, t) => [n, t];
+
+  // ============================================================
+  // 一、太平天國（1853）
+  // ============================================================
+  const TAIPING = {
+    id: '1853', title: '太平天國', year: 1853, month: 3, tag: '天京定都・湘軍出山', era: 'qing', old: true,
+    desc: '1851 年洪秀全在廣西金田起義，兩年之間從永安、長沙、武昌一路東下。1853 年 3 月，太平軍攻下南京，改名「天京」，定為都城。清廷在江南江北各設大營圍困；淮河一帶的捻軍也趁勢而起。清廷的八旗與綠營久未征戰，在籍侍郎曾國藩正在湖南招募鄉勇……可以選清廷、太平天國或捻軍，統一天下。',
+    opening: '天京既立，天下震動。諸位，是成是敗，就看這幾年了！',
+    factions: [['qing', '清廷', '咸豐帝', '奕訢'], ['taiping', '太平天國', '洪秀全', '石達開', '洪仁玕'], ['nian', '捻軍', '張樂行', '張宗禹']],
+    extra: [SPOT.安慶, SPOT.亳州],
+    cities: Object.assign(all('張家口 承德 大同 包頭 延安 蘭州 西安 太原 洛陽 青島 宜昌 貴陽 昆明 成都 重慶 桂林 南寧 福州 廣州 天津 保定 瀋陽', 7000, { train: 30 }), {
+      北京: ['qing', 24000, { train: 38 }], 濟南: ['qing', 8000, { train: 32 }], 鄭州: ['qing', 9000, { train: 32 }],
+      徐州: ['qing', 14000, { train: 38 }], 杭州: ['qing', 13000, { train: 40 }], 上海: ['qing', 8000, { train: 34 }], 合肥: ['qing', 6000, { train: 32 }], 安慶: ['qing', 4000, { train: 28 }],
+      南昌: ['qing', 8000, { train: 36 }], 武漢: ['qing', 9000, { train: 32 }], 長沙: ['qing', 14000, { train: 46 }],
+      南京: ['taiping', 52000, { train: 66, gold: 9000, food: 60000, defense: 860 }],
+      亳州: ['nian', 16000, { train: 48, gold: 2600, food: 16000 }],
+    }),
+    roads: [['安慶', '南京'], ['安慶', '武漢'], ['安慶', '合肥'], ['安慶', '南昌'], ['亳州', '徐州'], ['亳州', '合肥'], ['亳州', '鄭州']],
+    people: {
+      qing: { 北京: '咸豐帝 奕訢 肅順 桂良 僧格林沁', 徐州: '琦善 勝保', 杭州: '向榮 張國樑 和春', 鄭州: '袁甲三', 南昌: '江忠源', 武漢: '官文', 長沙: '曾國藩 駱秉章 塔齊布 羅澤南', 貴陽: '胡林翼', 廣州: '葉名琛' },
+      taiping: { 南京: '洪秀全 楊秀清 韋昌輝 石達開 秦日綱 林鳳祥 李開芳 羅大綱 陳玉成 李秀成 傅善祥 蒙得恩' },
+      nian: { 亳州: '張樂行 龔得樹 張宗禹 任化邦' },
+    },
+    free: { 長沙: '左宗棠 彭玉麟 楊岳斌 李續賓 曾國荃', 合肥: '李鴻章 劉銘傳', 亳州: '苗沛霖', 福州: '沈葆楨', 上海: '劉麗川' },
+    loyalty: { 韋昌輝: 62, 石達開: 88, 楊秀清: 90, 曾國藩: 95, 張國樑: 88, 傅善祥: 88 },
+    strategists: { qing: '曾國藩', taiping: '楊秀清' },
+    relations: [['qing', 'taiping', 'war'], ['qing', 'nian', 'war'], ['taiping', 'nian', 'truce', 24]],
+    events: [
+      { id: 'tp_capital', title: '定都天京', scene: 'palace', cond: { from: [1853, 3], alive: ['taiping'] },
+        effects: [{ do: 'loyalty', faction: 'taiping', amount: 6 }],
+        lines: [say('', '太平軍三月攻克南京，洪秀全由水西門入城，改南京為天京。'), say('洪秀全', '天父天兄助我，此城從今天起就叫天京！'),
+          say('楊秀清', '清妖在城外紮下江南、江北兩座大營。我們守得住，也該打出去。'), say('', '兩年前從金田出發時不過兩萬人，如今號稱百萬。')] },
+      { id: 'tp_north', title: '北伐與西征', scene: 'camp', cond: { from: [1853, 5], until: [1853, 12], alive: ['taiping'], owns: { taiping: ['南京'] } }, chooser: 'taiping', aiChoice: 0,
+        lines: [say('楊秀清', '兵分兩路，還是一路？北上直取京師，西上收復安慶、武昌，都有人主張。'), say('林鳳祥', '給我兩萬精兵，我和李開芳一路打到北京城下！'), say('羅大綱', '孤軍北上，沒有後援，太險了。先取上游才穩。')],
+        choices: [
+          { label: '兩路並進', desc: '北方各城清軍受損、西征拿下安慶，但南京少兩萬兵', effects: [{ do: 'troops', city: '南京', unit: 'inf', amount: -16000, owner: 'taiping' }, { do: 'troops_scale', city: '保定', mult: 0.5, owner: 'qing' }, { do: 'troops_scale', city: '天津', mult: 0.6, owner: 'qing' }, { do: 'troops_scale', city: '鄭州', mult: 0.7, owner: 'qing' }, { do: 'troops_scale', city: '北京', mult: 0.8, owner: 'qing' }, { do: 'seize', city: '安慶', faction: 'taiping' }, { do: 'troops', city: '安慶', unit: 'inf', amount: 9000, owner: 'taiping' }, { do: 'relocate', general: '石達開', city: '安慶' }],
+            lines: [say('', '北伐軍連破數省，一度逼近天津，京師戒嚴；西征軍重佔安慶，溯江而上。'), say('李開芳', '天氣冷了，援軍在哪裡？'), say('', '北伐軍缺少冬衣與後援，最後被僧格林沁圍困。')] },
+          { label: '專心西征', desc: '拿下安慶並全力經營上游', effects: [{ do: 'seize', city: '安慶', faction: 'taiping' }, { do: 'troops', city: '南京', unit: 'inf', amount: -8000, owner: 'taiping' }, { do: 'troops', city: '安慶', unit: 'inf', amount: 10000, owner: 'taiping' }, { do: 'relocate', general: '石達開', city: '安慶' }],
+            lines: [say('石達開', '上游在手，天京才睡得安穩。北京的事，等根基穩了再說。')] },
+        ] },
+      { id: 'tp_beifa_end', title: '北伐軍覆沒', scene: 'field', cond: { from: [1855, 3], until: [1856, 12], chose: { tp_north: 0 } },
+        effects: [{ do: 'die', general: '林鳳祥' }, { do: 'die', general: '李開芳' }, { do: 'troops', city: '北京', unit: 'tank', amount: 5000, owner: 'qing' }],
+        lines: [say('', '僧格林沁引水灌城，北伐軍苦守連鎮、馮官屯。'), say('林鳳祥', '從金田打到直隸，我這輩子值了。'), say('', '林鳳祥、李開芳先後被俘，在北京就義，太平軍再也沒有越過黃河北上。')] },
+      { id: 'tp_xiang', title: '曾國藩練湘軍', scene: 'camp', cond: { from: [1853, 9], alive: ['qing'], owns: { qing: ['長沙'] }, general_faction: { 曾國藩: 'qing' } },
+        effects: [{ do: 'troops', city: '長沙', unit: 'inf', amount: 10000 }, { do: 'troops', city: '長沙', unit: 'navy', amount: 3000 }, { do: 'city_add', city: '長沙', field: 'train', amount: 18 }, { do: 'join', general: '彭玉麟', faction: 'qing' }, { do: 'join', general: '楊岳斌', faction: 'qing' }, { do: 'join', general: '李續賓', faction: 'qing' }, { do: 'join', general: '曾國荃', faction: 'qing' }],
+        lines: [say('曾國藩', '綠營敗不相救，不如從頭練一支新軍。選樸實的農夫，用讀書人帶兵，兵為將所招，將為我所用。'), say('彭玉麟', '長江上沒有船，什麼都是空談。水師交給我。'), say('', '湘軍水陸一萬七千人在衡州成軍。往後十年，它會改變這場戰爭，也會改變朝廷與地方的關係。')] },
+      { id: 'tp_xiaodao', title: '上海小刀會', scene: 'night', cond: { from: [1853, 9], until: [1853, 12], alive: ['qing'], owns: { qing: ['上海'] } },
+        effects: [{ do: 'troops_scale', city: '上海', mult: 0.5 }, { do: 'city_add', city: '上海', field: 'order', amount: -20 }],
+        lines: [say('劉麗川', '上海縣城，小刀會要了！'), say('', '小刀會佔據上海縣城十七個月，上海道台逃進租界。英、法、美三國趁機接管江海關的關稅，外人管理海關從此開始。')] },
+      { id: 'tp_zuo', title: '左宗棠入幕', scene: 'palace', cond: { from: [1854, 3], alive: ['qing'], owns: { qing: ['長沙'] }, general_free: ['左宗棠'] },
+        effects: [{ do: 'join', general: '左宗棠', faction: 'qing' }, { do: 'city_add', city: '長沙', field: 'commerce', amount: 60 }, { do: 'gold', faction: 'qing', amount: 1500 }],
+        lines: [say('駱秉章', '季高，湖南的錢糧兵馬，都託付給你了。'), say('左宗棠', '身無半畝，心憂天下。這件差事，我接。')] },
+      { id: 'tp_hukou', title: '湖口之戰', scene: 'river', cond: { from: [1855, 1], until: [1855, 6], alive: ['qing', 'taiping'], owns: { taiping: ['安慶'] }, general_faction: { 石達開: 'taiping', 曾國藩: 'qing' } },
+        effects: [{ do: 'troops_scale', city: '長沙', mult: 0.8, owner: 'qing' }, { do: 'troops_scale', city: '武漢', mult: 0.7, owner: 'qing' }, { do: 'loyalty', faction: 'taiping', amount: 5 }],
+        lines: [say('石達開', '把他們的小船放進鄱陽湖，再封住湖口。大船沒有小船護著，就是活靶。'), say('', '湘軍水師被截成兩半，戰船被焚百餘艘。曾國藩憤而投水，被部下救起。'), say('曾國藩', '……屢敗，屢戰。')] },
+      { id: 'tp_nian', title: '捻軍會盟', scene: 'camp', cond: { from: [1855, 8], until: [1857, 12], alive: ['nian', 'taiping'] }, chooser: 'nian', aiChoice: 0,
+        lines: [say('張樂行', '五旗會盟，大家推我做盟主。天京那邊派人來，要我們受封。'), say('龔得樹', '受封可以，聽調不聽宣。我們的馬隊，自己帶。')],
+        choices: [
+          { label: '與太平天國結盟', desc: '與太平天國長期同盟', effects: [{ do: 'relation', a: 'nian', b: 'taiping', state: 'alliance', months: 72 }, { do: 'troops', city: '亳州', unit: 'tank', amount: 4000, owner: 'nian' }], lines: [say('', '捻軍蓄髮受封，與太平軍並肩作戰，但始終保持自己的隊伍。')] },
+          { label: '不受封，自己打', desc: '保持獨立，捻軍士氣提高', effects: [{ do: 'loyalty', faction: 'nian', amount: 12 }, { do: 'troops', city: '亳州', unit: 'tank', amount: 7000, owner: 'nian' }], lines: [say('張樂行', '兩淮的事，兩淮人自己做主。')] },
+        ] },
+      { id: 'tp_dayying', title: '擊破江南大營', scene: 'field', cond: { from: [1856, 6], until: [1856, 8], alive: ['qing', 'taiping'], owns: { taiping: ['南京'], qing: ['杭州'] } },
+        effects: [{ do: 'troops_scale', city: '杭州', mult: 0.55 }, { do: 'die', general: '向榮' }, { do: 'city_add', city: '南京', field: 'food', amount: 12000 }],
+        lines: [say('', '太平軍四面合擊，圍困天京三年的江南大營一戰而潰。'), say('向榮', '三年心血，毀於一旦……'), say('', '向榮退到丹陽後病逝。天國在軍事上達到了全盛。')] },
+      { id: 'tp_infight', title: '天京事變', scene: 'night', cond: { from: [1856, 9], alive: ['taiping'], owns: { taiping: ['南京'] }, general_faction: { 楊秀清: 'taiping', 韋昌輝: 'taiping' } }, chooser: 'taiping', aiChoice: 0,
+        lines: [say('', '東王楊秀清權勢日重，逼天王封他為「萬歲」。'), say('韋昌輝', '天王密詔在此。今夜，誅東王！'), say('洪秀全', '（沉默良久）……')],
+        choices: [
+          { label: '下密詔除東王', desc: '東王、北王皆死，軍心大傷，南京損失慘重', effects: [{ do: 'die', general: '楊秀清' }, { do: 'die', general: '韋昌輝' }, { do: 'die', general: '秦日綱' }, { do: 'troops_scale', city: '南京', mult: 0.55, owner: 'taiping' }, { do: 'loyalty', faction: 'taiping', amount: -18 }], lines: [say('', '東王府一夜之間被血洗，牽連死者兩萬餘人。北王殺得性起，連石達開的家人也沒放過，最後天王又下令處死北王。'), say('石達開', '自己人殺自己人，天國的氣數，被自己砍掉一半。')] },
+          { label: '忍讓東王，壓下密詔', desc: '保住兵力，但天王威信受損', effects: [{ do: 'loyalty', faction: 'taiping', amount: -12 }, { do: 'die', general: '韋昌輝' }], lines: [say('洪秀全', '大敵當前，不能自相殘殺。北王擅自調兵，依天法處置。'), say('楊秀清', '……天王既有此心，我自當收斂。'), say('', '（若是如此，天京事變就不會發生。這是虛構的走向。）')] },
+        ] },
+      { id: 'tp_shi_leaves', title: '石達開出走', scene: 'camp', cond: { from: [1857, 6], chose: { tp_infight: 0 }, general_faction: { 石達開: 'taiping' } }, chooser: 'taiping', aiChoice: 0,
+        lines: [say('石達開', '回京輔政半年，天王處處猜忌，把大權交給兩位兄長。再留下去，不過是另一個東王。'), say('李秀成', '翼王若走，人心就散了！')],
+        choices: [
+          { label: '由他離去', desc: '石達開下野，帶走安慶、南京部分兵力', effects: [{ do: 'leave', general: '石達開' }, { do: 'troops_scale', city: '南京', mult: 0.8, owner: 'taiping' }, { do: 'troops_scale', city: '安慶', mult: 0.7, owner: 'taiping' }], lines: [say('', '石達開率十餘萬人遠走，轉戰七省，六年後在大渡河畔兵敗就義。')] },
+          { label: '罷免兄長，留住翼王', desc: '花 2500 金安撫，石達開留下', effects: [{ do: 'gold', faction: 'taiping', amount: -2500 }, { do: 'loyalty_of', generals: ['石達開'], value: 90 }], lines: [say('洪秀全', '安王、福王的印，朕收回。翼王，軍國大事都交給你。'), say('石達開', '好。那就從收復上游開始。')] },
+        ] },
+      { id: 'tp_young', title: '後起之秀', scene: 'camp', cond: { from: [1857, 9], alive: ['taiping'], general_faction: { 李秀成: 'taiping', 陳玉成: 'taiping' } },
+        effects: [{ do: 'loyalty', faction: 'taiping', amount: 14 }, { do: 'troops', city: '南京', unit: 'inf', amount: 10000, owner: 'taiping' }, { do: 'troops', city: '安慶', unit: 'inf', amount: 6000, owner: 'taiping' }],
+        lines: [say('陳玉成', '老的一輩不在了，還有我們。我守上游！'), say('李秀成', '我守天京。各路將領約定，一處有事，處處來救。'), say('', '兩位二十多歲的將領，把搖搖欲墜的天國又撐了七年。')] },
+      { id: 'tp_sanhe', title: '三河之戰', scene: 'field', cond: { from: [1858, 11], until: [1859, 6], alive: ['qing', 'taiping'], general_faction: { 陳玉成: 'taiping', 李續賓: 'qing' }, general_dead: [] },
+        effects: [{ do: 'die', general: '李續賓' }, { do: 'troops_scale', city: '武漢', mult: 0.75, owner: 'qing' }, { do: 'troops_scale', city: '合肥', mult: 0.7, owner: 'qing' }],
+        lines: [say('', '大霧之中，陳玉成與李秀成合圍三河鎮。'), say('李續賓', '六千湘勇，沒有一個投降的！'), say('胡林翼', '（聞訊嘔血）四年招募訓練的精銳，一天就沒了。')] },
+      { id: 'tp_rengan', title: '洪仁玕與《資政新篇》', scene: 'palace', cond: { from: [1859, 4], alive: ['taiping'], owns: { taiping: ['南京'] } }, chooser: 'taiping', aiChoice: 1,
+        lines: [say('', '天王的族弟洪仁玕從香港輾轉來到天京，獻上《資政新篇》：修鐵路、辦銀行、設報館、准民間開礦。'), say('洪仁玕', '外國富強，靠的是法度與工商。天國若要長久，也該如此。')],
+        choices: [
+          { label: '推行新政', desc: '花 2000 金，南京商業大增', effects: [{ do: 'gold', faction: 'taiping', amount: -2000 }, { do: 'city_add', city: '南京', field: 'commerce', amount: 160 }, { do: 'city_add', city: '南京', field: 'order', amount: 10 }], lines: [say('洪秀全', '「是。」都批下去，先從天京做起。')] },
+          { label: '先打仗，新政緩行', desc: '洪仁玕加入，專心軍務', effects: [{ do: 'loyalty', faction: 'taiping', amount: 4 }], lines: [say('李秀成', '敵軍就在城外，鐵路要鋪到哪裡去？'), say('', '《資政新篇》是當時中國最完整的近代化方案，但在戰火中幾乎沒有實行。')] },
+        ],
+        effects: [{ do: 'appear', general: '洪仁玕', city: '南京', faction: 'taiping' }] },
+      { id: 'tp_east', title: '李秀成東征蘇杭', scene: 'field', cond: { from: [1860, 5], until: [1861, 12], alive: ['qing', 'taiping'], owns: { taiping: ['南京'], qing: ['杭州'] }, general_faction: { 李秀成: 'taiping' } },
+        effects: [{ do: 'troops_scale', city: '杭州', mult: 0.45 }, { do: 'troops_scale', city: '上海', mult: 0.7, owner: 'qing' }, { do: 'die', general: '張國樑' }, { do: 'die', general: '和春' }, { do: 'troops', city: '南京', unit: 'inf', amount: 9000 }],
+        lines: [say('李秀成', '圍魏救趙。佯攻杭州，等江南大營分兵來救，回頭一擊！'), say('', '江南大營第二次崩潰，和春、張國樑戰死，蘇南的大門敞開了。')] },
+      { id: 'tp_zeng_gov', title: '曾國藩總督兩江', scene: 'palace', cond: { from: [1860, 6], alive: ['qing'], general_faction: { 曾國藩: 'qing' } },
+        effects: [{ do: 'gold', faction: 'qing', amount: 4000 }, { do: 'troops', city: '武漢', unit: 'inf', amount: 8000, owner: 'qing' }, { do: 'troops', city: '長沙', unit: 'inf', amount: 8000, owner: 'qing' }, { do: 'troops', city: '南昌', unit: 'inf', amount: 6000, owner: 'qing' }, { do: 'appear', general: '鮑超', city: '武漢', faction: 'qing' }, { do: 'appear', general: '多隆阿', city: '武漢', faction: 'qing' }],
+        lines: [say('肅順', '江南大營沒了，朝廷只剩湘軍可用。滿漢之見，該放下了。'), say('曾國藩', '結硬寨，打呆仗。先取安慶，再下天京。')] },
+      { id: 'tp_foreign', title: '英法聯軍入京', scene: 'night', cond: { from: [1860, 9], until: [1860, 12], alive: ['qing'], owns: { qing: ['北京', '天津'] } },
+        effects: [{ do: 'troops_scale', city: '北京', mult: 0.6 }, { do: 'troops_scale', city: '天津', mult: 0.5 }, { do: 'gold', faction: 'qing', amount: -3000 }, { do: 'city_add', city: '北京', field: 'order', amount: -20 }, { do: 'loyalty', faction: 'qing', amount: -6 }],
+        lines: [say('', '清廷與太平軍苦戰的同時，英法聯軍攻陷大沽、天津，在八里橋擊敗僧格林沁，進入北京，火燒圓明園。'), say('奕訢', '賠款、開埠、割地……條約我來簽，罵名我來背。'), say('', '（這場戰爭可以在「英法聯軍」劇本中親自經歷。）')] },
+      { id: 'tp_xinyou', title: '辛酉政變', scene: 'palace', cond: { from: [1861, 11], alive: ['qing'], general_faction: { 咸豐帝: 'qing' } },
+        effects: [{ do: 'appear', general: '慈禧太后', city: '北京', faction: 'qing' }, { do: 'set_ruler', faction: 'qing', general: '慈禧太后' }, { do: 'die', general: '咸豐帝' }, { do: 'die', general: '肅順' }],
+        lines: [say('', '咸豐帝在熱河病逝，遺命肅順等八大臣輔佐六歲的幼主。'), say('慈禧太后', '回鑾之日，就是拿人之時。恭親王，京裡都安排好了？'), say('奕訢', '都安排好了。'), say('', '肅順被斬於菜市口，兩宮太后垂簾聽政。但對曾國藩等漢臣的重用，一點也沒有改變。')] },
+      { id: 'tp_huai', title: '李鴻章與淮軍', scene: 'river', cond: { from: [1862, 4], alive: ['qing'], owns: { qing: ['上海'] } },
+        effects: [{ do: 'join', general: '李鴻章', faction: 'qing' }, { do: 'join', general: '劉銘傳', faction: 'qing' }, { do: 'appear', general: '程學啟', city: '上海', faction: 'qing' }, { do: 'relocate', general: '李鴻章', city: '上海' }, { do: 'relocate', general: '劉銘傳', city: '上海' }, { do: 'troops', city: '上海', unit: 'inf', amount: 12000 }, { do: 'troops', city: '上海', unit: 'art', amount: 4000 }, { do: 'city_add', city: '上海', field: 'train', amount: 15 }],
+        lines: [say('', '上海士紳雇了七艘輪船到安慶，把李鴻章新練的淮軍接到上海。'), say('李鴻章', '洋人笑我們穿得像乞丐。不要緊，把他們的槍砲學過來，再讓他們看看。')] },
+      { id: 'tp_ever', title: '常勝軍', scene: 'camp', cond: { from: [1862, 7], until: [1864, 5], alive: ['qing', 'taiping'], owns: { qing: ['上海'] } }, chooser: 'qing', aiChoice: 0,
+        lines: [say('', '美國人華爾在上海組織洋槍隊，雇外國軍官訓練中國士兵，朝廷賜名「常勝軍」。'), say('李鴻章', '餉銀貴得嚇人，但打起仗來確實有用。')],
+        choices: [
+          { label: '出餉雇用', desc: '花 3000 金，上海得精兵與華爾、戈登', effects: [{ do: 'gold', faction: 'qing', amount: -3000 }, { do: 'appear', general: '華爾', city: '上海', faction: 'qing' }, { do: 'appear', general: '戈登', city: '上海', faction: 'qing' }, { do: 'troops', city: '上海', unit: 'inf', amount: 4000 }, { do: 'troops', city: '上海', unit: 'art', amount: 4000 }], lines: [say('戈登', '給我炮艇和攻城砲，蘇州的城牆不是問題。'), say('', '華爾在慈谿陣亡，英國軍官戈登接手指揮。')] },
+          { label: '不用外國軍官', desc: '自己仿造槍砲，上海商業提升', effects: [{ do: 'city_add', city: '上海', field: 'commerce', amount: 40 }, { do: 'troops', city: '上海', unit: 'art', amount: 2500 }], lines: [say('李鴻章', '師其所長可以，兵權不能給人。槍砲我們自己造。')] },
+        ] },
+      { id: 'tp_siege', title: '湘軍圍天京', scene: 'field', cond: { from: [1862, 10], until: [1864, 12], alive: ['qing', 'taiping'], owns: { taiping: ['南京'], qing: ['合肥'] }, general_faction: { 曾國荃: 'qing' } },
+        effects: [{ do: 'city_add', city: '南京', field: 'food', amount: -15000 }, { do: 'troops_scale', city: '南京', mult: 0.75 }, { do: 'city_add', city: '南京', field: 'defense', amount: -200 }],
+        lines: [say('曾國荃', '就在雨花台紮營，挖壕溝。城不破，我不走。'), say('李秀成', '請天王讓城別走，另闢根基！'), say('洪秀全', '朕奉天父之命坐鎮天京，哪裡也不去。')] },
+      { id: 'tp_fall', title: '天京陷落', scene: 'night', cond: { from: [1854, 1], held_by: { 南京: ['qing'] } },
+        effects: [{ do: 'loyalty', faction: 'qing', amount: 8 }, { do: 'loyalty', faction: 'taiping', amount: -20 }],
+        lines: [say('', '火藥炸開城牆，清軍湧入天京。大火燒了好幾天，城中軍民死傷無數。'), say('李秀成', '我把馬給了幼主……跑不動了。'), say('', '這場前後十四年的戰爭波及十餘省，死者以千萬計，江南的城鎮許久才恢復元氣。')] },
+      { id: 'tp_arsenal', title: '江南製造局', scene: 'river', cond: { from: [1865, 9], alive: ['qing'], owns: { qing: ['上海'] } },
+        effects: [{ do: 'city_add', city: '上海', field: 'commerce', amount: 80 }, { do: 'troops', city: '上海', unit: 'art', amount: 4000 }],
+        lines: [say('李鴻章', '買槍砲不如造槍砲，造槍砲不如造「造槍砲的機器」。'), say('', '江南製造局開辦，福州船政局、輪船招商局隨後設立。這就是「洋務運動」。')] },
+      { id: 'tp_seng', title: '高樓寨之戰', scene: 'field', cond: { from: [1865, 5], alive: ['qing', 'nian'], general_faction: { 僧格林沁: 'qing', 張宗禹: 'nian' } },
+        effects: [{ do: 'die', general: '僧格林沁' }, { do: 'troops_scale', city: '濟南', mult: 0.6, owner: 'qing' }, { do: 'loyalty', faction: 'nian', amount: 8 }],
+        lines: [say('張宗禹', '牽著他跑。一天一百里，跑到他的馬都站不穩。'), say('', '僧格林沁窮追捻軍，在山東曹州的高樓寨中伏陣亡，朝廷震動。')] },
+    ],
+  };
+
+  // ============================================================
+  // 二、英法聯軍（1856～1860）
+  // ============================================================
+  const SEA_N = [[868, 716], [912, 672], [948, 604], [984, 500], [974, 330], [987, 260], [930, 214]]; // 由南海北上，繞過山東半島進渤海
+  const YINGFA = {
+    id: '1856', title: '英法聯軍', year: 1856, month: 10, tag: '亞羅號・八里橋・圓明園', era: 'qing', old: true,
+    desc: '1856 年 10 月，廣州水師登上停在珠江的「亞羅號」搜捕海盜，英國領事巴夏禮指控中國人侮辱英國國旗，英國以此開戰；法國隨後以傳教士馬賴被處死為由加入。此時清廷正與太平天國苦戰，南北都要兵。英、法從海上來，目標不是佔領全國，而是打到北京，逼清廷簽約。',
+    opening: '這一仗有期限，先看清楚目標是哪幾座城，再決定兵往哪裡放。',
+    factions: [['qing', '清廷', '咸豐帝', '奕訢'], ['gb', '英國', '包令', '額爾金', '格蘭特'], ['fr', '法國', '布爾布隆', '葛羅', '蒙托邦'], ['taiping', '太平天國', '洪秀全', '石達開', '李秀成']],
+    extra: [SPOT.安慶, SPOT.大沽, fleet('法國艦隊', 790, 738)],
+    cities: Object.assign(all('張家口 承德 大同 包頭 延安 蘭州 西安 太原 洛陽 青島 宜昌 貴陽 昆明 成都 重慶 桂林 南寧 福州 保定 濟南', 7000, { train: 32 }), {
+      北京: ['qing', 26000, { train: 44 }], 天津: ['qing', 9000, { train: 38 }], 大沽: ['qing', 8000, { train: 42 }], 瀋陽: ['qing', 9000, { train: 36 }], 鄭州: ['qing', 9000, { train: 36 }],
+      徐州: ['qing', 14000, { train: 42 }], 合肥: ['qing', 10000, { train: 40 }], 杭州: ['qing', 15000, { train: 42 }], 上海: ['qing', 9000, { train: 38 }], 南昌: ['qing', 13000, { train: 50 }], 長沙: ['qing', 24000, { train: 58 }],
+      廣州: ['qing', 7000, { train: 28 }],
+      香港: ['gb', 5000, { sea: true, shore: true, train: 78, food: 30000, gold: 6000, pop: 80000, commerce: 300 }], 法國艦隊: ['fr', 2500, { food: 20000, gold: 4000 }],
+      南京: ['taiping', 44000, { train: 64, gold: 6000, food: 45000, defense: 860 }], 安慶: ['taiping', 26000, { train: 62, food: 22000 }], 武漢: ['taiping', 13000, { train: 54, food: 12000 }],
+    }),
+    roads: [['安慶', '南京'], ['安慶', '武漢'], ['安慶', '合肥'], ['安慶', '南昌'], ['大沽', '天津'], sail('法國艦隊', '廣州', [[690, 742]]), sail('法國艦隊', '香港')],
+    people: {
+      qing: { 北京: '咸豐帝 奕訢 肅順 桂良', 大沽: '僧格林沁', 徐州: '勝保 袁甲三', 杭州: '和春 張國樑', 廣州: '葉名琛', 長沙: '曾國藩 駱秉章 胡林翼 左宗棠', 南昌: '李續賓 彭玉麟 楊岳斌 曾國荃 鮑超' },
+      gb: { 香港: '包令 巴夏禮 西馬糜各厘 威妥瑪' }, fr: { 法國艦隊: '布爾布隆 沙內' },
+      taiping: { 南京: '洪秀全 韋昌輝 秦日綱 李秀成 蒙得恩 傅善祥', 安慶: '石達開 陳玉成', 武漢: '李世賢 楊輔清' },
+    },
+    free: { 合肥: '李鴻章 劉銘傳', 福州: '沈葆楨' },
+    loyalty: { 韋昌輝: 50, 石達開: 74, 葉名琛: 90, 巴夏禮: 95, 西馬糜各厘: 95, 威妥瑪: 95, 沙內: 95 },
+    strategists: { qing: '曾國藩', taiping: '石達開', gb: '巴夏禮', fr: '沙內' },
+    stars: { qing: 3, gb: 2, fr: 3, taiping: 4 },
+    relations: [['gb', 'fr', 'alliance'], ['qing', 'taiping', 'war'], ['qing', 'gb', 'war'], ['qing', 'fr', 'truce', 13], ['gb', 'taiping', 'truce', 240], ['fr', 'taiping', 'truce', 240]],
+    rules: {
+      fixed: true, humane: true, sides: { 聯軍: ['gb', 'fr'] }, until: [1860, 12],
+      reinforce: [{ city: '香港', faction: 'gb', troops: 350, gold: 500, food: 2200, cap: 26000 }, { city: '法國艦隊', faction: 'fr', troops: 200, gold: 350, food: 1500, cap: 16000 }],
+      goals: {
+        gb: { type: 'take', keys: ['廣州', '大沽', '天津', '北京'], capital: '北京', text: '1860 年底以前，英法聯軍合力拿下廣州、大沽、天津、北京。由英軍攻進北京評為甲等。',
+          win: '聯軍進入北京，《北京條約》簽訂：開放天津、割讓九龍半島南端、賠款八百萬兩', end: '期限已到，英國國會不願再撥款，雙方議和收兵' },
+        fr: { type: 'take', keys: ['廣州', '大沽', '天津', '北京'], capital: '北京', text: '1860 年底以前，英法聯軍合力拿下廣州、大沽、天津、北京。由法軍攻進北京評為甲等。',
+          win: '聯軍進入北京，《北京條約》簽訂：准許傳教、賠款八百萬兩', end: '期限已到，巴黎決定收兵議和' },
+        qing: { type: 'hold', keys: ['廣州', '大沽', '天津', '北京'], lose: ['北京'], text: '守到 1860 年底：廣州、大沽、天津、北京守住越多，評等越高。北京失陷就失敗。',
+          win: '外國軍隊未能進京，清廷以對等的條件重訂條約', end: '戰事拖到年底，雙方議和，失去的口岸只能在條約裡談', fall: '北京失陷，圓明園被焚，咸豐帝逃往熱河，清廷簽下《北京條約》' },
+        taiping: { type: 'hold', keys: ['南京', '安慶', '杭州', '上海'], lose: ['南京', '安慶'], text: '趁清廷兩面作戰，到 1860 年底握有南京、安慶、杭州、上海；南京與安慶都丟就失敗。',
+          win: '天國握有長江下游與最富庶的口岸，與清廷分庭抗禮', end: '外國人與清廷議和，天國將獨自面對湘軍', fall: '天京與安慶都失守，天國的根本動搖' },
+      },
+    },
+    events: [
+      { id: 'yf_arrow', title: '亞羅號事件', scene: 'river', cond: { from: [1856, 10] },
+        effects: [{ do: 'city_add', city: '廣州', field: 'order', amount: -8 }],
+        lines: [say('', '10 月 8 日，廣州水師在珠江登上華人所有、掛過英國旗的「亞羅號」，帶走十二名水手。'), say('巴夏禮', '船上的英國國旗被扯下來了，這是對女王的侮辱！必須道歉、放人！'),
+          say('葉名琛', '船是中國人的，執照也早就過期。人可以還，歉不能道。'), say('', '英國軍艦隨即砲轟廣州。')] },
+      { id: 'yf_infight', title: '天京事變', scene: 'night', cond: { from: [1856, 11], alive: ['taiping'], general_faction: { 韋昌輝: 'taiping' } },
+        effects: [{ do: 'die', general: '韋昌輝' }, { do: 'die', general: '秦日綱' }, { do: 'troops_scale', city: '南京', mult: 0.8, owner: 'taiping' }],
+        lines: [say('', '兩個月前，北王韋昌輝率兵殺了東王楊秀清與部屬兩萬餘人。石達開起兵問罪，天王處死北王。'), say('石達開', '大仗還沒打完，自己先流乾了血。')] },
+      { id: 'yf_factory', title: '十三行大火', scene: 'night', cond: { from: [1856, 12], until: [1857, 2], owns: { qing: ['廣州'] } },
+        effects: [{ do: 'city_scale', city: '廣州', field: 'commerce', mult: 0.85 }],
+        lines: [say('', '12 月 14 日深夜，廣州城外的外國商館起火，繁華一百多年的十三行化為灰燼。'), say('西馬糜各厘', '兵力不夠，守不住城。先退回艦上，等本國援軍。')] },
+      { id: 'yf_elgin', title: '額爾金與葛羅東來', scene: 'river', cond: { from: [1857, 10] },
+        effects: [{ do: 'appear', general: '額爾金', city: '香港', faction: 'gb' }, { do: 'set_ruler', faction: 'gb', general: '額爾金' }, { do: 'appear', general: '葛羅', city: '法國艦隊', faction: 'fr' }, { do: 'set_ruler', faction: 'fr', general: '葛羅' },
+          { do: 'land', city: '香港', faction: 'gb', amount: 13000 }, { do: 'land', city: '法國艦隊', faction: 'fr', amount: 6000 }, { do: 'relation', a: 'qing', b: 'fr', state: 'war' }],
+        lines: [say('', '英國派額爾金為全權代表，途中因印度發生起事，分兵救援而延誤。法國以馬賴神父在廣西被處死為由，派葛羅率軍同行。'), say('額爾金', '（日記）為這樣一件事開戰，我覺得羞愧。但命令就是命令。'), say('葛羅', '先取廣州，再北上找皇帝談。')] },
+      { id: 'yf_shi', title: '石達開出走', scene: 'camp', cond: { from: [1857, 6], not_player: 'taiping', general_faction: { 石達開: 'taiping' } },
+        effects: [{ do: 'leave', general: '石達開' }, { do: 'troops_scale', city: '安慶', mult: 0.75, owner: 'taiping' }],
+        lines: [say('石達開', '天王疑我，我走。願意留的，跟著英王、忠王守好這片地方。')] },
+      { id: 'yf_shi_player', title: '翼王的去留', scene: 'camp', cond: { from: [1857, 6], player: 'taiping', general_faction: { 石達開: 'taiping' } }, chooser: 'taiping', aiChoice: 0,
+        lines: [say('石達開', '天王處處防我，把大權交給兩位兄長。再留下去，不過是另一個東王。')],
+        choices: [
+          { label: '由他離去', desc: '石達開下野，安慶兵力減少', effects: [{ do: 'leave', general: '石達開' }, { do: 'troops_scale', city: '安慶', mult: 0.75, owner: 'taiping' }], lines: [say('', '石達開率軍遠走，從此沒有再回天京。')] },
+          { label: '罷免兄長，留住翼王', desc: '花 2500 金，石達開留下', effects: [{ do: 'gold', faction: 'taiping', amount: -2500 }, { do: 'loyalty_of', generals: ['石達開'], value: 90 }], lines: [say('洪秀全', '安王、福王的印，朕收回。軍國大事都交給你。')] },
+        ] },
+      { id: 'yf_canton', title: '廣州陷落', scene: 'night', cond: { from: [1857, 11], held_by: { 廣州: ['gb', 'fr'] }, general_elsewhere: {} },
+        effects: [{ do: 'die', general: '葉名琛' }, { do: 'loyalty', faction: 'qing', amount: -4 }],
+        lines: [say('', '聯軍砲轟一晝夜後登上廣州城牆。葉名琛不戰、不和、不守，在副都統衙門被俘。'), say('葉名琛', '帶我去見你們的女王，我要當面說理。'), say('', '他被送往加爾各答，自備的糧食吃完後絕食而死。聯軍佔領廣州近四年。')] },
+      { id: 'yf_north', title: '聯軍北上', scene: 'river', cond: { from: [1858, 4], alive: ['gb', 'fr'] },
+        effects: [{ do: 'road', road: sail('香港', '大沽', SEA_N) }, { do: 'road', road: sail('法國艦隊', '大沽', SEA_N) }, { do: 'land', city: '香港', faction: 'gb', amount: 14000 }, { do: 'land', city: '法國艦隊', faction: 'fr', amount: 9000 }],
+        lines: [say('額爾金', '在廣州談不出結果。艦隊北上，直接到白河口去談。'), say('', '（從現在起，英法艦隊可以經海路直接攻打大沽。）')] },
+      { id: 'yf_tianjin', title: '天津條約', scene: 'palace', cond: { from: [1858, 5], until: [1859, 3], held_by: { 大沽: ['gb', 'fr'], 北京: ['qing'] }, not_player: 'gb' },
+        effects: [{ do: 'withdraw', cities: ['大沽', '天津'], base: { gb: '香港', fr: '法國艦隊' }, to: 'qing', garrison: 7000 }, { do: 'relation', a: 'qing', b: 'gb', state: 'truce', months: 14 }, { do: 'relation', a: 'qing', b: 'fr', state: 'truce', months: 14 }, { do: 'gold', faction: 'qing', amount: -1500 }],
+        lines: [say('', '大沽砲台失守，聯軍進抵天津。桂良奉命議和，簽下《天津條約》：增開口岸、公使駐京、賠款。'), say('桂良', '條約不過是一張紙，先讓他們退兵再說。'), say('', '俄國趁機以《璦琿條約》取得黑龍江以北六十多萬平方公里土地。聯軍依約退出大沽。')] },
+      { id: 'yf_tianjin_gb', title: '天津條約', scene: 'palace', cond: { from: [1858, 5], until: [1859, 3], held_by: { 大沽: ['gb', 'fr'], 北京: ['qing'] }, player: 'gb' }, chooser: 'gb', aiChoice: 0,
+        lines: [say('桂良', '增開口岸、公使駐京、賠款，都可以談。請貴軍先退出大沽。'), say('額爾金', '目的已經達到了嗎？')],
+        choices: [
+          { label: '簽約撤軍', desc: '退出大沽、停戰一年，香港得 4000 金', effects: [{ do: 'withdraw', cities: ['大沽', '天津'], base: { gb: '香港', fr: '法國艦隊' }, to: 'qing', garrison: 7000 }, { do: 'relation', a: 'qing', b: 'gb', state: 'truce', months: 14 }, { do: 'relation', a: 'qing', b: 'fr', state: 'truce', months: 14 }, { do: 'gold', faction: 'gb', amount: 4000 }], lines: [say('', '《天津條約》簽訂，一年後到北京換約。')] },
+          { label: '繼續進兵', desc: '不停戰，但清廷調來援兵', effects: [{ do: 'troops', city: '北京', unit: 'tank', amount: 8000, owner: 'qing' }, { do: 'troops', city: '天津', unit: 'inf', amount: 6000, owner: 'qing' }], lines: [say('額爾金', '到北京城下再談。'), say('僧格林沁', '那就戰場上見！')] },
+        ] },
+      { id: 'yf_seng', title: '僧格林沁整頓大沽', scene: 'camp', cond: { from: [1858, 9], owns: { qing: ['大沽'] }, general_faction: { 僧格林沁: 'qing' } },
+        effects: [{ do: 'troops', city: '大沽', unit: 'inf', amount: 7000 }, { do: 'troops', city: '大沽', unit: 'art', amount: 6000 }, { do: 'city_add', city: '大沽', field: 'defense', amount: 180 }, { do: 'city_add', city: '大沽', field: 'train', amount: 22 }, { do: 'relocate', general: '僧格林沁', city: '大沽' }],
+        lines: [say('僧格林沁', '去年砲台後面沒有防備，被人一抄就垮。重修！河口要下三道鐵樁。')] },
+      { id: 'yf_dagu2', title: '第二次大沽口之戰', scene: 'river', cond: { from: [1859, 6], until: [1859, 12], owns: { qing: ['大沽', '北京'] }, chose: {}, alive: ['gb', 'fr'] }, chooser: 'qing', aiChoice: 0,
+        lines: [say('卜魯斯', '我們要經大沽進京換約，清除河口的障礙！'), say('桂良', '請由北塘登岸，朝廷已備好車馬。'), say('僧格林沁', '他們帶著十幾艘軍艦來「換約」，讓不讓？')],
+        choices: [
+          { label: '開砲攔阻', desc: '大勝一場，但戰爭重啟，聯軍明年大舉而來', effects: [{ do: 'relation', a: 'qing', b: 'gb', state: 'war' }, { do: 'relation', a: 'qing', b: 'fr', state: 'war' }, { do: 'troops_scale', city: '香港', mult: 0.8, owner: 'gb' }, { do: 'loyalty', faction: 'qing', amount: 10 }], lines: [say('', '6 月 25 日，英艦強闖河口，大沽砲台開火，擊沉擊傷英艦多艘，英軍死傷四百餘人，艦隊司令何伯受傷。'), say('僧格林沁', '二十年來，頭一回把洋船打回去！'), say('', '消息傳到倫敦與巴黎，兩國決定派出更大的遠征軍。')] },
+          { label: '請使節進京換約', desc: '依約開放，戰爭提前結束並評等', effects: [{ do: 'gold', faction: 'qing', amount: -2000 }, { do: 'settle' }], lines: [say('奕訢', '換了約，南邊的長毛才有兵去打。忍一時吧。'), say('', '（若是如此，就不會有後來的八里橋與圓明園。這是虛構的走向。）')] },
+        ], effects: [{ do: 'appear', general: '卜魯斯', city: '香港', faction: 'gb' }, { do: 'appear', general: '何伯', city: '香港', faction: 'gb' }] },
+      { id: 'yf_east', title: '李秀成東征', scene: 'field', cond: { from: [1860, 5], alive: ['taiping'], owns: { taiping: ['南京'], qing: ['杭州'] }, general_faction: { 李秀成: 'taiping' } },
+        effects: [{ do: 'troops_scale', city: '杭州', mult: 0.5 }, { do: 'troops_scale', city: '上海', mult: 0.7, owner: 'qing' }, { do: 'troops', city: '南京', unit: 'inf', amount: 8000 }],
+        lines: [say('', '太平軍再破江南大營，蘇南震動。'), say('李秀成', '上海有洋人，暫時不要招惹；先把蘇州、杭州拿下來。')] },
+      { id: 'yf_1860', title: '萬艦東來', scene: 'river', cond: { from: [1860, 5], alive: ['gb', 'fr'], state: ['qing', 'gb', 'war'] },
+        effects: [{ do: 'appear', general: '格蘭特', city: '香港', faction: 'gb' }, { do: 'appear', general: '納皮爾', city: '香港', faction: 'gb' }, { do: 'appear', general: '蒙托邦', city: '法國艦隊', faction: 'fr' }, { do: 'appear', general: '科林諾', city: '法國艦隊', faction: 'fr' },
+          { do: 'land', city: '香港', faction: 'gb', amount: 38000 }, { do: 'land', city: '法國艦隊', faction: 'fr', amount: 24000 }, { do: 'troops_scale', city: '大沽', mult: 0.6, owner: 'qing' }],
+        lines: [say('格蘭特', '不走河口。從北塘登陸，繞到砲台背後。'), say('蒙托邦', '新式的線膛砲打得又遠又準，砲台撐不了多久。'), say('', '英軍一萬餘人、法軍七千人、軍艦與運輸船兩百艘集結在渤海。')] },
+      { id: 'yf_parkes', title: '通州談判破裂', scene: 'night', cond: { from: [1860, 7], held_by: { 天津: ['gb', 'fr'], 北京: ['qing'] } }, chooser: 'qing', aiChoice: 0,
+        lines: [say('', '聯軍佔領天津，雙方在通州談判。巴夏禮堅持使節面見皇帝不行跪拜禮。'), say('肅順', '此人屢次無禮，不如先扣下來。')],
+        choices: [
+          { label: '扣押談判代表', desc: '北京士氣上升，但聯軍加派兵力', effects: [{ do: 'city_add', city: '北京', field: 'train', amount: 8 }, { do: 'land', city: '香港', faction: 'gb', amount: 5000 }], lines: [say('巴夏禮', '你們會後悔的！'), say('', '巴夏禮等三十九人被扣押，其中二十一人死在獄中。聯軍以此為由進攻北京，後來又以此為由焚燒圓明園。')] },
+          { label: '接受條件，就此議和', desc: '戰爭結束，依守住的城評等', effects: [{ do: 'settle' }], lines: [say('奕訢', '面子事小，京師事大。簽吧。')] },
+        ] },
+      { id: 'yf_bali', title: '八里橋', scene: 'field', cond: { from: [1860, 7], held_by: { 天津: ['gb', 'fr'], 北京: ['qing'] }, after: ['yf_parkes'], general_faction: { 僧格林沁: 'qing' } },
+        effects: [{ do: 'troops_scale', city: '北京', mult: 0.8 }],
+        lines: [say('僧格林沁', '蒙古馬隊，跟我衝！'), say('', '9 月 21 日，數萬騎兵在八里橋一次又一次衝向聯軍的方陣，倒在排槍與霰彈之下。'), say('蒙托邦', '他們很勇敢。但勇敢擋不住砲彈。'), say('', '通往北京的路，打開了。')] },
+      { id: 'yf_yuanming', title: '火燒圓明園', scene: 'night', cond: { from: [1857, 1], held_by: { 北京: ['gb', 'fr'] } },
+        effects: [{ do: 'city_scale', city: '北京', field: 'commerce', mult: 0.7 }, { do: 'city_add', city: '北京', field: 'order', amount: -25 }],
+        lines: [say('', '咸豐帝逃往熱河。法軍與英軍先後闖入圓明園，搶走一百五十年的收藏；10 月 18 日，額爾金下令縱火，大火燒了三天。'), say('', '法國作家雨果後來寫道：「有一天，兩個強盜闖進了圓明園，一個搶劫，一個放火。」'), say('奕訢', '……拿筆來。')] },
+      { id: 'yf_beijing', title: '北京條約', scene: 'palace', cond: { from: [1857, 1], player: 'taiping', after: ['yf_yuanming'] },
+        effects: [{ do: 'withdraw', cities: ['北京', '天津', '大沽'], base: { gb: '香港', fr: '法國艦隊' }, to: 'qing', garrison: 9000 }, { do: 'relation', a: 'qing', b: 'gb', state: 'truce', months: 240 }, { do: 'relation', a: 'qing', b: 'fr', state: 'truce', months: 240 }],
+        lines: [say('', '清廷與英、法簽訂《北京條約》，聯軍撤出北京。外國人拿到了想要的條件，開始覺得清廷比天國更值得扶持。'), say('洪仁玕', '洋人的船砲，接下來會對著誰？')] },
+    ],
+  };
+
+  // ============================================================
+  // 三、甲午戰爭（1894～1895）
+  // ============================================================
+  const SEA_JP = [[987, 270], [944, 212]];
+  const JIAWU = {
+    id: '1894', title: '甲午戰爭', year: 1894, month: 7, tag: '平壤・黃海・馬關', era: 'qing', old: true, aside: '各省觀望',
+    desc: '1894 年春，朝鮮爆發東學黨起事，中日兩國先後出兵，事後日本拒絕撤軍，並於 7 月 25 日在豐島海面擊沉運兵的「高陞號」。北洋大臣李鴻章苦心經營二十年的海陸軍，要面對明治維新後的新式軍隊。這場仗在朝鮮、黃海與遼東進行；南方各省多半觀望，被說成是「李鴻章一個人的戰爭」。',
+    opening: '海權決定一切。先看制海權在誰手上，再看哪幾座城會先被打。',
+    factions: [['qing', '清廷', '光緒帝', '奕訢'], ['jp', '日本', '伊藤博文', '山縣有朋', '大山巖']],
+    extra: [SPOT.大沽, SPOT.旅順, SPOT.威海衛, SPOT.平壤, fleet('日本艦隊', 960, 366)],
+    cities: {
+      北京: ['qing', 22000, { train: 42 }], 天津: ['qing', 14000, { train: 56 }], 大沽: ['qing', 6000, { train: 56 }], 保定: ['qing', 8000, { train: 44 }], 瀋陽: ['qing', 14000, { train: 50 }], 承德: ['qing', 5000, { train: 36 }], 張家口: ['qing', 5000, { train: 36 }],
+      濟南: ['qing', 8000, { train: 42 }], 青島: ['qing', 5000, { train: 42 }], 旅順: ['qing', 13000, { train: 46, food: 14000 }], 威海衛: ['qing', 14000, { train: 60, food: 14000, mix: { inf: 5000, tank: 0, art: 3000, air: 0, navy: 6000 } }],
+      平壤: ['qing', 9000, { train: 36, food: 9000 }],
+      日本艦隊: ['jp', 30000, { food: 50000, gold: 9000 }],
+    },
+    roads: [['大沽', '天津'], ['平壤', '瀋陽'], ['旅順', '瀋陽'], ['威海衛', '濟南'], ['威海衛', '青島'], sail('威海衛', '旅順', [[950, 226], [922, 200]]), sail('大沽', '旅順', [[866, 200]]), sail('日本艦隊', '平壤', [[986, 262], [980, 180]])],
+    people: {
+      qing: { 北京: '光緒帝 慈禧太后 翁同龢 奕訢 張蔭桓', 天津: '李鴻章 袁世凱 漢納根', 大沽: '羅榮光', 瀋陽: '依克唐阿 宋慶 聶士成', 旅順: '徐邦道', 威海衛: '丁汝昌 鄧世昌 劉步蟾 林泰曾 林永升 方伯謙', 平壤: '葉志超 左寶貴 衛汝貴 馬玉崑', 濟南: '李秉衡' },
+      jp: { 日本艦隊: '伊藤博文 陸奧宗光 川上操六 山縣有朋 大山巖 伊東祐亨 野津道貫 立見尚文 大島義昌 東鄉平八郎 乃木希典 山地元治 桂太郎' },
+    },
+    free: { 北京: '康有為 梁啟超', 保定: '吳大澂' },
+    loyalty: { 葉志超: 55, 衛汝貴: 55, 方伯謙: 60, 鄧世昌: 100, 左寶貴: 100 },
+    strategists: { qing: '李鴻章', jp: '川上操六' },
+    stars: { qing: 5, jp: 2 },
+    relations: [['qing', 'jp', 'war']],
+    rules: {
+      fixed: true, humane: true, until: [1895, 6], income: { qing: TK.TUNING.foreign.qingIncome },
+      reinforce: [{ city: '日本艦隊', faction: 'jp', troops: 2300, gold: 1200, food: 7000, cap: 34000 }],
+      goals: {
+        jp: { type: 'take', keys: ['平壤', '旅順', '威海衛'], fast: [1895, 3], text: '1895 年 6 月以前拿下平壤、旅順、威海衛；3 月以前完成評為甲等。拖得越久，列強越可能插手。',
+          win: '北洋海軍覆滅，清廷派李鴻章赴馬關議和，簽訂《馬關條約》', end: '戰費用盡，列強出面調停，兩國停戰' },
+        qing: { type: 'hold', keys: ['平壤', '旅順', '威海衛', '瀋陽'], lose: ['旅順', '威海衛'], text: '守到 1895 年 6 月：平壤、旅順、威海衛、瀋陽守住越多，評等越高。旅順與威海衛都失守就失敗。',
+          win: '日軍久攻不下，列強調停，兩國各自撤出朝鮮', end: '戰爭拖到夏天，兩國議和，朝鮮的地位重新商定', fall: '旅順、威海衛相繼失守，北洋海軍覆滅，李鴻章在馬關簽約：割讓遼東、台灣、澎湖，賠款二億兩' },
+      },
+    },
+    epilogue: [{ title: '戰後', scene: 'palace', lines: [say('', '《馬關條約》簽訂後六天，俄、德、法三國出面干涉，日本交還遼東，清廷再付三千萬兩。台灣官民不願割讓，抵抗了五個月。'), say('康有為', '拒和、遷都、變法！一千三百名舉人，聯名上書！'), say('', '「公車上書」沒有送到皇帝手上，但變法的聲音再也壓不住了。')] }],
+    events: [
+      { id: 'jw_start', title: '豐島海戰', scene: 'river', cond: { from: [1894, 7] },
+        effects: [{ do: 'troops', city: '平壤', unit: 'inf', amount: -1000, owner: 'qing' }],
+        lines: [say('', '7 月 25 日清晨，日艦在豐島海面攻擊北洋海軍，隨後擊沉運兵船「高陞號」，八百多名清兵遇難。'), say('東鄉平八郎', '「浪速」艦長，對這件事負全部責任。'), say('', '8 月 1 日，兩國同時宣戰。')] },
+      { id: 'jw_policy', title: '主戰與主和', scene: 'palace', cond: { from: [1894, 8], alive: ['qing', 'jp'], owns: { qing: ['平壤'] } }, chooser: 'qing', aiChoice: 0,
+        lines: [say('翁同龢', '小小島國，竟敢如此！皇上，朝野都主戰！'), say('李鴻章', '北洋的船多年沒有添過一門新砲，陸軍分散各地。能拖一天，就多一天準備。'), say('光緒帝', '……')],
+        choices: [
+          { label: '增兵朝鮮，決一死戰', desc: '平壤增兵 5000，天津、瀋陽兵力減少', effects: [{ do: 'troops', city: '平壤', unit: 'inf', amount: 5000 }, { do: 'troops', city: '天津', unit: 'inf', amount: -2000, owner: 'qing' }, { do: 'troops', city: '瀋陽', unit: 'inf', amount: -3000, owner: 'qing' }], lines: [say('左寶貴', '奉命守平壤，人在城在。')] },
+          { label: '退守鴨綠江，鞏固旅威', desc: '平壤只留少數兵，旅順、瀋陽、威海衛加強', effects: [{ do: 'troops', city: '平壤', unit: 'inf', amount: -7000, owner: 'qing' }, { do: 'troops', city: '旅順', unit: 'inf', amount: 5000 }, { do: 'troops', city: '瀋陽', unit: 'inf', amount: 4000 }, { do: 'city_add', city: '威海衛', field: 'defense', amount: 100 }, { do: 'loyalty', faction: 'qing', amount: -4 }], lines: [say('李鴻章', '朝鮮可以再爭，旅順、威海丟了，海軍就沒有家了。')] },
+        ] },
+      { id: 'jw_yellow', title: '黃海海戰', scene: 'river', cond: { from: [1894, 9], owns: { qing: ['威海衛'] }, alive: ['jp'] }, chooser: 'qing', aiChoice: 0,
+        lines: [say('', '9 月 17 日，北洋艦隊護送援軍後，在大東溝海面與日本聯合艦隊相遇。'), say('丁汝昌', '敵艦十二艘，航速比我們快，砲也比我們新。'), say('鄧世昌', '我輩從軍衛國，早把生死置之度外。')],
+        choices: [
+          { label: '全隊迎戰', desc: '威海衛水師損失過半、日本艦隊也受創；日軍取得制海權', effects: [{ do: 'troops', city: '威海衛', unit: 'navy', amount: -3500, owner: 'qing' }, { do: 'troops', city: '日本艦隊', unit: 'navy', amount: -1500, owner: 'jp' }, { do: 'die', general: '鄧世昌' }, { do: 'die', general: '林永升' }, { do: 'leave', general: '方伯謙' }, { do: 'road', road: sail('日本艦隊', '旅順', SEA_JP) }, { do: 'road', road: sail('日本艦隊', '威海衛', [[982, 290]]) }],
+            lines: [say('', '激戰五小時。「致遠」彈藥將盡，艦身傾斜。'), say('鄧世昌', '倭艦專恃「吉野」，沉了它，就能奪敵之氣！全速撞上去！'), say('', '「致遠」中雷沉沒，全艦二百餘人只有七人生還。北洋艦隊失去五艦，退回旅順，從此讓出了制海權。')] },
+          { label: '避戰保船', desc: '水師全數保留在威海衛，但日軍可自由登陸', effects: [{ do: 'road', road: sail('日本艦隊', '旅順', SEA_JP) }, { do: 'road', road: sail('日本艦隊', '威海衛', [[982, 290]]) }, { do: 'land', city: '日本艦隊', faction: 'jp', amount: 4000 }, { do: 'loyalty', faction: 'qing', amount: -5 }], lines: [say('李鴻章', '有船在，敵人就不敢放手登陸。「猛虎在山」之勢，不可輕動。'), say('', '海面讓給了對方。日本運兵船開始往遼東集結。')] },
+        ] },
+      { id: 'jw_pyongyang', title: '平壤失守', scene: 'field', cond: { from: [1894, 8], held_by: { 平壤: ['jp'] } },
+        effects: [{ do: 'die', general: '左寶貴' }, { do: 'leave', general: '葉志超' }],
+        lines: [say('左寶貴', '（穿上御賜的黃馬褂，登上玄武門）我在這裡，看誰敢退！'), say('', '左寶貴中砲陣亡。主帥葉志超掛起白旗，趁夜棄城，一路退過鴨綠江。')] },
+      { id: 'jw_birthday', title: '太后六旬萬壽', scene: 'palace', cond: { from: [1894, 10], alive: ['qing'], owns: { qing: ['北京'] } }, chooser: 'qing', aiChoice: 0,
+        lines: [say('', '慈禧太后六十大壽將至，從頤和園到紫禁城沿途要搭建彩棚戲台，花費數百萬兩。'), say('翁同龢', '前線缺餉缺彈，慶典可否停辦？'), say('慈禧太后', '今日令我不歡者，我亦將令彼終身不歡。')],
+        choices: [
+          { label: '照常慶祝', desc: '北京金 −2000，太后與朝臣忠誠不變', effects: [{ do: 'city_scale', city: '北京', field: 'gold', mult: 0.5 }], lines: [say('', '頤和園的戲還沒唱完，旅順失守的電報就到了。')] },
+          { label: '停辦，經費撥給前線', desc: '旅順、威海衛得錢糧與援兵，朝中不滿', effects: [{ do: 'city_add', city: '旅順', field: 'gold', amount: 1500 }, { do: 'city_add', city: '威海衛', field: 'gold', amount: 1500 }, { do: 'troops', city: '旅順', unit: 'art', amount: 2500, owner: 'qing' }, { do: 'troops', city: '威海衛', unit: 'art', amount: 2500, owner: 'qing' }, { do: 'loyalty_of', generals: ['慈禧太后', '奕訢'], value: 60 }], lines: [say('光緒帝', '前方將士在流血，朕不能在這裡看戲。')] },
+        ] },
+      { id: 'jw_second', title: '第二軍出征', scene: 'river', cond: { from: [1894, 10], alive: ['jp'] },
+        effects: [{ do: 'land', city: '日本艦隊', faction: 'jp', amount: 22000 }],
+        lines: [say('大山巖', '第二軍兩萬五千人，目標旅順。'), say('陸奧宗光', '打得越快越好。英、俄都在看，拖下去就會有人來勸架。')] },
+      { id: 'jw_shandong', title: '山東作戰', scene: 'river', cond: { from: [1895, 1], alive: ['jp'], after: ['jw_yellow'] },
+        effects: [{ do: 'land', city: '日本艦隊', faction: 'jp', amount: 14000 }],
+        lines: [say('', '日軍在山東半島東端的榮成灣登陸，從陸路包抄威海衛。'), say('伊東祐亨', '艦隊封住海口。陸上的砲台一落，港裡的船就沒有地方躲了。')] },
+      { id: 'jw_lushun', title: '旅順陷落', scene: 'night', cond: { from: [1894, 9], held_by: { 旅順: ['jp'] } },
+        effects: [{ do: 'city_scale', city: '旅順', field: 'pop', mult: 0.3 }, { do: 'city_add', city: '旅順', field: 'order', amount: -40 }],
+        lines: [say('', '號稱「東洋第一堡壘」的旅順，守軍各自逃散，只有徐邦道率部力戰。'), say('', '日軍進城後連續數日殺害平民，外國記者把見聞寫成報導，各國震驚。遇難者以千計，當地至今有「萬忠墓」。')] },
+      { id: 'jw_wei', title: '威海衛的最後', scene: 'river', cond: { from: [1894, 9], held_by: { 威海衛: ['jp'] } },
+        effects: [{ do: 'die', general: '丁汝昌' }, { do: 'die', general: '劉步蟾' }, { do: 'die', general: '林泰曾' }],
+        lines: [say('', '日軍從背後攻下岸上砲台，用北洋自己的大砲轟擊港內的軍艦。'), say('伊東祐亨', '（勸降信）大廈將傾，獨木難支。請閣下東渡，以待來日。'), say('丁汝昌', '我知事必出此，然我必先死，斷不能坐睹此事。'), say('', '丁汝昌、劉步蟾先後自盡。亞洲第一的艦隊，至此全軍覆沒。')] },
+      { id: 'jw_peace', title: '李鴻章請和', scene: 'palace', cond: { from: [1895, 1], player: 'qing', lost_keys: 1 }, chooser: 'qing', aiChoice: 1,
+        lines: [say('張蔭桓', '戰場上討不回來的，談判桌上也討不回來。但現在談，總比京師被圍時談好。'), say('李鴻章', '皇上若決定議和，這趟差事只有我能去。')],
+        choices: [
+          { label: '派使議和', desc: '戰爭結束，依目前守住的城評等', effects: [{ do: 'settle' }], lines: [say('李鴻章', '七十三歲的人了，還要飄洋過海去受辱。走吧。')] },
+          { label: '繼續作戰', desc: '全國輿論支持，忠誠上升', effects: [{ do: 'loyalty', faction: 'qing', amount: 6 }, { do: 'troops', city: '天津', unit: 'inf', amount: 5000, owner: 'qing' }], lines: [say('翁同龢', '敵人戰線拉長，兵餉也快用完了。撐下去！')] },
+        ] },
+      { id: 'jw_peace_jp', title: '列強調停', scene: 'palace', cond: { from: [1895, 4], player: 'jp' }, chooser: 'jp', aiChoice: 1,
+        lines: [say('陸奧宗光', '俄、德、法的公使都來過了。國庫也撐不了幾個月。')],
+        choices: [
+          { label: '見好就收', desc: '戰爭結束，依目前拿下的城評等', effects: [{ do: 'settle' }], lines: [say('伊藤博文', '戰爭是為了談判。條件夠了，就停。')] },
+          { label: '再打一輪', desc: '本國再送 6000 兵', effects: [{ do: 'land', city: '日本艦隊', faction: 'jp', amount: 6000 }], lines: [say('山縣有朋', '再給前線兩個月。')] },
+        ] },
+    ],
+  };
+
+  // ============================================================
+  // 四、八國聯軍（1900～1901）
+  // ============================================================
+  const BAY = [[987, 262], [930, 212]];
+  const LEAGUE = ['jp', 'ru', 'gb', 'fr', 'us', 'de', 'it', 'at'];
+  const NAME8 = { jp: '日本', ru: '俄國', gb: '英國', fr: '法國', us: '美國', de: '德國', it: '義大利', at: '奧匈' };
+  const goal8 = (id) => ({ type: 'take', keys: ['大沽', '天津', '北京'], capital: '北京',
+    text: `1901 年 9 月以前，八國合力拿下大沽、天津、北京，解救使館。由${NAME8[id]}軍隊攻進北京評為甲等，拿下大沽或天津評為乙等。`,
+    win: '聯軍進入北京，使館解圍，各國與清廷議定《辛丑和約》', end: '聯軍久戰無功，各國各自撤兵議和' });
+  const GENGZI = {
+    id: '1900', title: '八國聯軍', year: 1900, month: 5, tag: '義和團・使館之圍・東南互保', era: 'qing', old: true, aside: '各省觀望',
+    desc: '甲午之後，列強爭相劃分勢力範圍；1898 年的戊戌變法只維持了一百零三天。山東、直隸連年旱災，教案頻傳，「扶清滅洋」的義和團湧向北京與天津。1900 年 6 月，慈禧太后向各國宣戰，日、俄、英、法、美、德、義、奧八國派兵登陸大沽；而南方的督撫卻與各國約定互不相犯。可以選清廷、東南督撫，或八國中的任何一國。',
+    opening: '北方要變天了。先看清楚自己的目標與期限，再想下一步。',
+    factions: [['qing', '清廷', '慈禧太后', '光緒帝', '榮祿'], ['dongnan', '東南督撫', '劉坤一', '張之洞', '李鴻章'], ['jp', '日本', '山縣有朋', '福島安正', '山口素臣'], ['ru', '俄國', '阿列克謝耶夫', '利涅維奇'],
+      ['gb', '英國', '竇納樂', '西摩爾', '蓋斯利'], ['fr', '法國', '畢盛', '福里'], ['us', '美國', '沙飛', '康格'], ['de', '德國', '葉世克', '瓦德西', '萊塞爾'], ['it', '義大利', '薩爾瓦葛', '加里奧尼'], ['at', '奧匈', '蒙特庫科利', '特拉普']],
+    extra: [SPOT.大沽, SPOT.旅順, SPOT.威海衛, fleet('日本艦隊', 938, 332), fleet('美國艦隊', 1006, 340), fleet('法國艦隊', 938, 394), fleet('義國艦隊', 1006, 402), fleet('奧國艦隊', 966, 454), fleet('海參崴', 985, 16, { label: '是俄國遠東的基地，無法進攻', shore: true })],
+    cities: {
+      北京: ['qing', 20000, { train: 40, food: 34000 }], 天津: ['qing', 9000, { train: 46 }], 大沽: ['qing', 5000, { train: 52 }], 保定: ['qing', 8000, { train: 42 }], 瀋陽: ['qing', 13000, { train: 40 }], 承德: ['qing', 5000, { train: 36 }], 張家口: ['qing', 5000, { train: 36 }],
+      太原: ['qing', 7000, { train: 40 }], 西安: ['qing', 7000, { train: 40 }], 鄭州: ['qing', 7000, { train: 40 }], 洛陽: ['qing', 5000, { train: 38 }], 大同: ['qing', 4000, { train: 36 }], 延安: ['qing', 4000, { train: 36 }],
+      南京: ['dongnan', 20000, { train: 56 }], 武漢: ['dongnan', 20000, { train: 62 }], 上海: ['dongnan', 9000, { train: 52 }], 廣州: ['dongnan', 14000, { train: 50 }], 濟南: ['dongnan', 16000, { train: 74 }], 杭州: ['dongnan', 8000, { train: 46 }], 長沙: ['dongnan', 8000, { train: 48 }], 合肥: ['dongnan', 6000, { train: 44 }], 南昌: ['dongnan', 6000, { train: 44 }], 福州: ['dongnan', 7000, { train: 46 }], 徐州: ['dongnan', 7000, { train: 46 }],
+      旅順: ['ru', 9000, { train: 72, food: 16000, gold: 4000 }], 海參崴: ['ru', 6000, { food: 30000, gold: 4000 }], 威海衛: ['gb', 7000, { train: 74, food: 14000, gold: 5000 }], 青島: ['de', 5000, { train: 74, food: 12000, gold: 4000 }],
+      日本艦隊: ['jp', 9000, { food: 26000, gold: 5000 }], 美國艦隊: ['us', 5000, { food: 18000, gold: 5000 }], 法國艦隊: ['fr', 5500, { food: 18000, gold: 4000 }], 義國艦隊: ['it', 3500, { food: 14000, gold: 3000 }], 奧國艦隊: ['at', 3000, { food: 14000, gold: 3000 }],
+    },
+    roads: [['大沽', '天津'], ['旅順', '瀋陽'], ['威海衛', '濟南'], ['威海衛', '青島'], ['海參崴', '瀋陽'], sail('旅順', '大沽', [[866, 200]]), sail('威海衛', '大沽', [[950, 226], [915, 210]]), sail('威海衛', '旅順', [[950, 226], [922, 200]]), sail('青島', '大沽', [[950, 292], ...BAY]),
+      ...['日本艦隊', '美國艦隊', '法國艦隊', '義國艦隊', '奧國艦隊'].map((f) => sail(f, '大沽', BAY))],
+    people: {
+      qing: { 北京: '慈禧太后 光緒帝 榮祿 載漪 剛毅 董福祥 許景澄 袁昶 奕劻', 天津: '裕祿 聶士成 馬玉崑', 大沽: '羅榮光', 瀋陽: '增祺 壽山', 保定: '宋慶', 太原: '李秉衡' },
+      dongnan: { 南京: '劉坤一', 武漢: '張之洞 黎元洪', 上海: '盛宣懷', 廣州: '李鴻章', 濟南: '袁世凱 馮國璋 段祺瑞 王士珍' },
+      jp: { 日本艦隊: '山縣有朋 桂太郎 福島安正 山口素臣 秋山好古 東鄉平八郎' }, ru: { 旅順: '阿列克謝耶夫 斯特塞爾', 海參崴: '利涅維奇 格里布斯基' },
+      gb: { 威海衛: '竇納樂 西摩爾' }, fr: { 法國艦隊: '畢盛 福里 華倫' }, us: { 美國艦隊: '沙飛 康格 利斯庫姆 巴特勒' }, de: { 青島: '葉世克 萊塞爾 穆默' }, it: { 義國艦隊: '薩爾瓦葛 加里奧尼' }, at: { 奧國艦隊: '蒙特庫科利 特拉普' },
+    },
+    free: { 天津: '曹福田 張德成', 武漢: '唐才常', 上海: '赫德', 廣州: '鄭士良' },
+    loyalty: { 許景澄: 80, 袁昶: 80, 載漪: 95, 羅榮光: 100 },
+    strategists: { qing: '榮祿', dongnan: '張之洞', jp: '福島安正', gb: '西摩爾' },
+    stars: { qing: 5, dongnan: 2, jp: 2, ru: 2, gb: 2, fr: 3, us: 3, de: 4, it: 5, at: 5 },
+    relations: [].concat(...LEAGUE.map((a, i) => LEAGUE.slice(i + 1).map((b) => [a, b, 'alliance']).concat([[a, 'qing', 'truce', 1], [a, 'dongnan', 'truce', 48]])), [['qing', 'dongnan', 'alliance', 48]]),
+    rules: {
+      fixed: true, humane: true, sides: { 聯軍: LEAGUE }, until: [1901, 9], income: { qing: TK.TUNING.foreign.qingIncome },
+      reinforce: [{ city: '日本艦隊', faction: 'jp', troops: 900, gold: 700, food: 4500, cap: 36000, until: [1900, 12] }, { city: '旅順', faction: 'ru', troops: 700, gold: 500, food: 3500, cap: 24000, until: [1900, 12] }, { city: '海參崴', faction: 'ru', troops: 900, gold: 500, food: 4000, cap: 26000, until: [1900, 12] },
+        { city: '威海衛', faction: 'gb', troops: 700, gold: 700, food: 3500, cap: 20000, until: [1900, 12] }, { city: '青島', faction: 'de', troops: 500, gold: 600, food: 3000, cap: 20000, until: [1901, 3] }, { city: '法國艦隊', faction: 'fr', troops: 600, gold: 600, food: 3000, cap: 18000, until: [1901, 1] },
+        { city: '美國艦隊', faction: 'us', troops: 600, gold: 700, food: 3000, cap: 16000, until: [1900, 10] }, { city: '義國艦隊', faction: 'it', troops: 400, gold: 500, food: 2200, cap: 12000, until: [1901, 1] }, { city: '奧國艦隊', faction: 'at', troops: 350, gold: 500, food: 2000, cap: 10000, until: [1901, 1] }],
+      goals: Object.assign(Object.fromEntries(LEAGUE.map((id) => [id, Object.assign(goal8(id), id === 'ru' ? { also: ['瀋陽'] } : {})])), {
+        qing: { type: 'hold', keys: ['大沽', '天津', '北京', '瀋陽'], lose: ['北京'], text: '守到 1901 年 9 月：大沽、天津、北京、瀋陽守住越多，評等越高。北京失陷就失敗。',
+          win: '聯軍止步於海口，各國以保護僑民為條件議和，清廷保住了京師', end: '戰事停在直隸，雙方議和，賠款與駐軍的條件比辛丑年寬了許多', fall: '北京失陷，兩宮西逃，李鴻章簽下《辛丑和約》：賠款四億五千萬兩，外國在京津駐軍' },
+        dongnan: { type: 'guard', keys: ['南京', '武漢', '上海', '廣州', '濟南'], text: '到 1901 年 9 月，南京、武漢、上海、廣州、濟南五城不失；五城平均民心 80 以上評為甲等、65 以上乙等。',
+          end: '東南半壁未遭戰火，但朝廷的號令從此出不了直隸' },
+      }),
+    },
+    epilogue: [
+      { title: '辛丑之後', scene: 'palace', lines: [say('', '《辛丑和約》賠款四億五千萬兩，正好是當時中國人口的數目。清廷推行新政：練新軍、辦學堂，1905 年廢除了一千三百年的科舉。'), say('張之洞', '科舉一廢，讀書人該往哪裡去？'), say('', '許多人去了日本。同一年，孫中山與黃興在東京成立同盟會。')] },
+      { title: '黃花岡', scene: 'night', lines: [say('', '1911 年 4 月 27 日，黃興率領一百多名革命黨人攻打兩廣總督署，激戰一夜後失敗，七十二位烈士合葬在廣州黃花岡。'), say('', '林覺民在起義前三天寫信給妻子：「吾至愛汝，即此愛汝一念，使吾勇於就死也。」'), say('', '半年之後，武昌城頭響起了槍聲……（接續：辛亥革命）')] },
+    ],
+    next: '1911',
+    events: [
+      { id: 'gz_wuxu', title: '戊戌變法（回顧）', scene: 'palace', cond: { from: [1900, 5], until: [1900, 5] }, effects: [],
+        lines: [say('', '兩年前，光緒帝重用康有為、梁啟超等人，一百零三天裡頒布上百道變法詔令，直到太后重新訓政。'), say('光緒帝', '（瀛台）……鐵路、學堂、報館，本來都要辦的。'), say('', '譚嗣同拒絕逃走：「各國變法，無不從流血而成。今日中國未聞有因變法而流血者，有之，請自嗣同始。」')] },
+      { id: 'gz_boxer', title: '義和團進京', scene: 'camp', cond: { from: [1900, 5], owns: { qing: ['北京'] } }, chooser: 'qing', aiChoice: 0,
+        lines: [say('', '久旱不雨的直隸，無數農民紮起紅頭巾，練拳燒香，拆鐵路、燒教堂，許多中國教民也遭殺害。'), say('載漪', '義民有神靈護體，刀槍不入，正可以用來對付洋人！'), say('袁昶', '春秋之義，兩國交兵不斬來使；拳匪之術，萬不可恃！')],
+        choices: [
+          { label: '招撫義和團', desc: '北京、天津各得 6000 民兵，但民心與訓練大降', effects: [{ do: 'troops', city: '北京', unit: 'inf', amount: 6000 }, { do: 'troops', city: '天津', unit: 'inf', amount: 6000, owner: 'qing' }, { do: 'city_add', city: '北京', field: 'train', amount: -10 }, { do: 'city_add', city: '天津', field: 'train', amount: -8 }, { do: 'city_add', city: '北京', field: 'order', amount: -20 }, { do: 'city_add', city: '天津', field: 'order', amount: -20 }, { do: 'join', general: '曹福田', faction: 'qing' }, { do: 'join', general: '張德成', faction: 'qing' }], lines: [say('慈禧太后', '法術不足恃，豈人心亦不足恃乎？'), say('', '數萬團民湧入京城。')] },
+          { label: '派兵解散義和團', desc: '兵力略減，京津秩序與訓練上升', effects: [{ do: 'troops', city: '天津', unit: 'inf', amount: -2000, owner: 'qing' }, { do: 'city_add', city: '北京', field: 'order', amount: 8 }, { do: 'city_add', city: '天津', field: 'train', amount: 12 }, { do: 'city_add', city: '北京', field: 'train', amount: 10 }, { do: 'loyalty_of', generals: ['載漪', '剛毅'], value: 45 }, { do: 'loyalty_of', generals: ['聶士成', '許景澄', '袁昶'], value: 98 }], lines: [say('聶士成', '拆鐵路的，不管打什麼旗號，都是亂民。'), say('', '各國仍然不信任朝廷，軍艦繼續往大沽集結。')] },
+        ] },
+      { id: 'gz_seymour', title: '西摩爾遠征', scene: 'field', cond: { from: [1900, 6], until: [1900, 6], alive: ['gb'], owns: { qing: ['天津'] } },
+        effects: [{ do: 'troops', city: '威海衛', unit: 'inf', amount: -800, owner: 'gb' }, { do: 'city_add', city: '天津', field: 'train', amount: 4 }],
+        lines: [say('西摩爾', '兩千人搭火車去北京，今天晚上就能到使館吃飯。'), say('', '鐵路被拆，聯軍在廊坊、楊村遭到清軍與義和團夾擊，走了十六天才退回天津。')] },
+      { id: 'gz_war', title: '大沽與宣戰', scene: 'palace', cond: { from: [1900, 6], alive: ['qing'] },
+        effects: [...LEAGUE.map((f) => ({ do: 'relation', a: f, b: 'qing', state: 'war' })), { do: 'land', city: '日本艦隊', faction: 'jp', amount: 24000 }, { do: 'land', city: '旅順', faction: 'ru', amount: 17000 }, { do: 'land', city: '威海衛', faction: 'gb', amount: 14000 }, { do: 'land', city: '法國艦隊', faction: 'fr', amount: 9000 }, { do: 'land', city: '美國艦隊', faction: 'us', amount: 9000 }, { do: 'land', city: '義國艦隊', faction: 'it', amount: 5000 }, { do: 'land', city: '奧國艦隊', faction: 'at', amount: 4500 }],
+        lines: [say('', '6 月 17 日，各國海軍發出最後通牒，要求交出大沽砲台。'), say('羅榮光', '守土有責，砲台在，我在！'), say('慈禧太后', '與其苟且圖存，貽羞萬古，孰若大張撻伐，一決雌雄！'), say('', '德國公使克林德在北京街頭被槍殺，清廷於 21 日下詔宣戰。')] },
+      { id: 'gz_legation', title: '使館被圍', scene: 'night', cond: { from: [1900, 6], owns: { qing: ['北京'] }, after: ['gz_war'] }, chooser: 'qing', aiChoice: 0,
+        lines: [say('', '東交民巷的使館區裡，九百多名外國人與三千多名中國教民躲在沙袋後面。'), say('董福祥', '給我大砲，三天就能踏平！'), say('榮祿', '（低聲）真打下來了，拿什麼跟十一國交代？')],
+        choices: [
+          { label: '圍而不攻，暗中送糧', desc: '北京糧 −3000，各國態度稍緩', effects: [{ do: 'city_add', city: '北京', field: 'food', amount: -3000 }, { do: 'city_add', city: '北京', field: 'train', amount: 4 }], lines: [say('榮祿', '槍聲要大，砲口要高。西瓜和麵粉，送進去。'), say('柴五郎', '（使館內）又停火了。撐住，援軍一定會到。')] },
+          { label: '全力攻打', desc: '北京損兵 5000，各國增派大軍', effects: [{ do: 'troops', city: '北京', unit: 'inf', amount: -5000 }, { do: 'land', city: '日本艦隊', faction: 'jp', amount: 5000 }, { do: 'land', city: '威海衛', faction: 'gb', amount: 3000 }, { do: 'loyalty', faction: 'qing', amount: -4 }], lines: [say('', '猛攻多日，翰林院起火，《永樂大典》等無數古籍焚毀，使館仍然沒有攻下。')] },
+        ] },
+      { id: 'gz_mutual', title: '東南互保', scene: 'palace', cond: { from: [1900, 6], alive: ['dongnan'], after: ['gz_war'] }, chooser: 'dongnan', aiChoice: 0,
+        lines: [say('盛宣懷', '宣戰的詔書到了。若照辦，長江沿岸立刻是戰場。電報都壓在我手上，請諸公定奪。'), say('李鴻章', '此亂命也，粵不奉詔。'), say('劉坤一', '香濤，你怎麼看？'), say('張之洞', '……保東南，才能保朝廷。')],
+        choices: [
+          { label: '與各國訂約互保', desc: '東南不參戰，五城民心上升', effects: ['南京', '武漢', '上海', '廣州', '濟南'].map((c) => ({ do: 'city_add', city: c, field: 'order', amount: 6 })), lines: [say('', '東南督撫與各國領事議定《東南保護約款》：上海租界歸各國保護，長江內地歸督撫保護，兩不相擾。'), say('', '南方免於戰火，但朝廷的命令，各省可以不聽了。')] },
+          { label: '奉詔勤王', desc: '與八國開戰，北京得援軍與錢糧；外國艦隊可攻打上海', effects: [...LEAGUE.map((f) => ({ do: 'relation', a: f, b: 'dongnan', state: 'war' })), { do: 'troops', city: '北京', unit: 'inf', amount: 12000, owner: 'qing' }, { do: 'city_add', city: '北京', field: 'gold', amount: 3000 }, { do: 'troops_scale', city: '南京', mult: 0.7, owner: 'dongnan' }, { do: 'troops_scale', city: '武漢', mult: 0.7, owner: 'dongnan' }, ...['南京', '武漢', '上海', '廣州', '濟南'].map((c) => ({ do: 'city_add', city: c, field: 'order', amount: 14 })), { do: 'road', road: sail('日本艦隊', '上海') }, { do: 'road', road: sail('法國艦隊', '上海') }, { do: 'road', road: sail('美國艦隊', '上海') }], lines: [say('劉坤一', '食君之祿，豈能坐視京師危急？湘軍子弟，北上！'), say('', '（史實中東南督撫並未參戰。這是虛構的走向，上海將首當其衝。）')] },
+        ] },
+      { id: 'gz_nie', title: '八里台', scene: 'field', cond: { from: [1900, 7], until: [1900, 9], held_by: { 大沽: LEAGUE }, general_faction: { 聶士成: 'qing' }, not_player: 'qing' },
+        effects: [{ do: 'die', general: '聶士成' }, { do: 'troops_scale', city: '天津', mult: 0.8, owner: 'qing' }],
+        lines: [say('', '聶士成一面抗擊聯軍，一面又被義和團與朝中權貴指為通敵。'), say('聶士成', '這裡就是我的死所，再退一步，不是大丈夫。'), say('', '他在天津八里台身中數彈陣亡。')] },
+      { id: 'gz_tianjin', title: '天津陷落', scene: 'night', cond: { from: [1900, 6], held_by: { 天津: LEAGUE } },
+        effects: [{ do: 'city_scale', city: '天津', field: 'commerce', mult: 0.7 }, { do: 'city_add', city: '天津', field: 'order', amount: -25 }, { do: 'die', general: '裕祿' }],
+        lines: [say('', '聯軍攻破天津南門，城中遭到搶掠，死者枕藉。各國合組「都統衙門」統治天津兩年，拆掉了城牆。'), say('福島安正', '雨季道路泥濘，趁現在進兵，十天可到北京。')] },
+      { id: 'gz_march', title: '向北京進兵', scene: 'field', cond: { from: [1900, 8], until: [1901, 3], held_by: { 天津: LEAGUE, 北京: ['qing'] } },
+        effects: [{ do: 'troops_scale', city: '北京', mult: 0.62, owner: 'qing' }, { do: 'die', general: '李秉衡' }, { do: 'land', city: '日本艦隊', faction: 'jp', amount: 6000 }, { do: 'land', city: '威海衛', faction: 'gb', amount: 5000 }, { do: 'land', city: '法國艦隊', faction: 'fr', amount: 3000 }, { do: 'land', city: '美國艦隊', faction: 'us', amount: 3000 }],
+        lines: [say('', '近兩萬聯軍沿北運河進兵，北倉、楊村、通州的清軍接連潰退。'), say('李秉衡', '萬餘人一見敵軍就跑。三十年養兵，養出了什麼！'), say('', '李秉衡在通州自盡。京師門戶大開。')] },
+      { id: 'gz_russia', title: '俄軍入東北', scene: 'field', cond: { from: [1900, 7], alive: ['ru'] },
+        effects: [{ do: 'land', city: '海參崴', faction: 'ru', amount: 15000 }, { do: 'city_add', city: '瀋陽', field: 'order', amount: -15 }],
+        lines: [say('格里布斯基', '黑龍江這一邊，不准再有中國人。'), say('', '俄軍在海蘭泡與江東六十四屯驅趕、殺害數千名中國居民，隨後以保護鐵路為名，十多萬人分路進入東北。'), say('壽山', '黑龍江將軍，與城共存亡。')] },
+      { id: 'gz_shen', title: '東三省淪陷', scene: 'night', cond: { from: [1900, 7], held_by: { 瀋陽: ['ru'] } },
+        effects: [{ do: 'die', general: '壽山' }],
+        lines: [say('', '俄軍佔領瀋陽，壽山自盡殉國。戰後俄軍遲遲不撤，四年後日俄兩國在中國的土地上開戰。')] },
+      { id: 'gz_loyal', title: '五大臣', scene: 'palace', cond: { from: [1900, 7], until: [1900, 9], owns: { qing: ['北京'] }, general_faction: { 許景澄: 'qing', 袁昶: 'qing' }, chose: { gz_boxer: 0 } },
+        effects: [{ do: 'die', general: '許景澄' }, { do: 'die', general: '袁昶' }],
+        lines: [say('許景澄', '攻殺使臣，中外皆無成案。臣不能不言。'), say('', '許景澄、袁昶等五位主張議和的大臣被處死。戰後，朝廷為他們平反。')] },
+      { id: 'gz_tang', title: '自立軍', scene: 'night', cond: { from: [1900, 8], until: [1900, 12], alive: ['dongnan'], owns: { dongnan: ['武漢'] } }, chooser: 'dongnan', aiChoice: 0,
+        lines: [say('', '唐才常在漢口組織自立軍，打算起兵勤王、擁光緒帝復位，消息走漏。'), say('唐才常', '七尺微軀酬故友，一腔熱血濺荒丘。'), say('張之洞', '（他曾是兩湖書院的學生……）')],
+        choices: [
+          { label: '依法處置', desc: '武漢民心下降，朝廷放心', effects: [{ do: 'die', general: '唐才常' }, { do: 'city_add', city: '武漢', field: 'order', amount: -10 }], lines: [say('', '唐才常等二十餘人被處死。許多原本相信改良的青年，從此走向革命。')] },
+          { label: '暗中放走', desc: '花 1500 金，武漢民心上升', effects: [{ do: 'gold', faction: 'dongnan', amount: -1500 }, { do: 'city_add', city: '武漢', field: 'order', amount: 5 }], lines: [say('張之洞', '今晚江邊有一艘開往上海的船。我什麼都不知道。'), say('', '（這是虛構的走向。）')] },
+        ] },
+      { id: 'gz_huizhou', title: '惠州起義', scene: 'camp', cond: { from: [1900, 10], until: [1900, 12], owns: { dongnan: ['廣州'] } },
+        effects: [{ do: 'city_add', city: '廣州', field: 'order', amount: -8 }, { do: 'troops', city: '廣州', unit: 'inf', amount: -1500 }],
+        lines: [say('鄭士良', '孫先生在台灣籌械，我們先在惠州三洲田動手！'), say('', '起義軍一度發展到兩萬人，因軍械接濟斷絕而解散。孫中山說，五年前廣州起義失敗時人人罵他亂臣賊子，這一次，為他惋惜的人多了。')] },
+      { id: 'gz_waldersee', title: '瓦德西東來', scene: 'river', cond: { from: [1900, 10], alive: ['de'] },
+        effects: [{ do: 'land', city: '青島', faction: 'de', amount: 12000 }, { do: 'appear', general: '瓦德西', city: '青島', faction: 'de' }, { do: 'set_ruler', faction: 'de', general: '瓦德西' }, { do: 'appear', general: '蓋斯利', city: '威海衛', faction: 'gb' }, { do: 'land', city: '法國艦隊', faction: 'fr', amount: 6000 }],
+        lines: [say('瓦德西', '奉德皇之命，出任聯軍統帥。戰況如何？'), say('', '各國對誰指揮誰始終意見不一：美、俄想早日撤兵，德國則到處「討伐」。')] },
+      { id: 'gz_us', title: '門戶開放', scene: 'palace', cond: { from: [1900, 7], until: [1900, 8], alive: ['us'] },
+        effects: [{ do: 'gold', faction: 'us', amount: 1500 }],
+        lines: [say('康格', '華盛頓來電：美國的政策是維持中國的領土完整與各國貿易均等。'), say('', '美國國務卿海約翰向各國發出第二次「門戶開放」照會。八年後，美國退還部分賠款，用來辦清華學堂。')] },
+      { id: 'gz_peace', title: '李鴻章北上', scene: 'palace', cond: { from: [1900, 8], player: 'qing', lost_keys: 1 }, chooser: 'qing', aiChoice: 1,
+        lines: [say('榮祿', '洋人的條件再苛，也比兵臨城下好。請召李鴻章北上。'), say('慈禧太后', '……')],
+        choices: [
+          { label: '下詔議和', desc: '戰爭結束，依目前守住的城評等', effects: [{ do: 'settle' }], lines: [say('', '李鴻章抱病北上，與各國開議。')] },
+          { label: '再戰', desc: '各地勤王軍趕到北京', effects: [{ do: 'troops', city: '北京', unit: 'inf', amount: 8000, owner: 'qing' }, { do: 'loyalty', faction: 'qing', amount: 4 }], lines: [say('李秉衡', '老臣願率勤王之師，拚死一戰！')] },
+        ] },
+      { id: 'gz_xinchou', title: '辛丑和約', scene: 'palace', cond: { from: [1900, 7], player: 'dongnan', held_by: { 北京: LEAGUE } },
+        effects: [{ do: 'withdraw', cities: ['北京', '天津', '大沽', '保定', '承德', '張家口', '太原', '大同', '西安', '鄭州', '洛陽', '延安'], base: { jp: '日本艦隊', ru: '旅順', gb: '威海衛', fr: '法國艦隊', us: '美國艦隊', de: '青島', it: '義國艦隊', at: '奧國艦隊' }, to: 'qing', garrison: 7000 },
+          ...LEAGUE.map((f) => ({ do: 'relation', a: f, b: 'qing', state: 'truce', months: 240 })), ...LEAGUE.map((f) => ({ do: 'relation', a: f, b: 'dongnan', state: 'truce', months: 240 })), { do: 'gold', faction: 'dongnan', amount: -3000 }],
+        lines: [say('', '北京失陷，慈禧太后帶著光緒帝逃往西安。李鴻章奉命北上，與十一國簽訂和約。'), say('李鴻章', '和議成了，賠款要各省攤派。東南富庶，出得最多。'), say('劉坤一', '（看著帳冊）三十九年，連本帶利九億八千萬兩……')] },
+    ],
+  };
+
+  TK.QING_DEFS = [TAIPING, YINGFA, JIAWU, GENGZI];
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -1876,25 +2463,30 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
 
   function build(d) {
     const owner = {};
-    const cities = W.cities.map((c0) => {
+    // 清末劇本（js/qing.js）：額外的城與航線、不參戰的城、兵種年代、目標與期限
+    const spots = W.cities.concat((d.extra || []).map((c) => Object.assign({ owner: null, troops: 6000, gold: 800, food: 8000, order: 60, train: 40 }, c, { name: c.id })));
+    const cities = spots.map((c0) => {
       const c = JSON.parse(JSON.stringify(c0));
       // 金門沒有特別指定時，跟著福州的勢力（兵力較少）
       const fz = d.cities['福州'];
       const o = d.cities[c.id] || (c.id === '金門' && fz && fz[0] ? [fz[0], Math.round(fz[1] * 0.3)] : null);
       c.owner = o ? o[0] : null;
       c.troops = o ? o[1] : 6000;
-      if (o && o[2]) Object.assign(c, o[2]);
       c.train = c.owner ? 55 : 40;
       c.gold = c.owner ? Math.max(800, Math.round(c.troops / 250 * 12)) : 400;
       c.food = Math.max(6000, Math.round(c.troops * 0.5));
+      if (d.era === 'qing') { c.arsenal = false; c.airfield = false; }
+      if (d.aside && !o && !c.locked) { c.locked = true; c.label = d.aside; }
+      if (d.moved && d.moved[c.id]) Object.assign(c, d.moved[c.id]);
+      if (o && o[2]) Object.assign(c, o[2]);
       owner[c.id] = c.owner;
       return c;
     });
     const generals = [];
     const add = (name, faction, city, status) => {
-      const st = W.STATS[name];
+      const st = W.STATS[name] || (TK.QING_STATS || {})[name];
       if (!st) throw new Error(`劇本 ${d.title}：找不到人物 ${name}`);
-      if (!W.cities.some((c) => c.id === city)) throw new Error(`劇本 ${d.title}：找不到城市 ${city}`);
+      if (!spots.some((c) => c.id === city)) throw new Error(`劇本 ${d.title}：找不到城市 ${city}`);
       if (generals.some((g) => g.name === name)) throw new Error(`劇本 ${d.title}：人物重複 ${name}`);
       const loy = (d.loyalty && d.loyalty[name]) || 82;
       generals.push({ id: name, name, faction, city, lead: st[0], war: st[1], int: st[2], pol: st[3], cha: st[4],
@@ -1925,16 +2517,17 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       if (!r || r.faction !== id) throw new Error(`劇本 ${d.title}：${name} 的首領 ${ruler} 不在勢力中`);
       r.ruler = true;
       r.loyalty = 100;
-      return { id, name, ruler, color: COL[id], heirs: heirs.filter((h) => generals.some((g) => g.name === h && g.faction === id)), strategist: (d.strategists || {})[id] || null };
+      return { id, name, ruler, color: COL[id] || (TK.QING_COL || {})[id], old: !!d.old && !(TK.QING_WEST || []).includes(ruler), heirs: heirs.filter((h) => generals.some((g) => g.name === h && g.faction === id)), strategist: (d.strategists || {})[id] || null };
     });
     for (const f of factions) if (!cities.some((c) => c.owner === f.id)) throw new Error(`劇本 ${d.title}：${f.name} 沒有城`);
     return { id: d.id, tag: d.tag, title: d.title, year: d.year, month: d.month, desc: d.desc, aptitude: W.aptitude,
-      factions, cities, roads: W.roads, generals, relations: d.relations || [], events: (d.events || []).concat(LOCAL).map((e) => Object.assign({ historical: true }, e)) };
+      era: d.era || 'modern', old: !!d.old, rules: d.rules || null, opening: d.opening || null, next: d.next || null, stars: d.stars || null, epilogue: d.epilogue || null,
+      factions, cities, roads: d.roads ? W.roads.filter(([a, b]) => !(d.noRoads || []).some(([x, y]) => x === a && y === b)).concat(d.roads) : W.roads, generals, relations: d.relations || [], events: (d.events || []).concat(LOCAL).map((e) => Object.assign({ historical: true }, e)) };
   }
 
-  TK.SCENARIOS = DEFS.map(build);
-  TK.SCENARIO = TK.SCENARIOS[0];
-  TK.scenarioById = (id) => TK.SCENARIOS.find((s) => s.id === id) || TK.SCENARIOS[0];
+  TK.SCENARIOS = (TK.QING_DEFS || []).concat(DEFS).map(build);
+  TK.SCENARIO = TK.SCENARIOS.find((s) => s.id === '1911');
+  TK.scenarioById = (id) => TK.SCENARIOS.find((s) => s.id === id) || TK.SCENARIOS.find((s) => s.id === '1911');
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -1996,7 +2589,11 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   const DIFFICULTY = {};
   for (const [k, d] of Object.entries(T.difficulty)) DIFFICULTY[k] = Object.assign({ desc: diffDesc(d) }, d);
   function diff(s) { return DIFFICULTY[(s && s.difficulty) || 'normal'] || DIFFICULTY.normal; }
-  function incomeMult(s, fid) { if (!fid) return 1; const d = diff(s); return fid === s.player ? d.playerIncome : d.aiIncome; }
+  function incomeMult(s, fid) {
+    if (!fid) return 1;
+    const d = diff(s), own = (rulesOf(s).income || {})[fid] || 1; // 清末：國庫空虛的勢力收入打折
+    return (fid === s.player ? d.playerIncome : d.aiIncome) * own;
+  }
   function powerMult(s, fid) { if (!fid || !s.player) return 1; const d = diff(s); return fid === s.player ? d.playerPower : d.aiPower; }
 
   function newGame(playerFaction, seed, mode, difficulty) {
@@ -2044,6 +2641,26 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     }
     return adj[cityId] || [];
   }
+  // 劇本規則：goals 目標、sides 陣營、until 期限、fixed 和戰由事件決定、humane 不處斬不招降敵將
+  const NO_RULES = {};
+  function rulesOf(s) { const sc = TK.scenarioById && s.scenario ? TK.scenarioById(s.scenario) : null; return (sc && sc.rules) || NO_RULES; }
+  // 同陣營的勢力（聯軍）；沒有陣營就是自己
+  function blocOf(s, fid) { return Object.values(rulesOf(s).sides || {}).find((a) => a.includes(fid)) || [fid]; }
+  // 從某城一個月內到得了的城：相鄰的城；聯軍還可以借道盟友的城
+  function reach(s, cityId) {
+    const own = s.cities[cityId].owner, bloc = own ? blocOf(s, own) : [];
+    if (bloc.length < 2) return neighbors(s, cityId);
+    const seen = new Set([cityId]), q = [cityId];
+    while (q.length) for (const n of neighbors(s, q.shift())) {
+      if (seen.has(n)) continue;
+      const c = s.cities[n];
+      if (c.sea && c.owner !== own) continue;
+      seen.add(n);
+      if (c.owner !== own && bloc.includes(c.owner)) q.push(n);
+    }
+    seen.delete(cityId);
+    return [...seen];
+  }
   function citiesOf(s, fid) { return Object.values(s.cities).filter((c) => c.owner === fid); }
   function generalsIn(s, cityId, pred) {
     return Object.values(s.generals).filter((g) => g.city === cityId && (!pred || pred(g)));
@@ -2062,25 +2679,41 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   // ---------- 兵種 ----------
   // 陸軍三種互相剋制：步兵剋砲兵（衝進砲兵陣地）、砲兵剋坦克、坦克剋步兵。
   // 空軍、海軍不參加相剋，改成有條件的加成。cost＝每 1000 兵所需金；needs＝徵兵需要的城市設施
-  const UNITS = {
+  // 清末劇本（era: 'qing'）沒有坦克與空軍：tank 欄位改當騎兵，海軍改稱水師，相剋方向也不同
+  const ERA_UNITS = { modern: {
     inf: { name: '步兵', short: '步', cost: 100, desc: '便宜耐打，守城主力；剋制砲兵' },
     tank: { name: '坦克', short: '坦', cost: 400, needs: 'arsenal', desc: '攻擊力最強，開戰衝鋒；剋制步兵。只有兵工廠城能徵' },
     art: { name: '砲兵', short: '砲', cost: 200, desc: '開戰砲擊、削減城防；剋制坦克' },
     air: { name: '空軍', short: '空', cost: 600, needs: 'airfield', desc: '戰前轟炸、不受地面部隊剋制，冬季效果減半。只有機場城能徵' },
     navy: { name: '海軍', short: '海', cost: 300, needs: 'port', desc: '攻守沿海、沿江城時艦砲支援；攻打內陸城幾乎無用。只有港口城能徵' },
-  };
+  }, qing: {
+    inf: { name: '步兵', short: '步', cost: 100, desc: '便宜耐打，守城主力；排槍與長矛剋制騎兵' },
+    tank: { name: '騎兵', short: '騎', cost: T.units.cavCost, desc: '開戰衝鋒；剋制砲兵，怕密集的步兵' },
+    art: { name: '砲兵', short: '砲', cost: 200, desc: '開戰砲擊、削減城防；剋制步兵' },
+    air: { name: '空軍', short: '空', cost: 600, needs: 'airfield', desc: '這個年代還沒有飛機' },
+    navy: { name: '水師', short: '水', cost: 300, needs: 'port', desc: '攻守沿海、沿江城時艦砲支援；攻打內陸城幾乎無用。只有港口城能徵' },
+  } };
+  const era = () => (TK.SCENARIO && TK.SCENARIO.era) || 'modern';
+  const UNITS = {};
+  for (const k of ['inf', 'tank', 'art', 'air', 'navy']) Object.defineProperty(UNITS, k, { enumerable: true, get: () => ERA_UNITS[era()][k] });
   const UNIT_KEYS = ['inf', 'tank', 'art', 'air', 'navy'];
+  // 這個年代用得到的兵種（畫面顯示用；內部一律存五欄）
+  const unitKeys = () => (era() === 'qing' ? ['inf', 'tank', 'art', 'navy'] : UNIT_KEYS.slice());
   const LAND = ['inf', 'tank', 'art'];
   const BEATS = { inf: 'art', art: 'tank', tank: 'inf' };
+  const BEATS_QING = { inf: 'tank', tank: 'art', art: 'inf' };
+  const beatsNow = () => (era() === 'qing' ? BEATS_QING : BEATS);
+  const beatsText = () => (era() === 'qing' ? '步剋騎・騎剋砲・砲剋步' : '步剋砲・砲剋坦克・坦克剋步');
   const FACILITY = { arsenal: '兵工廠', airfield: '機場', port: '港口' };
   const APT_MULT = T.units.apt;
 
   function matchup(a, d) {
-    if (!BEATS[a] || !BEATS[d] || a === d) return 1;
-    return BEATS[a] === d ? T.units.counter : T.units.countered;
+    const B = beatsNow();
+    if (!B[a] || !B[d] || a === d) return 1;
+    return B[a] === d ? T.units.counter : T.units.countered;
   }
   // 這座城能不能徵這種兵
-  function canDraft(city, type) { const n = UNITS[type] && UNITS[type].needs; return !n || !!city[n]; }
+  function canDraft(city, type) { if (city.sea) return false; const n = UNITS[type] && UNITS[type].needs; return !n || !!city[n]; } // 海上艦隊的兵由本國派來
 
   // 武將兵種適性：劇本可指定，否則依能力推得
   function aptitude(g, type) {
@@ -2096,6 +2729,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
 
   // 開局各城的兵種比例（依城市設施）
   function defaultMix(c) {
+    if (c.sea) return scaleMix(T.foreign.fleetMix, c.troops);
     const r = !c.owner ? { inf: 0.75, tank: 0, art: 0.25, air: 0, navy: 0 }
       : { inf: 0.62, tank: c.arsenal ? 0.1 : 0.04, art: 0.22, air: c.airfield ? 0.05 : 0, navy: c.port ? 0.07 : 0 };
     return scaleMix(r, c.troops);
@@ -2164,7 +2798,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   // 每兵戰力倍率：坦克、砲兵較強；空軍冬季減半；海軍只在沿海沿江城發揮
   function unitWeight(k, s, city) {
     const U = T.units;
-    if (k === 'tank') return U.tankPower;
+    if (k === 'tank') return era() === 'qing' ? U.cavPower : U.tankPower;
     if (k === 'art') return U.artPower;
     if (k === 'air') return U.airPower * (s.month === 12 || s.month <= 2 ? U.airWinter : 1);
     if (k === 'navy') return city.port ? U.navyPort : U.navyInland;
@@ -2219,7 +2853,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   }
 
   function recruitChance(s, g, target) {
-    if (target.ruler) return 0;
+    if (target.ruler || (target.status === 'prisoner' && rulesOf(s).humane)) return 0;
     const bonus = g.faction === s.player ? diff(s).recruit : 0;
     if (target.status === 'free') return clamp(T.recruit.freeBase + (g.cha / 100) * T.recruit.freeCha + bonus, 0, T.recruit.freeMax);
     if (target.status === 'prisoner') return clamp(T.recruit.prisonerBase + (g.cha / 100) * T.recruit.prisonerCha - (target.loyalty - 50) / 200, 0.02, T.recruit.prisonerMax);
@@ -2252,6 +2886,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       if (g.acted) return fail(`${g.name}本月已行動`);
     }
 
+    if (city.sea && !['move', 'attack', 'train', 'reward', 'release', 'execute', 'appoint', 'recruit'].includes(cmd.type)) return fail(`${city.name}是本國派兵的基地，只能操練、輸送與出征；兵與補給由本國送來`);
     if (DEV[cmd.type]) {
       const d = DEV[cmd.type];
       if (city.gold < d.cost) return fail('金不足');
@@ -2398,8 +3033,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       }
       case 'attack': {
         const target = s.cities[cmd.target];
-        if (!target || target.owner === fid || !neighbors(s, city.id).includes(target.id)) return fail('無法進攻該城');
-        if (target.locked) return fail(`${target.name}是外國屬地，不在爭霸範圍內`);
+        if (!target || target.owner === fid || !reach(s, city.id).includes(target.id)) return fail('無法進攻該城');
+        if (target.locked) return fail(lockedWhy(target));
         if (TK.Diplomacy && !TK.Diplomacy.canAttack(s, fid, target.owner)) {
           return fail(`與${factionName(s, target.owner)}處於${TK.Diplomacy.STATE_LABEL[TK.Diplomacy.stateOf(s, fid, target.owner)]}，不能進攻`);
         }
@@ -2431,6 +3066,9 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     }
   }
 
+  function lockedWhy(c) { return c.sea ? `${c.name}${c.label || '停在外海，無法進攻'}` : c.label ? `${c.name}${c.label}，不在這場戰爭的範圍內` : `${c.name}是外國屬地，不在爭霸範圍內`; }
+  // 城的所屬：不參戰的城顯示說明文字
+  function ownerName(s, c) { return !c.owner && c.label ? c.label : factionName(s, c.owner); }
   function ok(msg, extra) { return Object.assign({ ok: true, msg }, extra ? { battle: extra } : {}); }
   function fail(msg) { return { ok: false, msg }; }
   function uniq(a) { return Array.from(new Set(a)); }
@@ -2577,8 +3215,9 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       if (fA.art >= 0.3) { lossD = Math.round(lossD * (1 + fA.art)); ev = `${aName}砲兵齊射！`; kind = 'volley-a'; }
       if (fD.art >= 0.3) { lossA = Math.round(lossA * (1 + fD.art)); ev = '城頭砲火猛烈！'; kind = 'volley-d'; }
       if (fA.tank >= 0.2) {
-        if (fD.art >= 0.35) { lossA = Math.round(lossA * T.units.tankIntoArt); ev = '坦克衝鋒，撞上砲兵陣地！'; kind = 'charge-fail'; }
-        else { lossD = Math.round(lossD * (1 + fA.tank * 1.2)); ev = `${aName}坦克衝鋒！`; kind = 'charge'; }
+        const cav = era() === 'qing';
+        if (cav ? fD.inf >= T.units.cavBlock : fD.art >= 0.35) { lossA = Math.round(lossA * T.units.tankIntoArt); ev = cav ? '騎兵衝鋒，撞上排槍與長矛！' : '坦克衝鋒，撞上砲兵陣地！'; kind = 'charge-fail'; }
+        else { lossD = Math.round(lossD * (1 + fA.tank * 1.2)); ev = `${aName}${UNITS.tank.name}衝鋒！`; kind = 'charge'; }
       }
       if (ev) lines.push(ev);
     }
@@ -2689,6 +3328,12 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   }
 
   // 被俘的君主不能關押：只能斬首（對方由繼承人接任）或釋放（回到本國）
+  // 開局後才登場的人物（事件效果 appear 用）
+  function makeGeneral(name) {
+    const st = (TK.QING_STATS || {})[name] || TK.WORLD.STATS[name];
+    if (!st) throw new Error('找不到人物 ' + name);
+    return { id: name, name, faction: null, city: null, lead: st[0], war: st[1], int: st[2], pol: st[3], cha: st[4], loyalty: 0, status: 'free', hidden: false, ruler: false, acted: false, formerFaction: null };
+  }
   function capturedRulers(s, fid) {
     return Object.values(s.generals).filter((g) => g.status === 'prisoner' && g.ruler && g.city && s.cities[g.city].owner === fid);
   }
@@ -2713,7 +3358,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   }
   // 電腦方（以及沒處理的玩家）當場決定被俘君主的去留
   function aiSettleRulers(s, fid) {
-    for (const t of capturedRulers(s, fid)) settleRuler(s, t, rand(s) < T.recruit.rulerExecute);
+    for (const t of capturedRulers(s, fid)) settleRuler(s, t, rand(s) < T.recruit.rulerExecute && !rulesOf(s).humane);
   }
 
   // 君主去世：由繼承人（資料指定，否則魅力最高者）接任
@@ -2771,10 +3416,62 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     monthEnd(s);
     const fired = TK.Events ? TK.Events.run(s) : [];
     checkEnd(s);
+    judge(s);
     return fired;
   }
 
+  // ---------- 有目標與期限的劇本（英法聯軍、甲午、八國聯軍） ----------
+  const goalOf = (s, fid) => (rulesOf(s).goals || {})[fid || s.player] || null;
+  // 目標進度：守住或拿下的關鍵城、剩下幾個月、城防民心
+  function goalStatus(s, fid) {
+    const g = goalOf(s, fid);
+    if (!g) return null;
+    const bloc = blocOf(s, fid || s.player), until = g.until || rulesOf(s).until;
+    const held = g.keys.filter((c) => bloc.includes(s.cities[c].owner));
+    const order = Math.round(g.keys.reduce((a, c) => a + s.cities[c].order, 0) / g.keys.length);
+    return { goal: g, held, total: g.keys.length, left: until[0] * 12 + until[1] - (s.year * 12 + s.month), order };
+  }
+  function finish(s, result, rank, text) {
+    if (s.over) return;
+    s.over = { result, rank, text };
+    addLog(s, `${text}（${rank}）`, 'major', [s.player]);
+  }
+  // 月底判定：進攻方拿下全部關鍵城就勝利；防守方失去要地就失敗；到期依守住（拿下）的城數評等。settle＝提前議和
+  function judge(s, settle) {
+    const st = s.player && !s.over ? goalStatus(s) : null;
+    if (!st) return s.over;
+    const g = st.goal, n = st.held.length, own = (c) => s.cities[c].owner === s.player;
+    if (g.type === 'take' && n === st.total) {
+      const rank = g.fast ? (s.year * 12 + s.month <= g.fast[0] * 12 + g.fast[1] ? '甲等' : '乙等') : own(g.capital) ? '甲等' : g.keys.some(own) ? '乙等' : '丙等';
+      finish(s, 'win', rank, g.win);
+    } else if (g.type !== 'take' && g.lose && g.lose.every((c) => !own(c))) finish(s, 'lose', '丁等', g.fall);
+    else if (st.left < 0 || settle) {
+      const R = T.foreign;
+      if (g.type === 'guard') {
+        const rank = n < st.total ? '丁等' : st.order >= R.guardOrder[0] ? '甲等' : st.order >= R.guardOrder[1] ? '乙等' : '丙等';
+        finish(s, n === st.total && !settle ? 'win' : 'end', rank, g.end);
+      } else {
+        const r = n / st.total;
+        const rank = g.type === 'hold' && r === 1 ? (settle ? '乙等' : '甲等') : r >= R.rankB ? '乙等' : r >= R.rankC ? '丙等' : '丁等';
+        finish(s, r === 1 && !settle ? 'win' : 'end', rank, r === 1 && !settle ? g.win : g.end);
+      }
+    }
+    return s.over;
+  }
+
+  // 本國每月派來的援軍與補給（基地還在自己手上、期限內、未達上限才有）
+  function reinforce(s) {
+    for (const r of rulesOf(s).reinforce || []) {
+      const c = s.cities[r.city], now = s.year * 12 + s.month;
+      if (!c || c.owner !== r.faction || (r.from && now < r.from[0] * 12 + r.from[1]) || (r.until && now > r.until[0] * 12 + r.until[1])) continue;
+      c.gold += r.gold || 0; c.food += r.food || 0;
+      const n = Math.min(r.troops || 0, Math.max(0, (r.cap || T.foreign.fleetCap) - c.troops));
+      if (n > 0) addUnits(c, scaleMix(T.foreign.landMix, n), T.foreign.train);
+    }
+  }
+
   function monthEnd(s) {
+    reinforce(s);
     for (const fid of Object.keys(s.factions)) aiSettleRulers(s, fid);
     for (const c of Object.values(s.cities)) {
       if (!c.owner) {
@@ -2823,10 +3520,10 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     if (s.player && s.factions[s.player] && !s.factions[s.player].alive) {
       s.over = { result: 'lose' };
       addLog(s, '我軍覆滅……', 'major', [s.player]);
-    } else if (s.player && Object.values(s.cities).every((c) => c.locked || c.owner === s.player)) {
+    } else if (s.player && !goalOf(s) && Object.values(s.cities).every((c) => c.locked || c.owner === s.player)) {
       s.over = { result: 'win' };
       addLog(s, `${s.factions[s.player].name}統一天下！`, 'major', [s.player]);
-    } else if (!s.player || !s.factions[s.player]) {
+    } else if ((!s.player || !s.factions[s.player]) && !rulesOf(s).goals) {
       if (alive.length === 1 && Object.values(s.cities).every((c) => c.locked || c.owner === alive[0].id)) {
         s.over = { result: 'unified', faction: alive[0].id };
       }
@@ -2848,8 +3545,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   TK.Engine = {
     duel,
     destroyFaction, DIFFICULTY, diff, tradeQuote, ORDERS, battleStart, battleRound, battleEnd, troopCap, goldIncome, upkeep, strategistOf, governorOf,
-    MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, capturedRulers, settleRuler, ensure,
-    neighbors, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
+    MAX, DEV, newGame, exec, endTurn, monthEnd, checkEnd, battle, rulerDies, makeGeneral, capturedRulers, settleRuler, ensure,
+    neighbors, reach, rulesOf, blocOf, goalOf, goalStatus, judge, finish, era, unitKeys, beatsText, lockedWhy, ownerName, citiesOf, generalsIn, officers, factionName, dateStr, addLog,
     maxDraft, recruitChance, powerOf, rand, rint, pick, clamp,
     UNITS, UNIT_KEYS, LAND, BEATS, FACILITY, APT_MULT, matchup, canDraft, emptyUnits, unitWeight, aptitude, mixOf, scaleMix, unitsTotal, mixName, fractions,
   };
@@ -2892,17 +3589,23 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     return Math.max(1, t.troops * (0.6 * tl + 0.4 * tw) / 100 * (0.7 + t.train / 100 * 0.6) * (1 + t.defense / 2500));
   }
 
+  // 有「拿下關鍵城」目標的電腦勢力，只打關鍵城與指定的方向（also），不會在內陸亂跑
+  function wants(s, fid, city) {
+    const g = E().goalOf(s, fid);
+    return !g || g.type !== 'take' || g.keys.includes(city.id) || (g.also || []).includes(city.id);
+  }
+
   // 作戰計畫：選出最有希望攻下的目標，指定一座相鄰的我方城作為集結地，其他鄰近我方城把兵送過去
   function plan(s, fid) {
     const Eng = E();
     let best = null;
     for (const city of Eng.citiesOf(s, fid)) {
       if (!Eng.officers(s, city.id).length) continue;
-      const feeders = Eng.neighbors(s, city.id).map((id) => s.cities[id]).filter((c) => c.owner === fid);
+      const feeders = Eng.reach(s, city.id).map((id) => s.cities[id]).filter((c) => c.owner === fid);
       const pool = city.troops * 0.8 + feeders.reduce((a, c) => a + c.troops * 0.5, 0);
-      for (const n of Eng.neighbors(s, city.id)) {
+      for (const n of Eng.reach(s, city.id)) {
         const t = s.cities[n];
-        if (t.owner === fid || t.locked || (t.owner && TK.Diplomacy && !TK.Diplomacy.canAttack(s, fid, t.owner))) continue;
+        if (t.owner === fid || t.locked || !wants(s, fid, t) || (t.owner && TK.Diplomacy && !TK.Diplomacy.canAttack(s, fid, t.owner))) continue;
         const neutralRel = t.owner && TK.Diplomacy && TK.Diplomacy.stateOf(s, fid, t.owner) === 'neutral';
         const score = atkPow(s, city, pool) / defPow(s, t) * (t.owner ? 1 : 1.2) * (neutralRel ? 0.8 : 1)
           * (1 + (t.pop / 1e6)); // 大城優先
@@ -2916,7 +3619,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const Eng = E();
     if (!p || p.score < 1.1 * (s.player ? Eng.diff(s).aiAggro : 1)) return;
     const staging = s.cities[p.staging];
-    for (const n of Eng.neighbors(s, staging.id)) {
+    for (const n of Eng.reach(s, staging.id)) {
       const c = s.cities[n];
       if (c.owner !== fid) continue;
       const movers = idle(s, c.id, fid).sort((a, b) => b.lead - a.lead);
@@ -3011,6 +3714,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
           Eng.exec(s, fid, { type: 'search', city: city.id, general: g.id });
           continue;
         }
+        if (city.sea) { Eng.exec(s, fid, { type: 'train', city: city.id, general: g.id }); continue; } // 海上艦隊只能操練
         const opts = [
           ['order', city.order < 60 ? 3 : city.order < 90 ? 1 : 0],
           ['farm', city.farm < 999 ? 2 : 0],
@@ -3032,7 +3736,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const dist = p ? distances(s, fid, p.staging) : null;
     for (const city of Eng.citiesOf(s, fid)) {
       if (threatTo(s, city) > 0 || hasNeutralNeighbor(s, city)) continue;
-      const fronts = Eng.neighbors(s, city.id).map((id) => s.cities[id]).filter((c) => c.owner === fid);
+      const fronts = Eng.reach(s, city.id).map((id) => s.cities[id]).filter((c) => c.owner === fid);
       if (!fronts.length) continue;
       let dest;
       if (dist && dist[city.id] != null) {
@@ -3059,7 +3763,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const q = [from];
     while (q.length) {
       const cur = q.shift();
-      for (const n of Eng.neighbors(s, cur)) {
+      for (const n of Eng.reach(s, cur)) {
         if (d[n] != null || s.cities[n].owner !== fid) continue;
         d[n] = d[cur] + 1;
         q.push(n);
@@ -3072,14 +3776,14 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   function draftUnit(s, city, g) {
     const Eng = E();
     const enemy = Eng.emptyUnits();
-    for (const n of Eng.neighbors(s, city.id)) {
+    for (const n of Eng.reach(s, city.id)) {
       const c = s.cities[n];
       if (c.owner === city.owner) continue;
       const m = Eng.mixOf(c);
       for (const k of Eng.UNIT_KEYS) enemy[k] += m[k];
     }
     const own = Eng.fractions(Eng.mixOf(city));
-    const foes = Eng.neighbors(s, city.id).map((n) => s.cities[n]).filter((c) => c.owner !== city.owner);
+    const foes = Eng.reach(s, city.id).map((n) => s.cities[n]).filter((c) => c.owner !== city.owner);
     let best = 'inf', bestScore = -1;
     for (const k of Eng.UNIT_KEYS) {
       if (!Eng.canDraft(city, k)) continue;
@@ -3098,7 +3802,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   }
 
   function hasNeutralNeighbor(s, city) {
-    return E().neighbors(s, city.id).some((id) => s.cities[id].owner !== city.owner);
+    const bloc = city.owner ? E().blocOf(s, city.owner) : [];
+    return E().neighbors(s, city.id).some((id) => s.cities[id].owner !== city.owner && !s.cities[id].locked && !bloc.includes(s.cities[id].owner));
   }
 
   function tryAttack(s, fid, city, focus) {
@@ -3106,7 +3811,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const avail = idle(s, city.id, fid).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
     const all = Eng.officers(s, city.id);
     if (!avail.length || city.troops < 8000) return;
-    const targets = Eng.neighbors(s, city.id).map((id) => s.cities[id]).filter((c) => c.owner !== fid && !c.locked && (!TK.Diplomacy || TK.Diplomacy.canAttack(s, fid, c.owner)));
+    const targets = Eng.reach(s, city.id).map((id) => s.cities[id]).filter((c) => c.owner !== fid && !c.locked && wants(s, fid, c) && (!TK.Diplomacy || TK.Diplomacy.canAttack(s, fid, c.owner)));
     if (!targets.length) return;
 
     const army = avail.slice(0, Math.min(3, all.length > 1 ? Math.min(avail.length, all.length - 1) : 1));
@@ -3127,7 +3832,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     }
     // 留守兵力也要夠應付其他鄰敵
     const remain = city.troops - troops;
-    const aggro = s.player ? Eng.diff(s).aiAggro : 1;
+    const goal = Eng.goalOf(s, fid);
+    const aggro = (s.player ? Eng.diff(s).aiAggro : 1) * (goal && goal.type === 'take' ? TK.TUNING.foreign.haste : 1); // 有期限的進攻方不能等
     if (best && bestRatio > (focus && best.id === focus ? 1.12 : 1.25) * aggro && (remain >= threatTo(s, city) * 0.5 || Eng.rand(s) < 0.08) && city.food > troops / 10 + 1000) {
       Eng.exec(s, fid, { type: 'attack', city: city.id, general: army[0].id, generals: army.map((g) => g.id), target: best.id, troops });
     }
@@ -3182,7 +3888,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   }
   function canAttack(s, a, b) {
     if (!b) return true;
-    if (a === b) return false;
+    if (a === b || E().blocOf(s, a).includes(b)) return false; // 同陣營的聯軍不互打
     const st = stateOf(s, a, b);
     return st !== 'alliance' && st !== 'truce';
   }
@@ -3246,6 +3952,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const target = cmd.target;
     if (!a) return { ok: false, msg: '未知的外交行動' };
     if (!target || target === fid || !s.factions[target] || !s.factions[target].alive) return { ok: false, msg: '對象不正確' };
+    if (E().rulesOf(s).fixed) return { ok: false, msg: '這場戰爭的和與戰由歷史事件決定' };
     const g = s.generals[cmd.general];
     if (!g || g.faction !== fid || g.status !== 'active') return { ok: false, msg: '使者不正確' };
     if (g.acted) return { ok: false, msg: `${g.name}本月已行動` };
@@ -3309,6 +4016,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
 
   // 電腦勢力的外交判斷；對玩家的提案放入 s.pending
   function aiConsider(s, fid) {
+    if (E().rulesOf(s).fixed) return;
     const myP = power(s, fid);
     for (const f of Object.values(s.factions)) {
       if (!f.alive || f.id === fid) continue;
@@ -3414,6 +4122,12 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     for (const n of cond.general_dead || []) if (!s.generals[n] || s.generals[n].status !== 'dead') return false;
     // 某個抉擇事件選了指定的選項
     for (const [id, idx] of Object.entries(cond.chose || {})) if ((s.event_choice || {})[id] !== idx) return false;
+    // 清末劇本：玩家的國家、城在某些勢力手上、玩家的關鍵城已失守幾座
+    if (cond.player && s.player !== cond.player) return false;
+    if (cond.not_player && s.player === cond.not_player) return false;
+    for (const [c, fs] of Object.entries(cond.held_by || {})) if (!fs.includes(s.cities[c].owner)) return false;
+    if (cond.lost_keys) { const st = E().goalStatus(s); if (!st || st.total - st.held.length < cond.lost_keys) return false; }
+    if (cond.state && D().stateOf(s, cond.state[0], cond.state[1]) !== cond.state[2]) return false;
     if (cond.chance && E().rand(s) >= cond.chance) return false;
     return true;
   }
@@ -3457,9 +4171,11 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       case 'city_add': s.cities[e.city][e.field] = Math.max(0, s.cities[e.city][e.field] + e.amount); break;
       case 'troops': {
         const c = s.cities[e.city];
+        if (e.owner && c.owner !== e.owner) break; // 指定勢力時，城已易手就不增減
         const m = E().mixOf(c);
-        m[e.unit] += e.amount;
-        c.troops += e.amount;
+        const n = Math.max(-m[e.unit], e.amount);
+        m[e.unit] += n;
+        c.troops += n;
         break;
       }
       case 'give_city': {
@@ -3489,6 +4205,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       }
       case 'troops_scale': {
         const c = s.cities[e.city];
+        if (e.owner && c.owner !== e.owner) break;
         c.troops = Math.round(c.troops * e.mult);
         E().mixOf(c);
         break;
@@ -3528,6 +4245,46 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
         }
         break;
       }
+      // ---------- 清末劇本 ----------
+      // 開通航線（新陣列，讓鄰接快取重算）
+      case 'road': if (!s.roads.some((r) => r[0] === e.road[0] && r[1] === e.road[1])) s.roads = s.roads.concat([e.road]); break;
+      // 依約撤軍：這些城還給 to，原佔領軍連人帶兵回到自己的基地
+      case 'withdraw':
+        if (!alive(s, e.to)) break;
+        for (const id of e.cities) {
+          const c = s.cities[id], base = s.cities[(e.base || {})[c.owner]];
+          if (!base) continue;
+          const from = E().mixOf(c), into = E().mixOf(base);
+          for (const k of E().UNIT_KEYS) into[k] += from[k];
+          base.troops += c.troops;
+          base.food += c.food;
+          for (const g of Object.values(s.generals)) if (g.city === id && g.faction === c.owner && g.status === 'active') g.city = base.id;
+          Object.assign(c, { owner: e.to, troops: e.garrison, food: Math.max(6000, e.garrison), mix: null, governor: null });
+          E().mixOf(c);
+        }
+        break;
+      // 本國援軍：兵力依援軍比例加到基地；基地已失就作罷
+      case 'land': {
+        const c = s.cities[e.city];
+        if (c.owner !== e.faction) break;
+        E().mixOf(c);
+        const add = E().scaleMix(TK.TUNING.foreign.landMix, e.amount);
+        for (const k of E().UNIT_KEYS) c.mix[k] += add[k];
+        c.troops += e.amount;
+        c.food += Math.round(e.amount * 0.6);
+        break;
+      }
+      // 還沒登場的人物：事件發生時加入指定勢力（人物能力在 js/qing.js）
+      case 'appear': {
+        if (!alive(s, e.faction)) break;
+        const g = s.generals[e.general] || (s.generals[e.general] = E().makeGeneral(e.general));
+        if (g.status === 'dead' || g.ruler) break;
+        const dest = s.cities[e.city] && s.cities[e.city].owner === e.faction ? e.city : capital(s, e.faction);
+        if (dest) Object.assign(g, { faction: e.faction, status: 'active', hidden: false, loyalty: 90, city: dest });
+        break;
+      }
+      case 'settle': E().judge(s, true); break;
+      case 'finish': E().finish(s, (e.win || []).includes(s.player) ? 'win' : 'end', (e.rank || {})[s.player] || '丙等', e.text); break;
       default: break;
     }
   }
@@ -3920,6 +4677,56 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     馬步芳: { zi: '子香', home: '甘肅河州', life: '1903－1975',
       bio: '回族，馬麒之子，在西北馬家軍中崛起，日後接掌青海軍政大權。' },
   };
+
+  // ---------- 清末劇本（1853～1901） ----------
+  Object.assign(TK.BIOS, {
+    洪秀全: { zi: '火秀', home: '廣東花縣', life: '1814－1864', bio: '四次府試落第後大病一場，後讀《勸世良言》，自認是上帝次子，創立拜上帝會。1851 年在金田起義，兩年後定都天京。中年以後深居王府，猜忌諸王，天京被圍時病逝。', tale: '相傳他曾在《原道醒世訓》裡寫下「有田同耕，有飯同食」的理想，但天國始終沒有做到。' },
+    楊秀清: { zi: '', home: '廣西桂平', life: '約 1823－1856', bio: '燒炭工人出身，以「天父下凡」取得天國的軍政大權，調度西征、擊破江南大營，是天國前期實際的統帥。權勢過盛，1856 年在天京事變中全家被殺。' },
+    韋昌輝: { zi: '', home: '廣西桂平', life: '約 1823－1856', bio: '金田的富戶，毀家參加起義，封北王。1856 年奉密詔殺東王，株連兩萬餘人，隨後被天王處死。' },
+    石達開: { zi: '', home: '廣西貴縣', life: '1831－1863', bio: '二十歲封翼王，湖口一戰大敗曾國藩水師，治理安徽也很得民心。天京事變後遭猜忌，率軍出走，轉戰七省，1863 年在大渡河紫打地被困，為保全部下而自投清營，在成都就義。', tale: '四川總督駱秉章說他臨刑時「神色怡然」，民間至今流傳他藏寶與詩作的故事。' },
+    李秀成: { zi: '', home: '廣西藤縣', life: '1823－1864', bio: '貧農出身，由士兵升到忠王。二破江南大營，經營蘇杭，是天國後期的支柱。天京陷落時把好馬讓給幼主，自己被俘，寫下數萬字的自述後被殺。' },
+    陳玉成: { zi: '', home: '廣西藤縣', life: '1837－1862', bio: '十四歲從軍，因攻武昌先登而成名，封英王。三河之戰全殲李續賓部。安慶失守後孤軍守廬州，被苗沛霖誘捕，就義時二十五歲。', tale: '兩眼下各有一顆痣，清軍叫他「四眼狗」；湘軍胡林翼卻說「賊中精銳只四眼狗一支」。' },
+    洪仁玕: { zi: '益謙', home: '廣東花縣', life: '1822－1864', bio: '洪秀全的族弟，在香港與傳教士共事多年，1859 年抵達天京，封干王，總理朝政。所寫《資政新篇》主張修鐵路、辦銀行、設報館，是當時中國最完整的近代化方案，可惜未能實行。' },
+    傅善祥: { zi: '', home: '江蘇南京', life: '約 1833－？', bio: '太平天國開女科取士時考中第一，在東王府掌管文書，被稱為中國歷史上唯一的女狀元。天京事變後下落不明，生平多半來自筆記，真假難辨。' },
+    張樂行: { zi: '', home: '安徽亳州', life: '1810－1863', bio: '鹽販出身，1855 年各路捻子在雉河集會盟，推他為盟主，後接受太平天國封號，但始終保持獨立。1863 年被僧格林沁擊敗，被俘就義。' },
+    張宗禹: { zi: '', home: '安徽亳州', life: '生卒年不詳', bio: '張樂行的族姪，後期捻軍的統帥，善用馬隊長途奔襲，在高樓寨擊斃僧格林沁。率西捻軍一度逼近北京，1868 年在山東徒駭河邊兵敗後下落不明。' },
+    曾國藩: { zi: '伯涵', home: '湖南湘鄉', life: '1811－1872', bio: '以在籍侍郎的身分練成湘軍，屢敗屢戰，1864 年攻下天京，隨後主動裁撤湘軍。又支持設立江南製造局、派幼童赴美留學。生前位極人臣，家書與日記流傳至今；對他的評價，至今仍有爭論。', tale: '靖港兵敗後他投水自盡，被部下救起。後來上奏時，把「屢戰屢敗」改為「屢敗屢戰」的故事也流傳很廣。' },
+    左宗棠: { zi: '季高', home: '湖南湘陰', life: '1812－1885', bio: '三次會試落第，四十歲後才入湖南巡撫幕府。平定浙江、福建，創辦福州船政局；六十多歲率軍出關，收復新疆。', tale: '出征新疆時，部下抬著一口棺材同行，表示有去無回的決心。' },
+    李鴻章: { zi: '少荃', home: '安徽合肥', life: '1823－1901', bio: '曾國藩的門生，創立淮軍，興辦輪船招商局、北洋海軍等洋務，主持外交三十年。甲午戰後簽《馬關條約》，庚子之後簽《辛丑和約》，同年病逝。自稱是大清這間破屋的「裱糊匠」。', tale: '在馬關議和時遭人槍擊，子彈留在左眼下。日本怕引起各國干涉，因此同意停戰。' },
+    胡林翼: { zi: '貺生', home: '湖南益陽', life: '1812－1861', bio: '任湖北巡撫，整頓吏治與釐金，為湘軍供應糧餉，調和滿漢將帥，與曾國藩並稱「曾胡」。安慶攻下後不久病逝。' },
+    彭玉麟: { zi: '雪琴', home: '湖南衡陽', life: '1816－1890', bio: '湘軍水師統帥，一生多次辭官，不受錢財，巡閱長江時嚴懲貪官。七十歲仍赴廣東督師抗法。', tale: '相傳他為早逝的意中人梅姑畫了上萬幅梅花。' },
+    僧格林沁: { zi: '', home: '內蒙古科爾沁', life: '1811－1865', bio: '蒙古親王，擊滅太平天國北伐軍，1859 年在大沽口重創英法艦隊，1860 年八里橋之戰慘敗。1865 年追擊捻軍，在曹州高樓寨陣亡。' },
+    奕訢: { zi: '', home: '北京', life: '1833－1898', bio: '咸豐帝的弟弟，恭親王。留守北京與英法簽訂《北京條約》，與兩宮太后聯手發動辛酉政變，設立總理衙門，是洋務運動在中央的主要支持者。洋人與京城百姓叫他「鬼子六」。' },
+    慈禧太后: { zi: '', home: '北京', life: '1835－1908', bio: '葉赫那拉氏，同治帝生母。1861 年發動辛酉政變後三度垂簾、訓政，掌權將近半個世紀。支持過洋務，也中止了戊戌變法；1900 年向各國宣戰，敗後推行新政。比光緒帝晚一天去世。' },
+    光緒帝: { zi: '', home: '北京', life: '1871－1908', bio: '四歲即位。甲午戰敗後決意變法，1898 年重用康有為、梁啟超，一百零三天後失敗，被幽禁在瀛台直到去世。2008 年的檢驗證實他死於砒霜中毒。' },
+    葉名琛: { zi: '崑臣', home: '湖北漢陽', life: '1807－1859', bio: '兩廣總督，亞羅號事件時拒絕英方要求，又沒有認真備戰，廣州失守後被俘，送往加爾各答，次年在當地去世。時人譏他「不戰不和不守，不死不降不走」。' },
+    戈登: { zi: '', home: '英國倫敦', life: '1833－1885', bio: '英國工兵軍官，1863 年接掌常勝軍，配合淮軍攻下蘇州等地。因李鴻章殺害已投降的太平軍將領，一度憤而要與他決裂。後來在蘇丹喀土穆陣亡。' },
+    華爾: { zi: '', home: '美國麻薩諸塞', life: '1831－1862', bio: '美國冒險家，在上海組織洋槍隊，後稱常勝軍，曾負傷十餘次，在浙江慈谿陣亡。' },
+    額爾金: { zi: '', home: '英國蘇格蘭', life: '1811－1863', bio: '第八代額爾金伯爵，曾任加拿大總督。第二次鴉片戰爭的英國全權代表，日記中多次對這場戰爭表示不安，卻仍下令焚燒圓明園。後任印度總督，在任上去世。' },
+    葛羅: { zi: '', home: '法國', life: '1793－1870', bio: '法國外交官，第二次鴉片戰爭的法國全權代表，簽訂《天津條約》與《北京條約》。反對焚燒圓明園，拒絕派法軍參加縱火。他也是早期的銀版攝影家。' },
+    巴夏禮: { zi: '', home: '英國', life: '1828－1885', bio: '十三歲來華，任廣州領事時一手擴大亞羅號事件。1860 年在通州談判時被扣押，獲釋後成為英方主戰的象徵。後任駐日、駐華公使。' },
+    丁汝昌: { zi: '禹廷', home: '安徽廬江', life: '1836－1895', bio: '淮軍騎兵出身，任北洋海軍提督。黃海海戰中受傷仍坐在甲板上鼓勵士兵。威海衛被圍時拒絕勸降，自盡殉國。' },
+    鄧世昌: { zi: '正卿', home: '廣東番禺', life: '1849－1894', bio: '「致遠」艦管帶，福州船政學堂出身。黃海海戰中全速衝向日艦，艦身中雷沉沒，與全艦官兵一同殉國。', tale: '相傳他落水後，愛犬「太陽」游來銜住他的手臂，他不肯獨活，抱著愛犬一起沉入海中。' },
+    劉步蟾: { zi: '子香', home: '福建侯官', life: '1852－1895', bio: '曾留學英國，任旗艦「定遠」管帶。黃海海戰中代理指揮，重創日艦「松島」。威海衛陷落前，下令炸沉定遠，隨即自盡，實踐了「船亡與亡」的誓言。' },
+    左寶貴: { zi: '冠廷', home: '山東費縣', life: '1837－1894', bio: '回族將領，守平壤玄武門，親自燃放大砲，中彈陣亡，是甲午戰爭中清軍第一位陣亡的高級將領。' },
+    聶士成: { zi: '功亭', home: '安徽合肥', life: '1836－1900', bio: '淮軍名將，甲午戰爭中在摩天嶺擊退日軍，後練成武衛前軍。1900 年在天津抗擊八國聯軍，在八里台陣亡。' },
+    伊藤博文: { zi: '', home: '日本長州', life: '1841－1909', bio: '明治維新的元老，主持制定憲法，四次擔任首相。甲午戰爭時任首相，與李鴻章簽訂《馬關條約》。後任韓國統監，1909 年在哈爾濱車站被安重根刺殺。' },
+    陸奧宗光: { zi: '', home: '日本紀州', life: '1844－1897', bio: '甲午戰爭時的日本外相，修訂了不平等條約，也一手推動對清開戰。所著《蹇蹇錄》詳記開戰與議和的過程。' },
+    大山巖: { zi: '', home: '日本薩摩', life: '1842－1916', bio: '陸軍大將，率第二軍攻占旅順與威海衛，後任日俄戰爭的滿洲軍總司令。旅順攻佔後，部下殺害大量平民，他未能加以制止。' },
+    伊東祐亨: { zi: '', home: '日本薩摩', life: '1843－1914', bio: '日本聯合艦隊首任司令長官，指揮黃海海戰與威海衛之戰。丁汝昌自盡後，他撥出一艘船禮送其靈柩。' },
+    張之洞: { zi: '孝達', home: '直隸南皮', life: '1837－1909', bio: '湖廣總督，興辦漢陽鐵廠、兩湖書院，練自強軍，提倡「中學為體，西學為用」。1900 年參與東南互保。他在武昌練的新軍，後來打響了辛亥革命的第一槍。' },
+    劉坤一: { zi: '峴莊', home: '湖南新寧', life: '1830－1902', bio: '湘軍出身的兩江總督。1900 年與張之洞、盛宣懷等人推動東南互保，使長江流域免於戰火；次年聯名上《江楚會奏變法三摺》，成為新政的藍圖。' },
+    盛宣懷: { zi: '杏蓀', home: '江蘇武進', life: '1844－1916', bio: '辦輪船招商局、電報局、漢冶萍公司，又創辦北洋大學與南洋公學。1900 年扣住宣戰的電報，促成東南互保。1911 年推行鐵路國有，引發保路運動，成了辛亥革命的導火線。' },
+    榮祿: { zi: '仲華', home: '北京', life: '1836－1903', bio: '慈禧太后最信任的大臣，統領武衛軍。1900 年奉命圍攻使館，卻暗中維持不讓使館被攻破。' },
+    董福祥: { zi: '星五', home: '甘肅固原', life: '1839－1908', bio: '甘軍統領，在廊坊阻擊西摩爾聯軍，又率部圍攻使館。和議時各國要求處死他，朝廷以革職了事。' },
+    羅榮光: { zi: '耀庭', home: '湖南乾州', life: '1834－1900', bio: '守大沽砲台二十多年的老將。1900 年拒絕各國交出砲台的通牒，激戰六小時，砲台失守後不久殉國。' },
+    許景澄: { zi: '竹篔', home: '浙江嘉興', life: '1845－1900', bio: '曾出使俄、德、法、荷、奧各國，並任京師大學堂總教習。1900 年力陳不可攻打使館、不可同時與各國開戰，與袁昶等人一同被處死，次年平反。' },
+    袁昶: { zi: '爽秋', home: '浙江桐廬', life: '1846－1900', bio: '太常寺卿，在御前會議上直言義和團的法術不可信、使臣不可殺，被處死。與許景澄等人合稱「庚子五大臣」。' },
+    西摩爾: { zi: '', home: '英國', life: '1840－1929', bio: '英國東亞艦隊司令，1900 年 6 月率兩千聯軍搭火車馳援北京，在廊坊一帶受阻，十六天後退回天津。' },
+    瓦德西: { zi: '', home: '德國波茨坦', life: '1832－1904', bio: '德國元帥，被推為八國聯軍統帥，抵達時北京早已陷落兩個月。住進中南海儀鸞殿，派兵到各地「懲罰」，次年回國。' },
+    柴五郎: { zi: '', home: '日本會津', life: '1860－1945', bio: '日本駐北京使館武官，通曉中文，使館被圍的五十五天裡擔任防守指揮，沉著冷靜，受到各國人士稱讚。' },
+    唐才常: { zi: '佛塵', home: '湖南瀏陽', life: '1867－1900', bio: '譚嗣同的摯友。1900 年組織自立軍，計畫在漢口起兵擁光緒帝復位，事洩被捕，由昔日的老師張之洞下令處死。' },
+  });
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -3949,7 +4756,9 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       cities: sc.cities.map((c) => {
         const o = { id: c.id, x: c.x, y: c.y, owner: c.owner, troops: c.troops, gold: c.gold, food: c.food, pop: c.pop,
           farm: c.farm, commerce: c.commerce, defense: c.defense, order: c.order, train: c.train };
-        for (const k of ['arsenal', 'airfield', 'port']) if (c[k]) o[k] = true;
+        for (const k of ['arsenal', 'airfield', 'port', 'sea', 'locked']) if (c[k]) o[k] = true;
+        if (c.label) o.label = c.label;
+        if (c.tag) o.tag = c.tag; // 地圖上的短名
         return o;
       }),
       roads: sc.roads,
@@ -3958,6 +4767,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       relations: sc.relations || [],
       aptitude: apt,
       events: sc.events || [],
+      ...(sc.era && sc.era !== 'modern' ? { era: sc.era, old: sc.old, rules: sc.rules } : {}),
       bios,
     };
   }
@@ -4023,7 +4833,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
         heirs: (f.heirs || []).filter((h) => generals.some((g) => g.name === h && g.faction === f.id)), strategist: f.strategist || null })),
       cities: cities.map((c) => Object.assign({ name: c.id, gold: 800, food: 8000, pop: 300000, farm: 400, commerce: 400, defense: 400, order: 60, train: 40 }, c,
         { owner: c.owner || null })),
-      roads: roads.map((r) => [r[0], r[1]]),
+      roads: roads.map((r) => (r[2] === 'sea' ? r.slice(0, 4) : [r[0], r[1]])),
+      era: d.era === 'qing' ? 'qing' : 'modern', old: !!d.old, rules: d.rules && typeof d.rules === 'object' ? d.rules : null,
       generals: generals.map((g) => {
         const fac = factions.find((f) => f.id === g.faction);
         return { id: g.name, name: g.name, faction: g.faction || null, city: g.city, lead: g.lead, war: g.war, int: g.int, pol: g.pol, cha: g.cha,
@@ -4220,7 +5031,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   }
 
   function unit(type, color, opts) {
-    if (type === 'tank' || type === 'cav') return tank(color, opts);
+    if (type === 'cav' || (type === 'tank' && TK.SCENARIO && TK.SCENARIO.era === 'qing')) return cavalry(color, opts); // 清末劇本的 tank 欄是騎兵
+    if (type === 'tank') return tank(color, opts);
     if (type === 'art' || type === 'xbow') return xbowman(color, opts);
     if (type === 'air') return plane(color, opts);
     if (type === 'navy') return ship(color, opts);
@@ -4238,6 +5050,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
 
   // 資源與指令圖示（每個都有自己的配色）
   const ICONS = {
+    goal: `<svg viewBox="0 0 24 24"><circle cx="11" cy="13" r="9" fill="#f6eedb" stroke="#8a2a1f" stroke-width="1.6"/><circle cx="11" cy="13" r="5.4" fill="#c0392b"/><circle cx="11" cy="13" r="2" fill="#f6eedb"/><path d="M11 13 L20 4 M20 4 L17 3.6 M20 4 L20.4 7" fill="none" stroke="#4a3018" stroke-width="1.8" stroke-linecap="round"/></svg>`,
     gold: `<svg viewBox="0 0 24 24"><ellipse cx="12" cy="17" rx="9" ry="4" fill="#b8860b"/><ellipse cx="12" cy="15" rx="9" ry="4" fill="#f2c94c" stroke="#b8860b"/><ellipse cx="12" cy="10" rx="7" ry="3.2" fill="#f7d76b" stroke="#b8860b"/><rect x="10" y="8.6" width="4" height="2.8" fill="#b8860b"/></svg>`,
     food: `<svg viewBox="0 0 24 24"><path d="M5 9 Q12 5 19 9 L20 20 Q12 23 4 20 Z" fill="#c9a26b" stroke="#7a5a2c"/><path d="M6 9 Q12 12 18 9" fill="none" stroke="#7a5a2c"/><path d="M12 9 Q10 3 12 1 Q14 3 12 9" fill="#e9c46a"/><path d="M12 9 Q7 5 6 2 Q10 3 12 9" fill="#f4d58d"/><path d="M12 9 Q17 5 18 2 Q14 3 12 9" fill="#f4d58d"/><text x="12" y="19" font-size="7" text-anchor="middle" fill="#5a3d16" font-weight="700">米</text></svg>`,
     troops: `<svg viewBox="0 0 24 24"><line x1="17" y1="1" x2="17" y2="23" stroke="#7a4a22" stroke-width="1.6"/><path d="M17 0 L19 4 L15 4 Z" fill="#dfe6ea"/><circle cx="10" cy="7" r="3.2" fill="#f1c99a"/><path d="M6.6 6.6 Q10 1 13.4 6.6 Z" fill="#c0392b"/><path d="M6 11 Q10 9.5 14 11 L14.5 20 L5.5 20 Z" fill="#c0392b"/><ellipse cx="5.5" cy="15" rx="3.2" ry="4.5" fill="#7b241c" stroke="#f2c94c"/></svg>`,
@@ -5109,7 +5922,12 @@ function svg(g, color, mode, t) {
   function art(g, mode) {
     const files = TK.PORTRAIT_FILES || {};
     const pick = (name) => (mode === 'head' && files[name + '_head']) || files[name] || null;
-    return pick(g.name) || pick('_通用' + genericKind(g));
+    if (files[g.name]) return pick(g.name);
+    // 清末劇本：清朝與太平天國人物用古裝插畫，外國人一律用近代軍裝；女性先用名牌
+    if ((TK.QING_FOREIGN || []).includes(g.name)) return pick(g.ruler || genericKind(g) === '文官' ? '_通用君主' : '_通用武將');
+    if (['慈禧太后', '傅善祥'].includes(g.name)) return pick('_通用清末女性');
+    if ((TK.QING_STATS || {})[g.name]) return pick('_通用清末' + (['咸豐帝', '光緒帝', '洪秀全'].includes(g.name) ? '君主' : genericKind(Object.assign({}, g, { ruler: false }))));
+    return pick('_通用' + genericKind(g));
   }
 
   TK.Portrait = { svg, svgInk, svgChibi, setStyle, getStyle, traits, classLabel, genericKind, art, mute, WEAPON_NAME };
@@ -5118,7 +5936,7 @@ function svg(g, color, mode, t) {
 </script>
   <script>
 /* portraits/manifest.js */
-(function (TK) { TK.PORTRAIT_FILES = {"_通用君主":"portraits/_%E9%80%9A%E7%94%A8%E5%90%9B%E4%B8%BB.jpg?v=842bd89c","_通用君主_head":"portraits/_%E9%80%9A%E7%94%A8%E5%90%9B%E4%B8%BB_head.jpg?v=a059b089","_通用文官":"portraits/_%E9%80%9A%E7%94%A8%E6%96%87%E5%AE%98.jpg?v=593d94c8","_通用文官_head":"portraits/_%E9%80%9A%E7%94%A8%E6%96%87%E5%AE%98_head.jpg?v=41152b7f","_通用武將":"portraits/_%E9%80%9A%E7%94%A8%E6%AD%A6%E5%B0%87.jpg?v=1de5056a","_通用武將_head":"portraits/_%E9%80%9A%E7%94%A8%E6%AD%A6%E5%B0%87_head.jpg?v=87c07a39","于學忠":"portraits/%E4%BA%8E%E5%AD%B8%E5%BF%A0.jpg?v=4a2e81a2","于學忠_head":"portraits/%E4%BA%8E%E5%AD%B8%E5%BF%A0_head.jpg?v=fc4f435f","何應欽":"portraits/%E4%BD%95%E6%87%89%E6%AC%BD.jpg?v=b3afcd62","何應欽_head":"portraits/%E4%BD%95%E6%87%89%E6%AC%BD_head.jpg?v=2ed8b046","傅作義":"portraits/%E5%82%85%E4%BD%9C%E7%BE%A9.jpg?v=d61c05a8","傅作義_head":"portraits/%E5%82%85%E4%BD%9C%E7%BE%A9_head.jpg?v=975d8a03","劉峙":"portraits/%E5%8A%89%E5%B3%99.jpg?v=3a834551","劉峙_head":"portraits/%E5%8A%89%E5%B3%99_head.jpg?v=9e39465e","劉汝明":"portraits/%E5%8A%89%E6%B1%9D%E6%98%8E.jpg?v=35cefe1b","劉汝明_head":"portraits/%E5%8A%89%E6%B1%9D%E6%98%8E_head.jpg?v=93d2a4e6","劉湘":"portraits/%E5%8A%89%E6%B9%98.jpg?v=3d09e0e7","劉湘_head":"portraits/%E5%8A%89%E6%B9%98_head.jpg?v=44eaa195","吉鴻昌":"portraits/%E5%90%89%E9%B4%BB%E6%98%8C.jpg?v=b854686b","吉鴻昌_head":"portraits/%E5%90%89%E9%B4%BB%E6%98%8C_head.jpg?v=4741818e","吳佩孚":"portraits/%E5%90%B3%E4%BD%A9%E5%AD%9A.jpg?v=369fa218","吳佩孚_head":"portraits/%E5%90%B3%E4%BD%A9%E5%AD%9A_head.jpg?v=13c6227b","吳俊升":"portraits/%E5%90%B3%E4%BF%8A%E5%8D%87.jpg?v=6c2f5c21","吳俊升_head":"portraits/%E5%90%B3%E4%BF%8A%E5%8D%87_head.jpg?v=f4a61f9e","唐生智":"portraits/%E5%94%90%E7%94%9F%E6%99%BA.jpg?v=88c0812f","唐生智_head":"portraits/%E5%94%90%E7%94%9F%E6%99%BA_head.jpg?v=be05ec01","唐繼堯":"portraits/%E5%94%90%E7%B9%BC%E5%A0%AF.jpg?v=99afbee4","唐繼堯_head":"portraits/%E5%94%90%E7%B9%BC%E5%A0%AF_head.jpg?v=194effa7","商震":"portraits/%E5%95%86%E9%9C%87.jpg?v=4d3e7d3c","商震_head":"portraits/%E5%95%86%E9%9C%87_head.jpg?v=113d67c7","孫中山":"portraits/%E5%AD%AB%E4%B8%AD%E5%B1%B1.jpg?v=cbbf5e85","孫中山_head":"portraits/%E5%AD%AB%E4%B8%AD%E5%B1%B1_head.jpg?v=a95a32d9","孫傳芳":"portraits/%E5%AD%AB%E5%82%B3%E8%8A%B3.jpg?v=d0f8f541","孫傳芳_head":"portraits/%E5%AD%AB%E5%82%B3%E8%8A%B3_head.jpg?v=7d2bff8b","宋哲元":"portraits/%E5%AE%8B%E5%93%B2%E5%85%83.jpg?v=a5c49319","宋哲元_head":"portraits/%E5%AE%8B%E5%93%B2%E5%85%83_head.jpg?v=78544172","宋子文":"portraits/%E5%AE%8B%E5%AD%90%E6%96%87.jpg?v=ae4f2295","宋子文_head":"portraits/%E5%AE%8B%E5%AD%90%E6%96%87_head.jpg?v=b1f01334","岑春煊":"portraits/%E5%B2%91%E6%98%A5%E7%85%8A.jpg?v=91706cc3","岑春煊_head":"portraits/%E5%B2%91%E6%98%A5%E7%85%8A_head.jpg?v=d8307456","廖仲愷":"portraits/%E5%BB%96%E4%BB%B2%E6%84%B7.jpg?v=161945d9","廖仲愷_head":"portraits/%E5%BB%96%E4%BB%B2%E6%84%B7_head.jpg?v=7d52904a","廖磊":"portraits/%E5%BB%96%E7%A3%8A.jpg?v=4dd94fcb","廖磊_head":"portraits/%E5%BB%96%E7%A3%8A_head.jpg?v=1432bc7f","張作相":"portraits/%E5%BC%B5%E4%BD%9C%E7%9B%B8.jpg?v=487f32cd","張作相_head":"portraits/%E5%BC%B5%E4%BD%9C%E7%9B%B8_head.jpg?v=0843a939","張作霖":"portraits/%E5%BC%B5%E4%BD%9C%E9%9C%96.jpg?v=a4951d0f","張作霖_head":"portraits/%E5%BC%B5%E4%BD%9C%E9%9C%96_head.jpg?v=ba2993e6","張勳":"portraits/%E5%BC%B5%E5%8B%B3.jpg?v=d6e51f8b","張勳_head":"portraits/%E5%BC%B5%E5%8B%B3_head.jpg?v=7989fa2c","張學良":"portraits/%E5%BC%B5%E5%AD%B8%E8%89%AF.jpg?v=ce1467f7","張學良_head":"portraits/%E5%BC%B5%E5%AD%B8%E8%89%AF_head.jpg?v=fcc2a2a7","張宗昌":"portraits/%E5%BC%B5%E5%AE%97%E6%98%8C.jpg?v=34bb7908","張宗昌_head":"portraits/%E5%BC%B5%E5%AE%97%E6%98%8C_head.jpg?v=c4b85ecc","張自忠":"portraits/%E5%BC%B5%E8%87%AA%E5%BF%A0.jpg?v=e4f9fcdd","張自忠_head":"portraits/%E5%BC%B5%E8%87%AA%E5%BF%A0_head.jpg?v=ccbea8be","徐樹錚":"portraits/%E5%BE%90%E6%A8%B9%E9%8C%9A.jpg?v=5ed657b5","徐樹錚_head":"portraits/%E5%BE%90%E6%A8%B9%E9%8C%9A_head.jpg?v=9511610c","徐永昌":"portraits/%E5%BE%90%E6%B0%B8%E6%98%8C.jpg?v=79dc872e","徐永昌_head":"portraits/%E5%BE%90%E6%B0%B8%E6%98%8C_head.jpg?v=42c3ddd3","曹錕":"portraits/%E6%9B%B9%E9%8C%95.jpg?v=e26db8b2","曹錕_head":"portraits/%E6%9B%B9%E9%8C%95_head.jpg?v=8dbb25be","李品仙":"portraits/%E6%9D%8E%E5%93%81%E4%BB%99.jpg?v=408eb2f7","李品仙_head":"portraits/%E6%9D%8E%E5%93%81%E4%BB%99_head.jpg?v=d7365362","李宗仁":"portraits/%E6%9D%8E%E5%AE%97%E4%BB%81.jpg?v=2e04afb8","李宗仁_head":"portraits/%E6%9D%8E%E5%AE%97%E4%BB%81_head.jpg?v=fdb5f6b7","李烈鈞":"portraits/%E6%9D%8E%E7%83%88%E9%88%9E.jpg?v=e9865c86","李烈鈞_head":"portraits/%E6%9D%8E%E7%83%88%E9%88%9E_head.jpg?v=da3d82d3","杜聿明":"portraits/%E6%9D%9C%E8%81%BF%E6%98%8E.jpg?v=7ddc12c7","杜聿明_head":"portraits/%E6%9D%9C%E8%81%BF%E6%98%8E_head.jpg?v=2a06c68a","梁啟超":"portraits/%E6%A2%81%E5%95%9F%E8%B6%85.jpg?v=24a5bc5b","梁啟超_head":"portraits/%E6%A2%81%E5%95%9F%E8%B6%85_head.jpg?v=7415ca23","楊宇霆":"portraits/%E6%A5%8A%E5%AE%87%E9%9C%86.jpg?v=e3409a83","楊宇霆_head":"portraits/%E6%A5%8A%E5%AE%87%E9%9C%86_head.jpg?v=568aab27","楊森":"portraits/%E6%A5%8A%E6%A3%AE.jpg?v=a503e75a","楊森_head":"portraits/%E6%A5%8A%E6%A3%AE_head.jpg?v=9e72eae5","楊虎城":"portraits/%E6%A5%8A%E8%99%8E%E5%9F%8E.jpg?v=6b497a62","楊虎城_head":"portraits/%E6%A5%8A%E8%99%8E%E5%9F%8E_head.jpg?v=233a2c34","段祺瑞":"portraits/%E6%AE%B5%E7%A5%BA%E7%91%9E.jpg?v=d8e41987","段祺瑞_head":"portraits/%E6%AE%B5%E7%A5%BA%E7%91%9E_head.jpg?v=b4b0dd11","汪精衛":"portraits/%E6%B1%AA%E7%B2%BE%E8%A1%9B.jpg?v=0fc03145","汪精衛_head":"portraits/%E6%B1%AA%E7%B2%BE%E8%A1%9B_head.jpg?v=32a9beee","湯玉麟":"portraits/%E6%B9%AF%E7%8E%89%E9%BA%9F.jpg?v=fa51ed4a","湯玉麟_head":"portraits/%E6%B9%AF%E7%8E%89%E9%BA%9F_head.jpg?v=82b3942f","王士珍":"portraits/%E7%8E%8B%E5%A3%AB%E7%8F%8D.jpg?v=b293396e","王士珍_head":"portraits/%E7%8E%8B%E5%A3%AB%E7%8F%8D_head.jpg?v=8aa8b78a","田頌堯":"portraits/%E7%94%B0%E9%A0%8C%E5%A0%AF.jpg?v=6c507f3d","田頌堯_head":"portraits/%E7%94%B0%E9%A0%8C%E5%A0%AF_head.jpg?v=f6e46baa","白崇禧":"portraits/%E7%99%BD%E5%B4%87%E7%A6%A7.jpg?v=1bd3134a","白崇禧_head":"portraits/%E7%99%BD%E5%B4%87%E7%A6%A7_head.jpg?v=a89cf347","胡宗南":"portraits/%E8%83%A1%E5%AE%97%E5%8D%97.jpg?v=67b6e31e","胡宗南_head":"portraits/%E8%83%A1%E5%AE%97%E5%8D%97_head.jpg?v=868313ec","胡漢民":"portraits/%E8%83%A1%E6%BC%A2%E6%B0%91.jpg?v=c32f56f7","胡漢民_head":"portraits/%E8%83%A1%E6%BC%A2%E6%B0%91_head.jpg?v=c6534104","范石生":"portraits/%E8%8C%83%E7%9F%B3%E7%94%9F.jpg?v=3731d81b","范石生_head":"portraits/%E8%8C%83%E7%9F%B3%E7%94%9F_head.jpg?v=a8a37fa1","萬福麟":"portraits/%E8%90%AC%E7%A6%8F%E9%BA%9F.jpg?v=cfd3b8bf","萬福麟_head":"portraits/%E8%90%AC%E7%A6%8F%E9%BA%9F_head.jpg?v=65b47846","葉挺":"portraits/%E8%91%89%E6%8C%BA.jpg?v=0a339560","葉挺_head":"portraits/%E8%91%89%E6%8C%BA_head.jpg?v=3465c1b6","蔡廷鍇":"portraits/%E8%94%A1%E5%BB%B7%E9%8D%87.jpg?v=c4cc2aa7","蔡廷鍇_head":"portraits/%E8%94%A1%E5%BB%B7%E9%8D%87_head.jpg?v=dc97a3fb","蔡鍔":"portraits/%E8%94%A1%E9%8D%94.jpg?v=81286527","蔡鍔_head":"portraits/%E8%94%A1%E9%8D%94_head.jpg?v=5051f92b","蔣介石":"portraits/%E8%94%A3%E4%BB%8B%E7%9F%B3.jpg?v=ecaeec7e","蔣介石_head":"portraits/%E8%94%A3%E4%BB%8B%E7%9F%B3_head.jpg?v=988591b6","蔣光鼐":"portraits/%E8%94%A3%E5%85%89%E9%BC%90.jpg?v=bf6deb71","蔣光鼐_head":"portraits/%E8%94%A3%E5%85%89%E9%BC%90_head.jpg?v=30f45859","蔣鼎文":"portraits/%E8%94%A3%E9%BC%8E%E6%96%87.jpg?v=41967cc7","蔣鼎文_head":"portraits/%E8%94%A3%E9%BC%8E%E6%96%87_head.jpg?v=d812f979","薛岳":"portraits/%E8%96%9B%E5%B2%B3.jpg?v=a529bc6c","薛岳_head":"portraits/%E8%96%9B%E5%B2%B3_head.jpg?v=3fe92058","袁世凱":"portraits/%E8%A2%81%E4%B8%96%E5%87%B1.jpg?v=7d97f6a2","袁世凱_head":"portraits/%E8%A2%81%E4%B8%96%E5%87%B1_head.jpg?v=d0490513","郭松齡":"portraits/%E9%83%AD%E6%9D%BE%E9%BD%A1.jpg?v=8fb4b008","郭松齡_head":"portraits/%E9%83%AD%E6%9D%BE%E9%BD%A1_head.jpg?v=dcf7b489","鄧錫侯":"portraits/%E9%84%A7%E9%8C%AB%E4%BE%AF.jpg?v=defacbda","鄧錫侯_head":"portraits/%E9%84%A7%E9%8C%AB%E4%BE%AF_head.jpg?v=5c481e10","閻錫山":"portraits/%E9%96%BB%E9%8C%AB%E5%B1%B1.jpg?v=618e4b80","閻錫山_head":"portraits/%E9%96%BB%E9%8C%AB%E5%B1%B1_head.jpg?v=d8716050","關麟徵":"portraits/%E9%97%9C%E9%BA%9F%E5%BE%B5.jpg?v=03932c26","關麟徵_head":"portraits/%E9%97%9C%E9%BA%9F%E5%BE%B5_head.jpg?v=c01d026d","陳炯明":"portraits/%E9%99%B3%E7%82%AF%E6%98%8E.jpg?v=c66c66a7","陳炯明_head":"portraits/%E9%99%B3%E7%82%AF%E6%98%8E_head.jpg?v=31255b1a","陸榮廷":"portraits/%E9%99%B8%E6%A6%AE%E5%BB%B7.jpg?v=861003fc","陸榮廷_head":"portraits/%E9%99%B8%E6%A6%AE%E5%BB%B7_head.jpg?v=4c3fdd2e","韓復榘":"portraits/%E9%9F%93%E5%BE%A9%E6%A6%98.jpg?v=c9cf6b0b","韓復榘_head":"portraits/%E9%9F%93%E5%BE%A9%E6%A6%98_head.jpg?v=f189b39b","顧祝同":"portraits/%E9%A1%A7%E7%A5%9D%E5%90%8C.jpg?v=d011050f","顧祝同_head":"portraits/%E9%A1%A7%E7%A5%9D%E5%90%8C_head.jpg?v=02a1d9f5","馬步芳":"portraits/%E9%A6%AC%E6%AD%A5%E8%8A%B3.jpg?v=81e7b444","馬步芳_head":"portraits/%E9%A6%AC%E6%AD%A5%E8%8A%B3_head.jpg?v=1dbfc547","馬鴻逵":"portraits/%E9%A6%AC%E9%B4%BB%E9%80%B5.jpg?v=8dbbd689","馬鴻逵_head":"portraits/%E9%A6%AC%E9%B4%BB%E9%80%B5_head.jpg?v=f4345c23","馬麒":"portraits/%E9%A6%AC%E9%BA%92.jpg?v=c472672d","馬麒_head":"portraits/%E9%A6%AC%E9%BA%92_head.jpg?v=a090584e","馮國璋":"portraits/%E9%A6%AE%E5%9C%8B%E7%92%8B.jpg?v=7040c299","馮國璋_head":"portraits/%E9%A6%AE%E5%9C%8B%E7%92%8B_head.jpg?v=24a3668e","馮玉祥":"portraits/%E9%A6%AE%E7%8E%89%E7%A5%A5.jpg?v=d49d3e4b","馮玉祥_head":"portraits/%E9%A6%AE%E7%8E%89%E7%A5%A5_head.jpg?v=555c8742","黃旭初":"portraits/%E9%BB%83%E6%97%AD%E5%88%9D.jpg?v=9bd1b910","黃旭初_head":"portraits/%E9%BB%83%E6%97%AD%E5%88%9D_head.jpg?v=71eb1e5b","黃紹竑":"portraits/%E9%BB%83%E7%B4%B9%E7%AB%91.jpg?v=0facd721","黃紹竑_head":"portraits/%E9%BB%83%E7%B4%B9%E7%AB%91_head.jpg?v=4217143c","黃興":"portraits/%E9%BB%83%E8%88%88.jpg?v=13fe0a1f","黃興_head":"portraits/%E9%BB%83%E8%88%88_head.jpg?v=417b40bf","黎元洪":"portraits/%E9%BB%8E%E5%85%83%E6%B4%AA.jpg?v=e2c7d205","黎元洪_head":"portraits/%E9%BB%8E%E5%85%83%E6%B4%AA_head.jpg?v=15d5cedc","龍雲":"portraits/%E9%BE%8D%E9%9B%B2.jpg?v=b81856e9","龍雲_head":"portraits/%E9%BE%8D%E9%9B%B2_head.jpg?v=ed5b81a5"}; })(globalThis.TK = globalThis.TK || {});
+(function (TK) { TK.PORTRAIT_FILES = {"_通用君主":"portraits/_%E9%80%9A%E7%94%A8%E5%90%9B%E4%B8%BB.jpg?v=842bd89c","_通用君主_head":"portraits/_%E9%80%9A%E7%94%A8%E5%90%9B%E4%B8%BB_head.jpg?v=a059b089","_通用文官":"portraits/_%E9%80%9A%E7%94%A8%E6%96%87%E5%AE%98.jpg?v=593d94c8","_通用文官_head":"portraits/_%E9%80%9A%E7%94%A8%E6%96%87%E5%AE%98_head.jpg?v=41152b7f","_通用武將":"portraits/_%E9%80%9A%E7%94%A8%E6%AD%A6%E5%B0%87.jpg?v=1de5056a","_通用武將_head":"portraits/_%E9%80%9A%E7%94%A8%E6%AD%A6%E5%B0%87_head.jpg?v=87c07a39","_通用清末君主":"portraits/_%E9%80%9A%E7%94%A8%E6%B8%85%E6%9C%AB%E5%90%9B%E4%B8%BB.jpg?v=ad737f59","_通用清末君主_head":"portraits/_%E9%80%9A%E7%94%A8%E6%B8%85%E6%9C%AB%E5%90%9B%E4%B8%BB_head.jpg?v=f2bd0e21","_通用清末女性":"portraits/_%E9%80%9A%E7%94%A8%E6%B8%85%E6%9C%AB%E5%A5%B3%E6%80%A7.jpg?v=832e5dd7","_通用清末女性_head":"portraits/_%E9%80%9A%E7%94%A8%E6%B8%85%E6%9C%AB%E5%A5%B3%E6%80%A7_head.jpg?v=3fcf8b64","_通用清末文官":"portraits/_%E9%80%9A%E7%94%A8%E6%B8%85%E6%9C%AB%E6%96%87%E5%AE%98.jpg?v=a8d501d5","_通用清末文官_head":"portraits/_%E9%80%9A%E7%94%A8%E6%B8%85%E6%9C%AB%E6%96%87%E5%AE%98_head.jpg?v=ba259b51","_通用清末武將":"portraits/_%E9%80%9A%E7%94%A8%E6%B8%85%E6%9C%AB%E6%AD%A6%E5%B0%87.jpg?v=f6d90712","_通用清末武將_head":"portraits/_%E9%80%9A%E7%94%A8%E6%B8%85%E6%9C%AB%E6%AD%A6%E5%B0%87_head.jpg?v=cb383da6","于學忠":"portraits/%E4%BA%8E%E5%AD%B8%E5%BF%A0.jpg?v=4a2e81a2","于學忠_head":"portraits/%E4%BA%8E%E5%AD%B8%E5%BF%A0_head.jpg?v=fc4f435f","何應欽":"portraits/%E4%BD%95%E6%87%89%E6%AC%BD.jpg?v=b3afcd62","何應欽_head":"portraits/%E4%BD%95%E6%87%89%E6%AC%BD_head.jpg?v=2ed8b046","傅作義":"portraits/%E5%82%85%E4%BD%9C%E7%BE%A9.jpg?v=d61c05a8","傅作義_head":"portraits/%E5%82%85%E4%BD%9C%E7%BE%A9_head.jpg?v=975d8a03","劉峙":"portraits/%E5%8A%89%E5%B3%99.jpg?v=3a834551","劉峙_head":"portraits/%E5%8A%89%E5%B3%99_head.jpg?v=9e39465e","劉汝明":"portraits/%E5%8A%89%E6%B1%9D%E6%98%8E.jpg?v=35cefe1b","劉汝明_head":"portraits/%E5%8A%89%E6%B1%9D%E6%98%8E_head.jpg?v=93d2a4e6","劉湘":"portraits/%E5%8A%89%E6%B9%98.jpg?v=3d09e0e7","劉湘_head":"portraits/%E5%8A%89%E6%B9%98_head.jpg?v=44eaa195","吉鴻昌":"portraits/%E5%90%89%E9%B4%BB%E6%98%8C.jpg?v=b854686b","吉鴻昌_head":"portraits/%E5%90%89%E9%B4%BB%E6%98%8C_head.jpg?v=4741818e","吳佩孚":"portraits/%E5%90%B3%E4%BD%A9%E5%AD%9A.jpg?v=369fa218","吳佩孚_head":"portraits/%E5%90%B3%E4%BD%A9%E5%AD%9A_head.jpg?v=13c6227b","吳俊升":"portraits/%E5%90%B3%E4%BF%8A%E5%8D%87.jpg?v=6c2f5c21","吳俊升_head":"portraits/%E5%90%B3%E4%BF%8A%E5%8D%87_head.jpg?v=f4a61f9e","唐生智":"portraits/%E5%94%90%E7%94%9F%E6%99%BA.jpg?v=88c0812f","唐生智_head":"portraits/%E5%94%90%E7%94%9F%E6%99%BA_head.jpg?v=be05ec01","唐繼堯":"portraits/%E5%94%90%E7%B9%BC%E5%A0%AF.jpg?v=99afbee4","唐繼堯_head":"portraits/%E5%94%90%E7%B9%BC%E5%A0%AF_head.jpg?v=194effa7","商震":"portraits/%E5%95%86%E9%9C%87.jpg?v=4d3e7d3c","商震_head":"portraits/%E5%95%86%E9%9C%87_head.jpg?v=113d67c7","孫中山":"portraits/%E5%AD%AB%E4%B8%AD%E5%B1%B1.jpg?v=cbbf5e85","孫中山_head":"portraits/%E5%AD%AB%E4%B8%AD%E5%B1%B1_head.jpg?v=a95a32d9","孫傳芳":"portraits/%E5%AD%AB%E5%82%B3%E8%8A%B3.jpg?v=d0f8f541","孫傳芳_head":"portraits/%E5%AD%AB%E5%82%B3%E8%8A%B3_head.jpg?v=7d2bff8b","宋哲元":"portraits/%E5%AE%8B%E5%93%B2%E5%85%83.jpg?v=a5c49319","宋哲元_head":"portraits/%E5%AE%8B%E5%93%B2%E5%85%83_head.jpg?v=78544172","宋子文":"portraits/%E5%AE%8B%E5%AD%90%E6%96%87.jpg?v=ae4f2295","宋子文_head":"portraits/%E5%AE%8B%E5%AD%90%E6%96%87_head.jpg?v=b1f01334","岑春煊":"portraits/%E5%B2%91%E6%98%A5%E7%85%8A.jpg?v=91706cc3","岑春煊_head":"portraits/%E5%B2%91%E6%98%A5%E7%85%8A_head.jpg?v=d8307456","廖仲愷":"portraits/%E5%BB%96%E4%BB%B2%E6%84%B7.jpg?v=161945d9","廖仲愷_head":"portraits/%E5%BB%96%E4%BB%B2%E6%84%B7_head.jpg?v=7d52904a","廖磊":"portraits/%E5%BB%96%E7%A3%8A.jpg?v=4dd94fcb","廖磊_head":"portraits/%E5%BB%96%E7%A3%8A_head.jpg?v=1432bc7f","張作相":"portraits/%E5%BC%B5%E4%BD%9C%E7%9B%B8.jpg?v=487f32cd","張作相_head":"portraits/%E5%BC%B5%E4%BD%9C%E7%9B%B8_head.jpg?v=0843a939","張作霖":"portraits/%E5%BC%B5%E4%BD%9C%E9%9C%96.jpg?v=a4951d0f","張作霖_head":"portraits/%E5%BC%B5%E4%BD%9C%E9%9C%96_head.jpg?v=ba2993e6","張勳":"portraits/%E5%BC%B5%E5%8B%B3.jpg?v=d6e51f8b","張勳_head":"portraits/%E5%BC%B5%E5%8B%B3_head.jpg?v=7989fa2c","張學良":"portraits/%E5%BC%B5%E5%AD%B8%E8%89%AF.jpg?v=ce1467f7","張學良_head":"portraits/%E5%BC%B5%E5%AD%B8%E8%89%AF_head.jpg?v=fcc2a2a7","張宗昌":"portraits/%E5%BC%B5%E5%AE%97%E6%98%8C.jpg?v=34bb7908","張宗昌_head":"portraits/%E5%BC%B5%E5%AE%97%E6%98%8C_head.jpg?v=c4b85ecc","張自忠":"portraits/%E5%BC%B5%E8%87%AA%E5%BF%A0.jpg?v=e4f9fcdd","張自忠_head":"portraits/%E5%BC%B5%E8%87%AA%E5%BF%A0_head.jpg?v=ccbea8be","徐樹錚":"portraits/%E5%BE%90%E6%A8%B9%E9%8C%9A.jpg?v=5ed657b5","徐樹錚_head":"portraits/%E5%BE%90%E6%A8%B9%E9%8C%9A_head.jpg?v=9511610c","徐永昌":"portraits/%E5%BE%90%E6%B0%B8%E6%98%8C.jpg?v=79dc872e","徐永昌_head":"portraits/%E5%BE%90%E6%B0%B8%E6%98%8C_head.jpg?v=42c3ddd3","曹錕":"portraits/%E6%9B%B9%E9%8C%95.jpg?v=e26db8b2","曹錕_head":"portraits/%E6%9B%B9%E9%8C%95_head.jpg?v=8dbb25be","李品仙":"portraits/%E6%9D%8E%E5%93%81%E4%BB%99.jpg?v=408eb2f7","李品仙_head":"portraits/%E6%9D%8E%E5%93%81%E4%BB%99_head.jpg?v=d7365362","李宗仁":"portraits/%E6%9D%8E%E5%AE%97%E4%BB%81.jpg?v=2e04afb8","李宗仁_head":"portraits/%E6%9D%8E%E5%AE%97%E4%BB%81_head.jpg?v=fdb5f6b7","李烈鈞":"portraits/%E6%9D%8E%E7%83%88%E9%88%9E.jpg?v=e9865c86","李烈鈞_head":"portraits/%E6%9D%8E%E7%83%88%E9%88%9E_head.jpg?v=da3d82d3","杜聿明":"portraits/%E6%9D%9C%E8%81%BF%E6%98%8E.jpg?v=7ddc12c7","杜聿明_head":"portraits/%E6%9D%9C%E8%81%BF%E6%98%8E_head.jpg?v=2a06c68a","梁啟超":"portraits/%E6%A2%81%E5%95%9F%E8%B6%85.jpg?v=24a5bc5b","梁啟超_head":"portraits/%E6%A2%81%E5%95%9F%E8%B6%85_head.jpg?v=7415ca23","楊宇霆":"portraits/%E6%A5%8A%E5%AE%87%E9%9C%86.jpg?v=e3409a83","楊宇霆_head":"portraits/%E6%A5%8A%E5%AE%87%E9%9C%86_head.jpg?v=568aab27","楊森":"portraits/%E6%A5%8A%E6%A3%AE.jpg?v=a503e75a","楊森_head":"portraits/%E6%A5%8A%E6%A3%AE_head.jpg?v=9e72eae5","楊虎城":"portraits/%E6%A5%8A%E8%99%8E%E5%9F%8E.jpg?v=6b497a62","楊虎城_head":"portraits/%E6%A5%8A%E8%99%8E%E5%9F%8E_head.jpg?v=233a2c34","段祺瑞":"portraits/%E6%AE%B5%E7%A5%BA%E7%91%9E.jpg?v=d8e41987","段祺瑞_head":"portraits/%E6%AE%B5%E7%A5%BA%E7%91%9E_head.jpg?v=b4b0dd11","汪精衛":"portraits/%E6%B1%AA%E7%B2%BE%E8%A1%9B.jpg?v=0fc03145","汪精衛_head":"portraits/%E6%B1%AA%E7%B2%BE%E8%A1%9B_head.jpg?v=32a9beee","湯玉麟":"portraits/%E6%B9%AF%E7%8E%89%E9%BA%9F.jpg?v=fa51ed4a","湯玉麟_head":"portraits/%E6%B9%AF%E7%8E%89%E9%BA%9F_head.jpg?v=82b3942f","王士珍":"portraits/%E7%8E%8B%E5%A3%AB%E7%8F%8D.jpg?v=b293396e","王士珍_head":"portraits/%E7%8E%8B%E5%A3%AB%E7%8F%8D_head.jpg?v=8aa8b78a","田頌堯":"portraits/%E7%94%B0%E9%A0%8C%E5%A0%AF.jpg?v=6c507f3d","田頌堯_head":"portraits/%E7%94%B0%E9%A0%8C%E5%A0%AF_head.jpg?v=f6e46baa","白崇禧":"portraits/%E7%99%BD%E5%B4%87%E7%A6%A7.jpg?v=1bd3134a","白崇禧_head":"portraits/%E7%99%BD%E5%B4%87%E7%A6%A7_head.jpg?v=a89cf347","胡宗南":"portraits/%E8%83%A1%E5%AE%97%E5%8D%97.jpg?v=67b6e31e","胡宗南_head":"portraits/%E8%83%A1%E5%AE%97%E5%8D%97_head.jpg?v=868313ec","胡漢民":"portraits/%E8%83%A1%E6%BC%A2%E6%B0%91.jpg?v=c32f56f7","胡漢民_head":"portraits/%E8%83%A1%E6%BC%A2%E6%B0%91_head.jpg?v=c6534104","范石生":"portraits/%E8%8C%83%E7%9F%B3%E7%94%9F.jpg?v=3731d81b","范石生_head":"portraits/%E8%8C%83%E7%9F%B3%E7%94%9F_head.jpg?v=a8a37fa1","萬福麟":"portraits/%E8%90%AC%E7%A6%8F%E9%BA%9F.jpg?v=cfd3b8bf","萬福麟_head":"portraits/%E8%90%AC%E7%A6%8F%E9%BA%9F_head.jpg?v=65b47846","葉挺":"portraits/%E8%91%89%E6%8C%BA.jpg?v=0a339560","葉挺_head":"portraits/%E8%91%89%E6%8C%BA_head.jpg?v=3465c1b6","蔡廷鍇":"portraits/%E8%94%A1%E5%BB%B7%E9%8D%87.jpg?v=c4cc2aa7","蔡廷鍇_head":"portraits/%E8%94%A1%E5%BB%B7%E9%8D%87_head.jpg?v=dc97a3fb","蔡鍔":"portraits/%E8%94%A1%E9%8D%94.jpg?v=81286527","蔡鍔_head":"portraits/%E8%94%A1%E9%8D%94_head.jpg?v=5051f92b","蔣介石":"portraits/%E8%94%A3%E4%BB%8B%E7%9F%B3.jpg?v=ecaeec7e","蔣介石_head":"portraits/%E8%94%A3%E4%BB%8B%E7%9F%B3_head.jpg?v=988591b6","蔣光鼐":"portraits/%E8%94%A3%E5%85%89%E9%BC%90.jpg?v=bf6deb71","蔣光鼐_head":"portraits/%E8%94%A3%E5%85%89%E9%BC%90_head.jpg?v=30f45859","蔣鼎文":"portraits/%E8%94%A3%E9%BC%8E%E6%96%87.jpg?v=41967cc7","蔣鼎文_head":"portraits/%E8%94%A3%E9%BC%8E%E6%96%87_head.jpg?v=d812f979","薛岳":"portraits/%E8%96%9B%E5%B2%B3.jpg?v=a529bc6c","薛岳_head":"portraits/%E8%96%9B%E5%B2%B3_head.jpg?v=3fe92058","袁世凱":"portraits/%E8%A2%81%E4%B8%96%E5%87%B1.jpg?v=7d97f6a2","袁世凱_head":"portraits/%E8%A2%81%E4%B8%96%E5%87%B1_head.jpg?v=d0490513","郭松齡":"portraits/%E9%83%AD%E6%9D%BE%E9%BD%A1.jpg?v=8fb4b008","郭松齡_head":"portraits/%E9%83%AD%E6%9D%BE%E9%BD%A1_head.jpg?v=dcf7b489","鄧錫侯":"portraits/%E9%84%A7%E9%8C%AB%E4%BE%AF.jpg?v=defacbda","鄧錫侯_head":"portraits/%E9%84%A7%E9%8C%AB%E4%BE%AF_head.jpg?v=5c481e10","閻錫山":"portraits/%E9%96%BB%E9%8C%AB%E5%B1%B1.jpg?v=618e4b80","閻錫山_head":"portraits/%E9%96%BB%E9%8C%AB%E5%B1%B1_head.jpg?v=d8716050","關麟徵":"portraits/%E9%97%9C%E9%BA%9F%E5%BE%B5.jpg?v=03932c26","關麟徵_head":"portraits/%E9%97%9C%E9%BA%9F%E5%BE%B5_head.jpg?v=c01d026d","陳炯明":"portraits/%E9%99%B3%E7%82%AF%E6%98%8E.jpg?v=c66c66a7","陳炯明_head":"portraits/%E9%99%B3%E7%82%AF%E6%98%8E_head.jpg?v=31255b1a","陸榮廷":"portraits/%E9%99%B8%E6%A6%AE%E5%BB%B7.jpg?v=861003fc","陸榮廷_head":"portraits/%E9%99%B8%E6%A6%AE%E5%BB%B7_head.jpg?v=4c3fdd2e","韓復榘":"portraits/%E9%9F%93%E5%BE%A9%E6%A6%98.jpg?v=c9cf6b0b","韓復榘_head":"portraits/%E9%9F%93%E5%BE%A9%E6%A6%98_head.jpg?v=f189b39b","顧祝同":"portraits/%E9%A1%A7%E7%A5%9D%E5%90%8C.jpg?v=d011050f","顧祝同_head":"portraits/%E9%A1%A7%E7%A5%9D%E5%90%8C_head.jpg?v=02a1d9f5","馬步芳":"portraits/%E9%A6%AC%E6%AD%A5%E8%8A%B3.jpg?v=81e7b444","馬步芳_head":"portraits/%E9%A6%AC%E6%AD%A5%E8%8A%B3_head.jpg?v=1dbfc547","馬鴻逵":"portraits/%E9%A6%AC%E9%B4%BB%E9%80%B5.jpg?v=8dbbd689","馬鴻逵_head":"portraits/%E9%A6%AC%E9%B4%BB%E9%80%B5_head.jpg?v=f4345c23","馬麒":"portraits/%E9%A6%AC%E9%BA%92.jpg?v=c472672d","馬麒_head":"portraits/%E9%A6%AC%E9%BA%92_head.jpg?v=a090584e","馮國璋":"portraits/%E9%A6%AE%E5%9C%8B%E7%92%8B.jpg?v=7040c299","馮國璋_head":"portraits/%E9%A6%AE%E5%9C%8B%E7%92%8B_head.jpg?v=24a3668e","馮玉祥":"portraits/%E9%A6%AE%E7%8E%89%E7%A5%A5.jpg?v=d49d3e4b","馮玉祥_head":"portraits/%E9%A6%AE%E7%8E%89%E7%A5%A5_head.jpg?v=555c8742","黃旭初":"portraits/%E9%BB%83%E6%97%AD%E5%88%9D.jpg?v=9bd1b910","黃旭初_head":"portraits/%E9%BB%83%E6%97%AD%E5%88%9D_head.jpg?v=71eb1e5b","黃紹竑":"portraits/%E9%BB%83%E7%B4%B9%E7%AB%91.jpg?v=0facd721","黃紹竑_head":"portraits/%E9%BB%83%E7%B4%B9%E7%AB%91_head.jpg?v=4217143c","黃興":"portraits/%E9%BB%83%E8%88%88.jpg?v=13fe0a1f","黃興_head":"portraits/%E9%BB%83%E8%88%88_head.jpg?v=417b40bf","黎元洪":"portraits/%E9%BB%8E%E5%85%83%E6%B4%AA.jpg?v=e2c7d205","黎元洪_head":"portraits/%E9%BB%8E%E5%85%83%E6%B4%AA_head.jpg?v=15d5cedc","龍雲":"portraits/%E9%BE%8D%E9%9B%B2.jpg?v=b81856e9","龍雲_head":"portraits/%E9%BE%8D%E9%9B%B2_head.jpg?v=ed5b81a5"}; })(globalThis.TK = globalThis.TK || {});
 /* 系列肖像 */
 (function portraits(TK) {
   const files = TK.PORTRAIT_FILES || {}, art = TK.Portrait.art, modern = new Map();
@@ -5139,8 +5957,8 @@ function svg(g, color, mode, t) {
 </script>
   <script>
 /* sprites/manifest.js */
-(function (TK) { TK.SPRITES = {"inf":{"height":48,"facing":"right","poses":{"idle":"sprites/inf_idle.png?v=45f2fa5f","attack":"sprites/inf_attack.png?v=a3ee1d52","fall":"sprites/inf_fall.png?v=f694549b"},"masks":{"idle":"sprites/inf_idle_mask.png?v=e5ee8ff4","attack":"sprites/inf_attack_mask.png?v=9c0bc821","fall":"sprites/inf_fall_mask.png?v=47128a97"},"size":[233,240]},"tank":{"height":44,"facing":"right","poses":{"idle":"sprites/tank_idle.png?v=7c4257c3","attack":"sprites/tank_attack.png?v=57910f69","fall":"sprites/tank_fall.png?v=16496b45"},"masks":{"idle":"sprites/tank_idle_mask.png?v=f92349eb","attack":"sprites/tank_attack_mask.png?v=6e980573","fall":"sprites/tank_fall_mask.png?v=53f342f4"},"size":[353,240]},"art":{"height":48,"facing":"right","poses":{"idle":"sprites/art_idle.png?v=077b9818","attack":"sprites/art_attack.png?v=dea13fca","fall":"sprites/art_fall.png?v=121d02f1"},"masks":{"idle":"sprites/art_idle_mask.png?v=14e77cbc","attack":"sprites/art_attack_mask.png?v=b92ade4f","fall":"sprites/art_fall_mask.png?v=14648475"},"size":[343,240]},"air":{"height":34,"facing":"right","poses":{"idle":"sprites/air_idle.png?v=d1e997f6","attack":"sprites/air_attack.png?v=743ef4a6","fall":"sprites/air_fall.png?v=5c38d3d8"},"masks":{"idle":"sprites/air_idle_mask.png?v=7b6f8aa1","attack":"sprites/air_attack_mask.png?v=9d522ff5","fall":"sprites/air_fall_mask.png?v=aa0071ab"},"size":[321,240]},"navy":{"height":40,"facing":"right","poses":{"idle":"sprites/navy_idle.png?v=f7f1b8e6","attack":"sprites/navy_attack.png?v=97ac77a1","fall":"sprites/navy_fall.png?v=3a9631db"},"masks":{"idle":"sprites/navy_idle_mask.png?v=6c1a2b7e","attack":"sprites/navy_attack_mask.png?v=4b94e7d6","fall":"sprites/navy_fall_mask.png?v=3afa63aa"},"size":[504,240]}}; })(globalThis.TK = globalThis.TK || {});
-(function (u) { if (typeof window === 'undefined' || !u.length) return; window.addEventListener('load', () => setTimeout(() => u.forEach((x) => { new Image().src = x; }), 4000)); })(["sprites/inf_idle.png?v=45f2fa5f","sprites/inf_attack.png?v=a3ee1d52","sprites/inf_fall.png?v=f694549b","sprites/inf_idle_mask.png?v=e5ee8ff4","sprites/inf_attack_mask.png?v=9c0bc821","sprites/inf_fall_mask.png?v=47128a97","sprites/tank_idle.png?v=7c4257c3","sprites/tank_attack.png?v=57910f69","sprites/tank_fall.png?v=16496b45","sprites/tank_idle_mask.png?v=f92349eb","sprites/tank_attack_mask.png?v=6e980573","sprites/tank_fall_mask.png?v=53f342f4","sprites/art_idle.png?v=077b9818","sprites/art_attack.png?v=dea13fca","sprites/art_fall.png?v=121d02f1","sprites/art_idle_mask.png?v=14e77cbc","sprites/art_attack_mask.png?v=b92ade4f","sprites/art_fall_mask.png?v=14648475","sprites/air_idle.png?v=d1e997f6","sprites/air_attack.png?v=743ef4a6","sprites/air_fall.png?v=5c38d3d8","sprites/air_idle_mask.png?v=7b6f8aa1","sprites/air_attack_mask.png?v=9d522ff5","sprites/air_fall_mask.png?v=aa0071ab","sprites/navy_idle.png?v=f7f1b8e6","sprites/navy_attack.png?v=97ac77a1","sprites/navy_fall.png?v=3a9631db","sprites/navy_idle_mask.png?v=6c1a2b7e","sprites/navy_attack_mask.png?v=4b94e7d6","sprites/navy_fall_mask.png?v=3afa63aa"]);
+(function (TK) { TK.SPRITES = {"inf":{"height":48,"facing":"right","poses":{"idle":"sprites/inf_idle.png?v=45f2fa5f","attack":"sprites/inf_attack.png?v=a3ee1d52","fall":"sprites/inf_fall.png?v=f694549b"},"masks":{"idle":"sprites/inf_idle_mask.png?v=e5ee8ff4","attack":"sprites/inf_attack_mask.png?v=9c0bc821","fall":"sprites/inf_fall_mask.png?v=47128a97"},"size":[233,240]},"tank":{"height":44,"facing":"right","poses":{"idle":"sprites/tank_idle.png?v=7c4257c3","attack":"sprites/tank_attack.png?v=57910f69","fall":"sprites/tank_fall.png?v=16496b45"},"masks":{"idle":"sprites/tank_idle_mask.png?v=f92349eb","attack":"sprites/tank_attack_mask.png?v=6e980573","fall":"sprites/tank_fall_mask.png?v=53f342f4"},"size":[353,240]},"art":{"height":48,"facing":"right","poses":{"idle":"sprites/art_idle.png?v=077b9818","attack":"sprites/art_attack.png?v=dea13fca","fall":"sprites/art_fall.png?v=121d02f1"},"masks":{"idle":"sprites/art_idle_mask.png?v=14e77cbc","attack":"sprites/art_attack_mask.png?v=b92ade4f","fall":"sprites/art_fall_mask.png?v=14648475"},"size":[343,240]},"air":{"height":34,"facing":"right","poses":{"idle":"sprites/air_idle.png?v=d1e997f6","attack":"sprites/air_attack.png?v=743ef4a6","fall":"sprites/air_fall.png?v=5c38d3d8"},"masks":{"idle":"sprites/air_idle_mask.png?v=7b6f8aa1","attack":"sprites/air_attack_mask.png?v=9d522ff5","fall":"sprites/air_fall_mask.png?v=aa0071ab"},"size":[321,240]},"navy":{"height":40,"facing":"right","poses":{"idle":"sprites/navy_idle.png?v=f7f1b8e6","attack":"sprites/navy_attack.png?v=97ac77a1","fall":"sprites/navy_fall.png?v=3a9631db"},"masks":{"idle":"sprites/navy_idle_mask.png?v=6c1a2b7e","attack":"sprites/navy_attack_mask.png?v=4b94e7d6","fall":"sprites/navy_fall_mask.png?v=3afa63aa"},"size":[504,240]},"horse":{"height":64,"facing":"right","poses":{"idle":"sprites/horse_idle.png?v=413b54b6","attack":"sprites/horse_attack.png?v=295311ed","fall":"sprites/horse_fall.png?v=554807ba"},"masks":{"idle":"sprites/horse_idle_mask.png?v=9588b044","attack":"sprites/horse_attack_mask.png?v=39221760","fall":"sprites/horse_fall_mask.png?v=64e245d6"},"size":[181,180]},"spear":{"height":50,"facing":"right","poses":{"idle":"sprites/spear_idle.png?v=eacc6795","attack":"sprites/spear_attack.png?v=1b1ff263","fall":"sprites/spear_fall.png?v=420302c4"},"masks":{"idle":"sprites/spear_idle_mask.png?v=f77d0e35","attack":"sprites/spear_attack_mask.png?v=2ee0fd37","fall":"sprites/spear_fall_mask.png?v=e9f63dc0"},"size":[176,180]}}; })(globalThis.TK = globalThis.TK || {});
+(function (u) { if (typeof window === 'undefined' || !u.length) return; window.addEventListener('load', () => setTimeout(() => u.forEach((x) => { new Image().src = x; }), 4000)); })(["sprites/inf_idle.png?v=45f2fa5f","sprites/inf_attack.png?v=a3ee1d52","sprites/inf_fall.png?v=f694549b","sprites/inf_idle_mask.png?v=e5ee8ff4","sprites/inf_attack_mask.png?v=9c0bc821","sprites/inf_fall_mask.png?v=47128a97","sprites/tank_idle.png?v=7c4257c3","sprites/tank_attack.png?v=57910f69","sprites/tank_fall.png?v=16496b45","sprites/tank_idle_mask.png?v=f92349eb","sprites/tank_attack_mask.png?v=6e980573","sprites/tank_fall_mask.png?v=53f342f4","sprites/art_idle.png?v=077b9818","sprites/art_attack.png?v=dea13fca","sprites/art_fall.png?v=121d02f1","sprites/art_idle_mask.png?v=14e77cbc","sprites/art_attack_mask.png?v=b92ade4f","sprites/art_fall_mask.png?v=14648475","sprites/air_idle.png?v=d1e997f6","sprites/air_attack.png?v=743ef4a6","sprites/air_fall.png?v=5c38d3d8","sprites/air_idle_mask.png?v=7b6f8aa1","sprites/air_attack_mask.png?v=9d522ff5","sprites/air_fall_mask.png?v=aa0071ab","sprites/navy_idle.png?v=f7f1b8e6","sprites/navy_attack.png?v=97ac77a1","sprites/navy_fall.png?v=3a9631db","sprites/navy_idle_mask.png?v=6c1a2b7e","sprites/navy_attack_mask.png?v=4b94e7d6","sprites/navy_fall_mask.png?v=3afa63aa","sprites/horse_idle.png?v=413b54b6","sprites/horse_attack.png?v=295311ed","sprites/horse_fall.png?v=554807ba","sprites/horse_idle_mask.png?v=9588b044","sprites/horse_attack_mask.png?v=39221760","sprites/horse_fall_mask.png?v=64e245d6","sprites/spear_idle.png?v=eacc6795","sprites/spear_attack.png?v=1b1ff263","sprites/spear_fall.png?v=420302c4","sprites/spear_idle_mask.png?v=f77d0e35","sprites/spear_attack_mask.png?v=2ee0fd37","sprites/spear_fall_mask.png?v=e9f63dc0"]);
 </script>
   <script>
 /* scenes/manifest.js */
@@ -5165,6 +5983,8 @@ function svg(g, color, mode, t) {
   // 臺灣（1895～1945 日本統治）：只畫出島嶼與標示，不是可以爭奪的城
   const KINMEN = [[850, 718], [860, 714], [868, 720], [862, 728], [852, 727]];
   const TAIWAN = [[946, 628], [956, 640], [962, 664], [960, 690], [950, 712], [938, 724], [928, 708], [926, 682], [932, 654]];
+  // 朝鮮半島：只有平壤登場的劇本（甲午戰爭）才畫
+  const KOREA = [[1040, 34], [1002, 48], [980, 78], [970, 104], [976, 128], [990, 150], [996, 182], [1002, 214], [1002, 250], [1012, 272], [1040, 276]];
   const RIVERS = [
     { name: '黃河', label: [455, 302], pts: [[-10, 252], [60, 238], [120, 232], [180, 244], [230, 262], [290, 276], [330, 284], [380, 298], [430, 310], [470, 312], [520, 295], [560, 270], [610, 252], [660, 242], [700, 238], [750, 250], [790, 258], [815, 242], [836, 222]] },
     { name: '長江', label: [262, 622], pts: [[40, 515], [100, 530], [150, 548], [210, 568], [270, 590], [330, 594], [380, 592], [430, 598], [480, 606], [520, 612], [570, 606], [610, 598], [660, 584], [720, 560], [760, 554], [800, 552], [860, 548], [920, 550], [975, 552]] },
@@ -5337,6 +6157,33 @@ function station(g, fc, capital) {
     g.stroke(new Path2D('M0 -17 V-13 L3 -12'));
   }
 }
+  function castle(g, fc, capital) {
+    g.fillStyle = '#47321e55'; g.beginPath(); g.ellipse(0, 13, 24, 4, 0, 0, 7); g.fill();
+    for (let i = 0; i <= (capital ? 1 : 0); i++) {
+      g.save();
+      if (i) { g.translate(0, -10); g.scale(.73, .85); }
+      g.fillStyle = INK; g.fillRect(-9, -10, 18, 10);
+      g.fillStyle = '#ffd98b';
+      for (const x of [-7, -2, 3]) g.fillRect(x, -7, 3.5, 4);
+      paint(g, tiles, gradient(g, -17, -8, fc || '#8c8071', fc ? darken(fc, .64) : '#4a4338'), INK, 1.5);
+      paint(g, new Path2D('M-14 -11 Q0 -7 14 -11'), null, capital ? GOLD : '#fbe8c2', 1);
+      g.restore();
+    }
+    paint(g, wall, gradient(g, 0, 13, '#eed7ac', '#8c765b'), INK, 1.4);
+    paint(g, new Path2D('M-17 3 H17 M-19 8 H18 M-12 3 V8 M12 3 V8 M-15 8 V13 M15 8 V13'), null, '#5d422976');
+    paint(g, gate, '#30241d', '#ffefc0', 1.2);
+  }
+
+function steamer(g, fc) {
+  // 清末劇本的外國艦隊：蒸汽軍艦，桅杆上掛勢力色旗
+  g.fillStyle = '#23628533';
+  g.beginPath(); g.ellipse(0, 12, 25, 5, 0, 0, 7); g.fill();
+  paint(g, new Path2D('M-22 1 H22 L15 12 H-15 Z'), gradient(g, 0, 12, '#5b5148', '#2f2923'), INK, 1.4);
+  paint(g, new Path2D('M-9 1 V-6 H9 V1 Z'), '#efe2c4', INK, 1.1);
+  paint(g, new Path2D('M-4 -6 V-16 H2 V-6 Z'), '#8a4a32', INK, 1.1);
+  g.stroke(new Path2D('M12 1 V-24 M-15 1 V-17'));
+  g.fillStyle = fc || '#7c7664'; g.fillRect(12, -24, 12, 8);
+}
 function drawHills(ctx, view) {
   const { W, H, ox, oy, s } = view;
   const key = [W, H, ox, oy, s].join();
@@ -5355,7 +6202,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   ctx.save();
   ctx.translate(x, y); ctx.scale(scale, scale);
   ctx.font = 'bold 15px ' + FONT;
-  const w = ctx.measureText(c.name).width + 14;
+  const w = ctx.measureText((c.tag || c.name)).width + 14;
   const plaque = new Path2D();
   plaque.roundRect(-w / 2, 16, w, 23, 5);
   ctx.shadowColor = '#392e2877'; ctx.shadowOffsetY = 2; ctx.shadowBlur = 3;
@@ -5363,7 +6210,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     strong ? '#fff5ac' : mine ? '#ffce5b' : '#f9edd5', strong || mine ? 2.6 : 1);
   ctx.shadowColor = 'transparent';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = c.owner ? '#fffcef' : INK;
-  ctx.fillText(c.name, 0, 28);
+  ctx.fillText((c.tag || c.name), 0, 28);
   ctx.restore();
   return w * scale / 2;
 }
@@ -5462,7 +6309,16 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       ctx.fillStyle = 'rgba(59,51,42,.75)';
       ctx.fillText('臺灣', x, y - 9 * s);
       ctx.font = `${Math.round(9 * s + 4)}px ${FONT}`;
-      ctx.fillText('（日治）', x, y + 10 * s);
+      ctx.fillText(state.year < 1895 || (state.year === 1895 && state.month < 5) ? '（清治）' : '（日治）', x, y + 10 * s);
+    }
+    if (byId['平壤']) {
+      smooth(ctx, KOREA); ctx.closePath();
+      ctx.fillStyle = '#e4dcc6'; ctx.fill();
+      ctx.strokeStyle = 'rgba(41,36,26,.55)'; ctx.lineWidth = 2 * s + 1; ctx.stroke();
+      const [x, y] = P([1016, 196]);
+      ctx.font = `${Math.round(13 * s + 5)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(59,51,42,.75)';
+      ctx.fillText('朝', x, y - 9 * s); ctx.fillText('鮮', x, y + 9 * s);
     }
 
     // 河流
@@ -5485,11 +6341,11 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       ctx.save();
       ctx.lineCap = 'round';
       const w = Math.min(s, 2.4);
-      for (const [a, b] of state.roads) {
+      for (const [a, b, route, via] of state.roads) {
         const A = byId[a], B = byId[b];
-        const ship = false;
+        const ship = route === 'sea';
         const near = a === opts.selected || b === opts.selected;
-        ctx.beginPath(); ctx.moveTo(...P([A.x, A.y])); ctx.lineTo(...P([B.x, B.y]));
+        smooth(ctx, [[A.x, A.y], ...(via || []), [B.x, B.y]]);
         ctx.setLineDash([]);
         ctx.strokeStyle = near ? '#fff3c8' : '#ffefd178'; ctx.lineWidth = (near ? 6 : 4) * w; ctx.stroke();
         ctx.setLineDash(ship ? [6*w, 5*w] : [2*w, 4*w]);
@@ -5517,7 +6373,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       }
       // 城池剪影
       ctx.save(); ctx.translate(x, y); ctx.scale(S2, S2);
-      station(ctx, c.owner ? fc : null, rulerCity[c.id] && c.owner);
+      (c.sea && !c.shore ? steamer : TK.SCENARIO && TK.SCENARIO.era === 'qing' ? castle : station)(ctx, c.owner ? fc : null, rulerCity[c.id] && c.owner);
       ctx.restore();
       // 勢力旗號
       if (c.owner && !cities.some(other => {
@@ -6362,8 +7218,18 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   const $ = (id) => document.getElementById(id);
   const MONTHS = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
   const SEASON = (m) => ['春', '夏', '秋', '冬'][Math.floor((m - 1) / 3)];
-  const UK = ['inf', 'tank', 'art', 'air', 'navy'];
-  const UK_SHORT = ['步', '坦', '砲', '空', '海'];
+  // 畫面上的兵種欄：清末劇本是步騎砲水，民國是步坦砲空海（進劇本時由 syncEra 更新）
+  let UK = ['inf', 'tank', 'art', 'air', 'navy'];
+  let UK_SHORT = ['步', '坦', '砲', '空', '海'];
+  function syncEra() { UK = E.unitKeys(); UK_SHORT = UK.map((k) => E.UNITS[k].short); document.body.classList.toggle('era-qing', E.era() === 'qing'); }
+  const isQing = () => E.era() === 'qing';
+  // 戰場上的士兵圖：清末的騎兵騎馬；1890 年以前的中國軍隊用冷兵器的步兵
+  function unitArt(k, fid) {
+    if (!isQing()) return k;
+    if (k === 'tank') return 'horse';
+    const f = fid && S.factions[fid];
+    return k === 'inf' && TK.SCENARIO.year < 1890 && (!f || f.old) ? 'spear' : k;
+  }
 
   let S = null;
   let selected = null;
@@ -6543,11 +7409,11 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
 
   // 選單圖示：依項目名稱自動配上彩色圖示（也可在項目上指定 icon / unit）
   const MENU_ICON = {
-    內政: 'domestic', 軍事: 'military', 人事: 'personnel', 外交: 'diplo', 情報: 'info', 系統: 'system', 結束本月: 'endturn',
+    內政: 'domestic', 軍事: 'military', 人事: 'personnel', 外交: 'diplo', 情報: 'info', 目標: 'goal', 系統: 'system', 結束本月: 'endturn',
     開墾: 'farm', 商業: 'commerce', 巡察: 'order', 築城: 'defense', 訓練: 'train',
     徵兵: 'draft', 出征: 'attack', 移動: 'move', 搜索: 'search', 交易: 'commerce', 送禮: 'reward', 登用: 'recruit', 賞賜: 'reward', 俘虜: 'prisoner', 任命: 'appoint', 軍師: 'info', 太守: 'city',
   };
-  const UNIT_BY_NAME = { 步兵: 'inf', 坦克: 'tank', 砲兵: 'art', 空軍: 'air', 海軍: 'navy' };
+  const UNIT_BY_NAME = { 步兵: 'inf', 坦克: 'tank', 砲兵: 'art', 空軍: 'air', 海軍: 'navy', 騎兵: 'tank', 水師: 'navy' };
   function svgNode(str) {
     const t = document.createElement('template');
     t.innerHTML = str.trim();
@@ -6594,7 +7460,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
 
   function menuWin(title, items, onCancel, opts) {
     opts = opts || {};
-    const el = h('div', { class: 'win pop' + (opts.cls ? ' ' + opts.cls : '') }, title ? h('h3', {}, title) : null);
+    const el = h('div', { class: 'win pop' + (opts.cls ? ' ' + opts.cls : '') }, title ? h('h3', {}, title) : null, opts.text ? h('p', { class: 'menu-text' }, opts.text) : null);
     const win = { el };
     const m = makeMenu(items, (it) => it.act(), opts);
     el.append(m.ul);
@@ -6845,7 +7711,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     if (currentMsg) { currentMsg.wait = false; if (typing) currentMsg.skip(); }
     if (waitResolve) waitResolve();
     S = null;
-    TK.SCENARIO = TK.SCENARIOS ? TK.SCENARIOS[0] : TK.SCENARIO;
+    TK.SCENARIO = TK.scenarioById('1911');
     if (TK.Music) { TK.Music.play('title'); TK.Music.prefetch(['domestic', 'battle']); }
     $('game').classList.add('hidden');
     $('title').classList.remove('hidden');
@@ -6975,7 +7841,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   // 選擇劇本
   function chooseScenario() {
     const list = TK.SCENARIOS || [TK.SCENARIO];
-    cardsWin('選擇劇本', '從辛亥革命到東北易幟，選一個時代登場（自訂劇本排在最後）', list.map((sc) => ({
+    cardsWin('選擇劇本', '從太平天國到東北易幟，選一個時代登場（自訂劇本排在最後）', list.map((sc) => ({
       el: h('div', { class: 'scard' },
         h('div', { class: 'sc-year' }, h('b', {}, String(sc.year)), '年'),
         h('div', { class: 'sc-name' }, sc.title),
@@ -6986,14 +7852,16 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     })));
   }
 
+  const goalText = (sc, fid) => (((sc.rules || {}).goals || {})[fid] || {}).text || '';
   // 選擇君主：勢力卡片
   function chooseFaction() {
     const sc = TK.SCENARIO;
+    syncEra();
     const cards = sc.factions.map((f) => {
       const cities = sc.cities.filter((c) => c.owner === f.id);
       const gens = sc.generals.filter((g) => g.faction === f.id).length;
       const troops = cities.reduce((a, c) => a + c.troops, 0);
-      const diff = troops >= 60000 ? 1 : troops >= 40000 ? 2 : troops >= 30000 ? 3 : troops >= 15000 ? 4 : 5;
+      const diff = (sc.stars || {})[f.id] ? sc.stars[f.id] : troops >= 60000 ? 1 : troops >= 40000 ? 2 : troops >= 30000 ? 3 : troops >= 15000 ? 4 : 5;
       const ruler = Object.assign({ id: f.ruler }, sc.generals.find((g) => g.id === f.ruler));
       const army = Math.max(1, Math.min(4, Math.round(troops / 15000)));
       return {
@@ -7003,6 +7871,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
             h('div', { class: 'fc-name' }, f.name, h('span', { class: 'seal', style: `background:${f.color}` }, sealChar(f.ruler))),
             h('div', { class: 'dim' }, `君主 ${f.ruler}｜${cities.slice(0, 8).map((c) => c.name).join('、') || '—'}${cities.length > 8 ? ` 等 ${cities.length} 城` : ''}`),
             h('div', { class: 'dim' }, `武將 ${gens} 名｜兵 ${fmtW(troops)}`),
+            goalText(sc, f.id) ? h('div', { class: 'fc-goal' }, `目標：${goalText(sc, f.id)}`) : null,
             h('div', { class: 'fc-diff' }, '難度 ', h('span', {}, '★'.repeat(diff) + '☆'.repeat(5 - diff)))),
           h('div', { class: 'fc-army' }, Array.from({ length: army }, () => svgNode(TK.Icons.unit('inf', f.color))))),
         act: () => setupGame(f, ruler),
@@ -7090,14 +7959,14 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
 
   function newGame(fid, mode, difficulty) {
     S = E.newGame(fid, undefined, mode, difficulty);
-    E.addLog(S, `你成為了${S.factions[fid].name}的君主。目標：統一天下！`, 'major', [fid]);
+    E.addLog(S, `你成為了${S.factions[fid].name}的君主。目標：${goalText(TK.SCENARIO, fid) || '統一天下！'}`, 'major', [fid]);
     enterGame();
     const ruler = S.generals[S.factions[fid].ruler];
     busy = true;
     renderCmd(); // 開場對話與事件播放時，指令先鎖住
     const opening = TK.Events ? TK.Events.run(S) : [];
     banner().then(async () => {
-      say(ruler, '天下大亂，正是英雄用武之時。諸位，隨我平定四方！', { wait: true });
+      say(ruler, TK.SCENARIO.opening || '天下大亂，正是英雄用武之時。諸位，隨我平定四方！', { wait: true });
       const adv = advisor();
       // 開場對話不擋住操作（不必先點掉訊息才能下指令）
       if (adv && adv !== ruler) say(adv, '大帥，請在地圖上點選城市，再按右下的指令按鈕；武將卡片可以點開看詳細資料。', { wait: true });
@@ -7110,6 +7979,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
 
   function enterGame() {
     closeAll();
+    syncEra();
     if (TK.Music) TK.Music.play('domestic');
     $('title').classList.add('hidden');
     $('game').classList.remove('hidden');
@@ -7162,7 +8032,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       h('div', { class: 'chips' },
         h('span', { class: 'chip-s' }, E.DIFFICULTY[S.difficulty || 'normal'].label),
         h('span', { class: 'chip-s', title: '軍師：在「任命」指定' }, `軍師 ${strat ? strat.name : '空缺'}`),
-        hov ? h('span', { class: 'chip-s hov' }, `${hov.name}・${E.factionName(S, hov.owner)}・兵${fmtW(hov.troops)}`) : null),
+        hov ? h('span', { class: 'chip-s hov' }, `${hov.name}・${E.ownerName(S, hov)}・兵${fmtW(hov.troops)}`) : null),
       h('div', { class: 'grow' }),
       btn('存檔', '存檔', () => slotMenu(true)),
       btn('讀檔', '讀檔', () => slotMenu(false), 'snd'),
@@ -7174,7 +8044,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   function attackTargets() {
     const c = S.cities[selected];
     if (!c || c.owner !== S.player) return [];
-    return E.neighbors(S, c.id).filter((id) => S.cities[id].owner !== S.player);
+    return E.reach(S, c.id).filter((id) => TK.Diplomacy ? S.cities[id].owner !== S.player && !E.blocOf(S, S.player).includes(S.cities[id].owner) : S.cities[id].owner !== S.player);
   }
 
   // 系列地圖控制
@@ -7270,7 +8140,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     const res = (icon, label, v) => h('div', { class: 'cres' }, svgNode(TK.Icons.icon(icon)), h('span', { class: 'dim' }, label), h('b', {}, v));
     box.replaceChildren(
       h('div', { class: 'city-head' }, h('span', { class: 'name' }, c.name),
-        h('span', { class: 'owner', style: `background:${color(c.owner)}` }, E.factionName(S, c.owner)),
+        h('span', { class: 'owner', style: `background:${color(c.owner)}` }, E.ownerName(S, c)),
         c.owner ? h('span', { class: 'gov dim' }, `太守 ${gov ? gov.name : '空缺'}`) : null),
       h('div', { class: 'cres-row' },
         res('gold', '金', mine ? h('span', {}, fmt(c.gold), netGold(c)) : fmt(c.gold)), res('food', '糧', fmtW(c.food)),
@@ -7306,25 +8176,26 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     if (mine) {
       const idle = E.officers(S, c.id).some((g) => !g.acted);
       const why = '本城的武將本月都已行動了。';
-      const adj = E.neighbors(S, c.id);
+      const adj = E.reach(S, c.id);
       const cand = E.generalsIn(S, c.id, (g) => (g.status === 'free' && !g.hidden) || (g.status === 'prisoner' && !g.ruler));
       const pris = E.generalsIn(S, c.id, (g) => g.status === 'prisoner');
       const hasNonRuler = E.officers(S, c.id).some((g) => !g.ruler);
-      for (const type of ['farm', 'commerce', 'order', 'defense', 'train']) {
+      for (const type of c.sea ? ['train'] : ['farm', 'commerce', 'order', 'defense', 'train']) {
         const d = E.DEV[type];
         items.push({ label: d.label, hint: d.cost ? `金${d.cost}` : '', off: busy || !idle || c.gold < d.cost, why: !idle ? why : '金不足。', act: () => devAct(c, type) });
       }
-      items.push({ label: '徵兵', off: busy || !idle, why, act: () => draftFlow(c) });
-      items.push({ label: '出征', off: busy || !idle || !adj.some((id) => S.cities[id].owner !== S.player && !S.cities[id].locked), why: !idle ? why : '附近沒有可進攻的城。', act: () => attackFlow(c) });
+      if (!c.sea) items.push({ label: '徵兵', off: busy || !idle, why, act: () => draftFlow(c) });
+      items.push({ label: '出征', off: busy || !idle || !adj.some((id) => S.cities[id].owner !== S.player && !S.cities[id].locked && !E.blocOf(S, S.player).includes(S.cities[id].owner)), why: !idle ? why : '附近沒有可進攻的城。', act: () => attackFlow(c) });
       items.push({ label: '移動', off: busy || !idle || !adj.some((id) => S.cities[id].owner === S.player), why: !idle ? why : '沒有相鄰的我方城市。', act: () => moveFlow(c) });
-      items.push({ label: '搜索', off: busy || !idle, why, act: () => pickGeneral(c, 'int', '搜索：選擇武將', (g) => run({ type: 'search', city: c.id, general: g.id }, g, searchSpeech)) });
-      items.push({ label: '交易', hint: '買賣軍糧', off: busy || !idle || c.commerce < TK.TUNING.trade.minCommerce, why: !idle ? why : `商業需達 ${TK.TUNING.trade.minCommerce} 才能交易。`, act: () => tradeFlow(c) });
+      if (!c.sea) items.push({ label: '搜索', off: busy || !idle, why, act: () => pickGeneral(c, 'int', '搜索：選擇武將', (g) => run({ type: 'search', city: c.id, general: g.id }, g, searchSpeech)) });
+      if (!c.sea) items.push({ label: '交易', hint: '買賣軍糧', off: busy || !idle || c.commerce < TK.TUNING.trade.minCommerce, why: !idle ? why : `商業需達 ${TK.TUNING.trade.minCommerce} 才能交易。`, act: () => tradeFlow(c) });
       items.push({ label: '登用', off: busy || !idle || !cand.length, why: cand.length ? why : '城中沒有可登用的人才，先搜索看看吧。', act: () => recruitFlow(c, cand) });
       items.push({ label: '賞賜', hint: '金100', off: busy || c.gold < 100 || !hasNonRuler, why: c.gold < 100 ? '金不足。' : '沒有可以賞賜的武將。', act: () => rewardFlow(c) });
       items.push({ label: '任命', hint: '軍師・太守', off: busy, act: () => appointMenu(c) });
       items.push({ label: '俘虜', off: busy || !pris.length, why: '沒有俘虜。', act: () => prisonerFlow(c, pris) });
     }
-    items.push({ label: '外交', off: busy || !!S.over, act: diplomacyFlow });
+    if (E.rulesOf(S).goals) items.push({ label: '目標', act: goalWin });
+    items.push({ label: '外交', off: busy || !!S.over || !!E.rulesOf(S).fixed, why: '這場戰爭的和與戰，由歷史事件決定。', act: diplomacyFlow });
     items.push({ label: '情報', act: () => infoMenu(c) });
     items.push({ label: '系統', act: systemMenu });
     const keep = rootMenu ? rootMenu.index : 0;
@@ -7332,7 +8203,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     rootMenu.index = Math.min(keep, items.length - 1);
     rootMenu.ul.classList.add('tiles');
     rootMenu.render();
-    $('cmd-win').replaceChildren(h('h3', {}, mine ? `${c.name}・指令` : `${c ? c.name : ''}・他國城市`), rootMenu.ul);
+    $('cmd-win').replaceChildren(h('h3', {}, mine ? `${c.name}・指令` : `${c ? c.name : ''}・${c && E.blocOf(S, S.player).includes(c.owner) ? '盟軍城市' : c && !c.owner && c.label ? c.label : '他國城市'}`), rootMenu.ul);
     const et = document.querySelector('#status .endturn');
     if (et) et.disabled = busy || !!S.over;
   }
@@ -7505,7 +8376,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   }
 
   function attackFlow(c) {
-    const targets = E.neighbors(S, c.id).filter((id) => S.cities[id].owner !== S.player && !S.cities[id].locked).map((id) => S.cities[id]);
+    const targets = E.reach(S, c.id).filter((id) => S.cities[id].owner !== S.player && !S.cities[id].locked && !E.blocOf(S, S.player).includes(S.cities[id].owner)).map((id) => S.cities[id]);
     tableWin('出征：選擇目標', [{ label: '城' }, { label: '勢力' }, { label: '兵' }, ...UK_SHORT.map((label) => ({ label })), { label: '城防' }],
       targets.map((t) => { const m = E.mixOf(t);
         const r = t.owner && !TK.Diplomacy.canAttack(S, S.player, t.owner) ? TK.Diplomacy.rel(S, S.player, t.owner) : null;
@@ -7522,7 +8393,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
               const n = E.unitsTotal(u);
               const st = E.strategistOf(S, S.player);
               const est = st ? `\n軍師${st.name}：${oddsText(TK.AI.estimate(S, c, n, t))}` : '\n（任命軍師後可估計勝算）';
-              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}：${verdictOf(u, E.mixOf(t))}（步剋砲・砲剋坦克・坦克剋步）${est}`;
+              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}：${verdictOf(u, E.mixOf(t))}（${E.beatsText()}）${est}`;
             },
             (u) => {
               const ids = gens.map((g) => g.id);
@@ -7539,7 +8410,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   }
 
   function moveFlow(c) {
-    const dests = E.neighbors(S, c.id).filter((id) => S.cities[id].owner === S.player);
+    const dests = E.reach(S, c.id).filter((id) => S.cities[id].owner === S.player);
     menuWin('移動：目的地', dests.map((id) => ({
       label: id, hint: `兵${fmtW(S.cities[id].troops)}`,
       act: () => {
@@ -7922,7 +8793,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     let best = null;
     for (const c of E.citiesOf(S, S.player)) {
       if (!E.officers(S, c.id).length || c.troops < 3000) continue;
-      for (const n of E.neighbors(S, c.id)) {
+      for (const n of E.reach(S, c.id)) {
         const t = S.cities[n];
         if (t.owner === S.player || (t.owner && !TK.Diplomacy.canAttack(S, S.player, t.owner))) continue;
         const r = TK.AI.estimate(S, c, c.troops * 0.85, t);
@@ -7955,7 +8826,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     }
     let warned = false;
     for (const c of mine) {
-      for (const n of E.neighbors(S, c.id)) {
+      for (const n of E.reach(S, c.id)) {
         const o = S.cities[n];
         if (!warned && o.owner && o.owner !== S.player && (!TK.Diplomacy || TK.Diplomacy.canAttack(S, o.owner, S.player)) && o.troops > c.troops * 1.5 && o.troops > 8000) {
           out.push(`${E.factionName(S, o.owner)}在${o.name}屯兵${fmtW(o.troops)}，${c.name}恐有危險。`);
@@ -8001,13 +8872,40 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     for (const t of tips()) say(adv, t);
   }
 
+  // 有期限的劇本：顯示目標、關鍵城的現況與剩下的月數
+  function goalWin() {
+    const st = E.goalStatus(S);
+    if (!st) return;
+    const g = st.goal, bloc = E.blocOf(S, S.player);
+    const el = h('div', { class: 'win pop goal-win' }, h('h3', {}, '本劇本的目標'),
+      h('p', {}, g.text),
+      h('div', { class: 'goal-keys' }, g.keys.map((k) => {
+        const c = S.cities[k], ok = bloc.includes(c.owner);
+        return h('span', { class: 'goal-key' + (ok ? ' ok' : '') }, h('i', { style: `background:${color(c.owner)}` }), k, h('small', {}, `${E.ownerName(S, c)}${g.type === 'guard' ? `・民心${c.order}` : ''}`));
+      })),
+      h('div', { class: 'goal-left' }, st.left >= 0 ? `還有 ${st.left + 1} 個月` : '期限已到', h('span', { class: 'dim' }, `　目前 ${st.held.length}／${st.total} 城${g.type === 'guard' ? `・平均民心 ${st.order}` : ''}`)),
+      h('div', { class: 'win-foot' }, h('button', { class: 'act primary', onclick: (e) => { e.stopPropagation(); SND.ok(); popWin(); } }, '知道了')));
+    pushWin({ el, onKey: (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { popWin(); return true; } return false; } }, { center: true, shade: true });
+  }
+
   function checkOver() {
     if (!S.over) return false;
-    const win = S.over.result === 'win';
-    if (win) SND.win(); else SND.lose();
+    const o = S.over, win = o.result === 'win', sc = TK.scenarioById(S.scenario), end = !!o.text;
+    if (win || o.result === 'end') SND.win(); else SND.lose();
     const ruler = S.generals[S.factions[S.player].ruler];
-    say(ruler, win ? '天下終於平定了。從今以後，百姓可以安居樂業了。' : '……大勢已去。只恨未能完成大業。');
-    menuWin(win ? '天下統一' : '勢力覆滅', [{ label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }], null, { center: true, width: 440, shade: true });
+    if (ruler) say(ruler, end ? (win ? '目標達成了。戰爭結束，但該怎麼往前走，才正要開始。' : o.result === 'end' ? '仗打到這裡，該停了。' : '……大勢已去。') : win ? '天下終於平定了。從今以後，百姓可以安居樂業了。' : '……大勢已去。只恨未能完成大業。');
+    const show = () => {
+      const items = [{ label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }];
+      const next = sc && sc.next && TK.scenarioById(sc.next);
+      if (next) items.unshift({ label: `接續：${next.year} ${next.title}`, act: () => { closeAll(); TK.SCENARIO = next; chooseFaction(); } });
+      menuWin(end ? `戰局終了・${o.rank}` : win ? '天下統一' : '勢力覆滅', items, null, { text: end ? o.text + '。' : '', center: true, width: end ? 560 : 440, shade: true });
+    };
+    // 劇本尾聲（例如庚子之後到武昌起義）
+    if (sc && sc.epilogue && end && !S.epilogue) {
+      S.epilogue = true;
+      busy = true;
+      playEvents(sc.epilogue.map((e, i) => Object.assign({ id: `${sc.id}_epilogue${i}` }, e))).catch((e) => console.error(e)).then(() => { busy = false; render(); show(); });
+    } else show();
     return true;
   }
 
@@ -8018,10 +8916,10 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     const later = (ms, fn) => timers.push(setTimeout(fn, ms));
     const ga = S.generals[f.duel[0]], gd = S.generals[f.duel[1]];
     // 上方名牌：頭像、名字、武力、體力條；下方戰場：兩位武將騎馬對衝（騎兵姿勢圖依勢力換色，沒有圖時用立繪）
-    const mounted = TK.Sprite && TK.Sprite.hasPose && (TK.Sprite.hasPose('general') || TK.Sprite.hasPose('cav'));
+    const mounted = TK.Sprite && TK.Sprite.hasPose && (TK.Sprite.hasPose('general') || TK.Sprite.hasPose('cav') || (isQing() && TK.Sprite.hasPose('horse')));
     // 近代：不騎馬，兩人持槍對射（用步兵姿勢圖：待命、跪射、倒地）
     const gun = !mounted && TK.Sprite && TK.Sprite.hasPose && TK.Sprite.hasPose('inf');
-    const gunman = (col, right) => { const el = TK.Sprite.make('inf', col, right); el.classList.remove('march'); el.classList.add('gunman'); return el; };
+    const gunman = (g, col, right) => { const el = TK.Sprite.make(unitArt('inf', g.faction), col, right); el.classList.remove('march'); el.classList.add('gunman'); return el; };
     const fighter = (g, right) => {
       const col = color(g.faction);
       const hp = h('div', { class: 'dhp-fill', style: `background:${col}` });
@@ -8030,7 +8928,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
         h('div', { class: 'dinfo' },
           h('div', { class: 'dname' }, g.name, h('small', {}, `武力 ${g.war}`)),
           h('div', { class: 'dhp' }, hp)));
-      const rider = mounted ? leaderSprite(g, col, right) : gun ? gunman(col, right) : face(g, 'full', 0, 0, 'dface');
+      const rider = mounted ? leaderSprite(g, col, right) : gun ? gunman(g, col, right) : face(g, 'full', 0, 0, 'dface');
       if (mounted) rider.classList.remove('march');
       const body = h('div', { class: 'dbody' + (mounted ? ' mounted' : gun ? ' gun' : '') }, rider);
       const root = h('div', { class: 'fighter' + (right ? ' right' : '') }, body);
@@ -8092,7 +8990,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   function leaderSprite(g, col, right) {
     if (!g || !TK.Sprite || !TK.Sprite.hasPose) return null;
     // 有主將專屬圖（sprites.json 的 general）就用，否則沿用騎兵
-    const kind = TK.Sprite.hasPose('general') ? 'general' : TK.Sprite.hasPose('cav') ? 'cav' : null;
+    const kind = TK.Sprite.hasPose('general') ? 'general' : TK.Sprite.hasPose('cav') ? 'cav' : isQing() && TK.Sprite.hasPose('horse') ? 'horse' : null;
     if (!kind) return null;
     const el = TK.Sprite.make(kind, col, right);
     if (kind === 'general') el.classList.add('own');
@@ -8137,7 +9035,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
         for (const k of ['tank', 'inf', 'art', 'navy']) for (let i = 0; i < cnt[k]; i++) list.push(k);
         const units = list.map((k, i) => {
           // 有 sprite sheet（sprites/sprites.json）就用動畫圖，否則用程式畫的士兵
-          const sp = TK.Sprite && TK.Sprite.make(k, col, right);
+          const sp = TK.Sprite && TK.Sprite.make(unitArt(k, info.faction), col, right);
           if (sp) return sp;
           const u = svgNode(TK.Icons.unit(k, col, { flip: right, cls: `u u-${k} march` }));
           u.style.animationDelay = `${(i % 5) * 0.12}s`;
@@ -8196,7 +9094,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
           fleet.append(...ships);
           army.append(fleet);
         }
-      })(field, cityObj, true);
+      })(field, cityObj, !isQing());
       /* 戰場結束 */
       const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${r.city || ''}攻防戰`), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl, duelEl,
         h('div', { class: 'info', style: 'text-align:right' }, '點一下或 Enter：略過'));

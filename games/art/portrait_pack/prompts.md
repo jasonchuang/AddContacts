@@ -1151,3 +1151,221 @@ witty officer in his early 40s, oval face, round glasses, playful smile; plain p
 ```
 provincial general of about 40, square dark face, thick brows; neat khaki uniform with a French-style helmet; Yunnan lake. China in the 1930s and 1940s, period-accurate clothing, no flags and no political symbols. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
 ```
+
+## 第 4 批：民國遊戲的清末劇本（27 張，待生 27 張）
+
+### 慈禧太后
+
+存檔：`慈禧太后.png`
+
+```
+Empress Dowager Cixi, Qing regent, dignified woman in her mid 60s, oval face, firm mouth, calm commanding eyes, few wrinkles; richly embroidered imperial-yellow Manchu robe, Manchu headdress with flowers and pearl tassels; palace hall with a phoenix-pattern screen. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 洪秀全
+
+存檔：`洪秀全.png`
+
+```
+Hong Xiuquan, Heavenly King of the Taiping, tall man of about 40, long face, high nose, large dreamy eyes, long black beard, full head of long unshaven hair; yellow silk robe with dragon embroidery, golden crown-like cap; bright palace terrace. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 楊秀清
+
+存檔：`楊秀清.png`
+
+```
+Yang Xiuqing, Taiping East King, thin man of about 30, hollow cheeks, sharp ambitious eyes, sparse beard, long hair; yellow-trimmed red silk robe, high decorated cap; command hall. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 石達開
+
+存檔：`石達開.png`
+
+```
+Shi Dakai, Taiping Wing King, handsome young man of about 24, broad forehead, clear brave eyes, thin moustache, long black hair; red and yellow Taiping general's coat, yellow silk head wrap; river gorge with cliffs. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 李秀成
+
+存檔：`李秀成.png`
+
+```
+Li Xiucheng, Taiping Loyal King, lean tanned man of about 36, high cheekbones, honest tired eyes, short beard, long hair; yellow coat with red edging, yellow head wrap; canal city walls. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 陳玉成
+
+存檔：`陳玉成.png`
+
+```
+Chen Yucheng, Taiping Heroic King, very young general of about 22, fine-featured, one small mole beneath each eye, determined look, long hair; red battle coat, yellow head wrap; misty battlefield. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 洪仁玕
+
+存檔：`洪仁玕.png`
+
+```
+Hong Rengan, Taiping Shield King, round-faced cultured man of about 38, gentle eyes, short moustache, long hair; yellow court robe and soft yellow cap; study with a globe and books. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 傅善祥
+
+存檔：`傅善祥.png`
+
+```
+Fu Shanxiang, Taiping woman scholar, intelligent woman of about 20, clear bright eyes, quiet confident smile, hair simply pinned; red silk robe with yellow trim; writing desk by a window. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 張樂行
+
+存檔：`張樂行.png`
+
+```
+Zhang Lexing, leader of the Nian, stocky man in his mid 40s, weather-beaten square face, thick beard, bold grin; rough sheepskin-lined blue coat, red head wrap; wide dusty plain with horsemen. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 咸豐帝
+
+存檔：`咸豐帝.png`
+
+```
+the Xianfeng Emperor, pale delicate man of about 25, narrow face with a few faint pockmarks, weary eyes, clean-shaven, shaved forehead; yellow dragon robe, Qing court hat with red floss; lamplit palace. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 光緒帝
+
+存檔：`光緒帝.png`
+
+```
+the Guangxu Emperor, slender young man of about 25, oval face, large sad earnest eyes, clean-shaven, shaved forehead; dark blue surcoat with round dragon badges over a yellow robe, Qing court hat; small island palace on a lake. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 奕訢
+
+存檔：`奕訢.png`
+
+```
+Prince Gong, thin man of about 28, long bony face, heavy-lidded shrewd eyes, clean-shaven, shaved forehead; dark surcoat with round dragon badges, Qing hat with a red button; ministry courtyard. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 曾國藩
+
+存檔：`曾國藩.png`
+
+```
+Zeng Guofan, founder of the Xiang Army, stern man in his early 50s, triangular deep-set eyes, long face, long thin beard, shaved forehead; dark blue surcoat with a square crane badge, Qing winter hat; army tent with maps. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 左宗棠
+
+存檔：`左宗棠.png`
+
+```
+Zuo Zongtang, Qing governor-general, stout man of about 55, round full face, bright proud eyes, grey moustache and beard, shaved forehead; dark blue surcoat with a square badge, Qing hat; desert road lined with young willows. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 李鴻章
+
+存檔：`李鴻章.png`
+
+```
+Li Hongzhang, Qing statesman, very tall man of about 70, long face, heavy eye bags, white moustache and goatee, shaved forehead; dark padded jacket over a long robe, Qing hat with a peacock feather; harbour with ironclad steamers. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 僧格林沁
+
+存檔：`僧格林沁.png`
+
+```
+Sengge Rinchen, Mongol prince and cavalry general, robust Mongol man of about 48, broad ruddy face, high cheekbones, thick moustache; blue brigandine armour, Qing helmet with red tassel; coastal earth fort with cannon. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 丁汝昌
+
+存檔：`丁汝昌.png`
+
+```
+Ding Ruchang, Beiyang Fleet admiral, solemn man in his late 50s, square tired face, grey drooping moustache, shaved forehead; dark blue Qing naval jacket with cuff bands, Qing hat; deck of an ironclad warship. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 鄧世昌
+
+存檔：`鄧世昌.png`
+
+```
+Deng Shichang, captain of the cruiser Zhiyuan, resolute man of about 45, square jaw, burning eyes, thick black moustache, shaved forehead; dark blue Qing naval officer jacket, Qing hat; ship's bridge, smoke over the sea. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 劉步蟾
+
+存檔：`劉步蟾.png`
+
+```
+Liu Buchan, captain of the battleship Dingyuan, proud man of about 42, slim face, narrow eyes, neat moustache, shaved forehead; dark blue Qing naval officer jacket, Qing hat; gun turret and rough sea. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 聶士成
+
+存檔：`聶士成.png`
+
+```
+Nie Shicheng, Qing general, hard-bitten man in his early 60s, thin tanned face, white moustache, shaved forehead; dark blue military jacket with frogging, riding boots, Qing hat; railway embankment under smoke. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 張之洞
+
+存檔：`張之洞.png`
+
+```
+Zhang Zhidong, Qing governor-general, small man in his early 60s, long face, large nose, very long white beard, keen eyes, shaved forehead; dark blue surcoat with a square crane badge, Qing hat; river city with an ironworks. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 劉坤一
+
+存檔：`劉坤一.png`
+
+```
+Liu Kunyi, governor-general at Nanjing, calm man of about 70, broad face, white beard, shaved forehead; dark blue surcoat with a square badge, Qing hat; river port at dawn. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 伊藤博文
+
+存檔：`伊藤博文.png`
+
+```
+Ito Hirobumi, Japanese prime minister, man in his early 50s, broad forehead, receding hair, full greying beard, confident eyes, natural Japanese features; black frock coat with white collar; Meiji-era office. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 伊東祐亨
+
+存檔：`伊東祐亨.png`
+
+```
+Ito Sukeyuki, Japanese admiral, sturdy man of about 51, round head, grey beard and moustache, steady eyes, natural Japanese features; dark navy double-breasted Meiji naval uniform; steel cruiser at sea. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_清末文官
+
+存檔：`通用_清末文官.png`
+
+```
+anonymous late Qing official, about 45, mild face, thin moustache, shaved forehead; dark blue surcoat with a square bird badge, Qing hat with red floss; government hall. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_清末武將
+
+存檔：`通用_清末武將.png`
+
+```
+anonymous late Qing officer, about 40, tanned hard face, moustache, shaved forehead; dark blue military jacket with frogging, Qing hat; earthwork battery with modern field guns. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_太平軍將領
+
+存檔：`通用_太平軍將領.png`
+
+```
+anonymous Taiping officer, about 30, lean tanned face, short beard, long unshaven hair; red coat with yellow edging, yellow head wrap; wooden stockade by a river. China and Japan between 1853 and 1901, period-accurate clothing; Qing officials have a shaved forehead and a queue, Taiping people have long unshaven hair; no Three Kingdoms or Han-dynasty clothing. Hand-drawn anime-style cel-shaded character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, natural human proportions and natural skin tones, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No text, no letters, no Chinese characters, no name plate, no signature, no watermark, no border, no extra people.
+```
