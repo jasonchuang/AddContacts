@@ -131,7 +131,7 @@ test('武將列傳：白起的詳細畫面有列傳與頭像', async (b, base) =
   await ctx.close();
 });
 
-test('頭像：秦的嬴稷、白起用專屬肖像，范雎用通用文官，其他武將用通用武將，頭像都載入成功', async (b, base) => {
+test('頭像：秦的嬴稷用通用君主，范雎用通用文官，其他武將用通用武將，頭像都載入成功', async (b, base) => {
   const { ctx, p } = await open(b, base);
   await newGame(p, '秦');
   await p.click('#cmd-win li:has-text("情報")');
@@ -140,8 +140,9 @@ test('頭像：秦的嬴稷、白起用專屬肖像，范雎用通用文官，�
   const imgs = await imagesOk(p, '#layer img.face');
   const src = (n) => decodeURIComponent((imgs.find((x) => x.alt === n) || {}).src || '');
   assert(imgs.length >= 3 && imgs.every((x) => x.ok), '有頭像沒有載入：' + imgs.filter((x) => !x.ok).map((x) => x.alt).join('、'));
-  // 系列肖像（portraits/looks.js）：有長相設定的人物畫成各自的向量肖像
-  for (const n of ['嬴稷', '白起']) assert(src(n).startsWith('data:image/svg+xml') && !src(n).includes('通用'), `${n}沒有用專屬肖像：${src(n).slice(0, 60)}`);
+  // 頭像只用照片或插畫，不用程式畫人像
+  assert(!imgs.some((x) => x.src.startsWith('data:image/svg')), '還有程式畫的頭像');
+  assert(src('嬴稷').includes('通用君主'), '嬴稷沒有用通用君主頭像：' + src('嬴稷').slice(0, 60));
   assert(src('范雎').includes('通用文官'), '范雎沒有用通用文官頭像：' + src('范雎').slice(0, 60));
   assert(imgs.some((x) => decodeURIComponent(x.src).includes('通用武將')), '沒有武將用通用武將頭像');
   assert(p.portraitRequests.every((s) => s === 200 || s === 304), '頭像下載失敗');
