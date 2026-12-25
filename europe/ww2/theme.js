@@ -19,6 +19,8 @@
   // 羅馬尼亞的油田（布加勒斯特）落入同盟國手中，德國的戰車與飛機就缺油
   const noOil = (s) => !!s.cities['布加勒斯特'] && E().sideOf(s, s.cities['布加勒斯特'].owner) === 'A';
   // 美軍每月抵達人數：登陸歐洲的準備完成後加倍
+  // 合成油廠遭轟炸：英美都在作戰時，德軍戰力從 fuelFrom 起逐月下降
+  const fuel = (s) => (s.flags.usa && E().active(s.factions.britain) ? Math.max(W().fuelMin, 1 - Math.max(0, now(s) - at(W().fuelFrom)) * W().fuelPerMonth) : 1);
   const usArmy = (s) => Math.round(W().usMonthly * (now(s) >= at(W().usSurge) ? W().usSurgeMult : 1));
   TK.THEME = {
     id: 'ww2', name: '二戰 燃燒大陸', brand: '二戰燃燒大陸', seal: ['二', '戰'], sub: '敦克爾克到柏林・鋼鐵與冰雪的六年', pick: '從 1940 年的春天到 1945 年的廢墟，選一個時刻登場',
@@ -56,7 +58,7 @@
       // 制空權：空軍多的一方戰力提高，少的一方下降
       power(s, fid) {
         const side = E().sideOf(s, fid);
-        return side ? (1 + (airShare(s, side) - 0.5) * 2 * W().airEdge) * (fid === 'germany' && noOil(s) ? W().noOil : 1) : 1;
+        return side ? (1 + (airShare(s, side) - 0.5) * 2 * W().airEdge) * (fid === 'germany' ? (noOil(s) ? W().noOil : 1) * fuel(s) : 1) : 1;
       },
       // 每月：蘇聯東遷工廠的補充、美國參戰後的援軍
       tick(s) {
@@ -69,7 +71,11 @@
           // 有歐洲大陸的港口就直接上岸，否則先到英國
           const owner = e.active(s.factions.usa) ? 'usa' : 'britain';
           const to = ['布雷斯特', '康城', '馬賽', '普利茅斯', '曼徹斯特', '倫敦'].map((id) => s.cities[id]).find((c) => c.owner === owner);
-          if (to) e.addUnits(to, e.scaleMix({ inf: 0.45, tank: 0.14, art: 0.13, air: 0.08, navy: 0.2 }, usArmy(s)), 60);
+          if (to) {
+            e.addUnits(to, e.scaleMix({ inf: 0.45, tank: 0.14, art: 0.13, air: 0.08, navy: 0.2 }, usArmy(s)), 60);
+            // 橫越大西洋的補給：軍糧隨軍抵達
+            to.food += Math.round(usArmy(s) * w.usSupply);
+          }
         }
       },
       status(s) {
@@ -82,6 +88,7 @@
         if (E().active(s.factions.germany) && g < 1) out.push([`轟炸 −${Math.round((1 - g) * 100)}%`, '英美戰略轟炸：德國的收入逐年下降']);
         if (E().active(s.factions.britain) && !s.flags.atlantic) out.push(['潛艇戰', `大西洋之戰：英國收入 ×${w.uboat}`]);
         if (E().active(s.factions.germany) && noOil(s)) out.push(['油料短缺', `布加勒斯特的油田落入同盟國手中：德國戰力 ×${w.noOil}`]);
+        if (E().active(s.factions.germany) && fuel(s) < 1) out.push([`缺油 −${Math.round((1 - fuel(s)) * 100)}%`, '合成油廠遭到轟炸：德國戰力逐月下降']);
         if (s.flags.lendlease) out.push(['租借法案', `美國援助：英國與蘇聯收入 ×${w.lendLease}`]);
         if (s.flags.usa) out.push(['美國參戰', `每月有 ${usArmy(s)} 名美軍抵達西線`]);
         if (s.flags.ural && E().active(s.factions.soviet)) out.push(['烏拉爾工廠', `東遷的工廠全力生產：蘇聯每月補充 ${w.uralMonthly} 兵`]);

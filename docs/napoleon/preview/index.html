@@ -8,12 +8,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="拿破崙鷹旗歲月">
   <title>【預覽】拿破崙 鷹旗歲月</title>
-  <link rel="preload" href="fonts/body.woff2?v=7f779a6f" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/kai.woff2?v=3edaa1a9" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/body.woff2?v=769972f4" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kai.woff2?v=369315b1" as="font" type="font/woff2" crossorigin>
 <style>
 /* 三國 逐鹿中原：與 Godot 版一致的宣紙風格。紙底面板、墨色字、朱紅重點、深色資訊列。 */
-@font-face { font-family: Body; src: url("fonts/body.woff2?v=7f779a6f") format("woff2"); font-display: block; }
-@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=3edaa1a9") format("woff2"); font-display: block; }
+@font-face { font-family: Body; src: url("fonts/body.woff2?v=769972f4") format("woff2"); font-display: block; }
+@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=369315b1") format("woff2"); font-display: block; }
 :root {
   --paper: #efe5cf;
   --panel: #f8f1df;
@@ -1630,7 +1630,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       for (const c of (o || {}).core || []) if (!by[c]) bad(`找不到核心城市 ${c}`);
       return Object.assign({ id, name, side: side || null, dormant: side ? undefined : true, ruler, color: TK.COLORS[id], strategist: (d.strategists || {})[id] || null, core: [] }, o);
     });
-    return { id: d.id, map: d.map, epilogue: d.epilogue, title: d.title, year: d.year, month: d.month, tag: d.tag, desc: d.desc, sides: d.sides, limit: d.limit, flags: d.flags || {}, plan: d.plan || [], guard: d.guard || {}, factions, cities, generals, roads: W.roads, sea: W.sea,
+    return { id: d.id, map: d.map, epilogue: d.epilogue, title: d.title, year: d.year, month: d.month, tag: d.tag, desc: d.desc, sides: d.sides, limit: d.limit, flags: d.flags || {}, plan: d.plan || [], guard: d.guard || {}, convoy: !!d.convoy, factions, cities, generals, roads: W.roads, sea: W.sea,
       events: (d.events || TK.EVENT_LIB || []).filter((e) => !e.cond.from || e.cond.from[0] * 12 + e.cond.from[1] >= d.year * 12 + d.month) };
   }
   TK.SCENARIOS = TK.DEFS.map(build);
@@ -2495,6 +2495,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   }
   // 要地守軍（劇本 guard：{ 城: 兵力 }）：電腦出征或調兵時至少留下這些人；沒寫就是 0
   const guardOf = (s, city) => { const sc = TK.scenarioById(s.scenario); return (sc && sc.guard && sc.guard[city.id]) || 0; };
+  // 劇本寫 convoy: true：電腦會把後方大軍沿鐵路送上前線
+  const convoyOf = (s) => { const sc = TK.scenarioById(s.scenario); return !!(sc && sc.convoy); };
   const seaOk = (s, city, id, via) => !E().isSea(s, via, id) || E().mixOf(city).navy >= city.troops * E().seaNeed(s, city.owner) * 1.2;
 
   // 作戰計畫：選出最有希望攻下的目標，指定一座相鄰的我方城作為集結地，其他鄰近我方城把兵送過去
@@ -2585,8 +2587,11 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
 
       // 內政
       const threat = threatTo(s, city);
+      // 後方囤了大軍：留一位將領不做內政，等一下帶兵上前線（劇本有寫 convoy 時）
+      const convoy = convoyOf(s) && !threat && !hasEnemyNeighbor(s, city) && city.troops - guardOf(s, city) >= TK.TUNING.war.convoy
+        ? idle(s, city.id, fid).sort((a, b) => b.lead - a.lead)[0] : null;
       for (const g of idle(s, city.id, fid)) {
-        if (g.acted) continue;
+        if (g.acted || g === convoy) continue;
         // 目標兵力：經濟養得起的量（月收入的八成用於軍餉），且不超過人口上限；前線多養一些
         const income = Eng.goldIncome(city, s) * Eng.incomeMult(s, fid);
         const frontline = threat > 0 || hasEnemyNeighbor(s, city);
@@ -2625,7 +2630,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const dist = p ? distances(s, fid, p.staging) : null;
     for (const city of Eng.citiesOf(s, fid)) {
       if (threatTo(s, city) > 0 || hasEnemyNeighbor(s, city)) continue;
-      const fronts = Eng.neighbors(s, city.id).map((id) => s.cities[id]).filter((c) => c.owner === fid);
+      // 有鐵路可以一次多走幾站（劇本有寫 convoy 時）；否則只送到隔壁城
+      const fronts = (convoyOf(s) ? Eng.railTo(s, city.id) : Eng.neighbors(s, city.id)).map((id) => s.cities[id]).filter((c) => c.owner === fid);
       if (!fronts.length) continue;
       let dest;
       if (dist && dist[city.id] != null) {

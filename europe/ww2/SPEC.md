@@ -31,8 +31,10 @@
 - **大西洋與租借法案**：潛艇戰讓英國收入 ×`war.uboat`，到 1943 年 5 月為止；1941 年 3 月起英、蘇收入 ×`war.lendLease`。
 - **戰略轟炸**：`war.bombingFrom` 起德國收入逐年下降，最低 `war.bombingMin`。
 - **羅馬尼亞油田**：布加勒斯特落入同盟國手中，德國戰力 ×`war.noOil`。
+- **缺油**：美國參戰後，合成油廠遭轟炸，`war.fuelFrom` 起德國戰力每月再降 `war.fuelPerMonth`，最低 `war.fuelMin`。
+- **運兵**（1944 劇本）：後方城市的兵超過 `war.convoy` 時，電腦會留一位將領帶兵，沿鐵路送到前線。
 - **東線冬季**：非本地部隊冬天戰力 ×`war.coldPower`，並有凍傷。
-- **援軍**：1941 年 12 月起美軍每月抵達西線（`war.usMonthly`，`war.usSurge` 起加倍率）；莫斯科保衛戰後烏拉爾工廠每月補充蘇聯。
+- **援軍**：1941 年 12 月起美軍每月抵達西線（`war.usMonthly`，`war.usSurge` 起加倍率），每名士兵隨軍帶 `war.usSupply` 軍糧；莫斯科保衛戰後烏拉爾工廠每月補充蘇聯（`war.uralMonthly`）。
 - **威脅判斷**：`war.seaThreat` 開啟時，電腦只把海軍載得過來的敵軍算成隔海威脅。
 - **評等**：依劇本與陣營各有門檻（`war.ranks`），處境較難的一方較低；勝利一律甲等。
 
@@ -91,6 +93,7 @@
 | `war.exploit` | true |
 | `war.seaThreat` | true |
 | `war.carry` | 6 |
+| `war.convoy` | 30000 |
 | `war.coldPower` | 0.75 |
 | `war.coldLoss` | 0.04 |
 | `war.capitulate` | 3 |
@@ -103,9 +106,13 @@
 | `war.bombingPerYear` | 0.2 |
 | `war.bombingMin` | 0.5 |
 | `war.noOil` | 0.88 |
+| `war.fuelFrom` | [1944,8] |
+| `war.fuelPerMonth` | 0.015 |
+| `war.fuelMin` | 0.8 |
 | `war.usMonthly` | 9000 |
 | `war.usSurge` | [1944,6] |
 | `war.usSurgeMult` | 1.8 |
+| `war.usSupply` | 0.35 |
 | `war.uralMonthly` | 11000 |
 | `war.uralGold` | 260 |
 | `war.uralFood` | 1500 |

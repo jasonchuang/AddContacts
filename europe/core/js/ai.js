@@ -43,6 +43,8 @@
   }
   // 要地守軍（劇本 guard：{ 城: 兵力 }）：電腦出征或調兵時至少留下這些人；沒寫就是 0
   const guardOf = (s, city) => { const sc = TK.scenarioById(s.scenario); return (sc && sc.guard && sc.guard[city.id]) || 0; };
+  // 劇本寫 convoy: true：電腦會把後方大軍沿鐵路送上前線
+  const convoyOf = (s) => { const sc = TK.scenarioById(s.scenario); return !!(sc && sc.convoy); };
   const seaOk = (s, city, id, via) => !E().isSea(s, via, id) || E().mixOf(city).navy >= city.troops * E().seaNeed(s, city.owner) * 1.2;
 
   // 作戰計畫：選出最有希望攻下的目標，指定一座相鄰的我方城作為集結地，其他鄰近我方城把兵送過去
@@ -133,8 +135,11 @@
 
       // 內政
       const threat = threatTo(s, city);
+      // 後方囤了大軍：留一位將領不做內政，等一下帶兵上前線（劇本有寫 convoy 時）
+      const convoy = convoyOf(s) && !threat && !hasEnemyNeighbor(s, city) && city.troops - guardOf(s, city) >= TK.TUNING.war.convoy
+        ? idle(s, city.id, fid).sort((a, b) => b.lead - a.lead)[0] : null;
       for (const g of idle(s, city.id, fid)) {
-        if (g.acted) continue;
+        if (g.acted || g === convoy) continue;
         // 目標兵力：經濟養得起的量（月收入的八成用於軍餉），且不超過人口上限；前線多養一些
         const income = Eng.goldIncome(city, s) * Eng.incomeMult(s, fid);
         const frontline = threat > 0 || hasEnemyNeighbor(s, city);
@@ -173,7 +178,8 @@
     const dist = p ? distances(s, fid, p.staging) : null;
     for (const city of Eng.citiesOf(s, fid)) {
       if (threatTo(s, city) > 0 || hasEnemyNeighbor(s, city)) continue;
-      const fronts = Eng.neighbors(s, city.id).map((id) => s.cities[id]).filter((c) => c.owner === fid);
+      // 有鐵路可以一次多走幾站（劇本有寫 convoy 時）；否則只送到隔壁城
+      const fronts = (convoyOf(s) ? Eng.railTo(s, city.id) : Eng.neighbors(s, city.id)).map((id) => s.cities[id]).filter((c) => c.owner === fid);
       if (!fronts.length) continue;
       let dest;
       if (dist && dist[city.id] != null) {

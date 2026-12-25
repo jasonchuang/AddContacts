@@ -8,12 +8,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="二戰燃燒大陸">
   <title>【預覽】二戰 燃燒大陸</title>
-  <link rel="preload" href="fonts/body.woff2?v=8592cbcb" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/kai.woff2?v=5634da07" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/body.woff2?v=a8bf011a" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kai.woff2?v=ba5651a5" as="font" type="font/woff2" crossorigin>
 <style>
 /* 三國 逐鹿中原：與 Godot 版一致的宣紙風格。紙底面板、墨色字、朱紅重點、深色資訊列。 */
-@font-face { font-family: Body; src: url("fonts/body.woff2?v=8592cbcb") format("woff2"); font-display: block; }
-@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=5634da07") format("woff2"); font-display: block; }
+@font-face { font-family: Body; src: url("fonts/body.woff2?v=a8bf011a") format("woff2"); font-display: block; }
+@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=ba5651a5") format("woff2"); font-display: block; }
 :root {
   --paper: #efe5cf;
   --panel: #f8f1df;
@@ -1049,11 +1049,11 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     },
     war: {
       seaNavy: 0.15, railRange: 3, aggro: 0.96,
-      trenchFrom: [1939, 9], trenchMax: 2, trenchDef: 0.12, trenchArt: 1, trenchTank: 2.5, trenchFloor: 0.35, breakthrough: 0.2, exploit: true, seaThreat: true, carry: 6,
+      trenchFrom: [1939, 9], trenchMax: 2, trenchDef: 0.12, trenchArt: 1, trenchTank: 2.5, trenchFloor: 0.35, breakthrough: 0.2, exploit: true, seaThreat: true, carry: 6, convoy: 30000,
       coldPower: 0.75, coldLoss: 0.04,
       capitulate: 3, escape: 0.7, captiveMonths: 5,
-      airEdge: 0.15, uboat: 0.88, lendLease: 1.2, bombingFrom: [1943, 1], bombingPerYear: 0.2, bombingMin: 0.5, noOil: 0.88,
-      usMonthly: 9000, usSurge: [1944, 6], usSurgeMult: 1.8, uralMonthly: 11000, uralGold: 260, uralFood: 1500,
+      airEdge: 0.15, uboat: 0.88, lendLease: 1.2, bombingFrom: [1943, 1], bombingPerYear: 0.2, bombingMin: 0.5, noOil: 0.88, fuelFrom: [1944, 8], fuelPerMonth: 0.015, fuelMin: 0.8,
+      usMonthly: 9000, usSurge: [1944, 6], usSurgeMult: 1.8, usSupply: 0.35, uralMonthly: 11000, uralGold: 260, uralFood: 1500,
       scoreSide: 2, scoreMine: 3, rankA: 70, rankB: 50, rankC: 35,
       // 停戰評等門檻 [甲, 乙, 丙]，依劇本與陣營：和電腦代打的平均表現相比，做得更好才有高評等
       ranks: { 1940: { A: [110, 85, 60], B: [80, 55, 30] }, 1942: { A: [150, 120, 90], B: [45, 15, -20] }, 1944: { A: [110, 90, 65], B: [30, 0, -40] } },
@@ -1098,6 +1098,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   // 羅馬尼亞的油田（布加勒斯特）落入同盟國手中，德國的戰車與飛機就缺油
   const noOil = (s) => !!s.cities['布加勒斯特'] && E().sideOf(s, s.cities['布加勒斯特'].owner) === 'A';
   // 美軍每月抵達人數：登陸歐洲的準備完成後加倍
+  // 合成油廠遭轟炸：英美都在作戰時，德軍戰力從 fuelFrom 起逐月下降
+  const fuel = (s) => (s.flags.usa && E().active(s.factions.britain) ? Math.max(W().fuelMin, 1 - Math.max(0, now(s) - at(W().fuelFrom)) * W().fuelPerMonth) : 1);
   const usArmy = (s) => Math.round(W().usMonthly * (now(s) >= at(W().usSurge) ? W().usSurgeMult : 1));
   TK.THEME = {
     id: 'ww2', name: '二戰 燃燒大陸', brand: '二戰燃燒大陸', seal: ['二', '戰'], sub: '敦克爾克到柏林・鋼鐵與冰雪的六年', pick: '從 1940 年的春天到 1945 年的廢墟，選一個時刻登場',
@@ -1135,7 +1137,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       // 制空權：空軍多的一方戰力提高，少的一方下降
       power(s, fid) {
         const side = E().sideOf(s, fid);
-        return side ? (1 + (airShare(s, side) - 0.5) * 2 * W().airEdge) * (fid === 'germany' && noOil(s) ? W().noOil : 1) : 1;
+        return side ? (1 + (airShare(s, side) - 0.5) * 2 * W().airEdge) * (fid === 'germany' ? (noOil(s) ? W().noOil : 1) * fuel(s) : 1) : 1;
       },
       // 每月：蘇聯東遷工廠的補充、美國參戰後的援軍
       tick(s) {
@@ -1148,7 +1150,11 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
           // 有歐洲大陸的港口就直接上岸，否則先到英國
           const owner = e.active(s.factions.usa) ? 'usa' : 'britain';
           const to = ['布雷斯特', '康城', '馬賽', '普利茅斯', '曼徹斯特', '倫敦'].map((id) => s.cities[id]).find((c) => c.owner === owner);
-          if (to) e.addUnits(to, e.scaleMix({ inf: 0.45, tank: 0.14, art: 0.13, air: 0.08, navy: 0.2 }, usArmy(s)), 60);
+          if (to) {
+            e.addUnits(to, e.scaleMix({ inf: 0.45, tank: 0.14, art: 0.13, air: 0.08, navy: 0.2 }, usArmy(s)), 60);
+            // 橫越大西洋的補給：軍糧隨軍抵達
+            to.food += Math.round(usArmy(s) * w.usSupply);
+          }
         }
       },
       status(s) {
@@ -1161,6 +1167,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
         if (E().active(s.factions.germany) && g < 1) out.push([`轟炸 −${Math.round((1 - g) * 100)}%`, '英美戰略轟炸：德國的收入逐年下降']);
         if (E().active(s.factions.britain) && !s.flags.atlantic) out.push(['潛艇戰', `大西洋之戰：英國收入 ×${w.uboat}`]);
         if (E().active(s.factions.germany) && noOil(s)) out.push(['油料短缺', `布加勒斯特的油田落入同盟國手中：德國戰力 ×${w.noOil}`]);
+        if (E().active(s.factions.germany) && fuel(s) < 1) out.push([`缺油 −${Math.round((1 - fuel(s)) * 100)}%`, '合成油廠遭到轟炸：德國戰力逐月下降']);
         if (s.flags.lendlease) out.push(['租借法案', `美國援助：英國與蘇聯收入 ×${w.lendLease}`]);
         if (s.flags.usa) out.push(['美國參戰', `每月有 ${usArmy(s)} 名美軍抵達西線`]);
         if (s.flags.ural && E().active(s.factions.soviet)) out.push(['烏拉爾工廠', `東遷的工廠全力生產：蘇聯每月補充 ${w.uralMonthly} 兵`]);
@@ -1412,7 +1419,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       plan: [[1942, 7, 'germany', '察里津 第比利斯'], [1942, 7, 'italy', '亞歷山卓'], [1942, 10, 'britain', '班加西 的黎波里'], [1942, 11, 'soviet', '哈爾科夫'], [1943, 7, 'britain', '巴勒摩 那不勒斯 羅馬'], [1943, 7, 'soviet', '基輔 斯摩棱斯克 哈爾科夫'], [1944, 6, 'britain', '康城 巴黎'], [1944, 6, 'soviet', '明斯克 倫貝格 華沙']],
     },
     {
-      id: '1944', title: '諾曼第到柏林', year: 1944, month: 6, limit: [1945, 12], tag: '登陸・兩面夾擊', sides, trenches: '阿姆斯特丹 康城 里爾 布雷斯特 明斯克 倫貝格 米蘭 維爾紐斯', trenchLevel: 2,
+      id: '1944', title: '諾曼第到柏林', year: 1944, month: 6, limit: [1945, 12], tag: '登陸・兩面夾擊', sides, convoy: true, trenches: '阿姆斯特丹 康城 里爾 布雷斯特 明斯克 倫貝格 米蘭 維爾紐斯', trenchLevel: 2,
       desc: '1944 年 6 月，英國南部的港口擠滿了船。東線的紅軍已經收復烏克蘭，準備在白俄羅斯發動夏季攻勢。德國必須在兩條戰線之間決定，把剩下的裝甲部隊放在哪裡。',
       factions: Object.assign({}, F('usa', '美國', 'A', '艾森豪'), F('britain', '英國', 'A', '邱吉爾'), F('soviet', '蘇聯', 'A', '史達林'), F('germany', '德國', 'B', '希特勒'), F('france', '自由法國', 'A', '戴高樂', { core: [], major: false }), F('yugoslavia', '南斯拉夫', 'A', '狄托', { core: [], major: false }), F('hungary', '匈牙利', 'B', '霍爾蒂'), F('romania', '羅馬尼亞', 'B', '安東內斯庫'), F('bulgaria', '保加利亞', 'B', '米霍夫'), F('finland', '芬蘭', 'B', '曼納海姆')),
       cities: {
@@ -2121,7 +2128,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       for (const c of (o || {}).core || []) if (!by[c]) bad(`找不到核心城市 ${c}`);
       return Object.assign({ id, name, side: side || null, dormant: side ? undefined : true, ruler, color: TK.COLORS[id], strategist: (d.strategists || {})[id] || null, core: [] }, o);
     });
-    return { id: d.id, map: d.map, epilogue: d.epilogue, title: d.title, year: d.year, month: d.month, tag: d.tag, desc: d.desc, sides: d.sides, limit: d.limit, flags: d.flags || {}, plan: d.plan || [], guard: d.guard || {}, factions, cities, generals, roads: W.roads, sea: W.sea,
+    return { id: d.id, map: d.map, epilogue: d.epilogue, title: d.title, year: d.year, month: d.month, tag: d.tag, desc: d.desc, sides: d.sides, limit: d.limit, flags: d.flags || {}, plan: d.plan || [], guard: d.guard || {}, convoy: !!d.convoy, factions, cities, generals, roads: W.roads, sea: W.sea,
       events: (d.events || TK.EVENT_LIB || []).filter((e) => !e.cond.from || e.cond.from[0] * 12 + e.cond.from[1] >= d.year * 12 + d.month) };
   }
   TK.SCENARIOS = TK.DEFS.map(build);
@@ -2986,6 +2993,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   }
   // 要地守軍（劇本 guard：{ 城: 兵力 }）：電腦出征或調兵時至少留下這些人；沒寫就是 0
   const guardOf = (s, city) => { const sc = TK.scenarioById(s.scenario); return (sc && sc.guard && sc.guard[city.id]) || 0; };
+  // 劇本寫 convoy: true：電腦會把後方大軍沿鐵路送上前線
+  const convoyOf = (s) => { const sc = TK.scenarioById(s.scenario); return !!(sc && sc.convoy); };
   const seaOk = (s, city, id, via) => !E().isSea(s, via, id) || E().mixOf(city).navy >= city.troops * E().seaNeed(s, city.owner) * 1.2;
 
   // 作戰計畫：選出最有希望攻下的目標，指定一座相鄰的我方城作為集結地，其他鄰近我方城把兵送過去
@@ -3076,8 +3085,11 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
 
       // 內政
       const threat = threatTo(s, city);
+      // 後方囤了大軍：留一位將領不做內政，等一下帶兵上前線（劇本有寫 convoy 時）
+      const convoy = convoyOf(s) && !threat && !hasEnemyNeighbor(s, city) && city.troops - guardOf(s, city) >= TK.TUNING.war.convoy
+        ? idle(s, city.id, fid).sort((a, b) => b.lead - a.lead)[0] : null;
       for (const g of idle(s, city.id, fid)) {
-        if (g.acted) continue;
+        if (g.acted || g === convoy) continue;
         // 目標兵力：經濟養得起的量（月收入的八成用於軍餉），且不超過人口上限；前線多養一些
         const income = Eng.goldIncome(city, s) * Eng.incomeMult(s, fid);
         const frontline = threat > 0 || hasEnemyNeighbor(s, city);
@@ -3116,7 +3128,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const dist = p ? distances(s, fid, p.staging) : null;
     for (const city of Eng.citiesOf(s, fid)) {
       if (threatTo(s, city) > 0 || hasEnemyNeighbor(s, city)) continue;
-      const fronts = Eng.neighbors(s, city.id).map((id) => s.cities[id]).filter((c) => c.owner === fid);
+      // 有鐵路可以一次多走幾站（劇本有寫 convoy 時）；否則只送到隔壁城
+      const fronts = (convoyOf(s) ? Eng.railTo(s, city.id) : Eng.neighbors(s, city.id)).map((id) => s.cities[id]).filter((c) => c.owner === fid);
       if (!fronts.length) continue;
       let dest;
       if (dist && dist[city.id] != null) {

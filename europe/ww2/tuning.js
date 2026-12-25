@@ -16,11 +16,11 @@
     },
     war: {
       seaNavy: 0.15, railRange: 3, aggro: 0.96,
-      trenchFrom: [1939, 9], trenchMax: 2, trenchDef: 0.12, trenchArt: 1, trenchTank: 2.5, trenchFloor: 0.35, breakthrough: 0.2, exploit: true, seaThreat: true, carry: 6,
+      trenchFrom: [1939, 9], trenchMax: 2, trenchDef: 0.12, trenchArt: 1, trenchTank: 2.5, trenchFloor: 0.35, breakthrough: 0.2, exploit: true, seaThreat: true, carry: 6, convoy: 30000,
       coldPower: 0.75, coldLoss: 0.04,
       capitulate: 3, escape: 0.7, captiveMonths: 5,
-      airEdge: 0.15, uboat: 0.88, lendLease: 1.2, bombingFrom: [1943, 1], bombingPerYear: 0.2, bombingMin: 0.5, noOil: 0.88,
-      usMonthly: 9000, usSurge: [1944, 6], usSurgeMult: 1.8, uralMonthly: 11000, uralGold: 260, uralFood: 1500,
+      airEdge: 0.15, uboat: 0.88, lendLease: 1.2, bombingFrom: [1943, 1], bombingPerYear: 0.2, bombingMin: 0.5, noOil: 0.88, fuelFrom: [1944, 8], fuelPerMonth: 0.015, fuelMin: 0.8,
+      usMonthly: 9000, usSurge: [1944, 6], usSurgeMult: 1.8, usSupply: 0.35, uralMonthly: 11000, uralGold: 260, uralFood: 1500,
       scoreSide: 2, scoreMine: 3, rankA: 70, rankB: 50, rankC: 35,
       // 停戰評等門檻 [甲, 乙, 丙]，依劇本與陣營：和電腦代打的平均表現相比，做得更好才有高評等
       ranks: { 1940: { A: [110, 85, 60], B: [80, 55, 30] }, 1942: { A: [150, 120, 90], B: [45, 15, -20] }, 1944: { A: [110, 90, 65], B: [30, 0, -40] } },

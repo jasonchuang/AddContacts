@@ -63,7 +63,7 @@
       plan: [[1942, 7, 'germany', '察里津 第比利斯'], [1942, 7, 'italy', '亞歷山卓'], [1942, 10, 'britain', '班加西 的黎波里'], [1942, 11, 'soviet', '哈爾科夫'], [1943, 7, 'britain', '巴勒摩 那不勒斯 羅馬'], [1943, 7, 'soviet', '基輔 斯摩棱斯克 哈爾科夫'], [1944, 6, 'britain', '康城 巴黎'], [1944, 6, 'soviet', '明斯克 倫貝格 華沙']],
     },
     {
-      id: '1944', title: '諾曼第到柏林', year: 1944, month: 6, limit: [1945, 12], tag: '登陸・兩面夾擊', sides, trenches: '阿姆斯特丹 康城 里爾 布雷斯特 明斯克 倫貝格 米蘭 維爾紐斯', trenchLevel: 2,
+      id: '1944', title: '諾曼第到柏林', year: 1944, month: 6, limit: [1945, 12], tag: '登陸・兩面夾擊', sides, convoy: true, trenches: '阿姆斯特丹 康城 里爾 布雷斯特 明斯克 倫貝格 米蘭 維爾紐斯', trenchLevel: 2,
       desc: '1944 年 6 月，英國南部的港口擠滿了船。東線的紅軍已經收復烏克蘭，準備在白俄羅斯發動夏季攻勢。德國必須在兩條戰線之間決定，把剩下的裝甲部隊放在哪裡。',
       factions: Object.assign({}, F('usa', '美國', 'A', '艾森豪'), F('britain', '英國', 'A', '邱吉爾'), F('soviet', '蘇聯', 'A', '史達林'), F('germany', '德國', 'B', '希特勒'), F('france', '自由法國', 'A', '戴高樂', { core: [], major: false }), F('yugoslavia', '南斯拉夫', 'A', '狄托', { core: [], major: false }), F('hungary', '匈牙利', 'B', '霍爾蒂'), F('romania', '羅馬尼亞', 'B', '安東內斯庫'), F('bulgaria', '保加利亞', 'B', '米霍夫'), F('finland', '芬蘭', 'B', '曼納海姆')),
       cities: {
