@@ -1,7 +1,7 @@
 # 中方與美方人物照片來源
 
 以下照片取自維基共享資源（Wikimedia Commons），授權皆為公有領域（Public domain）。
-遊戲中的頭像經過裁切與雙色調處理；有插畫頭像的人物仍用插畫。
+遊戲中的頭像經過裁切與雙色調處理；有插畫頭像的人物仍用插畫，並轉成同一種老照片色調（發行分支的 `games/tone.py`）。
 
 | 人物 | 原始檔案 | 授權 |
 |---|---|---|
@@ -62,3 +62,16 @@
 | 黃旭初 | [File:Huang Xuchu.jpg](https://commons.wikimedia.org/wiki/File%3AHuang_Xuchu.jpg) | Public domain |
 | 黃紹竑 | [File:Huang Shaohong.jpg](https://commons.wikimedia.org/wiki/File%3AHuang_Shaohong.jpg) | Public domain |
 | 龍雲 | [File:Warlord Long Yun.jpg](https://commons.wikimedia.org/wiki/File%3AWarlord_Long_Yun.jpg) | Public domain |
+| 毛澤東 | [File:Mao Zedong in Yan'an2.jpg](https://commons.wikimedia.org/wiki/File%3AMao_Zedong_in_Yan%27an2.jpg) | Public domain |
+| 周恩來 | [File:Gdna-hvvuiyn2019890.jpg](https://commons.wikimedia.org/wiki/File%3AGdna-hvvuiyn2019890.jpg) | Public domain |
+| 劉少奇 | [File:1939 Liu Shaoqi and Zhou Enlai.jpg](https://commons.wikimedia.org/wiki/File%3A1939_Liu_Shaoqi_and_Zhou_Enlai.jpg) | Public domain |
+| 彭德懷 | [File:General Peng Dehuai (cropped).jpg](https://commons.wikimedia.org/wiki/File%3AGeneral_Peng_Dehuai_%28cropped%29.jpg) | Public domain |
+
+## 史密森尼學會典藏
+
+以下兩張取自史密森尼學會國家肖像館（National Portrait Gallery）開放典藏，標示為 CC0，屬繪畫而非照片。
+
+| 人物 | 典藏編號與作品 | 授權 |
+|---|---|---|
+| 宋美齡 | NPG.86.TC79〈Chiang Kai-Shek and Madame Chiang〉，1937 年油畫 | CC0 |
+| 麥克阿瑟 | NPG.87.213〈Douglas MacArthur〉，約 1945 年石版畫 | CC0 |
