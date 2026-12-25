@@ -1,0 +1,14 @@
+# 場景檔名|用在哪些事件|畫面
+pac_ocean|半年之後（開局）|vast empty Pacific Ocean at dawn seen from high above, a tiny sandy atoll with a turquoise lagoon and two small airstrips, towering cumulus clouds
+pac_carrier|珊瑚海、決定性的五分鐘、菲律賓海|wooden flight deck of a 1940s aircraft carrier seen from the stern, parked propeller aircraft with folded wings, deep blue swell, scattered clouds with sun breaking through, no national markings
+pac_burning|飛龍號、俾斯麥海、雷伊泰灣|distant 1940s warships burning on the horizon at sunset, tall columns of black smoke over a calm orange sea, drifting wreckage in the foreground
+pac_code|AF 缺水|windowless basement code room of the 1940s, desks piled with punched cards and blank paper strips, early tabulating machines, radio receivers and headphones, bare light bulbs and cigarette haze
+pac_jungle|瞭望台行動、東京快車、科科達小徑|steep muddy jungle track on a tropical Pacific island in heavy rain, giant ferns and vines, abandoned helmets and ammunition boxes, mist between the trees
+pac_beach|塔拉瓦|shallow coral reef at low tide off a small Pacific island, stranded empty landing craft, shattered palm trees and smoke along the shore, harsh midday light
+pac_harbor|造船廠的浪潮、冰雹行動、往哪裡去|huge 1940s naval anchorage in a tropical lagoon at sunset, many grey aircraft carriers and cruisers at anchor, small boats leaving wakes, green hills behind
+pac_volcano|黑色的沙|black volcanic sand beach below a bare smoking volcanic cone, dark cave openings in the rock, grey overcast sky and cold surf
+pac_tokyo|南進還是東進、絕對國防圈|formal 1940s Japanese conference room with a long table covered in a plain cloth, empty chairs, a large blank unlabelled ocean chart, folding screen and tall windows, dim evening light
+pac_cabinet|東條下台、總統病逝、老提督|quiet 1940s government cabinet office late at night, one desk lamp, an empty leather chair, a black telephone, heavy curtains and rain on the window
+pac_airfield|前線視察|tropical island dirt airfield at early morning, twin-engined 1940s aircraft waiting under palm trees without national markings, windsock, distant jungle mountains
+pac_ruin|燃燒的夜|burned-out wooden city after a night fire in early spring 1945, endless ash fields with a few standing chimneys and stone storehouses, a river with a broken bridge, pale smoky dawn
+pac_surrender|終戰|empty teak deck of a large 1940s battleship anchored in a wide calm bay, a small table with a plain green cloth and one chair, distant mountain under clearing sky, many ships far away

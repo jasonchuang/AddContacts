@@ -1,0 +1,79 @@
+# 批次|遊戲|名字（檔名）|國籍與族裔（決定臉部特徵）|外型（年齡、臉、髮、鬍）|服裝；背景
+# build.py 的 ERA 要加：'napoleon': 'Europe between 1805 and 1815, period-accurate clothing of the nation described; no 20th-century uniforms, caps or rifles.'
+# ── 第 6 批：通用圖（先做）與主要人物 ──
+6|napoleon|通用_拿破崙時代君主|Austrian|anonymous European monarch of about 1805, about 50, long pale face, blue eyes, short powdered grey hair brushed forward, clean-shaven|white high-collared ceremonial coat with gold embroidery and a plain blue sash; marble palace hall with tall windows
+6|napoleon|通用_拿破崙時代文官|French|anonymous European statesman of about 1805, about 50, narrow fair face, high forehead, short brown hair combed forward, clean-shaven with short side whiskers|dark tailcoat with a high collar and a white cravat; candle-lit study with letters and books
+6|napoleon|通用_拿破崙時代武將|German|anonymous European general of about 1805, about 42, weathered fair skin, straight nose, light brown hair, long side whiskers, clean chin|dark blue high-collared general's coat with gold epaulettes, no hat; misty field with distant rows of tents
+6|napoleon|拿破崙|French-Corsican|man of about 38, pale olive skin, grey-blue eyes, strong straight nose, small firm mouth, rounded chin, short dark brown hair with a lock falling on the forehead, clean-shaven|dark green colonel's undress coat with white lapels under an open grey overcoat, no hat; grey dawn over a battlefield hill
+6|napoleon|達武|French|man of about 37, round fair face, balding with short dark brown hair and side whiskers, small round spectacles pushed up on his forehead, stern look|dark blue French marshal's coat with gold oak-leaf embroidery; headquarters tent with maps
+6|napoleon|奈伊|French|sturdy man of about 40, ruddy fair skin, bright blue eyes, thick curly red-auburn hair and long side whiskers, broad jaw|dark blue French marshal's coat with gold embroidery, slightly dusty; smoky field at sunset
+6|napoleon|繆拉|French|handsome man of about 40, tanned skin, blue eyes, long curly black hair falling to the shoulders, thick side whiskers, small moustache, confident smile|flamboyant sky-blue cavalry jacket with rich gold lace and a fur collar; line of horses on a plain
+6|napoleon|拉納|French|energetic man of about 36, tanned face, short brown hair, dark lively eyes, clean-shaven, slight scar on the neck|dark blue French marshal's coat with gold embroidery and open collar; scaling ladders against a wall far behind
+6|napoleon|貝爾蒂埃|French|small stocky man of about 53, large head, frizzy short greying dark hair, tired eyes, clean-shaven|dark blue French marshal's coat with gold embroidery; desk with stacks of written orders and candles
+6|napoleon|塔列朗|French|man of about 53, pale powdered-looking face, half-closed grey-blue eyes, slightly upturned nose, wavy light hair down to the collar, faint ironic smile|dark velvet court coat with a very high white cravat; elegant salon with green curtains
+6|napoleon|納爾遜|British|slight man of about 46, thin weather-beaten face, blue eyes with a clouded right eye, tousled grey-fair hair, clean-shaven, right sleeve empty and pinned across the chest|dark blue British vice-admiral's coat with gold lace; deck of a wooden warship and grey sea
+6|napoleon|威靈頓|British|lean upright man of about 43, long face, very prominent hooked nose, clear blue eyes, short light brown hair, short side whiskers|plain dark blue frock coat with a white cravat and a short cape; ridge with a lone elm tree
+6|napoleon|小皮特|British|tall thin man of 46 looking older, long face, sharp upturned nose, flushed cheeks, receding powdered hair, exhausted eyes|plain black coat and white cravat; dim cabinet room with a rolled map
+6|napoleon|喬治三世|British|heavy old man of about 67, full pink face, bulging pale blue eyes, thick lips, short white wig|dark blue and red court coat with gold trim; quiet castle library
+6|napoleon|法蘭茲|Austrian|slim man of about 40, very long narrow face, pale blue eyes, long nose, slightly protruding lower lip, short thin blond hair|white Austrian field marshal's coat with red collar and gold trim; palace study
+6|napoleon|卡爾大公|Austrian|short slight man of about 36, long narrow face, large pale blue eyes, high forehead, short blond hair, clean-shaven|white Austrian general's coat with red collar and cuffs; river meadow with smoke in the distance
+6|napoleon|施瓦岑貝格|Austrian|stout tall man of about 42, full round face, brown wavy hair, thick side whiskers and a small moustache, calm eyes|white Austrian field marshal's coat with red collar and gold embroidery; autumn hill overlooking camps
+6|napoleon|梅特涅|German-Austrian|elegant handsome man of about 38, aquiline nose, blue eyes, curly fair-brown hair, clean-shaven, smooth diplomatic smile|dark blue embroidered court coat with a white cravat; ballroom corridor with candles
+6|napoleon|亞歷山大一世|Russian|tall handsome man of about 32, round soft face, pink cheeks, blue eyes, thinning curly fair-red hair, short side whiskers, clean chin|dark green Russian general's coat with a high red collar and gold epaulettes; snowy palace square
+6|napoleon|庫圖佐夫|Russian|very stout old man of 67, round heavy face, scar at the temple, right eye half-closed and clouded, thin white hair, clean-shaven|dark green Russian general's coat, unbuttoned, with a plain cap in his hand; wooden peasant hut with an icon corner in shadow
+6|napoleon|巴格拉季翁|Georgian|lean man of about 45, swarthy olive skin, large hooked aquiline nose, dark fiery eyes, curly black hair and long side whiskers|dark green Russian general's coat with a red collar and gold epaulettes; earthworks and smoke
+6|napoleon|巴克萊|Baltic German|tall thin man of about 50, long pale face, high bald forehead, short side whiskers, calm sad grey eyes|dark green Russian general's coat with a high collar; road of retreating columns at dusk
+6|napoleon|腓特烈威廉三世|German|tall slim man of about 38, long serious face, blue eyes, short light brown hair, narrow side whiskers and small moustache|dark blue Prussian officer's coat with a red collar; plain palace room with grey light
+6|napoleon|布呂歇爾|German|vigorous old man of 70, ruddy tanned face, piercing light eyes, white thinning hair, very large drooping white moustache|dark blue Prussian general's coat and a soft peaked field cap; rainy road with marching infantry
+6|napoleon|格奈森瑙|German|robust handsome man of about 50, broad fair face, bright blue eyes, thick wavy brown-grey hair, side whiskers|dark blue Prussian general's coat with a red collar; map spread on a drum
+# ── 第 7 批：其他人物 ──
+7|napoleon|蘇爾特|French|solid man of about 38, broad face, cold dark eyes, receding short dark hair, clean-shaven|dark blue French marshal's coat with gold embroidery; foggy plateau
+7|napoleon|馬塞納|French-Italian|thin man of about 48, tanned sharp face, black eyes, thick short black hair, aquiline nose|dark blue French marshal's coat with gold embroidery; rocky mountain ridge
+7|napoleon|貝爾納多特|French Gascon|tall man of about 45, large hooked nose, bright dark eyes, thick wavy black hair, clean-shaven|dark blue general's coat with gold collar and a fur-trimmed cloak; northern harbour
+7|napoleon|莫蒂埃|French|very tall man of about 40, long friendly face, light brown hair, clean-shaven|dark blue French guard general's coat with gold epaulettes; burnt streets under a red sky
+7|napoleon|絮歇|French|neat man of about 38, oval face, brown eyes, curly brown hair and side whiskers|dark blue French marshal's coat; sunny walled Spanish town
+7|napoleon|烏迪諾|French|wiry man of about 42, scarred lean face, blue eyes, short reddish-brown hair|dark blue French general's coat, one arm in a sling; frozen riverbank
+7|napoleon|格魯希|French|slender aristocratic man of about 45, long face, brown eyes, short dark hair, clean-shaven|dark green French cavalry general's coat with gold epaulettes; muddy country road after rain
+7|napoleon|歐仁|French|young man of about 28, pleasant open face, brown wavy hair, brown eyes, small moustache|dark green guard cavalry colonel's coat with a red collar; Italian palace courtyard
+7|napoleon|德魯奧|French|modest man of about 38, plain broad face, short dark hair, gentle eyes, small book under his arm|dark blue guard artillery coat with red cuffs; row of bronze cannon
+7|napoleon|維勒納夫|French|melancholy man of about 42, long pale face, light brown receding hair, anxious eyes|dark blue French admiral's coat with gold lace; harbour full of sailing ships
+7|napoleon|約瑟夫波拿巴|French-Corsican|soft-faced man of about 40, resembling a gentler and taller brother of a famous general, brown eyes, short dark hair, clean-shaven|white court coat with gold embroidery; Spanish palace balcony
+7|napoleon|富歇|French|gaunt man of about 47, bloodless pale face, thin lips, heavy-lidded pale eyes, sparse reddish-fair hair|plain black coat with a high white cravat; dark archive room full of files
+7|napoleon|科林伍德|British|dignified man of about 55, long thin face, grey eyes, grey hair tied back, clean-shaven|dark blue British admiral's coat with gold lace; ship's cabin with stern windows
+7|napoleon|約翰摩爾|British|handsome man of about 45, hazel eyes, brown hair turning grey, clean-shaven, warm direct gaze|scarlet British general's coat with gold epaulettes; bare Spanish hills in winter
+7|napoleon|希爾|British|round kind-faced man of about 41, rosy cheeks, light thinning hair, clean-shaven|scarlet British general's coat with gold lace; camp kitchen fire
+7|napoleon|烏克斯布里奇|British|dashing man of about 45, handsome face, curly brown hair, side whiskers and moustache|dark blue hussar jacket with gold braid and a fur-trimmed pelisse; cavalry on wet fields
+7|napoleon|利物浦伯爵|British|plain tall man of about 43, long neck, tired eyes, short dark hair, clean-shaven|black coat and white cravat; government office by a river
+7|napoleon|卡斯爾雷|British-Irish|handsome reserved man of about 44, pale oval face, dark hair, fine features, clean-shaven|dark blue coat with a high white cravat; conference table with papers
+7|napoleon|約翰大公|Austrian|slim man of about 30, long face, blue eyes, fair-brown hair, clean-shaven|simple grey Alpine jacket with green collar; green Alpine valley
+7|napoleon|麥克|German|worried man of about 53, thin face, deep-set eyes, grey hair, clean-shaven|white Austrian general's coat with red collar; rainy town wall by a river
+7|napoleon|本尼格森|German|tall thin old man of about 62, long bony face, white hair, pale eyes|dark green Russian general's coat; snowstorm over a village
+7|napoleon|普拉托夫|Russian Cossack|lean man of about 60, sharp cheekbones, keen grey eyes, greying dark hair, drooping moustache|dark blue Cossack coat with a tall black fur cap; snowy steppe with riders far away
+7|napoleon|維特根斯坦|German-Russian|friendly man of about 43, oval face, fair curly hair, blue eyes, side whiskers|dark green Russian general's coat with gold epaulettes; pine forest
+7|napoleon|米洛拉多維奇|Serbian-Russian|cheerful broad-faced man of about 41, brown curly hair, long side whiskers, dark eyes|dark green Russian general's coat with a colourful shawl round his neck; snowy road
+7|napoleon|奇恰戈夫|Russian|refined man of about 45, thin face, sceptical eyes, short dark hair|dark green Russian admiral's coat with gold trim; frozen marsh and river
+7|napoleon|羅斯托普欽|Russian|man of about 49, round face, bulging expressive light eyes, short snub nose, sparse brown hair|dark green civil governor's coat with a high collar; domed city skyline at night
+7|napoleon|沙恩霍斯特|German|thoughtful man of about 55, long plain face, blue eyes, unkempt grey-brown hair, clean-shaven|slightly worn dark blue Prussian general's coat; lecture room with books
+7|napoleon|約克|German|severe man of about 53, hard lined face, short white hair, clean-shaven|dark blue Prussian general's coat; watermill in deep snow
+7|napoleon|比洛_napoleon|German|short man of about 58, square face, grey hair, lively eyes, side whiskers|dark blue Prussian general's coat with a red collar; wooded slope at evening
+7|napoleon|布倫瑞克公爵|German|old man of 71, fine aristocratic face, blue eyes, powdered white hair tied back|old-fashioned dark blue Prussian field marshal's coat with silver lace; misty morning field
+7|napoleon|施泰因|German|stocky man of about 52, very large nose, bright brown eyes, broad forehead, short grey-brown hair|plain dark coat with a white cravat; desk with reform papers
+7|napoleon|克勞塞維茨|German|slim man of about 32, narrow pale face with reddened cheeks, dark brown hair, small moustache, introspective eyes|dark green staff officer's coat with a red collar; writing desk by candlelight
+7|napoleon|馬克西米利安|German Bavarian|stout jovial man of about 52, full rosy face, blue eyes, light grey hair|light blue Bavarian coat with silver embroidery; bright royal garden
+7|napoleon|弗雷德|German Bavarian|strong man of about 42, square jaw, dark blond hair, side whiskers|light blue Bavarian general's coat with a red collar and silver epaulettes; bridge over a river
+7|napoleon|腓特烈奧古斯特|German Saxon|stiff man of about 60, long face, blue eyes, powdered grey hair|white Saxon coat with gold trim; baroque palace terrace
+7|napoleon|波尼亞托夫斯基|Polish|elegant man of about 48, handsome face, dark hair, thick black moustache and long side whiskers|dark blue Polish general's coat with silver embroidery and a four-cornered lancer cap under his arm; autumn river
+7|napoleon|卡洛斯四世|Spanish|heavy good-natured man of about 57, large ruddy face, long nose, powdered white wig|dark blue Spanish court coat with red waistcoat; hunting park
+7|napoleon|格拉維納|Sicilian-Spanish|dark-eyed man of about 49, olive skin, strong features, greying black hair tied back|dark blue Spanish admiral's coat with red facings and gold lace; warship deck
+7|napoleon|卡斯塔尼奧斯|Spanish|shrewd man of about 50, olive skin, long nose, short dark greying hair, humorous eyes|white Spanish general's coat with red facings and gold trim; dry hills with olive trees
+7|napoleon|斐迪南七世|Spanish|man of about 30, heavy jaw, large drooping nose, dark thick eyebrows, black hair and side whiskers, sullen look|dark blue Spanish captain-general's coat with a red sash; dim throne room
+7|napoleon|若昂親王|Portuguese|very stout man of about 40, round olive face, drooping lower lip, large anxious eyes, short dark hair|dark red court coat with gold lace; harbour with waiting ships
+7|napoleon|席梅爾彭寧克|Dutch|refined man of about 44, pale oval face, blue eyes failing in sight, short grey-fair hair|plain dark coat with a white cravat; canal house interior
+7|napoleon|威廉一世|Dutch|sober man of about 43, round face, light eyes, thinning brown hair, side whiskers|dark blue Dutch general's coat with gold epaulettes; brick town hall
+7|napoleon|奧蘭治親王|Dutch|slender young man of 23, long neck, thin face, fair skin, light brown hair, small side whiskers|dark blue hussar-style jacket with orange sash; crossroads among tall rye fields
+7|napoleon|古斯塔夫四世|Swedish|thin man of about 27, very pale long face, large blue eyes, blond hair, rigid expression|dark blue and yellow Swedish coat with a white armband; northern castle
+7|napoleon|卡爾十三世|Swedish|frail old man of about 63, long face, light eyes, white hair|dark blue Swedish uniform coat with gold trim; quiet royal chamber
+7|napoleon|腓特烈六世|Danish|slight man of about 40, very long thin face, white-blond hair and eyebrows, pale blue eyes|scarlet Danish general's coat; harbour city with church spires
+7|napoleon|斐迪南四世|Italian Neapolitan|tall man of about 55, very large long nose, sunburnt face, powdered hair, rough good humour|dark blue Neapolitan coat with red facings; bay with a volcano far away
+7|napoleon|塞利姆三世|Turkish|gentle man of about 44, fair olive skin, dark almond eyes, full dark beard|Ottoman fur-trimmed kaftan and a tall white turban with a plain feather; tiled palace room
+7|napoleon|馬哈茂德二世|Turkish|determined man of about 27, fair skin, dark intense eyes, thick black beard|Ottoman dark red kaftan with fur edge and a large white turban; terrace over a strait

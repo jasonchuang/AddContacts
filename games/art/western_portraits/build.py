@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""由 people.txt 與 done.txt 產生 prompts.json、prompts.md。改畫風只改下面的 STYLE／FACE／ERA，再執行一次。"""
-import collections, json, os
+"""由 people*.txt（一款一份）與 done.txt 產生 prompts.json、prompts.md。改畫風只改下面的 STYLE／FACE／ERA，再執行一次。"""
+import collections, glob, json, os
 D = os.path.dirname(os.path.abspath(__file__))
 # 最重要的一句：外國人要有外國人的臉（使用者指出目前都是東亞臉）
 FACE = ("The person is {eth}: draw clearly {eth} facial features, bone structure, nose, eye shape, eye colour and natural skin tone; "
         "he must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform.")
+# 日本人物（太平洋劇本）：不套「不得像東亞人」那句
+FACE_JP = "The person is Japanese: natural Japanese facial features and skin tone, realistic and dignified, not a stereotype."
 STYLE = ("Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. "
          "Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; "
          "not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. "
@@ -13,19 +15,22 @@ STYLE = ("Hand-drawn cel-shaded illustrated character portrait for an original h
          "Original character design: do not imitate any existing game, comic or film. "
          "No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.")
 ERA = {'ww1': 'Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described.',
+       'ww2': 'Europe, North Africa and the Pacific between 1939 and 1945, period-accurate clothing of the nation described; every uniform is plain, with no emblems, no badges with symbols, no political insignia and no armband.',
+       'napoleon': 'Europe between 1805 and 1815, period-accurate Napoleonic-era clothing of the nation described.',
        'taiwan': 'Taiwan between 1624 and 1895: the clothing must match the person and decade described.'}
 REF = 'docs/taiwan/portraits/_通用近代武將.jpg'
-NOTE = {1: '通用圖與最重要的人物', 2: '各國主要將領、政治人物，與台灣遊戲的西洋人物', 3: '其他將領'}
+NOTE = {1: '通用圖與最重要的人物', 2: '各國主要將領、政治人物，與台灣遊戲的西洋人物', 3: '一戰的其他將領', 4: '二戰（歐洲與太平洋）的主要人物', 5: '二戰的其他人物', 6: '拿破崙時代的通用圖與主要人物', 7: '拿破崙時代的其他人物'}
 read = lambda f: [l.strip() for l in open(os.path.join(D, f), encoding='utf-8') if l.strip() and not l.startswith('#')]
 DONE = set(read('done.txt'))
 rows = []
-for l in read('people.txt'):
+for l in [l for f in ['people.txt', 'people_ww2.txt', 'people_pacific.txt', 'people_napoleon.txt'] for l in read(f)]:
     b, game, n, eth, look, wear = l.split('|')
     rows.append({'batch': int(b), 'status': 'done' if n in DONE else 'todo', 'name_zh': n, 'games': [game], 'ethnicity': eth, 'file': n + '.png', 'reference': REF,
-                 'prompt': f"{look[0].upper()}{look[1:]}. {FACE.format(eth=eth)} Wearing {wear.replace('; ', '. Background: ', 1)}. {ERA[game]} {STYLE}"})
+                 'prompt': f"{look[0].upper()}{look[1:]}. {FACE_JP if eth == 'Japanese' else FACE.format(eth=eth)} Wearing {wear.replace('; ', '. Background: ', 1)}. {ERA[game]} {STYLE}"})
 names = [x['name_zh'] for x in rows]
 assert len(names) == len(set(names)), [n for n, c in collections.Counter(names).items() if c > 1]
 assert DONE <= set(names), 'done.txt 有名單外的人'
+rows.sort(key=lambda x: x['batch'])
 json.dump({'aspect_ratio': '4:5', 'characters': rows}, open(os.path.join(D, 'prompts.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 md = ['# 西洋人物頭像提示詞', '', '由 `build.py` 產生，請勿手改。批次處理用 `prompts.json`；要單張生圖就複製下面的整段文字。', '']
 for b, t in NOTE.items():

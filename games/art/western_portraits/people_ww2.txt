@@ -1,0 +1,81 @@
+# 批次|遊戲|名字（檔名）|國籍與族裔（決定臉部特徵）|外型（年齡、臉、髮、鬍）|服裝；背景
+# ── 二戰歐洲（europe/ww2）。檔名結尾有 _ww2 的，是一戰遊戲也有同一個人（年紀不同），匯入 europe/ww2/portraits/ 時去掉 _ww2 ──
+# 軍服一律不畫黨派標誌、臂章與可辨識的政治符號
+# ── 第 4 批：領袖、開局就登場與事件常說話的人物 ──
+4|ww2|邱吉爾_ww2|British|stout man of about 66, round heavy bulldog face, pale pink skin, light blue eyes, almost bald with thin white hair, jutting lower lip, clean-shaven|black jacket, waistcoat with a watch chain, white shirt and spotted bow tie; sandbagged London doorway at dusk
+4|ww2|戈特|British|sturdy man of about 54, broad ruddy face, fair thinning hair, small light moustache, determined blue eyes|khaki British general's battledress with a peaked cap; grey sand dunes and a smoky harbour
+4|ww2|布魯克|British|man of about 58, narrow sharp face, dark heavy eyebrows, dark receding hair greying at the sides, short dark moustache, stern eyes|khaki British service dress with red collar tabs and round spectacles in hand; staff office with blank maps
+4|ww2|蒙哥馬利|British|thin wiry man of about 55, sharp bird-like face, long pointed nose, piercing grey-blue eyes, trimmed grey moustache|black beret and a plain knitted pullover with an open khaki collar; desert horizon at sunrise
+4|ww2|亞歷山大|British|elegant man of about 50, handsome calm oval face, blue eyes, neat brown hair, small trimmed moustache|smart khaki British service dress and a high-peaked cap; beach with small boats far behind
+4|ww2|拉姆齊|British|man of about 57, thin composed face, high forehead, grey hair combed back, clean-shaven, clear grey eyes|dark navy-blue British admiral's uniform with gold sleeve rings; white cliffs and a tunnel balcony overlooking the sea
+4|ww2|道丁|British|reserved man of about 58, long thin melancholy face, pale eyes, grey hair, small grey moustache|blue-grey Royal Air Force officer's uniform; underground operations room with a large plotting table
+4|ww2|艾森豪|American|man of about 53, broad friendly face, high bald forehead, light blue eyes, thin sandy-grey hair, clean-shaven, open expression|short waist-length olive-brown US Army jacket with khaki shirt and tie; rainy English airfield
+4|ww2|巴頓|American|tall man of about 58, stern square face, pale blue eyes, thin white hair, clean-shaven, tight scowling lips|olive-drab US general's jacket with brass buttons and a plain polished helmet; muddy road with tanks far behind
+4|ww2|布萊德雷|American|plain kindly man of about 51, long jaw, thinning grey hair, round metal spectacles, clean-shaven, gentle eyes|simple olive-drab US Army field jacket and a plain helmet; hedgerow lane in summer
+4|ww2|戴高樂|French|very tall man of about 50, long narrow face, very large prominent nose, heavy-lidded brown eyes, high forehead, small dark moustache|khaki French general's uniform and a kepi with two small stars; radio studio with a plain microphone
+4|ww2|雷諾|French|small neat man of about 61, lively face with arched dark eyebrows, slightly slanted brows, dark hair slicked down and parted, clean-shaven|dark double-breasted 1940s suit with a pocket handkerchief; gilded French cabinet room
+4|ww2|甘末林|French|small plump man of about 67, soft round pale face, light eyes, thin white-blond hair, short pale moustache|khaki French general's tunic and gold-braided kepi; gloomy vaulted fortress room
+4|ww2|魏剛|French|small wiry man of about 73, foxlike wrinkled face, high cheekbones, sharp dark eyes, short grey hair, small grey moustache|khaki French general's tunic with riding breeches and a gold-braided kepi; poplar-lined river road
+4|ww2|貝當_ww2|French|very old man of 84, pale marble-like lined face, blue eyes, bald head with white hair at the sides, thick white moustache|plain khaki French marshal's uniform with a kepi; spa-town hotel room with tall curtains
+4|ww2|史達林|Georgian|man of about 62, broad face with lightly pockmarked skin, brown eyes, thick swept-back grey-black hair, large bushy grey moustache|plain buttoned grey-khaki tunic with a high turned-down collar; panelled office with a green lamp and a pipe on the desk
+4|ww2|朱可夫|Russian|powerful man of about 46, wide face, strong cleft chin, firm mouth, light eyes, short receding light-brown hair, clean-shaven|khaki Soviet marshal's tunic with plain gold shoulder boards; snow-covered command post at the edge of a birch wood
+4|ww2|華西列夫斯基|Russian|man of about 47, broad gentle face, thoughtful grey eyes, thick light-brown hair combed back with a soft forelock, clean-shaven|khaki Soviet general's tunic with a high collar; map table by a frosted window
+4|ww2|羅科索夫斯基|Polish-Russian|tall handsome man of about 46, long fine face, bright blue eyes, light-brown hair neatly combed back, clean-shaven|khaki Soviet general's tunic with plain shoulder boards; pine forest with log-covered road
+4|ww2|崔可夫|Russian|rugged man of about 42, broad peasant face, thick curly dark hair, deep creases, strong nose, clean-shaven|worn padded winter jacket over a khaki tunic; ruined brick factory by a wide frozen river
+4|ww2|希特勒|Austrian-German|tense man of about 51, pale face, blue-grey eyes, dark brown side-parted hair falling over the forehead, small square toothbrush moustache|completely plain grey double-breasted jacket with white shirt and black tie, no badge, no armband; bare concrete room with a single lamp
+4|ww2|倫德施泰特|German|gaunt aristocratic man of about 65, long deeply lined face, pale tired eyes, short grey hair, small grey moustache|plain field-grey German marshal's tunic with a dark collar, no hat; French chateau window
+4|ww2|古德里安|German|stocky man of about 52, square fleshy face, lively blue eyes, short greying hair, small trimmed moustache|field-grey German general's greatcoat with goggles hanging at the neck; dusty road by a river bridge
+4|ww2|曼斯坦|German|man of about 54, large hooked nose, bright blue eyes, silver-white short hair parted at the side, clean-shaven, haughty calm look|field-grey German marshal's tunic, no hat; railway staff carriage crossing a snowy plain
+4|ww2|隆美爾|German|compact man of about 50, firm round face, sharp blue-grey eyes, cleft chin, short light-brown hair, clean-shaven, sun-tanned|sand-coloured tunic with a checked scarf, plain peaked cap with goggles; desert ridge in strong sun
+4|ww2|包路斯|German|tall thin man of about 52, long gaunt face, hollow cheeks, blue-grey eyes with dark circles, short dark greying hair, light stubble|worn field-grey German greatcoat with a turned-up collar; snowy ruined city square
+4|ww2|戈林|German|very fat man of about 47, wide fleshy face, pale blue eyes, brown hair combed back, clean-shaven, vain smile|pale grey-blue double-breasted air force uniform with no emblem; large hunting lodge hall
+4|ww2|墨索里尼|Italian|thickset man of about 57, big bald head, massive square jaw thrust forward, dark protruding eyes, clean-shaven, olive skin|plain grey-green Italian uniform tunic with no emblem; marble balcony over an empty square
+4|ww2|巴多格里奧|Italian|solid man of about 69, broad peasant-like face, large ears, bald with short white hair, olive skin, clean-shaven, wary eyes|grey-green Italian marshal's uniform; Roman palace office at night
+4|ww2|曼納海姆|Finnish|tall upright man of about 73, long aristocratic face, blue-grey eyes, dark-greying hair, neat moustache|plain grey Finnish marshal's greatcoat with a fur collar; snowy spruce forest by a frozen lake
+4|ww2|狄托|Croatian|strongly built man of about 51, wide handsome face, high cheekbones, light blue-grey eyes, wavy brown hair, clean-shaven|plain grey partisan tunic with leather belt and a side cap without emblem; mountain cave camp above a waterfall
+# ── 第 5 批：其他將領與各國人物 ──
+5|ww2|韋維爾|British|thick-set man of about 57, weathered square face, one blind left eye half closed, grey hair, short grey moustache|khaki desert service dress; Cairo headquarters with palm shadows
+5|ww2|奧金萊克|British|tall man of about 57, strong handsome face, blue eyes, reddish-grey hair, square chin, clean-shaven|khaki open-necked desert shirt and peaked cap; stony desert track
+5|ww2|哈里斯|British|heavy man of about 50, broad face, cold light eyes, reddish-fair receding hair, short sandy moustache|blue-grey Royal Air Force marshal's uniform; night airfield with bombers in silhouette
+5|ww2|坎寧安|British|man of about 58, ruddy sea-weathered face, bright blue eyes, grey hair, clean-shaven, tight resolute smile|dark navy-blue British admiral's uniform with a white-topped cap; Mediterranean harbour of Alexandria
+5|ww2|安德斯|Polish|lean man of about 51, bald shaved head, long face, light eyes, thin dark moustache|khaki battledress with a dark beret; rocky hill crowned by monastery ruins
+5|ww2|克拉克|American|very tall thin man of about 47, long hawk-like nose, long narrow face, dark hair, clean-shaven|olive-drab US Army field jacket and garrison cap; Italian road with cypress trees
+5|ww2|霍奇斯|American|quiet man of about 57, lean tired face, grey hair, small grey moustache, soft eyes|olive-drab US Army overcoat and plain helmet; steel railway bridge over a wide river
+5|ww2|斯帕茨|American|man of about 53, lined freckled face, short grey-red hair, trimmed greying moustache, shrewd eyes|olive-drab US Army Air Forces uniform with silver wings; airfield with propeller bombers
+5|ww2|喬治|French|portly man of about 65, sad heavy face, white hair, white moustache, pale skin|khaki French general's tunic with one gloved hand; dark chateau dining room used as headquarters
+5|ww2|布朗夏爾|French|thin scholarly man of about 63, long tired face, grey hair, small grey moustache, worried eyes|khaki French general's greatcoat and kepi; flooded canal country in rain
+5|ww2|吉羅|French|very tall man of about 63, proud lean face, bright blue eyes, long upturned grey moustache|khaki French general's uniform with a kepi; whitewashed Algiers terrace
+5|ww2|勒克萊爾|French|slim man of about 41, narrow energetic face, light eyes, fair-brown hair, short fair moustache|khaki tank officer's jacket with a French kepi and a walking cane; Paris boulevard with chestnut trees
+5|ww2|塔西尼|French|elegant man of about 54, fine aquiline face, intense dark eyes, swept-back grey hair, clean-shaven|tailored khaki French general's uniform and kepi; Rhine plain with vineyards
+5|ww2|科涅夫|Russian|man of about 45, shaved bald head, strong plain face, small light-blue eyes, clean-shaven|khaki Soviet marshal's tunic with plain shoulder boards; wide wheat steppe
+5|ww2|瓦圖京|Russian|short stocky man of about 41, round boyish face, light eyes, short fair hair, clean-shaven|khaki Soviet general's tunic and a grey lambskin winter hat; snowy river crossing
+5|ww2|葉廖緬科|Ukrainian|heavy man of about 50, broad face, dark-blond hair combed back, small eyes, clean-shaven|Soviet general's greatcoat, leaning on a walking stick; bunker on a steep river bank
+5|ww2|鐵木辛哥|Ukrainian|tall man of about 46, completely shaved head, long strong face, narrow light eyes, clean-shaven|khaki Soviet marshal's tunic with leather belts; dusty summer headquarters in a village
+5|ww2|沙波什尼科夫|Russian|dignified man of about 58, long pale ill-looking face, centre-parted greying hair, tired intelligent eyes, clean-shaven|khaki Soviet marshal's tunic of old-fashioned cut; quiet library full of maps
+5|ww2|巴夫洛夫|Russian|man of about 43, shaved head, broad round face, heavy jaw, clean-shaven, anxious eyes|khaki Soviet tank general's tunic; border forest at dawn
+5|ww2|馬利諾夫斯基|Ukrainian|massive man of about 45, wide heavy face, thick dark hair, dark eyes, clean-shaven|khaki Soviet general's tunic; Danube bridge and hills
+5|ww2|托爾布欣|Russian|very stout man of about 49, large soft face, kind tired eyes, thin fair hair, clean-shaven|khaki Soviet general's tunic; Black Sea coast with vineyards
+5|ww2|戈沃羅夫|Russian|stiff serious man of about 46, square gloomy face, dark hair neatly parted, small dark moustache|khaki Soviet general's tunic; snowy embankment of a northern canal city
+5|ww2|切爾尼亞霍夫斯基|Ukrainian|young-looking man of about 37, handsome open face, thick dark curly hair, brown eyes, clean-shaven|khaki Soviet general's tunic; edge of a pine forest in summer
+5|ww2|諾維科夫|Russian|man of about 43, long lean face, light-brown hair combed back, grey eyes, clean-shaven|khaki Soviet air force marshal's tunic with plain shoulder boards; airfield with fighter aircraft without markings
+5|ww2|奧克佳布里斯基|Russian|man of about 43, square stern face, dark short hair, clean-shaven, weathered skin|dark navy Soviet admiral's tunic and cap; rocky naval bay with white stone fort
+5|ww2|利奧波德三世|Belgian|slim man of about 38, handsome fair face, wavy blond hair, blue eyes, clean-shaven, worried look|plain khaki Belgian officer's uniform; palace room with half-closed shutters
+5|ww2|溫克爾曼|Dutch|stout man of about 63, round firm face, grey hair, short grey moustache, light eyes|grey-green Dutch general's uniform with a high collar; flooded polder land with windmills
+5|ww2|彼得二世|Serbian|youth of about 18, slim oval face, dark brown hair neatly parted, brown eyes, clean-shaven|plain blue-grey air force cadet officer's uniform; palace terrace above a river city
+5|ww2|帕帕戈斯|Greek|thin man of about 57, long narrow face, big aquiline nose, dark eyes, grey hair, small dark moustache, olive skin|khaki Greek general's uniform; snowy Epirus mountains
+5|ww2|霍爾蒂_ww2|Hungarian|sturdy man of about 73, weathered square face, large nose, dark eyes, grey hair, clean-shaven|dark navy admiral's double-breasted uniform; castle hill above the Danube
+5|ww2|安東內斯庫|Romanian|lean man of about 58, severe thin face, reddish-grey receding hair, pale grey-green eyes, clean-shaven|khaki Romanian marshal's uniform; oil field derricks in haze
+5|ww2|鮑里斯三世|Bulgarian|slight man of about 46, long melancholy face, large nose, balding dark hair, short dark moustache, light eyes|plain khaki Bulgarian officer's uniform; mountain railway station
+5|ww2|米霍夫|Bulgarian|man of about 53, broad serious face, dark greying hair, small moustache, dark eyes|khaki Bulgarian general's uniform; Sofia office with a view of mountains
+5|ww2|波克|German|tall gaunt man of about 60, bony severe face, hollow cheeks, pale eyes, thin grey hair, clean-shaven|field-grey German marshal's tunic with a high collar; endless muddy road
+5|ww2|李布|German|bald man of about 64, long stern face, small grey moustache, cool light eyes|field-grey German marshal's tunic; northern lakes and pine woods
+5|ww2|克萊斯特|German|man of about 59, long lined aristocratic face, grey hair, pale eyes, clean-shaven|field-grey German cavalry-style general's tunic; steppe with distant mountains
+5|ww2|霍特|German|short lean man of about 55, narrow wrinkled face, sharp nose, grey short hair, bright small eyes, clean-shaven|field-grey German general's tunic; snowstorm on open steppe
+5|ww2|莫德爾|German|short sturdy man of about 52, round hard face, monocle in the right eye, close-cropped dark hair, clean-shaven|German general's leather coat over a field-grey tunic; log bunker in winter
+5|ww2|凱塞林|German|man of about 57, broad cheerful face with a wide toothy smile, receding grey hair, brown eyes, clean-shaven|plain blue-grey German air force marshal's uniform; Italian mountain ridge
+5|ww2|雷德爾|German|man of about 65, square reserved face, neatly parted grey hair, grey eyes, clean-shaven|dark navy-blue admiral's double-breasted uniform with gold sleeve rings; Baltic naval pier
+5|ww2|鄧尼茨|German|thin man of about 51, narrow face, large ears, tight lips, pale blue eyes, short receding grey-brown hair, clean-shaven|dark navy-blue admiral's double-breasted uniform; concrete submarine pen
+5|ww2|哈爾德|German|scholarly man of about 57, square face, pince-nez spectacles, brush-cut grey hair, small grey moustache|field-grey German general's tunic; staff office covered with blank tables
+5|ww2|格拉齊亞尼|Italian|tall man of about 58, lion-like strong face, thick wavy grey hair swept back, dark eyes, tanned olive skin, clean-shaven|sand-coloured Italian colonial uniform; Libyan fort
+5|ww2|梅塞|Italian|solid man of about 57, round tanned face, dark greying hair, dark eyes, clean-shaven|grey-green Italian general's tunic; dry Tunisian hills
+5|ww2|加里博爾迪|Italian|very tall old man of about 62, long face, big thick white moustache, white hair, tanned skin|grey-green Italian general's greatcoat with an alpine hat without badge; frozen river plain

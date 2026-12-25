@@ -1,0 +1,31 @@
+# 批次|遊戲|名字（檔名）|國籍與族裔（決定臉部特徵）|外型（年齡、臉、髮、鬍）|服裝；背景
+# ── 二戰太平洋（中途島劇本）。尼米茲、麥克阿瑟、羅斯福、山本五十六、東條英機、山下奉文、牛島滿 已有公有領域照片，不用生圖 ──
+# ── 第 4 批：開局就登場、事件會說話的人物 ──
+4|ww2|史普魯恩斯|American|lean quiet man of about 56, narrow weathered face, deep-set pale eyes, thin lips, short grey hair combed flat, clean-shaven|khaki US Navy admiral's working uniform with open collar; bridge of a warship, open ocean
+4|ww2|海爾賽|American|rugged man of about 60, broad square jaw, bushy grey eyebrows, deeply lined tanned face, short grey hair, clean-shaven, defiant grin|khaki US Navy admiral's shirt and garrison cap; aircraft carrier island in bright tropical sun
+4|ww2|弗萊徹|American|man of about 57, round weathered face, calm grey eyes, thinning grey hair, clean-shaven|khaki US Navy admiral's uniform with a black tie; chart table on a carrier bridge
+4|ww2|密契爾|American|small wiry man of about 56, very wrinkled leathery face, bald head, pale blue eyes, clean-shaven|khaki US Navy uniform with a long-billed cloth cap; carrier flight deck at dusk
+4|ww2|羅徹福特|American|tall slim man of about 42, long pale tired face, dark brown hair slightly untidy, clean-shaven, thoughtful eyes|khaki navy shirt under a worn dark smoking jacket; windowless basement office stacked with paper and punch cards
+4|ww2|金恩|American|tall stern man of about 64, long bony face, bald crown with grey sides, sharp nose, cold eyes, clean-shaven|dark navy-blue US Navy admiral's double-breasted uniform with gold sleeve stripes; Washington office with a wall map
+4|ww2|范德格里夫特|American|man of about 55, round fair face, soft jaw, light blue eyes, thinning grey-blond hair, clean-shaven, gentle but firm look|khaki US Marine field uniform with sleeves rolled; palm grove and tents beside a dirt airstrip
+4|ww2|柯廷|Australian|man of about 57, long thin tired face, noticeable cast in one eye, round metal spectacles, thinning grey hair combed back, clean-shaven|dark 1940s three-piece suit and tie; plain parliamentary office
+4|ww2|南雲忠一|Japanese|man of about 55, stout build, round heavy face, tired eyes, shaved grey head, short grey moustache|dark navy-blue Imperial Japanese Navy admiral's uniform with a standing collar, no hat; dim carrier bridge with sea beyond
+4|ww2|山口多聞|Japanese|sturdy man of about 50, broad full face, thick eyebrows, resolute eyes, close-cropped black hair, clean-shaven|dark navy-blue Imperial Japanese Navy uniform with a standing collar; carrier deck under broken clouds
+4|ww2|小澤治三郎|Japanese|very tall man of about 56, long stern face with strong jaw, heavy brows, close-cropped grey hair, clean-shaven|dark navy-blue Imperial Japanese Navy admiral's uniform with a standing collar; ship's bridge at sunset
+4|ww2|井上成美|Japanese|slim man of about 53, narrow refined face, sharp intelligent eyes, high forehead, short greying hair, clean-shaven|white Imperial Japanese Navy summer uniform with a standing collar; study with bookshelves
+4|ww2|今村均|Japanese|man of about 56, round kind face, calm eyes, shaved head, small greying moustache|khaki Imperial Japanese Army general's tunic with an open white collar; tropical garden plot beside barracks
+4|ww2|栗林忠道|Japanese|man of about 53, handsome oval face, composed intelligent eyes, short black hair, neat trimmed moustache|khaki Imperial Japanese Army general's tunic, no hat; volcanic rock cave entrance and black sand
+# ── 第 5 批：其餘人物 ──
+5|ww2|特納|American|man of about 58, strong square face, bushy dark eyebrows, steel-rimmed spectacles, grey hair, clean-shaven, scowling|khaki US Navy admiral's shirt; landing ship rail with landing craft beyond
+5|ww2|金凱德|American|man of about 55, broad face, thick dark eyebrows, wavy grey hair, clean-shaven|khaki US Navy admiral's uniform; cold misty harbour with snowy hills
+5|ww2|杜立德|American|short energetic man of about 45, tanned face, bright eyes, receding brown hair, cheerful confident look, clean-shaven|brown leather flying jacket over a khaki shirt; twin-engined bomber on a windy carrier deck
+5|ww2|李梅|American|heavy-set man of about 38, square fleshy face, thick dark hair, dark eyes, clean-shaven, unsmiling|khaki US Army Air Forces uniform; island airfield with large silver bombers in the distance
+5|ww2|克魯格|American (German-born)|lean elderly man of about 63, long wrinkled face, prominent ears, short grey hair, clean-shaven|khaki US Army field uniform and plain helmet; jungle track with palm trees
+5|ww2|布拉梅|Australian|stout man of about 58, round ruddy face, short white moustache, grey hair, confident eyes|khaki Australian general's uniform with a peaked cap; tropical headquarters hut
+5|ww2|莫斯黑德|Australian|small neat man of about 54, dark piercing eyes, olive skin, black hair greying at the temples, small dark moustache|khaki Australian army shirt and slouch hat; muddy jungle road
+5|ww2|杜魯門|American|man of about 60, oval face, round thick-lensed spectacles, neat side-parted grey hair, clean-shaven, brisk look|double-breasted grey 1940s suit and bow tie; office with tall windows
+5|ww2|近藤信竹|Japanese|man of about 56, long dignified face, calm eyes, short greying hair, clean-shaven|dark navy-blue Imperial Japanese Navy admiral's uniform with a standing collar; battleship deck at night
+5|ww2|古賀峯一|Japanese|man of about 57, square serious face, short grey hair, thin lips, clean-shaven|dark navy-blue Imperial Japanese Navy admiral's uniform with a standing collar; ship's cabin with sea charts
+5|ww2|栗田健男|Japanese|man of about 53, lean weathered face, tired narrow eyes, close-cropped greying hair, clean-shaven|dark navy-blue Imperial Japanese Navy uniform with a standing collar; battleship bridge in heavy cloud
+5|ww2|小磯國昭|Japanese|man of about 64, broad heavy face, narrow eyes, bald head, clean-shaven|dark formal civilian morning coat; cabinet room with tall curtains
+5|ww2|鈴木貫太郎|Japanese|elderly man of about 77, long gentle face, white bushy eyebrows, white moustache, balding white hair, weary wise eyes|dark formal civilian suit; quiet study with paper sliding doors

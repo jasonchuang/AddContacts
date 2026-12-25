@@ -1,0 +1,21 @@
+# 場景檔名|用在哪些事件|畫面
+# 二戰歐洲（europe/ww2）。檔名就是 events.js 的 scene；畫面不出現旗幟、標誌與文字
+dunkirk|敦克爾克大撤退、停止前進的命令|wide flat beach at low tide in 1940, long wooden pier stretching into a calm grey sea, dozens of small civilian boats and distant destroyers, abandoned lorries lined up in the shallows, black smoke column over the port
+tank|穿過阿登森林、紅色方案、堡壘行動|dust clouds over a rolling wheat field crossed by many fresh tank tracks, distant silhouettes of 1940s tanks on the horizon, late afternoon sun
+air|不列顛空戰、晝夜轟炸|summer sky over green English fields and white cliffs filled with curling white vapour trails, tiny propeller aircraft very far away, no markings
+radio|倫敦的廣播|empty 1940s radio studio with a large metal microphone under a single lamp, red signal light, heavy curtains, script pages left blank
+mobilize|海灘歸來的軍隊、沒有軍隊的島|English country railway station in June 1940 seen from the platform, steam train arriving, empty tea cups and folded blankets on trestle tables, soft morning light
+palace|停戰車廂、三國同盟、租借法案、義大利停戰、雅爾達|grand 1940s conference hall with a long polished table, empty chairs, green lamps and blank papers, tall windows with rain outside
+staff|第四十五號指令、裝甲部隊放在哪裡、七月二十日|1940s military map room in a wooden hut, massive oak table with blank relief maps, field telephones, strong lamp light and deep shadows
+balkan|希臘說不、貝爾格勒政變、游擊隊|steep snowy Balkan mountains with a stone village and an arched stone bridge over a green river gorge, thin smoke from chimneys
+eastfront|巴巴羅薩、紅軍越過邊界、藍色方案、巴格拉基昂|endless summer steppe with sunflower fields and a dirt road vanishing at the horizon, burning farmhouse far away, huge sky
+winter|列寧格勒、莫斯科城下、芬蘭|blizzard on a frozen lake road at night, a line of trucks with dim headlights, cracked ice, distant dark domes and spires of a northern city
+stalingrad|不准後退一步、天王星行動、第六集團軍、包路斯|ruined industrial city on the bank of a wide frozen river in winter, collapsed factory halls and chimneys, a dry fountain in a snowy square, grey smoke
+desert|沙漠之狐、阿拉曼|North African desert at sunset, coastal gravel road, abandoned tanks half buried in sand, long shadows, dust haze
+uboat|黑色的五月|stormy North Atlantic at dusk with a long convoy of merchant ships in rows, an escort corvette climbing a wave, low clouds
+usa|珍珠港之後|vast 1940s American factory assembly hall with rows of unfinished aircraft and trucks, sparks and strong light beams, no markings
+landing|火炬行動、北非登陸、最長的一日|wide sandy beach at grey dawn with countless ships on the horizon, empty landing craft with lowered ramps, steel beach obstacles, barrage balloons
+paris|巴黎解放|Paris boulevard in August sunshine seen from a balcony, chestnut trees, flowers and confetti on the pavement, distant triumphal arch, church bells mood, no flags
+ruins|華沙起義、鐵絲網後面、地下室的槍聲|silent ruined European city street in early spring 1945, empty window frames, piles of bricks, a single small tree with new leaves, muted colours, solemn mood
+bridge|遙遠的橋|long steel arch road bridge over a wide Dutch river in autumn mist, far away many small parachutes in a pale sky
+ardennes|阿登的大霧|dense snowy fir forest in thick fog, narrow road with deep tank tracks, a small stone village and church tower barely visible

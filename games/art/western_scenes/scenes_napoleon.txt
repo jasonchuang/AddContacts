@@ -1,0 +1,20 @@
+# 場景檔名|用在哪些事件|畫面
+harbor|布洛涅營地、那不勒斯登陸、柏林敕令、哥本哈根、里斯本船隊、瑞典參戰|a European harbour around 1806 at grey dawn, tall wooden sailing ships at anchor, rows of flat-bottomed boats on the beach, crates and barrels on the stone quay, rope and lanterns, distant chalk cliffs
+ulm|烏爾姆|a walled south German town on the Danube in October rain, stone bridge, flooded meadows, abandoned muskets and drums stacked by the city gate, low clouds
+trafalgar|特拉法加|two lines of wooden three-masted warships closing on each other over long Atlantic swells, white gun smoke, torn sails, late afternoon light under a building storm
+austerlitz|奧斯特里茨|a low bare plateau in Moravia on a December morning, thick fog filling the valleys and a bright pale sun breaking through, frozen ponds, rows of bronze cannon on the slope
+palace|和約、宣戰、調停、退位等宮廷場面|an ornate European state room around 1810, long table with green cloth, quill pens and sealed papers without readable text, empty gilded chairs, tall windows, a single chandelier
+italy|約瑟夫入主那不勒斯、托倫蒂諾|southern Italian hill road above a wide blue bay around 1806, umbrella pines and cypress, small walled town, a smoking volcano in the hazy distance
+jena|耶拿與奧爾施泰特|a steep misty German hillside at sunrise in October 1806, bronze cannon pulled up a narrow ravine with torches, stubble fields and a village church tower
+winter|艾勞、陶羅根、1814 年戰役|a frozen northern plain in heavy snowfall around 1807, half-buried cannon and broken wagons, a dark church on a low hill, leafless birch trees
+niemen|提爾西特、渡過涅曼河、後撤或決戰|a broad calm river in an early summer evening around 1807, three wooden pontoon bridges and a decorated wooden raft with a small pavilion moored in midstream, sandy banks and birch woods
+guerrilla|五月二日、拜倫、薩拉曼卡、維多利亞|a rocky Spanish mountain pass around 1808, dry yellow hills and olive trees, an overturned supply wagon on the road, a stone village with a church tower, harsh sunlight
+staff|參謀部、庫圖佐夫復出、百日的軍隊|an army headquarters inside a farmhouse around 1812, large unlabelled map with coloured pins on a wooden table, candles, spyglass, saddlebags, open window at dusk
+borodino|博羅金諾|wide rolling Russian fields in September 1812 with earth redoubts and wicker baskets, dozens of bronze cannon, huge banks of white smoke, a small white church
+moscow|莫斯科大火|Moscow in September 1812 burning at night seen from a wall, onion domes and wooden houses against a red sky, sparks in the wind, empty street with scattered furniture
+berezina|別列津納河|two rough wooden trestle bridges over a black icy river in November 1812, snowy marsh banks, abandoned carriages and cannon, grey smoke, bare trees
+leipzig|萊比錫|a large German city with church towers in October 1813 seen across trampled fields, burning windmills and villages in a wide ring, rain clouds, a broken stone bridge over a small river
+golfe|飛鷹歸來|a quiet southern French beach at sunset in March 1815, small sailing brig offshore, campfire and olive grove, a mountain road climbing towards distant snowy Alps
+congress|維也納宣言|a grand Viennese ballroom in 1815 after the dance, hundreds of candles burning low, dropped fans and gloves, chairs pushed aside, a sealed letter on a table
+quatrebras|利尼與四臂村|a Belgian country crossroads in June 1815, tall trampled rye fields, whitewashed farm buildings with slate roofs, smoke rising beyond a stream, heavy storm clouds
+waterloo|滑鐵盧|a long low ridge in Belgium at evening in June 1815, muddy churned fields, a walled farm with an orchard burning, a lone elm tree at a crossroads, low sun under dark rain clouds

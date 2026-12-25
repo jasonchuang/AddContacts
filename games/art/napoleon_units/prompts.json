@@ -1,0 +1,140 @@
+{
+ "aspect_ratio": "1:1",
+ "images": [
+  {
+   "status": "todo",
+   "unit": "inf",
+   "name_zh": "戰列步兵",
+   "pose": "idle",
+   "file": "inf_idle.png",
+   "reference": "europe/core/sprites/inf_idle.png",
+   "prompt": "A European line infantryman of about 1805-1815 with clearly European facial features: grey-white tailcoat with short standing collar, white crossbelts, off-white breeches, black gaiters, black felt shako with a brass plate without any emblem, brown leather knapsack, long flintlock musket with a fixed bayonet. Pose: marching upright with the musket on his shoulder. Everything is in neutral greys, off-white, black, leather brown and brass; the ONLY red in the picture is the short plume on the shako together with a broad sash around the waist, painted in one flat pure bright red (#FF0000). Hand-drawn cel-shaded game illustration with crisp dark ink contour lines and warm cel shading, matching the attached reference only in line work and colouring. Side view facing RIGHT, whole subject visible, centred, lowest point close to the bottom edge, small empty margin on every side. Plain pure white background, no ground, no shadow, no scenery, no other people, no text, no letters, no flags, no national emblem, no signature, no watermark. Square 1024x1024. Original design, not copied from any existing game, comic or film. Realistic adult proportions, dignified, not a caricature."
+  },
+  {
+   "status": "todo",
+   "unit": "inf",
+   "name_zh": "戰列步兵",
+   "pose": "attack",
+   "file": "inf_attack.png",
+   "reference": "games/art/napoleon_units/inbox/inf_idle.png",
+   "prompt": "Same subject, same clothing and equipment, same size and same position as in the attached idle picture. A European line infantryman of about 1805-1815 with clearly European facial features: grey-white tailcoat with short standing collar, white crossbelts, off-white breeches, black gaiters, black felt shako with a brass plate without any emblem, brown leather knapsack, long flintlock musket with a fixed bayonet. Pose: standing and firing the levelled musket to the right, a small puff of smoke at the muzzle. Everything is in neutral greys, off-white, black, leather brown and brass; the ONLY red in the picture is the short plume on the shako together with a broad sash around the waist, painted in one flat pure bright red (#FF0000). Hand-drawn cel-shaded game illustration with crisp dark ink contour lines and warm cel shading, matching the attached reference only in line work and colouring. Side view facing RIGHT, whole subject visible, centred, lowest point close to the bottom edge, small empty margin on every side. Plain pure white background, no ground, no shadow, no scenery, no other people, no text, no letters, no flags, no national emblem, no signature, no watermark. Square 1024x1024. Original design, not copied from any existing game, comic or film. Realistic adult proportions, dignified, not a caricature."
+  },
+  {
+   "status": "todo",
+   "unit": "inf",
+   "name_zh": "戰列步兵",
+   "pose": "fall",
+   "file": "inf_fall.png",
+   "reference": "games/art/napoleon_units/inbox/inf_idle.png",
+   "prompt": "Same subject, same clothing and equipment, same size and same position as in the attached idle picture. A European line infantryman of about 1805-1815 with clearly European facial features: grey-white tailcoat with short standing collar, white crossbelts, off-white breeches, black gaiters, black felt shako with a brass plate without any emblem, brown leather knapsack, long flintlock musket with a fixed bayonet. Pose: lying on the ground on his side, eyes closed, the musket beside him, no blood. Everything is in neutral greys, off-white, black, leather brown and brass; the ONLY red in the picture is the short plume on the shako together with a broad sash around the waist, painted in one flat pure bright red (#FF0000). Hand-drawn cel-shaded game illustration with crisp dark ink contour lines and warm cel shading, matching the attached reference only in line work and colouring. Side view facing RIGHT, whole subject visible, centred, lowest point close to the bottom edge, small empty margin on every side. Plain pure white background, no ground, no shadow, no scenery, no other people, no text, no letters, no flags, no national emblem, no signature, no watermark. Square 1024x1024. Original design, not copied from any existing game, comic or film. Realistic adult proportions, dignified, not a caricature."
+  },
+  {
+   "status": "todo",
+   "unit": "cav",
+   "name_zh": "騎兵",
+   "pose": "idle",
+   "file": "cav_idle.png",
+   "reference": "europe/core/sprites/inf_idle.png",
+   "prompt": "A European cavalryman of about 1805-1815 with clearly European facial features, mounted on a brown horse: grey tailcoat, white crossbelt, off-white breeches, tall black riding boots, brass helmet with a black horsehair crest, straight sabre. Pose: the horse walking to the right, the rider upright with the sabre resting on his shoulder. Everything is in neutral greys, off-white, black, leather brown and brass; the ONLY red in the picture is the saddle cloth under the rider, painted in one flat pure bright red (#FF0000). Hand-drawn cel-shaded game illustration with crisp dark ink contour lines and warm cel shading, matching the attached reference only in line work and colouring. Side view facing RIGHT, whole subject visible, centred, lowest point close to the bottom edge, small empty margin on every side. Plain pure white background, no ground, no shadow, no scenery, no other people, no text, no letters, no flags, no national emblem, no signature, no watermark. Square 1024x1024. Original design, not copied from any existing game, comic or film. Realistic adult proportions, dignified, not a caricature."
+  },
+  {
+   "status": "todo",
+   "unit": "cav",
+   "name_zh": "騎兵",
+   "pose": "attack",
+   "file": "cav_attack.png",
+   "reference": "games/art/napoleon_units/inbox/cav_idle.png",
+   "prompt": "Same subject, same clothing and equipment, same size and same position as in the attached idle picture. A European cavalryman of about 1805-1815 with clearly European facial features, mounted on a brown horse: grey tailcoat, white crossbelt, off-white breeches, tall black riding boots, brass helmet with a black horsehair crest, straight sabre. Pose: the horse at full gallop to the right, the rider leaning forward with the sabre pointed ahead. Everything is in neutral greys, off-white, black, leather brown and brass; the ONLY red in the picture is the saddle cloth under the rider, painted in one flat pure bright red (#FF0000). Hand-drawn cel-shaded game illustration with crisp dark ink contour lines and warm cel shading, matching the attached reference only in line work and colouring. Side view facing RIGHT, whole subject visible, centred, lowest point close to the bottom edge, small empty margin on every side. Plain pure white background, no ground, no shadow, no scenery, no other people, no text, no letters, no flags, no national emblem, no signature, no watermark. Square 1024x1024. Original design, not copied from any existing game, comic or film. Realistic adult proportions, dignified, not a caricature."
+  },
+  {
+   "status": "todo",
+   "unit": "cav",
+   "name_zh": "騎兵",
+   "pose": "fall",
+   "file": "cav_fall.png",
+   "reference": "games/art/napoleon_units/inbox/cav_idle.png",
+   "prompt": "Same subject, same clothing and equipment, same size and same position as in the attached idle picture. A European cavalryman of about 1805-1815 with clearly European facial features, mounted on a brown horse: grey tailcoat, white crossbelt, off-white breeches, tall black riding boots, brass helmet with a black horsehair crest, straight sabre. Pose: the rider falling from the rearing horse, sabre slipping from his hand, no blood. Everything is in neutral greys, off-white, black, leather brown and brass; the ONLY red in the picture is the saddle cloth under the rider, painted in one flat pure bright red (#FF0000). Hand-drawn cel-shaded game illustration with crisp dark ink contour lines and warm cel shading, matching the attached reference only in line work and colouring. Side view facing RIGHT, whole subject visible, centred, lowest point close to the bottom edge, small empty margin on every side. Plain pure white background, no ground, no shadow, no scenery, no other people, no text, no letters, no flags, no national emblem, no signature, no watermark. Square 1024x1024. Original design, not copied from any existing game, comic or film. Realistic adult proportions, dignified, not a caricature."
+  },
+  {
+   "status": "todo",
+   "unit": "art",
+   "name_zh": "砲兵",
+   "pose": "idle",
+   "file": "art_idle.png",
+   "reference": "europe/core/sprites/inf_idle.png",
+   "prompt": "A Napoleonic field gun of about 1805-1815: smooth bronze muzzle-loading barrel on a wooden carriage with two large spoked wheels and a single trail, no gun shield, no modern parts, served by one European gunner with clearly European facial features in a dark grey tailcoat, white crossbelt and black shako. Pose: the gunner standing behind the gun holding a long wooden rammer. Everything is in neutral greys, off-white, black, leather brown and brass; the ONLY red in the picture is the plume on the gunner's shako together with a broad sash around his waist, painted in one flat pure bright red (#FF0000). Hand-drawn cel-shaded game illustration with crisp dark ink contour lines and warm cel shading, matching the attached reference only in line work and colouring. Side view facing RIGHT, whole subject visible, centred, lowest point close to the bottom edge, small empty margin on every side. Plain pure white background, no ground, no shadow, no scenery, no other people, no text, no letters, no flags, no national emblem, no signature, no watermark. Square 1024x1024. Original design, not copied from any existing game, comic or film. Realistic adult proportions, dignified, not a caricature."
+  },
+  {
+   "status": "todo",
+   "unit": "art",
+   "name_zh": "砲兵",
+   "pose": "attack",
+   "file": "art_attack.png",
+   "reference": "games/art/napoleon_units/inbox/art_idle.png",
+   "prompt": "Same subject, same clothing and equipment, same size and same position as in the attached idle picture. A Napoleonic field gun of about 1805-1815: smooth bronze muzzle-loading barrel on a wooden carriage with two large spoked wheels and a single trail, no gun shield, no modern parts, served by one European gunner with clearly European facial features in a dark grey tailcoat, white crossbelt and black shako. Pose: the gun firing to the right with a flash and white smoke at the muzzle, the gunner leaning back with a linstock in his hand. Everything is in neutral greys, off-white, black, leather brown and brass; the ONLY red in the picture is the plume on the gunner's shako together with a broad sash around his waist, painted in one flat pure bright red (#FF0000). Hand-drawn cel-shaded game illustration with crisp dark ink contour lines and warm cel shading, matching the attached reference only in line work and colouring. Side view facing RIGHT, whole subject visible, centred, lowest point close to the bottom edge, small empty margin on every side. Plain pure white background, no ground, no shadow, no scenery, no other people, no text, no letters, no flags, no national emblem, no signature, no watermark. Square 1024x1024. Original design, not copied from any existing game, comic or film. Realistic adult proportions, dignified, not a caricature."
+  },
+  {
+   "status": "todo",
+   "unit": "art",
+   "name_zh": "砲兵",
+   "pose": "fall",
+   "file": "art_fall.png",
+   "reference": "games/art/napoleon_units/inbox/art_idle.png",
+   "prompt": "Same subject, same clothing and equipment, same size and same position as in the attached idle picture. A Napoleonic field gun of about 1805-1815: smooth bronze muzzle-loading barrel on a wooden carriage with two large spoked wheels and a single trail, no gun shield, no modern parts, served by one European gunner with clearly European facial features in a dark grey tailcoat, white crossbelt and black shako. Pose: the gun tilted with one broken wheel, the gunner sitting on the ground beside it with his head bowed, no blood. Everything is in neutral greys, off-white, black, leather brown and brass; the ONLY red in the picture is the plume on the gunner's shako together with a broad sash around his waist, painted in one flat pure bright red (#FF0000). Hand-drawn cel-shaded game illustration with crisp dark ink contour lines and warm cel shading, matching the attached reference only in line work and colouring. Side view facing RIGHT, whole subject visible, centred, lowest point close to the bottom edge, small empty margin on every side. Plain pure white background, no ground, no shadow, no scenery, no other people, no text, no letters, no flags, no national emblem, no signature, no watermark. Square 1024x1024. Original design, not copied from any existing game, comic or film. Realistic adult proportions, dignified, not a caricature."
+  },
+  {
+   "status": "todo",
+   "unit": "guard",
+   "name_zh": "近衛軍",
+   "pose": "idle",
+   "file": "guard_idle.png",
+   "reference": "europe/core/sprites/inf_idle.png",
+   "prompt": "A veteran European guard grenadier of about 1805-1815 with clearly European facial features and a full moustache: dark charcoal long-tailed coat, white waistcoat and crossbelts, white breeches, long black gaiters, very tall black bearskin cap, long flintlock musket with a fixed bayonet. Pose: marching upright with the musket on his shoulder. Everything is in neutral greys, off-white, black, leather brown and brass; the ONLY red in the picture is the tall plume on the side of the bearskin cap together with the fringed epaulettes, painted in one flat pure bright red (#FF0000). Hand-drawn cel-shaded game illustration with crisp dark ink contour lines and warm cel shading, matching the attached reference only in line work and colouring. Side view facing RIGHT, whole subject visible, centred, lowest point close to the bottom edge, small empty margin on every side. Plain pure white background, no ground, no shadow, no scenery, no other people, no text, no letters, no flags, no national emblem, no signature, no watermark. Square 1024x1024. Original design, not copied from any existing game, comic or film. Realistic adult proportions, dignified, not a caricature."
+  },
+  {
+   "status": "todo",
+   "unit": "guard",
+   "name_zh": "近衛軍",
+   "pose": "attack",
+   "file": "guard_attack.png",
+   "reference": "games/art/napoleon_units/inbox/guard_idle.png",
+   "prompt": "Same subject, same clothing and equipment, same size and same position as in the attached idle picture. A veteran European guard grenadier of about 1805-1815 with clearly European facial features and a full moustache: dark charcoal long-tailed coat, white waistcoat and crossbelts, white breeches, long black gaiters, very tall black bearskin cap, long flintlock musket with a fixed bayonet. Pose: charging to the right with the bayonet levelled. Everything is in neutral greys, off-white, black, leather brown and brass; the ONLY red in the picture is the tall plume on the side of the bearskin cap together with the fringed epaulettes, painted in one flat pure bright red (#FF0000). Hand-drawn cel-shaded game illustration with crisp dark ink contour lines and warm cel shading, matching the attached reference only in line work and colouring. Side view facing RIGHT, whole subject visible, centred, lowest point close to the bottom edge, small empty margin on every side. Plain pure white background, no ground, no shadow, no scenery, no other people, no text, no letters, no flags, no national emblem, no signature, no watermark. Square 1024x1024. Original design, not copied from any existing game, comic or film. Realistic adult proportions, dignified, not a caricature."
+  },
+  {
+   "status": "todo",
+   "unit": "guard",
+   "name_zh": "近衛軍",
+   "pose": "fall",
+   "file": "guard_fall.png",
+   "reference": "games/art/napoleon_units/inbox/guard_idle.png",
+   "prompt": "Same subject, same clothing and equipment, same size and same position as in the attached idle picture. A veteran European guard grenadier of about 1805-1815 with clearly European facial features and a full moustache: dark charcoal long-tailed coat, white waistcoat and crossbelts, white breeches, long black gaiters, very tall black bearskin cap, long flintlock musket with a fixed bayonet. Pose: kneeling on the ground, leaning on the musket, the cap fallen beside him, no blood. Everything is in neutral greys, off-white, black, leather brown and brass; the ONLY red in the picture is the tall plume on the side of the bearskin cap together with the fringed epaulettes, painted in one flat pure bright red (#FF0000). Hand-drawn cel-shaded game illustration with crisp dark ink contour lines and warm cel shading, matching the attached reference only in line work and colouring. Side view facing RIGHT, whole subject visible, centred, lowest point close to the bottom edge, small empty margin on every side. Plain pure white background, no ground, no shadow, no scenery, no other people, no text, no letters, no flags, no national emblem, no signature, no watermark. Square 1024x1024. Original design, not copied from any existing game, comic or film. Realistic adult proportions, dignified, not a caricature."
+  },
+  {
+   "status": "todo",
+   "unit": "navy",
+   "name_zh": "風帆戰艦",
+   "pose": "idle",
+   "file": "navy_idle.png",
+   "reference": "europe/core/sprites/inf_idle.png",
+   "prompt": "A wooden three-masted ship of the line of about 1805 with two rows of open gun ports, black and ochre hull bands, off-white square sails, bowsprit, no steam engine, no funnel, no crew visible in detail. Pose: under full sail heading to the right. Everything is in neutral greys, off-white, black, leather brown and brass; the ONLY red in the picture is the long narrow pennant at the main mast together with a horizontal band along the hull, painted in one flat pure bright red (#FF0000). Hand-drawn cel-shaded game illustration with crisp dark ink contour lines and warm cel shading, matching the attached reference only in line work and colouring. Side view facing RIGHT, whole subject visible, centred, lowest point close to the bottom edge, small empty margin on every side. Plain pure white background, no ground, no shadow, no scenery, no other people, no text, no letters, no flags, no national emblem, no signature, no watermark. Square 1024x1024. Original design, not copied from any existing game, comic or film. Realistic adult proportions, dignified, not a caricature."
+  },
+  {
+   "status": "todo",
+   "unit": "navy",
+   "name_zh": "風帆戰艦",
+   "pose": "attack",
+   "file": "navy_attack.png",
+   "reference": "games/art/napoleon_units/inbox/navy_idle.png",
+   "prompt": "Same subject, same clothing and equipment, same size and same position as in the attached idle picture. A wooden three-masted ship of the line of about 1805 with two rows of open gun ports, black and ochre hull bands, off-white square sails, bowsprit, no steam engine, no funnel, no crew visible in detail. Pose: firing a broadside with white smoke along the gun ports, still heading to the right. Everything is in neutral greys, off-white, black, leather brown and brass; the ONLY red in the picture is the long narrow pennant at the main mast together with a horizontal band along the hull, painted in one flat pure bright red (#FF0000). Hand-drawn cel-shaded game illustration with crisp dark ink contour lines and warm cel shading, matching the attached reference only in line work and colouring. Side view facing RIGHT, whole subject visible, centred, lowest point close to the bottom edge, small empty margin on every side. Plain pure white background, no ground, no shadow, no scenery, no other people, no text, no letters, no flags, no national emblem, no signature, no watermark. Square 1024x1024. Original design, not copied from any existing game, comic or film. Realistic adult proportions, dignified, not a caricature."
+  },
+  {
+   "status": "todo",
+   "unit": "navy",
+   "name_zh": "風帆戰艦",
+   "pose": "fall",
+   "file": "navy_fall.png",
+   "reference": "games/art/napoleon_units/inbox/navy_idle.png",
+   "prompt": "Same subject, same clothing and equipment, same size and same position as in the attached idle picture. A wooden three-masted ship of the line of about 1805 with two rows of open gun ports, black and ochre hull bands, off-white square sails, bowsprit, no steam engine, no funnel, no crew visible in detail. Pose: dismasted and listing, sails hanging torn, heading to the right, no fire, no people in the water. Everything is in neutral greys, off-white, black, leather brown and brass; the ONLY red in the picture is the long narrow pennant at the main mast together with a horizontal band along the hull, painted in one flat pure bright red (#FF0000). Hand-drawn cel-shaded game illustration with crisp dark ink contour lines and warm cel shading, matching the attached reference only in line work and colouring. Side view facing RIGHT, whole subject visible, centred, lowest point close to the bottom edge, small empty margin on every side. Plain pure white background, no ground, no shadow, no scenery, no other people, no text, no letters, no flags, no national emblem, no signature, no watermark. Square 1024x1024. Original design, not copied from any existing game, comic or film. Realistic adult proportions, dignified, not a caricature."
+  }
+ ]
+}

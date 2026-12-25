@@ -95,7 +95,7 @@ for (const [dir, list] of [['portraits', Object.values(portraits)], ['scenes', O
   fs.mkdirSync(to, { recursive: true });
   for (const f of list) fs.copyFileSync(f, path.join(to, path.basename(f)));
 }
-for (const f of fs.readdirSync(path.join(CORE, 'fonts')).concat(fs.existsSync(path.join(OWN, 'fonts')) ? fs.readdirSync(path.join(OWN, 'fonts')) : [])) if (f.endsWith('.txt')) fs.copyFileSync(fs.existsSync(path.join(OWN, 'fonts', f)) ? path.join(OWN, 'fonts', f) : path.join(CORE, 'fonts', f), path.join(site, 'fonts', f));
+for (const f of [CORE].flatMap((r) => (fs.existsSync(path.join(r, 'fonts')) ? fs.readdirSync(path.join(r, 'fonts')) : [])).concat(fs.existsSync(path.join(OWN, 'fonts')) ? fs.readdirSync(path.join(OWN, 'fonts')) : [])) if (f.endsWith('.txt')) fs.copyFileSync(fs.existsSync(path.join(OWN, 'fonts', f)) ? path.join(OWN, 'fonts', f) : path.join(CORE, 'fonts', f), path.join(site, 'fonts', f));
 fs.writeFileSync(path.join(site, 'index.html'), web);
 const lack = [...names].filter((n) => !portraits[n]);
 console.log(`${TH.name}：預覽版 ${size(web)}、單檔版 ${size(single)}；人物 ${names.size} 位，專屬頭像 ${names.size - lack.length} 位；場景 ${Object.keys(scenes).length} 張`);

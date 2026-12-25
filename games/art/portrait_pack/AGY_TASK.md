@@ -11,7 +11,7 @@
 - 第 2 批 14 張：各時代的通用圖（`通用_…`）。一張會給很多人共用，請畫成沒有特色的普通人
 - 第 3 批 108 張：其他君主與常見人物
 
-西洋人物在 `games/art/western_portraits/AGY_TASK.md`（100 張），**先做那一份**。
+西洋人物在 `games/art/western_portraits/AGY_TASK.md`（西洋人物全部在那裡），**先做那一份**。
 日本戰國還有另一份名單：`games/art/sengoku_portraits/AGY_TASK.md`（剩 29 張），排在這份的第 2 批之後做。
 
 ## 來源
