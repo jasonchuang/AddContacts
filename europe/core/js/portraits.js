@@ -1,5 +1,5 @@
 /* 頭像：只用真人照片或卡通插畫，不用程式畫人像（#52）。
- * portraits/<姓名>.jpg 與 <姓名>_head.jpg 是專屬圖；沒有的用通用插畫（_通用近代君主、_通用近代文官、_通用近代武將）。 */
+ * portraits/<姓名>.jpg 與 <姓名>_head.jpg 是專屬圖；沒有的用該款 theme.generic 指定的通用插畫（君主、文官、武將各一），theme.genericOf 可以逐人指定。 */
 (function (TK) {
   'use strict';
   const civil = (n) => TK.PEOPLE.civil.includes(n);
@@ -16,7 +16,7 @@
   function art(g, mode) {
     const F = TK.PORTRAIT_FILES || {}, pick = (k) => (mode === 'head' && F[k + '_head']) || F[k] || null;
     const tile = TK.THEME.nameTile && TK.THEME.nameTile(g.name);
-    const own = TK.THEME.genericOf && TK.THEME.genericOf(g.name); // 這款另外指定的通用圖（例：美國統一的原住民領袖）
+    const own = TK.THEME.genericOf && TK.THEME.genericOf(g.name); // 逐人指定的通用圖（例：美國統一的原住民領袖、二戰的日本將領）
     return pick(g.name) || (own && pick(own)) || (tile && nameTile(g)) || pick((TK.THEME.generic || '_通用近代') + genericKind(g)) || pick('_通用近代' + genericKind(g)); // 本款通用圖還沒到位時先用近代的
   }
   TK.Portrait = { art, genericKind, traits, classLabel };

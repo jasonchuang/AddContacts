@@ -23,6 +23,18 @@ for (const game of games) {
     }
     for (const n of Object.keys(TK.PEOPLE.STATS)) { assert(TK.BIOS[n] && TK.BIOS[n].bio.length > 15 && TK.PEOPLE.title[n], `${n} 缺小傳或頭銜`); assert(TK.SCENARIOS.some((sc) => sc.generals.some((g) => g.name === n)), `${n} 沒有在任何劇本登場`); }
   });
+  test('頭像：西洋人物不用東亞臉的通用圖，日本將領不用西洋臉', () => {
+    const files = {}, dirs = ['core', game].map((d) => path.join(__dirname, '..', d, 'portraits'));
+    for (const d of dirs) if (fs.existsSync(d)) for (const f of fs.readdirSync(d)) if (f.endsWith('.jpg')) files[f.slice(0, -4)] = f.slice(0, -4);
+    TK.PORTRAIT_FILES = files;
+    const p = path.join(__dirname, '../core/js/portraits.js'); delete require.cache[p]; require(p);
+    const japan = new Set(TK.SCENARIOS.flatMap((sc) => sc.generals.filter((g) => g.faction === 'japan').map((g) => g.name)).concat(['小磯國昭', '鈴木貫太郎']));
+    for (const sc of TK.SCENARIOS) for (const g of sc.generals) for (const mode of ['full', 'head']) {
+      const a = TK.Portrait.art(g, mode); assert(a, `${g.name} 沒有頭像`);
+      if (japan.has(g.name)) assert(!a.startsWith('通用_'), `${g.name} 用了西洋臉 ${a}`); else assert(!a.startsWith('_通用'), `${g.name} 還在用東亞臉 ${a}`);
+    }
+    for (const k of new Set(TK.SCENARIOS.flatMap((sc) => sc.generals.map((g) => TK.THEME.genericOf && TK.THEME.genericOf(g.name)).filter(Boolean)))) assert(files[k], `缺通用圖 ${k}`);
+  });
   test('事件：說話者、人物、勢力、城市都存在，效果都能執行', () => {
     const names = TK.PEOPLE.STATS, fids = new Set(TK.SCENARIOS.flatMap((s) => s.factions.map((f) => f.id))), city = new Set(Object.values(TK.MAPS).flatMap((m) => m.cities.map((c) => c.id)));
     for (const sc of TK.SCENARIOS) for (const ev of sc.events) {

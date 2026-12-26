@@ -1107,10 +1107,14 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   // 合成油廠遭轟炸：英美都在作戰時，德軍戰力從 fuelFrom 起逐月下降
   const fuel = (s) => (s.flags.usa && E().active(s.factions.britain) ? Math.max(W().fuelMin, 1 - Math.max(0, now(s) - at(W().fuelFrom)) * W().fuelPerMonth) : 1);
   const usArmy = (s) => Math.round(W().usMonthly * (now(s) >= at(W().usSurge) ? W().usSurgeMult : 1));
+  // 日本將領沒有專屬圖時，用系列原本的東亞臉通用圖
+  const JAPAN = '南雲忠一 山口多聞 小澤治三郎 井上成美 今村均 栗林忠道 近藤信竹 古賀峯一 栗田健男 小磯國昭 鈴木貫太郎'.split(' ');
   TK.THEME = {
     id: 'ww2', name: '二戰 燃燒大陸', brand: '二戰燃燒大陸', seal: ['二', '戰'], sub: '布拉格到柏林・鋼鐵與冰雪的七年', pick: '從 1938 年的秋天到 1945 年的廢墟，選一個時刻登場',
     advisorHello: '閣下，請在地圖上點選城市，再按右下的指令按鈕；將領卡片可以點開看詳細資料。',
     rulerHello: '局勢瞬息萬變。諸位，各就各位！',
+    generic: '通用_西洋近代',
+    genericOf: (n) => (JAPAN.includes(n) ? '_通用近代武將' : ''),
     // 二戰時期的城名（建立地圖時換掉，座標不變）
     cityNames: { 察里津: '史達林格勒', 聖彼得堡: '列寧格勒', 里爾: '敦克爾克', 君士坦丁堡: '伊斯坦堡' },
     units: {
@@ -3652,7 +3656,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
 </script>
   <script>
 /* portraits/manifest.js */
-(function (TK) { TK.PORTRAIT_FILES = {"_通用近代君主":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E5%90%9B%E4%B8%BB.jpg?v=842bd89c","_通用近代君主_head":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E5%90%9B%E4%B8%BB_head.jpg?v=a059b089","_通用近代文官":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%96%87%E5%AE%98.jpg?v=593d94c8","_通用近代文官_head":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%96%87%E5%AE%98_head.jpg?v=41152b7f","_通用近代武將":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%AD%A6%E5%B0%87.jpg?v=1de5056a","_通用近代武將_head":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%AD%A6%E5%B0%87_head.jpg?v=87c07a39","尼米茲":"portraits/%E5%B0%BC%E7%B1%B3%E8%8C%B2.jpg?v=bc6ad579","尼米茲_head":"portraits/%E5%B0%BC%E7%B1%B3%E8%8C%B2_head.jpg?v=3d28a806","山下奉文":"portraits/%E5%B1%B1%E4%B8%8B%E5%A5%89%E6%96%87.jpg?v=17fbdc27","山下奉文_head":"portraits/%E5%B1%B1%E4%B8%8B%E5%A5%89%E6%96%87_head.jpg?v=fe5545eb","山本五十六":"portraits/%E5%B1%B1%E6%9C%AC%E4%BA%94%E5%8D%81%E5%85%AD.jpg?v=b9765a03","山本五十六_head":"portraits/%E5%B1%B1%E6%9C%AC%E4%BA%94%E5%8D%81%E5%85%AD_head.jpg?v=57c57a00","東條英機":"portraits/%E6%9D%B1%E6%A2%9D%E8%8B%B1%E6%A9%9F.jpg?v=2df9b051","東條英機_head":"portraits/%E6%9D%B1%E6%A2%9D%E8%8B%B1%E6%A9%9F_head.jpg?v=dc570870","牛島滿":"portraits/%E7%89%9B%E5%B3%B6%E6%BB%BF.jpg?v=ff5e543f","牛島滿_head":"portraits/%E7%89%9B%E5%B3%B6%E6%BB%BF_head.jpg?v=27584561","羅斯福":"portraits/%E7%BE%85%E6%96%AF%E7%A6%8F.jpg?v=21540392","羅斯福_head":"portraits/%E7%BE%85%E6%96%AF%E7%A6%8F_head.jpg?v=f53d692d","麥克阿瑟":"portraits/%E9%BA%A5%E5%85%8B%E9%98%BF%E7%91%9F.jpg?v=df530ed0","麥克阿瑟_head":"portraits/%E9%BA%A5%E5%85%8B%E9%98%BF%E7%91%9F_head.jpg?v=f404b1ba"}; })(globalThis.TK = globalThis.TK || {});
+(function (TK) { TK.PORTRAIT_FILES = {"_通用近代君主":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E5%90%9B%E4%B8%BB.jpg?v=842bd89c","_通用近代君主_head":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E5%90%9B%E4%B8%BB_head.jpg?v=a059b089","_通用近代文官":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%96%87%E5%AE%98.jpg?v=593d94c8","_通用近代文官_head":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%96%87%E5%AE%98_head.jpg?v=41152b7f","_通用近代武將":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%AD%A6%E5%B0%87.jpg?v=1de5056a","_通用近代武將_head":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%AD%A6%E5%B0%87_head.jpg?v=87c07a39","通用_西洋近代君主":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E5%90%9B%E4%B8%BB.jpg?v=3f8b46b8","通用_西洋近代君主_head":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E5%90%9B%E4%B8%BB_head.jpg?v=6028a096","通用_西洋近代文官":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E6%96%87%E5%AE%98.jpg?v=7308dd93","通用_西洋近代文官_head":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E6%96%87%E5%AE%98_head.jpg?v=1e2e81b3","通用_西洋近代武將":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E6%AD%A6%E5%B0%87.jpg?v=c1f6333a","通用_西洋近代武將_head":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E6%AD%A6%E5%B0%87_head.jpg?v=b1923511","尼米茲":"portraits/%E5%B0%BC%E7%B1%B3%E8%8C%B2.jpg?v=bc6ad579","尼米茲_head":"portraits/%E5%B0%BC%E7%B1%B3%E8%8C%B2_head.jpg?v=3d28a806","山下奉文":"portraits/%E5%B1%B1%E4%B8%8B%E5%A5%89%E6%96%87.jpg?v=17fbdc27","山下奉文_head":"portraits/%E5%B1%B1%E4%B8%8B%E5%A5%89%E6%96%87_head.jpg?v=fe5545eb","山本五十六":"portraits/%E5%B1%B1%E6%9C%AC%E4%BA%94%E5%8D%81%E5%85%AD.jpg?v=b9765a03","山本五十六_head":"portraits/%E5%B1%B1%E6%9C%AC%E4%BA%94%E5%8D%81%E5%85%AD_head.jpg?v=57c57a00","東條英機":"portraits/%E6%9D%B1%E6%A2%9D%E8%8B%B1%E6%A9%9F.jpg?v=2df9b051","東條英機_head":"portraits/%E6%9D%B1%E6%A2%9D%E8%8B%B1%E6%A9%9F_head.jpg?v=dc570870","牛島滿":"portraits/%E7%89%9B%E5%B3%B6%E6%BB%BF.jpg?v=ff5e543f","牛島滿_head":"portraits/%E7%89%9B%E5%B3%B6%E6%BB%BF_head.jpg?v=27584561","羅斯福":"portraits/%E7%BE%85%E6%96%AF%E7%A6%8F.jpg?v=21540392","羅斯福_head":"portraits/%E7%BE%85%E6%96%AF%E7%A6%8F_head.jpg?v=f53d692d","麥克阿瑟":"portraits/%E9%BA%A5%E5%85%8B%E9%98%BF%E7%91%9F.jpg?v=df530ed0","麥克阿瑟_head":"portraits/%E9%BA%A5%E5%85%8B%E9%98%BF%E7%91%9F_head.jpg?v=f404b1ba"}; })(globalThis.TK = globalThis.TK || {});
 </script>
   <script>
 /* sprites/manifest.js */
@@ -4351,7 +4355,7 @@ function svg(g, color, mode, t) {
   <script>
 /* js/portraits.js */
 /* 頭像：只用真人照片或卡通插畫，不用程式畫人像（#52）。
- * portraits/<姓名>.jpg 與 <姓名>_head.jpg 是專屬圖；沒有的用通用插畫（_通用近代君主、_通用近代文官、_通用近代武將）。 */
+ * portraits/<姓名>.jpg 與 <姓名>_head.jpg 是專屬圖；沒有的用該款 theme.generic 指定的通用插畫（君主、文官、武將各一），theme.genericOf 可以逐人指定。 */
 (function (TK) {
   'use strict';
   const civil = (n) => TK.PEOPLE.civil.includes(n);
@@ -4368,7 +4372,7 @@ function svg(g, color, mode, t) {
   function art(g, mode) {
     const F = TK.PORTRAIT_FILES || {}, pick = (k) => (mode === 'head' && F[k + '_head']) || F[k] || null;
     const tile = TK.THEME.nameTile && TK.THEME.nameTile(g.name);
-    const own = TK.THEME.genericOf && TK.THEME.genericOf(g.name); // 這款另外指定的通用圖（例：美國統一的原住民領袖）
+    const own = TK.THEME.genericOf && TK.THEME.genericOf(g.name); // 逐人指定的通用圖（例：美國統一的原住民領袖、二戰的日本將領）
     return pick(g.name) || (own && pick(own)) || (tile && nameTile(g)) || pick((TK.THEME.generic || '_通用近代') + genericKind(g)) || pick('_通用近代' + genericKind(g)); // 本款通用圖還沒到位時先用近代的
   }
   TK.Portrait = { art, genericKind, traits, classLabel };

@@ -2,9 +2,9 @@
 
 由 `build.py` 產生，請勿手改。批次處理用 `prompts.json`；要單張生圖就複製下面的整段文字。
 
-## 第 1 批：全部通用圖（最先做）與一戰最重要的人物（32 張，待生 32 張）
+## 第 1 批：全部通用圖（最先做）與一戰最重要的人物（32 張，待生 19 張）
 
-### 通用_西洋近代武將
+### 通用_西洋近代武將（已完成，跳過）
 
 存檔：`通用_西洋近代武將.png`
 
@@ -12,7 +12,7 @@
 Anonymous European army officer of the 1910s, about 45, ruddy fair skin, straight prominent nose, light brown hair and trimmed moustache. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain field-grey tunic with a high collar, plain peaked cap. Background: muddy trench line under grey sky. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 通用_西洋近代君主
+### 通用_西洋近代君主（已完成，跳過）
 
 存檔：`通用_西洋近代君主.png`
 
@@ -20,7 +20,7 @@ Anonymous European army officer of the 1910s, about 45, ruddy fair skin, straigh
 Anonymous European monarch of the 1910s, about 55, long pale face, grey-blue eyes, silver side-parted hair, full grey moustache. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark ceremonial army tunic with gold epaulettes and a plain sash. Background: palace window with curtains. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 通用_西洋近代文官
+### 通用_西洋近代文官（已完成，跳過）
 
 存檔：`通用_西洋近代文官.png`
 
@@ -28,7 +28,7 @@ Anonymous European monarch of the 1910s, about 55, long pale face, grey-blue eye
 Anonymous European statesman of the 1910s, about 55, narrow pale face, high forehead, grey swept-back hair, thin moustache. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing black frock coat, stiff white wing collar and dark tie. Background: wood-panelled cabinet office. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 通用_拿破崙時代君主
+### 通用_拿破崙時代君主（已完成，跳過）
 
 存檔：`通用_拿破崙時代君主.png`
 
@@ -36,7 +36,7 @@ Anonymous European statesman of the 1910s, about 55, narrow pale face, high fore
 Anonymous European monarch of about 1805, about 50, long pale face, blue eyes, short powdered grey hair brushed forward, clean-shaven. The person is Austrian: draw clearly Austrian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing white high-collared ceremonial coat with gold embroidery and a plain blue sash. Background: marble palace hall with tall windows. Europe between 1805 and 1815, period-accurate Napoleonic-era clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 通用_拿破崙時代文官
+### 通用_拿破崙時代文官（已完成，跳過）
 
 存檔：`通用_拿破崙時代文官.png`
 
@@ -44,7 +44,7 @@ Anonymous European monarch of about 1805, about 50, long pale face, blue eyes, s
 Anonymous European statesman of about 1805, about 50, narrow fair face, high forehead, short brown hair combed forward, clean-shaven with short side whiskers. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark tailcoat with a high collar and a white cravat. Background: candle-lit study with letters and books. Europe between 1805 and 1815, period-accurate Napoleonic-era clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 通用_拿破崙時代武將
+### 通用_拿破崙時代武將（已完成，跳過）
 
 存檔：`通用_拿破崙時代武將.png`
 
@@ -52,7 +52,7 @@ Anonymous European statesman of about 1805, about 50, narrow fair face, high for
 Anonymous European general of about 1805, about 42, weathered fair skin, straight nose, light brown hair, long side whiskers, clean chin. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue high-collared general's coat with gold epaulettes, no hat. Background: misty field with distant rows of tents. Europe between 1805 and 1815, period-accurate Napoleonic-era clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 通用_美國君主
+### 通用_美國君主（已完成，跳過）
 
 存檔：`通用_美國君主.png`
 
@@ -60,7 +60,7 @@ Anonymous European general of about 1805, about 42, weathered fair skin, straigh
 Anonymous American statesman of about 1840, about 55, long fair face, grey eyes, brushed-back greying brown hair, clean-shaven with short side whiskers. The person is Anglo-American: draw clearly Anglo-American facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing black frock coat, high white collar and black cravat. Background: study with tall windows and bookshelves. North America between 1775 and 1890: period-accurate clothing that matches the person and decade described; Civil War coats are plain, with no emblems. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 通用_美國文官
+### 通用_美國文官（已完成，跳過）
 
 存檔：`通用_美國文官.png`
 
@@ -68,7 +68,7 @@ Anonymous American statesman of about 1840, about 55, long fair face, grey eyes,
 Anonymous American lawyer-politician of about 1840, about 45, narrow fair face, blue eyes, wavy light brown hair, clean-shaven. The person is Anglo-American: draw clearly Anglo-American facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark brown tailcoat with a white cravat. Background: wooden meeting room with papers and an oil lamp. North America between 1775 and 1890: period-accurate clothing that matches the person and decade described; Civil War coats are plain, with no emblems. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 通用_美國武將
+### 通用_美國武將（已完成，跳過）
 
 存檔：`通用_美國武將.png`
 
@@ -76,7 +76,7 @@ Anonymous American lawyer-politician of about 1840, about 45, narrow fair face, 
 Anonymous American army officer of about 1845, about 38, weathered fair skin, hazel eyes, short reddish-brown hair, full side whiskers and moustache. The person is Irish-American: draw clearly Irish-American facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain dark blue double-breasted officer's coat, no hat. Background: prairie camp with canvas tents. North America between 1775 and 1890: period-accurate clothing that matches the person and decade described; Civil War coats are plain, with no emblems. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 通用_原住民領袖
+### 通用_原住民領袖（已完成，跳過）
 
 存檔：`通用_原住民領袖.png`
 
@@ -100,7 +100,7 @@ Man of about 55, proud upright bearing, pale blue-grey eyes, greying dark blond 
 Massive man of about 67, large square head, very short upright white-grey hair, heavy eyelids, broad thick grey moustache with upturned ends, deep jowls. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing field-grey German marshal's tunic with a high collar, no hat. Background: pine forest and lakes of East Prussia. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 魯登道夫
+### 魯登道夫（已完成，跳過）
 
 存檔：`魯登道夫.png`
 
@@ -108,7 +108,7 @@ Massive man of about 67, large square head, very short upright white-grey hair, 
 Stout stern man of about 50, round fleshy face, double chin, cropped receding fair-grey hair, short thick moustache, cold light eyes. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing field-grey German general's tunic with a high collar. Background: desk covered with railway maps. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 小毛奇
+### 小毛奇（已完成，跳過）
 
 存檔：`小毛奇.png`
 
@@ -116,7 +116,7 @@ Stout stern man of about 50, round fleshy face, double chin, cropped receding fa
 Tall heavy man of about 66, bald crown with short grey hair at the sides, tired gentle eyes with bags, drooping grey moustache, fleshy cheeks. The person is German: draw clearly German facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue-grey Prussian general's tunic with a red collar. Background: dim staff office at night. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 法金漢
+### 法金漢（已完成，跳過）
 
 存檔：`法金漢.png`
 

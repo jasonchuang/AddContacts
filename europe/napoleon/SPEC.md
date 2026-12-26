@@ -37,7 +37,7 @@
 ## 美術狀態
 - `sprites/` 是**暫用圖**：由 `art/make_placeholder_sprites.py` 把系列既有插圖改色而成（步兵與近衛是 1910 年代的步槍兵、騎兵是古代騎兵、砲兵是 1910 年代的野戰砲），艦隊用風帆戰艦圖示。正式圖的任務在 `games/art/napoleon_units/`。
 - `scenes/wall*.png` 是裁掉城樓的系列城牆；事件背景清單在 `games/art/western_scenes/scenes_napoleon.txt`。
-- 頭像清單在 `games/art/western_portraits/people_napoleon.txt`；圖到位前使用系列的近代通用圖。
+- 頭像清單在 `games/art/western_portraits/people_napoleon.txt`；通用圖已換成西洋臉（2026-12-26），專屬圖陸續補上。
 
 ## 手感數值
 由 `europe/build.js` 依 `tuning.js` 自動更新，請勿手改。

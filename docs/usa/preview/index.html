@@ -1096,14 +1096,22 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
 /* 美國統一：名稱、兵種、旗號（專屬規則在 frontier.js，數字在 tuning.js） */
 (function (TK) {
   'use strict';
-  const NATIVE = '布蘭特 特庫姆塞 先知 黑鷹 約翰羅斯 塞闊雅 梅傑里奇 薩卡加維亞 水牛背 紅雲 坐牛 瘋馬 黑壺 鈍刀 科奇斯 傑羅尼莫 約瑟夫酋長 夸納'.split(' '), TILE = ['維多利亞女王', '塔布曼', '道格拉斯', '卡美哈梅哈五世'];
+  const NATIVE = '布蘭特 特庫姆塞 先知 黑鷹 約翰羅斯 塞闊雅 梅傑里奇 薩卡加維亞 水牛背 紅雲 坐牛 瘋馬 黑壺 鈍刀 科奇斯 傑羅尼莫 約瑟夫酋長 夸納'.split(' '), TILE = ['維多利亞女王', '塔布曼', '道格拉斯', '卡美哈梅哈五世', '胡亞雷斯'];
+  // 專屬圖到位前的通用圖：北軍制服只給北方將領；1775～1846 年的軍官、各國君主用拿破崙時代的服裝，南方將領穿便服
+  const GENERIC = {
+    通用_原住民領袖: NATIVE.filter((n) => !['薩卡加維亞', '約翰羅斯'].includes(n)), // 薩卡加維亞是女性，先用名字牌；羅斯平常穿西式外套
+    通用_拿破崙時代武將: '喬治華盛頓 格林 諾克斯 瓊斯 阿諾德 蓋茨 摩根 馬里恩 羅傑斯克拉克 劉易斯 威廉克拉克 哈里森 安德魯傑克森 斯科特 泰勒 羅尚博 德格拉斯 加爾維斯 拉法葉 施托伊本 威廉豪 柯林頓 伯戈因 卡爾頓 布洛克 康瓦利斯 塔爾頓 帕雷德斯 阿里斯塔 安普迪亞 聖塔安納 維多利亞總統'.split(' '),
+    通用_拿破崙時代君主: '喬治三世 路易十六 亞歷山大二世 拿破崙 卡洛斯四世'.split(' '),
+    通用_拿破崙時代文官: ['諾斯勳爵'],
+    通用_美國文官: '約翰羅斯 李 約瑟夫約翰斯頓 石牆傑克森 斯圖亞特 朗斯崔特 博雷加德 布拉格 福雷斯特 胡德'.split(' '),
+  };
   TK.THEME = {
     id: 'usa', name: '美國統一', brand: '美國統一合眾為一', seal: ['合', '眾'], sub: '從十三州到五十顆星・一個國家的來路與代價', pick: '獨立戰爭、西部拓荒、美墨戰爭、南北戰爭、鐵路時代：選一個時刻登場',
     advisorHello: '請在地圖上點選城市，再按右下的指令按鈕；將領卡片可以點開看詳細資料。',
     rulerHello: '這塊大陸要走向哪裡，就看我們接下來的決定。',
     generic: '通用_美國',
     nameTile: (n) => NATIVE.includes(n) || TILE.includes(n),
-    genericOf: (n) => (NATIVE.includes(n) ? '通用_原住民領袖' : ''),
+    genericOf: (n) => Object.keys(GENERIC).find((k) => GENERIC[k].includes(n)) || '',
     brick: false, sail: true,
     land: ['inf', 'cav', 'art', 'guard'],
     counters: { inf: 'cav', cav: 'art', art: 'inf' },
@@ -3649,7 +3657,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
 </script>
   <script>
 /* portraits/manifest.js */
-(function (TK) { TK.PORTRAIT_FILES = {"_通用近代君主":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E5%90%9B%E4%B8%BB.jpg?v=842bd89c","_通用近代君主_head":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E5%90%9B%E4%B8%BB_head.jpg?v=a059b089","_通用近代文官":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%96%87%E5%AE%98.jpg?v=593d94c8","_通用近代文官_head":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%96%87%E5%AE%98_head.jpg?v=41152b7f","_通用近代武將":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%AD%A6%E5%B0%87.jpg?v=1de5056a","_通用近代武將_head":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%AD%A6%E5%B0%87_head.jpg?v=87c07a39"}; })(globalThis.TK = globalThis.TK || {});
+(function (TK) { TK.PORTRAIT_FILES = {"_通用近代君主":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E5%90%9B%E4%B8%BB.jpg?v=842bd89c","_通用近代君主_head":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E5%90%9B%E4%B8%BB_head.jpg?v=a059b089","_通用近代文官":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%96%87%E5%AE%98.jpg?v=593d94c8","_通用近代文官_head":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%96%87%E5%AE%98_head.jpg?v=41152b7f","_通用近代武將":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%AD%A6%E5%B0%87.jpg?v=1de5056a","_通用近代武將_head":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%AD%A6%E5%B0%87_head.jpg?v=87c07a39","通用_西洋近代君主":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E5%90%9B%E4%B8%BB.jpg?v=3f8b46b8","通用_西洋近代君主_head":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E5%90%9B%E4%B8%BB_head.jpg?v=6028a096","通用_西洋近代文官":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E6%96%87%E5%AE%98.jpg?v=7308dd93","通用_西洋近代文官_head":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E6%96%87%E5%AE%98_head.jpg?v=1e2e81b3","通用_西洋近代武將":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E6%AD%A6%E5%B0%87.jpg?v=c1f6333a","通用_西洋近代武將_head":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E6%AD%A6%E5%B0%87_head.jpg?v=b1923511","通用_原住民領袖":"portraits/%E9%80%9A%E7%94%A8_%E5%8E%9F%E4%BD%8F%E6%B0%91%E9%A0%98%E8%A2%96.jpg?v=f1788095","通用_原住民領袖_head":"portraits/%E9%80%9A%E7%94%A8_%E5%8E%9F%E4%BD%8F%E6%B0%91%E9%A0%98%E8%A2%96_head.jpg?v=d775a9dc","通用_拿破崙時代君主":"portraits/%E9%80%9A%E7%94%A8_%E6%8B%BF%E7%A0%B4%E5%B4%99%E6%99%82%E4%BB%A3%E5%90%9B%E4%B8%BB.jpg?v=0d84d054","通用_拿破崙時代君主_head":"portraits/%E9%80%9A%E7%94%A8_%E6%8B%BF%E7%A0%B4%E5%B4%99%E6%99%82%E4%BB%A3%E5%90%9B%E4%B8%BB_head.jpg?v=a736c6dc","通用_拿破崙時代文官":"portraits/%E9%80%9A%E7%94%A8_%E6%8B%BF%E7%A0%B4%E5%B4%99%E6%99%82%E4%BB%A3%E6%96%87%E5%AE%98.jpg?v=1b5cc0a7","通用_拿破崙時代文官_head":"portraits/%E9%80%9A%E7%94%A8_%E6%8B%BF%E7%A0%B4%E5%B4%99%E6%99%82%E4%BB%A3%E6%96%87%E5%AE%98_head.jpg?v=9190a7a0","通用_拿破崙時代武將":"portraits/%E9%80%9A%E7%94%A8_%E6%8B%BF%E7%A0%B4%E5%B4%99%E6%99%82%E4%BB%A3%E6%AD%A6%E5%B0%87.jpg?v=33914f06","通用_拿破崙時代武將_head":"portraits/%E9%80%9A%E7%94%A8_%E6%8B%BF%E7%A0%B4%E5%B4%99%E6%99%82%E4%BB%A3%E6%AD%A6%E5%B0%87_head.jpg?v=3c98305d","通用_美國君主":"portraits/%E9%80%9A%E7%94%A8_%E7%BE%8E%E5%9C%8B%E5%90%9B%E4%B8%BB.jpg?v=2afce3b7","通用_美國君主_head":"portraits/%E9%80%9A%E7%94%A8_%E7%BE%8E%E5%9C%8B%E5%90%9B%E4%B8%BB_head.jpg?v=1e6b77be","通用_美國文官":"portraits/%E9%80%9A%E7%94%A8_%E7%BE%8E%E5%9C%8B%E6%96%87%E5%AE%98.jpg?v=df7b337c","通用_美國文官_head":"portraits/%E9%80%9A%E7%94%A8_%E7%BE%8E%E5%9C%8B%E6%96%87%E5%AE%98_head.jpg?v=b16e0c90","通用_美國武將":"portraits/%E9%80%9A%E7%94%A8_%E7%BE%8E%E5%9C%8B%E6%AD%A6%E5%B0%87.jpg?v=efc941de","通用_美國武將_head":"portraits/%E9%80%9A%E7%94%A8_%E7%BE%8E%E5%9C%8B%E6%AD%A6%E5%B0%87_head.jpg?v=5b93d105"}; })(globalThis.TK = globalThis.TK || {});
 </script>
   <script>
 /* sprites/manifest.js */
@@ -4348,7 +4356,7 @@ function svg(g, color, mode, t) {
   <script>
 /* js/portraits.js */
 /* 頭像：只用真人照片或卡通插畫，不用程式畫人像（#52）。
- * portraits/<姓名>.jpg 與 <姓名>_head.jpg 是專屬圖；沒有的用通用插畫（_通用近代君主、_通用近代文官、_通用近代武將）。 */
+ * portraits/<姓名>.jpg 與 <姓名>_head.jpg 是專屬圖；沒有的用該款 theme.generic 指定的通用插畫（君主、文官、武將各一），theme.genericOf 可以逐人指定。 */
 (function (TK) {
   'use strict';
   const civil = (n) => TK.PEOPLE.civil.includes(n);
@@ -4365,7 +4373,7 @@ function svg(g, color, mode, t) {
   function art(g, mode) {
     const F = TK.PORTRAIT_FILES || {}, pick = (k) => (mode === 'head' && F[k + '_head']) || F[k] || null;
     const tile = TK.THEME.nameTile && TK.THEME.nameTile(g.name);
-    const own = TK.THEME.genericOf && TK.THEME.genericOf(g.name); // 這款另外指定的通用圖（例：美國統一的原住民領袖）
+    const own = TK.THEME.genericOf && TK.THEME.genericOf(g.name); // 逐人指定的通用圖（例：美國統一的原住民領袖、二戰的日本將領）
     return pick(g.name) || (own && pick(own)) || (tile && nameTile(g)) || pick((TK.THEME.generic || '_通用近代') + genericKind(g)) || pick('_通用近代' + genericKind(g)); // 本款通用圖還沒到位時先用近代的
   }
   TK.Portrait = { art, genericKind, traits, classLabel };

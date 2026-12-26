@@ -16,8 +16,9 @@
 
 ## agy 做完之後（Claude 的步驟）
 
-1. 抓 `art/western-portraits` 分支，先產生對照圖給使用者確認，確認後才裁切上線。
-2. `ww1` 的圖放到 `europe/ww1/portraits/`；三張 `通用_西洋近代…` 換掉 `europe/core/portraits/_通用近代…`（只換歐洲遊戲，民國、抗戰、台灣的日本人仍用原本那組）。
+1. 抓 `art/western-portraits` 分支，先產生對照圖給使用者確認，確認後才裁切上線：`python3 -I games/art/western_portraits/apply.py <inbox> [--skip 名字,…]` 會自動放進歐美四款（下面 2、4、6），臉部位置要調就寫在 `crops.json`。
+   已放入：10 張歐美通用圖、小毛奇、法金漢、魯登道夫（2026-12-26）。
+2. `ww1` 的圖放到 `europe/ww1/portraits/`；三張 `通用_西洋近代…` 放 `europe/core/portraits/`；原本的 `_通用近代…` 留給二戰的日本將領。
 3. `taiwan` 的圖放到台灣遊戲；兩張 `通用_西洋…` 要在 `games/portraits.cjs` 加上對應（現在歐洲人用的是 `_通用近代君主／文官`）。
 4. `ww2` 放 `europe/ww2/portraits/`、`napoleon` 放 `europe/napoleon/portraits/`，檔名去掉 `_ww2`、`_napoleon`；二戰有七位（羅斯福、麥克阿瑟、尼米茲與四位日本人）用真人照片，不在名單；拿破崙的三張 `通用_` 改名成該款 theme 的通用圖名字。
 5. `minguo` 放 `docs/minguo` 的來源分支 `minguo/portraits/`，檔名去掉 `_minguo`；兩張 `通用_十九世紀…` 在 `minguo/js/portraits.js` 的 `art()` 換上（現在外國人用 `_通用君主／武將`）。

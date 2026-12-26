@@ -22,10 +22,14 @@
   // 合成油廠遭轟炸：英美都在作戰時，德軍戰力從 fuelFrom 起逐月下降
   const fuel = (s) => (s.flags.usa && E().active(s.factions.britain) ? Math.max(W().fuelMin, 1 - Math.max(0, now(s) - at(W().fuelFrom)) * W().fuelPerMonth) : 1);
   const usArmy = (s) => Math.round(W().usMonthly * (now(s) >= at(W().usSurge) ? W().usSurgeMult : 1));
+  // 日本將領沒有專屬圖時，用系列原本的東亞臉通用圖
+  const JAPAN = '南雲忠一 山口多聞 小澤治三郎 井上成美 今村均 栗林忠道 近藤信竹 古賀峯一 栗田健男 小磯國昭 鈴木貫太郎'.split(' ');
   TK.THEME = {
     id: 'ww2', name: '二戰 燃燒大陸', brand: '二戰燃燒大陸', seal: ['二', '戰'], sub: '布拉格到柏林・鋼鐵與冰雪的七年', pick: '從 1938 年的秋天到 1945 年的廢墟，選一個時刻登場',
     advisorHello: '閣下，請在地圖上點選城市，再按右下的指令按鈕；將領卡片可以點開看詳細資料。',
     rulerHello: '局勢瞬息萬變。諸位，各就各位！',
+    generic: '通用_西洋近代',
+    genericOf: (n) => (JAPAN.includes(n) ? '_通用近代武將' : ''),
     // 二戰時期的城名（建立地圖時換掉，座標不變）
     cityNames: { 察里津: '史達林格勒', 聖彼得堡: '列寧格勒', 里爾: '敦克爾克', 君士坦丁堡: '伊斯坦堡' },
     units: {

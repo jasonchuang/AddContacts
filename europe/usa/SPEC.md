@@ -53,7 +53,7 @@
 
 ## 美術狀態
 - `sprites/`、`scenes/wall*.png` 是**暫用圖**，與拿破崙同一組。
-- 頭像提示詞：`games/art/western_portraits/people_usa.txt`；事件背景：`games/art/western_scenes/scenes_usa.txt`。圖到位前使用系列的近代通用圖。
+- 頭像提示詞：`games/art/western_portraits/people_usa.txt`；事件背景：`games/art/western_scenes/scenes_usa.txt`。通用圖已換成西洋臉（2026-12-26），專屬圖陸續補上。
 
 ## 手感數值
 由 `europe/build.js` 依 `tuning.js` 自動更新，請勿手改。

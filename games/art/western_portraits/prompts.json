@@ -3,7 +3,7 @@
  "characters": [
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "通用_西洋近代武將",
    "games": [
     "ww1"
@@ -15,7 +15,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "通用_西洋近代君主",
    "games": [
     "ww1"
@@ -27,7 +27,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "通用_西洋近代文官",
    "games": [
     "ww1"
@@ -39,7 +39,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "通用_拿破崙時代君主",
    "games": [
     "napoleon"
@@ -51,7 +51,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "通用_拿破崙時代文官",
    "games": [
     "napoleon"
@@ -63,7 +63,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "通用_拿破崙時代武將",
    "games": [
     "napoleon"
@@ -75,7 +75,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "通用_美國君主",
    "games": [
     "usa"
@@ -87,7 +87,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "通用_美國文官",
    "games": [
     "usa"
@@ -99,7 +99,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "通用_美國武將",
    "games": [
     "usa"
@@ -111,7 +111,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "通用_原住民領袖",
    "games": [
     "usa"
@@ -147,7 +147,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "魯登道夫",
    "games": [
     "ww1"
@@ -159,7 +159,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "小毛奇",
    "games": [
     "ww1"
@@ -171,7 +171,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "法金漢",
    "games": [
     "ww1"
