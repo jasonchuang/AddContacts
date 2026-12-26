@@ -179,6 +179,15 @@ for (const game of games) {
       if (eu) { const t = start(null, eu.id); assert(!t.cities['中途島'], '歐洲劇本不該有太平洋的島'); }
       for (const ev of TK.SCENARIOS.filter((x) => !x.map).flatMap((x) => x.events)) assert(!ev.id.startsWith('pac_'), `${ev.id} 不該在歐洲發生`);
     });
+    test('太平洋：台灣是日本的據點，夾在沖繩與馬尼拉之間；台灣沖航空戰的抉擇有不同後果', () => {
+      const s = start('japan', 'midway'); assert.strictEqual(s.cities['台灣'].owner, 'japan'); assert.deepStrictEqual(E.neighbors(s, '台灣').sort(), ['沖繩', '馬尼拉'].sort()); assert(E.isSea(s, '台灣', '沖繩'));
+      const play = (i) => { const j = start('japan', 'midway'); j.year = 1944; j.month = 10; for (const ev of TK.SCENARIO.events) if (ev.id !== 'pac_formosa') j.events_done[ev.id] = 0; const a = j.cities['台灣'].troops, m = j.cities['馬尼拉'].troops; TK.Events.run(j); assert(j.choices.includes('pac_formosa'), '沒有發生'); TK.Events.choose(j, 'pac_formosa', i); return [j.cities['台灣'].troops / a, j.cities['馬尼拉'].troops / m]; };
+      const [a, b] = [play(0), play(1)]; assert(a[0] < 0.8 && b[0] < 0.8); assert(a[1] < 0.9 && b[1] === 1);
+      // 還沒有台灣的舊存檔：讀進來之後能一路玩到結局
+      const old = start('usa', 'midway'); delete old.cities['台灣']; for (const k of ['roads', 'sea']) old[k] = old[k].filter((r) => !r.includes('台灣'));
+      for (let i = 0; i < 45 && !old.over; i++) { for (const id of (old.choices || []).slice()) TK.Events.choose(old, id, id === 'pac_return' ? 2 : 0); E.endTurn(old); TK.Events.run(old); }
+      assert(old.year >= 1945 || old.over, '舊存檔沒有走到最後'); assert(old.events_done.pac_formosa === undefined);
+    });
     test('太平洋：海軍與飛機在島嶼較強，坦克較弱', () => {
       const s = start('usa', 'midway'), i = s.cities['中途島'], land = Object.assign({}, i, { isle: false });
       for (const k of ['navy', 'air']) assert(E.unitWeight(k, s, i) > E.unitWeight(k, s, land), k);
