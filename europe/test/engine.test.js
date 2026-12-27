@@ -130,6 +130,18 @@ for (const game of games) {
     assert.strictEqual(JSON.stringify(a.cities), JSON.stringify(b.cities));
   });
   if (game === 'ww2') {
+    test('指揮室：每份簡報都對得上抉擇、參謀、城市；意見互相矛盾，情報有可靠也有未證實', () => {
+      for (const [id, b] of Object.entries(TK.BRIEFINGS)) {
+        const scs = TK.SCENARIOS.filter((x) => (x.events || []).some((e) => e.id === id && e.choices)); assert(scs.length, `${id} 沒有對應的抉擇`);
+        for (const sc of scs) {
+          const ev = sc.events.find((e) => e.id === id), s = start(ev.chooser, sc.id), has = (c) => Array.isArray(c) || !!s.cities[c];
+          assert([...b.focus, ...(b.view || []), ...b.arrows.flatMap((a) => [a.f, a.t])].every(has), `${sc.id} ${id} 有不存在的城`);
+          for (const x of b.staff) { assert(s.generals[x.who], `${id} 沒有 ${x.who}`); assert(ev.choices[x.pick], `${id} ${x.who} 主張的選項不存在`); }
+        }
+        assert(new Set(b.staff.map((x) => x.pick)).size > 1, `${id} 參謀意見都一樣`); assert(new Set(b.intel.map((x) => x[0])).size === 2, `${id} 情報沒有分可靠與未證實`);
+        for (const x of b.staff) assert(b.arrows.some((a) => a.plan === x.pick) || /死守|守住/.test(x.say + scs[0].events.find((e) => e.id === id).choices[x.pick].label), `${id} ${x.who} 的主張沒有畫在地圖上`);
+      }
+    });
     const run = (s, y, m, pick) => { TK.Events.run(s); while (!s.over && s.year * 12 + s.month < y * 12 + m) { for (const id of (s.choices || []).slice()) TK.Events.choose(s, id, (pick || {})[id] || 0); if (!s.over) E.endTurn(s); } return s; };
     test('二戰 1938：參戰前可以發展內政但不能進攻，也不會提早分勝負', () => {
       const s = start('germany', '1938', 'calm'); s.mode = 'historical';

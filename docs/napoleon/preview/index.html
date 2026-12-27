@@ -8,12 +8,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="拿破崙鷹旗歲月">
   <title>【預覽】拿破崙 鷹旗歲月</title>
-  <link rel="preload" href="fonts/body.woff2?v=84a5ab96" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/kai.woff2?v=d37d8c8d" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/body.woff2?v=e0652483" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kai.woff2?v=5e344f0e" as="font" type="font/woff2" crossorigin>
 <style>
 /* 三國 逐鹿中原：與 Godot 版一致的宣紙風格。紙底面板、墨色字、朱紅重點、深色資訊列。 */
-@font-face { font-family: Body; src: url("fonts/body.woff2?v=84a5ab96") format("woff2"); font-display: block; }
-@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=d37d8c8d") format("woff2"); font-display: block; }
+@font-face { font-family: Body; src: url("fonts/body.woff2?v=e0652483") format("woff2"); font-display: block; }
+@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=5e344f0e") format("woff2"); font-display: block; }
 :root {
   --paper: #efe5cf;
   --panel: #f8f1df;
@@ -939,6 +939,61 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
 
 /* 結局視窗的說明文字（#55） */
 .over-text { padding: 2px 8px 12px; font-size: 17px; line-height: 1.7; }
+
+/* ---------- 指揮室（#66）：深色作戰室，攤開的地圖、電報條與參謀 ---------- */
+#layer .warroom { position: absolute; inset: 0; z-index: 4; pointer-events: auto; display: flex; flex-direction: column; color: #efe5cf; animation: fade .35s ease-out;
+  background: radial-gradient(ellipse 900px 520px at 34% 40%, rgba(255, 214, 140, .2), transparent 70%), linear-gradient(#2f332d, #1d1f1b); }
+.warroom header { display: flex; align-items: center; gap: 16px; height: 64px; padding: 0 22px; border-bottom: 2px solid rgba(217, 154, 28, .55); }
+.warroom h2 { margin: 0; font: 400 34px/1 Kai, Body; letter-spacing: .12em; color: #fbf3df; }
+.warroom h3 { margin: 0 0 6px; font: 400 21px/1.3 Kai, Body; color: #e8c877; }
+.wr-tag { padding: 4px 12px; border-radius: 3px; background: var(--red); color: #fff; font: 400 20px/1.3 Kai, Body; letter-spacing: .1em; white-space: nowrap; }
+.wr-when { margin-left: auto; font-size: 18px; color: #d8cbae; }
+.wr-body { flex: 1; min-height: 0; display: grid; grid-template: 408px 1fr / 742px 1fr; gap: 14px 18px; padding: 14px 22px 0; }
+.wr-map { position: relative; border: 6px solid #f3ead2; border-radius: 2px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); transform: rotate(-.35deg); }
+.wr-canvas { display: block; width: 100%; height: 100%; }
+.wr-legend { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 5px; padding: 3px 10px; background: rgba(248, 241, 223, .9); color: var(--ink); font-size: 15px; border-radius: 3px; }
+.wr-legend i { width: 18px; height: 8px; border-radius: 2px; margin-left: 8px; } .wr-legend i:first-child { margin-left: 0; }
+.wr-legend .me { background: #2f6fc0; } .wr-legend .foe { background: #c8322a; } .wr-legend .maybe { border: 2px dashed #c8322a; background: rgba(200, 50, 42, .2); } .wr-legend .plan { background: #d99a1c; }
+.wr-now { margin: 0 0 12px; font: 400 21px/1.6 Kai, Body; color: #fbf3df; }
+.wr-intel { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.wr-intel li { display: flex; gap: 10px; align-items: flex-start; padding: 6px 10px; border-radius: 2px; background: #efe5cf; color: var(--ink); font-size: 17px; line-height: 1.45; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); animation: wrTape .4s ease-out both; }
+.wr-intel li.doubt { background: #d9d0ba; }
+.wr-intel em { flex: none; min-width: 56px; padding: 0 5px; border-radius: 3px; font-style: normal; font-size: 14px; line-height: 24px; text-align: center; color: #fff; background: #2f6d49; }
+.wr-intel .doubt em { background: #8a5a12; }
+@keyframes wrTape { from { opacity: 0; transform: translateX(40px); } }
+.wr-force { display: grid; grid-template-columns: 52px 92px 1fr; align-items: center; gap: 2px 8px; margin-bottom: 8px; font-size: 18px; }
+.wr-num { white-space: nowrap; }
+.wr-bar { height: 14px; background: rgba(255, 255, 255, .1); border-radius: 2px; overflow: hidden; } .wr-bar i { display: block; height: 100%; }
+.wr-force.me b { color: #8ebcf0; } .wr-force.me i { background: #2f6fc0; } .wr-force.foe b { color: #f09a90; } .wr-force.foe i { background: #c8322a; }
+.wr-force small { grid-column: 1 / -1; font-size: 15px; line-height: 1.4; color: #cfc3a8; }
+.wr-forces { grid-area: 2 / 2; }
+.wr-staff { grid-area: 2 / 1; display: flex; gap: 16px; min-height: 0; }
+.wr-men { flex: none; display: grid; grid-template-columns: repeat(2, 98px); align-content: start; gap: 8px; }
+.wr-man { padding: 4px 2px 2px; border: 2px solid transparent; border-radius: 5px; background: rgba(255, 255, 255, .07); color: #efe5cf; font: 400 17px/1.35 Kai, Body; cursor: pointer; }
+.wr-man:hover { background: rgba(255, 255, 255, .16); } .wr-man.on { border-color: #d99a1c; background: rgba(217, 154, 28, .22); }
+.wr-man .wr-face { display: block; width: 72px; height: 72px; margin: 0 auto 2px; border-radius: 50%; } .wr-man span { white-space: nowrap; } .wr-man .long { font-size: .86em; letter-spacing: -.02em; }
+.wr-speech { flex: 1; min-width: 0; align-self: start; min-height: 150px; padding: 12px 18px; border-radius: 6px; background: #fbf5e4; color: var(--ink); font-size: 19px; line-height: 1.6; }
+.wr-speech.in { animation: fade .3s ease-out; } .wr-speech p { margin: 4px 0 8px; } .wr-hint { color: var(--ink-2); }
+.wr-say { font: 400 24px/1.4 Kai, Body; } .wr-say b { margin-right: 8px; color: var(--red); font-weight: 400; }
+.wr-pick { font-size: 17px; color: #6d4a0c; }
+.warroom footer { display: flex; justify-content: center; padding: 10px 22px 16px; }
+.wr-go { min-width: 260px; padding: 9px 30px; border: 0; border-radius: 5px; background: var(--red); color: #fff; font: 400 26px/1.3 Kai, Body; letter-spacing: .15em; cursor: pointer; box-shadow: 0 6px 16px rgba(0, 0, 0, .4); }
+.wr-go:hover { filter: brightness(1.12); }
+body.mobile #layer .warroom { position: fixed; overflow-y: auto; }
+body.mobile .warroom header { position: sticky; top: 0; z-index: 3; flex-wrap: wrap; gap: 4px 8px; height: auto; padding: 8px 12px; background: #2f332d; }
+body.mobile .warroom h2 { font-size: 21px; letter-spacing: .04em; } body.mobile .wr-tag { font-size: 15px; padding: 2px 8px; } body.mobile .wr-when { flex-basis: 100%; margin: 0; font-size: 14px; }
+body.mobile .wr-body { display: flex; flex-direction: column; gap: 0; flex: none; padding: 10px 12px 0; } /* 參謀緊接在地圖下面，點了才看得到他畫的路線 */
+body.mobile .wr-map { order: -2; } body.mobile .wr-staff { order: -1; }
+body.mobile .wr-body > section { margin-bottom: 14px; }
+body.mobile .wr-map { height: 262px; border-width: 4px; transform: none; }
+body.mobile .wr-legend { left: 4px; bottom: 4px; font-size: 13px; padding: 1px 6px; }
+body.mobile .wr-now { font-size: 18px; margin-bottom: 8px; } body.mobile .warroom h3 { font-size: 18px; }
+body.mobile .wr-intel li { font-size: 15px; } body.mobile .wr-intel em { font-size: 13px; line-height: 21px; }
+body.mobile .wr-staff { display: block; }
+body.mobile .wr-men { display: flex; justify-content: space-around; margin-bottom: 8px; } body.mobile .wr-man { flex: 1; min-width: 0; font-size: 15px; } body.mobile .wr-man .wr-face { width: 60px; height: 60px; }
+body.mobile .wr-speech { min-height: 0; padding: 10px 12px; font-size: 16px; } body.mobile .wr-say { font-size: 19px; }
+body.mobile .warroom footer { position: sticky; bottom: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, #1d1f1b 30%); }
+body.mobile .wr-go { width: 100%; font-size: 21px; }
 /* 系列地圖與名冊 */
 /* 武將名冊 */
 .roster-tools { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; }
@@ -3914,6 +3969,19 @@ function svg(g, color, mode, t) {
     if (typeof drawHills === 'function') drawHills.key = null; // 系列筆觸的山林圖層要重畫
   }
 
+  // 只框住某幾座城畫一次（指揮室用），畫完把主地圖的鏡頭還原；回傳 at：地圖座標或城市代號 → 畫布座標
+  function snapshot(canvas, state, opts, ids, extra) {
+    const keep = { view, cam: { ...cam } }, r = canvas.getBoundingClientRect(), W = r.width || 760, H = r.height || 400, base = Math.max(W / 1000, H / 720);
+    const pts = ids.map((id) => state.cities[id]).filter(Boolean).map((c) => [c.x, c.y]).concat(extra || []), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const w = Math.max(...xs) - Math.min(...xs), hh = Math.max(...ys) - Math.min(...ys), pad = 1.18;
+    cam.z = Math.min(6, Math.max(1, Math.min(W / base / (w * pad + 30), H / base / (hh * pad + 40))));
+    cam.cx = (Math.max(...xs) + Math.min(...xs)) / 2; cam.cy = (Math.max(...ys) + Math.min(...ys)) / 2 + 5;
+    render(canvas, state, opts);
+    const v = view, at = (p) => { const q = Array.isArray(p) ? p : [state.cities[p].x, state.cities[p].y]; return [v.ox + q[0] * v.s, v.oy + q[1] * v.s]; };
+    view = keep.view; Object.assign(cam, keep.cam);
+    return { at };
+  }
+
   // opts: {selected, hovered, targets, blink, color(fid), legend, player}
   // 系列地圖筆觸
   const SEA = { tree: [35, 65, 48] };
@@ -4246,7 +4314,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     return best;
   }
 
-  TK.MapView = { render, cityAt, zoomBy, panBy, resetView, zoomLevel, home, canPan };
+  TK.MapView = { render, snapshot, cityAt, zoomBy, panBy, resetView, zoomLevel, home, canPan };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -4857,6 +4925,130 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     stop() { if (synth) synth.cancel(); if (TK.Music) TK.Music.duck(false); },
   };
   TK.Voice = V;
+})(globalThis.TK = globalThis.TK || {});
+
+</script>
+  <script>
+/* js/warroom.js */
+/* 指揮室（#66）：重大戰役抉擇前的簡報畫面。左邊地圖與兵力，右邊情報，下面是參謀；點參謀看他的主張與理由，地圖同時畫出那條路線。
+ * 資料在各款的 briefings.js（TK.BRIEFINGS，以事件 id 對應）；沒有資料的事件照原本的流程。 */
+(function (TK) {
+  'use strict';
+  const E = TK.Engine, SND = TK.Sound, MV = TK.MapView;
+  const wan = (n) => (n >= 10000 ? `約 ${(n / 10000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, '')} 萬` : n >= 1000 ? `約 ${Math.round(n / 1000)} 千` : '不到 1 千');
+  const COLOR = { me: '#2f6fc0', foe: '#c8322a', plan: '#d99a1c' };
+  const briefing = (id) => (TK.BRIEFINGS || {})[id] || null;
+  // 這一帶兩邊的兵力（同陣營的盟友算我方，中立不算）
+  function forces(s, ids) {
+    const sum = () => ({ total: 0, mix: E.emptyUnits() }), r = { me: sum(), foe: sum() };
+    for (const id of ids) {
+      const c = s.cities[id];
+      const k = !c || !c.owner ? null : c.owner === s.player || E.allied(s, c.owner, s.player) ? 'me' : E.enemies(s, c.owner, s.player) ? 'foe' : null;
+      if (!k) continue;
+      const m = E.mixOf(c);
+      r[k].total += c.troops;
+      for (const u of E.UNIT_KEYS) r[k].mix[u] += m[u] || 0;
+    }
+    return r;
+  }
+  // 能出席的參謀：陣亡、被俘或退場的不會出現
+  const attend = (s, b) => b.staff.filter((x) => s.generals[x.who] && (s.generals[x.who].status === 'active' || s.generals[x.who].ruler));
+  // 地圖上的箭頭：起點的城換了主人就不畫（例：巴黎已經失守，就不會有從巴黎來的援軍）
+  function arrowsOf(s, b, pick) {
+    const side = (o) => (o === s.player || E.allied(s, o, s.player) ? 'me' : E.enemies(s, o, s.player) ? 'foe' : '');
+    return b.arrows.filter((a) => (a.plan === undefined || a.plan === pick) && (Array.isArray(a.f) || (s.cities[a.f] && side(s.cities[a.f].owner) === a.by)));
+  }
+
+  function drawArrow(ctx, at, a, t, k) {
+    const p = at(a.f), q = at(a.t), dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+    const city = (v) => (Array.isArray(v) ? 0 : 20 * k), from = Math.min(0.3, city(a.f) / len), to = 1 - Math.min(0.3, city(a.t) / len); // 不要蓋住城
+    const bend = len * (a.plan === undefined ? 0.13 : -0.13), mx = (p[0] + q[0]) / 2 + nx * bend, my = (p[1] + q[1]) / 2 + ny * bend;
+    const pt = (u) => [(1 - u) ** 2 * p[0] + 2 * u * (1 - u) * mx + u * u * q[0], (1 - u) ** 2 * p[1] + 2 * u * (1 - u) * my + u * u * q[1]];
+    const end = from + (to - from) * Math.min(1, t), n = 26, L = [], R = [], w = (a.plan === undefined ? 6 : 8) * k;
+    for (let i = 0; i <= n; i++) {
+      const u = from + (end - from) * i / n, c = pt(u), d = pt(Math.min(1, u + 0.01)), l = Math.hypot(d[0] - c[0], d[1] - c[1]) || 1, x = -(d[1] - c[1]) / l, y = (d[0] - c[0]) / l, g = w * (0.35 + 0.65 * i / n);
+      L.push([c[0] + x * g, c[1] + y * g]); R.push([c[0] - x * g, c[1] - y * g]);
+    }
+    const tip = pt(end), back = pt(Math.max(0, end - 0.02)), l = Math.hypot(tip[0] - back[0], tip[1] - back[1]) || 1, ux = (tip[0] - back[0]) / l, uy = (tip[1] - back[1]) / l;
+    ctx.beginPath(); L.forEach((c, i) => ctx[i ? 'lineTo' : 'moveTo'](...c));
+    ctx.lineTo(tip[0] - uy * w * 2.1, tip[1] + ux * w * 2.1); ctx.lineTo(tip[0] + ux * w * 3, tip[1] + uy * w * 3); ctx.lineTo(tip[0] + uy * w * 2.1, tip[1] - ux * w * 2.1);
+    R.reverse().forEach((c) => ctx.lineTo(...c)); ctx.closePath();
+    ctx.lineJoin = 'round'; ctx.lineWidth = 2 * k; ctx.fillStyle = a.plan === undefined ? COLOR[a.by] : COLOR.plan;
+    if (a.maybe) { ctx.globalAlpha = 0.28; ctx.fill(); ctx.globalAlpha = 1; ctx.setLineDash([6 * k, 4 * k]); ctx.strokeStyle = COLOR[a.by]; ctx.stroke(); ctx.setLineDash([]); } else { ctx.globalAlpha = 0.88; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = 'rgba(255,250,235,.95)'; ctx.stroke(); }
+  }
+
+  // 不在城裡的部隊（艦隊、救援縱隊）：一顆圓點加名牌
+  function drawMark(ctx, at, m, k) {
+    const [x, y] = at(m.at), col = COLOR[m.by];
+    ctx.font = `bold ${Math.round(15 * k)}px "Kai", "Body", serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const w = ctx.measureText(m.text).width + 16 * k;
+    ctx.setLineDash(m.maybe ? [4 * k, 3 * k] : []); ctx.lineWidth = 2 * k; ctx.strokeStyle = m.maybe ? col : '#fff8e6'; ctx.fillStyle = m.maybe ? '#f3ead2' : col;
+    ctx.beginPath(); ctx.arc(x, y, 6 * k, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.rect(x - w / 2, y - 34 * k, w, 23 * k); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = m.maybe ? col : '#fff8e6'; ctx.fillText(m.text, x, y - 22 * k);
+  }
+
+  // ui：{ h, face, color, layer }；回傳 { el, close }，按「下決定」時呼叫 decide()
+  function open(s, ev, ui, decide) {
+    const b = briefing(ev.id), { h } = ui, f = forces(s, b.focus), staff = attend(s, b);
+    const canvas = h('canvas', { class: 'wr-canvas' }), speech = h('div', { class: 'wr-speech' }), dead = { v: false };
+    let base = null, at = null, k = 1, pick = null, t0 = 0, raf = 0;
+    const paint = () => {
+      raf = 0;
+      if (dead.v || !base) return;
+      const t = (performance.now() - t0) / 700, ctx = canvas.getContext('2d');
+      ctx.drawImage(base, 0, 0);
+      for (const a of arrowsOf(s, b, pick)) drawArrow(ctx, at, a, a.plan === undefined ? 1 : Math.max(0.05, t), k);
+      for (const m of b.marks || []) drawMark(ctx, at, m, k);
+      if (t < 1) raf = requestAnimationFrame(paint);
+    };
+    const again = () => { t0 = performance.now(); if (!raf) raf = requestAnimationFrame(paint); };
+    const drawBase = () => {
+      if (dead.v || !canvas.clientWidth) return;
+      const snap = MV.snapshot(canvas, s, { selected: null, hovered: null, targets: [], legend: false, player: s.player, color: ui.color }, b.view || b.focus, b.arrows.flatMap((a) => [a.f, a.t]).filter(Array.isArray));
+      base = document.createElement('canvas'); base.width = canvas.width; base.height = canvas.height; base.getContext('2d').drawImage(canvas, 0, 0);
+      at = snap.at; k = Math.max(1.4, canvas.width / 620); again();
+    };
+    const bar = (who, x, all) => h('div', { class: 'wr-force ' + who }, h('b', {}, who === 'me' ? '我方' : '敵方'), h('span', { class: 'wr-num' }, x.total ? wan(x.total) : '沒有部隊'),
+      h('div', { class: 'wr-bar' }, h('i', { style: `width:${Math.round(x.total / Math.max(1, all) * 100)}%` })),
+      h('small', {}, E.UNIT_KEYS.filter((u) => x.mix[u] >= x.total * 0.05).map((u) => `${E.UNITS[u].name}\u00a0${Math.round(x.mix[u] / Math.max(1, x.total) * 100)}%`).join('　')));
+    const show = (x, i) => {
+      pick = x.pick; SND.ok();
+      cards.forEach((c, j) => c.classList.toggle('on', i === j));
+      speech.replaceChildren(h('div', { class: 'wr-say' }, h('b', {}, x.who), `「${x.say}」`), h('p', {}, x.why), h('div', { class: 'wr-pick' }, '主張：', h('b', {}, ev.choices[x.pick].label)));
+      speech.classList.remove('in'); void speech.offsetWidth; speech.classList.add('in');
+      if (TK.Voice) TK.Voice.speak(x.why, s.generals[x.who]);
+      again();
+    };
+    const cards = staff.map((x, i) => h('button', { class: 'wr-man', onclick: () => show(x, i) }, ui.face(s.generals[x.who], 'head', 0, 0, 'wr-face'), h('span', { class: x.who.length > 5 ? 'long' : '' }, x.who)));
+    const go = () => { SND.ok(); if (TK.Voice) TK.Voice.stop(); decide(); };
+    speech.append(h('p', { class: 'wr-hint' }, staff.length ? '點參謀的頭像，聽他的主張；地圖會畫出他說的路線。' + (document.body.classList.contains('mobile') ? '往下滑看情報與兵力。' : '') : '參謀都不在身邊，只能靠自己判斷。'));
+    const el = h('div', { class: 'warroom' },
+      h('header', {}, h('span', { class: 'wr-tag' }, '指揮室'), h('h2', {}, ev.title), h('span', { class: 'wr-when' }, `${s.year} 年 ${s.month} 月・${b.place}`)),
+      h('div', { class: 'wr-body' },
+        h('section', { class: 'wr-map' }, canvas,
+          h('div', { class: 'wr-legend' }, h('i', { class: 'me' }), '我方', h('i', { class: 'foe' }), '敵方', h('i', { class: 'maybe' }), '推測', h('i', { class: 'plan' }), '參謀的主張')),
+        h('section', { class: 'wr-info' }, h('p', { class: 'wr-now' }, b.now),
+          h('h3', {}, '手上的情報'), h('ul', { class: 'wr-intel' }, ...b.intel.map(([sure, text], i) => h('li', { class: sure ? 'sure' : 'doubt', style: `animation-delay:${0.25 + i * 0.22}s` }, h('em', {}, sure ? '可靠' : '未證實'), h('span', {}, text))))),
+        h('section', { class: 'wr-forces' }, h('h3', {}, '這一帶的兵力'), bar('me', f.me, f.me.total + f.foe.total), bar('foe', f.foe, f.me.total + f.foe.total)),
+        h('section', { class: 'wr-staff' }, h('div', { class: 'wr-men' }, ...cards), speech)),
+      h('footer', {}, h('button', { class: 'wr-go', onclick: go }, '下決定')));
+    ui.layer.append(el);
+    requestAnimationFrame(drawBase);
+    const onSize = () => drawBase();
+    addEventListener('resize', onSize);
+    return {
+      el, decide: go,
+      key(e) {
+        if (e.key === 'Enter' || e.key === 'Escape') { go(); return true; }
+        const n = Number(e.key) - 1;
+        if (cards[n]) { cards[n].click(); return true; }
+        return false;
+      },
+      close() { dead.v = true; removeEventListener('resize', onSize); el.remove(); },
+    };
+  }
+  TK.WarRoom = { open, briefing, forces, attend, arrowsOf };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -6286,20 +6478,30 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     if (list.length) render();
   }
   // 抉擇事件：讓玩家選，再演出選擇後的台詞
-  function askChoice(ev) {
+  async function askChoice(ev) {
+    const pick = await (TK.WarRoom.briefing(ev.id) ? warRoom(ev) : choiceWin(ev));
+    const picked = TK.Events.choose(S, ev.id, pick);
+    if (picked) await playScene({ id: ev.id + '_' + pick, title: ev.title, scene: picked.scene || ev.scene, lines: picked.lines });
+    render();
+    checkOver();
+  }
+  // 重大戰役：先進指揮室看局勢、情報與參謀意見，按「下決定」才跳出選項；還可以回去再看
+  async function warRoom(ev) {
+    let room, wake;
+    const wait = () => new Promise((ok) => { wake = ok; battleKey = (e) => room.key(e); });
+    room = TK.WarRoom.open(S, ev, { h, face, color, layer: $('layer') }, () => { if (battleKey) { battleKey = null; wake(); } });
+    let pick = -1;
+    while (pick < 0) { await wait(); pick = await choiceWin(ev, true); }
+    room.close();
+    return pick;
+  }
+  function choiceWin(ev, back) {
     return new Promise((resolve) => {
-      menuWin(ev.title, ev.choices.map((c, i) => ({
-        label: c.label, hint: c.desc,
-        act: async () => {
-          closeAll();
-          const picked = TK.Events.choose(S, ev.id, i);
-          if (picked) await playScene({ id: ev.id + '_' + i, title: ev.title, scene: picked.scene || ev.scene, lines: picked.lines });
-          render();
-          checkOver();
-          resolve();
-        },
-      })), null, { center: true, width: 680, shade: true, cls: 'choice' });
-      stack[stack.length - 1].onKey = ((orig) => (e) => (e.key === 'Escape' ? true : orig(e)))(stack[stack.length - 1].onKey);
+      const done = (i) => { closeAll(); resolve(i); };
+      const items = ev.choices.map((c, i) => ({ label: c.label, hint: c.desc, act: () => done(i) }));
+      if (back) items.push({ label: '回指揮室再看一次', act: () => done(-1) });
+      menuWin(ev.title, items, null, { center: true, width: 680, shade: true, cls: 'choice' });
+      stack[stack.length - 1].onKey = ((orig) => (e) => (e.key === 'Escape' ? (back ? done(-1) : 0, true) : orig(e)))(stack[stack.length - 1].onKey);
     });
   }
 

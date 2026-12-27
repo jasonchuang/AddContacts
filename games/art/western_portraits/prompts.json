@@ -1275,7 +1275,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "魏剛",
    "games": [
     "ww2"
@@ -1359,7 +1359,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "希特勒",
    "games": [
     "ww2"
@@ -1383,7 +1383,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "古德里安",
    "games": [
     "ww2"
@@ -1395,7 +1395,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "曼斯坦",
    "games": [
     "ww2"
@@ -1431,7 +1431,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "戈林",
    "games": [
     "ww2"

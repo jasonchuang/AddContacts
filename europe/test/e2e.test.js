@@ -24,7 +24,7 @@ async function open(browser, base, mobile) {
   await p.goto(base + PAGE); await p.waitForSelector('.title-menu li');
   return p;
 }
-const ready = async (p) => !(await p.$('.scene, .choice, .battle')) && !!(await p.$('#status .endturn:not([disabled])'));
+const ready = async (p) => !(await p.$('.scene, .choice, .battle, .warroom')) && !!(await p.$('#status .endturn:not([disabled])'));
 // 略過事件、戰報與抉擇（選第一項），直到可以下指令；遇到結局就停
 async function settle(p) {
   for (let i = 0; i < 200; i++) {
@@ -103,6 +103,22 @@ if (WAR > 0) for (const mobile of [false, true]) test(`${mobile ? '手機' : '�
   await p.evaluate(() => { const S = TK.UI.state(); S.year = 1939; S.month = 8; TK.Engine.leaveWar(S, 'czech'); S.over = null; S.factions.czech.out = false; S.cities['布拉格'].owner = 'germany'; S.factions.czech.lost = 9; });
   await p.click('#status .endturn'); for (let i = 0; i < 150 && !(await p.$('.over-text')); i++) { if (await p.$('.battle, .scene')) await p.keyboard.press('Escape'); await p.waitForTimeout(150); }
   assert(/撐了 \d+ 個月/.test(await p.textContent('#layer')), '沒有顯示撐過的月數'); assert(/敵國城市/.test(await p.textContent('#cmd-win')), '亡國後，被佔的首都應標示為敵國城市'); await shot(p, who + '-亡國'); return p;
+});
+if (game === 'ww2') for (const mobile of [false, true]) test(`${mobile ? '手機' : '桌機'}：指揮室看局勢、聽參謀、回頭再看，選完才結束`, async (b, base) => {
+  const p = await open(b, base, mobile), who = mobile ? '手機' : '桌機'; await newGame(p, { scenario: SC.findIndex((s) => s.id === '1940'), nation: '英國' });
+  await p.evaluate(() => { const S = TK.UI.state(); for (const [id, o] of [['布魯塞爾', 'germany'], ['里爾', 'britain']]) { const c = S.cities[id]; Object.assign(c, { owner: o, troops: 300000, defense: 900, food: 1e6, gold: 1e6 }); c.mix = TK.Engine.scaleMix({ inf: 1 }, 300000); } S.flags.dunkirk = false; delete S.events_done.dunkirk; delete S.events_done.sickle; });
+  await p.click('#status .endturn');
+  for (let i = 0; i < 200 && !(await p.$('.warroom')); i++) { if (await p.$('.battle, .scene')) await p.keyboard.press('Escape'); else { const c = await p.$('.choice li'); if (c) await c.click().catch(() => {}); } await p.waitForTimeout(120); }
+  assert(await p.$('.warroom'), '沒有進入指揮室'); await p.waitForTimeout(1500);
+  assert(await p.$('.wr-intel .sure') && await p.$('.wr-intel .doubt'), '情報沒有標明可靠或未證實');
+  const men = await p.$$('.wr-man'), says = new Set(); assert(men.length >= 3, '參謀太少');
+  for (const m of men) { await m.click(); says.add(await p.textContent('.wr-pick b')); } assert(says.size > 1, '參謀的主張都一樣'); await p.waitForTimeout(900); if (mobile) await p.$eval('.warroom', (e) => e.scrollTo(0, 0)); await p.waitForTimeout(200); await shot(p, who + '-指揮室');
+  if (mobile) assert(await p.evaluate(() => document.querySelector('.wr-pick').getBoundingClientRect().bottom <= document.querySelector('.wr-go').getBoundingClientRect().top), '手機上地圖和參謀的主張應該在同一個畫面');
+  const over = await p.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, document.querySelector('.warroom').scrollWidth - document.querySelector('.warroom').clientWidth)); assert(over <= 0, `橫向超出 ${over}px`);
+  assert(await p.$$eval('.wr-face', (a) => a.every((i) => i.complete && i.naturalWidth)), '參謀頭像沒有顯示');
+  await p.click('.wr-go'); await p.waitForTimeout(200); await shot(p, who + '-指揮室抉擇'); await p.click('.choice li:has-text("回指揮室")'); await p.waitForTimeout(150); assert(!(await p.$('.choice')) && await p.$('.warroom'), '沒有回到指揮室');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(150); await p.keyboard.press('Escape'); await p.waitForTimeout(150); assert(!(await p.$('.choice')), '在選項按 Esc 應該回到指揮室'); await p.keyboard.press('Escape'); await p.click('.choice li:has-text("全員撤回英國")'); await settle(p); const s = await state(p);
+  assert(!(await p.$('.warroom')) && s.flags.dynamo && s.cities['里爾'].owner === 'france', '抉擇沒有生效'); return p;
 });
 test('外交：援助中立國', async (b, base) => {
   const i = SC.findIndex((s) => s.factions.some((f) => !f.side)); if (i < 0) return null;

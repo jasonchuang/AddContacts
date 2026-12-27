@@ -1325,20 +1325,30 @@
     if (list.length) render();
   }
   // 抉擇事件：讓玩家選，再演出選擇後的台詞
-  function askChoice(ev) {
+  async function askChoice(ev) {
+    const pick = await (TK.WarRoom.briefing(ev.id) ? warRoom(ev) : choiceWin(ev));
+    const picked = TK.Events.choose(S, ev.id, pick);
+    if (picked) await playScene({ id: ev.id + '_' + pick, title: ev.title, scene: picked.scene || ev.scene, lines: picked.lines });
+    render();
+    checkOver();
+  }
+  // 重大戰役：先進指揮室看局勢、情報與參謀意見，按「下決定」才跳出選項；還可以回去再看
+  async function warRoom(ev) {
+    let room, wake;
+    const wait = () => new Promise((ok) => { wake = ok; battleKey = (e) => room.key(e); });
+    room = TK.WarRoom.open(S, ev, { h, face, color, layer: $('layer') }, () => { if (battleKey) { battleKey = null; wake(); } });
+    let pick = -1;
+    while (pick < 0) { await wait(); pick = await choiceWin(ev, true); }
+    room.close();
+    return pick;
+  }
+  function choiceWin(ev, back) {
     return new Promise((resolve) => {
-      menuWin(ev.title, ev.choices.map((c, i) => ({
-        label: c.label, hint: c.desc,
-        act: async () => {
-          closeAll();
-          const picked = TK.Events.choose(S, ev.id, i);
-          if (picked) await playScene({ id: ev.id + '_' + i, title: ev.title, scene: picked.scene || ev.scene, lines: picked.lines });
-          render();
-          checkOver();
-          resolve();
-        },
-      })), null, { center: true, width: 680, shade: true, cls: 'choice' });
-      stack[stack.length - 1].onKey = ((orig) => (e) => (e.key === 'Escape' ? true : orig(e)))(stack[stack.length - 1].onKey);
+      const done = (i) => { closeAll(); resolve(i); };
+      const items = ev.choices.map((c, i) => ({ label: c.label, hint: c.desc, act: () => done(i) }));
+      if (back) items.push({ label: '回指揮室再看一次', act: () => done(-1) });
+      menuWin(ev.title, items, null, { center: true, width: 680, shade: true, cls: 'choice' });
+      stack[stack.length - 1].onKey = ((orig) => (e) => (e.key === 'Escape' ? (back ? done(-1) : 0, true) : orig(e)))(stack[stack.length - 1].onKey);
     });
   }
 

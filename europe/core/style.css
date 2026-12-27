@@ -926,3 +926,58 @@ body.mobile .battlefield.coast .fleet .u.u-navy { max-height: 20px; max-width: 3
 
 /* 結局視窗的說明文字（#55） */
 .over-text { padding: 2px 8px 12px; font-size: 17px; line-height: 1.7; }
+
+/* ---------- 指揮室（#66）：深色作戰室，攤開的地圖、電報條與參謀 ---------- */
+#layer .warroom { position: absolute; inset: 0; z-index: 4; pointer-events: auto; display: flex; flex-direction: column; color: #efe5cf; animation: fade .35s ease-out;
+  background: radial-gradient(ellipse 900px 520px at 34% 40%, rgba(255, 214, 140, .2), transparent 70%), linear-gradient(#2f332d, #1d1f1b); }
+.warroom header { display: flex; align-items: center; gap: 16px; height: 64px; padding: 0 22px; border-bottom: 2px solid rgba(217, 154, 28, .55); }
+.warroom h2 { margin: 0; font: 400 34px/1 Kai, Body; letter-spacing: .12em; color: #fbf3df; }
+.warroom h3 { margin: 0 0 6px; font: 400 21px/1.3 Kai, Body; color: #e8c877; }
+.wr-tag { padding: 4px 12px; border-radius: 3px; background: var(--red); color: #fff; font: 400 20px/1.3 Kai, Body; letter-spacing: .1em; white-space: nowrap; }
+.wr-when { margin-left: auto; font-size: 18px; color: #d8cbae; }
+.wr-body { flex: 1; min-height: 0; display: grid; grid-template: 408px 1fr / 742px 1fr; gap: 14px 18px; padding: 14px 22px 0; }
+.wr-map { position: relative; border: 6px solid #f3ead2; border-radius: 2px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); transform: rotate(-.35deg); }
+.wr-canvas { display: block; width: 100%; height: 100%; }
+.wr-legend { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 5px; padding: 3px 10px; background: rgba(248, 241, 223, .9); color: var(--ink); font-size: 15px; border-radius: 3px; }
+.wr-legend i { width: 18px; height: 8px; border-radius: 2px; margin-left: 8px; } .wr-legend i:first-child { margin-left: 0; }
+.wr-legend .me { background: #2f6fc0; } .wr-legend .foe { background: #c8322a; } .wr-legend .maybe { border: 2px dashed #c8322a; background: rgba(200, 50, 42, .2); } .wr-legend .plan { background: #d99a1c; }
+.wr-now { margin: 0 0 12px; font: 400 21px/1.6 Kai, Body; color: #fbf3df; }
+.wr-intel { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.wr-intel li { display: flex; gap: 10px; align-items: flex-start; padding: 6px 10px; border-radius: 2px; background: #efe5cf; color: var(--ink); font-size: 17px; line-height: 1.45; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); animation: wrTape .4s ease-out both; }
+.wr-intel li.doubt { background: #d9d0ba; }
+.wr-intel em { flex: none; min-width: 56px; padding: 0 5px; border-radius: 3px; font-style: normal; font-size: 14px; line-height: 24px; text-align: center; color: #fff; background: #2f6d49; }
+.wr-intel .doubt em { background: #8a5a12; }
+@keyframes wrTape { from { opacity: 0; transform: translateX(40px); } }
+.wr-force { display: grid; grid-template-columns: 52px 92px 1fr; align-items: center; gap: 2px 8px; margin-bottom: 8px; font-size: 18px; }
+.wr-num { white-space: nowrap; }
+.wr-bar { height: 14px; background: rgba(255, 255, 255, .1); border-radius: 2px; overflow: hidden; } .wr-bar i { display: block; height: 100%; }
+.wr-force.me b { color: #8ebcf0; } .wr-force.me i { background: #2f6fc0; } .wr-force.foe b { color: #f09a90; } .wr-force.foe i { background: #c8322a; }
+.wr-force small { grid-column: 1 / -1; font-size: 15px; line-height: 1.4; color: #cfc3a8; }
+.wr-forces { grid-area: 2 / 2; }
+.wr-staff { grid-area: 2 / 1; display: flex; gap: 16px; min-height: 0; }
+.wr-men { flex: none; display: grid; grid-template-columns: repeat(2, 98px); align-content: start; gap: 8px; }
+.wr-man { padding: 4px 2px 2px; border: 2px solid transparent; border-radius: 5px; background: rgba(255, 255, 255, .07); color: #efe5cf; font: 400 17px/1.35 Kai, Body; cursor: pointer; }
+.wr-man:hover { background: rgba(255, 255, 255, .16); } .wr-man.on { border-color: #d99a1c; background: rgba(217, 154, 28, .22); }
+.wr-man .wr-face { display: block; width: 72px; height: 72px; margin: 0 auto 2px; border-radius: 50%; } .wr-man span { white-space: nowrap; } .wr-man .long { font-size: .86em; letter-spacing: -.02em; }
+.wr-speech { flex: 1; min-width: 0; align-self: start; min-height: 150px; padding: 12px 18px; border-radius: 6px; background: #fbf5e4; color: var(--ink); font-size: 19px; line-height: 1.6; }
+.wr-speech.in { animation: fade .3s ease-out; } .wr-speech p { margin: 4px 0 8px; } .wr-hint { color: var(--ink-2); }
+.wr-say { font: 400 24px/1.4 Kai, Body; } .wr-say b { margin-right: 8px; color: var(--red); font-weight: 400; }
+.wr-pick { font-size: 17px; color: #6d4a0c; }
+.warroom footer { display: flex; justify-content: center; padding: 10px 22px 16px; }
+.wr-go { min-width: 260px; padding: 9px 30px; border: 0; border-radius: 5px; background: var(--red); color: #fff; font: 400 26px/1.3 Kai, Body; letter-spacing: .15em; cursor: pointer; box-shadow: 0 6px 16px rgba(0, 0, 0, .4); }
+.wr-go:hover { filter: brightness(1.12); }
+body.mobile #layer .warroom { position: fixed; overflow-y: auto; }
+body.mobile .warroom header { position: sticky; top: 0; z-index: 3; flex-wrap: wrap; gap: 4px 8px; height: auto; padding: 8px 12px; background: #2f332d; }
+body.mobile .warroom h2 { font-size: 21px; letter-spacing: .04em; } body.mobile .wr-tag { font-size: 15px; padding: 2px 8px; } body.mobile .wr-when { flex-basis: 100%; margin: 0; font-size: 14px; }
+body.mobile .wr-body { display: flex; flex-direction: column; gap: 0; flex: none; padding: 10px 12px 0; } /* 參謀緊接在地圖下面，點了才看得到他畫的路線 */
+body.mobile .wr-map { order: -2; } body.mobile .wr-staff { order: -1; }
+body.mobile .wr-body > section { margin-bottom: 14px; }
+body.mobile .wr-map { height: 262px; border-width: 4px; transform: none; }
+body.mobile .wr-legend { left: 4px; bottom: 4px; font-size: 13px; padding: 1px 6px; }
+body.mobile .wr-now { font-size: 18px; margin-bottom: 8px; } body.mobile .warroom h3 { font-size: 18px; }
+body.mobile .wr-intel li { font-size: 15px; } body.mobile .wr-intel em { font-size: 13px; line-height: 21px; }
+body.mobile .wr-staff { display: block; }
+body.mobile .wr-men { display: flex; justify-content: space-around; margin-bottom: 8px; } body.mobile .wr-man { flex: 1; min-width: 0; font-size: 15px; } body.mobile .wr-man .wr-face { width: 60px; height: 60px; }
+body.mobile .wr-speech { min-height: 0; padding: 10px 12px; font-size: 16px; } body.mobile .wr-say { font-size: 19px; }
+body.mobile .warroom footer { position: sticky; bottom: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, #1d1f1b 30%); }
+body.mobile .wr-go { width: 100%; font-size: 21px; }

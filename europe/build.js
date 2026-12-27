@@ -10,7 +10,7 @@ const game = process.argv[2];
 const CORE = path.join(__dirname, 'core'), OWN = path.join(__dirname, game || '');
 if (!game || !fs.existsSync(path.join(OWN, 'theme.js'))) throw new Error('用法：node europe/build.js <ww1|ww2|napoleon|usa>');
 const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
-const VIEW = ['icons', 'anime', 'sprite', 'flags', 'portraits', 'mapview', 'scenes', 'audio', 'sound', 'music', 'voice', 'ui'];
+const VIEW = ['icons', 'anime', 'sprite', 'flags', 'portraits', 'mapview', 'scenes', 'audio', 'sound', 'music', 'voice', 'warroom', 'ui'];
 const TK = require('./tools/load.js').load(game), TH = TK.THEME;
 
 // SPEC.md 的數值表依 tuning.js 重新產生

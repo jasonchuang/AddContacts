@@ -167,6 +167,19 @@
     if (typeof drawHills === 'function') drawHills.key = null; // 系列筆觸的山林圖層要重畫
   }
 
+  // 只框住某幾座城畫一次（指揮室用），畫完把主地圖的鏡頭還原；回傳 at：地圖座標或城市代號 → 畫布座標
+  function snapshot(canvas, state, opts, ids, extra) {
+    const keep = { view, cam: { ...cam } }, r = canvas.getBoundingClientRect(), W = r.width || 760, H = r.height || 400, base = Math.max(W / 1000, H / 720);
+    const pts = ids.map((id) => state.cities[id]).filter(Boolean).map((c) => [c.x, c.y]).concat(extra || []), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const w = Math.max(...xs) - Math.min(...xs), hh = Math.max(...ys) - Math.min(...ys), pad = 1.18;
+    cam.z = Math.min(6, Math.max(1, Math.min(W / base / (w * pad + 30), H / base / (hh * pad + 40))));
+    cam.cx = (Math.max(...xs) + Math.min(...xs)) / 2; cam.cy = (Math.max(...ys) + Math.min(...ys)) / 2 + 5;
+    render(canvas, state, opts);
+    const v = view, at = (p) => { const q = Array.isArray(p) ? p : [state.cities[p].x, state.cities[p].y]; return [v.ox + q[0] * v.s, v.oy + q[1] * v.s]; };
+    view = keep.view; Object.assign(cam, keep.cam);
+    return { at };
+  }
+
   // opts: {selected, hovered, targets, blink, color(fid), legend, player}
   function render(canvas, state, opts) {
     useMap(state);
@@ -386,5 +399,5 @@
     return best;
   }
 
-  TK.MapView = { render, cityAt, zoomBy, panBy, resetView, zoomLevel, home, canPan };
+  TK.MapView = { render, snapshot, cityAt, zoomBy, panBy, resetView, zoomLevel, home, canPan };
 })(globalThis.TK = globalThis.TK || {});
