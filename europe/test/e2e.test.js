@@ -85,7 +85,9 @@ for (const mobile of [false, true]) {
     await p.click('#layer button:has-text("決定") >> nth=-1');
     await p.waitForSelector('.orders:not(.hidden) .obtn', { timeout: 15000 }); await shot(p, who + '-下令');
     await p.click('.obtn.o-assault'); await p.waitForTimeout(1800); await shot(p, who + '-戰鬥');
-    await p.click('.battle'); await p.waitForSelector('.stamp:not(.hidden)'); await p.waitForTimeout(400); await p.keyboard.press('Escape'); await settle(p);
+    // 演到一半點一下略過；如果剛好演完一段在等命令（機器慢時會遇到），就交給前線指揮官打完
+    for (let i = 0; i < 40 && !(await p.$('.stamp:not(.hidden)')); i++) { const auto = await p.$('.orders:not(.hidden) .oauto'); await (auto || await p.$('.battle')).click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(100); }
+    await p.waitForSelector('.stamp:not(.hidden)', { timeout: 5000 }); await p.waitForTimeout(400); await p.keyboard.press('Escape'); await settle(p);
     return p;
   });
 }
