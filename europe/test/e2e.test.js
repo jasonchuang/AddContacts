@@ -122,6 +122,21 @@ if (game === 'ww2') for (const mobile of [false, true]) test(`${mobile ? '手機
   await p.keyboard.press('Escape'); await p.waitForTimeout(150); await p.keyboard.press('Escape'); await p.waitForTimeout(150); assert(!(await p.$('.choice')), '在選項按 Esc 應該回到指揮室'); await p.keyboard.press('Escape'); await p.click('.choice li:has-text("全員撤回英國")'); await settle(p); const s = await state(p);
   assert(!(await p.$('.warroom')) && s.flags.dynamo && s.cities['里爾'].owner === 'france', '抉擇沒有生效'); return p;
 });
+if (game === 'ww2') for (const mobile of [false, true]) test(`${mobile ? '手機' : '桌機'}：戰後檢討依時間看經過、三頁內容、可以重看`, async (b, base) => {
+  const p = await open(b, base, mobile), who = mobile ? '手機' : '桌機'; await newGame(p, { scenario: SC.findIndex((s) => s.id === '1940'), nation: '英國' });
+  await p.evaluate(() => { const S = TK.UI.state(), E = TK.Engine; S.events_done.dunkirk = E.ymOf(S); S.flags.dunkirk = true; S.choices = ['dunkirk']; TK.Events.choose(S, 'dunkirk', 1); });
+  await p.click('#status .endturn');
+  for (let i = 0; i < 200 && !(await p.$('.review')); i++) { if (await p.$('.battle, .scene')) await p.keyboard.press('Escape'); else { const c = await p.$('.choice li'); if (c) await c.click().catch(() => {}); } await p.waitForTimeout(120); }
+  assert(await p.$('.review'), '戰役打完沒有檢討'); await p.waitForTimeout(1600); await shot(p, who + '-檢討決定');
+  assert(/往南突圍[\s\S]*發電機行動/.test(await p.textContent('.rv-vs')) && await p.$('.rv-card em.diff'), '沒有對照你的選擇與史實');
+  const steps = await p.$$('.rv-dot'), first = await p.textContent('.rv-text'); for (let i = 1; i < steps.length; i++) await p.click('.rv-next'); await p.waitForTimeout(300);
+  assert(await p.textContent('.rv-text') !== first && await p.$('.rv-next.off'), '沒有走完史實經過');
+  await p.click('.rv-tab:has-text("不知道")'); assert(await p.$('.rv-doubt') && await p.$('.rv-card.secret'), '沒有公布當時不知道的事'); await p.waitForTimeout(200); await shot(p, who + '-檢討不知道');
+  await p.click('.rv-tab:has-text("如果")'); await p.click('.rv-if'); await p.waitForTimeout(1300); assert(await p.$('.rv-if.on') && /你選了這條路/.test(await p.textContent('.rv-page')), '沒有標出你選的路'); await shot(p, who + '-檢討如果');
+  const over = await p.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, document.querySelector('.review').scrollWidth - document.querySelector('.review').clientWidth)); assert(over <= 0, `橫向超出 ${over}px`);
+  await p.click('.review .wr-go'); await settle(p); assert(!(await p.$('.review')) && (await state(p)).reviewed.dunkirk, '檢討沒有結束');
+  await cmd(p, '情報'); await p.click('#layer li:has-text("戰後檢討")'); await p.waitForTimeout(300); assert(await p.$('.review'), '不能重看'); await p.keyboard.press('Escape'); await p.waitForTimeout(150); assert(await ready(p), '重看之後回不去'); return p;
+});
 test('外交：援助中立國', async (b, base) => {
   const i = SC.findIndex((s) => s.factions.some((f) => !f.side)); if (i < 0) return null;
   const p = await open(b, base); await newGame(p, { scenario: i, nation: SC[i].factions.find((f) => f.side && f.major).name, mode: '自由模式' });

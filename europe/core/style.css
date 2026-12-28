@@ -981,3 +981,31 @@ body.mobile .wr-men { display: flex; justify-content: space-around; margin-botto
 body.mobile .wr-speech { min-height: 0; padding: 10px 12px; font-size: 16px; } body.mobile .wr-say { font-size: 19px; }
 body.mobile .warroom footer { position: sticky; bottom: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, #1d1f1b 30%); }
 body.mobile .wr-go { width: 100%; font-size: 21px; }
+/* ---------- 戰後檢討（#66）：左邊史實經過，右邊三頁檢討 ---------- */
+.review .wr-body { grid-template: 440px 1fr / 690px 1fr; }
+.review .rv-side { grid-area: 1 / 2 / 3 / 3; display: flex; flex-direction: column; min-height: 0; }
+.wr-legend b { font: 400 15px/1.4 Kai, Body; color: var(--red); margin-right: 4px; }
+.rv-story { min-height: 0; }
+.rv-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+.rv-dot { padding: 3px 11px; border: 1px solid rgba(239, 229, 207, .35); border-radius: 14px; background: transparent; color: #cfc3a8; font: 400 16px/1.4 Kai, Body; white-space: nowrap; cursor: pointer; }
+.rv-dot.past { color: #efe5cf; background: rgba(217, 154, 28, .25); } .rv-dot.on { color: #1d1f1b; background: #e8b84a; border-color: #e8b84a; } .rv-dot:hover:not(.on) { background: rgba(255, 255, 255, .14); }
+.rv-next { margin-left: auto; padding: 3px 14px; border: 0; border-radius: 4px; background: #d99a1c; color: #1d1f1b; font: 400 17px/1.4 Kai, Body; cursor: pointer; } .rv-next.off { visibility: hidden; }
+.rv-text { padding: 10px 16px; border-radius: 5px; background: #fbf5e4; color: var(--ink); font-size: 18px; line-height: 1.55; } .rv-text b { font: 400 21px/1.3 Kai, Body; color: var(--red); } .rv-text p { margin: 2px 0 0; }
+.rv-tabs { display: flex; gap: 6px; flex: none; }
+.rv-tab { flex: 1; padding: 8px 4px; border: 0; border-radius: 5px 5px 0 0; background: rgba(255, 255, 255, .1); color: #d8cbae; font: 400 19px/1.3 Kai, Body; white-space: nowrap; cursor: pointer; } .rv-tab.on { background: #efe5cf; color: var(--red); }
+.rv-page { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; background: #efe5cf; color: var(--ink); border-radius: 0 0 5px 5px; font-size: 17px; line-height: 1.55; }
+.review .rv-page h3 { color: var(--ink); font-size: 20px; } .rv-page p { margin: 4px 0 0; } .review .rv-page .rv-sub { margin: 4px 2px 6px; color: #6d4a0c; }
+.rv-card { display: block; width: 100%; box-sizing: border-box; margin: 0 0 9px; padding: 10px 14px; border: 0; border-left: 4px solid #b9a77e; border-radius: 3px; background: #fbf5e4; color: var(--ink); font: inherit; text-align: left; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+.rv-card.hist { border-left-color: var(--red); } .rv-card.secret { border-left-color: #2f6fc0; }
+.rv-card em { display: inline-block; margin: 0 8px; padding: 0 8px; border-radius: 3px; font: 400 14px/23px Body; color: #fff; background: #8a5a12; vertical-align: 2px; } .rv-card em.same { background: #2f6d49; } .rv-card em.diff { background: #a33025; } .rv-doubt em { margin-left: 0; } .rv-doubt { color: var(--ink-2); }
+.rv-vs { display: grid; grid-template-columns: 42px 1fr; gap: 2px 6px; } .rv-vs span { color: var(--ink-2); } .rv-vs b { font: 400 18px/1.5 Kai, Body; }
+.rv-table { width: 100%; border-collapse: collapse; } .rv-table th { font-weight: 400; color: var(--ink-2); font-size: 15px; } .rv-table th, .rv-table td { padding: 3px 8px; border-bottom: 1px solid rgba(90, 70, 30, .22); text-align: right; } .rv-table td:first-child { text-align: left; }
+.rv-if { cursor: pointer; } .rv-if:hover { background: #fffaf0; } .rv-if.on { border-left-color: #d99a1c; box-shadow: 0 0 0 2px #d99a1c; }
+.review .rv-page .rv-hint { margin: 0 2px 8px; }
+body.mobile .review .wr-body { flex: 1 0 auto; }
+body.mobile .review .wr-map, body.mobile .rv-story { order: 0; } body.mobile .review .wr-map { height: 218px; }
+body.mobile .review .wr-go { padding: 7px 20px; font-size: 19px; }
+body.mobile .rv-line { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-bottom: 6px; } body.mobile .rv-dot { font-size: 14px; padding: 6px 10px; } body.mobile .rv-next { position: sticky; right: 0; flex: none; font-size: 15px; padding: 6px 10px; }
+body.mobile .rv-text { font-size: 16px; padding: 8px 12px; min-height: 106px; box-sizing: border-box; } body.mobile .rv-text b { font-size: 18px; }
+body.mobile .rv-tab { font-size: 15px; padding: 10px 2px; }
+body.mobile .rv-page { flex: none; font-size: 16px; padding: 10px 8px; } body.mobile .review .rv-page h3 { font-size: 18px; }

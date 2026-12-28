@@ -123,7 +123,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "威廉二世",
    "games": [
     "ww1"
@@ -135,7 +135,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "興登堡",
    "games": [
     "ww1"
@@ -183,7 +183,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "里希特霍芬",
    "games": [
     "ww1"
@@ -195,7 +195,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "法蘭茲約瑟夫",
    "games": [
     "ww1"
@@ -207,7 +207,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "勞合喬治",
    "games": [
     "ww1"
@@ -219,7 +219,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "邱吉爾",
    "games": [
     "ww1"
@@ -231,7 +231,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "黑格",
    "games": [
     "ww1"
@@ -267,7 +267,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "霞飛",
    "games": [
     "ww1"
@@ -303,7 +303,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "尼古拉二世",
    "games": [
     "ww1"
@@ -1119,7 +1119,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "邱吉爾_ww2",
    "games": [
     "ww2"
@@ -1131,7 +1131,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "戈特",
    "games": [
     "ww2"
@@ -1143,7 +1143,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "布魯克",
    "games": [
     "ww2"
@@ -1155,7 +1155,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "蒙哥馬利",
    "games": [
     "ww2"
@@ -1179,7 +1179,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "拉姆齊",
    "games": [
     "ww2"
@@ -1203,7 +1203,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "艾森豪",
    "games": [
     "ww2"
@@ -1215,7 +1215,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "巴頓",
    "games": [
     "ww2"
@@ -1227,7 +1227,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "布萊德雷",
    "games": [
     "ww2"
@@ -1239,7 +1239,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "戴高樂",
    "games": [
     "ww2"
@@ -1251,7 +1251,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "雷諾",
    "games": [
     "ww2"
@@ -1263,7 +1263,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "甘末林",
    "games": [
     "ww2"
@@ -1287,7 +1287,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "貝當_ww2",
    "games": [
     "ww2"
@@ -1299,7 +1299,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "史達林",
    "games": [
     "ww2"
@@ -1311,7 +1311,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "朱可夫",
    "games": [
     "ww2"
@@ -1323,7 +1323,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "華西列夫斯基",
    "games": [
     "ww2"
@@ -1335,7 +1335,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "羅科索夫斯基",
    "games": [
     "ww2"
@@ -1347,7 +1347,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "崔可夫",
    "games": [
     "ww2"
@@ -1371,7 +1371,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "倫德施泰特",
    "games": [
     "ww2"
@@ -1407,7 +1407,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "隆美爾",
    "games": [
     "ww2"
@@ -1419,7 +1419,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "包路斯",
    "games": [
     "ww2"
@@ -1443,7 +1443,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "墨索里尼",
    "games": [
     "ww2"
@@ -1467,7 +1467,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "曼納海姆",
    "games": [
     "ww2"
@@ -1479,7 +1479,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "狄托",
    "games": [
     "ww2"
@@ -1551,7 +1551,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "史普魯恩斯",
    "games": [
     "ww2"
@@ -1563,7 +1563,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "海爾賽",
    "games": [
     "ww2"
@@ -1611,7 +1611,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "金恩",
    "games": [
     "ww2"
@@ -1647,7 +1647,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "南雲忠一",
    "games": [
     "ww2"
@@ -1659,7 +1659,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "山口多聞",
    "games": [
     "ww2"
@@ -1671,7 +1671,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "小澤治三郎",
    "games": [
     "ww2"
@@ -1707,7 +1707,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "栗林忠道",
    "games": [
     "ww2"
@@ -2151,7 +2151,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "霍特",
    "games": [
     "ww2"
@@ -2175,7 +2175,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "凱塞林",
    "games": [
     "ww2"
@@ -2199,7 +2199,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "鄧尼茨",
    "games": [
     "ww2"
@@ -2211,7 +2211,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "哈爾德",
    "games": [
     "ww2"
@@ -2319,7 +2319,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "杜立德",
    "games": [
     "ww2"
@@ -2331,7 +2331,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "李梅",
    "games": [
     "ww2"
@@ -2379,7 +2379,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "杜魯門",
    "games": [
     "ww2"

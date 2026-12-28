@@ -142,6 +142,30 @@ for (const game of games) {
         for (const x of b.staff) assert(b.arrows.some((a) => a.plan === x.pick) || /死守|守住/.test(x.say + scs[0].events.find((e) => e.id === id).choices[x.pick].label), `${id} ${x.who} 的主張沒有畫在地圖上`);
       }
     });
+    test('戰後檢討：資料對得上抉擇、簡報與城市；未證實的情報都有答案，沒走的路都有推測', () => {
+      const seen = new Set();
+      for (const [k, r] of Object.entries(TK.REVIEWS)) {
+        for (const sc of TK.SCENARIOS.filter((x) => (x.events || []).some((e) => r.decisions[e.id]))) { const s = start(null, sc.id), has = (c) => Array.isArray(c) || !!s.cities[c];
+        assert([...r.focus, ...r.key, ...r.view, ...Object.keys(r.own), ...r.steps.flatMap((x) => [...(x.view || []), ...Object.keys(x.own || {}), ...x.arrows.flatMap((a) => [a.f, a.t])])].every(has), `${k} 有不存在的城`);
+        assert([r.own, ...r.steps.map((x) => x.own || {})].every((o) => Object.values(o).every((f) => s.factions[f])), `${k} 有不存在的國家`);
+        assert(r.end.done.every((id) => TK.Events.findEvent(s, id)), `${k} 的結束條件對不上事件`); assert(r.steps.length >= 4);
+        for (const [id, d] of Object.entries(r.decisions)) { seen.add(id);
+          const ev = TK.Events.findEvent(s, id), b = TK.BRIEFINGS[id]; assert(ev && b, `${id} 沒有抉擇或簡報`); assert(ev.choices[d.pick] && r.steps[d.at], `${id} 史實的選項或時刻不存在`);
+          assert.strictEqual(d.truth.length, b.intel.filter((x) => !x[0]).length, `${id} 未證實的情報沒有全部公布`); assert(d.truth.every((x) => ['屬實', '大致屬實', '有誤'].includes(x[0])) && d.unknown.length);
+          assert.deepStrictEqual(Object.keys(d.what).map(Number).sort(), ev.choices.map((_, i) => i).filter((i) => i !== d.pick), `${id} 沒走的路沒有寫齊`); } }
+      }
+      assert.deepStrictEqual([...seen].sort(), Object.keys(TK.BRIEFINGS).sort());
+    });
+    test('戰後檢討：玩家做過決定、戰役打完才輪到，只演一次；電腦的決定與舊存檔不會觸發', () => {
+      const A = TK.Aftermath, s = start('germany', '1940'); s.choices = ['halt_order']; s.events_done.halt_order = E.ymOf(s);
+      const foe = A.forces(s, TK.REVIEWS.dunkirk.focus).foe.total; assert.deepStrictEqual(A.due(s), []);
+      TK.Events.choose(s, 'halt_order', 1); assert.strictEqual(s.picks.halt_order.pick, 1); assert.strictEqual(s.picks.halt_order.foe, foe, '要記下效果發生之前的兵力'); assert.deepStrictEqual(A.due(s), []);
+      s.month += 1; assert.deepStrictEqual(A.due(s), ['dunkirk']); assert.deepStrictEqual(A.list(s), []); A.mark(s, 'dunkirk'); assert.deepStrictEqual(A.due(s), []); assert.deepStrictEqual(A.list(s), ['dunkirk']);
+      const t = start('britain', '1940'); t.events_done.halt_order = 0; TK.Events.choose(t, 'halt_order', 0, true); assert(!t.picks); assert.deepStrictEqual(A.due(t), []);
+      Object.assign(s, { choices: ['blue_choice'], year: 1942, month: 7 }); TK.Events.choose(s, 'blue_choice', 0); Object.assign(s, { choices: ['winter_storm'], year: 1943, month: 4 });
+      assert.deepStrictEqual(A.due(s), [], '還有抉擇沒做完'); TK.Events.choose(s, 'winter_storm', 1); assert.deepStrictEqual(A.due(s), ['stalingrad']); assert.deepStrictEqual(A.made(s, 'stalingrad'), ['blue_choice', 'winter_storm']);
+      assert.deepStrictEqual(JSON.parse(JSON.stringify(s)).picks, s.picks);
+    });
     const run = (s, y, m, pick) => { TK.Events.run(s); while (!s.over && s.year * 12 + s.month < y * 12 + m) { for (const id of (s.choices || []).slice()) TK.Events.choose(s, id, (pick || {})[id] || 0); if (!s.over) E.endTurn(s); } return s; };
     test('二戰 1938：參戰前可以發展內政但不能進攻，也不會提早分勝負', () => {
       const s = start('germany', '1938', 'calm'); s.mode = 'historical';

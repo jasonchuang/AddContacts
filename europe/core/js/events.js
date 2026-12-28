@@ -148,7 +148,7 @@
   function choose(s, id, idx, auto) {
     const ev = findEvent(s, id), c = ev && ev.choices && ev.choices[idx];
     if (!c) return null;
-    if (!auto) s.choices = (s.choices || []).filter((x) => x !== id);
+    if (!auto) { s.choices = (s.choices || []).filter((x) => x !== id); if (TK.Aftermath) TK.Aftermath.note(s, id, idx); }
     for (const e of c.effects || []) apply(s, e);
     E().addLog(s, `【${ev.title}】${c.label}：${c.lines[c.lines.length - 1][1]}`, 'major', []);
     E().checkEnd(s);

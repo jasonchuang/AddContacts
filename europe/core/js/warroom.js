@@ -6,19 +6,7 @@
   const wan = (n) => (n >= 10000 ? `約 ${(n / 10000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, '')} 萬` : n >= 1000 ? `約 ${Math.round(n / 1000)} 千` : '不到 1 千');
   const COLOR = { me: '#2f6fc0', foe: '#c8322a', plan: '#d99a1c' };
   const briefing = (id) => (TK.BRIEFINGS || {})[id] || null;
-  // 這一帶兩邊的兵力（同陣營的盟友算我方，中立不算）
-  function forces(s, ids) {
-    const sum = () => ({ total: 0, mix: E.emptyUnits() }), r = { me: sum(), foe: sum() };
-    for (const id of ids) {
-      const c = s.cities[id];
-      const k = !c || !c.owner ? null : c.owner === s.player || E.allied(s, c.owner, s.player) ? 'me' : E.enemies(s, c.owner, s.player) ? 'foe' : null;
-      if (!k) continue;
-      const m = E.mixOf(c);
-      r[k].total += c.troops;
-      for (const u of E.UNIT_KEYS) r[k].mix[u] += m[u] || 0;
-    }
-    return r;
-  }
+  const forces = (s, ids) => TK.Aftermath.forces(s, ids);
   // 能出席的參謀：陣亡、被俘或退場的不會出現
   const attend = (s, b) => b.staff.filter((x) => s.generals[x.who] && (s.generals[x.who].status === 'active' || s.generals[x.who].ruler));
   // 地圖上的箭頭：起點的城換了主人就不畫（例：巴黎已經失守，就不會有從巴黎來的援軍）
@@ -116,5 +104,97 @@
       close() { dead.v = true; removeEventListener('resize', onSize); el.remove(); },
     };
   }
-  TK.WarRoom = { open, briefing, forces, attend, arrowsOf };
+  /* ---------- 戰後檢討：左邊照時間看史實經過，右邊三頁：你的決定、當時不知道的事、如果當時…… ----------
+   * ui：{ h, color, layer }；看完（或按 Esc 略過）呼叫 done() */
+  function openReview(s, key, ui, done) {
+    const r = TK.REVIEWS[key], { h } = ui, mine = TK.Aftermath.made(s, key), side = (s.factions[s.player] || {}).side;
+    const canvas = h('canvas', { class: 'wr-canvas' }), text = h('div', { class: 'rv-text' }), page = h('div', { class: 'rv-page' }), dead = { v: false };
+    const evOf = (id) => TK.Events.findEvent(s, id), by = (x) => (x === side ? 'me' : 'foe');
+    let base = null, at = null, k = 1, step = 0, plan = null, t0 = 0, raf = 0;
+    // 地圖用史實當時的歸屬，不是玩家現在的戰局
+    const past = () => { const own = Object.assign({}, r.own, ...r.steps.slice(0, step + 1).map((x) => x.own || {})), cities = { ...s.cities }; for (const [id, o] of Object.entries(own)) cities[id] = { ...cities[id], owner: o, trench: 0 }; return { ...s, cities }; };
+    const arrows = () => (plan ? plan.map((a) => ({ ...a, by: 'me', plan: 0 })) : r.steps[step].arrows.map((a) => ({ ...a, by: by(a.by) })));
+    const paint = () => {
+      raf = 0;
+      if (dead.v || !base) return;
+      const t = (performance.now() - t0) / 900, ctx = canvas.getContext('2d');
+      ctx.drawImage(base, 0, 0);
+      arrows().forEach((a, i) => { if (t > i * 0.35) drawArrow(ctx, at, a, Math.max(0.05, t - i * 0.35), k); });
+      if (!plan) for (const m of r.steps[step].marks || []) drawMark(ctx, at, { ...m, by: by(m.by) }, k);
+      if (t < 1 + arrows().length * 0.35) raf = requestAnimationFrame(paint);
+    };
+    const again = () => { t0 = performance.now(); if (!raf) raf = requestAnimationFrame(paint); };
+    const drawBase = () => {
+      if (dead.v || !canvas.clientWidth) return;
+      const snap = MV.snapshot(canvas, past(), { selected: null, hovered: null, targets: [], legend: false, player: s.player, color: ui.color }, ...(plan ? [plan.view.concat(plan.flatMap((a) => [a.f, a.t]).filter((x) => !Array.isArray(x))), plan.flatMap((a) => [a.f, a.t]).filter(Array.isArray)]
+        : [r.steps[step].view || r.view, r.steps[step].arrows.flatMap((a) => [a.f, a.t]).concat((r.steps[step].marks || []).map((m) => m.at)).filter(Array.isArray)]));
+      base = document.createElement('canvas'); base.width = canvas.width; base.height = canvas.height; base.getContext('2d').drawImage(canvas, 0, 0);
+      at = snap.at; k = Math.max(1.4, canvas.width / 620); again();
+    };
+    const dots = r.steps.map((x, i) => h('button', { class: 'rv-dot', onclick: () => { SND.ok(); show(i); } }, x.when));
+    const next = h('button', { class: 'rv-next', onclick: () => { SND.ok(); show(step + 1); } }, '下一段 ▸');
+    function show(i, quiet) {
+      step = i; plan = null;
+      dots.forEach((d, j) => { d.classList.toggle('on', j === i); d.classList.toggle('past', j < i); });
+      next.classList.toggle('off', i >= r.steps.length - 1);
+      text.replaceChildren(h('b', {}, r.steps[i].title), h('p', {}, r.steps[i].text));
+      whats().forEach((x) => x.classList.remove('on'));
+      if (TK.Voice && !quiet) TK.Voice.speak(r.steps[i].text, null);
+      drawBase();
+    }
+    const whats = () => [...page.querySelectorAll('.rv-if')];
+    const people = (n) => (n >= 10000 ? `${(n / 10000).toFixed(1).replace(/\.0$/, '')} 萬` : `${n}`);
+    const now = TK.Aftermath.forces(s, r.focus);
+    const pages = {
+      你的決定: () => [
+        ...mine.map((id) => { const p = s.picks[id], d = r.decisions[id], ev = evOf(id), same = p.pick === d.pick;
+          return h('div', { class: 'rv-card' }, h('h3', {}, ev.title, h('em', { class: same ? 'same' : 'diff' }, same ? '和史實相同' : '和史實不同')),
+            h('div', { class: 'rv-vs' }, h('span', {}, '你'), h('b', {}, ev.choices[p.pick].label), h('span', {}, '史實'), h('b', {}, ev.choices[d.pick].label)), d.note ? h('p', {}, d.note) : null); }),
+        h('div', { class: 'rv-card' }, h('h3', {}, '打完之後'),
+          h('table', { class: 'rv-table' }, h('tr', {}, h('th', {}, ''), h('th', {}, '下決定時'), h('th', {}, '現在')),
+            ...[['me', '我方兵力'], ['foe', '敵方兵力']].map(([w, label]) => h('tr', {}, h('td', {}, label), h('td', {}, people(s.picks[mine[0]][w])), h('td', {}, people(now[w].total))))),
+          h('p', {}, r.key.map((id) => `${s.cities[id].name}現在由${E.factionName(s, s.cities[id].owner)}控制`).join('，') + '。')),
+        h('div', { class: 'rv-card hist' }, h('h3', {}, '史實的結果'), h('p', {}, r.result)),
+      ],
+      當時不知道的事: () => mine.flatMap((id) => { const d = r.decisions[id], doubts = briefing(id).intel.filter((x) => !x[0]);
+        return [mine.length > 1 ? h('h3', { class: 'rv-sub' }, evOf(id).title) : null,
+          ...d.truth.map(([v, t], i) => h('div', { class: 'rv-card' }, h('div', { class: 'rv-doubt' }, h('em', { class: v === '屬實' ? 'same' : v === '有誤' ? 'diff' : 'half' }, v), `情報：「${doubts[i][1]}」`), h('p', {}, t))),
+          ...d.unknown.map((t) => h('div', { class: 'rv-card secret' }, h('p', {}, t)))]; }),
+      '如果當時……': () => [h('p', { class: 'rv-hint' }, '以下是根據史料的推測，沒有標準答案。點一下，地圖會畫出那條路線。'), ...mine.flatMap((id) => { const d = r.decisions[id], ev = evOf(id);
+        return Object.entries(d.what).map(([i, t]) => { const el = h('button', { class: 'rv-card rv-if', onclick: () => {
+          SND.ok(); show(d.at, true); el.classList.add('on'); // 時間回到做決定的那一刻，再畫沒走的路
+          const lines = briefing(id).arrows.filter((a) => a.plan === Number(i));
+          if (lines.length) { plan = lines; plan.view = briefing(id).view || briefing(id).focus; drawBase(); }
+          if (document.body.classList.contains('mobile')) canvas.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        } }, h('h3', {}, ev.choices[i].label, s.picks[id].pick === Number(i) ? h('em', { class: 'diff' }, '你選了這條路') : null), h('p', {}, t)); return el; }); })],
+    };
+    const tabs = Object.keys(pages).map((n) => h('button', { class: 'rv-tab', onclick: () => { SND.ok(); tab(n); if (document.body.classList.contains('mobile')) tabs[0].scrollIntoView({ block: 'center', behavior: 'smooth' }); } }, n));
+    function tab(n) { tabs.forEach((t) => t.classList.toggle('on', t.textContent === n)); page.replaceChildren(...pages[n]().filter(Boolean)); page.scrollTop = 0; if (plan) { plan = null; drawBase(); } }
+    const end = () => { SND.ok(); if (TK.Voice) TK.Voice.stop(); done(); };
+    const el = h('div', { class: 'warroom review' },
+      h('header', {}, h('span', { class: 'wr-tag' }, '戰後檢討'), h('h2', {}, r.title), h('span', { class: 'wr-when' }, r.when)),
+      h('div', { class: 'wr-body' },
+        h('section', { class: 'wr-map' }, canvas, h('div', { class: 'wr-legend' }, h('b', {}, '史實經過'), h('i', { class: 'me' }), '我方', h('i', { class: 'foe' }), '敵方')),
+        h('section', { class: 'rv-story' }, h('div', { class: 'rv-line' }, ...dots, next), text),
+        h('section', { class: 'rv-side' }, h('div', { class: 'rv-tabs' }, ...tabs), page)),
+      h('footer', {}, h('button', { class: 'wr-go', onclick: end }, '結束檢討')));
+    ui.layer.append(el);
+    tab('你的決定');
+    requestAnimationFrame(() => { if (!dead.v) show(0); });
+    const onSize = () => drawBase();
+    addEventListener('resize', onSize);
+    return {
+      el,
+      key(e) {
+        if (e.key === 'Escape') { end(); return true; }
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { if (step < r.steps.length - 1) show(step + 1); else if (e.key === 'Enter') end(); return true; }
+        if (e.key === 'ArrowLeft') { if (step) show(step - 1); return true; }
+        const n = Number(e.key) - 1;
+        if (tabs[n]) { tabs[n].click(); return true; }
+        return false;
+      },
+      close() { dead.v = true; removeEventListener('resize', onSize); el.remove(); },
+    };
+  }
+  TK.WarRoom = { open, openReview, briefing, forces, attend, arrowsOf };
 })(globalThis.TK = globalThis.TK || {});

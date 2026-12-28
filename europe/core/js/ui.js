@@ -1082,6 +1082,7 @@
     items.push({ label: '我方將領', act: allGenerals });
     items.push({ label: '我方城市', act: myCities });
     items.push({ label: '各國一覽', act: factionList });
+    if (TK.Aftermath.list(S).length) items.push({ label: '戰後檢討', act: () => reviewMenu() });
     items.push({ label: '記錄', act: logWin });
     menuWin('情報', items, null, SUB);
   }
@@ -1342,6 +1343,23 @@
     room.close();
     return pick;
   }
+  // 戰後檢討（#66）：戰役打完的那個月演一次，之後可以從「情報」重看
+  function review(key) {
+    return new Promise((ok) => {
+      const room = TK.WarRoom.openReview(S, key, { h, color, layer: $('layer') }, () => { if (!battleKey) return; battleKey = null; room.close(); ok(); });
+      battleKey = (e) => room.key(e);
+    });
+  }
+  async function playReviews() {
+    if (S.over) return;
+    for (const key of TK.Aftermath.due(S)) { TK.Aftermath.mark(S, key); await review(key); }
+  }
+  // 重看：只有一場就直接打開；after 是看完要做的事（結局視窗用）
+  function reviewMenu(after) {
+    const keys = TK.Aftermath.list(S), go = (key) => { closeAll(); review(key).then(() => after && after()); };
+    if (keys.length === 1) return go(keys[0]);
+    return menuWin('戰後檢討', keys.map((key) => ({ label: TK.REVIEWS[key].title, act: () => go(key) })), after || null, SUB);
+  }
   function choiceWin(ev, back) {
     return new Promise((resolve) => {
       const done = (i) => { closeAll(); resolve(i); };
@@ -1446,6 +1464,7 @@
       for (const r of battles.slice(0, 3)) await playBattle(r);
       if (battles.length > 3) say(null, `另有 ${battles.length - 3} 場戰事，詳見記錄。`);
       await playEvents(fired);
+      await playReviews();
     } catch (e) { console.error(e); }
     busy = false;
     render();
@@ -1471,7 +1490,7 @@
       : o.result === 'end' ? [`停戰・${o.rank}`, `${E.dateStr(S)}，砲聲停了。${held}${(TK.scenarioById(S.scenario) || {}).epilogue || TH.epilogue}`]
         : ['退出戰爭', me.out && S.flags.brest && me.id === 'russia' ? '俄國簽下和約，退出了戰爭。和平來了，但國家失去了廣大的土地，內戰也才正要開始。' : `${me.name}的核心城市落入敵手，只能接受敵方的條件，退出戰爭。${o.rank ? `參戰後撐了 ${o.months} 個月。` : ''}`]);
     if (!custom && o.result === 'lose' && o.rank) title2 = `退出戰爭・${o.rank}`;
-    menuWin(title2 || title, [{ label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }], null, { center: true, width: 480, shade: true });
+    menuWin(title2 || title, [...(TK.Aftermath.list(S).length ? [{ label: '戰後檢討', act: () => reviewMenu(checkOver) }] : []), { label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }], null, { center: true, width: 480, shade: true });
     overText(text);
     return true;
   }

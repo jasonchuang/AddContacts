@@ -8,12 +8,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="二戰燃燒大陸">
   <title>【預覽】二戰 燃燒大陸</title>
-  <link rel="preload" href="fonts/body.woff2?v=b896625f" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/kai.woff2?v=ede44fbf" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/body.woff2?v=dedb6ebb" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kai.woff2?v=776930b6" as="font" type="font/woff2" crossorigin>
 <style>
 /* 三國 逐鹿中原：與 Godot 版一致的宣紙風格。紙底面板、墨色字、朱紅重點、深色資訊列。 */
-@font-face { font-family: Body; src: url("fonts/body.woff2?v=b896625f") format("woff2"); font-display: block; }
-@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=ede44fbf") format("woff2"); font-display: block; }
+@font-face { font-family: Body; src: url("fonts/body.woff2?v=dedb6ebb") format("woff2"); font-display: block; }
+@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=776930b6") format("woff2"); font-display: block; }
 :root {
   --paper: #efe5cf;
   --panel: #f8f1df;
@@ -994,6 +994,34 @@ body.mobile .wr-men { display: flex; justify-content: space-around; margin-botto
 body.mobile .wr-speech { min-height: 0; padding: 10px 12px; font-size: 16px; } body.mobile .wr-say { font-size: 19px; }
 body.mobile .warroom footer { position: sticky; bottom: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, #1d1f1b 30%); }
 body.mobile .wr-go { width: 100%; font-size: 21px; }
+/* ---------- 戰後檢討（#66）：左邊史實經過，右邊三頁檢討 ---------- */
+.review .wr-body { grid-template: 440px 1fr / 690px 1fr; }
+.review .rv-side { grid-area: 1 / 2 / 3 / 3; display: flex; flex-direction: column; min-height: 0; }
+.wr-legend b { font: 400 15px/1.4 Kai, Body; color: var(--red); margin-right: 4px; }
+.rv-story { min-height: 0; }
+.rv-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+.rv-dot { padding: 3px 11px; border: 1px solid rgba(239, 229, 207, .35); border-radius: 14px; background: transparent; color: #cfc3a8; font: 400 16px/1.4 Kai, Body; white-space: nowrap; cursor: pointer; }
+.rv-dot.past { color: #efe5cf; background: rgba(217, 154, 28, .25); } .rv-dot.on { color: #1d1f1b; background: #e8b84a; border-color: #e8b84a; } .rv-dot:hover:not(.on) { background: rgba(255, 255, 255, .14); }
+.rv-next { margin-left: auto; padding: 3px 14px; border: 0; border-radius: 4px; background: #d99a1c; color: #1d1f1b; font: 400 17px/1.4 Kai, Body; cursor: pointer; } .rv-next.off { visibility: hidden; }
+.rv-text { padding: 10px 16px; border-radius: 5px; background: #fbf5e4; color: var(--ink); font-size: 18px; line-height: 1.55; } .rv-text b { font: 400 21px/1.3 Kai, Body; color: var(--red); } .rv-text p { margin: 2px 0 0; }
+.rv-tabs { display: flex; gap: 6px; flex: none; }
+.rv-tab { flex: 1; padding: 8px 4px; border: 0; border-radius: 5px 5px 0 0; background: rgba(255, 255, 255, .1); color: #d8cbae; font: 400 19px/1.3 Kai, Body; white-space: nowrap; cursor: pointer; } .rv-tab.on { background: #efe5cf; color: var(--red); }
+.rv-page { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; background: #efe5cf; color: var(--ink); border-radius: 0 0 5px 5px; font-size: 17px; line-height: 1.55; }
+.review .rv-page h3 { color: var(--ink); font-size: 20px; } .rv-page p { margin: 4px 0 0; } .review .rv-page .rv-sub { margin: 4px 2px 6px; color: #6d4a0c; }
+.rv-card { display: block; width: 100%; box-sizing: border-box; margin: 0 0 9px; padding: 10px 14px; border: 0; border-left: 4px solid #b9a77e; border-radius: 3px; background: #fbf5e4; color: var(--ink); font: inherit; text-align: left; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+.rv-card.hist { border-left-color: var(--red); } .rv-card.secret { border-left-color: #2f6fc0; }
+.rv-card em { display: inline-block; margin: 0 8px; padding: 0 8px; border-radius: 3px; font: 400 14px/23px Body; color: #fff; background: #8a5a12; vertical-align: 2px; } .rv-card em.same { background: #2f6d49; } .rv-card em.diff { background: #a33025; } .rv-doubt em { margin-left: 0; } .rv-doubt { color: var(--ink-2); }
+.rv-vs { display: grid; grid-template-columns: 42px 1fr; gap: 2px 6px; } .rv-vs span { color: var(--ink-2); } .rv-vs b { font: 400 18px/1.5 Kai, Body; }
+.rv-table { width: 100%; border-collapse: collapse; } .rv-table th { font-weight: 400; color: var(--ink-2); font-size: 15px; } .rv-table th, .rv-table td { padding: 3px 8px; border-bottom: 1px solid rgba(90, 70, 30, .22); text-align: right; } .rv-table td:first-child { text-align: left; }
+.rv-if { cursor: pointer; } .rv-if:hover { background: #fffaf0; } .rv-if.on { border-left-color: #d99a1c; box-shadow: 0 0 0 2px #d99a1c; }
+.review .rv-page .rv-hint { margin: 0 2px 8px; }
+body.mobile .review .wr-body { flex: 1 0 auto; }
+body.mobile .review .wr-map, body.mobile .rv-story { order: 0; } body.mobile .review .wr-map { height: 218px; }
+body.mobile .review .wr-go { padding: 7px 20px; font-size: 19px; }
+body.mobile .rv-line { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-bottom: 6px; } body.mobile .rv-dot { font-size: 14px; padding: 6px 10px; } body.mobile .rv-next { position: sticky; right: 0; flex: none; font-size: 15px; padding: 6px 10px; }
+body.mobile .rv-text { font-size: 16px; padding: 8px 12px; min-height: 106px; box-sizing: border-box; } body.mobile .rv-text b { font-size: 18px; }
+body.mobile .rv-tab { font-size: 15px; padding: 10px 2px; }
+body.mobile .rv-page { flex: none; font-size: 16px; padding: 10px 8px; } body.mobile .review .rv-page h3 { font-size: 18px; }
 /* 系列地圖與名冊 */
 /* 武將名冊 */
 .roster-tools { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; }
@@ -2054,6 +2082,131 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
         { who: '南雲忠一', pick: 0, say: '準備好了再打', why: '戰鬥機都在天上防空，攻擊隊沒有人護航。先收回第一波，換好魚雷，再用全力打一次。' },
         { who: '山口多聞', pick: 1, say: '立刻出擊', why: '航艦對航艦，誰先出手誰贏。用炸彈炸壞甲板就夠了，飛機掉進海裡也比在甲板上燒掉好。' },
       ],
+    },
+  };
+})(globalThis.TK = globalThis.TK || {});
+
+</script>
+  <script>
+/* js/reviews.js */
+/* 戰後檢討（#66）：戰役打完後公布當時不知道的事、史實的選擇與結果、「如果當時……」。只影響畫面，不影響數值。
+ * 文字原創，史實取自公開史料；說法有爭議的寫明「據說」「多數史家認為」，查不到出處的不寫。語氣中性，不美化任何一方。
+ * decisions：這場戰役的抉擇（對應 events.js／pacific.js 的事件 id，也要有 briefings.js 的簡報）
+ *   at 做決定是在第幾段經過（從 0 起）；pick 史實的選項；note 補充；truth 對應簡報裡每一條「未證實」的情報 [屬實｜大致屬實｜有誤, 說明]；unknown 當時不知道的事；what 沒有走的路（選項編號 → 推測）
+ * end：done 任一事件發生後 gap 個月就檢討，最晚 until；focus 統計兵力的城；key 要報告現況的城
+ * steps：史實經過；own 史實當時的歸屬；view 地圖框住的範圍（省略時用整場的）；arrows 的 by：A 同盟國／B 軸心國 */
+(function (TK) {
+  'use strict';
+  TK.REVIEWS = {
+    // ========== 敦克爾克 ==========
+    dunkirk: {
+      title: '敦克爾克', when: '1940 年 5 月—6 月', focus: ['里爾', '布魯塞爾', '巴黎', '倫敦', '科隆'], key: ['里爾', '巴黎'], view: ['里爾', '布魯塞爾', '巴黎', '倫敦'],
+      own: { 科隆: 'germany', 布魯塞爾: 'belgium', 里爾: 'britain', 巴黎: 'france', 康城: 'france', 布雷斯特: 'france', 凡爾登: 'france', 阿姆斯特丹: 'netherlands', 倫敦: 'britain' },
+      end: { done: ['halt_order', 'dunkirk', 'dunkirk_fr'], gap: 1 },
+      steps: [
+        { when: '5/10', title: '往北迎戰', text: '德軍攻入荷蘭與比利時，盟軍主力依計畫北上。真正的主攻，卻藏在南邊的森林裡。', arrows: [{ f: '科隆', t: '布魯塞爾', by: 'B' }, { f: '里爾', t: '布魯塞爾', by: 'A' }] },
+        { when: '5/20', title: '一刀切到海邊', text: '裝甲部隊穿過阿登森林，十天就開到海峽岸邊。北上的盟軍被切斷了退路。', arrows: [{ f: [350, 268], t: [268, 264], by: 'B' }] },
+        { when: '5/24', title: '停止前進', text: '三天前，英軍在阿拉斯反擊，讓德軍擔心側翼。倫德施泰特要裝甲部隊停在運河線上，希特勒批准，到 26 日晚上才解除。', own: { 布魯塞爾: 'germany', 阿姆斯特丹: 'germany' }, arrows: [{ f: '布魯塞爾', t: '里爾', by: 'B' }] },
+        { when: '5/26', title: '發電機行動', text: '26 日傍晚，英國下令撤退。八百多艘船往返海峽；里爾一帶的法軍守到 31 日，拖住了七個德國師。', arrows: [{ f: '里爾', t: '倫敦', by: 'A' }] },
+        { when: '6/4', title: '最後一艘船', text: '敦克爾克失守，一共撤出三十三萬八千多人。隔天德軍轉向南方，6 月 14 日進入巴黎。', own: { 里爾: 'germany', 巴黎: 'germany' }, arrows: [{ f: '里爾', t: '巴黎', by: 'B' }] },
+      ],
+      result: '三十三萬八千多人撤到英國，其中約十二萬是法軍，但戰車、火砲與車輛幾乎全部留在海灘上。法國在 6 月 22 日簽下停戰協定；英國保住了重建陸軍的骨幹。',
+      decisions: {
+        halt_order: {
+          at: 2, pick: 0, note: '命令維持了兩天多。它究竟是謹慎，還是錯失良機，史家到今天還在爭論。',
+          truth: [['有誤', '有好幾天天候不佳，飛機無法出動；沙灘又吸收了炸彈的威力。英國戰鬥機從本土起飛，敦克爾克就在它們的航程之內。'], ['屬實', '英國海軍已經在多佛準備撤退，正在到處徵集船隻。']],
+          unknown: ['阿拉斯的反擊聲勢很大，其實英軍只派出七十多輛戰車。德軍高層卻因此更擔心側翼。', '停下來的兩天多，盟軍正好把運河線的防禦補了起來。'],
+          what: { 1: '港口如果在五月底前失守，能上船的人會少得多，英國也可能更難拒絕談和。但運河與濕地確實不利戰車，裝甲部隊還得留力氣打法國南部，未必能輕鬆拿下。' },
+        },
+        dunkirk: {
+          at: 3, pick: 0,
+          truth: [['有誤', '低估了。撤退持續九天，最後救出三十三萬八千多人，是原先估計的七倍以上。'], ['有誤', '魏剛計畫的南北夾擊始終沒有真正展開，南邊的法軍已經抽不出足夠的兵力。']],
+          unknown: ['真正的出口不是沙灘。三分之二以上的人，是從那道原本不能停船的防波堤上船的。', '德軍的停止命令只有兩天多。5 月 28 日比利時投降，英軍的北側又突然空了一大段。'],
+          what: { 1: '往南突圍要橫越德軍的走廊，南邊卻沒有人來接應。能衝過去的可能只是少數，不過法國人不會覺得被丟下。', 2: '橋頭堡最後只撐到 6 月 4 日。全軍留下，很可能全部被俘；而當時英國本土，裝備齊全的師寥寥無幾。' },
+        },
+        dunkirk_fr: {
+          at: 3, pick: 0,
+          truth: [['屬實', '倫敦已經決定撤退，與法軍前線的聯絡卻慢了一步，兩國從此互相埋怨。'], ['大致屬實', '走廊在 5 月 21 日前後確實薄弱，但德軍步兵很快跟上，等反攻命令傳到，機會已經過去。']],
+          unknown: ['撤出來的十二萬法軍，大多在幾天內就從瑟堡、布雷斯特等港口回到法國，趕上最後的戰鬥。許多人在停戰後成為戰俘。', '留在里爾的約四萬名法軍守到 5 月 31 日。沒有他們，趕到海邊的人會少很多。'],
+          what: { 1: '南北夾擊需要兩邊同時動手，但北邊缺彈藥，南邊缺預備隊，指揮官又剛剛換人。早三、四天發動或許還有機會。' },
+        },
+      },
+    },
+    // ========== 史達林格勒 ==========
+    stalingrad: {
+      title: '史達林格勒', when: '1942 年 6 月—1943 年 2 月', focus: ['察里津', '哈爾科夫', '莫斯科', '塞瓦斯托波爾'], key: ['察里津', '哈爾科夫'], view: ['察里津', '哈爾科夫', '塞瓦斯托波爾', '第比利斯'],
+      own: { 哈爾科夫: 'germany', 塞瓦斯托波爾: 'germany', 斯摩棱斯克: 'germany', 察里津: 'soviet', 莫斯科: 'soviet', 第比利斯: 'soviet', 聖彼得堡: 'soviet',
+        基輔: 'germany', 明斯克: 'germany', 倫貝格: 'germany', 維爾紐斯: 'germany', 里加: 'germany', 華沙: 'germany', 克拉科夫: 'germany', 貝爾格勒: 'germany', 敖德薩: 'romania', 布加勒斯特: 'romania' },
+      end: { done: ['paulus'], gap: 0, until: [1943, 4] },
+      steps: [
+        { when: '1942/7', title: '兩支箭頭', text: '藍色方案原本要先保住側翼，再取石油。7 月 23 日的第四十五號指令，改成同時攻向伏爾加河與高加索。', arrows: [{ f: '哈爾科夫', t: '察里津', by: 'B' }, { f: '塞瓦斯托波爾', t: '第比利斯', by: 'B' }] },
+        { when: '8/23', title: '打到伏爾加河', text: '德軍前鋒抵達城北的河岸，同一天的大轟炸讓城市陷入火海，大批市民喪生。', view: ['察里津', '哈爾科夫'], arrows: [{ f: '哈爾科夫', t: '察里津', by: 'B' }] },
+        { when: '9 月—11 月', title: '一棟樓一棟樓', text: '第六集團軍把最好的師投進廢墟裡，兩翼交給羅馬尼亞軍。蘇軍每晚渡河增援，剛好夠守住河岸。', view: ['察里津', '哈爾科夫'], arrows: [{ f: '哈爾科夫', t: '察里津', by: 'B' }, { f: [985, 300], t: '察里津', by: 'A' }] },
+        { when: '11/19', title: '天王星行動', text: '蘇軍從南北兩翼突破，四天後在卡拉奇附近會合。二十多萬名軸心國士兵被關在裡面。', view: ['察里津', '哈爾科夫'], arrows: [{ f: [905, 205], t: [915, 285], by: 'A' }, { f: [968, 340], t: [920, 292], by: 'A' }] },
+        { when: '12/12', title: '冬季風暴', text: '曼斯坦的救援部隊推進到離包圍圈約四十八公里。蘇軍在 16 日擊潰義大利第八集團軍，威脅它的背後，救援只好停止。', view: ['察里津', '哈爾科夫'], arrows: [{ f: [880, 350], t: [912, 325], by: 'B' }, { f: [885, 205], t: [890, 285], by: 'A' }], marks: [{ at: [905, 335], by: 'B', text: '救援部隊' }] },
+        { when: '1943/2/2', title: '槍聲停了', text: '包路斯在 1 月 31 日投降，北邊最後一批守軍在 2 月 2 日放下武器。', view: ['察里津', '哈爾科夫'], arrows: [{ f: '察里津', t: '哈爾科夫', by: 'A' }] },
+      ],
+      result: '約九萬名德軍走進戰俘營，活著回家的只有約六千人；蘇聯軍民的傷亡超過一百萬。德國從此失去東線的主動權，高加索的油田也始終沒有替德軍供上油。',
+      decisions: {
+        blue_choice: {
+          at: 0, pick: 1,
+          truth: [['有誤', '蘇軍後方還有整批新編的預備集團軍。守城的第六十二集團軍就是其中之一，到了秋天，又有大批部隊悄悄集結在頓河邊。']],
+          unknown: ['6 月 19 日，一架德國偵察機墜毀，藍色方案的文件落入蘇軍手中。史達林卻認為是圈套，仍把重兵留在莫斯科方向。', '8 月，德軍攻下邁科普油田，蘇軍撤走前已經徹底破壞，要一年左右才能恢復生產。'],
+          what: { 0: '七月底城防還沒有布置好，集中兵力可能趕在巷戰之前進城。但拿下一座城，解決不了缺油，漫長的側翼也還是太薄。' },
+        },
+        not_step_back: {
+          at: 2, pick: 1, note: '史實是兩件事同時做：城裡只補充剛好夠用的兵，其他的藏起來準備反攻。',
+          truth: [['屬實', '羅馬尼亞第三、第四集團軍的反戰車砲很少，還要防守很寬的正面。兩個月後，突破口就選在他們的陣地上。'], ['有誤', '德軍這一年的主攻只在南方。讓蘇聯以為目標是莫斯科，正是德軍的欺敵計畫。']],
+          unknown: ['近衛第十三師約一萬人，在 9 月中旬渡河進城。戰役結束時，據說只剩下三百多人。', '德軍也在流血。最好的部隊一個營一個營地耗在廢墟裡，已經沒有像樣的預備隊可以支援兩翼。'],
+          what: { 0: '把兵全部送進城，城也許守得更穩，但狹窄的河岸展不開那麼多部隊，只會增加傷亡。沒有預備隊，就沒有十一月的反攻。' },
+        },
+        uranus: {
+          at: 3, pick: 0, note: '史實兩邊都打了：天王星行動六天後，朱可夫也在勒熱夫發動火星行動。',
+          truth: [['大致屬實', '第四十八裝甲軍的德國裝甲師，能開動的戰車只剩幾十輛。據說停在草堆裡的戰車，電線被老鼠咬壞了。'], ['大致屬實', '德軍知道頓河對岸有動靜，卻低估了兵力，沒有料到規模會這麼大。']],
+          unknown: ['合圍之後，蘇軍才發現被關住的敵人遠比預期多，只好先加強包圍圈的外側，收口也多花了兩個月。', '火星行動持續到 12 月 20 日，沒有打穿德軍防線，陣亡與失蹤約七萬人。戰後很長一段時間，很少有人提起。'],
+          what: { 1: '勒熱夫的德軍早有準備，史實中的進攻傷亡慘重、沒有突破。如果只打這裡，第六集團軍很可能還留在伏爾加河邊過冬。' },
+        },
+        winter_storm: {
+          at: 4, pick: 1,
+          truth: [['有誤', '整段空運平均每天只有一百多噸，連最低需要的三百噸都不到。運輸機部隊也因此損失慘重。'], ['大致屬實', '油料確實不夠走完全程。這也成了誰都不敢下令突圍的理由。']],
+          unknown: ['12 月 16 日，蘇軍發動小土星行動，擊潰頓河上的義大利第八集團軍，直撲救援部隊的背後和空運用的機場。', '希特勒始終不准放棄這座城。曼斯坦請求過突圍，但也沒有自己下令；包路斯則一直在等命令。'],
+          what: { 0: '士兵已經挨餓，戰車也缺油，能走出來的可能只有一部分，重裝備全部要丟。但每走出一個人，就少一個戰俘。反過來說，被圍的部隊也拖住了蘇軍，讓高加索的德軍來得及撤退。' },
+        },
+      },
+    },
+    // ========== 中途島 ==========
+    midway: {
+      title: '中途島', when: '1942 年 5 月—6 月', focus: ['中途島', '珍珠港', '威克島', '吳', '東京'], key: ['中途島', '珍珠港'], view: ['中途島'],
+      own: { 東京: 'japan', 吳: 'japan', 威克島: 'japan', 拉包爾: 'japan', 中途島: 'usa', 珍珠港: 'usa', 努美亞: 'usa', 莫士比港: 'australia' },
+      end: { done: ['pac_nagumo'], gap: 1, until: [1942, 10] },
+      steps: [
+        { when: '5/4—8', title: '珊瑚海', text: '日軍想從海上攻下莫士比港，被美國航艦擋了回去。翔鶴號受創、瑞鶴號失去大批飛機，兩艘大型航艦都趕不上中途島。', view: ['拉包爾', '莫士比港', '努美亞', '瓜達康納爾'], arrows: [{ f: '拉包爾', t: '莫士比港', by: 'B' }, { f: '努美亞', t: [500, 530], by: 'A' }] },
+        { when: '6/4 清晨', title: '空襲中途島', text: '南雲的四艘航艦在天亮前派出一百多架飛機。美軍早已從電報得知日期與方向，三艘航艦埋伏在東北方。', view: ['中途島'], arrows: [{ f: [650, 168], t: '中途島', by: 'B' }, { f: '中途島', t: [660, 178], by: 'A' }], marks: [{ at: [640, 165], by: 'B', text: '南雲艦隊' }, { at: [775, 158], by: 'A', text: '美國航艦' }] },
+        { when: '10:20', title: '俯衝轟炸機', text: '美軍魚雷機低空進攻，幾乎全滅，也打亂了日軍的防空。幾分鐘後，俯衝轟炸機從高空落下，赤城、加賀、蒼龍起火。', view: ['中途島'], arrows: [{ f: [770, 160], t: [660, 160], by: 'A' }], marks: [{ at: [640, 165], by: 'B', text: '南雲艦隊' }] },
+        { when: '下午', title: '飛龍號反擊', text: '僅存的飛龍號派出兩批飛機，重創約克鎮號；傍晚，美軍的俯衝轟炸機也找到了它。', view: ['中途島'], arrows: [{ f: [655, 155], t: [765, 150], by: 'B' }, { f: [770, 168], t: [665, 172], by: 'A' }], marks: [{ at: [640, 160], by: 'B', text: '飛龍號' }] },
+        { when: '6/5—7', title: '各自離開', text: '山本五十六取消登陸，艦隊西撤。受傷的約克鎮號在拖航途中，被日本潛艦擊沉。', view: ['中途島', '威克島'], arrows: [{ f: [650, 168], t: [560, 178], by: 'B' }] },
+      ],
+      result: '日本失去四艘主力航艦、一艘重巡洋艦和約三千人；美國失去約克鎮號、一艘驅逐艦和約三百人。日本從此無力大規模東進，兩個月後，美軍在瓜達康納爾登陸。',
+      decisions: {
+        pac_direction: {
+          at: 0, pick: 0, note: '史實是先分兵南方，一個月後再打中途島，兩邊都沒有用上全部的航艦。',
+          truth: [['大致屬實', '日本一直沒弄清楚。美國其實有三艘航艦趕到中途島，其中約克鎮號，日方以為已經在珊瑚海擊沉。'], ['有誤', '不需要誘餌。美軍讀到電報，早就在等了。']],
+          unknown: ['美軍已經能讀懂一部分日本海軍的密碼。攻擊的目標與大致日期，還沒出港就洩漏了。'],
+          what: { 1: '如果翔鶴與瑞鶴也在，中途島就會是六艘對三艘，美軍的勝算會小得多。只是電報仍然會洩密，伏擊也仍然在等著。' },
+        },
+        pac_af: {
+          at: 1, pick: 0,
+          truth: [['屬實', '來的是四艘。情報官萊頓事前估計，日軍會從西北方、離島約一百七十五浬處出現。尼米茲後來說，只差了五浬、五度、五分鐘。'], ['有誤', '目標就是中途島。北方阿留申群島的攻擊，只是另一路部隊。']],
+          unknown: ['日軍派潛艦在途中監視，卻到得太晚，美國航艦早就通過了。南雲不知道，前面的海面並沒有人在看。', '山本五十六把兵力分成好幾群。他的主力戰艦落在南雲後方幾百浬，出事時完全幫不上忙。'],
+          what: { 1: '中途島的守軍可能擋不住登陸，不過離日本這麼遠，日軍也很難長期補給。美國保住了三艘航艦，卻錯過了在知道對方底牌時出手的機會。' },
+        },
+        pac_nagumo: {
+          at: 2, pick: 0,
+          truth: [['屬實', '不過低估了：附近有三艘美國航艦，它們的飛機已經在路上。'], ['有誤', '潛艦到得太晚，美國航艦早就通過了。沒有發現，不代表沒有來。']],
+          unknown: ['「再過五分鐘就能起飛」是戰後流傳很廣的說法。後來的研究對照日方紀錄，認為中彈時攻擊隊大多還在機庫裡，離起飛還早。', '機庫裡停滿加了油的飛機，換下來的炸彈也來不及收走，這讓每一顆命中的炸彈都變得致命。'],
+          what: { 1: '可以馬上起飛的只有一部分飛機，沒有足夠的戰鬥機護航，返航的飛機也會落海。但至少能先打出一擊，不會全部留在艦上挨炸。', 2: '美軍的攻擊隊當時已經起飛，後撤能不能避開很難說。就算保住航艦，美國的船廠也會在一兩年內把差距拉開。' },
+        },
+      },
     },
   };
 })(globalThis.TK = globalThis.TK || {});
@@ -3927,7 +4080,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   function choose(s, id, idx, auto) {
     const ev = findEvent(s, id), c = ev && ev.choices && ev.choices[idx];
     if (!c) return null;
-    if (!auto) s.choices = (s.choices || []).filter((x) => x !== id);
+    if (!auto) { s.choices = (s.choices || []).filter((x) => x !== id); if (TK.Aftermath) TK.Aftermath.note(s, id, idx); }
     for (const e of c.effects || []) apply(s, e);
     E().addLog(s, `【${ev.title}】${c.label}：${c.lines[c.lines.length - 1][1]}`, 'major', []);
     E().checkEnd(s);
@@ -3938,8 +4091,51 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
 
 </script>
   <script>
+/* js/aftermath.js */
+/* 戰後檢討（#66）的規則部分（不碰畫面）：記下玩家在重大戰役的抉擇，判斷戰役什麼時候算打完、輪到哪一場檢討。
+ * 資料在各款的 reviews.js（TK.REVIEWS）；沒有資料就什麼都不做。只影響畫面，不影響數值。 */
+(function (TK) {
+  'use strict';
+  const E = () => TK.Engine, all = () => TK.REVIEWS || {};
+  // 這一帶兩邊的兵力（同陣營的盟友算我方，中立不算）
+  function forces(s, ids) {
+    const sum = () => ({ total: 0, mix: E().emptyUnits() }), r = { me: sum(), foe: sum() };
+    for (const id of ids) {
+      const c = s.cities[id];
+      const k = !c || !c.owner ? null : c.owner === s.player || E().allied(s, c.owner, s.player) ? 'me' : E().enemies(s, c.owner, s.player) ? 'foe' : null;
+      if (!k) continue;
+      const m = E().mixOf(c);
+      r[k].total += c.troops;
+      for (const u of E().UNIT_KEYS) r[k].mix[u] += m[u] || 0;
+    }
+    return r;
+  }
+  const keyOf = (id) => Object.keys(all()).find((k) => all()[k].decisions[id]);
+  // 玩家做決定的當下：記下選了什麼、當時這一帶的兵力（要在效果發生之前呼叫）
+  function note(s, id, pick) {
+    const k = keyOf(id);
+    if (!k) return;
+    const f = forces(s, all()[k].focus);
+    (s.picks = s.picks || {})[id] = { pick, ym: E().ymOf(s), me: f.me.total, foe: f.foe.total };
+  }
+  const made = (s, k) => Object.keys(all()[k].decisions).filter((id) => (s.picks || {})[id] && TK.Events.findEvent(s, id));
+  // 戰役打完了嗎：指定的事件發生過 gap 個月，或到了 until
+  function ended(s, r) {
+    const now = E().ymOf(s), { done, gap, until } = r.end;
+    return done.some((id) => s.events_done[id] !== undefined && now - s.events_done[id] >= gap) || !!(until && now >= E().ym(...until));
+  }
+  // 這個月輪到的檢討：還有抉擇沒做完就先等
+  const due = (s) => Object.keys(all()).filter((k) => !(s.reviewed || {})[k] && made(s, k).length && !(s.choices || []).some((id) => all()[k].decisions[id]) && ended(s, all()[k]));
+  const mark = (s, k) => { (s.reviewed = s.reviewed || {})[k] = E().ymOf(s); };
+  // 可以重看的檢討：看過的；戰爭結束後，做過決定的都可以看
+  const list = (s) => Object.keys(all()).filter((k) => made(s, k).length && ((s.reviewed || {})[k] !== undefined || s.over));
+  TK.Aftermath = { forces, note, made, due, mark, list };
+})(globalThis.TK = globalThis.TK || {});
+
+</script>
+  <script>
 /* portraits/manifest.js */
-(function (TK) { TK.PORTRAIT_FILES = {"_通用近代君主":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E5%90%9B%E4%B8%BB.jpg?v=842bd89c","_通用近代君主_head":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E5%90%9B%E4%B8%BB_head.jpg?v=a059b089","_通用近代文官":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%96%87%E5%AE%98.jpg?v=593d94c8","_通用近代文官_head":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%96%87%E5%AE%98_head.jpg?v=41152b7f","_通用近代武將":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%AD%A6%E5%B0%87.jpg?v=1de5056a","_通用近代武將_head":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%AD%A6%E5%B0%87_head.jpg?v=87c07a39","通用_西洋近代君主":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E5%90%9B%E4%B8%BB.jpg?v=3f8b46b8","通用_西洋近代君主_head":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E5%90%9B%E4%B8%BB_head.jpg?v=6028a096","通用_西洋近代文官":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E6%96%87%E5%AE%98.jpg?v=7308dd93","通用_西洋近代文官_head":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E6%96%87%E5%AE%98_head.jpg?v=1e2e81b3","通用_西洋近代武將":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E6%AD%A6%E5%B0%87.jpg?v=c1f6333a","通用_西洋近代武將_head":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E6%AD%A6%E5%B0%87_head.jpg?v=b1923511","古德里安":"portraits/%E5%8F%A4%E5%BE%B7%E9%87%8C%E5%AE%89.jpg?v=08079c33","古德里安_head":"portraits/%E5%8F%A4%E5%BE%B7%E9%87%8C%E5%AE%89_head.jpg?v=fc902640","尼米茲":"portraits/%E5%B0%BC%E7%B1%B3%E8%8C%B2.jpg?v=bc6ad579","尼米茲_head":"portraits/%E5%B0%BC%E7%B1%B3%E8%8C%B2_head.jpg?v=3d28a806","山下奉文":"portraits/%E5%B1%B1%E4%B8%8B%E5%A5%89%E6%96%87.jpg?v=17fbdc27","山下奉文_head":"portraits/%E5%B1%B1%E4%B8%8B%E5%A5%89%E6%96%87_head.jpg?v=fe5545eb","山本五十六":"portraits/%E5%B1%B1%E6%9C%AC%E4%BA%94%E5%8D%81%E5%85%AD.jpg?v=b9765a03","山本五十六_head":"portraits/%E5%B1%B1%E6%9C%AC%E4%BA%94%E5%8D%81%E5%85%AD_head.jpg?v=57c57a00","希特勒":"portraits/%E5%B8%8C%E7%89%B9%E5%8B%92.jpg?v=d79cf12b","希特勒_head":"portraits/%E5%B8%8C%E7%89%B9%E5%8B%92_head.jpg?v=6b5a657b","戈林":"portraits/%E6%88%88%E6%9E%97.jpg?v=374d664e","戈林_head":"portraits/%E6%88%88%E6%9E%97_head.jpg?v=c813fab1","曼斯坦":"portraits/%E6%9B%BC%E6%96%AF%E5%9D%A6.jpg?v=55d1b19a","曼斯坦_head":"portraits/%E6%9B%BC%E6%96%AF%E5%9D%A6_head.jpg?v=7d17f5d1","東條英機":"portraits/%E6%9D%B1%E6%A2%9D%E8%8B%B1%E6%A9%9F.jpg?v=2df9b051","東條英機_head":"portraits/%E6%9D%B1%E6%A2%9D%E8%8B%B1%E6%A9%9F_head.jpg?v=dc570870","牛島滿":"portraits/%E7%89%9B%E5%B3%B6%E6%BB%BF.jpg?v=ff5e543f","牛島滿_head":"portraits/%E7%89%9B%E5%B3%B6%E6%BB%BF_head.jpg?v=27584561","羅斯福":"portraits/%E7%BE%85%E6%96%AF%E7%A6%8F.jpg?v=21540392","羅斯福_head":"portraits/%E7%BE%85%E6%96%AF%E7%A6%8F_head.jpg?v=f53d692d","魏剛":"portraits/%E9%AD%8F%E5%89%9B.jpg?v=eeac57f0","魏剛_head":"portraits/%E9%AD%8F%E5%89%9B_head.jpg?v=533c73dd","麥克阿瑟":"portraits/%E9%BA%A5%E5%85%8B%E9%98%BF%E7%91%9F.jpg?v=05eccfd3","麥克阿瑟_head":"portraits/%E9%BA%A5%E5%85%8B%E9%98%BF%E7%91%9F_head.jpg?v=c57c7759"}; })(globalThis.TK = globalThis.TK || {});
+(function (TK) { TK.PORTRAIT_FILES = {"_通用近代君主":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E5%90%9B%E4%B8%BB.jpg?v=842bd89c","_通用近代君主_head":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E5%90%9B%E4%B8%BB_head.jpg?v=a059b089","_通用近代文官":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%96%87%E5%AE%98.jpg?v=593d94c8","_通用近代文官_head":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%96%87%E5%AE%98_head.jpg?v=41152b7f","_通用近代武將":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%AD%A6%E5%B0%87.jpg?v=1de5056a","_通用近代武將_head":"portraits/_%E9%80%9A%E7%94%A8%E8%BF%91%E4%BB%A3%E6%AD%A6%E5%B0%87_head.jpg?v=87c07a39","通用_西洋近代君主":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E5%90%9B%E4%B8%BB.jpg?v=3f8b46b8","通用_西洋近代君主_head":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E5%90%9B%E4%B8%BB_head.jpg?v=6028a096","通用_西洋近代文官":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E6%96%87%E5%AE%98.jpg?v=7308dd93","通用_西洋近代文官_head":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E6%96%87%E5%AE%98_head.jpg?v=1e2e81b3","通用_西洋近代武將":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E6%AD%A6%E5%B0%87.jpg?v=c1f6333a","通用_西洋近代武將_head":"portraits/%E9%80%9A%E7%94%A8_%E8%A5%BF%E6%B4%8B%E8%BF%91%E4%BB%A3%E6%AD%A6%E5%B0%87_head.jpg?v=b1923511","倫德施泰特":"portraits/%E5%80%AB%E5%BE%B7%E6%96%BD%E6%B3%B0%E7%89%B9.jpg?v=052d76e7","倫德施泰特_head":"portraits/%E5%80%AB%E5%BE%B7%E6%96%BD%E6%B3%B0%E7%89%B9_head.jpg?v=cdf3a8bd","凱塞林":"portraits/%E5%87%B1%E5%A1%9E%E6%9E%97.jpg?v=628fe1f4","凱塞林_head":"portraits/%E5%87%B1%E5%A1%9E%E6%9E%97_head.jpg?v=fb754990","包路斯":"portraits/%E5%8C%85%E8%B7%AF%E6%96%AF.jpg?v=06d2cca9","包路斯_head":"portraits/%E5%8C%85%E8%B7%AF%E6%96%AF_head.jpg?v=b6114d7c","南雲忠一":"portraits/%E5%8D%97%E9%9B%B2%E5%BF%A0%E4%B8%80.jpg?v=70774a97","南雲忠一_head":"portraits/%E5%8D%97%E9%9B%B2%E5%BF%A0%E4%B8%80_head.jpg?v=f81f531a","古德里安":"portraits/%E5%8F%A4%E5%BE%B7%E9%87%8C%E5%AE%89.jpg?v=08079c33","古德里安_head":"portraits/%E5%8F%A4%E5%BE%B7%E9%87%8C%E5%AE%89_head.jpg?v=fc902640","史普魯恩斯":"portraits/%E5%8F%B2%E6%99%AE%E9%AD%AF%E6%81%A9%E6%96%AF.jpg?v=ba6aad1c","史普魯恩斯_head":"portraits/%E5%8F%B2%E6%99%AE%E9%AD%AF%E6%81%A9%E6%96%AF_head.jpg?v=38a9b551","史達林":"portraits/%E5%8F%B2%E9%81%94%E6%9E%97.jpg?v=8390445e","史達林_head":"portraits/%E5%8F%B2%E9%81%94%E6%9E%97_head.jpg?v=d39d4f77","哈爾德":"portraits/%E5%93%88%E7%88%BE%E5%BE%B7.jpg?v=a9320b27","哈爾德_head":"portraits/%E5%93%88%E7%88%BE%E5%BE%B7_head.jpg?v=81d9b552","墨索里尼":"portraits/%E5%A2%A8%E7%B4%A2%E9%87%8C%E5%B0%BC.jpg?v=6e70c1a1","墨索里尼_head":"portraits/%E5%A2%A8%E7%B4%A2%E9%87%8C%E5%B0%BC_head.jpg?v=7dba73dc","小澤治三郎":"portraits/%E5%B0%8F%E6%BE%A4%E6%B2%BB%E4%B8%89%E9%83%8E.jpg?v=3eeb2f13","小澤治三郎_head":"portraits/%E5%B0%8F%E6%BE%A4%E6%B2%BB%E4%B8%89%E9%83%8E_head.jpg?v=5d003629","尼米茲":"portraits/%E5%B0%BC%E7%B1%B3%E8%8C%B2.jpg?v=bc6ad579","尼米茲_head":"portraits/%E5%B0%BC%E7%B1%B3%E8%8C%B2_head.jpg?v=3d28a806","山下奉文":"portraits/%E5%B1%B1%E4%B8%8B%E5%A5%89%E6%96%87.jpg?v=17fbdc27","山下奉文_head":"portraits/%E5%B1%B1%E4%B8%8B%E5%A5%89%E6%96%87_head.jpg?v=fe5545eb","山口多聞":"portraits/%E5%B1%B1%E5%8F%A3%E5%A4%9A%E8%81%9E.jpg?v=4af009d7","山口多聞_head":"portraits/%E5%B1%B1%E5%8F%A3%E5%A4%9A%E8%81%9E_head.jpg?v=f16292d0","山本五十六":"portraits/%E5%B1%B1%E6%9C%AC%E4%BA%94%E5%8D%81%E5%85%AD.jpg?v=b9765a03","山本五十六_head":"portraits/%E5%B1%B1%E6%9C%AC%E4%BA%94%E5%8D%81%E5%85%AD_head.jpg?v=57c57a00","崔可夫":"portraits/%E5%B4%94%E5%8F%AF%E5%A4%AB.jpg?v=bdfbc596","崔可夫_head":"portraits/%E5%B4%94%E5%8F%AF%E5%A4%AB_head.jpg?v=10203117","巴頓":"portraits/%E5%B7%B4%E9%A0%93.jpg?v=55911796","巴頓_head":"portraits/%E5%B7%B4%E9%A0%93_head.jpg?v=965a8ff3","布萊德雷":"portraits/%E5%B8%83%E8%90%8A%E5%BE%B7%E9%9B%B7.jpg?v=6c62c7e3","布萊德雷_head":"portraits/%E5%B8%83%E8%90%8A%E5%BE%B7%E9%9B%B7_head.jpg?v=d6a40aa7","布魯克":"portraits/%E5%B8%83%E9%AD%AF%E5%85%8B.jpg?v=740bb77c","布魯克_head":"portraits/%E5%B8%83%E9%AD%AF%E5%85%8B_head.jpg?v=f08d1710","希特勒":"portraits/%E5%B8%8C%E7%89%B9%E5%8B%92.jpg?v=d79cf12b","希特勒_head":"portraits/%E5%B8%8C%E7%89%B9%E5%8B%92_head.jpg?v=6b5a657b","戈林":"portraits/%E6%88%88%E6%9E%97.jpg?v=374d664e","戈林_head":"portraits/%E6%88%88%E6%9E%97_head.jpg?v=c813fab1","戈特":"portraits/%E6%88%88%E7%89%B9.jpg?v=c54257d2","戈特_head":"portraits/%E6%88%88%E7%89%B9_head.jpg?v=0acede29","戴高樂":"portraits/%E6%88%B4%E9%AB%98%E6%A8%82.jpg?v=397dd511","戴高樂_head":"portraits/%E6%88%B4%E9%AB%98%E6%A8%82_head.jpg?v=4a725487","拉姆齊":"portraits/%E6%8B%89%E5%A7%86%E9%BD%8A.jpg?v=40dc50a6","拉姆齊_head":"portraits/%E6%8B%89%E5%A7%86%E9%BD%8A_head.jpg?v=aaa0eee2","曼斯坦":"portraits/%E6%9B%BC%E6%96%AF%E5%9D%A6.jpg?v=55d1b19a","曼斯坦_head":"portraits/%E6%9B%BC%E6%96%AF%E5%9D%A6_head.jpg?v=7d17f5d1","曼納海姆":"portraits/%E6%9B%BC%E7%B4%8D%E6%B5%B7%E5%A7%86.jpg?v=d1f2b14e","曼納海姆_head":"portraits/%E6%9B%BC%E7%B4%8D%E6%B5%B7%E5%A7%86_head.jpg?v=d437d1c2","朱可夫":"portraits/%E6%9C%B1%E5%8F%AF%E5%A4%AB.jpg?v=52cb09f6","朱可夫_head":"portraits/%E6%9C%B1%E5%8F%AF%E5%A4%AB_head.jpg?v=df2e5776","李梅":"portraits/%E6%9D%8E%E6%A2%85.jpg?v=95ce02f6","李梅_head":"portraits/%E6%9D%8E%E6%A2%85_head.jpg?v=b03ce7a9","杜立德":"portraits/%E6%9D%9C%E7%AB%8B%E5%BE%B7.jpg?v=c0bdbdd9","杜立德_head":"portraits/%E6%9D%9C%E7%AB%8B%E5%BE%B7_head.jpg?v=1a5c0972","杜魯門":"portraits/%E6%9D%9C%E9%AD%AF%E9%96%80.jpg?v=f50893b3","杜魯門_head":"portraits/%E6%9D%9C%E9%AD%AF%E9%96%80_head.jpg?v=be15f623","東條英機":"portraits/%E6%9D%B1%E6%A2%9D%E8%8B%B1%E6%A9%9F.jpg?v=2df9b051","東條英機_head":"portraits/%E6%9D%B1%E6%A2%9D%E8%8B%B1%E6%A9%9F_head.jpg?v=dc570870","栗林忠道":"portraits/%E6%A0%97%E6%9E%97%E5%BF%A0%E9%81%93.jpg?v=2c9a2d34","栗林忠道_head":"portraits/%E6%A0%97%E6%9E%97%E5%BF%A0%E9%81%93_head.jpg?v=21ac57ee","海爾賽":"portraits/%E6%B5%B7%E7%88%BE%E8%B3%BD.jpg?v=1eef769a","海爾賽_head":"portraits/%E6%B5%B7%E7%88%BE%E8%B3%BD_head.jpg?v=25c22dcd","牛島滿":"portraits/%E7%89%9B%E5%B3%B6%E6%BB%BF.jpg?v=ff5e543f","牛島滿_head":"portraits/%E7%89%9B%E5%B3%B6%E6%BB%BF_head.jpg?v=27584561","狄托":"portraits/%E7%8B%84%E6%89%98.jpg?v=d8eb36e2","狄托_head":"portraits/%E7%8B%84%E6%89%98_head.jpg?v=347f907c","甘末林":"portraits/%E7%94%98%E6%9C%AB%E6%9E%97.jpg?v=b96857e9","甘末林_head":"portraits/%E7%94%98%E6%9C%AB%E6%9E%97_head.jpg?v=ff31fdb5","羅斯福":"portraits/%E7%BE%85%E6%96%AF%E7%A6%8F.jpg?v=21540392","羅斯福_head":"portraits/%E7%BE%85%E6%96%AF%E7%A6%8F_head.jpg?v=f53d692d","羅科索夫斯基":"portraits/%E7%BE%85%E7%A7%91%E7%B4%A2%E5%A4%AB%E6%96%AF%E5%9F%BA.jpg?v=c8c2e8d6","羅科索夫斯基_head":"portraits/%E7%BE%85%E7%A7%91%E7%B4%A2%E5%A4%AB%E6%96%AF%E5%9F%BA_head.jpg?v=3374358d","艾森豪":"portraits/%E8%89%BE%E6%A3%AE%E8%B1%AA.jpg?v=396a8b6c","艾森豪_head":"portraits/%E8%89%BE%E6%A3%AE%E8%B1%AA_head.jpg?v=9c2fd0eb","華西列夫斯基":"portraits/%E8%8F%AF%E8%A5%BF%E5%88%97%E5%A4%AB%E6%96%AF%E5%9F%BA.jpg?v=8cf7bb99","華西列夫斯基_head":"portraits/%E8%8F%AF%E8%A5%BF%E5%88%97%E5%A4%AB%E6%96%AF%E5%9F%BA_head.jpg?v=9d9e5789","蒙哥馬利":"portraits/%E8%92%99%E5%93%A5%E9%A6%AC%E5%88%A9.jpg?v=c75af090","蒙哥馬利_head":"portraits/%E8%92%99%E5%93%A5%E9%A6%AC%E5%88%A9_head.jpg?v=f75631d1","貝當":"portraits/%E8%B2%9D%E7%95%B6.jpg?v=3b7b2d50","貝當_head":"portraits/%E8%B2%9D%E7%95%B6_head.jpg?v=b5894a17","邱吉爾":"portraits/%E9%82%B1%E5%90%89%E7%88%BE.jpg?v=6778cfbd","邱吉爾_head":"portraits/%E9%82%B1%E5%90%89%E7%88%BE_head.jpg?v=3bf1ea2a","鄧尼茨":"portraits/%E9%84%A7%E5%B0%BC%E8%8C%A8.jpg?v=67458a69","鄧尼茨_head":"portraits/%E9%84%A7%E5%B0%BC%E8%8C%A8_head.jpg?v=9955f9f3","金恩":"portraits/%E9%87%91%E6%81%A9.jpg?v=f5c6964a","金恩_head":"portraits/%E9%87%91%E6%81%A9_head.jpg?v=7093d45e","隆美爾":"portraits/%E9%9A%86%E7%BE%8E%E7%88%BE.jpg?v=2930bfca","隆美爾_head":"portraits/%E9%9A%86%E7%BE%8E%E7%88%BE_head.jpg?v=28b545ba","雷諾":"portraits/%E9%9B%B7%E8%AB%BE.jpg?v=c02ac22f","雷諾_head":"portraits/%E9%9B%B7%E8%AB%BE_head.jpg?v=50e5b8f0","霍特":"portraits/%E9%9C%8D%E7%89%B9.jpg?v=f2291cbd","霍特_head":"portraits/%E9%9C%8D%E7%89%B9_head.jpg?v=74daaa9c","魏剛":"portraits/%E9%AD%8F%E5%89%9B.jpg?v=eeac57f0","魏剛_head":"portraits/%E9%AD%8F%E5%89%9B_head.jpg?v=533c73dd","麥克阿瑟":"portraits/%E9%BA%A5%E5%85%8B%E9%98%BF%E7%91%9F.jpg?v=05eccfd3","麥克阿瑟_head":"portraits/%E9%BA%A5%E5%85%8B%E9%98%BF%E7%91%9F_head.jpg?v=c57c7759"}; })(globalThis.TK = globalThis.TK || {});
 </script>
   <script>
 /* sprites/manifest.js */
@@ -5802,19 +5998,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   const wan = (n) => (n >= 10000 ? `約 ${(n / 10000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, '')} 萬` : n >= 1000 ? `約 ${Math.round(n / 1000)} 千` : '不到 1 千');
   const COLOR = { me: '#2f6fc0', foe: '#c8322a', plan: '#d99a1c' };
   const briefing = (id) => (TK.BRIEFINGS || {})[id] || null;
-  // 這一帶兩邊的兵力（同陣營的盟友算我方，中立不算）
-  function forces(s, ids) {
-    const sum = () => ({ total: 0, mix: E.emptyUnits() }), r = { me: sum(), foe: sum() };
-    for (const id of ids) {
-      const c = s.cities[id];
-      const k = !c || !c.owner ? null : c.owner === s.player || E.allied(s, c.owner, s.player) ? 'me' : E.enemies(s, c.owner, s.player) ? 'foe' : null;
-      if (!k) continue;
-      const m = E.mixOf(c);
-      r[k].total += c.troops;
-      for (const u of E.UNIT_KEYS) r[k].mix[u] += m[u] || 0;
-    }
-    return r;
-  }
+  const forces = (s, ids) => TK.Aftermath.forces(s, ids);
   // 能出席的參謀：陣亡、被俘或退場的不會出現
   const attend = (s, b) => b.staff.filter((x) => s.generals[x.who] && (s.generals[x.who].status === 'active' || s.generals[x.who].ruler));
   // 地圖上的箭頭：起點的城換了主人就不畫（例：巴黎已經失守，就不會有從巴黎來的援軍）
@@ -5912,7 +6096,99 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       close() { dead.v = true; removeEventListener('resize', onSize); el.remove(); },
     };
   }
-  TK.WarRoom = { open, briefing, forces, attend, arrowsOf };
+  /* ---------- 戰後檢討：左邊照時間看史實經過，右邊三頁：你的決定、當時不知道的事、如果當時…… ----------
+   * ui：{ h, color, layer }；看完（或按 Esc 略過）呼叫 done() */
+  function openReview(s, key, ui, done) {
+    const r = TK.REVIEWS[key], { h } = ui, mine = TK.Aftermath.made(s, key), side = (s.factions[s.player] || {}).side;
+    const canvas = h('canvas', { class: 'wr-canvas' }), text = h('div', { class: 'rv-text' }), page = h('div', { class: 'rv-page' }), dead = { v: false };
+    const evOf = (id) => TK.Events.findEvent(s, id), by = (x) => (x === side ? 'me' : 'foe');
+    let base = null, at = null, k = 1, step = 0, plan = null, t0 = 0, raf = 0;
+    // 地圖用史實當時的歸屬，不是玩家現在的戰局
+    const past = () => { const own = Object.assign({}, r.own, ...r.steps.slice(0, step + 1).map((x) => x.own || {})), cities = { ...s.cities }; for (const [id, o] of Object.entries(own)) cities[id] = { ...cities[id], owner: o, trench: 0 }; return { ...s, cities }; };
+    const arrows = () => (plan ? plan.map((a) => ({ ...a, by: 'me', plan: 0 })) : r.steps[step].arrows.map((a) => ({ ...a, by: by(a.by) })));
+    const paint = () => {
+      raf = 0;
+      if (dead.v || !base) return;
+      const t = (performance.now() - t0) / 900, ctx = canvas.getContext('2d');
+      ctx.drawImage(base, 0, 0);
+      arrows().forEach((a, i) => { if (t > i * 0.35) drawArrow(ctx, at, a, Math.max(0.05, t - i * 0.35), k); });
+      if (!plan) for (const m of r.steps[step].marks || []) drawMark(ctx, at, { ...m, by: by(m.by) }, k);
+      if (t < 1 + arrows().length * 0.35) raf = requestAnimationFrame(paint);
+    };
+    const again = () => { t0 = performance.now(); if (!raf) raf = requestAnimationFrame(paint); };
+    const drawBase = () => {
+      if (dead.v || !canvas.clientWidth) return;
+      const snap = MV.snapshot(canvas, past(), { selected: null, hovered: null, targets: [], legend: false, player: s.player, color: ui.color }, ...(plan ? [plan.view.concat(plan.flatMap((a) => [a.f, a.t]).filter((x) => !Array.isArray(x))), plan.flatMap((a) => [a.f, a.t]).filter(Array.isArray)]
+        : [r.steps[step].view || r.view, r.steps[step].arrows.flatMap((a) => [a.f, a.t]).concat((r.steps[step].marks || []).map((m) => m.at)).filter(Array.isArray)]));
+      base = document.createElement('canvas'); base.width = canvas.width; base.height = canvas.height; base.getContext('2d').drawImage(canvas, 0, 0);
+      at = snap.at; k = Math.max(1.4, canvas.width / 620); again();
+    };
+    const dots = r.steps.map((x, i) => h('button', { class: 'rv-dot', onclick: () => { SND.ok(); show(i); } }, x.when));
+    const next = h('button', { class: 'rv-next', onclick: () => { SND.ok(); show(step + 1); } }, '下一段 ▸');
+    function show(i, quiet) {
+      step = i; plan = null;
+      dots.forEach((d, j) => { d.classList.toggle('on', j === i); d.classList.toggle('past', j < i); });
+      next.classList.toggle('off', i >= r.steps.length - 1);
+      text.replaceChildren(h('b', {}, r.steps[i].title), h('p', {}, r.steps[i].text));
+      whats().forEach((x) => x.classList.remove('on'));
+      if (TK.Voice && !quiet) TK.Voice.speak(r.steps[i].text, null);
+      drawBase();
+    }
+    const whats = () => [...page.querySelectorAll('.rv-if')];
+    const people = (n) => (n >= 10000 ? `${(n / 10000).toFixed(1).replace(/\.0$/, '')} 萬` : `${n}`);
+    const now = TK.Aftermath.forces(s, r.focus);
+    const pages = {
+      你的決定: () => [
+        ...mine.map((id) => { const p = s.picks[id], d = r.decisions[id], ev = evOf(id), same = p.pick === d.pick;
+          return h('div', { class: 'rv-card' }, h('h3', {}, ev.title, h('em', { class: same ? 'same' : 'diff' }, same ? '和史實相同' : '和史實不同')),
+            h('div', { class: 'rv-vs' }, h('span', {}, '你'), h('b', {}, ev.choices[p.pick].label), h('span', {}, '史實'), h('b', {}, ev.choices[d.pick].label)), d.note ? h('p', {}, d.note) : null); }),
+        h('div', { class: 'rv-card' }, h('h3', {}, '打完之後'),
+          h('table', { class: 'rv-table' }, h('tr', {}, h('th', {}, ''), h('th', {}, '下決定時'), h('th', {}, '現在')),
+            ...[['me', '我方兵力'], ['foe', '敵方兵力']].map(([w, label]) => h('tr', {}, h('td', {}, label), h('td', {}, people(s.picks[mine[0]][w])), h('td', {}, people(now[w].total))))),
+          h('p', {}, r.key.map((id) => `${s.cities[id].name}現在由${E.factionName(s, s.cities[id].owner)}控制`).join('，') + '。')),
+        h('div', { class: 'rv-card hist' }, h('h3', {}, '史實的結果'), h('p', {}, r.result)),
+      ],
+      當時不知道的事: () => mine.flatMap((id) => { const d = r.decisions[id], doubts = briefing(id).intel.filter((x) => !x[0]);
+        return [mine.length > 1 ? h('h3', { class: 'rv-sub' }, evOf(id).title) : null,
+          ...d.truth.map(([v, t], i) => h('div', { class: 'rv-card' }, h('div', { class: 'rv-doubt' }, h('em', { class: v === '屬實' ? 'same' : v === '有誤' ? 'diff' : 'half' }, v), `情報：「${doubts[i][1]}」`), h('p', {}, t))),
+          ...d.unknown.map((t) => h('div', { class: 'rv-card secret' }, h('p', {}, t)))]; }),
+      '如果當時……': () => [h('p', { class: 'rv-hint' }, '以下是根據史料的推測，沒有標準答案。點一下，地圖會畫出那條路線。'), ...mine.flatMap((id) => { const d = r.decisions[id], ev = evOf(id);
+        return Object.entries(d.what).map(([i, t]) => { const el = h('button', { class: 'rv-card rv-if', onclick: () => {
+          SND.ok(); show(d.at, true); el.classList.add('on'); // 時間回到做決定的那一刻，再畫沒走的路
+          const lines = briefing(id).arrows.filter((a) => a.plan === Number(i));
+          if (lines.length) { plan = lines; plan.view = briefing(id).view || briefing(id).focus; drawBase(); }
+          if (document.body.classList.contains('mobile')) canvas.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        } }, h('h3', {}, ev.choices[i].label, s.picks[id].pick === Number(i) ? h('em', { class: 'diff' }, '你選了這條路') : null), h('p', {}, t)); return el; }); })],
+    };
+    const tabs = Object.keys(pages).map((n) => h('button', { class: 'rv-tab', onclick: () => { SND.ok(); tab(n); if (document.body.classList.contains('mobile')) tabs[0].scrollIntoView({ block: 'center', behavior: 'smooth' }); } }, n));
+    function tab(n) { tabs.forEach((t) => t.classList.toggle('on', t.textContent === n)); page.replaceChildren(...pages[n]().filter(Boolean)); page.scrollTop = 0; if (plan) { plan = null; drawBase(); } }
+    const end = () => { SND.ok(); if (TK.Voice) TK.Voice.stop(); done(); };
+    const el = h('div', { class: 'warroom review' },
+      h('header', {}, h('span', { class: 'wr-tag' }, '戰後檢討'), h('h2', {}, r.title), h('span', { class: 'wr-when' }, r.when)),
+      h('div', { class: 'wr-body' },
+        h('section', { class: 'wr-map' }, canvas, h('div', { class: 'wr-legend' }, h('b', {}, '史實經過'), h('i', { class: 'me' }), '我方', h('i', { class: 'foe' }), '敵方')),
+        h('section', { class: 'rv-story' }, h('div', { class: 'rv-line' }, ...dots, next), text),
+        h('section', { class: 'rv-side' }, h('div', { class: 'rv-tabs' }, ...tabs), page)),
+      h('footer', {}, h('button', { class: 'wr-go', onclick: end }, '結束檢討')));
+    ui.layer.append(el);
+    tab('你的決定');
+    requestAnimationFrame(() => { if (!dead.v) show(0); });
+    const onSize = () => drawBase();
+    addEventListener('resize', onSize);
+    return {
+      el,
+      key(e) {
+        if (e.key === 'Escape') { end(); return true; }
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { if (step < r.steps.length - 1) show(step + 1); else if (e.key === 'Enter') end(); return true; }
+        if (e.key === 'ArrowLeft') { if (step) show(step - 1); return true; }
+        const n = Number(e.key) - 1;
+        if (tabs[n]) { tabs[n].click(); return true; }
+        return false;
+      },
+      close() { dead.v = true; removeEventListener('resize', onSize); el.remove(); },
+    };
+  }
+  TK.WarRoom = { open, openReview, briefing, forces, attend, arrowsOf };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -7099,6 +7375,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     items.push({ label: '我方將領', act: allGenerals });
     items.push({ label: '我方城市', act: myCities });
     items.push({ label: '各國一覽', act: factionList });
+    if (TK.Aftermath.list(S).length) items.push({ label: '戰後檢討', act: () => reviewMenu() });
     items.push({ label: '記錄', act: logWin });
     menuWin('情報', items, null, SUB);
   }
@@ -7359,6 +7636,23 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     room.close();
     return pick;
   }
+  // 戰後檢討（#66）：戰役打完的那個月演一次，之後可以從「情報」重看
+  function review(key) {
+    return new Promise((ok) => {
+      const room = TK.WarRoom.openReview(S, key, { h, color, layer: $('layer') }, () => { if (!battleKey) return; battleKey = null; room.close(); ok(); });
+      battleKey = (e) => room.key(e);
+    });
+  }
+  async function playReviews() {
+    if (S.over) return;
+    for (const key of TK.Aftermath.due(S)) { TK.Aftermath.mark(S, key); await review(key); }
+  }
+  // 重看：只有一場就直接打開；after 是看完要做的事（結局視窗用）
+  function reviewMenu(after) {
+    const keys = TK.Aftermath.list(S), go = (key) => { closeAll(); review(key).then(() => after && after()); };
+    if (keys.length === 1) return go(keys[0]);
+    return menuWin('戰後檢討', keys.map((key) => ({ label: TK.REVIEWS[key].title, act: () => go(key) })), after || null, SUB);
+  }
   function choiceWin(ev, back) {
     return new Promise((resolve) => {
       const done = (i) => { closeAll(); resolve(i); };
@@ -7463,6 +7757,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       for (const r of battles.slice(0, 3)) await playBattle(r);
       if (battles.length > 3) say(null, `另有 ${battles.length - 3} 場戰事，詳見記錄。`);
       await playEvents(fired);
+      await playReviews();
     } catch (e) { console.error(e); }
     busy = false;
     render();
@@ -7488,7 +7783,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       : o.result === 'end' ? [`停戰・${o.rank}`, `${E.dateStr(S)}，砲聲停了。${held}${(TK.scenarioById(S.scenario) || {}).epilogue || TH.epilogue}`]
         : ['退出戰爭', me.out && S.flags.brest && me.id === 'russia' ? '俄國簽下和約，退出了戰爭。和平來了，但國家失去了廣大的土地，內戰也才正要開始。' : `${me.name}的核心城市落入敵手，只能接受敵方的條件，退出戰爭。${o.rank ? `參戰後撐了 ${o.months} 個月。` : ''}`]);
     if (!custom && o.result === 'lose' && o.rank) title2 = `退出戰爭・${o.rank}`;
-    menuWin(title2 || title, [{ label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }], null, { center: true, width: 480, shade: true });
+    menuWin(title2 || title, [...(TK.Aftermath.list(S).length ? [{ label: '戰後檢討', act: () => reviewMenu(checkOver) }] : []), { label: '回到標題', act: showTitle }, { label: '查看地圖', act: () => popWin() }], null, { center: true, width: 480, shade: true });
     overText(text);
     return true;
   }
