@@ -137,6 +137,17 @@ if (game === 'ww2') for (const mobile of [false, true]) test(`${mobile ? '手機
   await p.click('.review .wr-go'); await settle(p); assert(!(await p.$('.review')) && (await state(p)).reviewed.dunkirk, '檢討沒有結束');
   await cmd(p, '情報'); await p.click('#layer li:has-text("戰後檢討")'); await p.waitForTimeout(300); assert(await p.$('.review'), '不能重看'); await p.keyboard.press('Escape'); await p.waitForTimeout(150); assert(await ready(p), '重看之後回不去'); return p;
 });
+if (game === 'ww2') test('指揮室：阿登的戰線沒推到比利時就只有抉擇視窗；推到了才進指揮室', async (b, base) => {
+  const p = await open(b, base, false), go = async (allied) => {
+    await newGame(p, { scenario: SC.findIndex((s) => s.id === '1944'), nation: '德國' });
+    await p.evaluate((allied) => { const S = TK.UI.state(); Object.assign(S, { year: 1944, month: 11, choices: [] }); delete S.events_done.bulge; for (const c of Object.values(S.cities)) { c.troops = 90000; c.mix = TK.Engine.scaleMix({ inf: 1 }, 90000); c.food = 1e6; c.gold = 1e6; c.defense = 900; } for (const id of TK.BRIEFINGS.bulge.when[1]) S.cities[id].owner = allied ? 'britain' : 'germany'; }, allied);
+    await p.click('#status .endturn');
+    const seen = () => p.evaluate(() => !!document.querySelector('.warroom') || /孤注一擲/.test((document.querySelector('.choice') || {}).textContent || ''));
+    for (let i = 0; i < 250 && !(await seen()); i++) { if (await p.$('.battle, .scene')) await p.keyboard.press('Escape'); else { const c = await p.$('.choice li'); if (c) await c.click().catch(() => {}); } await p.waitForTimeout(100); }
+    await p.waitForTimeout(300); return p.evaluate(() => { const w = document.querySelector('.warroom'); return w ? w.querySelector('h2').textContent : document.querySelector('.choice') ? '只有抉擇' : '什麼都沒有'; });
+  };
+  let r = await go(false); assert(r === '只有抉擇', `戰線還沒到：${r}`); await p.reload(); await p.waitForSelector('.title-menu li'); r = await go(true); assert(r === '阿登的大霧', `戰線到了：${r}`); await shot(p, '桌機-阿登指揮室'); return p;
+});
 test('外交：援助中立國', async (b, base) => {
   const i = SC.findIndex((s) => s.factions.some((f) => !f.side)); if (i < 0) return null;
   const p = await open(b, base); await newGame(p, { scenario: i, nation: SC[i].factions.find((f) => f.side && f.major).name, mode: '自由模式' });

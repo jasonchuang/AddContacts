@@ -1327,7 +1327,7 @@
   }
   // 抉擇事件：讓玩家選，再演出選擇後的台詞
   async function askChoice(ev) {
-    const pick = await (TK.WarRoom.briefing(ev.id) ? warRoom(ev) : choiceWin(ev));
+    const pick = await (TK.WarRoom.fits(S, ev.id) ? warRoom(ev) : choiceWin(ev));
     const picked = TK.Events.choose(S, ev.id, pick);
     if (picked) await playScene({ id: ev.id + '_' + pick, title: ev.title, scene: picked.scene || ev.scene, lines: picked.lines });
     render();

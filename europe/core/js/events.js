@@ -12,6 +12,9 @@
   const at = (a) => E().ym(...a);
   const alive = (s, id) => E().active(s.factions[id]), fighting = (s, id) => alive(s, id) && !s.factions[id].calm;
 
+  // 這個陣營至少握有其中一座城：[陣營, [城…]]，用來判斷戰線推到哪裡
+  const holds = (s, [side, ids]) => ids.some((id) => s.cities[id] && E().sideOf(s, s.cities[id].owner) === side);
+
   function check(s, c) {
     const now = E().ymOf(s), done = s.events_done, flags = s.flags || {};
     if (c.from && now < at(c.from)) return false;
@@ -21,6 +24,7 @@
     if ((c.neutral || []).some((f) => !TK.Diplomacy.neutral(s.factions[f]))) return false; // 這些國家還是中立
     if ((c.calm || []).some((f) => !alive(s, f) || !s.factions[f].calm)) return false;    // 這些國家有陣營但還沒參戰
     for (const [city, f] of Object.entries(c.owner || {})) if ((s.cities[city] || {}).owner !== f) return false; // 舊存檔可能沒有後來補上的城
+    if (c.hold && !holds(s, c.hold)) return false;
     if ((c.active || []).some((n) => !s.generals[n] || s.generals[n].status !== 'active')) return false;
     if ((c.after || []).some((id) => done[id] === undefined)) return false;
     if (c.player && s.player !== c.player) return false;
@@ -154,5 +158,5 @@
     E().checkEnd(s);
     return c;
   }
-  TK.Events = { COMMON, apply, run, check, choose, findEvent, capital };
+  TK.Events = { holds, COMMON, apply, run, check, choose, findEvent, capital };
 })(globalThis.TK = globalThis.TK || {});

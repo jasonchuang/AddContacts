@@ -2879,6 +2879,9 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   const at = (a) => E().ym(...a);
   const alive = (s, id) => E().active(s.factions[id]), fighting = (s, id) => alive(s, id) && !s.factions[id].calm;
 
+  // 這個陣營至少握有其中一座城：[陣營, [城…]]，用來判斷戰線推到哪裡
+  const holds = (s, [side, ids]) => ids.some((id) => s.cities[id] && E().sideOf(s, s.cities[id].owner) === side);
+
   function check(s, c) {
     const now = E().ymOf(s), done = s.events_done, flags = s.flags || {};
     if (c.from && now < at(c.from)) return false;
@@ -2888,6 +2891,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     if ((c.neutral || []).some((f) => !TK.Diplomacy.neutral(s.factions[f]))) return false; // 這些國家還是中立
     if ((c.calm || []).some((f) => !alive(s, f) || !s.factions[f].calm)) return false;    // 這些國家有陣營但還沒參戰
     for (const [city, f] of Object.entries(c.owner || {})) if ((s.cities[city] || {}).owner !== f) return false; // 舊存檔可能沒有後來補上的城
+    if (c.hold && !holds(s, c.hold)) return false;
     if ((c.active || []).some((n) => !s.generals[n] || s.generals[n].status !== 'active')) return false;
     if ((c.after || []).some((id) => done[id] === undefined)) return false;
     if (c.player && s.player !== c.player) return false;
@@ -3021,7 +3025,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     E().checkEnd(s);
     return c;
   }
-  TK.Events = { COMMON, apply, run, check, choose, findEvent, capital };
+  TK.Events = { holds, COMMON, apply, run, check, choose, findEvent, capital };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -3032,12 +3036,12 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
 (function (TK) {
   'use strict';
   const E = () => TK.Engine, all = () => TK.REVIEWS || {};
-  // 這一帶兩邊的兵力（同陣營的盟友算我方，中立不算）
-  function forces(s, ids) {
+  // 這一帶兩邊的兵力（同陣營的盟友算我方，中立不算；foes：開戰前就要算成敵方的國家）
+  function forces(s, ids, foes) {
     const sum = () => ({ total: 0, mix: E().emptyUnits() }), r = { me: sum(), foe: sum() };
     for (const id of ids) {
       const c = s.cities[id];
-      const k = !c || !c.owner ? null : c.owner === s.player || E().allied(s, c.owner, s.player) ? 'me' : E().enemies(s, c.owner, s.player) ? 'foe' : null;
+      const k = !c || !c.owner ? null : c.owner === s.player || E().allied(s, c.owner, s.player) ? 'me' : E().enemies(s, c.owner, s.player) || (foes || []).includes(c.owner) ? 'foe' : null;
       if (!k) continue;
       const m = E().mixOf(c);
       r[k].total += c.troops;
@@ -3048,9 +3052,9 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   const keyOf = (id) => Object.keys(all()).find((k) => all()[k].decisions[id]);
   // 玩家做決定的當下：記下選了什麼、當時這一帶的兵力（要在效果發生之前呼叫）
   function note(s, id, pick) {
-    const k = keyOf(id);
-    if (!k) return;
-    const f = forces(s, all()[k].focus);
+    const k = keyOf(id), b = (TK.BRIEFINGS || {})[id];
+    if (!k || (b && b.when && !TK.Events.holds(s, b.when))) return; // 戰線還沒推到那裡，沒有進指揮室，也就不檢討
+    const f = forces(s, all()[k].focus, all()[k].foes);
     (s.picks = s.picks || {})[id] = { pick, ym: E().ymOf(s), me: f.me.total, foe: f.foe.total };
   }
   const made = (s, k) => Object.keys(all()[k].decisions).filter((id) => (s.picks || {})[id] && TK.Events.findEvent(s, id));
@@ -4933,7 +4937,9 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   const wan = (n) => (n >= 10000 ? `約 ${(n / 10000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, '')} 萬` : n >= 1000 ? `約 ${Math.round(n / 1000)} 千` : '不到 1 千');
   const COLOR = { me: '#2f6fc0', foe: '#c8322a', plan: '#d99a1c' };
   const briefing = (id) => (TK.BRIEFINGS || {})[id] || null;
-  const forces = (s, ids) => TK.Aftermath.forces(s, ids);
+  // 這個月該不該進指揮室：有簡報，而且戰線真的推到了那裡（when）
+  const fits = (s, id) => { const b = briefing(id); return !!b && (!b.when || TK.Events.holds(s, b.when)); };
+  const forces = (s, ids, foes) => TK.Aftermath.forces(s, ids, foes);
   // 能出席的參謀：陣亡、被俘或退場的不會出現
   const attend = (s, b) => b.staff.filter((x) => s.generals[x.who] && (s.generals[x.who].status === 'active' || s.generals[x.who].ruler));
   // 地圖上的箭頭：起點的城換了主人就不畫（例：巴黎已經失守，就不會有從巴黎來的援軍）
@@ -4973,7 +4979,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
 
   // ui：{ h, face, color, layer }；回傳 { el, close }，按「下決定」時呼叫 decide()
   function open(s, ev, ui, decide) {
-    const b = briefing(ev.id), { h } = ui, f = forces(s, b.focus), staff = attend(s, b);
+    const b = briefing(ev.id), { h } = ui, f = forces(s, b.focus, b.foes), staff = attend(s, b);
     const canvas = h('canvas', { class: 'wr-canvas' }), speech = h('div', { class: 'wr-speech' }), dead = { v: false };
     let base = null, at = null, k = 1, pick = null, t0 = 0, raf = 0;
     const paint = () => {
@@ -5071,7 +5077,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     }
     const whats = () => [...page.querySelectorAll('.rv-if')];
     const people = (n) => (n >= 10000 ? `${(n / 10000).toFixed(1).replace(/\.0$/, '')} 萬` : `${n}`);
-    const now = TK.Aftermath.forces(s, r.focus);
+    const now = TK.Aftermath.forces(s, r.focus, r.foes);
     const pages = {
       你的決定: () => [
         ...mine.map((id) => { const p = s.picks[id], d = r.decisions[id], ev = evOf(id), same = p.pick === d.pick;
@@ -5123,7 +5129,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       close() { dead.v = true; removeEventListener('resize', onSize); el.remove(); },
     };
   }
-  TK.WarRoom = { open, openReview, briefing, forces, attend, arrowsOf };
+  TK.WarRoom = { open, openReview, briefing, fits, forces, attend, arrowsOf };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -6589,7 +6595,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   }
   // 抉擇事件：讓玩家選，再演出選擇後的台詞
   async function askChoice(ev) {
-    const pick = await (TK.WarRoom.briefing(ev.id) ? warRoom(ev) : choiceWin(ev));
+    const pick = await (TK.WarRoom.fits(S, ev.id) ? warRoom(ev) : choiceWin(ev));
     const picked = TK.Events.choose(S, ev.id, pick);
     autosave();
     if (picked) await playScene({ id: ev.id + '_' + pick, title: ev.title, scene: picked.scene || ev.scene, lines: picked.lines });

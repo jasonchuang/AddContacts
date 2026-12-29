@@ -48,8 +48,9 @@ for (const game of games) {
       for (const [k, v] of Object.entries(ev.cond)) {
         if (['fighting', 'neutral', 'calm'].includes(k)) for (const f of v) assert(fids.has(f), `${ev.id} 條件 ${f}`);
         if (k === 'owner') for (const [c, f] of Object.entries(v)) assert(city.has(c) && fids.has(f), `${ev.id} 條件 ${c}`);
+        if (k === 'hold') assert(['A', 'B'].includes(v[0]) && v[1].length && v[1].every((c) => city.has(c)), `${ev.id} 條件 hold`);
         if (k === 'active') for (const n of v) assert(names[n], `${ev.id} 條件 ${n}`);
-        assert(['from', 'until', 'month', 'fighting', 'neutral', 'calm', 'owner', 'active', 'after', 'player', 'not_player', 'flags', 'not_flags', 'losing', 'chance'].includes(k), `${ev.id} 未知條件 ${k}`);
+        assert(['from', 'until', 'month', 'fighting', 'neutral', 'calm', 'owner', 'hold', 'active', 'after', 'player', 'not_player', 'flags', 'not_flags', 'losing', 'chance'].includes(k), `${ev.id} 未知條件 ${k}`);
       }
       const s = start(null, sc.id);
       s.mode = 'historical'; s.player = null;
@@ -145,7 +146,8 @@ for (const game of games) {
     test('戰後檢討：資料對得上抉擇、簡報與城市；未證實的情報都有答案，沒走的路都有推測', () => {
       const seen = new Set();
       for (const [k, r] of Object.entries(TK.REVIEWS)) {
-        for (const sc of TK.SCENARIOS.filter((x) => (x.events || []).some((e) => r.decisions[e.id]))) { const s = start(null, sc.id), has = (c) => Array.isArray(c) || !!s.cities[c];
+        const can = (x) => (e) => r.decisions[e.id] && (e.cond.fighting || []).concat(e.chooser).every((f) => x.factions.some((y) => y.id === f)), scs = TK.SCENARIOS.filter((x) => (x.events || []).some(can(x))); // 只看抉擇真的會出現的劇本（交戰國都在場）
+        assert(scs.length, `${k} 在每個劇本都不會出現`); for (const sc of scs) { const s = start(null, sc.id), has = (c) => Array.isArray(c) || !!s.cities[c];
         assert([...r.focus, ...r.key, ...r.view, ...Object.keys(r.own), ...r.steps.flatMap((x) => [...(x.view || []), ...Object.keys(x.own || {}), ...x.arrows.flatMap((a) => [a.f, a.t])])].every(has), `${k} 有不存在的城`);
         assert([r.own, ...r.steps.map((x) => x.own || {})].every((o) => Object.values(o).every((f) => s.factions[f])), `${k} 有不存在的國家`);
         assert(r.end.done.every((id) => TK.Events.findEvent(s, id)), `${k} 的結束條件對不上事件`); assert(r.steps.length >= 4);
@@ -165,6 +167,14 @@ for (const game of games) {
       Object.assign(s, { choices: ['blue_choice'], year: 1942, month: 7 }); TK.Events.choose(s, 'blue_choice', 0); Object.assign(s, { choices: ['winter_storm'], year: 1943, month: 4 });
       assert.deepStrictEqual(A.due(s), [], '還有抉擇沒做完'); TK.Events.choose(s, 'winter_storm', 1); assert.deepStrictEqual(A.due(s), ['stalingrad']); assert.deepStrictEqual(A.made(s, 'stalingrad'), ['blue_choice', 'winter_storm']);
       assert.deepStrictEqual(JSON.parse(JSON.stringify(s)).picks, s.picks);
+    });
+    test('戰線還沒推到那裡：不進指揮室也不檢討；新的抉擇只給玩家，電腦不受影響', () => {
+      const A = TK.Aftermath, s = start('germany', '1944'), when = TK.BRIEFINGS.bulge.when; Object.assign(s, { year: 1944, month: 12, choices: ['bulge'] });
+      assert(!TK.Events.holds(s, when)); TK.Events.choose(s, 'bulge', 0); assert(!(s.picks || {}).bulge);
+      s.cities['布魯塞爾'].owner = 'britain'; assert(TK.Events.holds(s, when)); s.choices = ['bulge']; TK.Events.choose(s, 'bulge', 0); assert.strictEqual(s.picks.bulge.pick, 0);
+      assert.deepStrictEqual(A.due(s), []); Object.assign(s, { year: 1945, month: 4 }); assert.deepStrictEqual(A.due(s), ['ardennes']);
+      for (const id of ['typhoon', 'moscow_def', 'kursk_su', 'bulge_us']) { const ev = TK.SCENARIOS.flatMap((x) => x.events).find((e) => e.id === id); assert(ev && ev.cond.player === ev.chooser, id); }
+      const b = start('germany', '1940'), f = TK.REVIEWS.moscow.focus; assert.strictEqual(A.forces(b, f).foe.total, 0, '還沒開戰，蘇聯是中立'); assert(A.forces(b, f, TK.REVIEWS.moscow.foes).foe.total > 0);
     });
     const run = (s, y, m, pick) => { TK.Events.run(s); while (!s.over && s.year * 12 + s.month < y * 12 + m) { for (const id of (s.choices || []).slice()) TK.Events.choose(s, id, (pick || {})[id] || 0); if (!s.over) E.endTurn(s); } return s; };
     test('二戰 1938：參戰前可以發展內政但不能進攻，也不會提早分勝負', () => {

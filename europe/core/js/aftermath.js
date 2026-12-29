@@ -3,12 +3,12 @@
 (function (TK) {
   'use strict';
   const E = () => TK.Engine, all = () => TK.REVIEWS || {};
-  // 這一帶兩邊的兵力（同陣營的盟友算我方，中立不算）
-  function forces(s, ids) {
+  // 這一帶兩邊的兵力（同陣營的盟友算我方，中立不算；foes：開戰前就要算成敵方的國家）
+  function forces(s, ids, foes) {
     const sum = () => ({ total: 0, mix: E().emptyUnits() }), r = { me: sum(), foe: sum() };
     for (const id of ids) {
       const c = s.cities[id];
-      const k = !c || !c.owner ? null : c.owner === s.player || E().allied(s, c.owner, s.player) ? 'me' : E().enemies(s, c.owner, s.player) ? 'foe' : null;
+      const k = !c || !c.owner ? null : c.owner === s.player || E().allied(s, c.owner, s.player) ? 'me' : E().enemies(s, c.owner, s.player) || (foes || []).includes(c.owner) ? 'foe' : null;
       if (!k) continue;
       const m = E().mixOf(c);
       r[k].total += c.troops;
@@ -19,9 +19,9 @@
   const keyOf = (id) => Object.keys(all()).find((k) => all()[k].decisions[id]);
   // 玩家做決定的當下：記下選了什麼、當時這一帶的兵力（要在效果發生之前呼叫）
   function note(s, id, pick) {
-    const k = keyOf(id);
-    if (!k) return;
-    const f = forces(s, all()[k].focus);
+    const k = keyOf(id), b = (TK.BRIEFINGS || {})[id];
+    if (!k || (b && b.when && !TK.Events.holds(s, b.when))) return; // 戰線還沒推到那裡，沒有進指揮室，也就不檢討
+    const f = forces(s, all()[k].focus, all()[k].foes);
     (s.picks = s.picks || {})[id] = { pick, ym: E().ymOf(s), me: f.me.total, foe: f.foe.total };
   }
   const made = (s, k) => Object.keys(all()[k].decisions).filter((id) => (s.picks || {})[id] && TK.Events.findEvent(s, id));

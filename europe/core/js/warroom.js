@@ -6,7 +6,9 @@
   const wan = (n) => (n >= 10000 ? `約 ${(n / 10000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, '')} 萬` : n >= 1000 ? `約 ${Math.round(n / 1000)} 千` : '不到 1 千');
   const COLOR = { me: '#2f6fc0', foe: '#c8322a', plan: '#d99a1c' };
   const briefing = (id) => (TK.BRIEFINGS || {})[id] || null;
-  const forces = (s, ids) => TK.Aftermath.forces(s, ids);
+  // 這個月該不該進指揮室：有簡報，而且戰線真的推到了那裡（when）
+  const fits = (s, id) => { const b = briefing(id); return !!b && (!b.when || TK.Events.holds(s, b.when)); };
+  const forces = (s, ids, foes) => TK.Aftermath.forces(s, ids, foes);
   // 能出席的參謀：陣亡、被俘或退場的不會出現
   const attend = (s, b) => b.staff.filter((x) => s.generals[x.who] && (s.generals[x.who].status === 'active' || s.generals[x.who].ruler));
   // 地圖上的箭頭：起點的城換了主人就不畫（例：巴黎已經失守，就不會有從巴黎來的援軍）
@@ -46,7 +48,7 @@
 
   // ui：{ h, face, color, layer }；回傳 { el, close }，按「下決定」時呼叫 decide()
   function open(s, ev, ui, decide) {
-    const b = briefing(ev.id), { h } = ui, f = forces(s, b.focus), staff = attend(s, b);
+    const b = briefing(ev.id), { h } = ui, f = forces(s, b.focus, b.foes), staff = attend(s, b);
     const canvas = h('canvas', { class: 'wr-canvas' }), speech = h('div', { class: 'wr-speech' }), dead = { v: false };
     let base = null, at = null, k = 1, pick = null, t0 = 0, raf = 0;
     const paint = () => {
@@ -144,7 +146,7 @@
     }
     const whats = () => [...page.querySelectorAll('.rv-if')];
     const people = (n) => (n >= 10000 ? `${(n / 10000).toFixed(1).replace(/\.0$/, '')} 萬` : `${n}`);
-    const now = TK.Aftermath.forces(s, r.focus);
+    const now = TK.Aftermath.forces(s, r.focus, r.foes);
     const pages = {
       你的決定: () => [
         ...mine.map((id) => { const p = s.picks[id], d = r.decisions[id], ev = evOf(id), same = p.pick === d.pick;
@@ -196,5 +198,5 @@
       close() { dead.v = true; removeEventListener('resize', onSize); el.remove(); },
     };
   }
-  TK.WarRoom = { open, openReview, briefing, forces, attend, arrowsOf };
+  TK.WarRoom = { open, openReview, briefing, fits, forces, attend, arrowsOf };
 })(globalThis.TK = globalThis.TK || {});

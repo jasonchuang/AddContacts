@@ -165,6 +165,18 @@
       lines: [['史達林', '德國遲早會來。與其等，不如選一個我們準備好的日子。'], [N, '整軍完成的蘇聯對德國宣戰。（此為假想情節）']] },
     { id: 'finland_joins', title: '芬蘭的繼續戰爭', scene: 'winter', cond: { from: [1941, 6], neutral: ['finland'], fighting: ['germany', 'soviet'], flags: ['invaded'] }, effects: [{ do: 'join_war', faction: 'finland', side: 'B' }],
       lines: [['曼納海姆', '我們要收回冬季戰爭失去的土地。到舊國界為止。'], [N, '芬蘭與德國並肩作戰，但拒絕參加對列寧格勒的攻擊。']] },
+    { id: 'typhoon', title: '基輔還是莫斯科', scene: 'staff', chooser: 'germany', cond: { from: [1941, 8], until: [1941, 9], player: 'germany', fighting: ['germany', 'soviet'], flags: ['invaded'], owner: { 莫斯科: 'soviet', 基輔: 'soviet', 明斯克: 'germany' } },
+      lines: [[N, '打了兩個月，中央集團軍群停下來等補給。下一步往哪裡走，元首和將領吵了好幾個星期。'], ['古德里安', '莫斯科是鐵路、工業和政治的中心。打那裡，他們就非守不可。'], ['希特勒', '我的將軍們不懂戰時經濟。烏克蘭的糧食和煤，比一座首都重要。']],
+      choices: [
+        { label: '轉向南方，先包圍基輔', desc: '基輔蘇軍損失四成五、工事 −160；蘇軍趁這段時間加強莫斯科，工事 +120', effects: [{ do: 'lose', faction: 'soviet', city: '基輔', ratio: 0.45 }, { do: 'city_add', city: '基輔', field: 'defense', amount: -160 }, { do: 'city_add', city: '莫斯科', field: 'defense', amount: 120 }], lines: [['古德里安', '……命令就是命令。全軍掉頭向南。'], [N, '九月中旬，南北兩支裝甲部隊在基輔後方會合。']] },
+        { label: '不管南方，直取莫斯科', desc: '假想情節：華沙得到裝甲部隊 35000；莫斯科蘇軍損失一成五。基輔的蘇軍不受影響，會留在側面', effects: [{ do: 'troops', faction: 'germany', city: '華沙', amount: 35000, mix: TANKS }, { do: 'lose', faction: 'soviet', city: '莫斯科', ratio: 0.15 }], lines: [['波克', '終於。趁著路還是乾的，往東走。'], [N, '（此為假想情節）']] },
+      ] },
+    { id: 'moscow_def', title: '十月的莫斯科', scene: 'winter', chooser: 'soviet', cond: { from: [1941, 10], until: [1941, 12], player: 'soviet', fighting: ['germany', 'soviet'], flags: ['invaded'], owner: { 莫斯科: 'soviet' }, hold: ['B', ['明斯克', '里加', '維爾紐斯', '倫貝格', '斯摩棱斯克', '基輔']] },
+      lines: [[N, '西邊的部隊在維亞濟馬和布良斯克被包圍。政府機關開始往古比雪夫搬，車站擠滿了人。'], ['史達林', '說實話，莫斯科守得住嗎？'], ['朱可夫', '守得住。但是至少要再給我兩個軍團，還有戰車。']],
+      choices: [
+        { label: '留在莫斯科，守住城外', desc: '莫斯科增兵 25000、工事 +150；全國民心 +4', effects: [{ do: 'troops', faction: 'soviet', city: '莫斯科', amount: 25000, mix: { inf: 0.8, tank: 0.05, art: 0.15 } }, { do: 'city_add', city: '莫斯科', field: 'defense', amount: 150 }, { do: 'order', faction: 'soviet', amount: 4 }], lines: [[N, '11 月 7 日，雪中的紅場照常閱兵。有些部隊走過廣場，就直接開往前線。']] },
+        { label: '讓出首都，退到伏爾加河', desc: '假想情節：史達林格勒增兵 45000；莫斯科守軍減四成、工事 −150；士氣下降', effects: [{ do: 'troops', faction: 'soviet', city: '察里津', amount: 45000, mix: { inf: 0.7, tank: 0.12, art: 0.18 } }, { do: 'lose', faction: 'soviet', city: '莫斯科', ratio: 0.4 }, { do: 'city_add', city: '莫斯科', field: 'defense', amount: -150 }, { do: 'morale', faction: 'soviet', mult: 0.95 }], lines: [['沙波什尼科夫', '軍隊還在，國家就還在。'], [N, '（此為假想情節）']] },
+      ] },
     { id: 'leningrad', title: '被圍的列寧格勒', scene: 'winter', cond: { from: [1941, 9], until: [1942, 3], fighting: ['germany', 'soviet'], owner: { 聖彼得堡: 'soviet', 里加: 'germany' } }, effects: [{ do: 'lose', faction: 'soviet', city: '聖彼得堡', ratio: 0.15 }, { do: 'city_add', city: '聖彼得堡', field: 'defense', amount: 120 }],
       lines: [[N, '通往列寧格勒的鐵路全部切斷。冬天，市民一天的配給只有一片摻了木屑的麵包。'], [N, '卡車在結冰的拉多加湖上開出一條「生命之路」。圍城持續了八百七十二天，近百萬市民死於飢餓、寒冷與砲火。'], [N, '在那個冬天，飢餓的樂團仍然演奏了蕭士塔高維契的第七號交響曲。']] },
     { id: 'moscow', title: '莫斯科城下', scene: 'winter', cond: { from: [1941, 11], until: [1942, 2], fighting: ['germany', 'soviet'], not_flags: ['ural'] }, effects: [{ do: 'flag', name: 'ural' }, { do: 'morale', faction: 'soviet', mult: 1.18 }, { do: 'troops', faction: 'soviet', city: '莫斯科', amount: 55000, mix: { inf: 0.7, tank: 0.12, art: 0.15, air: 0.03 } }, { do: 'strategist', faction: 'soviet', general: '朱可夫' }],
@@ -214,6 +226,12 @@
       lines: [['哈里斯', '晚上歸我們，白天歸美國人。'], [N, '英美空軍開始日夜轟炸德國的工廠與城市。德國的生產受到打擊，也有數十萬平民死於空襲。漢堡在七月的火風暴中，一夜之間有三萬多人喪生。'], [N, '這種作法是否正當，至今仍有爭論。']] },
     { id: 'atlantic', title: '黑色的五月', scene: 'uboat', cond: { from: [1943, 5], fighting: ['britain', 'germany'], flags: ['usa'], not_flags: ['atlantic'] }, effects: [{ do: 'flag', name: 'atlantic' }],
       lines: [[N, '長程飛機、雷達與護航航艦補上了大西洋中央的空隙，被破譯的密碼則告訴船團該繞過哪裡。'], ['鄧尼茨', '一個月損失四十一艘潛艇。……我們輸掉了大西洋。'], [N, '通往英國的航路從此暢通。']] },
+    { id: 'kursk_su', title: '等他們先動手', scene: 'staff', chooser: 'soviet', cond: { from: [1943, 6], until: [1943, 6], player: 'soviet', fighting: ['germany', 'soviet'], owner: { 哈爾科夫: 'germany', 莫斯科: 'soviet' } },
+      lines: [['華西列夫斯基', '德軍一定會從南北兩邊夾擊庫爾斯克。問題只剩哪一天。'], ['瓦圖京', '已經等了兩個月。再等下去，夏天就過完了！'], ['朱可夫', '讓他們先撞上來，把戰車打光，我們再全力反攻。']],
+      choices: [
+        { label: '先守後攻', desc: '莫斯科增兵 25000、工事 +150', effects: [{ do: 'troops', faction: 'soviet', city: '莫斯科', amount: 25000, mix: { inf: 0.55, tank: 0.2, art: 0.25 } }, { do: 'city_add', city: '莫斯科', field: 'defense', amount: 150 }], lines: [[N, '士兵與居民一起挖出一道又一道戰壕，地雷埋滿了麥田。']] },
+        { label: '不等了，先發制人', desc: '哈爾科夫德軍損失兩成五；莫斯科蘇軍也損失兩成', effects: [{ do: 'lose', faction: 'germany', city: '哈爾科夫', ratio: 0.25 }, { do: 'lose', faction: 'soviet', city: '莫斯科', ratio: 0.2 }], lines: [['瓦圖京', '出擊！別讓他們先開始。'], [N, '（此為假想情節）']] },
+      ] },
     { id: 'kursk', title: '堡壘行動', scene: 'tank', chooser: 'germany', aiChoice: 0, cond: { from: [1943, 7], until: [1943, 9], fighting: ['germany', 'soviet'], owner: { 哈爾科夫: 'germany' } },
       lines: [['曼斯坦', '庫爾斯克的突出部，如果五月動手還有機會。現在他們已經挖了八道防線。'], ['古德里安', '元首，我們今年為什麼非得在東線進攻不可？'], ['希特勒', '你說得對。一想到這場進攻，我的胃就翻騰。']],
       choices: [
@@ -269,6 +287,12 @@
       choices: [
         { label: '在阿登孤注一擲', desc: '科隆得到裝甲部隊 45000；德軍士氣短暫提高', effects: [{ do: 'troops', faction: 'germany', city: '科隆', amount: 45000, mix: TANKS }, { do: 'morale', faction: 'germany', mult: 1.05 }], lines: [[N, '大霧讓盟軍的飛機無法起飛。巴斯通被包圍，守軍對勸降書的回答只有一個字：「呸！」'], ['巴頓', '我已經讓部隊轉向了。四十八小時。']] },
         { label: '把預備隊調往東線', desc: '布雷斯勞得到裝甲部隊 45000', effects: [{ do: 'troops', faction: 'germany', city: '布雷斯勞', amount: 45000, mix: TANKS }], lines: [['古德里安', '這是幾個月來我聽到的第一個正確決定。']] },
+      ] },
+    { id: 'bulge_us', title: '凡爾登的會議', scene: 'ardennes', chooser: 'usa', cond: { from: [1944, 12], until: [1945, 2], after: ['bulge'], player: 'usa', fighting: ['germany', 'usa'], hold: ['A', ['巴黎', '里爾', '布魯塞爾', '凡爾登', '史特拉斯堡']], owner: { 科隆: 'germany' } },
+      lines: [['艾森豪', '這是機會，不是災難。會議桌上只准有笑臉。'], ['巴頓', '讓他們一路衝到巴黎好了，到時候再一口一口吃掉。'], ['艾森豪', '喬治，你什麼時候可以動身？']],
+      choices: [
+        { label: '第三軍團轉向北方，攻擊側翼', desc: '凡爾登得到裝甲部隊 20000（不在手上就到後方基地）；科隆德軍損失兩成五', effects: [{ do: 'troops', faction: 'usa', city: '凡爾登', amount: 20000, mix: TANKS }, { do: 'lose', faction: 'germany', city: '科隆', ratio: 0.25 }], lines: [['巴頓', '命令已經準備好了，打一通電話就出發。'], [N, '長長的車隊在結冰的路上掉頭。12 月 26 日，先頭戰車開進了巴斯通。']] },
+        { label: '退到默茲河，縮短戰線', desc: '科隆德軍損失一成；得金 2500，士氣小幅下降', effects: [{ do: 'lose', faction: 'germany', city: '科隆', ratio: 0.1 }, { do: 'gold', faction: 'usa', amount: 2500 }, { do: 'morale', faction: 'usa', mult: 0.97 }], lines: [['布萊德雷', '巴斯通的人怎麼辦？'], [N, '（此為假想情節）']] },
       ] },
     { id: 'auschwitz', title: '鐵絲網後面', scene: 'ruins', cond: { from: [1945, 1], until: [1945, 3], fighting: ['soviet', 'germany'], losing: 'B' }, effects: [],
       lines: [[N, '1945 年 1 月 27 日，紅軍士兵走進波蘭南部的奧斯威辛集中營，看見七千名瘦骨嶙峋的倖存者。'], [N, '納粹德國在這裡殺害了約一百一十萬人，絕大多數是猶太人。整場大屠殺，奪走了六百萬猶太人的生命，還有數百萬羅姆人、戰俘、身心障礙者與其他受害者。'], [N, '四月，艾森豪巡視另一座集中營後，要求記者與議員都來親眼看看：「免得有一天，有人說這一切從未發生。」']] },
