@@ -50,7 +50,7 @@ for (const game of games) {
         if (k === 'owner') for (const [c, f] of Object.entries(v)) assert(city.has(c) && fids.has(f), `${ev.id} 條件 ${c}`);
         if (k === 'hold') assert(['A', 'B'].includes(v[0]) && v[1].length && v[1].every((c) => city.has(c)), `${ev.id} 條件 hold`);
         if (k === 'active') for (const n of v) assert(names[n], `${ev.id} 條件 ${n}`);
-        assert(['from', 'until', 'month', 'fighting', 'neutral', 'calm', 'owner', 'hold', 'active', 'after', 'player', 'not_player', 'flags', 'not_flags', 'losing', 'chance'].includes(k), `${ev.id} 未知條件 ${k}`);
+        assert(['from', 'until', 'month', 'fighting', 'neutral', 'calm', 'owner', 'hold', 'later', 'active', 'after', 'player', 'not_player', 'flags', 'not_flags', 'losing', 'chance'].includes(k), `${ev.id} 未知條件 ${k}`);
       }
       const s = start(null, sc.id);
       s.mode = 'historical'; s.player = null;
@@ -173,7 +173,7 @@ for (const game of games) {
       assert(!TK.Events.holds(s, when)); TK.Events.choose(s, 'bulge', 0); assert(!(s.picks || {}).bulge);
       s.cities['布魯塞爾'].owner = 'britain'; assert(TK.Events.holds(s, when)); s.choices = ['bulge']; TK.Events.choose(s, 'bulge', 0); assert.strictEqual(s.picks.bulge.pick, 0);
       assert.deepStrictEqual(A.due(s), []); Object.assign(s, { year: 1945, month: 4 }); assert.deepStrictEqual(A.due(s), ['ardennes']);
-      for (const id of ['typhoon', 'moscow_def', 'kursk_su', 'bulge_us']) { const ev = TK.SCENARIOS.flatMap((x) => x.events).find((e) => e.id === id); assert(ev && ev.cond.player === ev.chooser, id); }
+      for (const id of ['typhoon', 'moscow_def', 'kursk_su', 'bulge_us', 'desert_tanks', 'fortress']) { const ev = TK.SCENARIOS.flatMap((x) => x.events).find((e) => e.id === id); assert(ev && ev.cond.player === ev.chooser, id); }
       const b = start('germany', '1940'), f = TK.REVIEWS.moscow.focus; assert.strictEqual(A.forces(b, f).foe.total, 0, '還沒開戰，蘇聯是中立'); assert(A.forces(b, f, TK.REVIEWS.moscow.foes).foe.total > 0);
     });
     const run = (s, y, m, pick) => { TK.Events.run(s); while (!s.over && s.year * 12 + s.month < y * 12 + m) { for (const id of (s.choices || []).slice()) TK.Events.choose(s, id, (pick || {})[id] || 0); if (!s.over) E.endTurn(s); } return s; };
@@ -188,6 +188,19 @@ for (const game of games) {
       const [ai, same] = go('soviet'); assert(!same);
       for (const c of ['柯尼斯堡', '華沙', '克拉科夫']) assert(E.officers(ai, c).length >= 2 && ai.cities[c].troops > 30000, c);
       assert(go('germany')[1], '玩家的將領被搬走了');
+    });
+    test('二戰 1944：巴黎交還法國時，美軍退到鄰近的城不會消失；之後英軍進到里爾（#71）', () => {
+      const s = start('soviet', '1944'); Object.assign(s, { year: 1944, month: 8, choices: [] }); s.mode = 'historical';
+      for (const c of ['康城', '巴黎']) s.cities[c].owner = 'usa'; Object.assign(s.cities['巴黎'], { troops: 100000, mix: null }); E.mixOf(s.cities['巴黎']); E.addUnits(s.factions.france.alive ? s.cities['阿爾及爾'] : s.cities['巴黎'], E.emptyUnits(), 60);
+      const n = () => E.citiesOf(s, 'usa').reduce((a, c) => a + c.troops, 0), before = n(); TK.Events.run(s);
+      assert.strictEqual(s.cities['巴黎'].owner, 'france'); assert.strictEqual(s.cities['巴黎'].troops, 30000); assert(Math.abs(before - 30000 - n()) < 10, `美軍 ${before} → ${n()}`);
+      assert.strictEqual(s.cities['里爾'].owner, 'britain'); assert(E.officers(s, '里爾').some((g) => g.id === '蒙哥馬利' || g.name === '蒙哥馬利')); assert.strictEqual(E.unitsTotal(E.mixOf(s.cities['里爾'])), s.cities['里爾'].troops);
+      const g = start('germany', '1944'); Object.assign(g, { year: 1944, month: 8, choices: [] }); g.mode = 'historical'; g.cities['巴黎'].owner = 'usa'; TK.Events.run(g); assert.strictEqual(g.cities['里爾'].owner, 'germany', '玩家的城不能直接被拿走');
+    });
+    test('二戰 1944：玩家的德國先決定守或退，蘇軍的攻勢等到下個月（later）', () => {
+      const s = start('germany', '1944'); s.mode = 'historical'; s.choices = []; TK.Events.run(s); assert(s.choices.includes('fortress')); assert.strictEqual(s.events_done.bagration, undefined);
+      TK.Events.choose(s, 'fortress', 1); s.month = 7; TK.Events.run(s); assert(s.events_done.bagration !== undefined);
+      const r = start('soviet', '1944'); r.mode = 'historical'; r.choices = []; TK.Events.run(r); assert(r.choices.includes('bagration'));
     });
     test('二戰 1938：參戰前可以發展內政但不能進攻，也不會提早分勝負', () => {
       const s = start('germany', '1938', 'calm'); s.mode = 'historical';

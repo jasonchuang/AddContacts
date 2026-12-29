@@ -119,7 +119,8 @@
       strategists: { germany: '古德里安', soviet: '華西列夫斯基', britain: '布魯克', usa: '布萊德雷' },
       mix: { germany: { tank: 0.12, air: 0.04, art: 0.24 }, soviet: { tank: 0.13, air: 0.1, art: 0.26 }, britain: { tank: 0.12, air: 0.15, navy: 0.2 }, usa: { inf: 0.5, tank: 0.16, air: 0.14, navy: 0.24 }, france: { tank: 0.08, air: 0.04, navy: 0.22 }, romania: { tank: 0.02 } },
       flags: { lendlease: true, usa: true, ural: true, atlantic: true, barbarossa: true },
-      plan: [[1944, 6, 'usa', '康城 布雷斯特 巴黎'], [1944, 6, 'britain', '康城 里爾 布魯塞爾'], [1944, 8, 'france', '馬賽 里昂'], [1944, 6, 'soviet', '明斯克 維爾紐斯 倫貝格 布加勒斯特'], [1944, 9, 'soviet', '華沙 布達佩斯 貝爾格勒'], [1945, 1, 'soviet', '柏林 布雷斯勞 維也納'], [1945, 1, 'usa', '科隆 法蘭克福 慕尼黑'], [1945, 1, 'britain', '阿姆斯特丹 漢堡'], [1944, 12, 'germany', '布魯塞爾']],
+      guard: { 康城: 45000, 倫敦: 20000 }, // 灘頭要留守軍；沒有這條，電腦的美軍會整批離開康城去打布雷斯特（#71）
+      plan: [[1944, 6, 'usa', '康城 巴黎'], [1944, 9, 'usa', '布雷斯特 凡爾登 史特拉斯堡'], [1944, 6, 'britain', '康城 里爾 布魯塞爾'], [1944, 8, 'france', '馬賽 里昂'], [1944, 6, 'soviet', '明斯克 維爾紐斯 倫貝格 布加勒斯特'], [1944, 9, 'soviet', '華沙 布達佩斯 貝爾格勒'], [1945, 1, 'soviet', '柏林 布雷斯勞 維也納'], [1945, 1, 'usa', '科隆 法蘭克福 慕尼黑'], [1945, 1, 'britain', '阿姆斯特丹 漢堡'], [1944, 12, 'germany', '布魯塞爾']],
     },
   ];
 })(globalThis.TK = globalThis.TK || {});

@@ -27,6 +27,7 @@
     if (c.hold && !holds(s, c.hold)) return false;
     if ((c.active || []).some((n) => !s.generals[n] || s.generals[n].status !== 'active')) return false;
     if ((c.after || []).some((id) => done[id] === undefined)) return false;
+    if ((c.later || []).some((id) => done[id] === now)) return false; // 這些事件就在這個月發生：等下個月再來（讓玩家先做完決定）
     if (c.player && s.player !== c.player) return false;
     if (c.not_player && s.player === c.not_player) return false;
     // 這個陣營的城比開戰時少（居於劣勢）
@@ -63,7 +64,10 @@
       case 'cede': for (const id of e.cities) {
         const x = s.cities[id];
         if (x.owner !== e.from) continue;
-        const back = Eng.citiesOf(s, e.from).find((y) => !e.cities.includes(y.id));
+        const keep = Eng.citiesOf(s, e.from).filter((y) => !e.cities.includes(y.id)), back = keep.find((y) => Eng.neighbors(s, id).includes(y.id)) || keep[0];
+        // 交給盟友：守軍以外的部隊退到鄰近的己方城，不能憑空消失（#71）
+        const left = x.troops - (e.garrison || 8000);
+        if (back && left > 0 && Eng.allied(s, e.from, e.faction)) Eng.addUnits(back, Eng.scaleMix(Eng.mixOf(x), left), x.train);
         for (const g of Eng.officers(s, id)) g.city = back ? back.id : g.city;
         Object.assign(x, { owner: e.faction, troops: e.garrison || 8000, mix: null, trench: 0, governor: null, locked: !Eng.sideOf(s, e.faction) });
         Eng.mixOf(x);

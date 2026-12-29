@@ -146,6 +146,13 @@
         { label: '爭奪英格蘭的天空', desc: '敦克爾克增加空軍與海軍 15000；英國也獲得空軍 12000', effects: [{ do: 'troops', faction: 'germany', city: '里爾', amount: 15000, mix: { air: 0.55, navy: 0.45 } }, { do: 'troops', faction: 'britain', city: '倫敦', amount: 12000, mix: { air: 1 } }, { do: 'morale', faction: 'britain', mult: 1.04 }], lines: [[N, '整個夏天，白色的凝結尾交織在肯特郡的天空。倫敦連續五十七夜遭到轟炸，四萬多名市民喪生。'], ['邱吉爾', '從來沒有這麼多的人，欠這麼少的人這麼多。'], [N, '德國空軍沒能奪下制空權，登陸計畫無限期延後。']] },
         { label: '轉向地中海', desc: '義大利在北非獲得裝甲部隊 15000；英國本土不受威脅', effects: [{ do: 'troops', faction: 'italy', city: '班加西', amount: 15000, mix: TANKS }], lines: [['雷德爾', '拿下蘇伊士，比橫渡海峽容易得多。']] },
       ] },
+    // 只給玩家的英國：電腦操作時不出現，不影響平衡（#66 第四階段）
+    { id: 'desert_tanks', title: '送往埃及的戰車', scene: 'mobilize', chooser: 'britain', cond: { from: [1940, 8], until: [1940, 12], player: 'britain', after: ['britain_air'], fighting: ['britain', 'germany', 'italy'], owner: { 倫敦: 'britain', 亞歷山卓: 'britain' } },
+      lines: [[N, '德國的駁船正往海峽對岸集中。同一個星期，參謀本部請求把全國一大部分能用的戰車，裝船送往埃及。'], ['韋維爾', '義大利在利比亞的部隊，是我們的好幾倍。我需要戰車，不是鼓勵的電報。'], ['布魯克', '防守本土的部隊，有些營連反戰車砲都還沒有。']],
+      choices: [
+        { label: '送往埃及，繞過好望角', desc: '亞歷山卓得到裝甲部隊 14000；倫敦駐軍損失一成五', effects: [{ do: 'troops', faction: 'britain', city: '亞歷山卓', amount: 14000, mix: TANKS }, { do: 'lose', faction: 'britain', city: '倫敦', ratio: 0.15 }], lines: [['邱吉爾', '在腰間被人抵著刀的時候，把劍送出去。……簽了吧。'], [N, '船隊在 8 月下旬出發，為了避開地中海，繞了整個非洲。']] },
+        { label: '全部留下來，守住本土', desc: '倫敦工事 +200，得到裝甲部隊 5000；埃及只能靠自己', effects: [{ do: 'city_add', city: '倫敦', field: 'defense', amount: 200 }, { do: 'troops', faction: 'britain', city: '倫敦', amount: 5000, mix: TANKS }], lines: [['布魯克', '這些戰車會放在海岸後面，等他們上岸。'], [N, '（此為假想情節）']] },
+      ] },
     { id: 'greco_italian', title: '希臘說「不」', scene: 'balkan', cond: { from: [1940, 10], neutral: ['greece'], fighting: ['italy'] }, effects: [{ do: 'join_war', faction: 'greece', side: 'A' }, { do: 'morale', faction: 'greece', mult: 1.1 }],
       lines: [[N, '凌晨三點，義大利大使遞上最後通牒，要求讓軍隊進駐希臘。回答只有一個字：「不」。'], ['帕帕戈斯', '山是我們的。讓他們上來。'], [N, '義大利軍被趕回阿爾巴尼亞的雪山裡。']] },
     { id: 'axis_joins', title: '三國同盟的簽名', scene: 'palace', cond: { from: [1940, 11], neutral: ['hungary', 'romania'], fighting: ['germany'] }, effects: [{ do: 'join_war', faction: 'hungary', side: 'B' }, { do: 'join_war', faction: 'romania', side: 'B' }],
@@ -259,7 +266,14 @@
         { label: '擺在海灘後面', desc: '康城得到裝甲部隊 24000', effects: [{ do: 'troops', faction: 'germany', city: '康城', amount: 24000, mix: TANKS }], lines: [['隆美爾', '樹籬、雷區、反戰車砲。每一公尺都要他們付出代價。']] },
         { label: '留在巴黎待命', desc: '巴黎得到裝甲部隊 30000', effects: [{ do: 'troops', faction: 'germany', city: '巴黎', amount: 30000, mix: TANKS }], lines: [[N, '沒有元首的親自批准，預備隊一步也不能動。6 月 6 日早上，沒有人敢去叫醒他。']] },
       ] },
-    { id: 'bagration', title: '巴格拉基昂行動', scene: 'eastfront', chooser: 'soviet', aiChoice: 0, cond: { from: [1944, 6], until: [1944, 8], fighting: ['germany', 'soviet'], owner: { 斯摩棱斯克: 'soviet', 明斯克: 'germany' } },
+    // 只給玩家的德國；蘇軍的進攻等到下個月，讓玩家先決定（bagration 的 later）
+    { id: 'fortress', title: '不准後退的城', scene: 'staff', chooser: 'germany', cond: { from: [1944, 6], until: [1944, 7], player: 'germany', fighting: ['germany', 'soviet'], owner: { 斯摩棱斯克: 'soviet', 明斯克: 'germany' } },
+      lines: [[N, '中央集團軍群守著一塊往東凸出的陣地。大本營把幾座城指定為「堅固據點」：就算被包圍，也不准離開。'], ['莫德爾', '陣地太長，人太少。後面沒有預備隊，全都調到南邊去了。'], ['古德里安', '戰車要能動才有用。釘在城裡的師，只是等著被繞過去。']],
+      choices: [
+        { label: '死守「堅固據點」', desc: '明斯克工事 +200；部隊留在原地', effects: [{ do: 'city_add', city: '明斯克', field: 'defense', amount: 200 }], lines: [[N, '命令傳到前線：每一座據點都要守到最後一人。'], [N, '撤退的請求，再一次被退了回來。']] },
+        { label: '退到別列津納河後面', desc: '假想情節：明斯克守軍退走三成，維爾紐斯與華沙各得到 10000；士氣小幅下降', effects: [{ do: 'lose', faction: 'germany', city: '明斯克', ratio: 0.3 }, { do: 'troops', faction: 'germany', city: '維爾紐斯', amount: 10000, mix: ARMY }, { do: 'troops', faction: 'germany', city: '華沙', amount: 10000, mix: ARMY }, { do: 'morale', faction: 'germany', mult: 0.97 }], lines: [['莫德爾', '趁夜裡走，把橋留給工兵。天亮以前要過河。'], [N, '（此為假想情節）']] },
+      ] },
+    { id: 'bagration', title: '巴格拉基昂行動', scene: 'eastfront', chooser: 'soviet', aiChoice: 0, cond: { from: [1944, 6], until: [1944, 8], later: ['fortress'], fighting: ['germany', 'soviet'], owner: { 斯摩棱斯克: 'soviet', 明斯克: 'germany' } },
       lines: [['羅科索夫斯基', '要同時從兩個方向突破，穿過沼澤。德國人認為那裡戰車過不去。'], ['史達林', '出去再想兩分鐘。'], ['羅科索夫斯基', '……兩個突破口，元帥。我不改。']],
       choices: [
         { label: '主攻白俄羅斯', desc: '斯摩棱斯克增兵 45000；明斯克德軍損失三成五', effects: [{ do: 'troops', faction: 'soviet', city: '斯摩棱斯克', amount: 45000, mix: { inf: 0.55, tank: 0.2, art: 0.2, air: 0.05 } }, { do: 'lose', faction: 'germany', city: '明斯克', ratio: 0.35 }], lines: [[N, '工兵用樹幹在沼澤裡鋪出道路。五個星期之內，德軍中央集團軍群幾乎不存在了，這是德軍在整場戰爭中最慘重的失敗。']] },
@@ -273,13 +287,18 @@
       lines: [['勒克萊爾', '讓法國的戰車先進城。'], ['戴高樂', '巴黎受盡凌辱，巴黎支離破碎，巴黎慘遭折磨——但是巴黎解放了！'], [N, '鐘聲響遍全城。巴黎交還給法國。']] },
     { id: 'paris_uk', title: '巴黎解放', scene: 'paris', cond: { from: [1944, 6], not_player: 'britain', owner: { 巴黎: 'britain' }, fighting: ['france'], active: ['戴高樂'] }, effects: [{ do: 'cede', from: 'britain', faction: 'france', cities: ['巴黎'], garrison: 30000 }, { do: 'order', faction: 'france', amount: 10 }],
       lines: [['勒克萊爾', '讓法國的戰車先進城。'], ['戴高樂', '巴黎解放了！'], [N, '鐘聲響遍全城。巴黎交還給法國。']] },
+    // 巴黎光復後的追擊（#71）：電腦的德國放棄法國北部；玩家的德國只有損失，要不要退自己決定
+    { id: 'race_east', title: '從塞納河到比利時', scene: 'tank', cond: { from: [1944, 8], until: [1944, 12], not_player: 'germany', fighting: ['britain', 'germany'], hold: ['A', ['巴黎']], owner: { 里爾: 'germany' } }, effects: [{ do: 'cede', from: 'germany', faction: 'britain', cities: ['里爾'], garrison: 35000 }, { do: 'deploy', faction: 'britain', supply: 0.3, to: { 里爾: 65, 倫敦: 35 }, people: { 里爾: '蒙哥馬利' } }, { do: 'lose', faction: 'germany', city: '布魯塞爾', ratio: 0.5 }],
+      lines: [[N, '德軍在法萊斯丟下了大部分的戰車。塞納河以北，已經沒有完整的防線。'], ['蒙哥馬利', '不要停下來休整。車開到哪裡沒油，就在哪裡加油。'], [N, '英軍渡過塞納河，幾天之內就跑過了整個法國北部。路旁的居民把花和酒塞進戰車。']] },
+    { id: 'race_east_de', title: '塞納河以東', scene: 'tank', cond: { from: [1944, 8], until: [1944, 12], player: 'germany', fighting: ['britain', 'germany'], hold: ['A', ['巴黎']], owner: { 里爾: 'germany' } }, effects: [{ do: 'lose', faction: 'germany', city: '里爾', ratio: 0.35 }, { do: 'lose', faction: 'germany', city: '布魯塞爾', ratio: 0.25 }],
+      lines: [[N, '從諾曼第退下來的部隊，在法萊斯丟下了大部分的戰車和火砲。'], ['莫德爾', '沿途每一個能拿槍的人，都編進新的隊伍。防線要在他們追上之前重新拉起來。']] },
     { id: 'romania_switch', title: '布加勒斯特的宮廷政變', scene: 'palace', cond: { from: [1944, 8], fighting: ['romania', 'soviet', 'germany'], not_player: 'romania', losing: 'B' }, effects: [{ do: 'die', general: '安東內斯庫', status: 'retired' }, { do: 'join_war', faction: 'romania', side: 'A', force: true, why: '國王逮捕了安東內斯庫' }],
       lines: [[N, '二十二歲的國王米哈伊把安東內斯庫請進宮裡，然後下令衛兵把他鎖進放郵票收藏的保險室。'], [N, '羅馬尼亞當晚宣布停戰，隨即調轉槍口。德國失去了最重要的油田。']] },
     { id: 'finland_out', title: '芬蘭停戰', scene: 'winter', cond: { from: [1944, 9], fighting: ['finland', 'soviet'], not_player: 'finland' }, effects: [{ do: 'leave_war', faction: 'finland', why: '芬蘭與蘇聯停戰，退出戰爭。' }],
       lines: [['曼納海姆', '小國的義務，是活下去。'], [N, '芬蘭割讓土地、付出賠款，但保住了獨立。']] },
     { id: 'bulgaria_out', title: '保加利亞退出', scene: 'balkan', cond: { from: [1944, 9], fighting: ['bulgaria', 'soviet'], not_player: 'bulgaria', losing: 'B' }, effects: [{ do: 'leave_war', faction: 'bulgaria', why: '保加利亞宣布停戰，退出了軸心國。' }],
       lines: [[N, '紅軍抵達邊境時，保加利亞軍沒有開一槍。索菲亞當晚換了政府。']] },
-    { id: 'market_garden', title: '遙遠的橋', scene: 'bridge', chooser: 'britain', aiChoice: 1, cond: { from: [1944, 9], until: [1944, 12], fighting: ['britain', 'germany'], owner: { 阿姆斯特丹: 'germany', 巴黎: 'france' } },
+    { id: 'market_garden', title: '遙遠的橋', scene: 'bridge', chooser: 'britain', aiChoice: 1, cond: { from: [1944, 9], until: [1945, 1], fighting: ['britain', 'germany'], owner: { 阿姆斯特丹: 'germany' }, hold: ['A', ['布魯塞爾']] },
       lines: [['蒙哥馬利', '用空降部隊一口氣奪下五座橋，一條路直通魯爾。聖誕節前就能結束戰爭。'], ['布魯克', '那條路只有一輛戰車寬。最後一座橋，會不會太遠了一點？']],
       choices: [
         { label: '發動市場花園行動', desc: '倫敦得到空降與裝甲部隊 26000；阿姆斯特丹工事 −200', effects: [{ do: 'troops', faction: 'britain', city: '倫敦', amount: 26000, mix: { inf: 0.55, tank: 0.2, air: 0.25 } }, { do: 'city_add', city: '阿姆斯特丹', field: 'defense', amount: -200 }], lines: [[N, '三萬五千名傘兵從天而降。在最遠的安恆大橋，一個營守住橋頭四天，等不到援軍。']] },

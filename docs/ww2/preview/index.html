@@ -8,12 +8,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="二戰燃燒大陸">
   <title>【預覽】二戰 燃燒大陸</title>
-  <link rel="preload" href="fonts/body.woff2?v=902cc6bf" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/kai.woff2?v=6137fdf4" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/body.woff2?v=008857c3" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kai.woff2?v=7c5ae978" as="font" type="font/woff2" crossorigin>
 <style>
 /* 三國 逐鹿中原：與 Godot 版一致的宣紙風格。紙底面板、墨色字、朱紅重點、深色資訊列。 */
-@font-face { font-family: Body; src: url("fonts/body.woff2?v=902cc6bf") format("woff2"); font-display: block; }
-@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=6137fdf4") format("woff2"); font-display: block; }
+@font-face { font-family: Body; src: url("fonts/body.woff2?v=008857c3") format("woff2"); font-display: block; }
+@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=7c5ae978") format("woff2"); font-display: block; }
 :root {
   --paper: #efe5cf;
   --panel: #f8f1df;
@@ -1578,7 +1578,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       strategists: { germany: '古德里安', soviet: '華西列夫斯基', britain: '布魯克', usa: '布萊德雷' },
       mix: { germany: { tank: 0.12, air: 0.04, art: 0.24 }, soviet: { tank: 0.13, air: 0.1, art: 0.26 }, britain: { tank: 0.12, air: 0.15, navy: 0.2 }, usa: { inf: 0.5, tank: 0.16, air: 0.14, navy: 0.24 }, france: { tank: 0.08, air: 0.04, navy: 0.22 }, romania: { tank: 0.02 } },
       flags: { lendlease: true, usa: true, ural: true, atlantic: true, barbarossa: true },
-      plan: [[1944, 6, 'usa', '康城 布雷斯特 巴黎'], [1944, 6, 'britain', '康城 里爾 布魯塞爾'], [1944, 8, 'france', '馬賽 里昂'], [1944, 6, 'soviet', '明斯克 維爾紐斯 倫貝格 布加勒斯特'], [1944, 9, 'soviet', '華沙 布達佩斯 貝爾格勒'], [1945, 1, 'soviet', '柏林 布雷斯勞 維也納'], [1945, 1, 'usa', '科隆 法蘭克福 慕尼黑'], [1945, 1, 'britain', '阿姆斯特丹 漢堡'], [1944, 12, 'germany', '布魯塞爾']],
+      guard: { 康城: 45000, 倫敦: 20000 }, // 灘頭要留守軍；沒有這條，電腦的美軍會整批離開康城去打布雷斯特（#71）
+      plan: [[1944, 6, 'usa', '康城 巴黎'], [1944, 9, 'usa', '布雷斯特 凡爾登 史特拉斯堡'], [1944, 6, 'britain', '康城 里爾 布魯塞爾'], [1944, 8, 'france', '馬賽 里昂'], [1944, 6, 'soviet', '明斯克 維爾紐斯 倫貝格 布加勒斯特'], [1944, 9, 'soviet', '華沙 布達佩斯 貝爾格勒'], [1945, 1, 'soviet', '柏林 布雷斯勞 維也納'], [1945, 1, 'usa', '科隆 法蘭克福 慕尼黑'], [1945, 1, 'britain', '阿姆斯特丹 漢堡'], [1944, 12, 'germany', '布魯塞爾']],
     },
   ];
 })(globalThis.TK = globalThis.TK || {});
@@ -1734,6 +1735,13 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
         { label: '爭奪英格蘭的天空', desc: '敦克爾克增加空軍與海軍 15000；英國也獲得空軍 12000', effects: [{ do: 'troops', faction: 'germany', city: '里爾', amount: 15000, mix: { air: 0.55, navy: 0.45 } }, { do: 'troops', faction: 'britain', city: '倫敦', amount: 12000, mix: { air: 1 } }, { do: 'morale', faction: 'britain', mult: 1.04 }], lines: [[N, '整個夏天，白色的凝結尾交織在肯特郡的天空。倫敦連續五十七夜遭到轟炸，四萬多名市民喪生。'], ['邱吉爾', '從來沒有這麼多的人，欠這麼少的人這麼多。'], [N, '德國空軍沒能奪下制空權，登陸計畫無限期延後。']] },
         { label: '轉向地中海', desc: '義大利在北非獲得裝甲部隊 15000；英國本土不受威脅', effects: [{ do: 'troops', faction: 'italy', city: '班加西', amount: 15000, mix: TANKS }], lines: [['雷德爾', '拿下蘇伊士，比橫渡海峽容易得多。']] },
       ] },
+    // 只給玩家的英國：電腦操作時不出現，不影響平衡（#66 第四階段）
+    { id: 'desert_tanks', title: '送往埃及的戰車', scene: 'mobilize', chooser: 'britain', cond: { from: [1940, 8], until: [1940, 12], player: 'britain', after: ['britain_air'], fighting: ['britain', 'germany', 'italy'], owner: { 倫敦: 'britain', 亞歷山卓: 'britain' } },
+      lines: [[N, '德國的駁船正往海峽對岸集中。同一個星期，參謀本部請求把全國一大部分能用的戰車，裝船送往埃及。'], ['韋維爾', '義大利在利比亞的部隊，是我們的好幾倍。我需要戰車，不是鼓勵的電報。'], ['布魯克', '防守本土的部隊，有些營連反戰車砲都還沒有。']],
+      choices: [
+        { label: '送往埃及，繞過好望角', desc: '亞歷山卓得到裝甲部隊 14000；倫敦駐軍損失一成五', effects: [{ do: 'troops', faction: 'britain', city: '亞歷山卓', amount: 14000, mix: TANKS }, { do: 'lose', faction: 'britain', city: '倫敦', ratio: 0.15 }], lines: [['邱吉爾', '在腰間被人抵著刀的時候，把劍送出去。……簽了吧。'], [N, '船隊在 8 月下旬出發，為了避開地中海，繞了整個非洲。']] },
+        { label: '全部留下來，守住本土', desc: '倫敦工事 +200，得到裝甲部隊 5000；埃及只能靠自己', effects: [{ do: 'city_add', city: '倫敦', field: 'defense', amount: 200 }, { do: 'troops', faction: 'britain', city: '倫敦', amount: 5000, mix: TANKS }], lines: [['布魯克', '這些戰車會放在海岸後面，等他們上岸。'], [N, '（此為假想情節）']] },
+      ] },
     { id: 'greco_italian', title: '希臘說「不」', scene: 'balkan', cond: { from: [1940, 10], neutral: ['greece'], fighting: ['italy'] }, effects: [{ do: 'join_war', faction: 'greece', side: 'A' }, { do: 'morale', faction: 'greece', mult: 1.1 }],
       lines: [[N, '凌晨三點，義大利大使遞上最後通牒，要求讓軍隊進駐希臘。回答只有一個字：「不」。'], ['帕帕戈斯', '山是我們的。讓他們上來。'], [N, '義大利軍被趕回阿爾巴尼亞的雪山裡。']] },
     { id: 'axis_joins', title: '三國同盟的簽名', scene: 'palace', cond: { from: [1940, 11], neutral: ['hungary', 'romania'], fighting: ['germany'] }, effects: [{ do: 'join_war', faction: 'hungary', side: 'B' }, { do: 'join_war', faction: 'romania', side: 'B' }],
@@ -1847,7 +1855,14 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
         { label: '擺在海灘後面', desc: '康城得到裝甲部隊 24000', effects: [{ do: 'troops', faction: 'germany', city: '康城', amount: 24000, mix: TANKS }], lines: [['隆美爾', '樹籬、雷區、反戰車砲。每一公尺都要他們付出代價。']] },
         { label: '留在巴黎待命', desc: '巴黎得到裝甲部隊 30000', effects: [{ do: 'troops', faction: 'germany', city: '巴黎', amount: 30000, mix: TANKS }], lines: [[N, '沒有元首的親自批准，預備隊一步也不能動。6 月 6 日早上，沒有人敢去叫醒他。']] },
       ] },
-    { id: 'bagration', title: '巴格拉基昂行動', scene: 'eastfront', chooser: 'soviet', aiChoice: 0, cond: { from: [1944, 6], until: [1944, 8], fighting: ['germany', 'soviet'], owner: { 斯摩棱斯克: 'soviet', 明斯克: 'germany' } },
+    // 只給玩家的德國；蘇軍的進攻等到下個月，讓玩家先決定（bagration 的 later）
+    { id: 'fortress', title: '不准後退的城', scene: 'staff', chooser: 'germany', cond: { from: [1944, 6], until: [1944, 7], player: 'germany', fighting: ['germany', 'soviet'], owner: { 斯摩棱斯克: 'soviet', 明斯克: 'germany' } },
+      lines: [[N, '中央集團軍群守著一塊往東凸出的陣地。大本營把幾座城指定為「堅固據點」：就算被包圍，也不准離開。'], ['莫德爾', '陣地太長，人太少。後面沒有預備隊，全都調到南邊去了。'], ['古德里安', '戰車要能動才有用。釘在城裡的師，只是等著被繞過去。']],
+      choices: [
+        { label: '死守「堅固據點」', desc: '明斯克工事 +200；部隊留在原地', effects: [{ do: 'city_add', city: '明斯克', field: 'defense', amount: 200 }], lines: [[N, '命令傳到前線：每一座據點都要守到最後一人。'], [N, '撤退的請求，再一次被退了回來。']] },
+        { label: '退到別列津納河後面', desc: '假想情節：明斯克守軍退走三成，維爾紐斯與華沙各得到 10000；士氣小幅下降', effects: [{ do: 'lose', faction: 'germany', city: '明斯克', ratio: 0.3 }, { do: 'troops', faction: 'germany', city: '維爾紐斯', amount: 10000, mix: ARMY }, { do: 'troops', faction: 'germany', city: '華沙', amount: 10000, mix: ARMY }, { do: 'morale', faction: 'germany', mult: 0.97 }], lines: [['莫德爾', '趁夜裡走，把橋留給工兵。天亮以前要過河。'], [N, '（此為假想情節）']] },
+      ] },
+    { id: 'bagration', title: '巴格拉基昂行動', scene: 'eastfront', chooser: 'soviet', aiChoice: 0, cond: { from: [1944, 6], until: [1944, 8], later: ['fortress'], fighting: ['germany', 'soviet'], owner: { 斯摩棱斯克: 'soviet', 明斯克: 'germany' } },
       lines: [['羅科索夫斯基', '要同時從兩個方向突破，穿過沼澤。德國人認為那裡戰車過不去。'], ['史達林', '出去再想兩分鐘。'], ['羅科索夫斯基', '……兩個突破口，元帥。我不改。']],
       choices: [
         { label: '主攻白俄羅斯', desc: '斯摩棱斯克增兵 45000；明斯克德軍損失三成五', effects: [{ do: 'troops', faction: 'soviet', city: '斯摩棱斯克', amount: 45000, mix: { inf: 0.55, tank: 0.2, art: 0.2, air: 0.05 } }, { do: 'lose', faction: 'germany', city: '明斯克', ratio: 0.35 }], lines: [[N, '工兵用樹幹在沼澤裡鋪出道路。五個星期之內，德軍中央集團軍群幾乎不存在了，這是德軍在整場戰爭中最慘重的失敗。']] },
@@ -1861,13 +1876,18 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       lines: [['勒克萊爾', '讓法國的戰車先進城。'], ['戴高樂', '巴黎受盡凌辱，巴黎支離破碎，巴黎慘遭折磨——但是巴黎解放了！'], [N, '鐘聲響遍全城。巴黎交還給法國。']] },
     { id: 'paris_uk', title: '巴黎解放', scene: 'paris', cond: { from: [1944, 6], not_player: 'britain', owner: { 巴黎: 'britain' }, fighting: ['france'], active: ['戴高樂'] }, effects: [{ do: 'cede', from: 'britain', faction: 'france', cities: ['巴黎'], garrison: 30000 }, { do: 'order', faction: 'france', amount: 10 }],
       lines: [['勒克萊爾', '讓法國的戰車先進城。'], ['戴高樂', '巴黎解放了！'], [N, '鐘聲響遍全城。巴黎交還給法國。']] },
+    // 巴黎光復後的追擊（#71）：電腦的德國放棄法國北部；玩家的德國只有損失，要不要退自己決定
+    { id: 'race_east', title: '從塞納河到比利時', scene: 'tank', cond: { from: [1944, 8], until: [1944, 12], not_player: 'germany', fighting: ['britain', 'germany'], hold: ['A', ['巴黎']], owner: { 里爾: 'germany' } }, effects: [{ do: 'cede', from: 'germany', faction: 'britain', cities: ['里爾'], garrison: 35000 }, { do: 'deploy', faction: 'britain', supply: 0.3, to: { 里爾: 65, 倫敦: 35 }, people: { 里爾: '蒙哥馬利' } }, { do: 'lose', faction: 'germany', city: '布魯塞爾', ratio: 0.5 }],
+      lines: [[N, '德軍在法萊斯丟下了大部分的戰車。塞納河以北，已經沒有完整的防線。'], ['蒙哥馬利', '不要停下來休整。車開到哪裡沒油，就在哪裡加油。'], [N, '英軍渡過塞納河，幾天之內就跑過了整個法國北部。路旁的居民把花和酒塞進戰車。']] },
+    { id: 'race_east_de', title: '塞納河以東', scene: 'tank', cond: { from: [1944, 8], until: [1944, 12], player: 'germany', fighting: ['britain', 'germany'], hold: ['A', ['巴黎']], owner: { 里爾: 'germany' } }, effects: [{ do: 'lose', faction: 'germany', city: '里爾', ratio: 0.35 }, { do: 'lose', faction: 'germany', city: '布魯塞爾', ratio: 0.25 }],
+      lines: [[N, '從諾曼第退下來的部隊，在法萊斯丟下了大部分的戰車和火砲。'], ['莫德爾', '沿途每一個能拿槍的人，都編進新的隊伍。防線要在他們追上之前重新拉起來。']] },
     { id: 'romania_switch', title: '布加勒斯特的宮廷政變', scene: 'palace', cond: { from: [1944, 8], fighting: ['romania', 'soviet', 'germany'], not_player: 'romania', losing: 'B' }, effects: [{ do: 'die', general: '安東內斯庫', status: 'retired' }, { do: 'join_war', faction: 'romania', side: 'A', force: true, why: '國王逮捕了安東內斯庫' }],
       lines: [[N, '二十二歲的國王米哈伊把安東內斯庫請進宮裡，然後下令衛兵把他鎖進放郵票收藏的保險室。'], [N, '羅馬尼亞當晚宣布停戰，隨即調轉槍口。德國失去了最重要的油田。']] },
     { id: 'finland_out', title: '芬蘭停戰', scene: 'winter', cond: { from: [1944, 9], fighting: ['finland', 'soviet'], not_player: 'finland' }, effects: [{ do: 'leave_war', faction: 'finland', why: '芬蘭與蘇聯停戰，退出戰爭。' }],
       lines: [['曼納海姆', '小國的義務，是活下去。'], [N, '芬蘭割讓土地、付出賠款，但保住了獨立。']] },
     { id: 'bulgaria_out', title: '保加利亞退出', scene: 'balkan', cond: { from: [1944, 9], fighting: ['bulgaria', 'soviet'], not_player: 'bulgaria', losing: 'B' }, effects: [{ do: 'leave_war', faction: 'bulgaria', why: '保加利亞宣布停戰，退出了軸心國。' }],
       lines: [[N, '紅軍抵達邊境時，保加利亞軍沒有開一槍。索菲亞當晚換了政府。']] },
-    { id: 'market_garden', title: '遙遠的橋', scene: 'bridge', chooser: 'britain', aiChoice: 1, cond: { from: [1944, 9], until: [1944, 12], fighting: ['britain', 'germany'], owner: { 阿姆斯特丹: 'germany', 巴黎: 'france' } },
+    { id: 'market_garden', title: '遙遠的橋', scene: 'bridge', chooser: 'britain', aiChoice: 1, cond: { from: [1944, 9], until: [1945, 1], fighting: ['britain', 'germany'], owner: { 阿姆斯特丹: 'germany' }, hold: ['A', ['布魯塞爾']] },
       lines: [['蒙哥馬利', '用空降部隊一口氣奪下五座橋，一條路直通魯爾。聖誕節前就能結束戰爭。'], ['布魯克', '那條路只有一輛戰車寬。最後一座橋，會不會太遠了一點？']],
       choices: [
         { label: '發動市場花園行動', desc: '倫敦得到空降與裝甲部隊 26000；阿姆斯特丹工事 −200', effects: [{ do: 'troops', faction: 'britain', city: '倫敦', amount: 26000, mix: { inf: 0.55, tank: 0.2, air: 0.25 } }, { do: 'city_add', city: '阿姆斯特丹', field: 'defense', amount: -200 }], lines: [[N, '三萬五千名傘兵從天而降。在最遠的安恆大橋，一個營守住橋頭四天，等不到援軍。']] },
@@ -2296,6 +2316,111 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
         { who: '蒙哥馬利', pick: 1, say: '先整理戰線', why: '北邊的部隊已經打亂了。退到河邊排整齊，讓他們把油耗光，再從容反擊。何必急著和他們碰頭？' },
       ],
     },
+    // ========== 不列顛空戰 ==========
+    britain_air: {
+      place: '海峽沿岸・空軍前進指揮所', focus: ['倫敦', '普利茅斯', '里爾', '布魯塞爾'], view: ['倫敦', '普利茅斯', '里爾', '布魯塞爾'],
+      now: '天氣好的時候，站在這邊的懸崖上就看得見英國。陸軍等海軍，海軍等空軍，現在全在等一片天空。',
+      intel: [
+        [1, '我們的戰鬥機飛到倫敦，油料只夠纏鬥十分鐘左右。'],
+        [1, '海軍在挪威折損了不少艦艇，渡海只能靠臨時改裝的內河駁船。'],
+        [0, '情報處估計：英國人能用的戰鬥機只剩三百架上下。'],
+        [0, '英國海岸有一排高高的鐵塔，不是什麼重要的目標。'],
+      ],
+      arrows: [
+        { f: '里爾', t: '倫敦', by: 'me', plan: 0 }, { f: [215, 290], t: [205, 246], by: 'me', plan: 0 }, { f: '倫敦', t: [272, 243], by: 'foe' },
+        { f: '里爾', t: [300, 340], by: 'me', plan: 1 },
+      ],
+      staff: [
+        { who: '戈林', pick: 0, say: '給我四天好天氣', why: '他們的飛機一天比一天少，飛行員也快換光了。清空南英格蘭只要幾天，等天空是我們的，剩下的都好談。' },
+        { who: '凱塞林', pick: 0, say: '逼他們起飛', why: '他們躲在地面上，我們就打不到。攻擊他們非守不可的地方，戰鬥機自然會上來，然後一批一批消耗掉。' },
+        { who: '雷德爾', pick: 1, say: '從地中海下手', why: '那些駁船連大一點的浪都受不了。要讓英國人低頭，不必踏上他們的島，拿下直布羅陀和蘇伊士就夠了。' },
+        { who: '哈爾德', pick: 1, say: '渡海像把部隊送進絞肉機', why: '海軍只能保證一小段海岸，那麼窄的灘頭，我的師展不開。做不到就要找別的地方打，不能整個夏天都在等。' },
+      ],
+    },
+    desert_tanks: {
+      place: '倫敦・戰時內閣', focus: ['倫敦', '普利茅斯', '亞歷山卓', '里爾', '班加西'], view: ['倫敦', '里爾', '班加西', '亞歷山卓'],
+      now: '頭頂上每天都在空戰。桌上這份清單，是一百五十四輛戰車，還有一條要走一個月以上的航線。',
+      intel: [
+        [1, '敦克爾克丟掉了幾乎所有重武器，工廠還來不及補齊。'],
+        [1, '清單上有五十輛裝甲最厚的步兵戰車，義軍手上的砲很難打穿。'],
+        [0, '德軍的駁船往海峽港口集中，九月可能登陸。'],
+        [0, '義大利軍隊很快就會越過利比亞邊界，直奔蘇伊士。'],
+      ],
+      arrows: [
+        { f: '里爾', t: '倫敦', by: 'foe', maybe: true }, { f: '班加西', t: '亞歷山卓', by: 'foe', maybe: true },
+        { f: '倫敦', t: [92, 470], by: 'me', plan: 0 },
+      ],
+      staff: [
+        { who: '邱吉爾', pick: 0, say: '帝國不能只守一座島', why: '丟了蘇伊士，就算守住倫敦，也只是一座被切斷的孤島。風險我知道，責任由我來扛。' },
+        { who: '韋維爾', pick: 0, say: '給我戰車，我就能反擊', why: '他們人多，但是走路的多、會動的少。有一個營的重裝甲，我就敢在沙漠裡繞到他們背後。' },
+        { who: '布魯克', pick: 1, say: '灘頭後面不能是空的', why: '海岸線幾百公里，能機動反擊的部隊屈指可數。敵人只要站穩一個港口，再多埃及的勝利都來不及救。' },
+        { who: '道丁', pick: 1, say: '我不敢保證天空', why: '戰鬥機還撐得住，但每天都在失去熟練的人。如果我們輸了，陸軍就是最後一道門，請把門關好再送客。' },
+      ],
+    },
+    // ========== 巴格拉基昂 ==========
+    bagration: {
+      place: '莫斯科・最高統帥部', focus: ['斯摩棱斯克', '明斯克', '維爾紐斯', '倫貝格', '基輔'], view: ['斯摩棱斯克', '明斯克', '維爾紐斯', '倫貝格', '基輔'],
+      now: '三年前德軍走過的路，現在要倒過來走一遍。問題是第一拳打在哪裡。',
+      intel: [
+        [1, '白俄羅斯的德軍正面很寬，兵力很薄，陣地向東凸出一大塊。'],
+        [1, '游擊隊控制了大片森林，隨時可以切斷德軍後方的鐵路。'],
+        [0, '德國人相信我們會從烏克蘭進攻，裝甲部隊都往南調。'],
+        [0, '參謀認為：博布魯伊斯克南邊的沼澤，重裝備過不去。'],
+      ],
+      arrows: [
+        { f: '斯摩棱斯克', t: [793, 146], by: 'me', plan: 0 }, { f: [793, 146], t: '明斯克', by: 'me', plan: 0 }, { f: [812, 232], t: '明斯克', by: 'me', plan: 0 },
+        { f: '基輔', t: '倫貝格', by: 'me', plan: 1 }, { f: '華沙', t: '倫貝格', by: 'foe', maybe: true },
+      ],
+      marks: [{ at: [798, 224], by: 'foe', text: '博布魯伊斯克' }],
+      staff: [
+        { who: '羅科索夫斯基', pick: 0, say: '兩個突破口，都是主攻', why: '只開一個口，後續部隊會擠在狹窄的乾地上。沼澤我親自去看過，鋪上木頭就能走，而且那裡的敵人沒有防備。' },
+        { who: '華西列夫斯基', pick: 0, say: '趁他們看錯方向', why: '他們的預備隊在南邊。我們讓南邊的戰車繼續發出聲響，真正的主力在夜裡往北移。等他們轉過身來，已經太晚。' },
+        { who: '科涅夫', pick: 1, say: '開闊地才跑得快', why: '烏克蘭西部沒有沼澤，也沒有大片森林。把戰車集團軍交給我，兩個星期就能看見維斯瓦河。' },
+      ],
+    },
+    fortress: {
+      place: '中央集團軍群司令部', focus: ['明斯克', '斯摩棱斯克', '維爾紐斯', '華沙', '倫貝格'], view: ['斯摩棱斯克', '明斯克', '維爾紐斯', '華沙'],
+      now: '前線的師，一個要守二十公里以上。集團軍群司令五月就請求退到河後面，得到的答覆是：不准。',
+      intel: [
+        [1, '東線大部分的裝甲師，已經調到南邊去了。'],
+        [1, '夜裡，森林裡的爆炸越來越密，鐵路每天都要搶修。'],
+        [0, '東線外軍處判斷：夏季主攻會在加利西亞，這裡只會有牽制。'],
+        [0, '前線士兵聽見對面整夜有引擎聲，還有人在沼澤裡砍樹。'],
+      ],
+      arrows: [
+        { f: '斯摩棱斯克', t: [793, 146], by: 'foe', maybe: true }, { f: [826, 214], t: [800, 222], by: 'foe', maybe: true }, { f: '基輔', t: '倫貝格', by: 'foe', maybe: true },
+        { f: [793, 150], t: '維爾紐斯', by: 'me', plan: 1 }, { f: [794, 220], t: '華沙', by: 'me', plan: 1 },
+      ],
+      marks: [{ at: [793, 146], by: 'me', text: '維捷布斯克' }, { at: [798, 224], by: 'me', text: '博布魯伊斯克' }],
+      staff: [
+        { who: '戈林', pick: 0, say: '元首的命令已經下了', why: '每一座據點都會牽制好幾倍的敵人。現在後退，芬蘭人、匈牙利人和羅馬尼亞人馬上就會去找別的出路。' },
+        { who: '鄧尼茨', pick: 0, say: '波羅的海不能露出側面', why: '新式潛艇的訓練全靠波羅的海。中央一退，北方的部隊就會被擠到海邊，連瑞典的礦砂都保不住。' },
+        { who: '古德里安', pick: 1, say: '把部隊救出來再打', why: '守著空有名字的要塞，最後丟的是城，也是師。河後面的陣地短得多，才抽得出人來當預備隊。' },
+        { who: '莫德爾', pick: 1, say: '有彈性才守得住', why: '我守過好幾次這樣的突出部。先讓一步，等他們拉長補給線再反擊。一動也不動的防線，只會被切成好幾塊。' },
+      ],
+    },
+    // ========== 市場花園 ==========
+    market_garden: {
+      place: '布魯塞爾・第二十一集團軍群', focus: ['布魯塞爾', '里爾', '阿姆斯特丹', '科隆'], view: ['布魯塞爾', '阿姆斯特丹', '科隆'], when: ['A', ['布魯塞爾']],
+      now: '一個星期跑了三百多公里，部隊累了，卻士氣高昂。每一加侖汽油，都還要從諾曼第的海灘運過來。',
+      intel: [
+        [1, '9 月 8 日，一種聽不見聲音的火箭落在倫敦。發射地點在荷蘭。'],
+        [1, '往北只有一條公路，路面高過兩旁泥濘的低地，車隊沒辦法繞開。'],
+        [0, '荷蘭反抗組織回報：有裝甲師在安恆附近休整。'],
+        [0, '德軍在西線已經垮了，前面只剩老人和孩子。'],
+      ],
+      arrows: [
+        { f: '布魯塞爾', t: [363, 229], by: 'me', plan: 0 }, { f: [363, 229], t: [372, 213], by: 'me', plan: 0 }, { f: '倫敦', t: [368, 214], by: 'me', plan: 0 },
+        { f: '布魯塞爾', t: [326, 232], by: 'me', plan: 1 }, { f: '科隆', t: [376, 216], by: 'foe', maybe: true },
+      ],
+      marks: [{ at: [372, 212], by: 'foe', text: '安恆' }, { at: [332, 236], by: 'me', text: '安特衛普' }],
+      staff: [
+        { who: '蒙哥馬利', pick: 0, say: '一拳打到萊茵河對岸', why: '把所有補給集中給一路，過了最後一座橋，魯爾就在眼前。再拖下去，德國人就會重新站穩。' },
+        { who: '邱吉爾', pick: 0, say: '倫敦又在挨炸了', why: '這種火箭沒有警報，也攔不下來。能從地面把發射場清掉，風險再大，我都願意考慮。' },
+        { who: '拉姆齊', pick: 1, say: '沒有河口，港口就是擺飾', why: '安特衛普的碼頭幾乎完好，但出海的水道兩岸還在敵人手上。先清河口，否則冬天以前大家都沒有油。' },
+        { who: '布魯克', pick: 1, say: '次序錯了', why: '打仗要先有補給，再談突破。那條路太窄，任何一座橋晚了一天，前面的人就會等不到後面的人。' },
+      ],
+    },
     // ========== 瓜達康納爾 ==========
     pac_guadal: {
       place: '努美亞・南太平洋司令部', focus: ['努美亞', '瓜達康納爾', '拉包爾', '莫士比港'], view: ['努美亞', '瓜達康納爾', '拉包爾', '布里斯本'],
@@ -2581,6 +2706,87 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
           truth: [['有誤', '許多情報人員都這麼想，這正是德軍得手的原因。這是德軍在西線最後一次大規模進攻。'], ['屬實', '目標確實是安特衛普。連倫德施泰特都認為，這超出部隊的能力。']],
           unknown: ['巴頓的情報官在十二月初就注意到，對面有好幾個裝甲師不見了。第三軍團因此早就開始研究往北打的可能。', '德軍的油料撐不了幾天。只要守住聖維特和巴斯通這些路口，前鋒就會自己停下來。'],
           what: { 1: '默茲河是很好的防線，傷亡可能少一些。但巴斯通的守軍會被丟下，德軍能從容退走，也可能搶到更多油庫。盟國之間的信任，會是更大的損失。' },
+        },
+      },
+    },
+    // ========== 不列顛空戰 ==========
+    battle_britain: {
+      title: '不列顛空戰', when: '1940 年 7 月—1941 年 5 月', focus: ['倫敦', '普利茅斯', '里爾', '布魯塞爾'], key: ['倫敦', '亞歷山卓'], view: ['倫敦', '普利茅斯', '里爾', '布魯塞爾'],
+      own: { 倫敦: 'britain', 普利茅斯: 'britain', 愛丁堡: 'britain', 里爾: 'germany', 布魯塞爾: 'germany', 凡爾登: 'germany', 巴黎: 'germany', 康城: 'germany', 布雷斯特: 'germany', 阿姆斯特丹: 'germany', 亞歷山卓: 'britain', 班加西: 'italy', 的黎波里: 'italy' },
+      end: { done: ['britain_air'], gap: 3, until: [1941, 3] },
+      steps: [
+        { when: '7 月', title: '海峽上空', text: '德國空軍先攻擊海峽裡的船隊，想引英國戰鬥機出來。道丁不上當，只派少量飛機應戰，把力氣留到後面。', arrows: [{ f: '里爾', t: [268, 246], by: 'B' }, { f: '倫敦', t: [266, 243], by: 'A' }] },
+        { when: '8/13', title: '鷹日', text: '全面空襲開始，目標是機場與雷達站。雷達站很難真正炸垮，戈林很快就下令少打它們。8 月 22 日，載著戰車的船隊離開英國，前往埃及。', arrows: [{ f: '里爾', t: '倫敦', by: 'B' }, { f: [215, 290], t: [205, 246], by: 'B' }] },
+        { when: '8 月底—9/6', title: '最難熬的兩個星期', text: '倫敦外圍的機場接連挨炸。飛機補得上，熟練的飛行員補不上，新人只受了短短的訓練就要升空。', arrows: [{ f: '里爾', t: [268, 240], by: 'B' }], marks: [{ at: [266, 238], by: 'A', text: '戰鬥機機場' }] },
+        { when: '9/7', title: '轉向倫敦', text: '柏林遭到空襲後，希特勒宣稱要報復；戈林也相信英國的戰鬥機快用完了。轟炸轉向倫敦，機場得到喘息。', arrows: [{ f: '里爾', t: '倫敦', by: 'B' }] },
+        { when: '9/15', title: '天上還有人', text: '兩波大空襲都遇上大批戰鬥機。英國當天宣稱擊落一百八十多架，戰後核對約六十架。兩天後，希特勒把登陸無限期延後。', arrows: [{ f: '里爾', t: [262, 240], by: 'B' }, { f: '倫敦', t: [266, 242], by: 'A' }] },
+        { when: '到 1941/5', title: '夜裡的城市', text: '轟炸改在夜間進行，倫敦曾連續五十七個夜晚遭到攻擊，考文垂、利物浦等城市也沒能倖免。約四萬名平民喪生。', arrows: [{ f: '里爾', t: '倫敦', by: 'B' }, { f: [215, 290], t: '普利茅斯', by: 'B' }] },
+      ],
+      result: '雙方各損失一千多架飛機，德國損失較多，英國戰鬥機部隊與友軍有五百四十四名機組員陣亡。德國第一次沒有得到想要的結果，英國則留在戰爭裡，成為後來反攻歐洲的基地。',
+      decisions: {
+        britain_air: {
+          at: 1, pick: 0,
+          truth: [['有誤', '實際上有六百架以上，工廠每個月還在補。相信敵人快垮了，是後來改炸倫敦的原因之一。'], ['有誤', '那就是雷達。它把德軍的來向和大致數量報給管制中心，戰鬥機不必整天在空中巡邏，等到看見敵人才起飛。']],
+          unknown: ['英國把雷達、地面觀察員、電話線和管制室接成一套系統。德國人知道有雷達，卻沒看出整套系統的價值。', '在英國上空被擊落的德國飛行員，不死也會被俘；英國飛行員跳傘落地，當天可能就回到基地。'],
+          what: { 1: '雷德爾一再主張這條路，但西班牙不肯參戰，義大利也不歡迎德國人來指揮。地中海或許能讓英國更難受，不過希特勒的心思，當時已經轉向蘇聯。' },
+        },
+        desert_tanks: {
+          at: 1, pick: 0,
+          truth: [['大致屬實', '駁船確實集中了，日期也訂在九月。但沒有制空權，德國海軍始終不敢保證渡海，計畫一延再延。'], ['有誤', '義軍確實在 9 月 13 日越過邊界，但只前進約一百公里，就在西迪巴拉尼停下來修築營地。']],
+          unknown: ['為了走地中海還是繞好望角，倫敦吵了很久。邱吉爾想走近路，海軍和前線將領都認為太冒險，最後繞了非洲。', '德國海軍自己也不看好渡海。雷德爾從頭到尾都說，登陸只能是最後的手段。'],
+          what: { 1: '事後看，德軍沒有來，戰車會在英格蘭空等一個冬天。十二月，英軍在埃及以三萬多人反攻，正是靠這批義軍打不穿的步兵戰車開路；少了它們，那場勝利會小得多。' },
+        },
+      },
+    },
+    // ========== 巴格拉基昂 ==========
+    bagration: {
+      title: '巴格拉基昂', when: '1944 年 5 月—8 月', focus: ['明斯克', '斯摩棱斯克', '維爾紐斯', '倫貝格', '華沙'], key: ['明斯克', '華沙'], view: ['斯摩棱斯克', '明斯克', '維爾紐斯', '華沙'],
+      own: { 斯摩棱斯克: 'soviet', 莫斯科: 'soviet', 基輔: 'soviet', 明斯克: 'germany', 維爾紐斯: 'germany', 里加: 'germany', 倫貝格: 'germany', 華沙: 'germany', 柯尼斯堡: 'germany', 克拉科夫: 'germany' },
+      end: { done: ['bagration'], gap: 2, until: [1944, 10] },
+      steps: [
+        { when: '5 月', title: '兩個突破口', text: '照羅科索夫斯基的回憶錄，他堅持同時從兩處突破，史達林兩次請他到隔壁房間「再想一想」。其他將領的回憶沒有這一幕，細節有爭議。', arrows: [{ f: [822, 206], t: [802, 216], by: 'A' }, { f: [814, 240], t: [798, 230], by: 'A' }], marks: [{ at: [797, 223], by: 'B', text: '博布魯伊斯克' }] },
+        { when: '5 月—6 月', title: '看錯方向', text: '蘇軍在南邊製造集結的假象，主力在夜裡往北移。德軍把裝甲部隊調到南邊；中央的司令布施請求後撤，沒有獲准。', view: ['斯摩棱斯克', '維爾紐斯', '倫貝格', '基輔'], arrows: [{ f: '基輔', t: [735, 262], by: 'A' }, { f: '明斯克', t: '倫貝格', by: 'B' }] },
+        { when: '6/22—23', title: '森林裡的爆炸', text: '游擊隊先在夜裡大規模破壞鐵路。接著蘇軍在寬廣的正面上發動進攻，這一天剛好是德軍入侵滿三年。', arrows: [{ f: '斯摩棱斯克', t: [795, 146], by: 'A' }, { f: [812, 180], t: [796, 182], by: 'A' }, { f: [814, 240], t: [798, 228], by: 'A' }], marks: [{ at: [793, 146], by: 'B', text: '維捷布斯克' }] },
+        { when: '6/27—29', title: '據點變成口袋', text: '維捷布斯克和博布魯伊斯克先後被包圍。獲准撤退時，路已經斷了。蘇軍的戰車走過木頭鋪成的路，從沼澤裡開了出來。', arrows: [{ f: [793, 150], t: [775, 172], by: 'A' }, { f: [796, 220], t: [780, 202], by: 'A' }], marks: [{ at: [797, 223], by: 'A', text: '博布魯伊斯克' }] },
+        { when: '7/3', title: '明斯克', text: '蘇軍進入明斯克，把退路上的德軍圍在城東。兩個星期後，約五萬七千名德軍俘虜被押著走過莫斯科的街道。', own: { 明斯克: 'soviet' }, arrows: [{ f: [793, 150], t: '明斯克', by: 'A' }, { f: [797, 222], t: '明斯克', by: 'A' }] },
+        { when: '7 月—8 月', title: '到維斯瓦河', text: '蘇軍在烏克蘭西部也發動進攻，一路打到維斯瓦河。途中解放了馬伊達內克集中營，世人第一次看見毒氣室。八月，華沙爆發起義。', own: { 明斯克: 'soviet', 維爾紐斯: 'soviet', 倫貝格: 'soviet' }, view: ['斯摩棱斯克', '維爾紐斯', '倫貝格', '華沙', '柯尼斯堡'], arrows: [{ f: '明斯克', t: '維爾紐斯', by: 'A' }, { f: '明斯克', t: [670, 218], by: 'A' }, { f: '倫貝格', t: [676, 236], by: 'A' }] },
+      ],
+      result: '德軍中央集團軍群三十四個師，有二十八個被打垮，損失估計三十五萬到四十五萬人，比史達林格勒還要慘重。蘇軍也有十五萬到二十多萬人陣亡或失蹤。戰線往西推了幾百公里，德國本土就在眼前。',
+      decisions: {
+        bagration: {
+          at: 0, pick: 0, note: '烏克蘭西部的攻勢沒有取消，只是排在後面：七月中旬，科涅夫也動手了。',
+          truth: [['屬實', '這是騙局成功的結果。東線的德國裝甲師大多在南邊，中央只剩很少的戰車。'], ['有誤', '工兵用樹幹鋪路，還替步兵做了走沼澤的鞋子。德軍在那一側沒有準備，兩路蘇軍幾天就合圍了。']],
+          unknown: ['德軍中央的司令布施，五月就想退到河後面。如果他獲准，蘇軍第一波的砲擊會打在空的陣地上。', '六月上旬，盟軍已經在諾曼第登陸。德國的預備隊被兩邊拉扯，哪一邊都不夠用。'],
+          what: { 1: '這正是德軍準備好的地方，裝甲預備隊就等在那裡。蘇軍多半還是能贏，但會是正面硬碰硬；而白俄羅斯凸出的那塊陣地，會一直留在側面。' },
+        },
+        fortress: {
+          at: 1, pick: 0,
+          truth: [['有誤', '主攻就在這裡。負責研判的蓋倫判斷錯誤，直到進攻開始好幾天，大本營還在等南邊的「真正攻勢」。'], ['屬實', '那是在集結戰車，也是在鋪木頭路。前線的報告往上送，被當成牽制行動的聲勢。']],
+          unknown: ['蘇軍這次投入一百多萬人，加上後續部隊超過兩百萬；進攻方向上的戰車和火砲，是守軍的好幾倍。', '進攻開始後，元帥布施被撤換，由莫德爾接手。他能做的，主要是在更西邊重新拼出一條防線。'],
+          what: { 1: '退到河後面，陣地會短一些，也不會有那麼多師被一口吞掉。但是兵力差距太大，加上沒有戰車預備隊，多半只能讓崩潰變成撤退，很難真正擋住。' },
+        },
+      },
+    },
+    // ========== 市場花園 ==========
+    market: {
+      title: '市場花園', when: '1944 年 9 月—11 月', focus: ['布魯塞爾', '里爾', '阿姆斯特丹', '科隆'], key: ['阿姆斯特丹', '科隆'], view: ['布魯塞爾', '阿姆斯特丹', '科隆'],
+      own: { 倫敦: 'britain', 布魯塞爾: 'britain', 里爾: 'britain', 阿姆斯特丹: 'germany', 科隆: 'germany', 漢堡: 'germany', 法蘭克福: 'germany' },
+      end: { done: ['market_garden'], gap: 2, until: [1945, 3] },
+      steps: [
+        { when: '9/4', title: '完好的港口', text: '英軍拿下安特衛普，碼頭幾乎沒有損壞。但通往大海的河口兩岸還在德軍手上，一艘船也進不來。', arrows: [{ f: '布魯塞爾', t: [336, 240], by: 'A' }], marks: [{ at: [335, 238], by: 'A', text: '安特衛普' }] },
+        { when: '9/10', title: '艾森豪點頭', text: '蒙哥馬利提出用空降兵奪橋的計畫。兩天前，第一枚 V-2 火箭才從荷蘭打到倫敦。艾森豪同意先打，港口的事往後延。', arrows: [{ f: '布魯塞爾', t: [366, 222], by: 'A' }] },
+        { when: '9/17', title: '從天而降', text: '三個空降師在白天落地。安恆的著陸區離大橋十幾公里，只有弗羅斯特的一個營趕到橋的北端。', arrows: [{ f: '倫敦', t: [366, 213], by: 'A' }, { f: '布魯塞爾', t: [361, 230], by: 'A' }], marks: [{ at: [372, 212], by: 'B', text: '安恆' }] },
+        { when: '9/20', title: '奈梅亨', text: '美軍傘兵划著帆布小船強渡瓦爾河，奪下大橋。但地面部隊已經落後，過了河又停下來。安恆只剩十幾公里。', arrows: [{ f: [363, 229], t: [371, 219], by: 'A' }, { f: '科隆', t: [376, 214], by: 'B' }], marks: [{ at: [371, 219], by: 'A', text: '奈梅亨' }] },
+        { when: '9/21—26', title: '渡河回來', text: '橋北端的守軍彈藥耗盡。一萬名左右在安恆作戰的空降兵，只有兩千多人在雨夜裡撤回南岸，其他人不是陣亡就是被俘。', arrows: [{ f: '科隆', t: [374, 214], by: 'B' }, { f: [372, 212], t: [369, 222], by: 'A' }], marks: [{ at: [372, 212], by: 'B', text: '安恆' }] },
+        { when: '10 月—11 月', title: '回到河口', text: '盟軍轉頭清理通往安特衛普的水道，傷亡近一萬三千人，其中約一半是加拿大人。11 月 28 日，第一支大船隊終於進港。', arrows: [{ f: '布魯塞爾', t: [326, 232], by: 'A' }], marks: [{ at: [335, 238], by: 'A', text: '安特衛普' }] },
+      ],
+      result: '盟軍得到一條長而窄的走廊，卻沒有渡過最後一條河，戰爭在聖誕節前結束的希望落空。荷蘭北部又被佔領了一個冬天，約有兩萬人死於飢餓與寒冷。',
+      decisions: {
+        market_garden: {
+          at: 1, pick: 0,
+          truth: [['屬實', '兩個黨衛軍裝甲師就在附近，但剛從諾曼第退下來，兵力和戰車都剩下不多。後來的研究認為，它們不是失敗的唯一原因。'], ['有誤', '撤退的部隊很快重新編組。安恆附近的德軍反應極快，幾個小時內就擋住了通往大橋的路。']],
+          unknown: ['空降軍的情報官請人拍了空照圖，照片上看得到戰車。他的警告沒有改變計畫，自己反而被送去休病假。', '行動第一天，德軍從一架墜毀的滑翔機上，據說拿到了一份作戰計畫。'],
+          what: { 1: '拉姆齊和布魯克都這麼主張。河口如果九月就開始清理，守軍還沒站穩，港口可能提早幾個星期通航，冬天的進攻也不必那麼省油。蒙哥馬利後來也承認，低估了打開港口的難度。' },
         },
       },
     },
@@ -4364,6 +4570,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     if (c.hold && !holds(s, c.hold)) return false;
     if ((c.active || []).some((n) => !s.generals[n] || s.generals[n].status !== 'active')) return false;
     if ((c.after || []).some((id) => done[id] === undefined)) return false;
+    if ((c.later || []).some((id) => done[id] === now)) return false; // 這些事件就在這個月發生：等下個月再來（讓玩家先做完決定）
     if (c.player && s.player !== c.player) return false;
     if (c.not_player && s.player === c.not_player) return false;
     // 這個陣營的城比開戰時少（居於劣勢）
@@ -4400,7 +4607,10 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       case 'cede': for (const id of e.cities) {
         const x = s.cities[id];
         if (x.owner !== e.from) continue;
-        const back = Eng.citiesOf(s, e.from).find((y) => !e.cities.includes(y.id));
+        const keep = Eng.citiesOf(s, e.from).filter((y) => !e.cities.includes(y.id)), back = keep.find((y) => Eng.neighbors(s, id).includes(y.id)) || keep[0];
+        // 交給盟友：守軍以外的部隊退到鄰近的己方城，不能憑空消失（#71）
+        const left = x.troops - (e.garrison || 8000);
+        if (back && left > 0 && Eng.allied(s, e.from, e.faction)) Eng.addUnits(back, Eng.scaleMix(Eng.mixOf(x), left), x.train);
         for (const g of Eng.officers(s, id)) g.city = back ? back.id : g.city;
         Object.assign(x, { owner: e.faction, troops: e.garrison || 8000, mix: null, trench: 0, governor: null, locked: !Eng.sideOf(s, e.faction) });
         Eng.mixOf(x);
