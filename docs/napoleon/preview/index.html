@@ -5800,7 +5800,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       const cities = sc.cities.filter((c) => c.owner === f.id);
       const gens = sc.generals.filter((g) => g.faction === f.id).length;
       const troops = cities.reduce((a, c) => a + c.troops, 0);
-      const diff = troops >= 300000 ? 1 : troops >= 180000 ? 2 : troops >= 120000 ? 3 : troops >= 60000 ? 4 : 5;
+      const diff = f.hard || (troops >= 300000 ? 1 : troops >= 180000 ? 2 : troops >= 120000 ? 3 : troops >= 60000 ? 4 : 5); // 劇本可以指定難度：兵多不代表好打
       const ruler = Object.assign({ id: f.ruler }, sc.generals.find((g) => g.id === f.ruler));
       const army = Math.max(1, Math.min(4, Math.round(troops / 90000)));
       return {

@@ -100,7 +100,7 @@
     {
       id: '1944', title: '諾曼第到柏林', year: 1944, month: 6, limit: [1945, 12], tag: '登陸・兩面夾擊', sides, convoy: true, trenches: '阿姆斯特丹 康城 里爾 布雷斯特 明斯克 倫貝格 米蘭 維爾紐斯', trenchLevel: 2,
       desc: '1944 年 6 月，英國南部的港口擠滿了船。東線的紅軍已經收復烏克蘭，準備在白俄羅斯發動夏季攻勢。德國必須在兩條戰線之間決定，把剩下的裝甲部隊放在哪裡。',
-      factions: Object.assign({}, F('usa', '美國', 'A', '艾森豪'), F('britain', '英國', 'A', '邱吉爾'), F('soviet', '蘇聯', 'A', '史達林'), F('germany', '德國', 'B', '希特勒'), F('france', '自由法國', 'A', '戴高樂', { core: [], major: false }), F('yugoslavia', '南斯拉夫', 'A', '狄托', { core: [], major: false }), F('hungary', '匈牙利', 'B', '霍爾蒂'), F('romania', '羅馬尼亞', 'B', '安東內斯庫'), F('bulgaria', '保加利亞', 'B', '米霍夫'), F('finland', '芬蘭', 'B', '曼納海姆')),
+      factions: Object.assign({}, F('usa', '美國', 'A', '艾森豪'), F('britain', '英國', 'A', '邱吉爾'), F('soviet', '蘇聯', 'A', '史達林'), F('germany', '德國', 'B', '希特勒', { hard: 5 }), F('france', '自由法國', 'A', '戴高樂', { core: [], major: false }), F('yugoslavia', '南斯拉夫', 'A', '狄托', { core: [], major: false }), F('hungary', '匈牙利', 'B', '霍爾蒂'), F('romania', '羅馬尼亞', 'B', '安東內斯庫'), F('bulgaria', '保加利亞', 'B', '米霍夫'), F('finland', '芬蘭', 'B', '曼納海姆')),
       cities: {
         usa: '普利茅斯:85000 那不勒斯:35000 羅馬:42000',
         britain: '倫敦:62000 曼徹斯特:30000 愛丁堡:28000 直布羅陀:10000 馬爾他:12000 巴勒摩:14000 的黎波里:10000 班加西:10000 亞歷山卓:22000 耶路撒冷:12000 大馬士革:12000',
