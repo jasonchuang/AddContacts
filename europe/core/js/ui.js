@@ -236,13 +236,15 @@
     return m;
   }
 
+  const CHOICE_WAIT = 600; // 抉擇視窗剛跳出來時，這段時間（毫秒）不收 Enter／空白鍵，免得連按看劇情時誤選（#68）；滑鼠與觸控不受影響
   function menuWin(title, items, onCancel, opts) {
     opts = opts || {};
     const el = h('div', { class: 'win pop' + (opts.cls ? ' ' + opts.cls : '') }, title ? h('h3', {}, title) : null);
-    const win = { el };
+    const win = { el }, born = performance.now();
     const m = makeMenu(items, (it) => it.act(), opts);
     el.append(m.ul);
     win.onKey = (e) => {
+      if (opts.cls === 'choice' && (e.key === 'Enter' || e.key === ' ') && performance.now() - born < CHOICE_WAIT) return true;
       if (e.key === 'Escape') { if (opts.noCancel) return true; SND.cancel(); popWin(); if (onCancel) onCancel(); return true; }
       return m.onKey(e);
     };

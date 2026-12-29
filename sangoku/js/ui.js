@@ -256,13 +256,15 @@
     return m;
   }
 
+  const CHOICE_WAIT = 600; // 抉擇視窗剛跳出來時，這段時間（毫秒）不收 Enter／空白鍵，免得連按看劇情時誤選（#68）；滑鼠與觸控不受影響
   function menuWin(title, items, onCancel, opts) {
     opts = opts || {};
     const el = h('div', { class: 'win pop' + (opts.cls ? ' ' + opts.cls : '') }, title ? h('h3', {}, title) : null, opts.info || null);
-    const win = { el };
+    const win = { el }, born = performance.now();
     const m = makeMenu(items, (it) => it.act(), opts);
     el.append(m.ul);
     win.onKey = (e) => {
+      if (opts.cls === 'choice' && (e.key === 'Enter' || e.key === ' ') && performance.now() - born < CHOICE_WAIT) return true;
       if (e.key === 'Escape') { if (opts.noCancel) return true; SND.cancel(); popWin(); if (onCancel) onCancel(); return true; }
       return m.onKey(e);
     };
@@ -572,6 +574,10 @@
     if (TK.Music) { TK.Music.play('title'); if (TK.Music.prefetch) TK.Music.prefetch(['domestic', 'battle']); }
     $('game').classList.add('hidden');
     $('title').classList.remove('hidden');
+    titleMenu();
+  }
+  // 只重畫標題選單，不動已經打開的視窗：背景載入、恢復登入完成時用（#69）
+  function titleMenu() {
     const auto = meta(AUTO_KEY);
     const items = [
       // 分三區：主要（大按鈕）、連線（方塊，online.js 加入）、其他（一排小按鈕）；cls 決定版面位置（style.css 的 .title-menu）
@@ -2735,6 +2741,7 @@
   TK.UI.hooks = hooks;
   TK.UI.kit = {
     h, toast, say, menuWin, pushWin, popWin, closeAll, cardsWin, face, svgNode, sealChar, fmtW, store, SND, banner, showTitle, enterGame,
+    refreshTitle: () => { if (!S && !$('title').classList.contains('hidden')) titleMenu(); },
     endMonth: () => endMonth(true),
     checkOver: () => checkOver(),
     proposals: () => proposals(),
@@ -2748,7 +2755,8 @@
     setRootKey: (fn) => { rootKey = fn; },
     hideTitle: () => $('title').classList.add('hidden'),
   };
-  const start = () => showTitle();
+  // 字型載入較慢時，online.js 可能已經先畫好標題、玩家也已經打開視窗或開局：這時不能整個重來（#69）
+  const start = () => { if (S) return; if (stack.length) titleMenu(); else showTitle(); };
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('24px Kai'), document.fonts.load('16px Body')]).then(start, start);
   else start();
 })(globalThis.TK = globalThis.TK || {});

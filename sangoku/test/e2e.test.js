@@ -691,6 +691,8 @@ test('存檔與讀檔：存到存檔 1，回到標題後讀回同一個進度', 
   await p.evaluate(() => location.reload());
   await p.waitForSelector('.title-menu li');
   await p.click('.title-menu li:has-text("讀取存檔")');
+  // #69：背景載入或恢復登入完成時只更新選單，不能把剛打開的視窗關掉
+  await p.evaluate(() => TK.UI.kit.refreshTitle()); assert(await p.$('#layer li:has-text("存檔 1")') && await p.$('.title-menu li:has-text("登入")'), '背景更新把讀檔視窗關掉了');
   await p.click('#layer li:has-text("存檔 1")');
   await p.waitForTimeout(500);
   const s1 = await ui.state(p);
@@ -735,9 +737,13 @@ test('呂布奪兗州：可選 194 劇本扮演曹操；俘虜呂布時演出白
   });
   await p.waitForSelector('.scene');
   await shot(p, '17-白門樓');
+  await p.evaluate(() => { window.__quick = 0; new MutationObserver((_, o) => { if (!document.querySelector('.win.choice')) return; o.disconnect(); window.__quick = 1; document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }).observe(document.body, { childList: true, subtree: true }); });
   await pressUntil(p, () => p.$('.win.choice'));
   assert(await p.$('.win.choice li:has-text("斬呂布")'), '沒有白門樓抉擇');
-  await p.click('.win.choice li:has-text("斬呂布")');
+  // #68：視窗一出現就按下的 Enter 不算；過了一會兒按 Enter 照常選取
+  assert(await p.evaluate(() => window.__quick) === 1, '沒有測到剛跳出來就按 Enter');
+  await p.waitForTimeout(700); assert(await p.$('.win.choice'), '抉擇被連按的 Enter 選走了');
+  await p.keyboard.press('Enter'); await p.waitForTimeout(100); assert(!(await p.$('.win.choice')), '過了 0.6 秒按 Enter 應該要有效');
   await pressUntil(p, () => p.evaluate(() => window.__done));
   const r = await p.evaluate(() => { const S = TK.UI.state(); return { lubu: S.generals['呂布'].status, zl: S.generals['張遼'].faction, done: window.__done }; });
   assert(r.done && r.lubu === 'dead' && r.zl === 'cao', JSON.stringify(r));

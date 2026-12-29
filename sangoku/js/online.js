@@ -26,7 +26,7 @@
   function init() {
     K = TK.UI.kit;
     const hk = TK.UI.hooks;
-    const resumed = Net.resume().then((u) => { if (u) { me = u; if (!state() && !room) K.showTitle(); } }).catch(() => {});
+    const resumed = Net.resume().then((u) => { if (u) { me = u; if (!state() && !room) K.refreshTitle(); } }).catch(() => {});
     hk.titleItems = titleItems;
     hk.slotItems = slotItems;
     hk.over = onOver;
@@ -41,7 +41,7 @@
     hk.afterTurn = (all) => { if (room && room.playing && room.isHost) hostAfterTurn(all); };
     // 標題畫面可能在這個檔案載入前就畫好了（字型已快取時）：重畫一次才有多人連線等選項
     const title = document.getElementById('title');
-    if (!state() && title && !title.classList.contains('hidden')) K.showTitle();
+    if (!state() && title && !title.classList.contains('hidden')) K.refreshTitle();
     // 網址帶 ?room=房號：登入後直接加入
     const q = new URLSearchParams(location.search).get('room');
     // 等恢復登入的結果出來再決定要不要請人登入
