@@ -49,6 +49,10 @@ node games/release.cjs --check    # 檢查正式版有沒有落後
 OFFICIAL=1 node games/preview.test.cjs    # 測正式版；可加 GAMES=chuhan,zhanguo、WIDTH=390 分組同時跑
 ```
 
+## 共用的續玩功能（#67）
+
+自動存檔與「讀檔後補問抉擇」只寫在三國 `sangoku/js/ui.js` 的「續玩」段落，`strategy.cjs` 的 `resumeSource` 打包時套到其他各款（可重複執行）。改了那一段後，重跑 `node games/preview.cjs` 與 `node europe/build.js <遊戲>`；規則見 `sangoku/SPEC.md`。
+
 ## 試玩重點
 
 七款分支遊戲的桌機版，從大地圖左上角打開「勢力」，選一個勢力查看城數與位置，選「全部勢力」復原。點「隱藏道路」可同時收起陸路與海路，各遊戲分開記住設定。選取城市後，與該城相連的道路會加亮。

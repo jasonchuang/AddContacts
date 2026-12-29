@@ -9635,10 +9635,43 @@ function svg(g, color, mode, t) {
       if (TK.scenarioById) TK.SCENARIO = TK.scenarioById(d.scenario);
       enterGame();
       say(null, `讀取了 ${E.dateStr(S)} 的記錄。`);
+      resumeTurn(key === AUTO_KEY);
     } catch (e) { SND.error(); }
   }
 
+  // ---------- 續玩（#67） ----------
+  // 自動存檔：月底結算後存一次，抉擇做完、演出結束再各存一次，中途關掉網頁也不會漏掉或重來
+  let autoLive = false; // 目前這局就是自動存檔那一局；剛開新局或讀手動存檔時先不蓋掉它，等結束本月再說
+  function autosave(start) {
+    if (start) autoLive = true;
+    if (autoLive && S && !S.mp) store(AUTO_KEY, JSON.stringify(S)); // 多人局的進度在房間裡，不蓋掉單機的自動存檔
+  }
+  // 開新局時，自動存檔是空的、或那一局已經結束，就立刻接手；還在進行的舊進度先留著，等結束本月才換掉
+  function autoFree() {
+    try { const d = JSON.parse(store(AUTO_KEY) || 'null'); return !d || !!d.over; } catch (e) { return true; }
+  }
+  // 讀檔後補上還沒做完的事：這個月的抉擇與外交提議；更早以前漏掉的抉擇已經過時，略過
+  async function resumeTurn(auto) {
+    autoLive = auto;
+    if (S.over) { checkOver(); return; }
+    const now = S.year * 12 + S.month - 1;
+    const list = (S.choices || []).map((id) => TK.Events.findEvent(S, id)).filter((ev) => ev && ev.choices && now - (S.events_done || {})[ev.id] <= 1);
+    S.choices = list.map((ev) => ev.id);
+    if (!list.length && !(S.pending || []).length) return;
+    busy = true;
+    renderCmd();
+    try {
+      await playEvents(list);
+      if (!S.over && typeof proposals === 'function') await proposals();
+    } catch (e) { console.error(e); }
+    busy = false;
+    render();
+    autosave();
+  }
+  // ---------- 續玩結束 ----------
+
   function newGame(fid, mode, difficulty) {
+    autoLive = autoFree();
     S = E.newGame(fid, undefined, mode, difficulty);
     E.addLog(S, `你成為了${S.factions[fid].name}的君主。目標：統一天下！`, 'major', [fid]);
     enterGame();
@@ -9647,6 +9680,7 @@ function svg(g, color, mode, t) {
     renderCmd(); // 開場對話與事件播放時，指令先鎖住
     holdStatus = true;
     const opening = TK.Events ? TK.Events.run(S) : [];
+    autosave();
     banner().then(async () => {
       // 開場對話不擋住操作（不必先點掉訊息才能下指令）
       say(ruler, '天下大亂，正是英雄用武之時。諸位，隨我平定四方！', { wait: true });
@@ -10796,6 +10830,7 @@ function svg(g, color, mode, t) {
         act: async () => {
           closeAll();
           const picked = TK.Events.choose(S, ev.id, i);
+          autosave();
           if (picked) await playScene({ id: ev.id + '_' + i, art: ev.art, title: ev.title, scene: picked.scene || ev.scene, lines: picked.lines });
           render();
           checkOver();
@@ -10933,7 +10968,7 @@ function svg(g, color, mode, t) {
     const marches = all.filter((r) => !seen.has(r.city) && seen.add(r.city)).slice(0, 8).map((r) => ({
       from: r.from, to: r.city, color: fColor(r.atk.faction), won: r.result === 'win' && S.cities[r.city].owner === r.atk.faction, newColor: fColor(r.atk.faction),
     }));
-    if (!S.mp) store(AUTO_KEY, JSON.stringify(S)); // 多人局的進度在房間裡，不蓋掉單機的自動存檔
+    autosave(true);
     if (S.cities[selected].owner !== S.player) {
       const c = E.citiesOf(S, S.player)[0];
       if (c) selected = c.id;
@@ -10951,6 +10986,7 @@ function svg(g, color, mode, t) {
     busy = false;
     holdStatus = false;
     render();
+    autosave();
     if (checkOver()) return;
     const adv = advisor();
     for (const t of tips()) say(adv, t);

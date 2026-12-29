@@ -162,6 +162,19 @@ if (game === 'usa') for (const mobile of [false, true]) { const who = mobile ? '
     if (await p.$('#layer button:has-text("決定")')) await p.click('#layer button:has-text("決定") >> nth=-1'); await p.waitForTimeout(300); assert((await state(p)).meter.lakota > 0, '團結度沒有上升'); return p;
   });
 }
+test('讀檔續玩：抉擇做到一半重新整理，讀檔後補問；做完就存檔，不再重問 #67', async (b, base) => {
+  const p = await open(b, base); await newGame(p, { nation: main.name }); await endMonth(p);
+  const id = await p.evaluate((g) => {
+    const S = TK.UI.state(), now = TK.Engine.ymOf(S), evs = (TK.scenarioById(S.scenario).events || []).filter((e) => e.choices), ev = evs.find((e) => e.chooser === S.player) || evs[0], old = evs.find((e) => e !== ev);
+    const d = JSON.parse(JSON.stringify(S)); d.choices = [old && old.id, ev.id].filter(Boolean); d.events_done[ev.id] = now; if (old) d.events_done[old.id] = now - 30;
+    localStorage.setItem(g + '.auto.v1', JSON.stringify(d)); return ev.id;
+  }, game);
+  const go = async () => { await p.reload(); await p.waitForSelector('.title-menu li'); await p.click('.title-menu li:has-text("繼續遊戲")'); };
+  const until = async (sel) => { for (let i = 0; i < 120 && !(await p.$(sel)); i++) { if (await p.$('.scene')) await p.keyboard.press('Escape'); else if (await p.$('.warroom .wr-go')) await p.click('.warroom .wr-go').catch(() => {}); await p.waitForTimeout(150); } assert(await p.$(sel), `讀檔後沒有接上抉擇 ${id}`); };
+  await go(); await until('#layer .choice li'); await p.click('#layer .choice li >> nth=0'); await until('#status .endturn:not([disabled])');
+  assert(await p.evaluate((g) => JSON.parse(localStorage.getItem(g + '.auto.v1')).choices.length === 0, game), '抉擇做完沒有存檔');
+  await go(); await p.waitForSelector('#status .endturn:not([disabled])'); await p.waitForTimeout(400); assert(!(await p.$('#layer .choice')), '做過的抉擇又問一次'); return p;
+});
 test('結局：主要敵國全部退出就顯示勝利；讀檔可以接續', async (b, base) => {
   const p = await open(b, base); await newGame(p, { nation: main.name, mode: '自由模式' }); await endMonth(p);
   const before = await state(p); await p.reload(); await p.waitForSelector('.title-menu li'); await p.click('.title-menu li:has-text("繼續遊戲")'); await p.waitForTimeout(300);

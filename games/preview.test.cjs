@@ -190,6 +190,43 @@ async function checkBattle(p, game, shot) {
   }
 }
 
+// 讀檔續玩（#67）：抉擇做到一半關掉網頁，讀檔後要補問；做完就存檔；很久以前漏掉的略過
+async function checkResume(p, game) {
+  const key = (game === 'sanguo' ? 'qunxiong' : game) + '.auto.v1';
+  const ids = await p.evaluate(key => {
+    const S = TK.UI.state(), now = S.year * 12 + S.month - 1;
+    const all = TK.Events.EVENTS.concat(TK.scenarioById(S.scenario).events || []).filter(e => e.choices);
+    const ev = all.find(e => e.chooser === S.player) || all[0], old = all.find(e => e !== ev);
+    const save = JSON.parse(JSON.stringify(S));
+    save.choices = [old, ev].filter(Boolean).map(e => e.id);
+    save.events_done = Object.assign({}, save.events_done, old && { [old.id]: now - 30 }, { [ev.id]: now });
+    localStorage.setItem(key, JSON.stringify(save));
+    return [ev.id, ev.title];
+  }, key);
+  const go = async () => {
+    await p.reload();
+    await p.locator('.title-menu li:has-text("繼續遊戲")').click();
+  };
+  const settle = async stop => {
+    for (let i = 0; i < 120 && !await stop(); i++) {
+      if (await p.locator('.scene:visible').count()) await p.keyboard.press('Escape');
+      await p.waitForTimeout(150);
+    }
+    assert.ok(await stop(), game + ' 讀檔後沒有接上抉擇 ' + ids[0]);
+  };
+  const choice = p.locator('#layer .choice:visible');
+  await go();
+  await settle(() => choice.count());
+  assert.ok((await choice.textContent()).includes(ids[1]), game + ' 補問的抉擇不對');
+  await choice.locator('li').first().click();
+  await settle(() => p.locator('#status .endturn:enabled').count());
+  assert.deepEqual(await p.evaluate(k => JSON.parse(localStorage.getItem(k)).choices, key), [], game + ' 抉擇做完沒有存檔');
+  await go();
+  await p.locator('#status .endturn:enabled').waitFor();
+  await p.waitForTimeout(400);
+  assert.equal(await choice.count(), 0, game + ' 做過的抉擇又問一次');
+}
+
 async function laterRulers(p, shot) {
   const count = await p.locator('.scard').count();
   for (let i = count - 1; i > 0; i--) {
@@ -298,6 +335,7 @@ async function check(browser, width) {
         if (width === 1280) await checkStrategy(p, game, shot);
         if (['mingmo','taiwan','kangzhan','minguo'].includes(game)) await checkBattle(p, game, shot);
       }
+      if (width === 1280) { if (game === 'sanguo') await finishOpening(p); await checkResume(p, game); }
       assert.deepEqual(errors, []);
       console.log('通過', game, width, faces.length, '個君主', names.length, '套人物圖');
     } catch (e) {

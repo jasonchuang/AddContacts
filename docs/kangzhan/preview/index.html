@@ -8002,10 +8002,43 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       if (TK.scenarioById) TK.SCENARIO = TK.scenarioById(d.scenario);
       enterGame();
       say(null, `讀取了 ${E.dateStr(S)} 的記錄。`);
+      resumeTurn(key === AUTO_KEY);
     } catch (e) { SND.error(); }
   }
 
+  // ---------- 續玩（#67） ----------
+  // 自動存檔：月底結算後存一次，抉擇做完、演出結束再各存一次，中途關掉網頁也不會漏掉或重來
+  let autoLive = false; // 目前這局就是自動存檔那一局；剛開新局或讀手動存檔時先不蓋掉它，等結束本月再說
+  function autosave(start) {
+    if (start) autoLive = true;
+    if (autoLive && S && !S.mp) store(AUTO_KEY, JSON.stringify(S)); // 多人局的進度在房間裡，不蓋掉單機的自動存檔
+  }
+  // 開新局時，自動存檔是空的、或那一局已經結束，就立刻接手；還在進行的舊進度先留著，等結束本月才換掉
+  function autoFree() {
+    try { const d = JSON.parse(store(AUTO_KEY) || 'null'); return !d || !!d.over; } catch (e) { return true; }
+  }
+  // 讀檔後補上還沒做完的事：這個月的抉擇與外交提議；更早以前漏掉的抉擇已經過時，略過
+  async function resumeTurn(auto) {
+    autoLive = auto;
+    if (S.over) { checkOver(); return; }
+    const now = S.year * 12 + S.month - 1;
+    const list = (S.choices || []).map((id) => TK.Events.findEvent(S, id)).filter((ev) => ev && ev.choices && now - (S.events_done || {})[ev.id] <= 1);
+    S.choices = list.map((ev) => ev.id);
+    if (!list.length && !(S.pending || []).length) return;
+    busy = true;
+    renderCmd();
+    try {
+      await playEvents(list);
+      if (!S.over && typeof proposals === 'function') await proposals();
+    } catch (e) { console.error(e); }
+    busy = false;
+    render();
+    autosave();
+  }
+  // ---------- 續玩結束 ----------
+
   function newGame(fid, mode, difficulty) {
+    autoLive = autoFree();
     S = E.newGame(fid, undefined, mode, difficulty);
     const jp = E.playerAxis(S), W = TK.TUNING.war; // 玩家選日軍：開場白與目標不同（#55）
     E.addLog(S, jp ? `你指揮日軍。${S.mode === 'historical' ? '1945 年 8 月依守住的城數評等' : `${W.axisLimitYear} 年依守住的城數評等`}；佔有 ${W.axisWinCities} 城，正面戰場就會結束。`
@@ -8015,6 +8048,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     busy = true;
     renderCmd(); // 開場對話與事件播放時，指令先鎖住
     const opening = TK.Events ? TK.Events.run(S) : [];
+    autosave();
     banner().then(async () => {
       if (jp) say(null, `這一局從日軍的角度，看這場侵略戰爭如何開始、又如何收場。${S.mode === 'historical' ? '重大決策由你決定：可以照史實走，也可以在還來得及的時候停下來。' : '佔的城越多，補給線越長，游擊隊也越多。'}`, { wait: true });
       else say(ruler, '國難當頭，寸土必爭。諸位，抗戰到底！', { wait: true });
@@ -8804,6 +8838,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
         act: async () => {
           closeAll();
           const picked = TK.Events.choose(S, ev.id, i);
+          autosave();
           if (picked) await playScene({ id: ev.id + '_' + i, title: ev.title, scene: picked.scene || ev.scene, lines: picked.lines });
           render();
           checkOver();
@@ -8921,7 +8956,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     // 演出出錯也不能卡死：月底結算或演出任何一步出錯，都要解除忙碌狀態，不讓「結束本月」從此按不動
     try {
       try { fired = E.endTurn(S) || []; } finally { E.onBattle = null; }
-      store(AUTO_KEY, JSON.stringify(S));
+      autosave(true);
       if (!S.cities[selected] || S.cities[selected].owner !== S.player) {
         const c = E.citiesOf(S, S.player)[0];
         if (c) selected = c.id;
@@ -8935,6 +8970,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     } catch (e) { console.error(e); }
     busy = false;
     render();
+    autosave();
     if (checkOver()) return;
     const adv = advisor();
     for (const t of tips()) say(adv, t);

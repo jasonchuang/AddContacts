@@ -265,7 +265,26 @@ function mapSource(src, game) {
   return src;
 }
 
+// 讀檔續玩（#67）：抉擇做到一半關掉網頁，讀檔後要補問。各款共用三國那一段，可重複執行。
+function resumeSource(src, game) {
+  const begin = '  // ---------- 續玩（#67） ----------', end = '  // ---------- 續玩結束 ----------';
+  const body = section(ui, begin, end);
+  if (src.includes(begin)) return swap(src, begin, end, body);
+  const put = (re, fn) => {
+    if ((src.match(new RegExp(re.source, 'g')) || []).length !== 1) throw Error(game + ' 找不到續玩要改的段落 ' + re);
+    src = src.replace(re, fn);
+  };
+  put(/  function newGame\(fid, mode, difficulty\) \{\n/, m => body + end + '\n\n' + m + '    autoLive = autoFree();\n');
+  put(/    const opening = TK\.Events \? [^\n]*\n/, m => m + '    autosave();\n');
+  put(/      say\(null, `讀取了 [^\n]*\n/, m => m + '      resumeTurn(key === AUTO_KEY);\n');
+  put(/( *)const picked = TK\.Events\.choose\(S, ev\.id, \w+\);\n/, (m, pad) => m + pad + 'autosave();\n');
+  put(/store\(AUTO_KEY, JSON\.stringify\(S\)\);\n(?! *autosave)(?=      if)/, () => 'autosave(true);\n');
+  put(/    render\(\);\n    if \(checkOver\(\)\) return;/, () => '    render();\n    autosave();\n    if (checkOver()) return;');
+  return src;
+}
+
 function uiSource(src, game) {
+  src = resumeSource(src, game);
   // 從預覽版回到同一套大廳，單檔版和正式版則回正式大廳。
   if (!src.includes("label: '更多遊戲'")) {
     const line = "      { label: '讀取存檔', act: () => slotMenu(false) },";
