@@ -215,8 +215,20 @@ async function checkResume(p, game) {
     assert.ok(await stop(), game + ' 讀檔後沒有接上抉擇 ' + ids[0]);
   };
   const choice = p.locator('#layer .choice:visible');
-  await go();
-  await settle(() => choice.count());
+  await p.reload();
+  // #68：抉擇一出現就按下的 Enter 不能算數（玩家連按 Enter 看劇情時的情況）
+  await p.evaluate(() => {
+    window.quickEnter = 0;
+    new MutationObserver((_, o) => {
+      if (!document.querySelector('#layer .choice')) return;
+      o.disconnect(); window.quickEnter = 1;
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  await p.locator('.title-menu li:has-text("繼續遊戲")').click();
+  await settle(() => p.evaluate(() => window.quickEnter));
+  await p.waitForTimeout(700);
+  assert.equal(await choice.count(), 1, game + ' 剛跳出來的抉擇被連按的 Enter 選走了');
   assert.ok((await choice.textContent()).includes(ids[1]), game + ' 補問的抉擇不對');
   await choice.locator('li').first().click();
   await settle(() => p.locator('#status .endturn:enabled').count());

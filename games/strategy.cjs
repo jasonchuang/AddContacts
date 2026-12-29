@@ -283,8 +283,18 @@ function resumeSource(src, game) {
   return src;
 }
 
+// 抉擇視窗剛跳出來時不收 Enter／空白鍵，免得連按看劇情時誤選（#68）；作法與秒數取自三國的 ui.js，可重複執行
+function choiceGuard(src, game) {
+  if (src.includes('CHOICE_WAIT')) return src;
+  const head = ui.match(/  const CHOICE_WAIT = [^\n]+\n/)[0], guard = ui.match(/ +if \(opts\.cls === 'choice' &&[^\n]+CHOICE_WAIT\) return true;\n/)[0];
+  const out = src.replace(/(  function menuWin\(title, items, onCancel, opts\) \{\n[\s\S]*?)    const win = \{ el \};\n([\s\S]*?    win\.onKey = \(e\) => \{\n)/,
+    (_, a, b) => head + a + '    const win = { el }, born = performance.now();\n' + b + guard);
+  if (out === src) throw new Error(game + ' 找不到選單程式，無法加上抉擇防誤按');
+  return out;
+}
+
 function uiSource(src, game) {
-  src = resumeSource(src, game);
+  src = choiceGuard(resumeSource(src, game), game);
   // 從預覽版回到同一套大廳，單檔版和正式版則回正式大廳。
   if (!src.includes("label: '更多遊戲'")) {
     const line = "      { label: '讀取存檔', act: () => slotMenu(false) },";
