@@ -3,6 +3,9 @@
   'use strict';
   const N = '';
   const TANKS = { inf: 0.45, tank: 0.35, art: 0.15, air: 0.05 }, ARMY = { inf: 0.68, art: 0.22, tank: 0.1 };
+  // 1941 年 6 月的三個集團軍群（#70）：電腦的德國把東線的兵與將領分到三個出發地；玩家自己調兵
+  const EAST41 = { do: 'deploy', faction: 'germany', supply: 0.4, to: { 華沙: 45, 克拉科夫: 28, 柯尼斯堡: 22, 柏林: 8, 布雷斯勞: 1, 但澤: 1, 萊比錫: 2 },
+    people: { 柯尼斯堡: '李布 曼斯坦', 華沙: '波克 古德里安 霍特 凱塞林', 克拉科夫: '倫德施泰特 克萊斯特' } };
   const FLEET = { inf: 0.55, tank: 0.12, art: 0.1, air: 0.05, navy: 0.18 };
   // 發電機行動：人員幾乎全數救回，重裝備丟在海灘上
   const DYNAMO = { do: 'evacuate', faction: 'britain', city: '里爾', to: ['倫敦', '普利茅斯', '曼徹斯特'], keep: { inf: 0.9, art: 0.1, tank: 0.05, air: 0.8, navy: 0.8 }, give: 'france', garrison: 9000 };
@@ -158,7 +161,7 @@
     { id: 'barbarossa', title: '巴巴羅薩行動', scene: 'eastfront', chooser: 'germany', aiChoice: 0, cond: { from: [1941, 6], neutral: ['soviet'], fighting: ['germany'], not_flags: ['barbarossa'] }, effects: [{ do: 'flag', name: 'barbarossa' }],
       lines: [['希特勒', '只要把門踢開，整棟腐朽的房子就會垮下來。'], ['哈爾德', '我們估計要對付兩百個師。……萬一不只呢？'], ['倫德施泰特', '同時打兩個方向的戰爭，上一次我們就是這樣輸的。']],
       choices: [
-        { label: '進攻蘇聯', desc: '蘇聯加入同盟國；邊境的蘇軍措手不及，損失三到四成；華沙一線增兵 130000', effects: [{ do: 'join_war', faction: 'soviet', side: 'A' }, { do: 'troops', faction: 'germany', city: '華沙', amount: 60000, mix: { inf: 0.6, tank: 0.16, art: 0.16, air: 0.08 } }, { do: 'troops', faction: 'germany', city: '柯尼斯堡', amount: 35000, mix: ARMY }, { do: 'troops', faction: 'germany', city: '克拉科夫', amount: 35000, mix: ARMY }, { do: 'lose', faction: 'soviet', city: '明斯克', ratio: 0.4 }, { do: 'lose', faction: 'soviet', city: '倫貝格', ratio: 0.35 }, { do: 'lose', faction: 'soviet', city: '維爾紐斯', ratio: 0.4 }, { do: 'morale', faction: 'soviet', mult: 0.85 }, { do: 'flag', name: 'invaded' }], lines: [[N, '1941 年 6 月 22 日凌晨，三百萬大軍越過邊界。許多蘇聯飛機還停在跑道上就被炸毀。'], [N, '跟在前線後面的，還有特別行動隊。他們在佔領區槍殺了上百萬名猶太人與其他平民。'], ['朱可夫', '前線在哪裡？……沒有人知道。']] },
+        { label: '進攻蘇聯', desc: '蘇聯加入同盟國；邊境的蘇軍措手不及，損失三到四成；華沙一線增兵 130000', effects: [{ do: 'join_war', faction: 'soviet', side: 'A' }, { do: 'troops', faction: 'germany', city: '華沙', amount: 60000, mix: { inf: 0.6, tank: 0.16, art: 0.16, air: 0.08 } }, { do: 'troops', faction: 'germany', city: '柯尼斯堡', amount: 35000, mix: ARMY }, { do: 'troops', faction: 'germany', city: '克拉科夫', amount: 35000, mix: ARMY }, EAST41, { do: 'lose', faction: 'soviet', city: '明斯克', ratio: 0.4 }, { do: 'lose', faction: 'soviet', city: '倫貝格', ratio: 0.35 }, { do: 'lose', faction: 'soviet', city: '維爾紐斯', ratio: 0.4 }, { do: 'morale', faction: 'soviet', mult: 0.85 }, { do: 'flag', name: 'invaded' }], lines: [[N, '1941 年 6 月 22 日凌晨，三百萬大軍越過邊界。許多蘇聯飛機還停在跑道上就被炸毀。'], [N, '跟在前線後面的，還有特別行動隊。他們在佔領區槍殺了上百萬名猶太人與其他平民。'], ['朱可夫', '前線在哪裡？……沒有人知道。']] },
         { label: '暫緩，先解決英國', desc: '東線維持和平；漢堡得到海空軍 40000。蘇聯會在 1942 年夏天完成整軍，主動參戰', effects: [{ do: 'troops', faction: 'germany', city: '漢堡', amount: 40000, mix: { inf: 0.4, navy: 0.4, air: 0.2 } }], lines: [['雷德爾', '這才是對的。先把海峽對面的事辦完。'], [N, '在莫斯科，沙波什尼科夫的參謀本部仍在日以繼夜地畫地圖。']] },
       ] },
     { id: 'soviet_first', title: '紅軍越過邊界', scene: 'eastfront', cond: { from: [1942, 6], neutral: ['soviet'], fighting: ['germany'], flags: ['barbarossa'], not_flags: ['invaded'] }, effects: [{ do: 'join_war', faction: 'soviet', side: 'A' }, { do: 'troops', faction: 'soviet', city: '明斯克', amount: 40000, mix: { inf: 0.55, tank: 0.2, art: 0.2, air: 0.05 } }],

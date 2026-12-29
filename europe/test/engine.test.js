@@ -177,6 +177,18 @@ for (const game of games) {
       const b = start('germany', '1940'), f = TK.REVIEWS.moscow.focus; assert.strictEqual(A.forces(b, f).foe.total, 0, '還沒開戰，蘇聯是中立'); assert(A.forces(b, f, TK.REVIEWS.moscow.foes).foe.total > 0);
     });
     const run = (s, y, m, pick) => { TK.Events.run(s); while (!s.over && s.year * 12 + s.month < y * 12 + m) { for (const id of (s.choices || []).slice()) TK.Events.choose(s, id, (pick || {})[id] || 0); if (!s.over) E.endTurn(s); } return s; };
+    test('二戰：攻蘇時電腦的德國把將領與主力分到三個出發地，玩家的德國不動（#70）', () => {
+      const go = (fid) => {
+        const s = start(fid, '1940'); s.year = 1941; s.month = 6; s.choices = [];
+        for (const c of ['柯尼斯堡', '華沙', '克拉科夫']) s.cities[c].owner = 'germany';
+        const where = JSON.stringify(Object.values(s.generals).filter((g) => g.faction === 'germany').map((g) => g.city));
+        TK.Events.run(s); if (s.choices.includes('barbarossa')) TK.Events.choose(s, 'barbarossa', 0); assert(s.flags.invaded, '沒有攻蘇');
+        return [s, where === JSON.stringify(Object.values(s.generals).filter((g) => g.faction === 'germany').map((g) => g.city))];
+      };
+      const [ai, same] = go('soviet'); assert(!same);
+      for (const c of ['柯尼斯堡', '華沙', '克拉科夫']) assert(E.officers(ai, c).length >= 2 && ai.cities[c].troops > 30000, c);
+      assert(go('germany')[1], '玩家的將領被搬走了');
+    });
     test('二戰 1938：參戰前可以發展內政但不能進攻，也不會提早分勝負', () => {
       const s = start('germany', '1938', 'calm'); s.mode = 'historical';
       const c = s.cities['萊比錫'], g = E.officers(s, c.id)[0], gold = c.gold;
