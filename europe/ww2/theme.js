@@ -23,7 +23,7 @@
   const fuel = (s) => (s.flags.usa && E().active(s.factions.britain) ? Math.max(W().fuelMin, 1 - Math.max(0, now(s) - at(W().fuelFrom)) * W().fuelPerMonth) : 1);
   const usArmy = (s) => Math.round(W().usMonthly * (now(s) >= at(W().usSurge) ? W().usSurgeMult : 1));
   // 日本將領沒有專屬圖時，用系列原本的東亞臉通用圖
-  const JAPAN = '南雲忠一 山口多聞 小澤治三郎 井上成美 今村均 栗林忠道 近藤信竹 古賀峯一 栗田健男 小磯國昭 鈴木貫太郎'.split(' ');
+  const JAPAN = '南雲忠一 山口多聞 小澤治三郎 井上成美 今村均 栗林忠道 近藤信竹 古賀峯一 栗田健男 小磯國昭 鈴木貫太郎 豐田副武 八原博通 島田叡'.split(' ');
   TK.THEME = {
     id: 'ww2', name: '二戰 燃燒大陸', brand: '二戰燃燒大陸', seal: ['二', '戰'], sub: '布拉格到柏林・鋼鐵與冰雪的七年', pick: '從 1938 年的秋天到 1945 年的廢墟，選一個時刻登場',
     advisorHello: '閣下，請在地圖上點選城市，再按右下的指令按鈕；將領卡片可以點開看詳細資料。',

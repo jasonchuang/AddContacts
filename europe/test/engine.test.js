@@ -28,7 +28,7 @@ for (const game of games) {
     for (const d of dirs) if (fs.existsSync(d)) for (const f of fs.readdirSync(d)) if (f.endsWith('.jpg')) files[f.slice(0, -4)] = f.slice(0, -4);
     TK.PORTRAIT_FILES = files;
     const p = path.join(__dirname, '../core/js/portraits.js'); delete require.cache[p]; require(p);
-    const japan = new Set(TK.SCENARIOS.flatMap((sc) => sc.generals.filter((g) => g.faction === 'japan').map((g) => g.name)).concat(['小磯國昭', '鈴木貫太郎']));
+    const japan = new Set(TK.SCENARIOS.flatMap((sc) => sc.generals.filter((g) => g.faction === 'japan').map((g) => g.name)).concat(['小磯國昭', '鈴木貫太郎', '豐田副武', '八原博通', '島田叡']));
     for (const sc of TK.SCENARIOS) for (const g of sc.generals) for (const mode of ['full', 'head']) {
       const a = TK.Portrait.art(g, mode); assert(a, `${g.name} 沒有頭像`);
       if (japan.has(g.name)) assert(!a.startsWith('通用_'), `${g.name} 用了西洋臉 ${a}`); else assert(!a.startsWith('_通用'), `${g.name} 還在用東亞臉 ${a}`);
@@ -281,6 +281,22 @@ for (const game of games) {
       const play = (i) => { const j = start('japan', 'midway'); TK.Events.run(j); for (const id of j.choices.slice()) TK.Events.choose(j, id, 0); j.month = 6; TK.Events.run(j); assert(j.choices.includes('pac_nagumo'), '沒有換彈抉擇'); const k = j.cities['吳'].troops; TK.Events.choose(j, 'pac_nagumo', i); return [j, j.cities['吳'].troops / k]; };
       const [a, ra] = play(0), [b, rb] = play(2); assert(ra < 0.7 && rb > 0.85); assert(a.flags.midway_lost && !b.flags.midway_lost);
       a.month = 7; TK.Events.run(a); assert.strictEqual(a.generals['山口多聞'].status, 'dead'); assert.strictEqual(b.generals['山口多聞'].status, 'active');
+    });
+  }
+  if (game === 'ww2') {
+    test('太平洋後期：日美兩方都會遇到三場戰役的抉擇，指揮室成立；澳洲玩家看到史實事件（#72）', () => {
+      const meet = (fid, seen) => { const s = start(fid, 'leyte'); s.mode = 'historical'; s.choices = []; for (let i = 0; i < 9 && !s.over; i++) { TK.Events.run(s); for (const id of s.choices.slice()) { const w = (TK.BRIEFINGS[id] || {}).when; if (!w || TK.Events.holds(s, w)) seen.add(id); TK.Events.choose(s, id, 0); } s.month++; if (s.month > 12) { s.month = 1; s.year++; } } return s; };
+      const u = new Set(), j = new Set(), a = new Set(); meet('usa', u); meet('japan', j); const s = meet('australia', a);
+      for (const id of ['pac_halsey', 'pac_iwo_us', 'pac_shuri']) { assert(u.has(id), id); assert(!j.has(id) && !a.has(id), id); }
+      for (const id of ['pac_kurita', 'pac_iwo_jp', 'pac_shuri_jp']) { assert(j.has(id), id); assert(!u.has(id) && !a.has(id), id); }
+      for (const id of ['pac_leyte', 'pac_iwo', 'pac_okinawa']) assert(s.events_done[id] !== undefined, id);
+    });
+    test('太平洋後期：電腦照跳島計畫打，被繞過的島不打；美國至少要再拿下一座，日本才會投降（#72）', () => {
+      const s = start('japan', 'leyte'), w = E.rulesOf(s).aiWants, c = s.cities; assert(!w(s, 'usa', c['特魯克']) && !w(s, 'usa', c['台灣']) && !w(s, 'usa', c['硫磺島']) && w(s, 'australia', c['馬尼拉']));
+      Object.assign(s, { year: 1945, month: 2 }); assert(w(s, 'usa', c['硫磺島']) && !w(s, 'usa', c['沖繩'])); c['塞班'].owner = 'japan'; assert(w(s, 'usa', c['塞班']), '丟掉的城可以奪回');
+      const mid = start('japan', 'midway'); assert(E.rulesOf(mid).aiWants(mid, 'usa', mid.cities['特魯克']), '中途島劇本不受限');
+      const end = (iwo) => { const t = start('usa', 'leyte'); Object.assign(t, { year: 1945, month: 8, choices: [] }); t.mode = 'historical'; if (iwo) t.cities['硫磺島'].owner = 'usa'; TK.Events.run(t); return t.events_done.pac_end !== undefined; };
+      assert(!end(false)); assert(end(true));
     });
   }
   if (game === 'usa') {

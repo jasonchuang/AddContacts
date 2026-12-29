@@ -29,7 +29,7 @@
     if ((c.after || []).some((id) => done[id] === undefined)) return false;
     if ((c.later || []).some((id) => done[id] === now)) return false; // 這些事件就在這個月發生：等下個月再來（讓玩家先做完決定）
     if (c.player && s.player !== c.player) return false;
-    if (c.not_player && s.player === c.not_player) return false;
+    if (c.not_player && [].concat(c.not_player).includes(s.player)) return false;
     // 這個陣營的城比開戰時少（居於劣勢）
     if (c.losing && E().sideCities(s, c.losing) >= (s.base || s.start)[c.losing]) return false;
     if ((c.flags || []).some((f) => !flags[f])) return false;

@@ -45,6 +45,11 @@
         const to = ['珍珠港', '舊金山'].map((id) => s.cities[id]).find((c) => c.owner === 'usa');
         if (to) E.addUnits(to, E.scaleMix({ inf: 0.4, navy: 0.35, air: 0.25 }, P.usMonthly), 65);
       },
+      // 跳島（劇本 front：{ 勢力: { 城: [年, 月] } }）：電腦只打排定的目標，日期到了才動；自己陣營丟掉的城隨時可以奪回
+      aiWants(s, fid, t) {
+        const E = TK.Engine, f = ((TK.scenarioById(s.scenario) || {}).front || {})[fid];
+        return !f || (t.home && E.allied(s, t.home, fid)) || t.home === fid || !!(f[t.id] && E.ymOf(s) >= E.ym(...f[t.id]));
+      },
       power: (s, fid) => (TH.rules && TH.rules.power ? TH.rules.power(s, fid) : 1), // 制空權：和歐洲同一套規則
       status(s) {
         const E = TK.Engine, P = T.pacific, out = [], side = s.player && E.sideOf(s, s.player), j = E.active(s.factions.japan) ? this.income(s, 'japan') : 1, u = E.active(s.factions.usa) ? this.income(s, 'usa') : 1;
@@ -96,6 +101,11 @@
     今村均: [78, 60, 74, 78, 74, '第八方面軍司令官', '今村均', '1886－1968', '佔領荷屬東印度後駐守拉包爾，率部開墾自給直到終戰。戰後因部下虐待戰俘服刑，主動要求與部下關在一起。'],
     山下奉文: [82, 80, 70, 58, 66, '第十四方面軍司令官', '山下奉文', '1885－1946', '1942 年攻下新加坡，1944 年調往菲律賓。佔領期間部隊殺害平民，戰後在馬尼拉受審處死。'],
     栗林忠道: [86, 68, 84, 60, 72, '小笠原兵團長', '栗林忠道', '1891－1945', '曾駐在美國，深知對手的國力。在硫磺島放棄灘頭決戰，改挖地道長期抵抗，最後戰死。'],
+    豐田副武: [68, 52, 64, 60, 54, '聯合艦隊司令長官', '豐田副武', '1885－1957', '1944 年 5 月接任聯合艦隊司令長官，下令在菲律賓海、雷伊泰灣決戰，又派大和號前往沖繩。戰後受審，獲判無罪。'],
+    八原博通: [66, 46, 86, 62, 48, '第三十二軍高級參謀', '八原博通', '1902－1981', '沖繩守軍的作戰參謀，主張放棄灘頭、長期抵抗，反對正面反攻。戰役後生還，晚年寫下回憶錄。'],
+    島田叡: [40, 20, 66, 82, 78, '沖繩縣知事', '島田叡', '1901－1945', '1945 年 1 月，在別人都不願意去的時候赴任沖繩。設法疏散居民、籌措糧食，也協助軍方動員，今日評價不一。六月在島南失蹤。'],
+    巴克納: [74, 66, 60, 60, 62, '第十軍團司令', 'Simon Bolivar Buckner Jr.', '1886－1945', '沖繩地面部隊的總指揮，選擇從正面攻打首里防線。1945 年 6 月 18 日，戰役結束前幾天，在前線中彈身亡。'],
+    霍蘭德史密斯: [80, 72, 72, 52, 60, '太平洋艦隊陸戰隊司令', 'Holland M. Smith', '1882－1967', '人稱「狂嘯」的陸戰隊將領，美國兩棲作戰的推手。硫磺島登陸前，一再要求海軍把砲擊的天數加長。'],
     牛島滿: [80, 62, 70, 58, 66, '第三十二軍司令官', '牛島滿', '1887－1945', '沖繩守軍司令。戰役歷時近三個月，當地平民約有四分之一喪生，他最後在洞窟中自盡。'],
   };
   const PEOPLE = TK.PEOPLE;
@@ -103,15 +113,15 @@
     if (PEOPLE.STATS[n]) continue; // 歐洲劇本已經有的人（例：羅斯福、杜魯門）沿用
     PEOPLE.STATS[n] = [a, b, c, d, e]; PEOPLE.title[n] = t; TK.BIOS[n] = { zi: en, home: '', life, bio, tale: '' };
   }
-  for (const n of ['羅斯福', '杜魯門', '柯廷', '羅徹福特']) if (!PEOPLE.civil.includes(n)) PEOPLE.civil.push(n);
+  for (const n of ['羅斯福', '杜魯門', '柯廷', '羅徹福特', '島田叡']) if (!PEOPLE.civil.includes(n)) PEOPLE.civil.push(n);
   const A = PEOPLE.aptitude = PEOPLE.aptitude || {}, apt = (list, o) => list.split(' ').forEach((n) => { A[n] = A[n] || Object.assign({}, o); });
   apt('尼米茲 史普魯恩斯 山口多聞 密契爾 小澤治三郎 山本五十六', { navy: 'S', air: 'S', inf: 'C' });
   apt('海爾賽 弗萊徹 金恩 南雲忠一 古賀峯一 井上成美 金凱德', { navy: 'S', air: 'A', inf: 'C' });
-  apt('近藤信竹 栗田健男', { navy: 'S', inf: 'C' });
-  apt('特納 范德格里夫特', { navy: 'A', inf: 'A' });
+  apt('近藤信竹 栗田健男 豐田副武', { navy: 'S', inf: 'C' });
+  apt('特納 范德格里夫特 霍蘭德史密斯', { navy: 'A', inf: 'A' });
   apt('麥克阿瑟 克魯格 布拉梅 莫斯黑德 今村均 山下奉文', { navy: 'B', inf: 'A' });
   apt('杜立德 李梅', { air: 'S', inf: 'C' });
-  apt('栗林忠道 牛島滿', { inf: 'S', art: 'A' });
+  apt('栗林忠道 牛島滿 八原博通 巴克納', { inf: 'S', art: 'A' });
 
   // ---------- 事件 ----------
   const N = '', fleet = { inf: 0.2, navy: 0.45, air: 0.35 }, landing = { inf: 0.6, navy: 0.25, air: 0.15 };
@@ -194,17 +204,56 @@
         { label: '相信大捷，發動決戰', desc: '史實的選擇：全國民心 +3；馬尼拉守軍 −15%', effects: [{ do: 'order', faction: 'japan', amount: 3 }, { do: 'lose', faction: 'japan', city: '馬尼拉', ratio: 0.15 }], lines: [['海爾賽', '第三艦隊「沉沒」的船都已經撈起來了，正高速向敵人撤退。'], [N, '美軍其實一艘船也沒有沉。日軍依據錯誤的戰果，把呂宋的部隊匆匆調往雷伊泰，許多運輸船在途中被炸沉。']] },
         { label: '先查證戰果', desc: '全國民心 −3；馬尼拉兵力不受影響', effects: [{ do: 'order', faction: 'japan', amount: -3 }], lines: [[N, '複查的結果很難看：一艘航艦也沒有擊沉。軍方不得不收回捷報，按兵不動。']] },
       ] },
-    { id: 'pac_leyte', title: '雷伊泰灣', scene: 'pac_burning', cond: { from: [1944, 10], until: [1945, 1], fighting: ['japan', 'usa'], active: ['栗田健男', '小澤治三郎', '海爾賽'] }, effects: [{ do: 'lose', faction: 'japan', city: '吳', ratio: 0.25 }, { do: 'lose', faction: 'japan', city: '馬尼拉', ratio: 0.15 }, { do: 'morale', faction: 'japan', mult: 0.96 }],
+    { id: 'pac_leyte', title: '雷伊泰灣', scene: 'pac_burning', cond: { from: [1944, 10], until: [1945, 1], fighting: ['japan', 'usa'], not_player: ['usa', 'japan'], active: ['栗田健男', '小澤治三郎', '海爾賽'] }, effects: [{ do: 'lose', faction: 'japan', city: '吳', ratio: 0.25 }, { do: 'lose', faction: 'japan', city: '馬尼拉', ratio: 0.15 }, { do: 'morale', faction: 'japan', mult: 0.96 }],
       lines: [['小澤治三郎', '我的航艦上幾乎沒有飛機。它們只有一個用處：把海爾賽引開。'], [N, '史上規模最大的海戰打了四天。栗田艦隊已經逼近登陸灘頭，卻忽然掉頭離去。'], [N, '日軍開始命令飛行員駕機撞擊軍艦，許多人不過二十歲上下。此後，日本再也沒有完整的艦隊。']] },
-    { id: 'pac_iwo', title: '黑色的沙', scene: 'pac_volcano', cond: { from: [1945, 2], until: [1945, 4], fighting: ['japan', 'usa'], owner: { 硫磺島: 'japan' }, active: ['栗林忠道', '特納'] }, effects: [{ do: 'city_add', city: '硫磺島', field: 'defense', amount: 150 }, { do: 'troops', faction: 'usa', city: '塞班', amount: 14000, mix: landing }],
+    { id: 'pac_iwo', title: '黑色的沙', scene: 'pac_volcano', cond: { from: [1945, 2], until: [1945, 4], fighting: ['japan', 'usa'], not_player: 'usa', owner: { 硫磺島: 'japan', 塞班: 'usa' }, active: ['栗林忠道', '特納'] }, effects: [{ do: 'city_add', city: '硫磺島', field: 'defense', amount: 150 }, { do: 'troops', faction: 'usa', city: '塞班', amount: 14000, mix: landing }],
       lines: [['栗林忠道', '不在灘頭決戰，也不許衝鋒。守在地道裡，讓他們為每一寸土地花時間。'], ['特納', '砲擊了三天，島上看起來什麼都沒有。那才讓人擔心。']] },
+    // ---- 太平洋後期的抉擇（#72）：只給玩家；電腦照史實走（pac_leyte、pac_iwo、pac_okinawa）----
+    { id: 'pac_halsey', title: '北方的航艦', scene: 'pac_carrier', chooser: 'usa', aiChoice: 0, cond: { from: [1944, 10], until: [1944, 12], player: 'usa', fighting: ['japan', 'usa'], owner: { 馬尼拉: 'japan' }, active: ['栗田健男', '小澤治三郎', '海爾賽'] }, effects: [],
+      lines: [[N, '麥克阿瑟的部隊登上雷伊泰島。日本艦隊傾巢而出，從三個方向朝灘頭駛來。'], [N, '10 月 24 日，艦載機在錫布延海炸沉了巨艦武藏號，中央的敵艦掉頭向西。傍晚，北方發現了日本航艦。'], ['海爾賽', '他們最後的航艦就在那裡。錯過今晚，這場戰爭又要多打一年。']],
+      choices: [
+        { label: '全軍北上，追擊航艦', desc: '史實的選擇：吳的艦隊 −35%；海峽無人看守，塞班的美軍 −8%', effects: [{ do: 'lose', faction: 'japan', city: '吳', ratio: 0.35 }, { do: 'lose', faction: 'usa', city: '塞班', ratio: 0.08 }, { do: 'morale', faction: 'japan', mult: 0.96 }], lines: [[N, '六十多艘軍艦連夜北上，海峽口一艘船也沒有留下。天亮時，日本的戰艦出現在護航航艦面前。'], ['金凱德', '第三十四特遣艦隊在哪裡？'], [N, '幾艘驅逐艦迎著戰艦衝上去，為登陸船團爭取了時間。北方的四艘日本航艦，也在這一天全部沉沒。']] },
+        { label: '留下戰艦，守住海峽', desc: '馬尼拉守軍 −20%、吳的艦隊 −20%；美軍沒有損失', effects: [{ do: 'lose', faction: 'japan', city: '馬尼拉', ratio: 0.2 }, { do: 'lose', faction: 'japan', city: '吳', ratio: 0.2 }, { do: 'morale', faction: 'japan', mult: 0.96 }], lines: [['海爾賽', '航艦跟我走。戰艦留下來，把門看好。'], [N, '半夜，日本艦隊排成一列駛出海峽，迎面撞上等在外面的戰艦。北方的航艦，有兩艘趁亂脫身。（此為假想情節）']] },
+      ] },
+    { id: 'pac_kurita', title: '灣口', scene: 'pac_burning', chooser: 'japan', aiChoice: 0, cond: { from: [1944, 10], until: [1944, 12], player: 'japan', fighting: ['japan', 'usa'], owner: { 馬尼拉: 'japan' }, active: ['栗田健男', '小澤治三郎', '海爾賽'] }, effects: [{ do: 'arrive', faction: 'japan', general: '豐田副武', city: '東京' }],
+      lines: [[N, '美軍登上雷伊泰島。聯合艦隊把剩下的船分成幾路，要衝進灣裡摧毀登陸船團。'], [N, '前兩天，旗艦愛宕、巨艦武藏先後沉沒。10 月 25 日早晨，栗田艦隊穿過海峽，在薩馬島外撞見一群美國航艦，追了兩個多小時。'], ['栗田健男', '隊形散了，油也不多了。灣口就在前面。']],
+      choices: [
+        { label: '掉頭，去找北方的敵艦', desc: '史實的選擇：吳的艦隊 −25%、馬尼拉守軍 −15%', effects: [{ do: 'lose', faction: 'japan', city: '吳', ratio: 0.25 }, { do: 'lose', faction: 'japan', city: '馬尼拉', ratio: 0.15 }, { do: 'morale', faction: 'japan', mult: 0.96 }], lines: [[N, '艦隊轉向北方，什麼也沒有找到，當天夜裡從原路離開。小澤的航艦當作誘餌，已經全部沉沒。'], [N, '同一天，日軍開始命令飛行員駕機撞擊軍艦，許多人不過二十歲上下。']] },
+        { label: '衝進雷伊泰灣', desc: '荷蘭迪亞的盟軍 −25%；吳的艦隊 −45%、馬尼拉守軍 −5%', effects: [{ do: 'lose', faction: 'australia', city: '荷蘭迪亞', ratio: 0.25 }, { do: 'lose', faction: 'japan', city: '吳', ratio: 0.45 }, { do: 'lose', faction: 'japan', city: '馬尼拉', ratio: 0.05 }, { do: 'morale', faction: 'japan', mult: 0.94 }], lines: [[N, '艦隊衝進灣裡，砲彈落在灘頭和還沒離開的運輸船之間。等在另一側的老戰艦與數百架飛機，隨即圍了上來。'], [N, '沒有幾艘船回得去。（此為假想情節）']] },
+      ] },
+    { id: 'pac_iwo_us', title: '三天，還是十天', scene: 'pac_volcano', chooser: 'usa', aiChoice: 0, cond: { from: [1945, 1], until: [1945, 4], player: 'usa', fighting: ['japan', 'usa'], owner: { 硫磺島: 'japan', 塞班: 'usa' }, active: ['栗林忠道', '特納'] }, effects: [{ do: 'arrive', faction: 'usa', general: '霍蘭德史密斯', city: '塞班' }, { do: 'troops', faction: 'usa', city: '塞班', amount: 14000, mix: landing }],
+      lines: [[N, '下一個目標是硫磺島，一座八公里長、冒著硫磺煙的小島，正好在塞班與東京的半路上。'], ['霍蘭德史密斯', '給我十天的艦砲。少一天，就多一批孩子死在沙灘上。'], ['特納', '沖繩的日期已經排定。彈藥和船，沒辦法在這裡停那麼久。']],
+      choices: [
+        { label: '砲擊三天就登陸', desc: '史實的選擇：硫磺島守軍 −10%、工事 −120；沖繩的作戰照原定日期', effects: [{ do: 'lose', faction: 'japan', city: '硫磺島', ratio: 0.1 }, { do: 'city_add', city: '硫磺島', field: 'defense', amount: -120 }], lines: [[N, '頭幾批人上岸時，島上幾乎沒有還擊。等海灘擠滿了人，砲火才從山上和地底同時落下。'], ['霍蘭德史密斯', '守在這裡的這位將軍，是個聰明的傢伙。']] },
+        { label: '堅持砲擊十天', desc: '硫磺島守軍 −18%、工事 −260；沖繩守軍多了時間，兵力 +6000、工事 +80', effects: [{ do: 'lose', faction: 'japan', city: '硫磺島', ratio: 0.18 }, { do: 'city_add', city: '硫磺島', field: 'defense', amount: -260 }, { do: 'troops', faction: 'japan', city: '沖繩', amount: 6000 }, { do: 'city_add', city: '沖繩', field: 'defense', amount: 80 }], lines: [['特納', '十天。之後的每一個日期，都得往後挪。'], [N, '戰艦輪流靠近，一個一個敲掉露出來的砲位。更深的地道裡，人還活著。（此為假想情節）']] },
+      ] },
+    { id: 'pac_iwo_jp', title: '沙灘與地道', scene: 'pac_volcano', chooser: 'japan', aiChoice: 0, cond: { from: [1944, 11], until: [1945, 1], player: 'japan', fighting: ['japan', 'usa'], owner: { 硫磺島: 'japan', 塞班: 'usa' }, active: ['栗林忠道'] }, effects: [],
+      lines: [[N, '塞班失守後，下一個輪到誰，地圖上看得很清楚。硫磺島沒有河，守軍喝的是接來的雨水。'], ['栗林忠道', '我在美國住過。他們的工廠，我親眼看過。這座島守不住，只能讓他們晚一點拿到。']],
+      choices: [
+        { label: '放棄灘頭，挖地道', desc: '史實的選擇：硫磺島工事 +200、兵力 +3000', effects: [{ do: 'city_add', city: '硫磺島', field: 'defense', amount: 200 }, { do: 'troops', faction: 'japan', city: '硫磺島', amount: 3000, mix: { inf: 0.7, art: 0.3 } }], lines: [[N, '地底溫度超過攝氏四十度，每個人只能挖幾分鐘就得換班。幾個月後，地道連成十幾公里。'], ['栗林忠道', '不許衝鋒，不許輕易去死。活著，才拖得住時間。']] },
+        { label: '在沙灘上決戰', desc: '硫磺島兵力 +7000、工事 −60；塞班的美軍 −6%', effects: [{ do: 'troops', faction: 'japan', city: '硫磺島', amount: 7000, mix: { inf: 0.7, art: 0.3 } }, { do: 'city_add', city: '硫磺島', field: 'defense', amount: -60 }, { do: 'lose', faction: 'usa', city: '塞班', ratio: 0.06 }], lines: [[N, '水泥和火砲都送到了灘頭，一排碉堡對著大海。'], ['栗林忠道', '在塞班，這樣的碉堡撐了幾天？（此為假想情節）']] },
+      ] },
+    { id: 'pac_okinawa', title: '鐵的暴風', scene: 'pac_beach', cond: { from: [1945, 4], until: [1945, 6], fighting: ['japan', 'usa'], not_player: ['usa', 'japan'], owner: { 沖繩: 'japan', 塞班: 'usa' } }, effects: [{ do: 'troops', faction: 'usa', city: '塞班', amount: 16000, mix: landing }, { do: 'lose', faction: 'japan', city: '沖繩', ratio: 0.18 }, { do: 'lose', faction: 'japan', city: '吳', ratio: 0.1 }],
+      lines: [[N, '4 月 1 日，美軍登上沖繩。巨艦大和號只帶著單程的指望出港，還沒看見島就沉了。'], [N, '島上的人把那三個月叫作「鐵的暴風」。每四個居民，大約有一個沒有活下來。']] },
+    { id: 'pac_shuri', title: '首里的山', scene: 'pac_jungle', chooser: 'usa', aiChoice: 0, cond: { from: [1945, 4], until: [1945, 7], player: 'usa', fighting: ['japan', 'usa'], owner: { 沖繩: 'japan', 塞班: 'usa' } }, effects: [{ do: 'arrive', faction: 'usa', general: '巴克納', city: '塞班' }, { do: 'troops', faction: 'usa', city: '塞班', amount: 16000, mix: landing }, { do: 'lose', faction: 'japan', city: '吳', ratio: 0.1 }],
+      lines: [[N, '4 月 1 日，登陸沖繩幾乎沒有遇到抵抗，兩座機場當天到手。往南走了一個星期，才撞上真正的防線。'], [N, '海上，自殺飛機一波接一波。巨艦大和號出港的第二天，就沉在九州外海。'], ['巴克納', '他們躲在山的背面。只能一座一座，用火和炸藥清過去。']],
+      choices: [
+        { label: '從正面突破', desc: '史實的選擇：沖繩守軍 −20%、工事 −150；塞班待命的部隊 −4%', effects: [{ do: 'lose', faction: 'japan', city: '沖繩', ratio: 0.2 }, { do: 'city_add', city: '沖繩', field: 'defense', amount: -150 }, { do: 'lose', faction: 'usa', city: '塞班', ratio: 0.04 }], lines: [[N, '五月的大雨把山谷變成泥沼。同一座小山，有人爬上去過十幾次。'], ['巴克納', '這是一場礦工打的仗。']] },
+        { label: '在南岸再登陸一次', desc: '沖繩守軍 −32%、工事 −60；塞班待命的部隊 −10%', effects: [{ do: 'lose', faction: 'japan', city: '沖繩', ratio: 0.32 }, { do: 'city_add', city: '沖繩', field: 'defense', amount: -60 }, { do: 'lose', faction: 'usa', city: '塞班', ratio: 0.1 }], lines: [['巴克納', '灘頭很窄，後面全是山崖。……好，去試。'], [N, '陸戰隊在首里背後上了岸，補給跟得很吃力，但守軍也得回過頭來。（此為假想情節）']] },
+      ] },
+    { id: 'pac_shuri_jp', title: '首里之後', scene: 'pac_ruin', chooser: 'japan', aiChoice: 0, cond: { from: [1945, 5], until: [1945, 7], player: 'japan', fighting: ['japan', 'usa'], owner: { 沖繩: 'japan', 塞班: 'usa' }, active: ['牛島滿'] }, effects: [{ do: 'arrive', faction: 'japan', general: '八原博通', city: '沖繩' }, { do: 'arrive', faction: 'japan', general: '島田叡', city: '沖繩' }, { do: 'troops', faction: 'usa', city: '塞班', amount: 24000, mix: landing }],
+      lines: [[N, '美軍登陸沖繩兩個月了。大和號沒有抵達就沉了，五月初的反攻也失敗了，又少了幾千人。'], [N, '首里城下的防線快要守不住。島的南端是最後的退路，那裡的洞窟裡，擠滿了逃難的居民。'], ['島田叡', '司令官，請不要把戰場帶到他們那裡去。']],
+      choices: [
+        { label: '退到南端，繼續拖延', desc: '史實的選擇：沖繩守軍 −15%、工事 +60；沖繩民心 −25', effects: [{ do: 'lose', faction: 'japan', city: '沖繩', ratio: 0.15 }, { do: 'city_add', city: '沖繩', field: 'defense', amount: 60 }, { do: 'city_add', city: '沖繩', field: 'order', amount: -25 }], lines: [[N, '部隊冒著大雨南下，路上全是士兵、傷患和居民。要居民避往東邊半島的通知，多半沒有送到。'], [N, '到了南端，有人被趕出洞窟，有人夾在兩軍的砲火之間。從六月起，死去的居民急遽增加。']] },
+        { label: '在首里打完最後一仗', desc: '沖繩守軍 −35%；沖繩民心 +5，南部的居民避開了戰火', effects: [{ do: 'lose', faction: 'japan', city: '沖繩', ratio: 0.35 }, { do: 'city_add', city: '沖繩', field: 'order', amount: 5 }], lines: [['牛島滿', '就到這裡為止。'], [N, '司令部留在城下的地道裡。往南的路上，走的只有居民。（此為假想情節）']] },
+      ] },
     { id: 'pac_fires', title: '燃燒的夜', scene: 'pac_ruin', cond: { from: [1945, 3], owner: { 塞班: 'usa', 東京: 'japan' }, fighting: ['japan', 'usa'] }, effects: [{ do: 'arrive', faction: 'usa', general: '李梅', city: '塞班' }, { do: 'city_add', city: '東京', field: 'commerce', amount: -200 }, { do: 'order', faction: 'japan', amount: -8 }],
       lines: [[N, '3 月 10 日凌晨，三百架轟炸機低空飛入東京，投下燃燒彈。一夜之間約有十萬人喪生，一百萬人無家可歸，大多數是平民。'], ['李梅', '如果我們輸了這場戰爭，我大概會被當成戰犯受審。']] },
     { id: 'pac_truman', title: '總統病逝', scene: 'pac_cabinet', cond: { from: [1945, 4], fighting: ['usa'], active: ['羅斯福'] }, effects: [{ do: 'ruler', faction: 'usa', heir: '杜魯門', why: '羅斯福總統病逝，副總統杜魯門繼任。' }],
       lines: [[N, '4 月 12 日，羅斯福在喬治亞州病逝。'], ['杜魯門', '我覺得月亮、星星和所有的行星，都掉到了我身上。']] },
     { id: 'pac_taihoku', title: '島上的五月', scene: 'pac_ruin', cond: { from: [1945, 5], until: [1945, 8], owner: { 台灣: 'japan' }, fighting: ['japan', 'usa'] }, effects: [{ do: 'city_add', city: '台灣', field: 'commerce', amount: -120 }, { do: 'city_add', city: '台灣', field: 'order', amount: -10 }],
       lines: [[N, '5 月 31 日，一百多架美軍轟炸機空襲台北，約三千人喪生，總督府也中彈起火。'], [N, '戰爭期間，約二十萬名台灣青年被動員為軍人與軍屬，其中三萬多人沒有回來。']] },
-    { id: 'pac_suzuki', title: '老提督', scene: 'pac_cabinet', cond: { from: [1945, 4], after: ['pac_tojo'], fighting: ['japan'], active: ['小磯國昭'] }, effects: [{ do: 'ruler', faction: 'japan', heir: '鈴木貫太郎', why: '小磯內閣總辭，由退役海軍大將鈴木貫太郎組閣。' }],
+    { id: 'pac_suzuki', title: '老提督', scene: 'pac_cabinet', cond: { from: [1945, 4], fighting: ['japan'], active: ['小磯國昭'] }, effects: [{ do: 'ruler', faction: 'japan', heir: '鈴木貫太郎', why: '小磯內閣總辭，由退役海軍大將鈴木貫太郎組閣。' }],
       lines: [['鈴木貫太郎', '我已經七十七歲，耳朵也不好了。既然推辭不掉，就讓這件事在我手上結束吧。'], [N, '聽到羅斯福的死訊，這位敵國首相向美國人民表達了哀悼。']] },
     { id: 'pac_end', title: '終戰', scene: 'pac_surrender', cond: { from: [1945, 8], not_player: 'japan', owner: { 塞班: 'usa' }, fighting: ['japan', 'usa'] }, effects: [{ do: 'leave_war', faction: 'japan', why: '日本接受波茨坦公告，宣布投降。' }],
       lines: [[N, '8 月 6 日與 9 日，廣島與長崎各遭一枚原子彈轟炸，兩座城市頃刻化為焦土，到年底約有二十萬人死去。其間，蘇聯對日宣戰。'], [N, '東京的會議徹夜不休。主戰的人想在本土再打一場，更多的人知道，拖下去只會死更多的人。'], [N, '8 月 15 日，日本宣布投降。9 月 2 日，降書在東京灣的密蘇里號上簽署。'], ['麥克阿瑟', '願世界從此恢復和平。儀式到此結束。']] },
@@ -234,9 +283,37 @@
       usa: { 舊金山: '羅斯福 金恩 杜立德 特納', 珍珠港: '尼米茲 史普魯恩斯 羅徹福特 海爾賽', 中途島: '密契爾', 荷蘭港: '金凱德', 努美亞: '弗萊徹 范德格里夫特' },
       australia: { 雪梨: '柯廷', 布里斯本: '麥克阿瑟 克魯格', 莫士比港: '莫斯黑德', 達爾文: '布拉梅' },
     },
-    waiting: '杜魯門 李梅 小磯國昭 鈴木貫太郎',
+    waiting: '杜魯門 李梅 小磯國昭 鈴木貫太郎 豐田副武 八原博通 島田叡 巴克納 霍蘭德史密斯',
     strategists: { japan: '山本五十六', usa: '尼米茲', australia: '麥克阿瑟' },
     guard: { 珍珠港: 42000, 中途島: 18000, 舊金山: 20000, 東京: 24000, 塞班: 16000, 硫磺島: 12000, 沖繩: 12000, 台灣: 12000, 布里斯本: 14000 }, // 電腦在要地至少留下的守軍
     plan: [[1942, 5, 'japan', '中途島 莫士比港'], [1942, 7, 'japan', '努美亞'], [1942, 8, 'usa', '瓜達康納爾 威克島'], [1943, 6, 'australia', '荷蘭迪亞 拉包爾'], [1943, 11, 'usa', '瓜加林 威克島 特魯克'], [1944, 6, 'usa', '塞班 硫磺島 馬尼拉'], [1945, 1, 'usa', '沖繩 硫磺島']],
+  }, {
+    // 太平洋後期（#72）：1944 年 10 月，美軍重返菲律賓。拉包爾、特魯克、威克島已被繞過，仍由日軍駐守
+    id: 'leyte', map: 'pacific', title: '雷伊泰灣', year: 1944, month: 10, limit: [1945, 9], tag: '太平洋・最後一年', sides: { A: '同盟國', B: '軸心國' }, 
+    // 終戰的門檻比「中途島」高：至少要再拿下一座（否則美國什麼都不做也算贏）；「往哪裡去」在開局前就決定了
+    events: EVENTS.filter((e) => e.id !== 'pac_return').map((e) => (e.id === 'pac_end' ? Object.assign({}, e, { cond: Object.assign({}, e.cond, { hold: ['A', ['硫磺島', '沖繩']] }) }) : e)),
+    desc: '塞班失守，日本本土進入轟炸機的航程。1944 年 10 月，麥克阿瑟的部隊正要登上菲律賓，日本海軍把剩下的軍艦全部派了出去。再來是硫磺島，然後是沖繩。',
+    epilogue: '太平洋上的戰爭，奪走了數百萬軍人與更多平民的性命。馬尼拉、沖繩與日本的許多城市，在最後一年化為廢墟。',
+    factions: {
+      japan: ['日本', 'B', '小磯國昭', { core: ['東京', '吳'], lifeline: [['硫磺島', '沖繩']], major: true }],
+      usa: ['美國', 'A', '羅斯福', { core: ['舊金山'], lifeline: [['珍珠港', '中途島', '荷蘭港', '努美亞']], major: true, quitTo: '同意停戰', quit: '太平洋上的據點全部失守，西岸人心惶惶，美國同意停戰談判，退出了太平洋的戰爭。' }],
+      australia: ['澳洲', 'A', '柯廷', { core: ['布里斯本', '雪梨'] }],
+    },
+    cities: {
+      japan: '東京:56000 吳:48000 沖繩:26000 台灣:28000 硫磺島:14000 馬尼拉:40000 新加坡:26000 峇里巴板:16000 特魯克:28000 拉包爾:36000 威克島:9000 幌筵:18000',
+      usa: '塞班:96000 瓜加林:14000 瓜達康納爾:9000 中途島:14000 珍珠港:46000 舊金山:36000 荷蘭港:14000 努美亞:9000',
+      australia: '荷蘭迪亞:98000 莫士比港:14000 達爾文:14000 布里斯本:22000 雪梨:20000',
+    },
+    mix: { japan: { inf: 0.52, art: 0.14, air: 0.16, navy: 0.18 }, usa: sea, australia: { inf: 0.5, art: 0.12, air: 0.16, navy: 0.22 } },
+    people: {
+      japan: { 東京: '小磯國昭 豐田副武 井上成美', 吳: '小澤治三郎', 新加坡: '栗田健男', 馬尼拉: '山下奉文', 硫磺島: '栗林忠道', 沖繩: '牛島滿 八原博通', 拉包爾: '今村均' },
+      usa: { 舊金山: '羅斯福 金恩 范德格里夫特', 珍珠港: '尼米茲 霍蘭德史密斯', 塞班: '海爾賽 密契爾 史普魯恩斯 特納' },
+      australia: { 雪梨: '柯廷', 荷蘭迪亞: '麥克阿瑟 克魯格 金凱德', 布里斯本: '布拉梅', 達爾文: '莫斯黑德' },
+    },
+    waiting: '杜魯門 李梅 鈴木貫太郎 島田叡 巴克納',
+    strategists: { japan: '小澤治三郎', usa: '尼米茲', australia: '麥克阿瑟' },
+    guard: { 塞班: 16000, 珍珠港: 16000, 中途島: 10000, 舊金山: 16000, 荷蘭迪亞: 14000, 布里斯本: 12000, 東京: 28000, 吳: 16000, 沖繩: 24000, 台灣: 20000, 硫磺島: 12000, 馬尼拉: 26000 },
+    front: { usa: { 硫磺島: [1945, 2], 沖繩: [1945, 5] }, australia: { 馬尼拉: [1944, 10], 峇里巴板: [1945, 5] } }, // 拉包爾、特魯克、威克島、台灣照史實繞過去
+    plan: [[1944, 10, 'australia', '馬尼拉'], [1945, 5, 'australia', '峇里巴板'], [1945, 2, 'usa', '硫磺島'], [1945, 5, 'usa', '沖繩']],
   });
 })(globalThis.TK = globalThis.TK || {});

@@ -98,8 +98,8 @@
       desc: '塞拉耶佛的槍聲把整個歐洲拖進壕溝。德、法、英、俄、奧匈都能選，毒氣、坦克與飛機陸續登場。',
       scen: ['塞拉耶佛的槍聲', '凡爾登與索姆河', '皇帝會戰'] },
     { id: 'ww2', early: true, name: '二戰 燃燒大陸', path: '../../ww2/preview/', key: 'ww2.auto.v1', cover: '../covers/ww2.jpg?v=7e6299c3', era: '1938–1945',
-      desc: '從併吞捷克、閃電戰、敦克爾克，到史達林格勒與諾曼第；另有太平洋的中途島海戰。',
-      scen: ['從布拉格到巴黎', '敦克爾克大撤退', '史達林格勒', '諾曼第到柏林', '中途島'] },
+      desc: '從併吞捷克、閃電戰、敦克爾克，到史達林格勒與諾曼第；太平洋戰場有中途島與雷伊泰灣。',
+      scen: ['從布拉格到巴黎', '敦克爾克大撤退', '史達林格勒', '諾曼第到柏林', '中途島', '雷伊泰灣'] },
     { id: 'napoleon', early: true, name: '拿破崙 鷹旗歲月', path: '../../napoleon/preview/', key: 'napoleon.auto.v1', cover: '../covers/napoleon.jpg?v=08990eed', era: '1805–1815',
       desc: '大軍團東進奧斯特里茨，在俄國的嚴冬裡潰退，最後從厄爾巴島歸來，走向滑鐵盧。',
       scen: ['奧斯特里茨的太陽', '遠征俄國', '百日與滑鐵盧'] },
@@ -117,7 +117,7 @@
     } catch (e) { return ''; }
   }
   // 版本號：每次發布改一下，網址不同就不會讀到瀏覽器裡的舊版快取
-  const VER = 'e1d921c9';
+  const VER = '88d8a4bd';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   document.getElementById('list').innerHTML = GAMES.map((g) => {
     const sv = saveInfo(g.key);
