@@ -71,3 +71,79 @@
 | 戈特 | [File:John Gort at Arras WWII IWM O 177.jpg](https://commons.wikimedia.org/wiki/File:John_Gort_at_Arras_WWII_IWM_O_177.jpg) | War Office official photographer，1939 | Public domain |
 | 曼納海姆 | [File:Carl Gustaf Mannerheim 3.jpg](https://commons.wikimedia.org/wiki/File:Carl_Gustaf_Mannerheim_3.jpg) | Ulrich Romberg ("Rembrandt"), Schaffhausen (CH)，1919 | Public domain |
 | 甘末林 | [File:Maurice Gamelin.jpg](https://commons.wikimedia.org/wiki/File:Maurice_Gamelin.jpg) | 作者不詳，約 1939–1940 | Public domain |
+
+## 2026-12-30 新增（使用者看過對照圖同意，#65）
+
+標示 CC BY-SA 的照片，裁切後的版本同樣以表中所列的授權條款授權；標示 CC BY 的照片已裁切並調整色調。
+
+| 人物 | 來源 | 作者／年代 | 授權 |
+|---|---|---|---|
+| 井上成美 | [File:Shigeyoshi Inoue (cropped).jpg](https://commons.wikimedia.org/wiki/File:Shigeyoshi_Inoue_%28cropped%29.jpg) | 作者不詳，二十世紀前半 | Public domain |
+| 亞歷山大 | [File:Harold Alexander E010750678-v8.jpg](https://commons.wikimedia.org/wiki/File:Harold_Alexander_E010750678-v8.jpg) | 加拿大國防部，1944–1946 | Public domain |
+| 今村均 | [File:Hitoshi Imamura.jpg](https://commons.wikimedia.org/wiki/File:Hitoshi_Imamura.jpg) | 作者不詳；後製 W.Wolny，年代未註明 | Public domain |
+| 克拉克 | [File:General Mark Wayne Clark, Comandante do 5º Exército Norte Americano.tif](https://commons.wikimedia.org/wiki/File:General_Mark_Wayne_Clark,_Comandante_do_5%C2%BA_Ex%C3%A9rcito_Norte_Americano.tif) | 作者不詳，1945 | Public domain |
+| 克萊斯特 | [File:Bundesarchiv Bild 183-1986-0210-503, General Ewald von Kleist.jpg](https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-1986-0210-503,_General_Ewald_von_Kleist.jpg) | Hartmann, Fritz，1940；Bundesarchiv, Bild 183-1986-0210-503 | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.zh-hant) |
+| 克魯格 | [File:General Walter Krueger.jpg](https://commons.wikimedia.org/wiki/File:General_Walter_Krueger.jpg) | U.S. Army，年代未註明 | Public domain |
+| 八原博通 | [File:Yahara Hiromichi.jpg](https://commons.wikimedia.org/wiki/File:Yahara_Hiromichi.jpg) | 作者不詳，1939 | Public domain |
+| 切爾尼亞霍夫斯基 | [File:Иван Черняховский 1943-01.jpg](https://commons.wikimedia.org/wiki/File:%D0%98%D0%B2%D0%B0%D0%BD_%D0%A7%D0%B5%D1%80%D0%BD%D1%8F%D1%85%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_1943-01.jpg) | 作者不詳，1943 | Public domain |
+| 利奧波德三世 | [File:Leopold III (1934).jpg](https://commons.wikimedia.org/wiki/File:Leopold_III_%281934%29.jpg) | Willem van de Poll，1934 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.zh-hant) |
+| 加里博爾迪 | [File:ItaloGariboldi.jpg](https://commons.wikimedia.org/wiki/File:ItaloGariboldi.jpg) | 作者不詳，年代未註明 | Public domain |
+| 古賀峯一 | [File:Koga Mineichi 3.jpg](https://commons.wikimedia.org/wiki/File:Koga_Mineichi_3.jpg) | 作者不詳，1944 年以前 | Public domain |
+| 吉羅 | [File:Henri Giraud 1943Jan19.gif](https://commons.wikimedia.org/wiki/File:Henri_Giraud_1943Jan19.gif) | 作者不詳，1943 | Public domain |
+| 哈赫 | [File:Emil Hácha 5.jpg](https://commons.wikimedia.org/wiki/File:Emil_H%C3%A1cha_5.jpg) | 作者不詳，1940 年代 | Public domain |
+| 哈里斯 | [File:Air Chief Marshal Sir Arthur Harris.jpg](https://commons.wikimedia.org/wiki/File:Air_Chief_Marshal_Sir_Arthur_Harris.jpg) | Fg Off Stannus, Royal Air Force official photographer，1944 | Public domain |
+| 喬治 | [File:Général Alphonse Georges (cropped).jpg](https://commons.wikimedia.org/wiki/File:G%C3%A9n%C3%A9ral_Alphonse_Georges_%28cropped%29.jpg) | 作者不詳，約 1939 | Public domain |
+| 坎寧安 | [File:Admiral of the Fleet Sir Andrew Cunningham, the First Sea Lord and Chief of the Naval Staff, at his desk at the Admiralty in London, October 1944. TR2519.jpg](https://commons.wikimedia.org/wiki/File:Admiral_of_the_Fleet_Sir_Andrew_Cunningham,_the_First_Sea_Lord_and_Chief_of_the_Naval_Staff,_at_his_desk_at_the_Admiralty_in_London,_October_1944._TR2519.jpg) | Royal Navy official photographer，1944 | Public domain |
+| 塔西尼 | [File:Jean de Lattre de Tassigny (1946).jpg](https://commons.wikimedia.org/wiki/File:Jean_de_Lattre_de_Tassigny_%281946%29.jpg) | Willem van de Poll，1946 | [CC BY-SA 3.0 NL](https://creativecommons.org/licenses/by-sa/3.0/nl/deed.zh-hant) |
+| 奧克佳布里斯基 | [File:Филипп Сергеевич Октябрьский.jpg](https://commons.wikimedia.org/wiki/File:%D0%A4%D0%B8%D0%BB%D0%B8%D0%BF%D0%BF_%D0%A1%D0%B5%D1%80%D0%B3%D0%B5%D0%B5%D0%B2%D0%B8%D1%87_%D0%9E%D0%BA%D1%82%D1%8F%D0%B1%D1%80%D1%8C%D1%81%D0%BA%D0%B8%D0%B9.jpg) | 作者不詳，1941 年以前 | Public domain |
+| 奧金萊克 | [File:Auchinleck.jpg](https://commons.wikimedia.org/wiki/File:Auchinleck.jpg) | Palmer (Lt), No 1 Army Film & Photographic Unit，1941 | Public domain |
+| 安德斯 | [File:Wladyslaw Anders.jpg](https://commons.wikimedia.org/wiki/File:Wladyslaw_Anders.jpg) | 作者不詳，1939 年以前 | Public domain |
+| 安東內斯庫 | [File:Ion Antonescu 1941.jpg](https://commons.wikimedia.org/wiki/File:Ion_Antonescu_1941.jpg) | 作者不詳，1941 | Public domain |
+| 密契爾 | [File:Vice Admiral Marc A. Mitscher during World War II (80-G-424169).jpg](https://commons.wikimedia.org/wiki/File:Vice_Admiral_Marc_A._Mitscher_during_World_War_II_%2880-G-424169%29.jpg) | 作者不詳，1944–1945 | Public domain |
+| 小磯國昭 | [File:Kuniaki Koiso.jpg](https://commons.wikimedia.org/wiki/File:Kuniaki_Koiso.jpg) | 作者不詳，1946 年以前 | Public domain |
+| 島田叡 | [File:Akira Shimada.jpg](https://commons.wikimedia.org/wiki/File:Akira_Shimada.jpg) | 作者不詳，1945 年以前 | Public domain |
+| 巴克納 | [File:General Simon B. Buckner, Jr.jpg](https://commons.wikimedia.org/wiki/File:General_Simon_B._Buckner,_Jr.jpg) | 美國政府，1940–1941 | Public domain |
+| 巴多格里奧 | [File:Pietro Badoglio 3.jpg](https://commons.wikimedia.org/wiki/File:Pietro_Badoglio_3.jpg) | 作者不詳，1956 年以前 | Public domain |
+| 布拉梅 | [File:Blamey.jpg](https://commons.wikimedia.org/wiki/File:Blamey.jpg) | 作者不詳，1939 | Public domain |
+| 帕帕戈斯 | [File:Alexandros Papagos, 1954.jpg](https://commons.wikimedia.org/wiki/File:Alexandros_Papagos,_1954.jpg) | 原攝影者不詳；裁切 Constantine，1954 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hant) |
+| 庫切巴 | [File:Tadeusz Kutrzeba.jpg](https://commons.wikimedia.org/wiki/File:Tadeusz_Kutrzeba.jpg) | 作者不詳，1920–1939 | Public domain |
+| 弗萊徹 | [File:Frank Jack Fletcher-g14193.jpg](https://commons.wikimedia.org/wiki/File:Frank_Jack_Fletcher-g14193.jpg) | U.S. Naval Historical Center Photograph，1942 | Public domain |
+| 張伯倫 | [File:Right Honourable Neville Chamberlain. Wellcome M0003096.jpg](https://commons.wikimedia.org/wiki/File:Right_Honourable_Neville_Chamberlain._Wellcome_M0003096.jpg) | Lafayette Ltd，1923 | Public domain |
+| 戈沃羅夫 | [File:Leonid Govorov 1.jpg](https://commons.wikimedia.org/wiki/File:Leonid_Govorov_1.jpg) | 俄羅斯聯邦國防部，1950 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hant) |
+| 托爾布欣 | [File:Fyodor Tolbukhin.jpg](https://commons.wikimedia.org/wiki/File:Fyodor_Tolbukhin.jpg) | 作者不詳，年代未註明 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hant) |
+| 斯帕茨 | [File:Carl Spaatz, Air Force photo portrait, color.jpg](https://commons.wikimedia.org/wiki/File:Carl_Spaatz,_Air_Force_photo_portrait,_color.jpg) | Air Force，年代未註明 | Public domain |
+| 李布 | [File:Bundesarchiv Bild 146-1969-048B-01A, Wilhelm Ritter von Leeb.jpg](https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_146-1969-048B-01A,_Wilhelm_Ritter_von_Leeb.jpg) | 作者不詳，1940；Bundesarchiv, Bild 146-1969-048B-01A | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.zh-hant) |
+| 柯廷 | [File:JohnCurtin.jpg](https://commons.wikimedia.org/wiki/File:JohnCurtin.jpg) | National Library of Australia，1941–1945 | Public domain |
+| 栗田健男 | [File:Takeo Kurita.jpg](https://commons.wikimedia.org/wiki/File:Takeo_Kurita.jpg) | 作者不詳，年代未註明 | Public domain |
+| 格拉齊亞尼 | [File:Rodolfo Graziani 1940 (Retouched).jpg](https://commons.wikimedia.org/wiki/File:Rodolfo_Graziani_1940_%28Retouched%29.jpg) | 作者不詳，1940 | Public domain |
+| 梅塞 | [File:Giovanni Messe.jpg](https://commons.wikimedia.org/wiki/File:Giovanni_Messe.jpg) | 義大利王國官方照片，1941 | Public domain |
+| 沙波什尼科夫 | [File:Boris Shaposhnikov 02.jpg](https://commons.wikimedia.org/wiki/File:Boris_Shaposhnikov_02.jpg) | 作者不詳，1940 年代 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hant) |
+| 波克 | [File:Bundesarchiv Bild 146-1977-120-11, Fedor von Bock.jpg](https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_146-1977-120-11,_Fedor_von_Bock.jpg) | 作者不詳，1939；Bundesarchiv, Bild 146-1977-120-11 | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.zh-hant) |
+| 溫克爾曼 | [File:Henri Winkelman.jpg](https://commons.wikimedia.org/wiki/File:Henri_Winkelman.jpg) | 作者不詳，約 1934 | Public domain |
+| 特納 | [File:Richmond K. Turner.jpg](https://commons.wikimedia.org/wiki/File:Richmond_K._Turner.jpg) | 作者不詳，1945 | Public domain |
+| 瓦圖京 | [File:Командующий Воронежским фронтом генерал армии Н.Ф. Ватутин.jpg](https://commons.wikimedia.org/wiki/File:%D0%9A%D0%BE%D0%BC%D0%B0%D0%BD%D0%B4%D1%83%D1%8E%D1%89%D0%B8%D0%B9_%D0%92%D0%BE%D1%80%D0%BE%D0%BD%D0%B5%D0%B6%D1%81%D0%BA%D0%B8%D0%BC_%D1%84%D1%80%D0%BE%D0%BD%D1%82%D0%BE%D0%BC_%D0%B3%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D0%BB_%D0%B0%D1%80%D0%BC%D0%B8%D0%B8_%D0%9D.%D0%A4._%D0%92%D0%B0%D1%82%D1%83%D1%82%D0%B8%D0%BD.jpg) | 作者不詳，1943 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hant) |
+| 科涅夫 | [File:Ivan Stepanovich Konev.jpg](https://commons.wikimedia.org/wiki/File:Ivan_Stepanovich_Konev.jpg) | 作者不詳，1945 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hant) |
+| 米霍夫 | [File:BASA-3K-15-250-9-Nikola Mihov (cropped).jpg](https://commons.wikimedia.org/wiki/File:BASA-3K-15-250-9-Nikola_Mihov_%28cropped%29.jpg) | 作者不詳，1939 | Public domain |
+| 羅徹福特 | [File:Joseph rochefort.jpg](https://commons.wikimedia.org/wiki/File:Joseph_rochefort.jpg) | 作者不詳，年代未註明 | Public domain |
+| 范德格里夫特 | [File:AAVandegrift.jpg](https://commons.wikimedia.org/wiki/File:AAVandegrift.jpg) | 美國政府，年代未註明 | Public domain |
+| 莫德爾 | [File:Walther Model on the front (2) (cropped).jpg](https://commons.wikimedia.org/wiki/File:Walther_Model_on_the_front_%282%29_%28cropped%29.jpg) | 作者不詳，1941–1945 | Public domain |
+| 莫斯黑德 | [File:Morshead (AWM 009517).jpg](https://commons.wikimedia.org/wiki/File:Morshead_%28AWM_009517%29.jpg) | G. Silk，1941 | Public domain |
+| 葉廖緬科 | [File:Маршал Советского Союза Герой Советского Союза Андрей Иванович Ерёменко (cropped).jpg](https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B0%D1%80%D1%88%D0%B0%D0%BB_%D0%A1%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%A1%D0%BE%D1%8E%D0%B7%D0%B0_%D0%93%D0%B5%D1%80%D0%BE%D0%B9_%D0%A1%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%A1%D0%BE%D1%8E%D0%B7%D0%B0_%D0%90%D0%BD%D0%B4%D1%80%D0%B5%D0%B9_%D0%98%D0%B2%D0%B0%D0%BD%D0%BE%D0%B2%D0%B8%D1%87_%D0%95%D1%80%D1%91%D0%BC%D0%B5%D0%BD%D0%BA%D0%BE_%28cropped%29.jpg) | 作者不詳，1968–1970 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hant) |
+| 西科爾斯基 | [File:Wladyslaw Sikorski 2.jpg](https://commons.wikimedia.org/wiki/File:Wladyslaw_Sikorski_2.jpg) | 美國戰時新聞局藏，約 1942 | Public domain |
+| 西羅維 | [File:Jan Syrový sep..jpg](https://commons.wikimedia.org/wiki/File:Jan_Syrov%C3%BD_sep..jpg) | VladiMens，1938 | Public domain |
+| 豐田副武 | [File:Toyoda Soemu.JPG](https://commons.wikimedia.org/wiki/File:Toyoda_Soemu.JPG) | The Navy Ministry of Japan (海軍省, Kaigunshō)，1940 | Public domain |
+| 貝奈斯 | [File:Edvard Beneš.jpg](https://commons.wikimedia.org/wiki/File:Edvard_Bene%C5%A1.jpg) | 作者不詳；美國戰時新聞局，約 1942 | Public domain |
+| 近藤信竹 | [File:Vizeadmiral Nobutake Kondo.jpg](https://commons.wikimedia.org/wiki/File:Vizeadmiral_Nobutake_Kondo.jpg) | 作者不詳，年代未註明 | Public domain |
+| 道丁 | [File:Hugh Dowding.jpg](https://commons.wikimedia.org/wiki/File:Hugh_Dowding.jpg) | Ministry of Information official photographer，約 1935 | Public domain |
+| 達拉第 | [File:Édouard Daladier.jpg](https://commons.wikimedia.org/wiki/File:%C3%89douard_Daladier.jpg) | Henri Manuel，1930 年代 | Public domain |
+| 金凱德 | [File:Thomas C. Kinkaid.jpg](https://commons.wikimedia.org/wiki/File:Thomas_C._Kinkaid.jpg) | Official U.S. Navy Photograph, now in the collections of the National Archives，1945 | Public domain |
+| 鈴木貫太郎 | [File:Kantaro Suzuki c. 1944.jpg](https://commons.wikimedia.org/wiki/File:Kantaro_Suzuki_c._1944.jpg) | 作者不詳，約 1944 | Public domain |
+| 鐵木辛哥 | [File:Semyon Timoshenko.jpg](https://commons.wikimedia.org/wiki/File:Semyon_Timoshenko.jpg) | 作者不詳，1940 年代 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hant) |
+| 雷德爾 | [File:Bundesarchiv Bild 146-1980-128-63, Erich Raeder.jpg](https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_146-1980-128-63,_Erich_Raeder.jpg) | Ernst Sandau Jr.，約 1935；Bundesarchiv, Bild 146-1980-128-63 | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.zh-hant) |
+| 雷茲-希米格維 | [File:Edward Rydz-Śmigły, 1930s.jpg](https://commons.wikimedia.org/wiki/File:Edward_Rydz-%C5%9Amig%C5%82y,_1930s.jpg) | 作者不詳，1939 | Public domain |
+| 霍奇斯 | [File:Courtney-h-hodges-USA-E-Sup.jpg](https://commons.wikimedia.org/wiki/File:Courtney-h-hodges-USA-E-Sup.jpg) | 作者不詳，年代未註明 | Public domain |
+| 霍爾蒂 | [File:Horthy Miklós 1930.jpg](https://commons.wikimedia.org/wiki/File:Horthy_Mikl%C3%B3s_1930.jpg) | Adolf Szenes，1930 | Public domain |
+| 霍蘭德史密斯 | [File:Holland Smith.jpg](https://commons.wikimedia.org/wiki/File:Holland_Smith.jpg) | 作者不詳，年代未註明 | Public domain |
+| 韋維爾 | [File:Archibald Wavell2.jpg](https://commons.wikimedia.org/wiki/File:Archibald_Wavell2.jpg) | 作者不詳，1943–1945 | Public domain |
+| 馬利諾夫斯基 | [File:Rodion Malinovsky 1.jpg](https://commons.wikimedia.org/wiki/File:Rodion_Malinovsky_1.jpg) | 作者不詳，1958 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hant) |
+| 鮑里斯三世 | [File:BASA-3K-7-342-28-Boris III of Bulgaria.jpeg](https://commons.wikimedia.org/wiki/File:BASA-3K-7-342-28-Boris_III_of_Bulgaria.jpeg) | Dimitar Karastoyanov，1918–1919 | Public domain |

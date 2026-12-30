@@ -1167,7 +1167,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "亞歷山大",
    "games": [
     "ww2"
@@ -1191,7 +1191,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "道丁",
    "games": [
     "ww2"
@@ -1455,7 +1455,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "巴多格里奧",
    "games": [
     "ww2"
@@ -1491,7 +1491,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "張伯倫",
    "games": [
     "ww2"
@@ -1503,7 +1503,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "達拉第",
    "games": [
     "ww2"
@@ -1515,7 +1515,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "貝奈斯",
    "games": [
     "ww2"
@@ -1527,7 +1527,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "雷茲-希米格維",
    "games": [
     "ww2"
@@ -1539,7 +1539,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "西科爾斯基",
    "games": [
     "ww2"
@@ -1575,7 +1575,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "弗萊徹",
    "games": [
     "ww2"
@@ -1587,7 +1587,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "密契爾",
    "games": [
     "ww2"
@@ -1599,7 +1599,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "羅徹福特",
    "games": [
     "ww2"
@@ -1623,7 +1623,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "范德格里夫特",
    "games": [
     "ww2"
@@ -1635,7 +1635,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "柯廷",
    "games": [
     "ww2"
@@ -1683,7 +1683,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "井上成美",
    "games": [
     "ww2"
@@ -1695,7 +1695,7 @@
   },
   {
    "batch": 4,
-   "status": "todo",
+   "status": "done",
    "name_zh": "今村均",
    "games": [
     "ww2"
@@ -1719,7 +1719,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "韋維爾",
    "games": [
     "ww2"
@@ -1731,7 +1731,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "奧金萊克",
    "games": [
     "ww2"
@@ -1743,7 +1743,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "哈里斯",
    "games": [
     "ww2"
@@ -1755,7 +1755,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "坎寧安",
    "games": [
     "ww2"
@@ -1767,7 +1767,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "安德斯",
    "games": [
     "ww2"
@@ -1779,7 +1779,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "克拉克",
    "games": [
     "ww2"
@@ -1791,7 +1791,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "霍奇斯",
    "games": [
     "ww2"
@@ -1803,7 +1803,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "斯帕茨",
    "games": [
     "ww2"
@@ -1815,7 +1815,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "喬治",
    "games": [
     "ww2"
@@ -1839,7 +1839,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "吉羅",
    "games": [
     "ww2"
@@ -1863,7 +1863,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "塔西尼",
    "games": [
     "ww2"
@@ -1875,7 +1875,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "科涅夫",
    "games": [
     "ww2"
@@ -1887,7 +1887,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "瓦圖京",
    "games": [
     "ww2"
@@ -1899,7 +1899,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "葉廖緬科",
    "games": [
     "ww2"
@@ -1911,7 +1911,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "鐵木辛哥",
    "games": [
     "ww2"
@@ -1923,7 +1923,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "沙波什尼科夫",
    "games": [
     "ww2"
@@ -1947,7 +1947,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "馬利諾夫斯基",
    "games": [
     "ww2"
@@ -1959,7 +1959,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "托爾布欣",
    "games": [
     "ww2"
@@ -1971,7 +1971,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "戈沃羅夫",
    "games": [
     "ww2"
@@ -1983,7 +1983,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "切爾尼亞霍夫斯基",
    "games": [
     "ww2"
@@ -2007,7 +2007,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "奧克佳布里斯基",
    "games": [
     "ww2"
@@ -2019,7 +2019,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "利奧波德三世",
    "games": [
     "ww2"
@@ -2031,7 +2031,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "溫克爾曼",
    "games": [
     "ww2"
@@ -2055,7 +2055,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "帕帕戈斯",
    "games": [
     "ww2"
@@ -2067,7 +2067,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "霍爾蒂_ww2",
    "games": [
     "ww2"
@@ -2079,7 +2079,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "安東內斯庫",
    "games": [
     "ww2"
@@ -2091,7 +2091,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "鮑里斯三世",
    "games": [
     "ww2"
@@ -2103,7 +2103,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "米霍夫",
    "games": [
     "ww2"
@@ -2115,7 +2115,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "波克",
    "games": [
     "ww2"
@@ -2127,7 +2127,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "李布",
    "games": [
     "ww2"
@@ -2139,7 +2139,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "克萊斯特",
    "games": [
     "ww2"
@@ -2163,7 +2163,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "莫德爾",
    "games": [
     "ww2"
@@ -2187,7 +2187,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "雷德爾",
    "games": [
     "ww2"
@@ -2223,7 +2223,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "格拉齊亞尼",
    "games": [
     "ww2"
@@ -2235,7 +2235,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "梅塞",
    "games": [
     "ww2"
@@ -2247,7 +2247,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "加里博爾迪",
    "games": [
     "ww2"
@@ -2259,7 +2259,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "哈赫",
    "games": [
     "ww2"
@@ -2271,7 +2271,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "西羅維",
    "games": [
     "ww2"
@@ -2283,7 +2283,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "庫切巴",
    "games": [
     "ww2"
@@ -2295,7 +2295,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "特納",
    "games": [
     "ww2"
@@ -2307,7 +2307,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "金凱德",
    "games": [
     "ww2"
@@ -2343,7 +2343,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "克魯格",
    "games": [
     "ww2"
@@ -2355,7 +2355,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "布拉梅",
    "games": [
     "ww2"
@@ -2367,7 +2367,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "莫斯黑德",
    "games": [
     "ww2"
@@ -2391,7 +2391,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "近藤信竹",
    "games": [
     "ww2"
@@ -2403,7 +2403,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "古賀峯一",
    "games": [
     "ww2"
@@ -2415,7 +2415,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "栗田健男",
    "games": [
     "ww2"
@@ -2427,7 +2427,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "小磯國昭",
    "games": [
     "ww2"
@@ -2439,7 +2439,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "鈴木貫太郎",
    "games": [
     "ww2"
