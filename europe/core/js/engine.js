@@ -780,6 +780,11 @@
     if (s.month > 12) { s.month -= 12; s.year += 1; }
   }
 
+  // 劇本交代給玩家的任務（goals）：每座城現在是不是在我方陣營手上；沒有任務就是 null
+  function goalsOf(s) {
+    const list = ((TK.scenarioById(s.scenario) || {}).goals || {})[s.player];
+    return list ? list.split(' ').filter((id) => s.cities[id]).map((id) => ({ id, held: s.cities[id].owner === s.player || allied(s, s.cities[id].owner, s.player) })) : null;
+  }
   // 結算：依陣營的消長與自己國家的得失評等。打滿 50 分是維持開戰時的局面
   function settle(s, kind) {
     const side = s.factions[s.player].side, foe = side === 'A' ? 'B' : 'A', W = T.war;
@@ -789,8 +794,10 @@
     const score = own !== undefined ? own : Math.round(50 + (now.us - s.start[side]) * W.scoreSide + (mine - s.start.mine) * W.scoreMine + out * (W.scoreOut || 0));
     // 評等門檻可以依劇本與陣營另訂（tuning 的 war.ranks：處境較難的一方門檻較低）
     const R = ((W.ranks || {})[s.scenario] || {})[side] || [W.rankA, W.rankB, W.rankC];
-    const rank = kind === 'win' || score >= R[0] ? '甲等' : score >= R[1] ? '乙等' : score >= R[2] ? '丙等' : '丁等';
+    const g = goalsOf(s), left = g && g.filter((x) => !x.held).length;
+    const rank = g ? ['甲等', '乙等', '丙等'][left] || '丁等' : kind === 'win' || score >= R[0] ? '甲等' : score >= R[1] ? '乙等' : score >= R[2] ? '丙等' : '丁等';
     s.over = { result: kind === 'win' ? 'win' : 'end', kind, score, rank, cities: mine, start: s.start.mine, side, us: now.us, them: now.them };
+    if (g) s.over.goals = g;
     return s.over;
   }
   function checkEnd(s) {
@@ -819,7 +826,7 @@
 
   TK.Engine = {
     MAX, DEV, KEY_LABEL, ORDERS, UNITS, UNIT_KEYS, LAND, BEATS, FACILITY, APT_MULT, DIFFICULTY, diff,
-    rand, rint, pick, clamp, ymOf, ym, stepOf, monthHit, newGame, exec, endTurn, monthEnd, checkEnd, settle, warTick,
+    rand, rint, pick, clamp, ymOf, ym, stepOf, monthHit, newGame, exec, endTurn, monthEnd, checkEnd, settle, goalsOf, warTick,
     active, sideOf, calm, rulesOf, lostCore, cityNames, enemies, allied, sideName, joinWar, leaveWar, rulerChange, reach, railTo, aidTo, attackBlock, seaNeed, isSea,
     neighbors, citiesOf, sideCities, generalsIn, officers, factionName, dateStr, addLog, powerOf,
     battle, battleStart, battleRound, battleEnd, trenchMult, coldMult, coldMonth, powerMult, incomeMult,

@@ -649,7 +649,8 @@
     renderCmd(); // 開場對話與事件播放時，指令先鎖住
     const opening = TK.Events ? TK.Events.run(S) : [];
     banner().then(async () => {
-      say(ruler, TH.rulerHello, { wait: true });
+      const goals = E.goalsOf(S); // 有任務的劇本，一開始就說清楚
+      say(ruler, goals ? `這一仗的任務，是拿下${goals.map((x) => x.id).join('和')}。諸位，各就各位！` : TH.rulerHello, { wait: true });
       const adv = advisor();
       // 開場對話不擋住操作（不必先點掉訊息才能下指令）
       if (adv && adv !== ruler) say(adv, TH.advisorHello, { wait: true });
@@ -701,7 +702,10 @@
 
   function renderStatus() {
     const f = S.factions[S.player];
-    const p = E.powerOf(S, S.player);
+    const p = E.powerOf(S, S.player), goals = E.goalsOf(S);
+    // 點任務：列出每座目標，選了就跳到那座城
+    const showGoals = (e) => { e.stopPropagation(); if (busy || stack.length) return; SND.ok(); menuWin('任務（全拿下是甲等）', goals.map((x) => ({ label: `${x.id}・${x.held ? '在我方手上' : '還沒拿下'}`, act: () => { popWin(); selectCity(x.id); } })), null, { center: true, shade: true }); };
+    const goalText = goals && `任務：${goals.map((x) => `${x.id}（${x.held ? '在我方手上' : '還沒拿下'}）`).join('、')}。結局時全部拿下是甲等，少一座降一等。`;
     const hov = hovered && S.cities[hovered];
     const icon = (n) => svgNode(TK.Icons.icon(n));
     const res = (n, v, title) => h('span', { class: 'res', title }, icon(n), h('b', {}, v));
@@ -712,11 +716,13 @@
       h('div', { class: 'date' }, h('small', {}, `${S.year}年`), h('b', {}, MONTHS[S.month - 1]), h('span', { class: 'season' }, SEASON(S.month))),
       h('div', { class: 'fac' }, h('span', { class: 'seal flag' }, flagNode(f.id)), f.name),
       h('div', { class: 'resources' },
-        res('city', p.cities, '城數'), res('troops', fmtW(p.troops), '兵力'), res('gold', fmtW(p.gold), '金'), res('food', fmtW(p.food), '糧'), res('general', p.generals, '將領')),
+        res('city', p.cities, '城數'), res('troops', fmtW(p.troops), '兵力'), res('gold', fmtW(p.gold), '金'), res('food', fmtW(p.food), '糧'), res('general', p.generals, '將領'),
+        goals ? h('button', { class: 'goal', onclick: showGoals }, `任務 ${goals.filter((x) => x.held).length}／${goals.length}`) : null), // 手機沒有標籤列，任務放在這裡，點了看內容
       h('div', { class: 'chips' },
         h('span', { class: 'chip-s' }, E.DIFFICULTY[S.difficulty || 'normal'].label),
         h('span', { class: 'chip-s', title: '參謀長：在「任命」指定' }, `參謀長 ${strat ? strat.name : '空缺'}`),
         h('span', { class: 'chip-s', title: `${S.sides.A}與${S.sides.B}握有的城數。主要國家全部投降就分出勝負` }, `${S.sides.A} ${E.sideCities(S, 'A')}：${E.sideCities(S, 'B')} ${S.sides.B}`),
+        ...(goals ? [h('span', { class: 'chip-s', title: goalText, style: 'cursor:pointer', onclick: showGoals }, `任務 ${goals.filter((x) => x.held).length}／${goals.length}`)] : []),
         ...(E.rulesOf(S).status ? E.rulesOf(S).status(S) : []).map(([label, title]) => h('span', { class: 'chip-s', title }, label)),
         hov ? h('span', { class: 'chip-s hov' }, `${hov.name}・${E.factionName(S, hov.owner)}・兵${fmtW(hov.troops)}`) : null),
       h('div', { class: 'grow' }),
@@ -1485,7 +1491,7 @@
     const o = S.over, me = S.factions[S.player], win = o.result === 'win';
     if (win || (o.result === 'end' && o.score >= TK.TUNING.war.rankB)) SND.win(); else SND.lose();
     let title2 = '';
-    const foe = me.side === 'A' ? 'B' : 'A', held = `${me.name}從 ${o.start} 城到 ${o.cities} 城；${S.sides[me.side]} ${o.us} 城、${S.sides[foe]} ${o.them} 城。評等：${o.rank}（${o.score} 分）。`;
+    const foe = me.side === 'A' ? 'B' : 'A', held = `${me.name}從 ${o.start} 城到 ${o.cities} 城；${S.sides[me.side]} ${o.us} 城、${S.sides[foe]} ${o.them} 城。${o.goals ? `任務：${o.goals.map((x) => `${x.id}${x.held ? '拿下了' : '沒有拿下'}`).join('、')}。評等：${o.rank}。` : `評等：${o.rank}（${o.score} 分）。`}`;
     const custom = E.rulesOf(S).ending ? E.rulesOf(S).ending(S, o) : null; // 專屬結局文字
     if (custom) title2 = custom[0];
     const [title, text] = custom || (win ? [`${S.sides[me.side]}勝利・${o.rank}`, `${S.sides[foe]}的主要國家全部投降，戰爭結束了。${held}${(TK.scenarioById(S.scenario) || {}).epilogue || TH.epilogue}`]

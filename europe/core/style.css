@@ -660,6 +660,8 @@ body.mobile .detail .bio-head { flex-wrap: wrap; gap: 0 10px; }
 
 /* 手機 */
 body.mobile #status { gap: 4px 10px; }
+#status .goal { display: none; }
+body.mobile #status .goal { display: inline-block; font: inherit; font-size: 13px; padding: 4px 9px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .35); background: none; color: #ffe3a8; }
 body.mobile #status .brand, body.mobile #status .chips, body.mobile #status .grow { display: none; }
 body.mobile #status .date b { font-size: 18px; }
 body.mobile #status .fac { font-size: 16px; }

@@ -298,6 +298,12 @@ for (const game of games) {
       const end = (iwo) => { const t = start('usa', 'leyte'); Object.assign(t, { year: 1945, month: 8, choices: [] }); t.mode = 'historical'; if (iwo) t.cities['硫磺島'].owner = 'usa'; TK.Events.run(t); return t.events_done.pac_end !== undefined; };
       assert(!end(false)); assert(end(true));
     });
+    test('太平洋後期：打贏也要看任務，兩座都拿下才是甲等；沒有任務的劇本照舊（#72）', () => {
+      const rank = (fid, own, kind) => { const s = start(fid, 'leyte'); for (const c of own) s.cities[c].owner = 'usa'; return E.settle(s, kind || 'win').rank; };
+      assert.deepStrictEqual([rank('usa', ['硫磺島', '沖繩']), rank('usa', ['硫磺島']), rank('usa', [], 'limit')], ['甲等', '乙等', '丙等']);
+      assert.strictEqual(rank('australia', ['馬尼拉']), '乙等', '盟友拿下的也算'); assert.strictEqual(E.goalsOf(start('japan', 'leyte')), null);
+      const m = start('usa', 'midway'); assert.strictEqual(E.settle(m, 'win').rank, '甲等');
+    });
   }
   if (game === 'usa') {
     const U = TK.USA, F = TK.TUNING.frontier, at = (fid, id, y, m) => { const s = start(fid, id, 'calm'); s.mode = 'historical'; if (y) { s.year = y; s.month = m; } return s; };

@@ -148,6 +148,14 @@ if (game === 'ww2') test('指揮室：阿登的戰線沒推到比利時就只有
   };
   let r = await go(false); assert(r === '只有抉擇', `戰線還沒到：${r}`); await p.reload(); await p.waitForSelector('.title-menu li'); r = await go(true); assert(r === '阿登的大霧', `戰線到了：${r}`); await shot(p, '桌機-阿登指揮室'); return p;
 });
+if (game === 'ww2') for (const mobile of [false, true]) test(`${mobile ? '手機' : '桌機'}：有任務的劇本，狀態列看得到任務，結局照任務評等 #72`, async (b, base) => {
+  const p = await open(b, base, mobile), who = mobile ? '手機' : '桌機'; await newGame(p, { scenario: SC.findIndex((s) => s.id === 'leyte'), nation: '澳洲' });
+  await p.click(mobile ? '#status .goal' : '#status .chip-s:has-text("任務 0／2")'); await p.waitForSelector('#layer li:has-text("馬尼拉・還沒拿下")'); await p.waitForTimeout(200); await shot(p, who + '-任務');
+  await p.click('#layer li:has-text("馬尼拉")'); await p.waitForTimeout(200); assert(!await p.$('#layer .win') && (await p.textContent('#app, body')).includes('馬尼拉'), '選了目標沒有關閉');
+  await p.evaluate(() => { const s = TK.UI.state(); s.cities['馬尼拉'].owner = 'australia'; [s.year, s.month] = s.limit; if (--s.month < 1) { s.month = 12; s.year--; } });
+  await p.click('#status .endturn'); for (let i = 0; i < 60 && !await p.$('.over-text'); i++) { await settle(p); await p.waitForTimeout(150); }
+  const t = await p.textContent('.over-text'); assert(/馬尼拉拿下了、峇里巴板沒有拿下。評等：乙等/.test(t), '結局沒有照任務評等：' + t); await shot(p, who + '-任務結局'); assert(!p.errors.length, p.errors.join()); await p.context().close();
+});
 test('外交：援助中立國', async (b, base) => {
   const i = SC.findIndex((s) => s.factions.some((f) => !f.side)); if (i < 0) return null;
   const p = await open(b, base); await newGame(p, { scenario: i, nation: SC[i].factions.find((f) => f.side && f.major).name, mode: '自由模式' });
