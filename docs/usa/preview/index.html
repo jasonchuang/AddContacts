@@ -724,6 +724,11 @@ body.mobile .cbar { grid-template-columns: 18px 36px 1fr 34px 34px; font-size: 1
 .battle .duel.art .dname { color: #fff; text-shadow: 0 2px 4px rgba(0, 0, 0, .6); }
 .battle .duel.art .dname small { color: #f3e3c0; }
 .battle .duel.art .dcap { text-shadow: 0 2px 6px rgba(0, 0, 0, .5), 0 0 2px #fff; }
+.battlefield .bwall.camp { top: auto; bottom: 6%; width: 34%; height: auto; aspect-ratio: 260 / 200; background: none; border: 0; right: -10px; }
+.battlefield .bwall.camp::before { display: none; }
+.battlefield .bwall.camp svg.gers { width: 100%; height: 100%; display: block; }
+.battlefield .bwall.camp .bflag { left: 44%; top: 0; width: 26px; height: 22px; }
+.battlefield .bwall.camp .bflag::before { display: none; }
 body.mobile .battlefield .bwall.art { height: 78%; right: -6px; }
 body.mobile .battlefield .bwall.art .bflag { width: 18px; height: 16px; font-size: 11px !important; }
 body.mobile .battlefield.walled .units.right { right: 92px; }
@@ -2056,6 +2061,9 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   const NEUTRAL = { lead: 50, war: 50, int: 45 };
   const T = TK.TUNING, TH = TK.THEME;
 
+  // 戰場用語：各款可以換掉（theme.battleText）。feint 是「佯攻」這個命令的名稱（例：蒙古的詐敗）
+  const TXT = Object.assign({ feint: '佯攻', volleyA: '砲兵齊射！', volleyD: '守軍砲火猛烈！', navyA: '艦砲轟擊！', navyD: '港內軍艦開砲！', charge: '衝鋒' }, TH.battleText);
+
   // ---------- 亂數（可存檔、可重現） ----------
   function rand(s) {
     let t = (s.seed = (s.seed + 0x6d2b79f5) | 0);
@@ -2133,8 +2141,9 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   function leaveWar(s, fid, why) {
     const f = s.factions[fid];
     if (!f || !f.alive || f.out) return;
-    const side = f.side, home = citiesOf(s, fid);
     addLog(s, why || `${f.name}投降，退出了戰爭。`, 'major', [fid]);
+    if (fid !== s.player) rules('scatter', s, f); // 專屬規則可以決定剩下的城歸誰（例：草原部族潰散後，營地併入各方）
+    const side = f.side, home = citiesOf(s, fid);
     if (fid === s.player) {
       f.out = true; s.over = Object.assign({ result: 'lose', out: true }, rules('fall', s, f) || fallRank(s, f));
       if (!home.length) for (const g of Object.values(s.generals)) if (g.faction === fid && ['active', 'away'].includes(g.status)) Object.assign(g, { status: 'retired', city: null });
@@ -2354,7 +2363,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
 
   // ---------- 內政 ----------
   const DEV = {
-    farm: { label: '農業', cost: 50, stat: 'pol', key: 'farm' },
+    farm: { label: (TH.labels || {}).farm || '農業', cost: 50, stat: 'pol', key: 'farm' },
     commerce: { label: (TH.labels || {}).commerce || '工業', cost: 50, stat: 'pol', key: 'commerce' },
     order: { label: '安撫', cost: 30, stat: 'cha', key: 'order' },
     defense: { label: '工事', cost: 60, stat: 'lead', key: 'defense' },
@@ -2524,7 +2533,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     normal: { label: '一般', desc: '照常交戰' },
     assault: { label: '突擊', desc: `對敵傷害 ×${T.orders.assault.dealt}，我方損失 ×${T.orders.assault.taken}` },
     hold: { label: '穩守', desc: `我方損失 ×${T.orders.hold.taken}，對敵傷害 ×${T.orders.hold.dealt}` },
-    scheme: { label: '佯攻', desc: '依謀略施展佯動與欺敵，成功時敵軍大亂；失敗會被反制' },
+    scheme: { label: TXT.feint, desc: TXT.feintDesc || '依謀略施展佯動與欺敵，成功時敵軍大亂；失敗會被反制' },
     retreat: { label: '撤退', desc: '收兵回城，殿後部隊會有些損失' },
   };
   // 戰壕：工事之外的額外防禦；攻方的砲兵與坦克可以抵消一部分
@@ -2532,6 +2541,12 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     if (!city.trench) return 1;
     const cut = clamp(1 - (fA ? fA.art * T.war.trenchArt + (fA[SHOCK] || 0) * T.war.trenchTank : 0), T.war.trenchFloor, 1);
     return 1 + city.trench * T.war.trenchDef * cut;
+  }
+
+  // 城牆：工事越高守方越強；有 units.siege 的遊戲，攻方的攻城器械越多，城牆越擋不住（例：蒙古的投石機）
+  function wallMult(city, fA) {
+    const U = T.units, cut = U.siege ? clamp(1 - (fA ? fA.art || 0 : 0) * U.siege, U.siegeFloor, 1) : 1;
+    return 1 + city.defense / T.battle.wallPerDefense * cut;
   }
 
   function battleStart(s, atk, targetId, opts) {
@@ -2560,7 +2575,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const tr = trenchMult(city, fA);
     const ctx = {
       city, atk, defOwner, defGens, A, D, aUnits, dUnits, fA, fD, trench: tr,
-      bonusA: mA * aptA * (wA || 1) * powerMult(s, atk.faction) * coldMult(s, atk.faction, city),
+      bonusA: mA * aptA * (wA || 1) * powerMult(s, atk.faction) * coldMult(s, atk.faction, city, atk.from),
       bonusD: mD * aptD * (wD || 1) * powerMult(s, defOwner) * tr,
       sturdyA: 1 - T.units.infSturdy * fA.inf - T.units.airSturdy * (fA.air || 0), sturdyD: 1 - T.units.infSturdy * fD.inf - T.units.airSturdy * (fD.air || 0),
       A0: A.troops, D0: D.troops, aName: factionName(s, atk.faction), dName: factionName(s, defOwner), parties: [atk.faction, defOwner].filter(Boolean),
@@ -2578,7 +2593,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   }
   // 嚴寒：11～3 月，外國軍隊進攻俄國內地戰力下降
   const coldMonth = (s) => s.month >= 11 || s.month <= 3;
-  function coldMult(s, fid, city) { return city.cold && coldMonth(s) && !(s.factions[fid] || {}).hardy ? T.war.coldPower : 1; }
+  // field：專屬規則可以依戰場調整攻方戰力（例：離根據地太遠、沒有驛站）
+  function coldMult(s, fid, city, from) { return (city.cold && coldMonth(s) && !(s.factions[fid] || {}).hardy ? T.war.coldPower : 1) * (rules('field', s, fid, city, from) || 1); }
 
   function battleRound(s, ctx, order) {
     if (ctx.result) return [];
@@ -2595,7 +2611,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     }
     const round = ++ctx.round;
     const pow = (x) => x.troops * (0.6 * x.lead + 0.4 * x.war) / 100 * (0.7 + x.train / 100 * 0.6);
-    const powA = pow(A) * ctx.bonusA, powD = pow(D) * (1 + city.defense / T.battle.wallPerDefense) * ctx.bonusD;
+    const powA = pow(A) * ctx.bonusA, powD = pow(D) * wallMult(city, fA) * ctx.bonusD;
     let lossD = Math.round(powA * T.battle.lossRate * (0.85 + rand(s) * 0.3) * ctx.sturdyD);
     let lossA = Math.round(powD * T.battle.lossRate * (0.85 + rand(s) * 0.3) * ctx.sturdyA);
     let ev = null, kind = null;
@@ -2603,13 +2619,13 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       const U = T.units, air = isWinter(s) ? U.airWinter : 1, set = (e, k) => { ev = e; kind = k; };
       if (fA.air >= 0.05) { lossD = Math.round(lossD * (1 + fA.air * U.airStrike * air)); set(`${aName}空中轟炸！`, 'air-a'); }
       if (fD.air >= 0.05) { lossA = Math.round(lossA * (1 + fD.air * U.airStrike * air)); set('守軍飛機升空迎擊！', 'air-d'); }
-      if (city.port && fA.navy >= 0.1) { lossD = Math.round(lossD * (1 + fA.navy * U.navalGun)); set(`${aName}艦砲轟擊！`, 'navy-a'); }
-      if (city.port && fD.navy >= 0.1) { lossA = Math.round(lossA * (1 + fD.navy * U.navalGun)); set('港內軍艦開砲！', 'navy-d'); }
-      if (fA.art >= 0.25) { lossD = Math.round(lossD * (1 + fA.art)); set(`${aName}砲兵齊射！`, 'volley-a'); }
-      if (fD.art >= 0.25) { lossA = Math.round(lossA * (1 + fD.art)); set('守軍砲火猛烈！', 'volley-d'); }
+      if (city.port && fA.navy >= 0.1) { lossD = Math.round(lossD * (1 + fA.navy * U.navalGun)); set(`${aName}${TXT.navyA}`, 'navy-a'); }
+      if (city.port && fD.navy >= 0.1) { lossA = Math.round(lossA * (1 + fD.navy * U.navalGun)); set(TXT.navyD, 'navy-d'); }
+      if (fA.art >= 0.25) { lossD = Math.round(lossD * (1 + fA.art)); set(`${aName}${TXT.volleyA}`, 'volley-a'); }
+      if (fD.art >= 0.25) { lossA = Math.round(lossA * (1 + fD.art)); set(TXT.volleyD, 'volley-d'); }
       if (fA[SHOCK] >= 0.15) {
-        if (fD[STOPPER] >= (U.shockBlock || 0.35)) { lossA = Math.round(lossA * (U.shockFail || U.tankIntoArt)); set(`${UNITS[SHOCK].name}衝鋒，${TH.chargeFail || '撞上砲兵陣地'}！`, 'charge-fail'); }
-        else { lossD = Math.round(lossD * (1 + fA[SHOCK] * 1.2)); set(`${aName}${UNITS[SHOCK].name}衝鋒！`, 'charge'); }
+        if (fD[STOPPER] >= (U.shockBlock || 0.35)) { lossA = Math.round(lossA * (U.shockFail || U.tankIntoArt)); set(`${UNITS[SHOCK].name}${TXT.charge}，${TH.chargeFail || '撞上砲兵陣地'}！`, 'charge-fail'); }
+        else { lossD = Math.round(lossD * (1 + fA[SHOCK] * 1.2)); set(`${aName}${UNITS[SHOCK].name}${TXT.charge}！`, 'charge'); }
       }
       if (ev) lines.push(ev);
     }
@@ -2617,13 +2633,13 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     else if (order === 'hold') { lossD = Math.round(lossD * T.orders.hold.dealt); lossA = Math.round(lossA * T.orders.hold.taken); ev = ev || `${aName}穩住陣腳`; }
     let schemeA = A.int >= 75 && rand(s) < (A.int - 60) / 200;
     if (order === 'scheme') {
-      schemeA = rand(s) < clamp((A.int - 40) / 60 - (D.int - 60) / 200, T.orders.schemeMin, T.orders.schemeMax);
-      if (!schemeA) { lossA = Math.round(lossA * T.orders.schemeFail); ev = `${aName}的佯攻被識破了！`; kind = 'scheme-d'; lines.push(`${aName}佯攻失敗`); }
+      schemeA = rand(s) < clamp((A.int - 40) / 60 - (D.int - 60) / 200 + (fA[SHOCK] || 0) * (T.units.feint || 0), T.orders.schemeMin, T.orders.schemeMax);
+      if (!schemeA) { lossA = Math.round(lossA * T.orders.schemeFail); ev = `${aName}的${TXT.feint}被識破了！`; kind = 'scheme-d'; lines.push(`${aName}${TXT.feint}失敗`); }
     }
     if (schemeA) {
       lossD = Math.round(lossD * (order === 'scheme' ? T.orders.schemeSuccess : T.orders.passiveScheme));
-      ev = `${aName}佯攻得手，守軍陷入混亂`; kind = 'scheme-a';
-      if (ctx.schemes++ < 2) lines.push(`${aName}佯攻得手，${city.name}守軍陷入混亂`);
+      ev = `${aName}${TXT.feint}得手，守軍陷入混亂`; kind = 'scheme-a';
+      if (ctx.schemes++ < 2) lines.push(`${aName}${TXT.feint}得手，${city.name}守軍陷入混亂`);
     }
     if (D.int >= 75 && rand(s) < (D.int - 60) / 200) {
       lossA = Math.round(lossA * T.orders.passiveScheme);
@@ -2877,7 +2893,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     rand, rint, pick, clamp, ymOf, ym, stepOf, monthHit, newGame, exec, endTurn, monthEnd, checkEnd, settle, goalsOf, warTick,
     active, sideOf, calm, rulesOf, lostCore, cityNames, enemies, allied, sideName, joinWar, leaveWar, rulerChange, reach, railTo, aidTo, attackBlock, seaNeed, isSea,
     neighbors, citiesOf, sideCities, generalsIn, officers, factionName, dateStr, addLog, powerOf,
-    battle, battleStart, battleRound, battleEnd, trenchMult, coldMult, coldMonth, powerMult, incomeMult,
+    battle, battleStart, battleRound, battleEnd, trenchMult, wallMult, conquer, coldMult, coldMonth, powerMult, incomeMult,
     matchup, unlocked, canDraft, draftWhy, aptitude, emptyUnits, unitWeight, mixOf, scaleMix, addUnits, takeUnits, unitsTotal, mixName, fractions,
     troopCap, goldIncome, upkeep, maxDraft, tradeQuote, strategistOf, governorOf,
   };
@@ -2919,7 +2935,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const gens = t.owner ? E().officers(s, t.id) : [];
     const tl = gens.length ? Math.max.apply(null, gens.map((g) => g.lead)) : 45;
     const tw = gens.length ? Math.max.apply(null, gens.map((g) => g.war)) : 45;
-    return Math.max(1, t.troops * (0.6 * tl + 0.4 * tw) / 100 * (0.7 + t.train / 100 * 0.6) * (1 + t.defense / 2500) * Eng_trench(s, t, from));
+    return Math.max(1, t.troops * (0.6 * tl + 0.4 * tw) / 100 * (0.7 + t.train / 100 * 0.6) * (TK.TUNING.units.siege ? E().wallMult(t, from ? E().fractions(E().mixOf(from)) : null) : 1 + t.defense / 2500) * Eng_trench(s, t, from));
   }
   const Eng_trench = (s, t, from) => E().trenchMult(t, from ? E().fractions(E().mixOf(from)) : null);
 
@@ -2955,7 +2971,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       for (const [n, via] of Object.entries(Eng.reach(s, city.id))) {
         const t = s.cities[n];
         if (!seaOk(s, city, n, via) || halted(s, fid, t.owner) || !wants(s, fid, t)) continue;
-        const score = atkPow(s, city, pool) * Eng.powerMult(s, fid) * Eng.coldMult(s, fid, t) / (defPow(s, t, city) * Eng.powerMult(s, t.owner))
+        const score = atkPow(s, city, pool) * Eng.powerMult(s, fid) * Eng.coldMult(s, fid, t, city.id) / (defPow(s, t, city) * Eng.powerMult(s, t.owner))
           * (1 + (t.pop / 1e7)) // 大城優先
           * (goals.has(t.id) ? 1.4 : 1); // 歷史攻勢目標
         if (!best || score > best.score) best = { score, staging: city.id, target: t.id };
@@ -3003,7 +3019,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
 
   // 估計從某城派 troops 兵攻打 target 的勝算比（>1 代表佔優）
   function estimate(s, from, troops, target) {
-    return atkPow(s, from, troops) * E().powerMult(s, from.owner) * E().coldMult(s, from.owner, target) / (defPow(s, target, from) * E().powerMult(s, target.owner));
+    return atkPow(s, from, troops) * E().powerMult(s, from.owner) * E().coldMult(s, from.owner, target, from.id) / (defPow(s, target, from) * E().powerMult(s, target.owner));
   }
 
   function run(s, fid) {
@@ -3011,6 +3027,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     appointOfficials(s, fid);
     const cities = Eng.citiesOf(s, fid);
     const p = plan(s, fid);
+    // 專屬規則的電腦行動（例：蒙古的大宴與勸降）
+    if (Eng.rulesOf(s).ai) Eng.rulesOf(s).ai(s, fid, p);
 
     for (const city of cities) {
       if (city.owner !== fid) continue; // 本回合可能已失守
@@ -3151,7 +3169,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const Eng = E();
     const avail = idle(s, city.id, fid).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
     const all = Eng.officers(s, city.id);
-    if (!avail.length || city.troops < 8000) return;
+    if (!avail.length || city.troops < (TK.TUNING.war.aiMin || 8000)) return;
     const targets = Object.entries(Eng.reach(s, city.id)).filter(([id, via]) => seaOk(s, city, id, via)).map(([id]) => s.cities[id]).filter((t) => !halted(s, fid, t.owner) && wants(s, fid, t));
     if (!targets.length) return;
 
@@ -3163,7 +3181,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const goals = goalsOf(s, fid);
     let best = null, bestRatio = 0;
     for (const t of targets) {
-      const ratio = myPow * Eng.coldMult(s, fid, t) / (defPow(s, t, city) * Eng.powerMult(s, t.owner)) * (goals.has(t.id) ? 1.2 : 1);
+      const ratio = myPow * Eng.coldMult(s, fid, t, city.id) / (defPow(s, t, city) * Eng.powerMult(s, t.owner)) * (goals.has(t.id) ? 1.2 : 1);
       if (ratio > bestRatio) { bestRatio = ratio; best = t; }
     }
     // 留守兵力也要夠應付其他鄰敵
@@ -3268,7 +3286,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
 (function (TK) {
   'use strict';
   const E = () => TK.Engine;
-  const COMMON = [
+  const COMMON = TK.THEME.common || [
     { id: 'badharvest', title: '歉收', historical: false, repeat: true, cooldown: 24, cond: { month: 6, chance: 0.1 }, effects: [{ do: 'harvest_mult', mult: 0.6 }],
       lines: [['', '春寒與連綿的雨水毀了各地的麥田，今年的收成恐怕只有往年的六成。']] },
     { id: 'goodharvest', title: '豐收', historical: false, repeat: true, cooldown: 24, cond: { month: 6, chance: 0.1 }, effects: [{ do: 'harvest_mult', mult: 1.4 }],
@@ -3290,6 +3308,8 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     if ((c.calm || []).some((f) => !alive(s, f) || !s.factions[f].calm)) return false;    // 這些國家有陣營但還沒參戰
     for (const [city, f] of Object.entries(c.owner || {})) if ((s.cities[city] || {}).owner !== f) return false; // 舊存檔可能沒有後來補上的城
     if (c.hold && !holds(s, c.hold)) return false;
+    if ((c.gone || []).some((f) => alive(s, f))) return false; // 這些勢力已經滅亡或退出
+    for (const [f, n] of Object.entries(c.size || {})) if (E().citiesOf(s, f).length < n) return false; // 這個勢力至少有幾座城
     if ((c.active || []).some((n) => !s.generals[n] || s.generals[n].status !== 'active')) return false;
     if ((c.after || []).some((id) => done[id] === undefined)) return false;
     if ((c.later || []).some((id) => done[id] === now)) return false; // 這些事件就在這個月發生：等下個月再來（讓玩家先做完決定）
@@ -3375,6 +3395,15 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
         break;
       }
       case 'die': { const g = s.generals[e.general]; if (g && !g.ruler && g.status !== 'dead') { Object.assign(g, { status: e.status || 'dead', city: null }); s.reserve = s.reserve.filter((r) => r.name !== g.name); } break; }
+      // 改投：人物離開原來的勢力，加入 faction（君主不會改投；勢力滅亡後退隱的人也可以延攬）
+      case 'defect': {
+        const g = s.generals[e.general], to = c && c.owner === e.faction ? c : capital(s, e.faction);
+        if (!g || !to || g.ruler || g.faction === e.faction || !['active', 'away', 'retired'].includes(g.status) || (e.from && g.faction && g.faction !== e.from)) break;
+        if (g.faction && (s.factions[g.faction] || {}).strategist === g.id) s.factions[g.faction].strategist = null;
+        s.reserve = s.reserve.filter((r) => r.name !== g.name);
+        Object.assign(g, { faction: e.faction, status: 'active', city: to.id, acted: false });
+        break;
+      }
       // 將領調動：指定的將領前往自己國家的某座城
       case 'move': { const to = s.cities[e.to]; if (to && to.owner === e.from) for (const n of e.generals) { const g = s.generals[n]; if (g && g.status === 'active' && g.faction === e.from) g.city = to.id; } break; }
       case 'strategist': { const g = s.generals[e.general]; if (g && g.faction === e.faction && !g.ruler && e.faction !== s.player) s.factions[e.faction].strategist = g.id; break; }
@@ -3960,10 +3989,90 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     </g></svg>`;
   }
 
+  // 冷兵器時代（TH.ancient）：槍盾步兵、長矛騎兵（white 為白馬重騎），圖樣取自本系列三國
+  function spearman(color, opts) {
+    opts = opts || {};
+    const dark = shade(color, -0.25), light = shade(color, 0.18);
+    const flip = opts.flip ? ' transform="translate(24 0) scale(-1 1)"' : '';
+    return `<svg viewBox="0 0 24 32" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
+      <line x1="19" y1="2" x2="19" y2="31" stroke="#7a4a22" stroke-width="1.6"/>
+      <path d="M19 0 L21 5 L17 5 Z" fill="#dfe6ea" stroke="#5b6670" stroke-width=".5"/>
+      <rect x="8" y="24" width="3" height="7" rx="1" fill="#3a2a1e"/>
+      <rect x="12.5" y="24" width="3" height="7" rx="1" fill="#3a2a1e"/>
+      <path d="M7 13 Q11.5 11 16 13 L16.5 25 L6.5 25 Z" fill="${color}" stroke="${dark}" stroke-width=".8"/>
+      <rect x="6.6" y="19" width="9.8" height="2" fill="#e2b54a"/>
+      <line x1="15.5" y1="15" x2="19" y2="17" stroke="#f1c99a" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="11.5" cy="8.5" r="3.6" fill="#f1c99a"/>
+      <path d="M7.4 8.2 Q11.5 1.5 15.6 8.2 Z" fill="${light}" stroke="${dark}" stroke-width=".7"/>
+      <path d="M11.5 3 Q12.5 0 14.5 0.6" fill="none" stroke="#d63a2a" stroke-width="1.6" stroke-linecap="round"/>
+      <ellipse cx="6.5" cy="18" rx="4" ry="5.5" fill="${dark}" stroke="#e2b54a" stroke-width="1"/>
+      <circle cx="6.5" cy="18" r="1.3" fill="#e2b54a"/>
+    </g></svg>`;
+  }
+
+  function rider(color, opts) {
+    opts = opts || {};
+    const dark = shade(color, -0.25), light = shade(color, 0.18);
+    const flip = opts.flip ? ' transform="translate(40 0) scale(-1 1)"' : '';
+    return `<svg viewBox="0 0 40 36" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
+      <path d="M6 22 Q8 15 18 15 L28 15 Q33 12 35 8 L38 10 Q37 15 33 18 L32 24 Q30 27 26 26 L12 26 Q7 27 6 22 Z" fill="${opts.white ? '#e9e2d2' : '#8a5a33'}" stroke="#4a2e18" stroke-width=".8"/>
+      <rect x="10" y="25" width="2.6" height="10" fill="#5e3b20"/><rect x="15" y="25" width="2.6" height="10" fill="#5e3b20"/>
+      <rect x="24" y="25" width="2.6" height="10" fill="#5e3b20"/><rect x="29" y="24" width="2.6" height="11" fill="#5e3b20"/>
+      <path d="M5 21 Q1 23 2 29" stroke="#3a2412" stroke-width="2" fill="none"/>
+      <path d="M33 9 L35 4 L36.5 9" fill="#3a2412"/>
+      <rect x="14" y="14" width="12" height="4" rx="1" fill="${color}"/>
+      <path d="M16 15 L17 6 Q20 4 23 6 L24 15 Z" fill="${color}" stroke="${dark}" stroke-width=".8"/>
+      <circle cx="20" cy="3.8" r="3" fill="#f1c99a"/>
+      <path d="M16.8 3.6 Q20 -2 23.2 3.6 Z" fill="${light}" stroke="${dark}" stroke-width=".6"/>
+      <line x1="25" y1="1" x2="31" y2="20" stroke="#7a4a22" stroke-width="1.4"/>
+      <path d="M24.4 -1 L26.5 2.8 L23.6 2.6 Z" fill="#dfe6ea"/>
+    </g></svg>`;
+  }
+
+  // 戰船（宋元）：平底木船、兩面撐條硬帆；船身飾帶與旗為勢力色
+  function junk(color, opts) {
+    opts = opts || {};
+    const flip = opts.flip ? ' transform="translate(48 0) scale(-1 1)"' : '';
+    const mat = (x, t, w) => `<line x1="${x}" y1="${t - 1.5}" x2="${x}" y2="18" stroke="#4a2e18" stroke-width="1.1"/><path d="M${x - w} ${t + 1} L${x + w * 0.8} ${t} L${x + w} 15 L${x - w * 0.9} 15.6 Z" fill="#c98f52" stroke="#6d4320" stroke-width=".6"/>${[4, 7, 10].map((d) => `<line x1="${x - w}" y1="${t + d}" x2="${x + w}" y2="${t + d - 0.6}" stroke="#6d4320" stroke-width=".6"/>`).join('')}`;
+    return `<svg viewBox="0 0 48 26" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
+      ${mat(17, 2.6, 6)}${mat(32, 4.4, 4.6)}
+      <path d="M2 13.5 L9 17 L40 17 L46.5 14.5 L42 24 L8 24 Z" fill="#7a4e2a" stroke="#3a2310" stroke-width=".8"/>
+      <path d="M5.4 19 L44 19 L43.2 20.8 L6.2 20.8 Z" fill="${color}"/><rect x="4" y="11.6" width="7" height="4.6" fill="#8f5f36" stroke="#3a2310" stroke-width=".5"/>
+      <path d="M17 .6 L23 1.7 L17 2.9 Z" fill="${color}"/>
+      <path d="M0 24.8 Q6 22.8 12 24.8 T24 24.8 T36 24.8 T48 24.8" fill="none" stroke="#9cc3d8" stroke-width="1"/>
+    </g></svg>`;
+  }
+
+  // 投石機：木架、拋竿、配重箱與石彈；配重箱為勢力色
+  function trebuchet(color, opts) {
+    opts = opts || {};
+    const flip = opts.flip ? ' transform="translate(24 0) scale(-1 1)"' : '';
+    return `<svg viewBox="0 0 24 32" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
+      <path d="M2 29.5 H22" stroke="#4a2e18" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M5 29 L12 14.5 L19 29 M8 23 H16" fill="none" stroke="#7a4e2a" stroke-width="2" stroke-linejoin="round"/>
+      <line x1="18" y1="19.5" x2="4.5" y2="3.5" stroke="#8f5f36" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M4.5 3.5 Q0.6 8 3 13" fill="none" stroke="#5a4630" stroke-width=".8"/><circle cx="3" cy="13.6" r="2" fill="#8d8d86" stroke="#4d4d48" stroke-width=".6"/>
+      <path d="M15.4 18.6 H21 L20.4 25 H16 Z" fill="${color}" stroke="#3a2310" stroke-width=".7"/>
+      <circle cx="12" cy="14.6" r="1.4" fill="#3a2310"/>
+      <circle cx="4.6" cy="28" r="1.6" fill="#8d8d86"/><circle cx="8" cy="28.6" r="1.4" fill="#a4a49c"/>
+    </g></svg>`;
+  }
+
+  // 氈帳營地：草原戰場的守方背景（取代城牆）；門簾為勢力色
+  function gers(color) {
+    const ger = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="1" rx="47" ry="6" fill="#3a3a2255"/><path d="M-42 0 V-26 Q0 -36 42 -26 V0 Q0 8 -42 0 Z" fill="#efe6d0" stroke="#6b5234" stroke-width="2"/><path d="M-46 -25 Q-30 -48 -7 -54 H7 Q30 -48 46 -25 Q0 -37 -46 -25 Z" fill="#f8f1de" stroke="#6b5234" stroke-width="2"/><path d="M-7 -54 Q0 -60 7 -54 Q0 -50 -7 -54 Z" fill="#5a4630"/><path d="M-43 -17 Q0 -27 43 -17 M-43 -8 Q0 -17 43 -8" fill="none" stroke="#a8875a" stroke-width="1.6"/><path d="M-10 4 V-24 H10 V4 Z" fill="${color}" stroke="#5a3a1c" stroke-width="2"/><path d="M-6 -18 H6 M-6 -12 H6" stroke="#f3dfa4" stroke-width="1.4"/><path d="M-28 -34 L-31 -4 M28 -34 L31 -4" stroke="#a8875a" stroke-width="1.3"/></g>`;
+    return `<svg viewBox="0 0 260 200" class="gers" aria-hidden="true">${ger(70, 92, 0.62)}${ger(196, 88, 0.7)}${ger(130, 122, 1)}${ger(214, 158, 1.12)}<g stroke="#6b4a28" stroke-width="4" stroke-linecap="round">${[8, 30, 52, 74, 96].map((x, i) => `<path d="M${x} ${188 - i} L${x + 16} ${160 - i} M${x + 16} ${188 - i} L${x} ${160 - i}"/>`).join('')}<path d="M2 175 H118"/></g></svg>`;
+  }
+
   function unit(type, color, opts) {
     const TH = TK.THEME || {};
+    if (TH.ancient && type === 'cav') return rider(color, opts);
+    if (TH.ancient && type === 'guard') return rider(color, Object.assign({ white: true }, opts));
+    if (TH.ancient && type === 'inf') return spearman(color, opts);
     if (type === 'cav' && TH.units && TH.units.cav) return cavalry(color, opts);
+    if (type === 'navy' && TH.sail === 'junk') return junk(color, opts);
     if (type === 'navy' && TH.sail) return sail(color, opts);
+    if (type === 'art' && TH.siegeIcon) return trebuchet(color, opts);
     if (type === 'tank' || type === 'cav') return tank(color, opts);
     if (type === 'art' || type === 'xbow') return xbowman(color, opts);
     if (type === 'air') return plane(color, opts);
@@ -4015,7 +4124,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     return (ICONS[name] || '').replace('<svg ', `<svg class="ico ${cls || ''}" aria-hidden="true" `);
   }
 
-  TK.Icons = { soldier, cavalry, xbowman, tank, plane, ship, sail, unit, flag, icon, shade, ICONS };
+  TK.Icons = { soldier, cavalry, xbowman, tank, plane, ship, sail, junk, trebuchet, gers, unit, flag, icon, shade, ICONS };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -4470,6 +4579,8 @@ function svg(g, color, mode, t) {
     },
     // 原住民各族：素底加一圈雙線與四方位的菱形（通用圖樣，不代表任何一族真正的旗幟）
     four: (a, b) => [rect(0, 0, 30, 20, a), circle(15, 10, 7.2, b), circle(15, 10, 6, a), poly([[15, 4.6], [16.8, 7.6], [15, 10], [13.2, 7.6]], b), poly([[15, 10], [16.8, 12.4], [15, 15.4], [13.2, 12.4]], b), poly([[9.6, 10], [12.6, 8.2], [15, 10], [12.6, 11.8]], b), poly([[15, 10], [17.4, 8.2], [20.4, 10], [17.4, 11.8]], b)],
+    // 大纛：素底加邊，中間一支馬鬃長旌（草原各部的示意圖樣，不代表史實旗幟）
+    tug: (a, b) => [rect(0, 0, 30, 20, b), rect(1.6, 1.6, 26.8, 16.8, a), rect(14.3, 3.4, 1.4, 13.6, b), circle(15, 4.6, 1.7, b), rect(10.4, 6.6, 9.2, 1.2, b), poly([[10.4, 7.8], [12.6, 7.8], [11.9, 13.6], [10.2, 14.8]], b), poly([[17.4, 7.8], [19.6, 7.8], [19.8, 14.8], [18.1, 13.6]], b)],
     redstar: () => [rect(0, 0, 30, 20, '#c8202c'), star(7, 6.5, 4, '#f6cf2c')],
   };
   // 旗幟可以是函式：依目前的局面決定（例：美國的星數）
@@ -5886,15 +5997,18 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   let rootMenu = null;
 
   // ---------- 小工具 ----------
+  // 用語替換（theme.terms）：把共用介面的「參謀長」「元首」等詞換成該時代的說法
+  const TERMS = TH.terms || null, TERM_RE = TERMS && new RegExp(Object.keys(TERMS).sort((a, b) => b.length - a.length).join('|'), 'g');
+  const tx = (t) => (TERMS && typeof t === 'string' ? t.replace(TERM_RE, (m) => TERMS[m]) : t);
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
       if (k === 'class') el.className = v;
       else if (k === 'style') el.style.cssText = v;
       else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-      else if (v !== false && v != null) el.setAttribute(k, v === true ? '' : v);
+      else if (v !== false && v != null) el.setAttribute(k, v === true ? '' : k === 'title' ? tx(v) : v);
     }
-    for (const k of kids.flat()) if (k != null && k !== false) el.append(k.nodeType ? k : document.createTextNode(String(k)));
+    for (const k of kids.flat()) if (k != null && k !== false) el.append(k.nodeType ? k : document.createTextNode(tx(String(k))));
     return el;
   }
   const fmt = (n) => String(Math.round(n));
@@ -5955,7 +6069,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   function toast(text) {
     let el = document.getElementById('toast');
     if (!el) { el = h('div', { id: 'toast', role: 'status' }); document.body.append(el); }
-    el.textContent = text;
+    el.textContent = tx(text);
     el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
@@ -5965,7 +6079,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   function say(speaker, text, opts) {
     opts = opts || {};
     return new Promise((resolve) => {
-      msgQ.push({ speaker, text, wait: !!opts.wait, resolve });
+      msgQ.push({ speaker, text: tx(text), wait: !!opts.wait, resolve });
       if (!typing && !waitResolve) nextMsg();
     });
   }
@@ -6053,7 +6167,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
 
   // 選單圖示：依項目名稱自動配上彩色圖示（也可在項目上指定 icon / unit）
   const MENU_ICON = {
-    農業: 'farm', [E.DEV.commerce.label]: 'commerce', 安撫: 'order', 工事: 'defense', 訓練: 'train',
+    [E.DEV.farm.label]: 'farm', [E.DEV.commerce.label]: 'commerce', 安撫: 'order', 工事: 'defense', 訓練: 'train',
     徵兵: 'draft', 進攻: 'attack', 移動: 'move', 支援: 'reward', 交易: 'commerce', 任命: 'appoint', 參謀長: 'info', 總督: 'city', 外交: 'diplo', 情報: 'info', 系統: 'system',
   };
   const UNIT_BY_NAME = Object.fromEntries(UK.map((k) => [E.UNITS[k].name, k]));
@@ -6265,7 +6379,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       h('div', { class: 'arrows' }, '◀ ', big, ' ▶'),
       h('div', { class: 'btns' }, btn('-1000', () => set(v - step * 10)), btn('-100', () => set(v - step)), btn('+100', () => set(v + step)), btn('+1000', () => set(v + step * 10)), btn('最大', () => set(cfg.max))),
       h('div', { class: 'btns' }, btn('決定', ok), btn('取消', cancel))), info);
-    const render = () => { big.textContent = fmt(v); info.textContent = cfg.info ? cfg.info(v) : `（${cfg.min || 0}～${cfg.max}）`; };
+    const render = () => { big.textContent = fmt(v); info.textContent = cfg.info ? tx(cfg.info(v)) : `（${cfg.min || 0}～${cfg.max}）`; };
     const win = { el };
     win.onKey = (e) => {
       if (e.key === 'ArrowRight') set(v + step);
@@ -6303,7 +6417,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
         h('span', { class: 'btn', onclick: () => { vals[i] = vals[i] === r.max ? 0 : r.max; SND.cursor(); render(); } }, '全'), h('span', { class: 'have' }, ` /${fmt(r.max)}`)),
       h('span', { class: 'val' }, fmt(vals[i])))));
       okBtn.classList.toggle('sel', win.index === rows.length);
-      infoEl.textContent = info ? info(values()) : '';
+      infoEl.textContent = info ? tx(info(values())) : '';
     };
     win.onKey = (e) => {
       if (e.key === 'ArrowDown') { win.index = (win.index + 1) % (rows.length + 1); SND.cursor(); render(); }
@@ -6782,7 +6896,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
         res('gold', '金', mine ? h('span', {}, fmt(c.gold), netGold(c)) : fmt(c.gold)), res('food', '糧', fmtW(c.food)),
         res('troops', '兵', mine ? h('span', { title: '可養兵力上限（依人口）' }, fmtW(c.troops), h('small', { class: 'dim' }, `／${fmtW(E.troopCap(c))}`)) : fmtW(c.troops)),
         res('pop', '人口', fmtW(c.pop))),
-      h('div', { class: 'mixrow' }, UK.map((k) => h('span', { class: 'mixchip' }, svgNode(TK.Icons.unit(k, color(c.owner))), E.UNITS[k].short, h('b', {}, fmtW(mix[k]))))),
+      h('div', { class: 'mixrow' }, UK.filter((k) => mix[k] || (E.unlocked(S, k) && (k !== 'navy' || Object.values(S.cities).some((x) => x.port)))).map((k) => h('span', { class: 'mixchip' }, svgNode(TK.Icons.unit(k, color(c.owner))), E.UNITS[k].short, h('b', {}, fmtW(mix[k]))))),
       h('div', { class: 'cbars' }, CITY_BARS.map(bar)),
       h('div', { class: 'sec' }, `將領（${gens.length}）`),
       gens.length ? h('div', { class: 'gcards' }, gens.map((g) => genCard(g, mine))) : h('div', { class: 'dim', style: 'padding:4px 2px' }, '無人駐守'));
@@ -7563,9 +7677,9 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       const terrain = [12, 1, 2].includes(S.month) && cityObj.y < (TK.mapOf(S).snowY || 480) ? 'snow' : TK.mapOf(S).terrain.mountain.includes(r.city) ? 'mountain' : cityObj.port ? 'river' : 'plain';
       const fieldArt = art['field_' + terrain] || art.field_plain;
       const wallArt = cityObj && cityObj.defense < 300 ? (art.wall_damaged || art.wall) : art.wall;
-      const wall = h('div', { class: 'bwall' + (wallArt ? ' art' : '') }, wallArt ? h('img', { src: wallArt, alt: '' }) : null,
+      const wall = cityObj.camp ? h('div', { class: 'bwall camp' }, svgNode(TK.Icons.gers(dCol)), r.def.faction ? h('span', { class: 'bflag flag' }, flagNode(r.def.faction)) : null) : h('div', { class: 'bwall' + (wallArt ? ' art' : '') }, wallArt ? h('img', { src: wallArt, alt: '' }) : null,
         r.def.faction ? h('span', { class: 'bflag flag' }, flagNode(r.def.faction)) : h('span', { class: 'bflag', style: 'background:#8a7a5c' }, '守'));
-      const field = h('div', { class: 'battlefield' + (fieldArt ? ' art' : '') + (wallArt ? ' walled' : ''), style: fieldArt ? `background-image:url("${fieldArt}")` : '' }, h('div', { class: 'bsky' }), wall, UA.wrap, UD.wrap, fx);
+      const field = h('div', { class: 'battlefield' + (fieldArt ? ' art' : '') + (wallArt || cityObj.camp ? ' walled' : ''), style: fieldArt ? `background-image:url("${fieldArt}")` : '' }, h('div', { class: 'bsky' }), wall, UA.wrap, UD.wrap, fx);
       /* 系列戰場 */
       if (TK.SCENE_FILES && TK.SCENE_FILES.coast) field.style.setProperty('--coast', `url("${TK.SCENE_FILES.coast}")`);
       (function arrangeField(field, city, modern) {
@@ -7592,7 +7706,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
           fleet.append(...ships);
           army.append(fleet);
         }
-      })(field, cityObj, TH.brick !== false);
+      })(field, cityObj, TH.brick !== false && !cityObj.camp);
       /* 戰場結束 */
       const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${r.city || ''}攻防戰`), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl,
         h('div', { class: 'info', style: 'text-align:right' }, '點一下或 Enter：略過'));
@@ -7673,7 +7787,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
         if (r.atk.faction === me) { text = atkWon ? '勝利' : r.retreated ? '撤退' : '敗退'; good = atkWon; }
         else if (r.def.faction === me) { text = atkWon ? '失守' : '守住'; good = !atkWon; }
         else text = atkWon ? '攻陷' : '擊退';
-        resultEl.textContent = text;
+        resultEl.textContent = tx(text);
         // 敗方主將落馬退走
         const loserLeader = atkWon ? UD.leader : UA.leader;
         if (loserLeader) { TK.Sprite.setPose(loserLeader, 'fall'); loserLeader.classList.add('rout'); }

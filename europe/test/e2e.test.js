@@ -1,5 +1,5 @@
 // 西洋四款的畫面（E2E）測試：用 Chromium 實際打開打包好的網頁，模擬玩家操作（桌機與手機）。
-// 執行：node europe/test/e2e.test.js <ww1|ww2|napoleon|usa> [網址路徑，預設預覽版]；SHARD=1/3 分組、ONLY=名稱片段。截圖在 europe/test/e2e-shots/（不進版控）
+// 執行：node europe/test/e2e.test.js <ww1|ww2|napoleon|usa|mongol> [網址路徑，預設預覽版]；SHARD=1/3 分組、ONLY=名稱片段。截圖在 europe/test/e2e-shots/（不進版控）
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium, devices } = require('playwright');
@@ -70,10 +70,10 @@ for (const mobile of [false, true]) {
     const s0 = await state(p), cap = Object.values(s0.generals).filter((g) => g.faction === main.id && g.status === 'active').reduce((m, g) => ((m[g.city] = (m[g.city] || 0) + 1), m), {}), id = Object.keys(cap).sort((a, c) => cap[c] - cap[a])[0];
     await pickCity(p, id);
     await cmd(p, await p.evaluate(() => TK.Engine.DEV.commerce.label)); await row(p); assert((await state(p)).cities[id].commerce > s0.cities[id].commerce, '工商業沒有上升');
-    await cmd(p, '任命'); await p.click('#layer li:has-text("總督")'); await row(p); assert((await state(p)).cities[id].governor, '總督沒有任命');
+    await cmd(p, '任命'); await p.click('#layer li >> text=/總督|鎮守/'); await row(p); assert((await state(p)).cities[id].governor, '總督沒有任命');
     await cmd(p, '徵兵'); await row(p); await p.click('#layer li:has-text("步兵") >> nth=0'); await p.click('#layer .btns >> text=決定'); await p.waitForTimeout(200);
     assert((await state(p)).cities[id].troops > s0.cities[id].troops, '兵力沒有增加');
-    await cmd(p, '情報'); await p.click('#layer li:has-text("各國一覽")'); await p.waitForTimeout(150); await shot(p, who + '-各國');
+    await cmd(p, '情報'); await p.click('#layer li >> text=/各[國方]一覽/'); await p.waitForTimeout(150); await shot(p, who + '-各國');
     return p;
   });
   test(`${who}：進攻並手動指揮一場戰鬥`, async (b, base) => {
@@ -181,6 +181,15 @@ if (game === 'usa') for (const mobile of [false, true]) { const who = mobile ? '
     if (await p.$('#layer button:has-text("決定")')) await p.click('#layer button:has-text("決定") >> nth=-1'); await p.waitForTimeout(300); assert((await state(p)).meter.lakota > 0, '團結度沒有上升'); return p;
   });
 }
+if (game === 'mongol') for (const mobile of [false, true]) { const who = mobile ? '手機' : '桌機';
+  test(`${who}：大宴提高眾望，勸降選單說明原因`, async (b, base) => {
+    const p = await open(b, base, mobile); await newGame(p, { scenario: 0, nation: '蒙古', mode: '自由模式' }); await pickCity(p, '桑沽兒河'); const v = (await state(p)).renown.mongol;
+    await cmd(p, '大宴'); await p.waitForTimeout(200); await row(p); await p.waitForTimeout(300); if (await p.$('#layer button:has-text("決定")')) await p.click('#layer button:has-text("決定") >> nth=-1'); await p.waitForTimeout(300);
+    assert((await state(p)).renown.mongol > v, '眾望沒有上升'); await settle(p);
+    await p.evaluate(() => { const S = TK.UI.state(), E = TK.Engine, t = S.cities['迭里溫'], c = S.cities['桑沽兒河']; c.troops = 40000; c.mix = null; t.troops = 5000; t.mix = null; t.order = 20; TK.UI.select(c.id); });
+    await cmd(p, '勸降'); await p.waitForTimeout(250); await shot(p, who + '-勸降'); await p.click('#layer li:has-text("勸降迭里溫")'); await p.waitForTimeout(200); await shot(p, who + '-勸降使者'); assert(/成功率|附近我軍/.test(await p.textContent('#layer')), '沒有說明'); return p;
+  });
+}
 test('讀檔續玩：抉擇做到一半重新整理，讀檔後補問；做完就存檔，不再重問 #67', async (b, base) => {
   const p = await open(b, base); await newGame(p, { nation: main.name }); await endMonth(p);
   const id = await p.evaluate((g) => {
@@ -202,7 +211,7 @@ test('結局：主要敵國全部退出就顯示勝利；讀檔可以接續', as
   await p.click('#status .endturn'); await p.waitForTimeout(300);
   // 只在戰鬥或演出開著時按 Esc，免得把剛跳出的勝利視窗也關掉
   for (let i = 0; i < 150 && !(await p.$('.over-text')); i++) { if (await p.$('.battle, .scene')) await p.keyboard.press('Escape'); await p.waitForTimeout(150); }
-  assert(/勝利/.test(await p.textContent('#layer')), '沒有顯示勝利'); await shot(p, '勝利'); return p;
+  assert(await p.evaluate(() => TK.UI.state().over.result === "win"), "沒有獲勝"); assert(/勝利|甲等/.test(await p.textContent('#layer')), '沒有顯示勝利'); await shot(p, '勝利'); return p;
 });
 
 (async () => {

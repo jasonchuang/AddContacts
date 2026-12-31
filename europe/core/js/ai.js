@@ -31,7 +31,7 @@
     const gens = t.owner ? E().officers(s, t.id) : [];
     const tl = gens.length ? Math.max.apply(null, gens.map((g) => g.lead)) : 45;
     const tw = gens.length ? Math.max.apply(null, gens.map((g) => g.war)) : 45;
-    return Math.max(1, t.troops * (0.6 * tl + 0.4 * tw) / 100 * (0.7 + t.train / 100 * 0.6) * (1 + t.defense / 2500) * Eng_trench(s, t, from));
+    return Math.max(1, t.troops * (0.6 * tl + 0.4 * tw) / 100 * (0.7 + t.train / 100 * 0.6) * (TK.TUNING.units.siege ? E().wallMult(t, from ? E().fractions(E().mixOf(from)) : null) : 1 + t.defense / 2500) * Eng_trench(s, t, from));
   }
   const Eng_trench = (s, t, from) => E().trenchMult(t, from ? E().fractions(E().mixOf(from)) : null);
 
@@ -67,7 +67,7 @@
       for (const [n, via] of Object.entries(Eng.reach(s, city.id))) {
         const t = s.cities[n];
         if (!seaOk(s, city, n, via) || halted(s, fid, t.owner) || !wants(s, fid, t)) continue;
-        const score = atkPow(s, city, pool) * Eng.powerMult(s, fid) * Eng.coldMult(s, fid, t) / (defPow(s, t, city) * Eng.powerMult(s, t.owner))
+        const score = atkPow(s, city, pool) * Eng.powerMult(s, fid) * Eng.coldMult(s, fid, t, city.id) / (defPow(s, t, city) * Eng.powerMult(s, t.owner))
           * (1 + (t.pop / 1e7)) // 大城優先
           * (goals.has(t.id) ? 1.4 : 1); // 歷史攻勢目標
         if (!best || score > best.score) best = { score, staging: city.id, target: t.id };
@@ -115,7 +115,7 @@
 
   // 估計從某城派 troops 兵攻打 target 的勝算比（>1 代表佔優）
   function estimate(s, from, troops, target) {
-    return atkPow(s, from, troops) * E().powerMult(s, from.owner) * E().coldMult(s, from.owner, target) / (defPow(s, target, from) * E().powerMult(s, target.owner));
+    return atkPow(s, from, troops) * E().powerMult(s, from.owner) * E().coldMult(s, from.owner, target, from.id) / (defPow(s, target, from) * E().powerMult(s, target.owner));
   }
 
   function run(s, fid) {
@@ -123,6 +123,8 @@
     appointOfficials(s, fid);
     const cities = Eng.citiesOf(s, fid);
     const p = plan(s, fid);
+    // 專屬規則的電腦行動（例：蒙古的大宴與勸降）
+    if (Eng.rulesOf(s).ai) Eng.rulesOf(s).ai(s, fid, p);
 
     for (const city of cities) {
       if (city.owner !== fid) continue; // 本回合可能已失守
@@ -263,7 +265,7 @@
     const Eng = E();
     const avail = idle(s, city.id, fid).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
     const all = Eng.officers(s, city.id);
-    if (!avail.length || city.troops < 8000) return;
+    if (!avail.length || city.troops < (TK.TUNING.war.aiMin || 8000)) return;
     const targets = Object.entries(Eng.reach(s, city.id)).filter(([id, via]) => seaOk(s, city, id, via)).map(([id]) => s.cities[id]).filter((t) => !halted(s, fid, t.owner) && wants(s, fid, t));
     if (!targets.length) return;
 
@@ -275,7 +277,7 @@
     const goals = goalsOf(s, fid);
     let best = null, bestRatio = 0;
     for (const t of targets) {
-      const ratio = myPow * Eng.coldMult(s, fid, t) / (defPow(s, t, city) * Eng.powerMult(s, t.owner)) * (goals.has(t.id) ? 1.2 : 1);
+      const ratio = myPow * Eng.coldMult(s, fid, t, city.id) / (defPow(s, t, city) * Eng.powerMult(s, t.owner)) * (goals.has(t.id) ? 1.2 : 1);
       if (ratio > bestRatio) { bestRatio = ratio; best = t; }
     }
     // 留守兵力也要夠應付其他鄰敵

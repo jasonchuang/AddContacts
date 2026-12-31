@@ -120,6 +120,28 @@ function steamer(g, fc) {
   g.fillStyle = fc || '#7c7664'; g.fillRect(12, -24, 12, 8);
 }
 
+function ger(g, fc, capital) {
+  // 草原營地：白色氈帳，門簾與圍帶為勢力色；首領的大營多兩頂小帳和一支大纛
+  g.fillStyle = '#47321e55';
+  g.beginPath(); g.ellipse(0, 13, 25, 4, 0, 0, 7); g.fill();
+  const tent = (x, y, k) => {
+    g.save(); g.translate(x, y); g.scale(k, k);
+    paint(g, new Path2D('M-15 0 V-10 Q0 -14 15 -10 V0 Q0 3 -15 0 Z'), gradient(g, -12, 2, '#fffaf0', '#d2c3a4'), INK, 1.3);
+    paint(g, new Path2D('M-17 -9 Q-11 -19 -3 -21 H3 Q11 -19 17 -9 Q0 -14 -17 -9 Z'), gradient(g, -21, -9, '#fffdf6', '#e2d6bb'), INK, 1.3);
+    g.fillStyle = fc || '#8c8071';
+    g.fill(new Path2D('M-15 -7 Q0 -11 15 -7 V-4 Q0 -8 -15 -4 Z'));
+    paint(g, new Path2D('M-4 1.5 V-8 H4 V1.5 Z'), fc ? darken(fc, .2) : '#7c7664', INK, 1);
+    g.restore();
+  };
+  if (capital) {
+    tent(-15, 5, .62); tent(15, 5, .62);
+    g.strokeStyle = INK; g.lineWidth = 1.6; g.stroke(new Path2D('M0 -8 V-31'));
+    paint(g, new Path2D('M-4 -27 H4 L3 -17 L0 -20 L-3 -17 Z'), '#fff8e4', INK, 1);
+    g.fillStyle = GOLD; g.beginPath(); g.arc(0, -31, 2.4, 0, 7); g.fill(); g.stroke();
+  }
+  tent(0, 12, capital ? 1 : 1.08);
+}
+
 function tenshu(g, fc, capital) {
   // 日本戰國的山城：梯形石垣、白牆、深色屋簷；大名居城多一層天守與金鯱
   g.fillStyle = '#47321e55';
@@ -187,6 +209,7 @@ function mapSource(src, game) {
     section(map, '  function mountains(', '    for (const [x, y] of [[') + '  }',
     section(map, '  const wall =', '  const banner ='),
     modern ? station : game === 'sengoku' ? tenshu : section(map, '  function castle(', '  function badge('),
+    ...(game === 'mongol' ? [ger] : []), // 草原營地畫氈帳，其他畫城樓
     ...(game === 'minguo' ? [section(map, '  function castle(', '  function badge('), steamer] : []), // 清末劇本用城樓與軍艦
     drawHills, game === 'minguo' ? drawPlaque.toString().replace(/c\.name/g, '(c.tag || c.name)') : drawPlaque, // 清末艦隊用短名
     '  const cityLabels = new Map();',
@@ -226,7 +249,7 @@ function mapSource(src, game) {
 `);
   src = swap(src, '      // 城池剪影', '      // 勢力', `      // 城池剪影
       ctx.save(); ctx.translate(x, y); ctx.scale(S2, S2);
-      ${game === 'minguo' ? "(c.sea && !c.shore ? steamer : TK.SCENARIO && TK.SCENARIO.era === 'qing' ? castle : station)" : modern ? 'station' : game === 'sengoku' ? 'tenshu' : 'castle'}(ctx, c.owner ? fc : null, rulerCity[c.id] && c.owner);
+      ${game === 'minguo' ? "(c.sea && !c.shore ? steamer : TK.SCENARIO && TK.SCENARIO.era === 'qing' ? castle : station)" : modern ? 'station' : game === 'mongol' ? '(c.camp ? ger : castle)' : game === 'sengoku' ? 'tenshu' : 'castle'}(ctx, c.owner ? fc : null, rulerCity[c.id] && c.owner);
       ctx.restore();
 `);
   // 城市密集處，旗號不得遮蓋右上方鄰城的名牌。放大拉開距離後再顯示。

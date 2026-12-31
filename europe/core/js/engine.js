@@ -8,6 +8,9 @@
   const NEUTRAL = { lead: 50, war: 50, int: 45 };
   const T = TK.TUNING, TH = TK.THEME;
 
+  // 戰場用語：各款可以換掉（theme.battleText）。feint 是「佯攻」這個命令的名稱（例：蒙古的詐敗）
+  const TXT = Object.assign({ feint: '佯攻', volleyA: '砲兵齊射！', volleyD: '守軍砲火猛烈！', navyA: '艦砲轟擊！', navyD: '港內軍艦開砲！', charge: '衝鋒' }, TH.battleText);
+
   // ---------- 亂數（可存檔、可重現） ----------
   function rand(s) {
     let t = (s.seed = (s.seed + 0x6d2b79f5) | 0);
@@ -85,8 +88,9 @@
   function leaveWar(s, fid, why) {
     const f = s.factions[fid];
     if (!f || !f.alive || f.out) return;
-    const side = f.side, home = citiesOf(s, fid);
     addLog(s, why || `${f.name}投降，退出了戰爭。`, 'major', [fid]);
+    if (fid !== s.player) rules('scatter', s, f); // 專屬規則可以決定剩下的城歸誰（例：草原部族潰散後，營地併入各方）
+    const side = f.side, home = citiesOf(s, fid);
     if (fid === s.player) {
       f.out = true; s.over = Object.assign({ result: 'lose', out: true }, rules('fall', s, f) || fallRank(s, f));
       if (!home.length) for (const g of Object.values(s.generals)) if (g.faction === fid && ['active', 'away'].includes(g.status)) Object.assign(g, { status: 'retired', city: null });
@@ -306,7 +310,7 @@
 
   // ---------- 內政 ----------
   const DEV = {
-    farm: { label: '農業', cost: 50, stat: 'pol', key: 'farm' },
+    farm: { label: (TH.labels || {}).farm || '農業', cost: 50, stat: 'pol', key: 'farm' },
     commerce: { label: (TH.labels || {}).commerce || '工業', cost: 50, stat: 'pol', key: 'commerce' },
     order: { label: '安撫', cost: 30, stat: 'cha', key: 'order' },
     defense: { label: '工事', cost: 60, stat: 'lead', key: 'defense' },
@@ -476,7 +480,7 @@
     normal: { label: '一般', desc: '照常交戰' },
     assault: { label: '突擊', desc: `對敵傷害 ×${T.orders.assault.dealt}，我方損失 ×${T.orders.assault.taken}` },
     hold: { label: '穩守', desc: `我方損失 ×${T.orders.hold.taken}，對敵傷害 ×${T.orders.hold.dealt}` },
-    scheme: { label: '佯攻', desc: '依謀略施展佯動與欺敵，成功時敵軍大亂；失敗會被反制' },
+    scheme: { label: TXT.feint, desc: TXT.feintDesc || '依謀略施展佯動與欺敵，成功時敵軍大亂；失敗會被反制' },
     retreat: { label: '撤退', desc: '收兵回城，殿後部隊會有些損失' },
   };
   // 戰壕：工事之外的額外防禦；攻方的砲兵與坦克可以抵消一部分
@@ -484,6 +488,12 @@
     if (!city.trench) return 1;
     const cut = clamp(1 - (fA ? fA.art * T.war.trenchArt + (fA[SHOCK] || 0) * T.war.trenchTank : 0), T.war.trenchFloor, 1);
     return 1 + city.trench * T.war.trenchDef * cut;
+  }
+
+  // 城牆：工事越高守方越強；有 units.siege 的遊戲，攻方的攻城器械越多，城牆越擋不住（例：蒙古的投石機）
+  function wallMult(city, fA) {
+    const U = T.units, cut = U.siege ? clamp(1 - (fA ? fA.art || 0 : 0) * U.siege, U.siegeFloor, 1) : 1;
+    return 1 + city.defense / T.battle.wallPerDefense * cut;
   }
 
   function battleStart(s, atk, targetId, opts) {
@@ -512,7 +522,7 @@
     const tr = trenchMult(city, fA);
     const ctx = {
       city, atk, defOwner, defGens, A, D, aUnits, dUnits, fA, fD, trench: tr,
-      bonusA: mA * aptA * (wA || 1) * powerMult(s, atk.faction) * coldMult(s, atk.faction, city),
+      bonusA: mA * aptA * (wA || 1) * powerMult(s, atk.faction) * coldMult(s, atk.faction, city, atk.from),
       bonusD: mD * aptD * (wD || 1) * powerMult(s, defOwner) * tr,
       sturdyA: 1 - T.units.infSturdy * fA.inf - T.units.airSturdy * (fA.air || 0), sturdyD: 1 - T.units.infSturdy * fD.inf - T.units.airSturdy * (fD.air || 0),
       A0: A.troops, D0: D.troops, aName: factionName(s, atk.faction), dName: factionName(s, defOwner), parties: [atk.faction, defOwner].filter(Boolean),
@@ -530,7 +540,8 @@
   }
   // 嚴寒：11～3 月，外國軍隊進攻俄國內地戰力下降
   const coldMonth = (s) => s.month >= 11 || s.month <= 3;
-  function coldMult(s, fid, city) { return city.cold && coldMonth(s) && !(s.factions[fid] || {}).hardy ? T.war.coldPower : 1; }
+  // field：專屬規則可以依戰場調整攻方戰力（例：離根據地太遠、沒有驛站）
+  function coldMult(s, fid, city, from) { return (city.cold && coldMonth(s) && !(s.factions[fid] || {}).hardy ? T.war.coldPower : 1) * (rules('field', s, fid, city, from) || 1); }
 
   function battleRound(s, ctx, order) {
     if (ctx.result) return [];
@@ -547,7 +558,7 @@
     }
     const round = ++ctx.round;
     const pow = (x) => x.troops * (0.6 * x.lead + 0.4 * x.war) / 100 * (0.7 + x.train / 100 * 0.6);
-    const powA = pow(A) * ctx.bonusA, powD = pow(D) * (1 + city.defense / T.battle.wallPerDefense) * ctx.bonusD;
+    const powA = pow(A) * ctx.bonusA, powD = pow(D) * wallMult(city, fA) * ctx.bonusD;
     let lossD = Math.round(powA * T.battle.lossRate * (0.85 + rand(s) * 0.3) * ctx.sturdyD);
     let lossA = Math.round(powD * T.battle.lossRate * (0.85 + rand(s) * 0.3) * ctx.sturdyA);
     let ev = null, kind = null;
@@ -555,13 +566,13 @@
       const U = T.units, air = isWinter(s) ? U.airWinter : 1, set = (e, k) => { ev = e; kind = k; };
       if (fA.air >= 0.05) { lossD = Math.round(lossD * (1 + fA.air * U.airStrike * air)); set(`${aName}空中轟炸！`, 'air-a'); }
       if (fD.air >= 0.05) { lossA = Math.round(lossA * (1 + fD.air * U.airStrike * air)); set('守軍飛機升空迎擊！', 'air-d'); }
-      if (city.port && fA.navy >= 0.1) { lossD = Math.round(lossD * (1 + fA.navy * U.navalGun)); set(`${aName}艦砲轟擊！`, 'navy-a'); }
-      if (city.port && fD.navy >= 0.1) { lossA = Math.round(lossA * (1 + fD.navy * U.navalGun)); set('港內軍艦開砲！', 'navy-d'); }
-      if (fA.art >= 0.25) { lossD = Math.round(lossD * (1 + fA.art)); set(`${aName}砲兵齊射！`, 'volley-a'); }
-      if (fD.art >= 0.25) { lossA = Math.round(lossA * (1 + fD.art)); set('守軍砲火猛烈！', 'volley-d'); }
+      if (city.port && fA.navy >= 0.1) { lossD = Math.round(lossD * (1 + fA.navy * U.navalGun)); set(`${aName}${TXT.navyA}`, 'navy-a'); }
+      if (city.port && fD.navy >= 0.1) { lossA = Math.round(lossA * (1 + fD.navy * U.navalGun)); set(TXT.navyD, 'navy-d'); }
+      if (fA.art >= 0.25) { lossD = Math.round(lossD * (1 + fA.art)); set(`${aName}${TXT.volleyA}`, 'volley-a'); }
+      if (fD.art >= 0.25) { lossA = Math.round(lossA * (1 + fD.art)); set(TXT.volleyD, 'volley-d'); }
       if (fA[SHOCK] >= 0.15) {
-        if (fD[STOPPER] >= (U.shockBlock || 0.35)) { lossA = Math.round(lossA * (U.shockFail || U.tankIntoArt)); set(`${UNITS[SHOCK].name}衝鋒，${TH.chargeFail || '撞上砲兵陣地'}！`, 'charge-fail'); }
-        else { lossD = Math.round(lossD * (1 + fA[SHOCK] * 1.2)); set(`${aName}${UNITS[SHOCK].name}衝鋒！`, 'charge'); }
+        if (fD[STOPPER] >= (U.shockBlock || 0.35)) { lossA = Math.round(lossA * (U.shockFail || U.tankIntoArt)); set(`${UNITS[SHOCK].name}${TXT.charge}，${TH.chargeFail || '撞上砲兵陣地'}！`, 'charge-fail'); }
+        else { lossD = Math.round(lossD * (1 + fA[SHOCK] * 1.2)); set(`${aName}${UNITS[SHOCK].name}${TXT.charge}！`, 'charge'); }
       }
       if (ev) lines.push(ev);
     }
@@ -569,13 +580,13 @@
     else if (order === 'hold') { lossD = Math.round(lossD * T.orders.hold.dealt); lossA = Math.round(lossA * T.orders.hold.taken); ev = ev || `${aName}穩住陣腳`; }
     let schemeA = A.int >= 75 && rand(s) < (A.int - 60) / 200;
     if (order === 'scheme') {
-      schemeA = rand(s) < clamp((A.int - 40) / 60 - (D.int - 60) / 200, T.orders.schemeMin, T.orders.schemeMax);
-      if (!schemeA) { lossA = Math.round(lossA * T.orders.schemeFail); ev = `${aName}的佯攻被識破了！`; kind = 'scheme-d'; lines.push(`${aName}佯攻失敗`); }
+      schemeA = rand(s) < clamp((A.int - 40) / 60 - (D.int - 60) / 200 + (fA[SHOCK] || 0) * (T.units.feint || 0), T.orders.schemeMin, T.orders.schemeMax);
+      if (!schemeA) { lossA = Math.round(lossA * T.orders.schemeFail); ev = `${aName}的${TXT.feint}被識破了！`; kind = 'scheme-d'; lines.push(`${aName}${TXT.feint}失敗`); }
     }
     if (schemeA) {
       lossD = Math.round(lossD * (order === 'scheme' ? T.orders.schemeSuccess : T.orders.passiveScheme));
-      ev = `${aName}佯攻得手，守軍陷入混亂`; kind = 'scheme-a';
-      if (ctx.schemes++ < 2) lines.push(`${aName}佯攻得手，${city.name}守軍陷入混亂`);
+      ev = `${aName}${TXT.feint}得手，守軍陷入混亂`; kind = 'scheme-a';
+      if (ctx.schemes++ < 2) lines.push(`${aName}${TXT.feint}得手，${city.name}守軍陷入混亂`);
     }
     if (D.int >= 75 && rand(s) < (D.int - 60) / 200) {
       lossA = Math.round(lossA * T.orders.passiveScheme);
@@ -829,7 +840,7 @@
     rand, rint, pick, clamp, ymOf, ym, stepOf, monthHit, newGame, exec, endTurn, monthEnd, checkEnd, settle, goalsOf, warTick,
     active, sideOf, calm, rulesOf, lostCore, cityNames, enemies, allied, sideName, joinWar, leaveWar, rulerChange, reach, railTo, aidTo, attackBlock, seaNeed, isSea,
     neighbors, citiesOf, sideCities, generalsIn, officers, factionName, dateStr, addLog, powerOf,
-    battle, battleStart, battleRound, battleEnd, trenchMult, coldMult, coldMonth, powerMult, incomeMult,
+    battle, battleStart, battleRound, battleEnd, trenchMult, wallMult, conquer, coldMult, coldMonth, powerMult, incomeMult,
     matchup, unlocked, canDraft, draftWhy, aptitude, emptyUnits, unitWeight, mixOf, scaleMix, addUnits, takeUnits, unitsTotal, mixName, fractions,
     troopCap, goldIncome, upkeep, maxDraft, tradeQuote, strategistOf, governorOf,
   };

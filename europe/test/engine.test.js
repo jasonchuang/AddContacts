@@ -1,8 +1,8 @@
-// 歐洲共用引擎的單元測試。執行：node europe/test/engine.test.js [ww1|ww2|napoleon|usa，預設全部]
+// 歐洲共用引擎的單元測試。執行：node europe/test/engine.test.js [ww1|ww2|napoleon|usa|mongol，預設全部]
 'use strict';
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const { load } = require('../tools/load.js');
-const games = process.argv[2] ? [process.argv[2]] : ['ww1', 'ww2', 'napoleon', 'usa'].filter((g) => fs.existsSync(path.join(__dirname, '..', g, 'theme.js')));
+const games = process.argv[2] ? [process.argv[2]] : ['ww1', 'ww2', 'napoleon', 'usa', 'mongol'].filter((g) => fs.existsSync(path.join(__dirname, '..', g, 'theme.js')));
 let failed = 0, count = 0;
 for (const game of games) {
   const TK = load(game), E = TK.Engine, W = TK.TUNING.war;
@@ -50,7 +50,7 @@ for (const game of games) {
         if (k === 'owner') for (const [c, f] of Object.entries(v)) assert(city.has(c) && fids.has(f), `${ev.id} 條件 ${c}`);
         if (k === 'hold') assert(['A', 'B'].includes(v[0]) && v[1].length && v[1].every((c) => city.has(c)), `${ev.id} 條件 hold`);
         if (k === 'active') for (const n of v) assert(names[n], `${ev.id} 條件 ${n}`);
-        assert(['from', 'until', 'month', 'fighting', 'neutral', 'calm', 'owner', 'hold', 'later', 'active', 'after', 'player', 'not_player', 'flags', 'not_flags', 'losing', 'chance'].includes(k), `${ev.id} 未知條件 ${k}`);
+        assert(['from', 'until', 'month', 'fighting', 'neutral', 'calm', 'owner', 'hold', 'later', 'active', 'after', 'player', 'not_player', 'flags', 'not_flags', 'losing', 'chance', 'gone', 'size'].includes(k), `${ev.id} 未知條件 ${k}`);
       }
       const s = start(null, sc.id);
       s.mode = 'historical'; s.player = null;
@@ -83,7 +83,7 @@ for (const game of games) {
       for (const c of E.citiesOf(s, f.id)) for (const [t, via] of Object.entries(E.reach(s, c.id))) if (E.isSea(s, via, t)) {
         assert(/海軍/.test(E.attackBlock(s, c.id, s.cities[t], { inf: 9000, navy: 100 })));
         assert.strictEqual(E.attackBlock(s, c.id, s.cities[t], { inf: 7000, navy: 3000 }), ''); return; } }
-    throw new Error('沒有海路目標');
+    assert(TK.SCENARIOS.every((x) => !(TK.MAPS[x.map] || { sea: [1] }).sea.length), '沒有海路目標'); // 整款都沒有海路的遊戲（例：草原）不用測
   });
   test('投降：核心城市淪陷滿期就退出戰爭，將領投奔盟友', () => {
     for (const sc of TK.SCENARIOS) { const s0 = start(null, sc.id), small = Object.values(s0.factions).find((f) => f.side && !f.major && E.citiesOf(s0, f.id).length === 1 && s0.start.A && Object.values(s0.factions).some((x) => x.side === f.side && x.id !== f.id));
@@ -353,6 +353,30 @@ for (const game of games) {
     test('美國：橫貫鐵路要一路接到舊金山才算通車；邦聯旗用中性圖樣', () => {
       const s = at('usa', '1866'); for (const id of ['得梅因', '萊文沃思堡', '舊金山']) U.layRail(s, s.cities[id]); assert(!s.flags.transcon); U.layRail(s, s.cities['鹽湖城']); assert(s.flags.transcon);
       assert.strictEqual(TK.THEME.flags.csa[0], 'h2');
+    });
+  }
+  if (game === 'mongol') {
+    const K = TK.KHAN, R = TK.TUNING.renown, W3 = TK.TUNING.submit, hist = (fid, id) => { const s = start(fid, id); s.mode = 'historical'; return s; };
+    test('蒙古：大宴提高眾望，眾望高的一方每季有鄰營來投，人數守恆', () => {
+      const s = start('mongol', '1189'), c = s.cities['桑沽兒河'], g = E.officers(s, c.id)[0], v = s.renown.mongol; c.gold = 1000;
+      assert(E.exec(s, 'mongol', { type: 'feast', city: c.id, general: g.id }).ok); assert(s.renown.mongol > v); assert.strictEqual(c.gold, 1000 - R.cost);
+      for (const f of Object.keys(s.renown)) s.renown[f] = 20; s.renown.mongol = 90; const sum = () => Object.values(s.cities).reduce((a, x) => a + x.troops, 0), mine = () => E.citiesOf(s, 'mongol').reduce((a, x) => a + x.troops, 0), a = sum(), b = mine();
+      TK.THEME.scenarioRules['1189'].tick(s); assert.strictEqual(sum(), a); assert(mine() > b);
+    });
+    test('蒙古：兵力壓不過對方不能勸降；條件夠時成功，守軍六成編入', () => {
+      const s = start('mongol', '1189'), t = s.cities['迭里溫'], c = s.cities['桑沽兒河'], g = E.officers(s, c.id)[0]; t.troops = 90000; assert.strictEqual(K.submitChance(s, 'mongol', t, g), 0);
+      for (const id of E.neighbors(s, t.id)) if (E.sideOf(s, s.cities[id].owner) === 'B') s.cities[id].troops = 500;
+      Object.assign(t, { troops: 3000, order: 20, mix: null }); E.mixOf(t); for (const x of E.officers(s, t.id)) x.city = '斡難河曲'; c.gold = 90000; const p = K.submitChance(s, 'mongol', t, g); assert(p > 0.4 && p <= W3.max, String(p));
+      let r; for (let i = 0; i < 60 && t.owner !== 'mongol'; i++) { g.acted = false; r = E.exec(s, 'mongol', { type: 'submit', city: c.id, general: g.id, target: t.id }); assert(r.ok, r.msg); }
+      assert.strictEqual(t.owner, 'mongol'); assert.strictEqual(t.troops, 3000 * W3.keep);
+    });
+    test('蒙古：王罕的抉擇決定克烈站在哪一邊；大營失守的部族，營地歸給攻下的人', () => {
+      const pick = (i) => { const s = hist('kereit', '1189'); s.year = 1203; s.month = 4; for (const e of TK.scenarioById('1189').events) if (e.id !== 'break') s.events_done[e.id] = 1; TK.Events.run(s); assert(s.choices.includes('break')); TK.Events.choose(s, 'break', i); return s; };
+      assert.strictEqual(E.sideOf(pick(0), 'kereit'), 'B'); assert.strictEqual(E.sideOf(pick(1), 'kereit'), 'A');
+      const s = start('mongol', '1189'); s.cities['斡難河曲'].owner = 'mongol'; E.leaveWar(s, 'tayichiud', '測試'); assert(E.citiesOf(s, 'tayichiud').length === 0); assert.strictEqual(s.cities['迭里溫'].owner, 'mongol');
+    });
+    test('蒙古：沒有投石機時城牆很難打，投石機夠多就擋不住；營地守備低', () => {
+      const s = start('mongol', '1189'), c = s.cities['桓州']; assert(E.wallMult(c, { cav: 1 }) > E.wallMult(c, { cav: 0.7, art: 0.3 })); assert(E.wallMult(s.cities['迭里溫'], { cav: 1 }) < E.wallMult(c, { cav: 1 }));
     });
   }
   if (game === 'napoleon') {

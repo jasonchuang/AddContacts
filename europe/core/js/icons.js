@@ -139,10 +139,90 @@
     </g></svg>`;
   }
 
+  // 冷兵器時代（TH.ancient）：槍盾步兵、長矛騎兵（white 為白馬重騎），圖樣取自本系列三國
+  function spearman(color, opts) {
+    opts = opts || {};
+    const dark = shade(color, -0.25), light = shade(color, 0.18);
+    const flip = opts.flip ? ' transform="translate(24 0) scale(-1 1)"' : '';
+    return `<svg viewBox="0 0 24 32" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
+      <line x1="19" y1="2" x2="19" y2="31" stroke="#7a4a22" stroke-width="1.6"/>
+      <path d="M19 0 L21 5 L17 5 Z" fill="#dfe6ea" stroke="#5b6670" stroke-width=".5"/>
+      <rect x="8" y="24" width="3" height="7" rx="1" fill="#3a2a1e"/>
+      <rect x="12.5" y="24" width="3" height="7" rx="1" fill="#3a2a1e"/>
+      <path d="M7 13 Q11.5 11 16 13 L16.5 25 L6.5 25 Z" fill="${color}" stroke="${dark}" stroke-width=".8"/>
+      <rect x="6.6" y="19" width="9.8" height="2" fill="#e2b54a"/>
+      <line x1="15.5" y1="15" x2="19" y2="17" stroke="#f1c99a" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="11.5" cy="8.5" r="3.6" fill="#f1c99a"/>
+      <path d="M7.4 8.2 Q11.5 1.5 15.6 8.2 Z" fill="${light}" stroke="${dark}" stroke-width=".7"/>
+      <path d="M11.5 3 Q12.5 0 14.5 0.6" fill="none" stroke="#d63a2a" stroke-width="1.6" stroke-linecap="round"/>
+      <ellipse cx="6.5" cy="18" rx="4" ry="5.5" fill="${dark}" stroke="#e2b54a" stroke-width="1"/>
+      <circle cx="6.5" cy="18" r="1.3" fill="#e2b54a"/>
+    </g></svg>`;
+  }
+
+  function rider(color, opts) {
+    opts = opts || {};
+    const dark = shade(color, -0.25), light = shade(color, 0.18);
+    const flip = opts.flip ? ' transform="translate(40 0) scale(-1 1)"' : '';
+    return `<svg viewBox="0 0 40 36" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
+      <path d="M6 22 Q8 15 18 15 L28 15 Q33 12 35 8 L38 10 Q37 15 33 18 L32 24 Q30 27 26 26 L12 26 Q7 27 6 22 Z" fill="${opts.white ? '#e9e2d2' : '#8a5a33'}" stroke="#4a2e18" stroke-width=".8"/>
+      <rect x="10" y="25" width="2.6" height="10" fill="#5e3b20"/><rect x="15" y="25" width="2.6" height="10" fill="#5e3b20"/>
+      <rect x="24" y="25" width="2.6" height="10" fill="#5e3b20"/><rect x="29" y="24" width="2.6" height="11" fill="#5e3b20"/>
+      <path d="M5 21 Q1 23 2 29" stroke="#3a2412" stroke-width="2" fill="none"/>
+      <path d="M33 9 L35 4 L36.5 9" fill="#3a2412"/>
+      <rect x="14" y="14" width="12" height="4" rx="1" fill="${color}"/>
+      <path d="M16 15 L17 6 Q20 4 23 6 L24 15 Z" fill="${color}" stroke="${dark}" stroke-width=".8"/>
+      <circle cx="20" cy="3.8" r="3" fill="#f1c99a"/>
+      <path d="M16.8 3.6 Q20 -2 23.2 3.6 Z" fill="${light}" stroke="${dark}" stroke-width=".6"/>
+      <line x1="25" y1="1" x2="31" y2="20" stroke="#7a4a22" stroke-width="1.4"/>
+      <path d="M24.4 -1 L26.5 2.8 L23.6 2.6 Z" fill="#dfe6ea"/>
+    </g></svg>`;
+  }
+
+  // 戰船（宋元）：平底木船、兩面撐條硬帆；船身飾帶與旗為勢力色
+  function junk(color, opts) {
+    opts = opts || {};
+    const flip = opts.flip ? ' transform="translate(48 0) scale(-1 1)"' : '';
+    const mat = (x, t, w) => `<line x1="${x}" y1="${t - 1.5}" x2="${x}" y2="18" stroke="#4a2e18" stroke-width="1.1"/><path d="M${x - w} ${t + 1} L${x + w * 0.8} ${t} L${x + w} 15 L${x - w * 0.9} 15.6 Z" fill="#c98f52" stroke="#6d4320" stroke-width=".6"/>${[4, 7, 10].map((d) => `<line x1="${x - w}" y1="${t + d}" x2="${x + w}" y2="${t + d - 0.6}" stroke="#6d4320" stroke-width=".6"/>`).join('')}`;
+    return `<svg viewBox="0 0 48 26" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
+      ${mat(17, 2.6, 6)}${mat(32, 4.4, 4.6)}
+      <path d="M2 13.5 L9 17 L40 17 L46.5 14.5 L42 24 L8 24 Z" fill="#7a4e2a" stroke="#3a2310" stroke-width=".8"/>
+      <path d="M5.4 19 L44 19 L43.2 20.8 L6.2 20.8 Z" fill="${color}"/><rect x="4" y="11.6" width="7" height="4.6" fill="#8f5f36" stroke="#3a2310" stroke-width=".5"/>
+      <path d="M17 .6 L23 1.7 L17 2.9 Z" fill="${color}"/>
+      <path d="M0 24.8 Q6 22.8 12 24.8 T24 24.8 T36 24.8 T48 24.8" fill="none" stroke="#9cc3d8" stroke-width="1"/>
+    </g></svg>`;
+  }
+
+  // 投石機：木架、拋竿、配重箱與石彈；配重箱為勢力色
+  function trebuchet(color, opts) {
+    opts = opts || {};
+    const flip = opts.flip ? ' transform="translate(24 0) scale(-1 1)"' : '';
+    return `<svg viewBox="0 0 24 32" class="${opts.cls || ''}" aria-hidden="true"><g${flip}>
+      <path d="M2 29.5 H22" stroke="#4a2e18" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M5 29 L12 14.5 L19 29 M8 23 H16" fill="none" stroke="#7a4e2a" stroke-width="2" stroke-linejoin="round"/>
+      <line x1="18" y1="19.5" x2="4.5" y2="3.5" stroke="#8f5f36" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M4.5 3.5 Q0.6 8 3 13" fill="none" stroke="#5a4630" stroke-width=".8"/><circle cx="3" cy="13.6" r="2" fill="#8d8d86" stroke="#4d4d48" stroke-width=".6"/>
+      <path d="M15.4 18.6 H21 L20.4 25 H16 Z" fill="${color}" stroke="#3a2310" stroke-width=".7"/>
+      <circle cx="12" cy="14.6" r="1.4" fill="#3a2310"/>
+      <circle cx="4.6" cy="28" r="1.6" fill="#8d8d86"/><circle cx="8" cy="28.6" r="1.4" fill="#a4a49c"/>
+    </g></svg>`;
+  }
+
+  // 氈帳營地：草原戰場的守方背景（取代城牆）；門簾為勢力色
+  function gers(color) {
+    const ger = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="1" rx="47" ry="6" fill="#3a3a2255"/><path d="M-42 0 V-26 Q0 -36 42 -26 V0 Q0 8 -42 0 Z" fill="#efe6d0" stroke="#6b5234" stroke-width="2"/><path d="M-46 -25 Q-30 -48 -7 -54 H7 Q30 -48 46 -25 Q0 -37 -46 -25 Z" fill="#f8f1de" stroke="#6b5234" stroke-width="2"/><path d="M-7 -54 Q0 -60 7 -54 Q0 -50 -7 -54 Z" fill="#5a4630"/><path d="M-43 -17 Q0 -27 43 -17 M-43 -8 Q0 -17 43 -8" fill="none" stroke="#a8875a" stroke-width="1.6"/><path d="M-10 4 V-24 H10 V4 Z" fill="${color}" stroke="#5a3a1c" stroke-width="2"/><path d="M-6 -18 H6 M-6 -12 H6" stroke="#f3dfa4" stroke-width="1.4"/><path d="M-28 -34 L-31 -4 M28 -34 L31 -4" stroke="#a8875a" stroke-width="1.3"/></g>`;
+    return `<svg viewBox="0 0 260 200" class="gers" aria-hidden="true">${ger(70, 92, 0.62)}${ger(196, 88, 0.7)}${ger(130, 122, 1)}${ger(214, 158, 1.12)}<g stroke="#6b4a28" stroke-width="4" stroke-linecap="round">${[8, 30, 52, 74, 96].map((x, i) => `<path d="M${x} ${188 - i} L${x + 16} ${160 - i} M${x + 16} ${188 - i} L${x} ${160 - i}"/>`).join('')}<path d="M2 175 H118"/></g></svg>`;
+  }
+
   function unit(type, color, opts) {
     const TH = TK.THEME || {};
+    if (TH.ancient && type === 'cav') return rider(color, opts);
+    if (TH.ancient && type === 'guard') return rider(color, Object.assign({ white: true }, opts));
+    if (TH.ancient && type === 'inf') return spearman(color, opts);
     if (type === 'cav' && TH.units && TH.units.cav) return cavalry(color, opts);
+    if (type === 'navy' && TH.sail === 'junk') return junk(color, opts);
     if (type === 'navy' && TH.sail) return sail(color, opts);
+    if (type === 'art' && TH.siegeIcon) return trebuchet(color, opts);
     if (type === 'tank' || type === 'cav') return tank(color, opts);
     if (type === 'art' || type === 'xbow') return xbowman(color, opts);
     if (type === 'air') return plane(color, opts);
@@ -194,5 +274,5 @@
     return (ICONS[name] || '').replace('<svg ', `<svg class="ico ${cls || ''}" aria-hidden="true" `);
   }
 
-  TK.Icons = { soldier, cavalry, xbowman, tank, plane, ship, sail, unit, flag, icon, shade, ICONS };
+  TK.Icons = { soldier, cavalry, xbowman, tank, plane, ship, sail, junk, trebuchet, gers, unit, flag, icon, shade, ICONS };
 })(globalThis.TK = globalThis.TK || {});

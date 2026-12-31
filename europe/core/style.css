@@ -711,6 +711,11 @@ body.mobile .cbar { grid-template-columns: 18px 36px 1fr 34px 34px; font-size: 1
 .battle .duel.art .dname { color: #fff; text-shadow: 0 2px 4px rgba(0, 0, 0, .6); }
 .battle .duel.art .dname small { color: #f3e3c0; }
 .battle .duel.art .dcap { text-shadow: 0 2px 6px rgba(0, 0, 0, .5), 0 0 2px #fff; }
+.battlefield .bwall.camp { top: auto; bottom: 6%; width: 34%; height: auto; aspect-ratio: 260 / 200; background: none; border: 0; right: -10px; }
+.battlefield .bwall.camp::before { display: none; }
+.battlefield .bwall.camp svg.gers { width: 100%; height: 100%; display: block; }
+.battlefield .bwall.camp .bflag { left: 44%; top: 0; width: 26px; height: 22px; }
+.battlefield .bwall.camp .bflag::before { display: none; }
 body.mobile .battlefield .bwall.art { height: 78%; right: -6px; }
 body.mobile .battlefield .bwall.art .bflag { width: 18px; height: 16px; font-size: 11px !important; }
 body.mobile .battlefield.walled .units.right { right: 92px; }

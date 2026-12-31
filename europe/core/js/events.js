@@ -3,7 +3,7 @@
 (function (TK) {
   'use strict';
   const E = () => TK.Engine;
-  const COMMON = [
+  const COMMON = TK.THEME.common || [
     { id: 'badharvest', title: '歉收', historical: false, repeat: true, cooldown: 24, cond: { month: 6, chance: 0.1 }, effects: [{ do: 'harvest_mult', mult: 0.6 }],
       lines: [['', '春寒與連綿的雨水毀了各地的麥田，今年的收成恐怕只有往年的六成。']] },
     { id: 'goodharvest', title: '豐收', historical: false, repeat: true, cooldown: 24, cond: { month: 6, chance: 0.1 }, effects: [{ do: 'harvest_mult', mult: 1.4 }],
@@ -25,6 +25,8 @@
     if ((c.calm || []).some((f) => !alive(s, f) || !s.factions[f].calm)) return false;    // 這些國家有陣營但還沒參戰
     for (const [city, f] of Object.entries(c.owner || {})) if ((s.cities[city] || {}).owner !== f) return false; // 舊存檔可能沒有後來補上的城
     if (c.hold && !holds(s, c.hold)) return false;
+    if ((c.gone || []).some((f) => alive(s, f))) return false; // 這些勢力已經滅亡或退出
+    for (const [f, n] of Object.entries(c.size || {})) if (E().citiesOf(s, f).length < n) return false; // 這個勢力至少有幾座城
     if ((c.active || []).some((n) => !s.generals[n] || s.generals[n].status !== 'active')) return false;
     if ((c.after || []).some((id) => done[id] === undefined)) return false;
     if ((c.later || []).some((id) => done[id] === now)) return false; // 這些事件就在這個月發生：等下個月再來（讓玩家先做完決定）
@@ -110,6 +112,15 @@
         break;
       }
       case 'die': { const g = s.generals[e.general]; if (g && !g.ruler && g.status !== 'dead') { Object.assign(g, { status: e.status || 'dead', city: null }); s.reserve = s.reserve.filter((r) => r.name !== g.name); } break; }
+      // 改投：人物離開原來的勢力，加入 faction（君主不會改投；勢力滅亡後退隱的人也可以延攬）
+      case 'defect': {
+        const g = s.generals[e.general], to = c && c.owner === e.faction ? c : capital(s, e.faction);
+        if (!g || !to || g.ruler || g.faction === e.faction || !['active', 'away', 'retired'].includes(g.status) || (e.from && g.faction && g.faction !== e.from)) break;
+        if (g.faction && (s.factions[g.faction] || {}).strategist === g.id) s.factions[g.faction].strategist = null;
+        s.reserve = s.reserve.filter((r) => r.name !== g.name);
+        Object.assign(g, { faction: e.faction, status: 'active', city: to.id, acted: false });
+        break;
+      }
       // 將領調動：指定的將領前往自己國家的某座城
       case 'move': { const to = s.cities[e.to]; if (to && to.owner === e.from) for (const n of e.generals) { const g = s.generals[n]; if (g && g.status === 'active' && g.faction === e.from) g.city = to.id; } break; }
       case 'strategist': { const g = s.generals[e.general]; if (g && g.faction === e.faction && !g.ruler && e.faction !== s.player) s.factions[e.faction].strategist = g.id; break; }

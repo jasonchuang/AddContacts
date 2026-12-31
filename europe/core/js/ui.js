@@ -21,15 +21,18 @@
   let rootMenu = null;
 
   // ---------- 小工具 ----------
+  // 用語替換（theme.terms）：把共用介面的「參謀長」「元首」等詞換成該時代的說法
+  const TERMS = TH.terms || null, TERM_RE = TERMS && new RegExp(Object.keys(TERMS).sort((a, b) => b.length - a.length).join('|'), 'g');
+  const tx = (t) => (TERMS && typeof t === 'string' ? t.replace(TERM_RE, (m) => TERMS[m]) : t);
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
       if (k === 'class') el.className = v;
       else if (k === 'style') el.style.cssText = v;
       else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-      else if (v !== false && v != null) el.setAttribute(k, v === true ? '' : v);
+      else if (v !== false && v != null) el.setAttribute(k, v === true ? '' : k === 'title' ? tx(v) : v);
     }
-    for (const k of kids.flat()) if (k != null && k !== false) el.append(k.nodeType ? k : document.createTextNode(String(k)));
+    for (const k of kids.flat()) if (k != null && k !== false) el.append(k.nodeType ? k : document.createTextNode(tx(String(k))));
     return el;
   }
   const fmt = (n) => String(Math.round(n));
@@ -90,7 +93,7 @@
   function toast(text) {
     let el = document.getElementById('toast');
     if (!el) { el = h('div', { id: 'toast', role: 'status' }); document.body.append(el); }
-    el.textContent = text;
+    el.textContent = tx(text);
     el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
@@ -100,7 +103,7 @@
   function say(speaker, text, opts) {
     opts = opts || {};
     return new Promise((resolve) => {
-      msgQ.push({ speaker, text, wait: !!opts.wait, resolve });
+      msgQ.push({ speaker, text: tx(text), wait: !!opts.wait, resolve });
       if (!typing && !waitResolve) nextMsg();
     });
   }
@@ -188,7 +191,7 @@
 
   // 選單圖示：依項目名稱自動配上彩色圖示（也可在項目上指定 icon / unit）
   const MENU_ICON = {
-    農業: 'farm', [E.DEV.commerce.label]: 'commerce', 安撫: 'order', 工事: 'defense', 訓練: 'train',
+    [E.DEV.farm.label]: 'farm', [E.DEV.commerce.label]: 'commerce', 安撫: 'order', 工事: 'defense', 訓練: 'train',
     徵兵: 'draft', 進攻: 'attack', 移動: 'move', 支援: 'reward', 交易: 'commerce', 任命: 'appoint', 參謀長: 'info', 總督: 'city', 外交: 'diplo', 情報: 'info', 系統: 'system',
   };
   const UNIT_BY_NAME = Object.fromEntries(UK.map((k) => [E.UNITS[k].name, k]));
@@ -313,7 +316,7 @@
       const selTr = table.querySelectorAll('tr')[win.index + 1];
       if (selTr && selTr.scrollIntoView) selTr.scrollIntoView({ block: 'nearest' });
       if (side && rows[win.index]) side.replaceChildren(opts.side(rows[win.index]));
-      if (info) info.textContent = rows[win.index] ? opts.info(rows[win.index], win) : '';
+      if (info) info.textContent = rows[win.index] ? tx(opts.info(rows[win.index], win)) : '';
     };
     const choose = () => {
       if (opts.multi) {
@@ -365,7 +368,7 @@
       h('div', { class: 'arrows' }, '◀ ', big, ' ▶'),
       h('div', { class: 'btns' }, btn('-1000', () => set(v - step * 10)), btn('-100', () => set(v - step)), btn('+100', () => set(v + step)), btn('+1000', () => set(v + step * 10)), btn('最大', () => set(cfg.max))),
       h('div', { class: 'btns' }, btn('決定', ok), btn('取消', cancel))), info);
-    const render = () => { big.textContent = fmt(v); info.textContent = cfg.info ? cfg.info(v) : `（${cfg.min || 0}～${cfg.max}）`; };
+    const render = () => { big.textContent = fmt(v); info.textContent = cfg.info ? tx(cfg.info(v)) : `（${cfg.min || 0}～${cfg.max}）`; };
     const win = { el };
     win.onKey = (e) => {
       if (e.key === 'ArrowRight') set(v + step);
@@ -403,7 +406,7 @@
         h('span', { class: 'btn', onclick: () => { vals[i] = vals[i] === r.max ? 0 : r.max; SND.cursor(); render(); } }, '全'), h('span', { class: 'have' }, ` /${fmt(r.max)}`)),
       h('span', { class: 'val' }, fmt(vals[i])))));
       okBtn.classList.toggle('sel', win.index === rows.length);
-      infoEl.textContent = info ? info(values()) : '';
+      infoEl.textContent = info ? tx(info(values())) : '';
     };
     win.onKey = (e) => {
       if (e.key === 'ArrowDown') { win.index = (win.index + 1) % (rows.length + 1); SND.cursor(); render(); }
@@ -786,7 +789,7 @@
         res('gold', '金', mine ? h('span', {}, fmt(c.gold), netGold(c)) : fmt(c.gold)), res('food', '糧', fmtW(c.food)),
         res('troops', '兵', mine ? h('span', { title: '可養兵力上限（依人口）' }, fmtW(c.troops), h('small', { class: 'dim' }, `／${fmtW(E.troopCap(c))}`)) : fmtW(c.troops)),
         res('pop', '人口', fmtW(c.pop))),
-      h('div', { class: 'mixrow' }, UK.map((k) => h('span', { class: 'mixchip' }, svgNode(TK.Icons.unit(k, color(c.owner))), E.UNITS[k].short, h('b', {}, fmtW(mix[k]))))),
+      h('div', { class: 'mixrow' }, UK.filter((k) => mix[k] || (E.unlocked(S, k) && (k !== 'navy' || Object.values(S.cities).some((x) => x.port)))).map((k) => h('span', { class: 'mixchip' }, svgNode(TK.Icons.unit(k, color(c.owner))), E.UNITS[k].short, h('b', {}, fmtW(mix[k]))))),
       h('div', { class: 'cbars' }, CITY_BARS.map(bar)),
       h('div', { class: 'sec' }, `將領（${gens.length}）`),
       gens.length ? h('div', { class: 'gcards' }, gens.map((g) => genCard(g, mine))) : h('div', { class: 'dim', style: 'padding:4px 2px' }, '無人駐守'));
@@ -1565,9 +1568,9 @@
       const terrain = [12, 1, 2].includes(S.month) && cityObj.y < (TK.mapOf(S).snowY || 480) ? 'snow' : TK.mapOf(S).terrain.mountain.includes(r.city) ? 'mountain' : cityObj.port ? 'river' : 'plain';
       const fieldArt = art['field_' + terrain] || art.field_plain;
       const wallArt = cityObj && cityObj.defense < 300 ? (art.wall_damaged || art.wall) : art.wall;
-      const wall = h('div', { class: 'bwall' + (wallArt ? ' art' : '') }, wallArt ? h('img', { src: wallArt, alt: '' }) : null,
+      const wall = cityObj.camp ? h('div', { class: 'bwall camp' }, svgNode(TK.Icons.gers(dCol)), r.def.faction ? h('span', { class: 'bflag flag' }, flagNode(r.def.faction)) : null) : h('div', { class: 'bwall' + (wallArt ? ' art' : '') }, wallArt ? h('img', { src: wallArt, alt: '' }) : null,
         r.def.faction ? h('span', { class: 'bflag flag' }, flagNode(r.def.faction)) : h('span', { class: 'bflag', style: 'background:#8a7a5c' }, '守'));
-      const field = h('div', { class: 'battlefield' + (fieldArt ? ' art' : '') + (wallArt ? ' walled' : ''), style: fieldArt ? `background-image:url("${fieldArt}")` : '' }, h('div', { class: 'bsky' }), wall, UA.wrap, UD.wrap, fx);
+      const field = h('div', { class: 'battlefield' + (fieldArt ? ' art' : '') + (wallArt || cityObj.camp ? ' walled' : ''), style: fieldArt ? `background-image:url("${fieldArt}")` : '' }, h('div', { class: 'bsky' }), wall, UA.wrap, UD.wrap, fx);
       /* 系列戰場 */
       if (TK.SCENE_FILES && TK.SCENE_FILES.coast) field.style.setProperty('--coast', `url("${TK.SCENE_FILES.coast}")`);
       (function arrangeField(field, city, modern) {
@@ -1594,7 +1597,7 @@
           fleet.append(...ships);
           army.append(fleet);
         }
-      })(field, cityObj, TH.brick !== false);
+      })(field, cityObj, TH.brick !== false && !cityObj.camp);
       /* 戰場結束 */
       const box = h('div', { class: 'win battle' }, h('h3', { class: 'btitle' }, `${r.city || ''}攻防戰`), h('div', { class: 'top' }, A.el, h('div', { class: 'vs' }, '對'), D.el), field, evEl, resultEl,
         h('div', { class: 'info', style: 'text-align:right' }, '點一下或 Enter：略過'));
@@ -1675,7 +1678,7 @@
         if (r.atk.faction === me) { text = atkWon ? '勝利' : r.retreated ? '撤退' : '敗退'; good = atkWon; }
         else if (r.def.faction === me) { text = atkWon ? '失守' : '守住'; good = !atkWon; }
         else text = atkWon ? '攻陷' : '擊退';
-        resultEl.textContent = text;
+        resultEl.textContent = tx(text);
         // 敗方主將落馬退走
         const loserLeader = atkWon ? UD.leader : UA.leader;
         if (loserLeader) { TK.Sprite.setPose(loserLeader, 'fall'); loserLeader.classList.add('rout'); }

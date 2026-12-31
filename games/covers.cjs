@@ -1,10 +1,10 @@
-// 西洋四款還沒有專屬背景圖，大廳封面先用遊戲自己的地圖截圖。輸出 docs/games/covers/<遊戲>.jpg。
+// 西洋與蒙古各款還沒有專屬背景圖，大廳封面先用遊戲自己的地圖截圖。輸出 docs/games/covers/<遊戲>.jpg。
 // 執行：node games/covers.cjs；背景圖到位後改用場景圖，就可以刪掉這支與 covers/。
 'use strict';
 const { chromium } = require('playwright'), path = require('node:path'), fs = require('node:fs'), { pathToFileURL } = require('node:url');
 const docs = path.resolve(__dirname, '../docs'), out = path.join(docs, 'games/covers');
 // 劇本代號、勢力、畫面中央的城
-const SHOT = { ww1: ['1914', 'germany', '柏林'], ww2: ['1940', 'britain', '巴黎'], napoleon: ['1805', 'france', '維也納'], usa: ['1866', 'usa', '芝加哥'] };
+const SHOT = { ww1: ['1914', 'germany', '柏林'], ww2: ['1940', 'britain', '巴黎'], napoleon: ['1805', 'france', '維也納'], usa: ['1866', 'usa', '芝加哥'], mongol: ['1189', 'mongol', '曲雕阿蘭'] };
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch();

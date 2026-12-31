@@ -6,7 +6,7 @@ const fs = require('node:fs'), path = require('node:path');
 const { createHash } = require('node:crypto');
 const docs = path.resolve(__dirname, '../docs');
 const ALL = ['chuhan', 'zhanguo', 'mingmo', 'taiwan', 'minguo', 'kangzhan', 'sengoku', 'ww2'];
-const EARLY = ['ww1', 'napoleon', 'usa']; // 還沒有正式版，大廳直接連預覽版
+const EARLY = ['ww1', 'napoleon', 'usa', 'mongol']; // 還沒有正式版，大廳直接連預覽版
 const args = process.argv.slice(2), check = args.includes('--check');
 const games = args.filter(a => !a.startsWith('--'));
 for (const g of games) if (!ALL.includes(g)) throw Error('沒有這款遊戲：' + g);
