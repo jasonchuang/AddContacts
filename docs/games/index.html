@@ -106,9 +106,9 @@
     { id: 'usa', early: true, name: '美國統一', path: '../usa/preview/', key: 'usa.auto.v1', cover: 'covers/usa.jpg?v=399870eb', era: '1775–1890',
       desc: '從十三州獨立、西部大拓荒、美墨戰爭、南北戰爭，到橫貫鐵路與大平原。拓荒建州，也能選原住民各部守住家園。',
       scen: ['十三州的槍聲', '西部大拓荒', '格蘭德河兩岸', '分裂之家', '鋼軌與大平原'] },
-    { id: 'mongol', early: true, name: '蒙古 天驕鐵騎', path: '../mongol/preview/', key: 'mongol.auto.v1', cover: 'covers/mongol.jpg?v=e1eb7ed1', era: '1189–1206',
-      desc: '從斡難河邊的孤兒，到統一草原的可汗。大宴聚眾望、勸降敵營、詐敗誘敵；也能扮演札木合、王罕或乃蠻。',
-      scen: ['統一草原'] },
+    { id: 'mongol', early: true, name: '蒙古 天驕鐵騎', path: '../mongol/preview/', key: 'mongol.auto.v1', cover: 'covers/mongol.jpg?v=e1eb7ed1', era: '1189–1279',
+      desc: '從斡難河邊的孤兒，到橫跨歐亞的帝國。勸降、驛站、遷工匠造投石機；也能扮演金、南宋、花剌子模、羅斯或馬穆魯克。',
+      scen: ['統一草原', '攻金', '西征花剌子模', '拔都西征', '旭烈兀西征', '忽必烈滅宋'] },
   ];
   // 讀自動存檔（同一網域，各遊戲的存檔都讀得到）
   function saveInfo(key) {
@@ -120,7 +120,7 @@
     } catch (e) { return ''; }
   }
   // 版本號：每次發布改一下，網址不同就不會讀到瀏覽器裡的舊版快取
-  const VER = '63e22cdd';
+  const VER = 'a41ee2de';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   document.getElementById('list').innerHTML = GAMES.map((g) => {
     const sv = saveInfo(g.key);

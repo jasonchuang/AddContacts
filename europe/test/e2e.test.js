@@ -182,6 +182,12 @@ if (game === 'usa') for (const mobile of [false, true]) { const who = mobile ? '
   });
 }
 if (game === 'mongol') for (const mobile of [false, true]) { const who = mobile ? '手機' : '桌機';
+  test(`${who}：攻金可以設驛站，補給標示恢復`, async (b, base) => {
+    const p = await open(b, base, mobile); await newGame(p, { scenario: 1, nation: '蒙古', mode: '自由模式' });
+    await p.evaluate(() => { const S = TK.UI.state(); for (const id of ['桓州', '撫州', '宣德州', '居庸關', '中都', '河間府', '大名府']) { S.cities[id].owner = 'mongol'; S.cities[id].governor = null; } for (const g of Object.values(S.generals)) if (S.cities[g.city] && g.faction === 'jin' && S.cities[g.city].owner === 'mongol') g.city = '開封府'; const c = S.cities['大名府']; c.gold = 1000; Object.values(S.generals).find((g) => g.name === '木華黎').city = c.id; TK.UI.select(c.id); });
+    await p.waitForTimeout(200); assert(/補給 \d+%/.test(await p.textContent('body')), '沒有標出補給'); await shot(p, who + '-補給'); await cmd(p, '驛站'); await p.waitForTimeout(200); await row(p); await p.waitForTimeout(300);
+    if (await p.$('#layer button:has-text("決定")')) await p.click('#layer button:has-text("決定") >> nth=-1'); await p.waitForTimeout(300); assert((await state(p)).cities['大名府'].yam, '驛站沒有設好'); return p;
+  });
   test(`${who}：大宴提高眾望，勸降選單說明原因`, async (b, base) => {
     const p = await open(b, base, mobile); await newGame(p, { scenario: 0, nation: '蒙古', mode: '自由模式' }); await pickCity(p, '桑沽兒河'); const v = (await state(p)).renown.mongol;
     await cmd(p, '大宴'); await p.waitForTimeout(200); await row(p); await p.waitForTimeout(300); if (await p.$('#layer button:has-text("決定")')) await p.click('#layer button:has-text("決定") >> nth=-1'); await p.waitForTimeout(300);

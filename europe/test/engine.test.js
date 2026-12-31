@@ -31,7 +31,7 @@ for (const game of games) {
     const japan = new Set(TK.SCENARIOS.flatMap((sc) => sc.generals.filter((g) => g.faction === 'japan').map((g) => g.name)).concat(['小磯國昭', '鈴木貫太郎', '豐田副武', '八原博通', '島田叡']));
     for (const sc of TK.SCENARIOS) for (const g of sc.generals) for (const mode of ['full', 'head']) {
       const a = TK.Portrait.art(g, mode); assert(a, `${g.name} 沒有頭像`);
-      if (japan.has(g.name)) assert(!a.startsWith('通用_'), `${g.name} 用了西洋臉 ${a}`); else assert(!a.startsWith('_通用'), `${g.name} 還在用東亞臉 ${a}`);
+      if (japan.has(g.name)) assert(!a.startsWith('通用_'), `${g.name} 用了西洋臉 ${a}`); else assert(!a.startsWith('_通用') || (TK.THEME.HAN || []).includes(g.name), `${g.name} 還在用東亞臉 ${a}`);
     }
     for (const k of new Set(TK.SCENARIOS.flatMap((sc) => sc.generals.map((g) => TK.THEME.genericOf && TK.THEME.genericOf(g.name)).filter(Boolean)))) assert(files[k], `缺通用圖 ${k}`);
   });
@@ -377,6 +377,23 @@ for (const game of games) {
     });
     test('蒙古：沒有投石機時城牆很難打，投石機夠多就擋不住；營地守備低', () => {
       const s = start('mongol', '1189'), c = s.cities['桓州']; assert(E.wallMult(c, { cav: 1 }) > E.wallMult(c, { cav: 0.7, art: 0.3 })); assert(E.wallMult(s.cities['迭里溫'], { cav: 1 }) < E.wallMult(c, { cav: 1 }));
+    });
+    test('蒙古：離根據地越遠戰力越低，設了驛站就恢復；敵方不受影響', () => {
+      const s = start('mongol', '1211'), Y = TK.TUNING.yam; for (const id of ['桓州', '撫州', '宣德州', '居庸關', '中都', '河間府', '大名府']) s.cities[id].owner = 'mongol';
+      const c = s.cities['大名府'], g = Object.values(s.generals).find((x) => x.name === '木華黎'), p = K.supply(s, 'mongol', c.id);
+      assert(p < 1 && p >= Y.floor, String(p)); assert.strictEqual(K.supply(s, 'jin', '開封府'), 1); g.city = c.id; g.acted = false; c.gold = 1000;
+      assert(E.exec(s, 'mongol', { type: 'yam', city: c.id, general: g.id }).ok); assert.strictEqual(K.supply(s, 'mongol', c.id), 1); assert.strictEqual(c.gold, 1000 - Y.cost); g.acted = false; assert(!E.exec(s, 'mongol', { type: 'yam', city: c.id, general: g.id }).ok, '不能重複設');
+    });
+    test('蒙古：攻下有工匠營的城，才能把工匠遷到別處造投石機', () => {
+      const s = start('mongol', '1211'), c = s.cities['中都'], t = s.cities['居庸關'], g = Object.values(s.generals).find((x) => x.name === '木華黎'); assert(c.arsenal && !t.arsenal);
+      c.owner = t.owner = 'mongol'; g.city = c.id; c.gold = 1000; assert(E.exec(s, 'mongol', { type: 'artisan', city: c.id, general: g.id, target: t.id }).ok); assert(t.arsenal && c.arsenal); assert.strictEqual(c.gold, 1000 - TK.TUNING.artisan.cost);
+    });
+    const choose = (fid, id, ev, i, y, m) => { const s = hist(fid, id); s.year = y; s.month = m; TK.Events.choose(s, ev, i); return s; };
+    test('蒙古：關鍵抉擇照史實走，城池與君主都對得上', () => {
+      const a = choose('ismaili', '1256', 'tusi', 0, 1256, 11); assert.strictEqual(a.cities['阿剌模忒'].owner, 'mongol'); assert(!E.active(a.factions.ismaili)); assert.strictEqual(Object.values(a.generals).find((g) => g.name === '納速剌丁').faction, 'mongol');
+      const b = choose('song', '1268', 'fancheng', 0, 1273, 3); assert.strictEqual(b.cities['襄陽'].owner, 'mongol'); assert.strictEqual(Object.values(b.generals).find((g) => g.name === '呂文煥').faction, 'mongol');
+      TK.Events.choose(b, 'linan', 0); assert.strictEqual(b.cities['臨安'].owner, 'mongol'); assert(b.factions.song.core.includes('崖山')); assert(E.active(b.factions.song), '臨安投降後宋朝還要能繼續'); assert(E.officers(b, E.citiesOf(b, 'song')[0].id)); assert(Object.values(b.generals).find((g) => g.name === '陸秀夫').ruler);
+      const h = start('mongol', '1236', 'calm'); assert(!E.enemies(h, 'mongol', 'hungary')); const west = TK.scenarioById('1236').events.find((e) => e.id === 'west'); for (const e of west.effects) TK.Events.apply(h, e); assert(E.enemies(h, 'mongol', 'hungary') && !E.calm(h, 'hungary'));
     });
   }
   if (game === 'napoleon') {

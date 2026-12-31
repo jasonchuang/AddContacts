@@ -93,7 +93,66 @@
   }
   const targetsOf = (s, c) => Object.keys(E().reach(s, c.id)).map((id) => s.cities[id]);
 
+  // ---------- 驛站與工匠（1211 年以後） ----------
+  const Y = T.yam, AR = T.artisan;
+  const hasYam = (s, fid) => (E().rulesOf(s).yam || []).includes(fid), hasArtisan = (s, fid) => (E().rulesOf(s).artisan || []).includes(fid);
+  // 每座己方或盟友的城，離最近的根據地（核心城市或驛站）幾站
+  function hops(s, fid) {
+    const key = [E().ymOf(s), fid].concat(Object.values(s.cities).map((c) => `${c.owner}${c.yam ? '*' : ''}`)).join();
+    if (hops.key === key) return hops.val;
+    const mine = (c) => c.owner === fid || E().allied(s, fid, c.owner), out = {};
+    let edge = Object.values(s.cities).filter((c) => c.owner === fid && (c.yam || s.factions[fid].core.includes(c.id))).map((c) => c.id);
+    for (const id of edge) out[id] = 0;
+    for (let d = 1; edge.length; d++) { const next = []; for (const id of edge) for (const n of E().neighbors(s, id)) if (out[n] === undefined && mine(s.cities[n])) { out[n] = d; next.push(n); } edge = next; }
+    hops.key = key; hops.val = out;
+    return out;
+  }
+  function supply(s, fid, from) {
+    if (!hasYam(s, fid)) return 1;
+    const h = hops(s, fid)[from], far = h === undefined ? Y.lost : h;
+    return Math.max(Y.floor, 1 - Math.max(0, far - Y.free) * Y.per);
+  }
+  const field = (s, fid, city, from) => supply(s, fid, from);
+  const artisanTargets = (s, c) => E().citiesOf(s, c.owner).filter((x) => !x.arsenal && x.id !== c.id && hopsWithin(s, c, x));
+  // 工匠隨隊搬遷，最多走幾站
+  function hopsWithin(s, a, b) {
+    let edge = [a.id]; const seen = new Set(edge);
+    for (let d = 0; d < AR.range; d++) { const next = []; for (const id of edge) for (const n of E().neighbors(s, id)) if (!seen.has(n) && (s.cities[n].owner === a.owner || E().allied(s, a.owner, s.cities[n].owner))) { seen.add(n); next.push(n); } edge = next; }
+    return seen.has(b.id);
+  }
+
   TH.commands = {
+    yam: {
+      icon: 'move', label: () => '驛站', none: '', hint: (S, c) => (c.yam ? '已設置' : `補給 ${Math.round(supply(S, S.player, c.id) * 100)}%`),
+      show: (S, c) => c.owner === S.player && hasYam(S, S.player),
+      menu: (S, c) => { const p = Math.round(supply(S, S.player, c.id) * 100), core = S.factions[S.player].core.includes(c.id); return [{
+        label: '設置驛站', hint: `金${Y.cost}`, stat: 'pol', title: '設置驛站：選擇負責的人', off: c.yam || core || c.gold < Y.cost, why: core ? '這裡是根據地，不需要驛站。' : c.yam ? '這裡已經有驛站了。' : `金不足（需 ${Y.cost}）。`, cmd: {}, speech: () => '馬匹、草料和守站的人都安排好了。信使一天可以走幾百里。',
+        info: () => `離根據地或驛站超過 ${Y.free} 站，從那裡出兵的戰力就會下降（最低 ${Math.round(Y.floor * 100)}%）。${c.name}現在的補給是 ${p}%；設了驛站，這裡就成為新的補給起點。`,
+      }]; },
+      exec(s, fid, c, g) {
+        if (!hasYam(s, fid) || c.yam || s.factions[fid].core.includes(c.id)) return no('這裡不能設驛站');
+        if (c.gold < Y.cost) return no(`金不足（需 ${Y.cost}）`);
+        c.gold -= Y.cost; c.yam = true; g.acted = true;
+        E().addLog(s, `${c.name}設置了驛站。`, 'info', [fid]);
+        return ok(`${c.name}設置了驛站，從這裡出兵不再受補給影響`);
+      },
+    },
+    artisan: {
+      icon: 'domestic', label: () => '遷工匠', none: '附近沒有需要工匠的己方城池。', hint: (S, c) => `可遷 ${artisanTargets(S, c).length} 處`,
+      show: (S, c) => c.owner === S.player && c.arsenal && hasArtisan(S, S.player),
+      menu: (S, c) => artisanTargets(S, c).map((t) => ({
+        label: `遷往${t.name}`, hint: `金${AR.cost}`, stat: 'pol', title: `帶工匠到${t.name}：選擇負責的人`, off: c.gold < AR.cost, why: `金不足（需 ${AR.cost}）。`, cmd: { target: t.id }, speech: () => '木匠、鐵匠和砲手都帶上了，工具也裝了車。',
+        info: () => `${t.name}會有工匠營，可以徵重騎與投石機；${c.name}的工匠營保留，商貿 -${AR.commerce}。沒有投石機很難攻下大城。`,
+      })),
+      exec(s, fid, c, g, cmd) {
+        const t = s.cities[cmd.target];
+        if (!hasArtisan(s, fid) || !c.arsenal || !t || !artisanTargets(s, c).includes(t)) return no('不能遷到那裡');
+        if (c.gold < AR.cost) return no(`金不足（需 ${AR.cost}）`);
+        c.gold -= AR.cost; c.commerce = Math.max(0, c.commerce - AR.commerce); t.arsenal = true; g.acted = true;
+        E().addLog(s, `${c.name}的一批工匠隨軍遷往${t.name}，設立工匠營。`, 'info', [fid]);
+        return ok(`${t.name}設立了工匠營`);
+      },
+    },
     feast: {
       icon: 'reward', label: () => '大宴', none: '', hint: (S) => `眾望 ${Math.round(renown(S, S.player))}`,
       show: (S, c) => hasRenown(S) && c.owner === S.player,
@@ -139,6 +198,16 @@
       const best = targetsOf(s, c).map((t) => [t, submitChance(s, fid, t, g)]).sort((a, b) => b[1] - a[1])[0];
       if (best && best[1] >= W.aiMin) { Eng.exec(s, fid, { type: 'submit', city: c.id, general: g.id, target: best[0].id }); if (!Eng.active(s.factions[fid])) return; }
     }
+    // 每回合最多設一座驛站、遷一次工匠；先顧前線
+    const front = (c) => Eng.neighbors(s, c.id).some((n) => Eng.enemies(s, fid, s.cities[n].owner));
+    if (hasYam(s, fid)) {
+      const c = Eng.citiesOf(s, fid).filter((x) => !x.yam && x.gold > Y.aiGold && front(x) && supply(s, fid, x.id) < Y.aiBelow && idle(x).length)[0];
+      if (c) Eng.exec(s, fid, { type: 'yam', city: c.id, general: idle(c)[0].id });
+    }
+    if (hasArtisan(s, fid)) for (const c of Eng.citiesOf(s, fid).filter((x) => x.arsenal && x.gold > AR.aiGold && idle(x).length)) {
+      const t = artisanTargets(s, c).filter(front).sort((a, b) => b.pop - a.pop)[0];
+      if (t && !Eng.neighbors(s, t.id).some((n) => s.cities[n].owner === fid && s.cities[n].arsenal)) { Eng.exec(s, fid, { type: 'artisan', city: c.id, general: idle(c)[0].id, target: t.id }); break; }
+    }
     if (s.renown && s.renown[fid] !== undefined && s.renown[fid] < 75) {
       const c = Eng.citiesOf(s, fid).filter((x) => x.gold > R.aiGold && idle(x).length > 1).sort((a, b) => b.gold - a.gold)[0];
       if (c) Eng.exec(s, fid, { type: 'feast', city: c.id, general: idle(c)[0].id });
@@ -178,6 +247,26 @@
     if (s.renown && s.renown[c.owner] !== undefined) out.push([`眾望 ${Math.round(renown(s, c.owner))}`, '草原上的人願不願意跟隨這個首領。比鄰近敵營高，就會有人來投；比別人低，自己的人會離開']);
     return out;
   };
+  // 1211 年以後的劇本：勸降、驛站、工匠；結局文字依陣營與結果組合
+  const later = (o) => ({
+    smith: (s, e) => { const c = s.cities[e.city]; if (c) c.arsenal = true; }, // 事件：工匠遷到這裡
+    power: (s, fid) => (fid === 'mongol' ? T.might[s.scenario] || 1 : 1), // 百戰的統帥與統一號令：各劇本蒙古一方的戰力
+    submit: true, ai, yam: o.yam === false ? [] : ['mongol'], artisan: ['mongol'], field, tick: o.tick, aiWants: o.aiWants,
+    cityTags: (s, c) => {
+      const out = [];
+      if (c.yam) out.push(['驛站', '補給的起點：從這裡和附近出兵，戰力不受距離影響']);
+      if (c.owner && hasYam(s, c.owner)) { const p = Math.round(supply(s, c.owner, c.id) * 100); if (p < 100) out.push([`補給 ${p}%`, '離根據地太遠，從這裡出兵的戰力下降。用「驛站」指令建立新的補給起點', true]); }
+      if (c.arsenal) out.push(['工匠營', '可以徵重騎與投石機']);
+      return out;
+    },
+    goal: (s, fid) => (E().sideOf(s, fid) === 'A' ? o.goalA : o.goalB) + `。${s.limit[0]} 年 ${s.limit[1]} 月結算`,
+    ending(s, r) {
+      const f = s.factions[s.player], a = f.side === 'A';
+      if (r.result === 'lose') return [`${f.name}覆滅`, `${s.year}年，${f.name}失去了最後的根據地。${o.real}`];
+      if (r.result === 'win') return [`${a ? o.winA : o.winB}・${r.rank}`, `${s.year}年${s.month}月，${a ? o.wonA : o.wonB}${o.real}`];
+      return [`${o.end}・${r.rank}`, `${s.year}年，戰事暫告一段落。${f.name}握有 ${r.cities} 城（開局 ${r.start} 城），評等 ${r.rank}（${r.score} 分）。${o.real}`];
+    },
+  });
   TH.scenarioRules = {
     1189: {
       renown: true, submit: true, setup: setupRenown, tick: renownTick, ai, scatter, ending: steppeEnd, cityTags: tags,
@@ -185,6 +274,26 @@
       goal: (s, fid) => (E().sideOf(s, fid) === 'A' ? '打敗札木合與乃蠻，統一草原；要留意盟友的心思' : '打敗鐵木真與王罕，成為草原的共主') + '。1206 年底前沒有做到就收兵結算',
       status: (s) => (s.renown && s.renown[s.player] !== undefined ? [[`眾望 ${Math.round(renown(s, s.player))}`, '草原上的人願不願意跟隨你。用「大宴」提高；比鄰近敵營高，每季都有人來投，勸降也比較容易']] : []),
     },
+    1211: later({
+      goalA: '攻下中都與開封；先取得工匠，才打得下大城', goalB: '守住中都，把蒙古軍趕回漠北', winA: '入主中原', winB: '固守長城', end: '貞祐之後', wonA: '金朝的兩座都城都已易主，北方再也沒有能抵抗的軍隊。', wonB: '漠北的大營被攻下，草原上的聯盟散了。',
+      real: '史實中，蒙古軍 1211 年在野狐嶺擊潰金軍主力，1214 年金宣宗獻公主求和後遷都開封，隔年五月中都陷落，城中大火延燒一個多月。金朝在黃河以南又撐了十九年，1234 年亡於蒙古與南宋的夾擊。',
+    }),
+    1219: later({
+      goalA: '攻下河中的大城，擊敗札蘭丁', goalB: '守住玉龍傑赤與撒馬爾罕，把蒙古軍趕回草原', winA: '西征告捷', winB: '河中屹立', end: '申河之後', wonA: '從錫爾河到申河，再也沒有花剌子模的旗幟。', wonB: '蒙古軍退過了錫爾河，商路重新開通，只是這次先問了價錢。',
+      real: '史實中，花剌子模在兩年內覆亡。不花剌、撒馬爾罕、玉龍傑赤、馬魯、你沙不兒、也里等城先後被攻破，抵抗的城市多遭屠戮，工匠被遷往東方，河中與呼羅珊的水利和人口許多年都沒有恢復。中世紀史書記載的死亡數字常有誇大，但破壞的規模沒有疑問。',
+    }),
+    1236: later({
+      goalA: '收服羅斯諸國，再越過喀爾巴阡山', goalB: '聯合各國守住都城，撐到蒙古軍東返', winA: '直抵多瑙河', winB: '草原止步', end: '大軍東返', wonA: '從伏爾加河到多瑙河，各國的君主不是逃走，就是歸順。', wonB: '拔都的大營被攻下，西征軍四散東歸。',
+      real: '史實中，拔都的軍隊在六年內攻破梁贊、弗拉基米爾、基輔、克拉科夫與佩斯。1242 年春天大軍東返，原因史家仍有爭論：窩闊台去世、草場不足、石堡難攻都可能有關。羅斯諸國此後向金帳汗國納貢兩百多年；匈牙利損失了大約五分之一的人口。',
+    }),
+    1256: later({
+      goalA: '平定山中諸堡，攻下報達，進軍敘利亞與埃及', goalB: '各國合力守住報達與大馬士革，保住開羅', winA: '西抵尼羅河', winB: '止步於泉邊', end: '伊利汗國', wonA: '開羅的城門打開了，地中海東岸全在大軍手中。', wonB: '蒙古軍退回阿姆河以東，信使把消息傳遍各城。',
+      real: '史實中，旭烈兀 1256 年降服亦思馬因諸堡，1258 年二月攻陷報達，城中居民遭到大規模屠殺，死亡人數從數萬到數十萬各說不一，五百年的阿拔斯王朝在此結束。1260 年九月，留守敘利亞的怯的不花在艾因札魯特敗給馬穆魯克，蒙古軍向西的擴張就此停下。',
+    }),
+    1268: later({
+      yam: false, goalA: '練成水軍，攻下襄陽，順江而下取臨安', goalB: '守住襄陽與長江，保住臨安', winA: '混一南北', winB: '半壁江山', end: '長江兩岸', wonA: '長江、珠江與大海之間，不再有宋朝的旗幟。', wonB: '元軍的都城陷落，北伐的旗幟過了黃河。',
+      real: '史實中，襄陽被圍近六年後於 1273 年開城；1276 年臨安投降；1279 年二月崖山戰敗，陸秀夫揹著八歲的趙昺投海，據《宋史》記載，七天後海上浮屍以十萬計。中國第一次整個由草原出身的王朝統治，廣州、泉州的港口則連上了更遠的海路。',
+    }),
   };
-  TK.KHAN = { renown, followers, pressure, submitChance };
+  TK.KHAN = { renown, followers, pressure, submitChance, hops, supply, artisanTargets };
 })(globalThis.TK = globalThis.TK || {});

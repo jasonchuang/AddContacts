@@ -248,7 +248,7 @@
   }
   function defaultMix(c) {
     const r = {};
-    for (const [k, u] of Object.entries(UNITS)) { const v = (c.hint && c.hint[k]) || u.start; r[k] = v && (['tank', 'guard'].includes(k) || !u.needs || c[u.needs]) ? v : 0; } // hint：劇本指定的比例（例：1918 年已有坦克）
+    for (const [k, u] of Object.entries(UNITS)) { const v = (c.hint && c.hint[k]) || u.start; r[k] = v && (['tank', 'guard'].includes(k) || (k === 'art' && T.units.siege && c.hint) || !u.needs || c[u.needs]) ? v : 0; } // hint：劇本指定的比例（例：1918 年已有坦克；攻城砲隨軍攜帶，不必駐地有工匠營）
     return scaleMix(r, c.troops);
   }
   function emptyUnits() { return Object.fromEntries(UNIT_KEYS.map((k) => [k, 0])); }

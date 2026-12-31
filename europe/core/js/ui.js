@@ -653,7 +653,7 @@
     const opening = TK.Events ? TK.Events.run(S) : [];
     banner().then(async () => {
       const goals = E.goalsOf(S); // 有任務的劇本，一開始就說清楚
-      say(ruler, goals ? `這一仗的任務，是拿下${goals.map((x) => x.id).join('和')}。諸位，各就各位！` : TH.rulerHello, { wait: true });
+      say(ruler, goals ? `這一仗的任務，是拿下${goals.map((x) => x.id).join('和')}。諸位，各就各位！` : typeof TH.rulerHello === 'function' ? TH.rulerHello(S) : TH.rulerHello, { wait: true });
       const adv = advisor();
       // 開場對話不擋住操作（不必先點掉訊息才能下指令）
       if (adv && adv !== ruler) say(adv, TH.advisorHello, { wait: true });

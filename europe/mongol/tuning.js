@@ -23,7 +23,10 @@
       coldPower: 1, coldLoss: 0, supplyLoss: 0,
       capitulate: 2, escape: 0.7, captiveMonths: 3,
       scoreSide: 2, scoreMine: 3, scoreOut: 8, scoreJoin: 0, rankA: 70, rankB: 50, rankC: 30,
-      ranks: { 1189: { A: [140, 90, 50], B: [75, 50, 30] } },
+      ranks: {
+        1189: { A: [140, 90, 50], B: [75, 50, 30] }, 1211: { A: [100, 70, 40], B: [40, 20, 0] }, 1219: { A: [100, 70, 45], B: [55, 35, 15] },
+        1236: { A: [115, 80, 45], B: [50, 35, 22] }, 1256: { A: [85, 65, 45], B: [60, 48, 36] }, 1268: { A: [105, 75, 45], B: [50, 35, 20] },
+      },
     },
     // 眾望（統一草原）：start 開局、drift 每季往 base 靠近、gain／lose 得失一處營地、cost／perCha 大宴；
     // follow 眾望高的一方，每季從相鄰敵營吸引來投的部眾比例（每差 1 點）、followMax 上限、followMin 差多少才開始
@@ -33,6 +36,12 @@
     },
     // 勸降：base 基本機會、ratio 每多一倍兵力、relief 敵方援軍、order 民心、cha 使者聲望、core 核心城市、ruler 君主在城、wall 工事、renown 眾望差距、max 上限
     submit: { cost: 100, base: 0.02, ratio: 0.15, ratioMax: 0.5, relief: 0.14, order: 0.0045, cha: 0.004, core: 0.12, ruler: 0.4, wall: 0.00025, renown: 0.004, max: 0.75, keep: 0.6, join: 0.45, again: 4, againCut: 0.5, minTroops: 4000, aiMin: 0.28 },
+    // 各劇本蒙古一方的戰力倍率（多路並進、統一號令；對手則各守各的）
+    might: { 1211: 1.25, 1219: 1.65, 1236: 1.55, 1256: 1.25, 1268: 1.3 },
+    // 驛站：離根據地 free 站以內沒有影響，每多一站戰力 -per，最低 floor；lost 是斷了聯絡時當作幾站
+    yam: { cost: 250, free: 2, per: 0.08, floor: 0.6, lost: 6, aiGold: 600, aiBelow: 0.95 },
+    // 遷工匠：最多走幾站、原城商貿損失
+    artisan: { cost: 300, range: 3, commerce: 20, aiGold: 900 },
     // 部族潰散：剩下的營地有多少人馬留下、將領改投的機會
     scatter: { keep: 0.6, join: 0.4 },
     economy: {

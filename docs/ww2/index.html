@@ -3873,7 +3873,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
   }
   function defaultMix(c) {
     const r = {};
-    for (const [k, u] of Object.entries(UNITS)) { const v = (c.hint && c.hint[k]) || u.start; r[k] = v && (['tank', 'guard'].includes(k) || !u.needs || c[u.needs]) ? v : 0; } // hint：劇本指定的比例（例：1918 年已有坦克）
+    for (const [k, u] of Object.entries(UNITS)) { const v = (c.hint && c.hint[k]) || u.start; r[k] = v && (['tank', 'guard'].includes(k) || (k === 'art' && T.units.siege && c.hint) || !u.needs || c[u.needs]) ? v : 0; } // hint：劇本指定的比例（例：1918 年已有坦克；攻城砲隨軍攜帶，不必駐地有工匠營）
     return scaleMix(r, c.troops);
   }
   function emptyUnits() { return Object.fromEntries(UNIT_KEYS.map((k) => [k, 0])); }
@@ -7948,7 +7948,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     autosave();
     banner().then(async () => {
       const goals = E.goalsOf(S); // 有任務的劇本，一開始就說清楚
-      say(ruler, goals ? `這一仗的任務，是拿下${goals.map((x) => x.id).join('和')}。諸位，各就各位！` : TH.rulerHello, { wait: true });
+      say(ruler, goals ? `這一仗的任務，是拿下${goals.map((x) => x.id).join('和')}。諸位，各就各位！` : typeof TH.rulerHello === 'function' ? TH.rulerHello(S) : TH.rulerHello, { wait: true });
       const adv = advisor();
       // 開場對話不擋住操作（不必先點掉訊息才能下指令）
       if (adv && adv !== ruler) say(adv, TH.advisorHello, { wait: true });

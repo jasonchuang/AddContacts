@@ -142,6 +142,60 @@ function ger(g, fc, capital) {
   tent(0, 12, capital ? 1 : 1.08);
 }
 
+function keep(g, fc, capital) {
+  // 歐洲石堡：兩側圓塔與垛口，塔頂錐形屋頂為勢力色；都城多一座高塔
+  g.fillStyle = '#47321e55';
+  g.beginPath(); g.ellipse(0, 13, 25, 4, 0, 0, 7); g.fill();
+  const stone = (y) => gradient(g, y, 13, '#f3ead6', '#a59a86'), roof = fc || '#8c8071';
+  const tower = (x, w, y, h) => {
+    paint(g, new Path2D('M' + (x - w) + ' 13 V' + y + ' H' + (x + w) + ' V13 Z'), stone(y), INK, 1.3);
+    paint(g, new Path2D('M' + (x - w - 1.5) + ' ' + y + ' L' + x + ' ' + (y - h) + ' L' + (x + w + 1.5) + ' ' + y + ' Z'), gradient(g, y - h, y, darken(roof, .05), darken(roof, .5)), INK, 1.3);
+    g.fillStyle = INK; g.fillRect(x - 1, y + 4, 2, 5);
+  };
+  if (capital) tower(0, 6, -12, 13);
+  paint(g, new Path2D('M-14 13 V-3 H-10 V0 H-6 V-3 H-2 V0 H2 V-3 H6 V0 H10 V-3 H14 V13 Z'), stone(-3), INK, 1.3);
+  paint(g, gate, INK, '#fff4c9', 1.1);
+  tower(-16, 5, -5, 11); tower(16, 5, -5, 11);
+}
+
+function dome(g, fc, capital) {
+  // 中亞與西亞的城：土坯城牆、圓頂與宣禮塔，圓頂為勢力色
+  g.fillStyle = '#47321e55';
+  g.beginPath(); g.ellipse(0, 13, 25, 4, 0, 0, 7); g.fill();
+  const clay = (y) => gradient(g, y, 13, '#f5e2bb', '#b08d5e'), c = fc || '#8c8071', k = capital ? 1.25 : 1;
+  for (const x of capital ? [-15, 15] : [15]) {
+    paint(g, new Path2D('M' + (x - 2.5) + ' 6 V-17 H' + (x + 2.5) + ' V6 Z'), clay(-17), INK, 1.1);
+    paint(g, new Path2D('M' + (x - 3.5) + ' -17 Q' + (x - 2) + ' -22 ' + x + ' -25 Q' + (x + 2) + ' -22 ' + (x + 3.5) + ' -17 Z'), darken(c, .2), INK, 1.1);
+  }
+  g.save(); g.translate(-1, 1); g.scale(k, k);
+  paint(g, new Path2D('M-9 4 V-5 H9 V4 Z'), clay(-6), INK, 1.2);
+  paint(g, new Path2D('M-9 -5 C-12 -13 -4 -17 0 -21 C4 -17 12 -13 9 -5 Z'), gradient(g, -21, -5, c, darken(c, .45)), INK, 1.3);
+  g.restore();
+  paint(g, new Path2D('M-21 13 L-19 1 H19 L21 13 Z'), clay(1), INK, 1.4);
+  g.stroke(new Path2D('M-19 1 V-2 H-15 V1 M-11 1 V-2 H-7 V1 M7 1 V-2 H11 V1 M15 1 V-2 H19 V1'));
+  paint(g, new Path2D('M-4 13 V7 Q-4 4 0 2.5 Q4 4 4 7 V13 Z'), INK, '#fff4c9', 1.1);
+}
+
+function kremlin(g, fc, capital) {
+  // 羅斯的城：木石城牆與洋蔥頂教堂，圓頂為勢力色
+  g.fillStyle = '#47321e55';
+  g.beginPath(); g.ellipse(0, 13, 25, 4, 0, 0, 7); g.fill();
+  const c = fc || '#8c8071';
+  const onion = (x, y, k) => {
+    g.save(); g.translate(x, y); g.scale(k, k);
+    paint(g, new Path2D('M-4 14 V0 H4 V14 Z'), gradient(g, 0, 14, '#fffaf0', '#cdbf9f'), INK, 1.2);
+    paint(g, new Path2D('M-4 0 C-9 -5 -5 -10 0 -15 C5 -10 9 -5 4 0 Z'), gradient(g, -15, 0, c, darken(c, .4)), INK, 1.2);
+    g.strokeStyle = GOLD; g.lineWidth = 1.6; g.stroke(new Path2D('M0 -15 V-21 M-2.4 -18.6 H2.4'));
+    g.restore();
+  };
+  if (capital) { onion(-11, -3, .8); onion(11, -3, .8); }
+  onion(0, capital ? -8 : -4, capital ? 1.15 : 1);
+  paint(g, new Path2D('M-21 13 V1 H21 V13 Z'), gradient(g, 1, 13, '#e2c79a', '#8f6a42'), INK, 1.4);
+  g.stroke(new Path2D('M-16 1 V13 M-11 1 V13 M-6 1 V13 M6 1 V13 M11 1 V13 M16 1 V13'));
+  for (const x of [-20, 20]) paint(g, new Path2D('M' + (x - 4) + ' 13 V-3 H' + (x + 4) + ' V13 Z M' + (x - 5) + ' -3 L' + x + ' -10 L' + (x + 5) + ' -3 Z'), '#c9a673', INK, 1.2);
+  paint(g, gate, INK, '#fff4c9', 1.1);
+}
+
 function tenshu(g, fc, capital) {
   // 日本戰國的山城：梯形石垣、白牆、深色屋簷；大名居城多一層天守與金鯱
   g.fillStyle = '#47321e55';
@@ -209,7 +263,7 @@ function mapSource(src, game) {
     section(map, '  function mountains(', '    for (const [x, y] of [[') + '  }',
     section(map, '  const wall =', '  const banner ='),
     modern ? station : game === 'sengoku' ? tenshu : section(map, '  function castle(', '  function badge('),
-    ...(game === 'mongol' ? [ger] : []), // 草原營地畫氈帳，其他畫城樓
+    ...(['mongol', 'russia'].includes(game) ? [ger, keep, dome, kremlin] : []), // 草原營地畫氈帳；歐洲石堡、西亞圓頂、羅斯教堂依城市的 look，其他畫城樓
     ...(game === 'minguo' ? [section(map, '  function castle(', '  function badge('), steamer] : []), // 清末劇本用城樓與軍艦
     drawHills, game === 'minguo' ? drawPlaque.toString().replace(/c\.name/g, '(c.tag || c.name)') : drawPlaque, // 清末艦隊用短名
     '  const cityLabels = new Map();',
@@ -249,7 +303,7 @@ function mapSource(src, game) {
 `);
   src = swap(src, '      // 城池剪影', '      // 勢力', `      // 城池剪影
       ctx.save(); ctx.translate(x, y); ctx.scale(S2, S2);
-      ${game === 'minguo' ? "(c.sea && !c.shore ? steamer : TK.SCENARIO && TK.SCENARIO.era === 'qing' ? castle : station)" : modern ? 'station' : game === 'mongol' ? '(c.camp ? ger : castle)' : game === 'sengoku' ? 'tenshu' : 'castle'}(ctx, c.owner ? fc : null, rulerCity[c.id] && c.owner);
+      ${game === 'minguo' ? "(c.sea && !c.shore ? steamer : TK.SCENARIO && TK.SCENARIO.era === 'qing' ? castle : station)" : modern ? 'station' : ['mongol', 'russia'].includes(game) ? '(c.camp ? ger : c.look ? { keep, dome, kremlin }[c.look] : castle)' : game === 'sengoku' ? 'tenshu' : 'castle'}(ctx, c.owner ? fc : null, rulerCity[c.id] && c.owner);
       ctx.restore();
 `);
   // 城市密集處，旗號不得遮蓋右上方鄰城的名牌。放大拉開距離後再顯示。
