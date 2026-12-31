@@ -5,8 +5,16 @@
   const HELLO = {
     1700: { russia: '我們只有一扇冬天會結冰的窗。諸位，去開一扇面向大海的窗。', sweden: '他們三個人以為我只有十八歲。好，一個一個來。', poland: '薩克森的兵、波蘭的王冠，再加上里加，就完美了。', hetman: '沙皇要人、要糧、要馬。諸位，我們先聽著，也先想著。', denmark: '特拉文達爾的和約，不會永遠有效。', ottoman: '北邊的事先看看。亞速，總有一天要拿回來。', prussia: '讓別人先流血。我們只要在對的時候伸手。' },
   };
-  // 鄂圖曼與克里米亞的人物還沒有專屬通用圖，先用名字牌
-  const TILE = '艾哈邁德三世 穆斯塔法二世 巴爾塔奇 德夫萊特格萊 戈爾季延科 帕利'.split(' ');
+  // 其他劇本的開場白
+  Object.assign(HELLO, {
+    1581: { ermak: '船輕、火藥乾、欠沙皇的命也還沒還。走吧，往東。', russia: '東邊？朕現在只想知道西邊還守不守得住。', sibir: '石頭山那邊來了一群坐船的人，手裡的棍子會冒煙。派馬麥特庫爾去看看。', pelym: '他們砍我們的神樹。那就燒他們的鹽場。' },
+    1685: { russia: '黑龍江？地圖上那是一片空白。告訴督軍，守得住就守，守不住就保住人。', qing: '不必急。糧先到，兵後到。羅剎若肯退回雅庫，朕也不為已甚。' },
+    1768: { russia: '諸位，土耳其人幫我們省去了宣戰的麻煩。', ottoman: '他們燒了我的村子，還說是追逃犯。', crimea: '趁河面結冰，騎一人、牽兩馬。這一次要讓整個草原記得。', bar: '為了信仰與自由！國王是外國人派來的，我們不承認。', georgia: '有了俄國的步兵，我們也許不必年年往山裡搬。' },
+    1787: { russia: '從基輔到海邊，每一座新城我都看過了。現在有人想要拿回去。', ottoman: '克里米亞的清真寺，不能交給他們。', austria: '我答應過她。希望這是一場短的戰爭。', georgia: '條約上寫著會派兵。我們等著。' },
+    1794: { russia: '華沙在鬧事？叫蘇沃洛夫去。', poland: '我發誓，不用這權力壓迫任何人，只用來保衛國土。', prussia: '這一次可不能讓俄國人先拿到華沙。' },
+  });
+  // 鄂圖曼、西伯利亞各族、蒙古與清朝的人物還沒有合適的通用圖，先用名字牌
+  const TILE = '艾哈邁德三世 穆斯塔法二世 巴爾塔奇 德夫萊特格萊 戈爾季延科 帕利 庫楚姆 馬麥特庫爾 卡拉恰 阿里 賽伊德克 阿布列吉里姆 阿拉奇 沃尼亞 瓦西里奧布多爾斯基 烏魯斯 塔武凱勒 根特木爾 土謝圖汗 哲布尊丹巴 噶爾丹 穆斯塔法三世 阿卜杜勒哈米德一世 塞利姆三世 哈利勒帕夏 穆赫辛扎德 加齊哈桑 科賈優素福 艾多斯魯 克里木格萊 薩希布格萊 康熙 薩布素 彭春 郎坦 林興珠 索額圖 佟國綱'.split(' ');
   TK.THEME = {
     id: 'russia', name: '俄羅斯 雙頭鷹', brand: '俄羅斯雙頭鷹', seal: ['雙', '鷹'], sub: '從莫斯科到四面的海', pick: '選一個時刻，走進冬宮的長廊',
     advisorHello: '陛下，請在地圖上點選城市，再按右下的指令按鈕；將領卡片可以點開看詳細資料。',
@@ -35,7 +43,8 @@
     idle: ['陛下，請下令。', '敗仗也是學校，只是學費貴了些。', '沒有海，國家就只有一隻手。', '冬天是我們的老將軍。', '走得太快的馬車，要留心後面的人跟不跟得上。'],
     cityNames: {},
     flags: {
-      russia: ['h', '#ffffff', '#2456a6', '#d52b1e'], sweden: ['cross', '#2a5ca8', '#f6cf2c'], poland: ['h2', '#f3ede0', '#c8283c'], denmark: ['cross', '#c8202c', '#ffffff'], prussia: ['h', '#1c1c1c', '#ffffff', '#1c1c1c'], ottoman: ['crescent', '#c8202c', '#ffffff'], hetman: ['tug', '#8a3f6a', '#f3e3b0'],
+      russia: ['h', '#ffffff', '#2456a6', '#d52b1e'], sweden: ['cross', '#2a5ca8', '#f6cf2c'], poland: ['h2', '#f3ede0', '#c8283c'], denmark: ['cross', '#c8202c', '#ffffff'], prussia: ['h', '#1c1c1c', '#ffffff', '#1c1c1c'], ottoman: ['crescent', '#c8202c', '#ffffff'], hetman: ['tug', '#8a3f6a', '#f3e3b0'], ermak: ['tug', '#c07a2a', '#f8ecd0'], sibir: ['crescent', '#2f7f7a', '#f3ecd2'], pelym: ['tug', '#7a6a3a', '#f3ead2'], koda: ['tug', '#5f8a3f', '#f3ead2'], obdor: ['tug', '#6f7f9a', '#f3f0e4'], narym: ['tug', '#a0683f', '#f6e6c4'], nogai: ['tug', '#b08a3a', '#f6ead0'], kazakh: ['crescent', '#4f86aa', '#f6e8a8'],
+      qing: ['plain', '#d8a820', '#1f4f8a'], khalkha: ['tug', '#4f74a8', '#f3e3b0'], dzungar: ['tug', '#8a3a2f', '#f0dcae'], crimea: ['crescent', '#4f8a4a', '#f3ecd2'], bar: ['cross', '#a83a5a', '#f3ede0'], austria: ['h', '#1c1c1c', '#f0c830', '#f0c830'], georgia: ['cross', '#f4efe4', '#a8323f'], saxony: ['h', '#f3ede0', '#3f8a4a', '#f3ede0'],
     },
     epilogue: '',
     scenes: {

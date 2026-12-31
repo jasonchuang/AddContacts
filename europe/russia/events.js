@@ -99,5 +99,192 @@
     { id: 'raids', title: '燃燒的海岸', scene: 'harbor', cond: { from: [1719, 6], until: [1721, 3], fighting: ['russia', 'sweden'], active: ['阿普拉克辛'], after: ['gangut'] }, effects: [lose('sweden', '斯德哥爾摩', 0.15), add('斯德哥爾摩', 'commerce', -120), add('法倫', 'commerce', -80), add('于默奧', 'commerce', -60), will('sweden', -10)],
       lines: [[N, '俄國划槳艦隊沿著瑞典東岸登陸，燒掉八座城鎮和上千個村莊，逼對方坐上談判桌。'], ['霍恩', '英國艦隊在哪裡？'], [N, '英國人來了，看了看，又回去了。']] },
   ];
+  // ---------- 葉爾馬克東征 ----------
+  const boats = { inf: 0.72, cav: 0.08, art: 0.2 }, rider = { inf: 0.2, cav: 0.8 }, core = (faction, cities) => ({ do: 'core', faction, cities });
+  TK.EVENTS_1581 = [
+    { id: 'hire', title: '商人的僱傭兵', scene: 'river', cond: { from: [1581, 9], until: [1582, 3] },
+      lines: [['斯特羅加諾夫', '麵粉、火藥、鉛彈、三門小砲，全部記帳。回來再還。'], ['葉爾馬克', '要是回不來呢？'], ['斯特羅加諾夫', '那就只好請上帝替你們還。'], [N, '五百多名哥薩克與三百名商人的傭兵坐上船，逆流而上，再把船拖過烏拉爾山的山口。']] },
+    { id: 'raid', title: '鹽場的火光', scene: 'siege', cond: { from: [1581, 9], until: [1582, 9], fighting: ['pelym', 'ermak'], active: ['阿布列吉里姆'] }, effects: [lose('ermak', '索利卡姆斯克', 0.35), add('索利卡姆斯克', 'commerce', -80)],
+      lines: [[N, '哥薩克剛走，佩利姆大公就越過山來，燒掉鹽場與村莊，圍攻切爾登。'], ['伊凡四世', '（寫給斯特羅加諾夫）你們招來一群盜匪去惹西伯利亞的汗，倒讓朕的城沒人守！叫他們回來，否則朕要治你們的罪！']] },
+    { id: 'chuvash', title: '丘瓦什岬', scene: 'river', cond: { from: [1582, 6], until: [1584, 6], fighting: ['ermak', 'sibir'], owner: { 伊斯克爾: 'sibir' }, active: ['葉爾馬克', '庫楚姆', '馬麥特庫爾'] }, chooser: 'ermak', aiChoice: 0,
+      lines: [[N, '汗的大軍守在河岸高地上，砍倒的樹堆成路障。哥薩克只剩五百人，有人想回家。'], ['科爾佐', '圍成一圈，大家說說看。'], ['葉爾馬克', '河就要結冰了，船回不去。退回去是恥辱，不如死在這裡，讓人記得。']],
+      choices: [
+        { label: '渡河強攻', desc: '伊斯克爾守軍損失 60%，秋明、葉潘欽營損失 40%；秋明增兵 5000（若在手上），軍心 +6%（史實）', effects: [lose('sibir', '伊斯克爾', 0.6), lose('sibir', '秋明', 0.4), lose('sibir', '葉潘欽營', 0.5), lose('pelym', '上圖里耶', 0.5), troops('ermak', '秋明', 5000, boats), move('ermak', '秋明', ['葉爾馬克', '科爾佐', '梅謝里亞克']), { do: 'morale', faction: 'ermak', mult: 1.06 }],
+          lines: [[N, '火槍一響，盟友漢特人先散了，曼西人隨後也走了。馬麥特庫爾負傷，被人用小船送過河。'], ['庫楚姆', '（在山上望著）收拾東西。只帶能帶的。'], ['馬麥特庫爾', '他們的弓會冒煙、噴火，聲音像打雷。看不見箭，就中箭了。']] },
+        { label: '先築寨過冬', desc: '楚索沃伊鎮增兵 4000、工事 +150；汗國軍心 +4%', effects: [troops('ermak', '楚索沃伊鎮', 4000, boats), add('楚索沃伊鎮', 'defense', 150), morale('sibir', 1.04)], lines: [['梅謝里亞克', '冬天很長，可是睡得暖。'], [N, '史實中，他們沒有等。']] },
+      ] },
+    { id: 'furs', title: '二千四百張貂皮', scene: 'court', cond: { from: [1582, 12], until: [1584, 1], calm: ['russia'], active: ['伊凡四世', '科爾佐'] }, effects: [join('russia', 'A', '沙皇赦免哥薩克，派兵支援'), gold('ermak', 800), arrive('russia', '格魯霍夫'), troops('ermak', '楚索沃伊鎮', 3000, boats)],
+      lines: [['科爾佐', '（跪著，脖子上本來該套著絞索）陛下，我們帶來一個新的國家，請您收下。'], ['伊凡四世', '……上帝又給了俄國一個王國。罪都免了！賞葉爾馬克兩副鎖子甲、一件朕穿過的皮裘。'], [N, '傳說中，正是那兩副沉重的甲冑後來害死了他。']] },
+    { id: 'ivan', title: '棋盤旁的沙皇', scene: 'court', cond: { from: [1584, 3], until: [1585, 6], active: ['伊凡四世', '費奧多爾一世'] }, effects: [ruler('russia', '費奧多爾一世', '伊凡四世下棋時猝死，兒子費奧多爾即位，由戈杜諾夫掌理國政。')],
+      lines: [[N, '伊凡四世擺好棋子，忽然往後倒下。'], ['費奧多爾一世', '敲鐘吧。敲久一點。'], ['戈杜諾夫', '陛下只管敲鐘，其他的交給臣。']] },
+    { id: 'karacha', title: '卡拉恰的圈套', scene: 'camp', cond: { from: [1583, 6], until: [1585, 3], fighting: ['ermak', 'sibir'], owner: { 伊斯克爾: 'ermak' }, active: ['科爾佐', '卡拉恰'] }, effects: [die('科爾佐'), lose('ermak', '伊斯克爾', 0.25)],
+      lines: [['卡拉恰', '哈薩克人要來打我們，請派四十個勇士來幫忙。我以盟約起誓。'], ['科爾佐', '四十個？我親自去。'], [N, '四十人在睡夢中全部被殺。隔年春天，卡拉恰又回來圍住了伊斯克爾。']] },
+    { id: 'yermak', title: '瓦蓋河的雨夜', scene: 'river', cond: { from: [1585, 6], until: [1586, 6], fighting: ['ermak', 'sibir'], active: ['葉爾馬克', '梅謝里亞克'] }, chooser: 'ermak', aiChoice: 0,
+      lines: [[N, '有人來報：布哈拉的商隊被庫楚姆攔在瓦蓋河上。葉爾馬克帶一百五十人去接應，沒有找到商隊，晚上在河心島紮營。大雨，沒有人守夜。'], ['葉爾馬克', '這種天氣，連狼都不出門。']],
+      choices: [
+        { label: '在島上過夜', desc: '葉爾馬克戰死，梅謝里亞克接任；瓦蓋河口、伊斯克爾守軍損失 25%（史實）', effects: [ruler('ermak', '梅謝里亞克', '葉爾馬克在瓦蓋河遇襲溺死，哥薩克推梅謝里亞克為首領。'), lose('ermak', '伊斯克爾', 0.25), lose('ermak', '瓦蓋河口', 0.25), morale('ermak', 0.93)],
+          lines: [[N, '庫楚姆的人悄悄涉水上島。葉爾馬克殺出重圍跳進河裡，沉重的鎖子甲把他拖了下去。'], ['庫楚姆', '把他撈上來。這樣的人，要像對待英雄一樣埋葬。'], ['梅謝里亞克', '……剩下的人，上船。']] },
+        { label: '連夜回航', desc: '保住首領；軍糧耗盡，伊斯克爾損兵 15%', effects: [lose('ermak', '伊斯克爾', 0.15)], lines: [['葉爾馬克', '划！到家再睡。'], [N, '天亮時，他們看見對岸有許多馬蹄印。']] },
+      ] },
+    { id: 'towns', title: '以木堡代替刀劍', scene: 'forest', cond: { from: [1586, 1], until: [1588, 6], fighting: ['russia', 'sibir'], active: ['戈杜諾夫'] }, effects: [arrive('russia', '蘇金'), arrive('russia', '丘爾科夫'), troops('russia', '切爾登', 9000, boats), troops('russia', '烏法', 7000, boats), move('russia', '烏法', ['蘇金']), move('russia', '切爾登', ['丘爾科夫', '戈杜諾夫'])],
+      lines: [['戈杜諾夫', '不要再派人去打仗，派人去蓋城。每條河的匯口蓋一座，運糧、收稅、過冬都有地方。'], ['蘇金', '釘子帶夠了嗎？'], ['丘爾科夫', '船拆了，就是城牆。']] },
+    { id: 'isker', title: '汗離開了都城', scene: 'steppe', cond: { from: [1582, 3], fighting: ['sibir'], hold: ['A', ['伊斯克爾']], active: ['庫楚姆'] }, effects: [core('sibir', ['巴拉賓']), troops('sibir', '巴拉賓', 7000, rider), move('sibir', '巴拉賓', ['庫楚姆', '阿里'])],
+      lines: [['庫楚姆', '城是木頭與土，汗國是人與馬。往南走。'], [N, '他失去了都城、倉庫與大部分的盟友，卻在草原上又打了十幾年。']] },
+    { id: 'feast', title: '托博爾斯克的宴席', scene: 'court', cond: { from: [1587, 9], until: [1590, 6], hold: ['A', ['伊斯克爾']], fighting: ['sibir', 'russia'], active: ['丘爾科夫', '卡拉恰'] }, effects: [arrive('sibir', '賽伊德克'), die('卡拉恰', 'away'), die('賽伊德克', 'away'), morale('sibir', 0.95)],
+      lines: [[N, '賽伊德克與卡拉恰帶著五百人在城外放鷹打獵，丘爾科夫邀他們進城吃飯，條件是把武器留在外面。'], ['丘爾科夫', '（舉起大杯）誰心裡沒有惡意，就一口喝乾。'], [N, '賽伊德克嗆了一口，卡拉恰也是。衛兵把他們綁了起來。'], ['賽伊德克', '……是酒太烈。']] },
+    { id: 'mamet', title: '馬麥特庫爾被俘', scene: 'camp', cond: { from: [1583, 3], until: [1586, 6], fighting: ['ermak', 'sibir'], after: ['chuvash'], later: ['chuvash'], active: ['馬麥特庫爾'], not_player: 'sibir' }, effects: [defect('russia', '馬麥特庫爾', 'sibir')],
+      lines: [[N, '有人告密，六十名哥薩克趁夜摸進馬麥特庫爾的營帳，活捉了他。'], ['馬麥特庫爾', '你們的沙皇，會怎麼對我？'], [N, '沙皇給了他田產與軍職。幾年後，他率領俄軍與瑞典人作戰。']] },
+    { id: 'letter', title: '盲眼的汗', scene: 'steppe', cond: { from: [1594, 1], until: [1598, 9], fighting: ['sibir', 'russia'], active: ['庫楚姆'] }, effects: [arrive('russia', '沃耶伊科夫', '塔拉'), troops('russia', '塔拉', 6000, boats), lose('sibir', '巴拉賓', 0.25)],
+      lines: [['沃耶伊科夫', '沙皇願意給您封地與俸祿，請到莫斯科去。'], ['庫楚姆', '沙皇好的時候我沒有去。如今我瞎了、聾了，什麼都沒有了，還去做什麼？'], [N, '他只要求還給他一條被奪走的河，和船上的一包眼藥。']] },
+  ];
+
+  // ---------- 雅克薩 ----------
+  const banner = { inf: 0.55, cav: 0.25, art: 0.2 };
+  TK.EVENTS_1685 = [
+    { id: 'albazin', title: '一江之隔', scene: 'river', cond: { from: [1685, 1], until: [1685, 3] },
+      lines: [['康熙', '羅剎侵擾邊境三十多年，收留逃人、劫掠索倫。寫過幾次信了？'], ['索額圖', '四次。沒有人回，或許是沒有人看得懂。'], ['托爾布津', '（在雅克薩城上）下游的船隊每天都在變多。寫信給尼布楚，要火藥、要鉛、要人。'], [N, '沿江的達斡爾人早在幾年前就被清廷遷往嫩江，留下的田地長滿了草。']] },
+    { id: 'siege1', title: '第一次圍城', scene: 'siege', cond: { from: [1685, 5], until: [1685, 12], fighting: ['russia', 'qing'], owner: { 雅克薩: 'russia' }, active: ['托爾布津', '彭春'] }, chooser: 'russia', aiChoice: 0,
+      lines: [[N, '三千清軍水陸並進，兩百多門砲對準了木造的城牆。增援的哥薩克乘木筏順流而下，被頂著藤牌、游在水裡的福建兵截住。'], ['林興珠', '藤牌護頭，片刀砍腳！'], ['彭春', '城下堆柴，告訴他們，天一亮就點火。'], ['托爾布津', '牆是木頭的，我們只剩三百支槍。教士說，為了女人和孩子……']],
+      choices: [
+        { label: '開城，換取平安離去', desc: '雅克薩交給清軍，守軍與托爾布津退回尼布楚，尼布楚增兵 4000（史實）', effects: [move('russia', '尼布楚', ['托爾布津']), cede('russia', 'qing', ['雅克薩'], 5000, '雅克薩開城，守軍帶著武器與家眷離開。'), troops('russia', '尼布楚', 4000)], lines: [['彭春', '皇上有旨，不殺一人，准你們帶著家眷與兵器回去。'], [N, '四十多人不想走，後來編進北京的鑲黃旗，他們的教堂在東直門內留了兩百多年。清軍燒掉城堡便撤了，卻沒有割掉田裡的麥子。']] },
+        { label: '死守到底', desc: '雅克薩損兵 50%、工事 -200；清軍璦琿損兵 15%，莫斯科決心 -8', effects: [lose('russia', '雅克薩', 0.5), add('雅克薩', 'defense', -200), lose('qing', '璦琿', 0.15), will('russia', -8)], lines: [['托爾布津', '濕牛皮蓋在牆上。沒有我的命令，誰也不准開門。'], [N, '柴堆冒出的煙遮住了整條江。']] },
+      ] },
+    { id: 'harvest', title: '麥子還在田裡', scene: 'plain', cond: { from: [1685, 8], until: [1686, 5], fighting: ['russia', 'qing'], owner: { 雅克薩: 'qing' }, active: ['托爾布津'], not_player: 'qing' }, effects: [arrive('russia', '拜頓', '尼布楚'), lose('qing', '雅克薩', 0.85), troops('russia', '尼布楚', 6000, { inf: 0.7, cav: 0.1, art: 0.2 })],
+      lines: [['弗拉索夫', '探子回報：城燒了，人走了，麥子一根也沒少。'], ['托爾布津', '那就回去收麥子。順便把城蓋回來。'], ['拜頓', '這一次別用木頭。樹根夾黏土，砌它四俄丈厚。']] },
+    { id: 'siege2', title: '第二次圍城', scene: 'winter', cond: { from: [1686, 6], until: [1687, 3], fighting: ['russia', 'qing'], hold: ['A', ['雅克薩']], active: ['薩布素'] }, effects: [lose('russia', '雅克薩', 0.45), lose('qing', '璦琿', 0.2), arrive('russia', '拜頓', '雅克薩'), will('russia', -6), will('qing', -6)],
+      lines: [['薩布素', '三面挖壕，一面臨江。不用攻，圍到他們沒有東西吃。'], ['托爾布津', '（倒在砲台旁，膝蓋被砲彈打碎）城，交給拜頓。'], ['拜頓', '八百二十六個人。告訴對面，我們一個人換他們一百個。'], [N, '壞血病比砲彈殺死更多人。到了春天，城裡只剩六十六個人還站著，圍城的軍隊也病倒了一大片。']] },
+    { id: 'tolbuzin', title: '督軍之死', scene: 'siege', cond: { from: [1686, 7], until: [1687, 3], after: ['siege2'], later: ['siege2'], active: ['托爾布津', '拜頓'] }, effects: [die('托爾布津')], lines: [[N, '托爾布津傷重不治，葬在城中的教堂旁。'], ['拜頓', '把木牌刻清楚一點。以後會有人來找他的。']] },
+    { id: 'envoy', title: '沙皇的信使', scene: 'court', cond: { from: [1686, 10], until: [1687, 12], fighting: ['russia', 'qing'] }, effects: [arrive('russia', '戈洛溫', '伊爾庫茨克'), troops('russia', '伊爾庫茨克', 7000, { inf: 0.7, cav: 0.15, art: 0.15 }), will('qing', -8)],
+      lines: [[N, '兩名書記官騎了十個月的馬趕到北京，說沙皇願意派大使來劃定邊界，請先解圍。'], ['康熙', '准。圍城的兵後退二十里，再派醫生進城，送他們吃的。'], ['拜頓', '（請清軍軍官吃一個四十磅重的餡餅）請轉告皇帝，我們什麼都不缺。'], [N, '餡餅用掉了城裡最後的麵粉。']] },
+    { id: 'galdan', title: '噶爾丹越過杭愛山', scene: 'steppe', cond: { from: [1688, 1], until: [1689, 6], active: ['噶爾丹', '土謝圖汗'], neutral: ['khalkha', 'dzungar'] }, effects: [lose('khalkha', '烏里雅蘇台', 0.7), lose('khalkha', '庫倫', 0.6), lose('khalkha', '土拉河', 0.6), cede('khalkha', 'dzungar', ['烏里雅蘇台', '土拉河'], 9000, '準噶爾軍佔領杭愛山以東的牧地。'), will('qing', -12)],
+      lines: [['噶爾丹', '土謝圖汗殺了我的弟弟。借我一條路，不然就借你的草原。'], ['土謝圖汗', '……向北，投俄羅斯？還是向南，投大清？'], ['哲布尊丹巴', '俄羅斯不敬佛，衣服也和我們不同。大清以慈悲待人，向南走。'], [N, '數十萬人趕著牲口、丟下帳篷往南逃，路上堆滿了死去的馬。']] },
+    { id: 'selenginsk', title: '色楞格斯克的蓋特曼', scene: 'siege', cond: { from: [1688, 1], until: [1688, 9], active: ['姆諾戈格列什內', '戈洛溫'] }, effects: [lose('khalkha', '庫倫', 0.2), lose('russia', '色楞格斯克', 0.2), morale('russia', 1.03)],
+      lines: [[N, '喀爾喀的騎兵圍住了色楞格斯克，沙皇的大使被困在外貝加爾。指揮守城的，是一個從烏克蘭流放來的前任蓋特曼。'], ['姆諾戈格列什內', '沙皇流放我的時候，大概沒想過會用得上我。'], ['戈洛溫', '我會寫信給莫斯科，請求減輕您的刑罰。'], [N, '減刑的命令一直沒有來。']] },
+    { id: 'nerchinsk', title: '尼布楚', scene: 'camp', cond: { from: [1689, 7], until: [1689, 9], fighting: ['russia', 'qing'], active: ['索額圖', '張誠'] }, chooser: 'qing', aiChoice: 0, effects: [],
+      lines: [[N, '兩國使團在尼布楚城外搭起帳篷，中間隔著同樣的距離、站著同樣多的衛兵。沒有一個人懂對方的話，全靠兩位耶穌會士用拉丁文傳話。'], ['索額圖', '從勒拿河到貝加爾湖，都是成吉思汗子孫的土地，自然歸我大清。'], ['張誠', '（用拉丁文，對俄使）他們說……可以再談。'], ['徐日昇', '（用拉丁文，對清使）他們說……也可以再談。']],
+      choices: [
+        { label: '以外興安嶺與額爾古納河為界', desc: '雙方立刻停戰結算；雅克薩拆毀歸清、尼布楚歸俄（史實）', effects: [cede('russia', 'qing', ['雅克薩', '結雅堡'], 3000, '依尼布楚條約，俄國撤出雅克薩。'), { do: 'settle' }], lines: [['索額圖', '噶爾丹就在西邊。以尼布楚為界，讓他們一步，也就夠了。'], ['張誠', '條約五份，拉丁文為正本。'], [N, '兩邊的代表對著十字架與天發誓，互相擁抱，吃了一頓長長的飯。']] },
+        { label: '談判破裂，繼續圍困', desc: '尼布楚損兵 25%；北京決心 -10', effects: [lose('russia', '尼布楚', 0.25), will('qing', -10)], lines: [['佟國綱', '城裡不過一千五百人！'], [N, '清軍一夜之間渡河，圍住了尼布楚。史實中，這一招只是用來逼對方讓步。']] },
+      ] },
+  ];
+
+  // ---------- 第一次俄土戰爭 ----------
+  const turk = { inf: 0.5, cav: 0.36, art: 0.12, guard: 0.02 }, column = { inf: 0.66, cav: 0.2, art: 0.14 };
+  TK.EVENTS_1768 = [
+    { id: 'towers', title: '七塔堡', scene: 'court', cond: { from: [1768, 10], until: [1768, 12] },
+      lines: [[N, '追擊巴爾同盟的哥薩克越過邊界，燒了巴爾塔鎮，鎮上的居民被殺。'], ['穆斯塔法三世', '叫俄國大使來。問他，軍隊撤不撤出波蘭。'], [N, '大使拒絕保證，當天就被關進七塔堡。這是鄂圖曼宣戰的方式。'], ['穆赫辛扎德', '（已被免職）邊境的要塞沒有修，糧倉是空的。至少等到春天……']] },
+    { id: 'lastraid', title: '最後的突襲', scene: 'winter', cond: { from: [1769, 1], until: [1769, 4], fighting: ['russia', 'crimea'], active: ['克里木格萊'] }, effects: [lose('russia', '伊麗莎白格勒', 0.25), add('伊麗莎白格勒', 'commerce', -60), add('伊麗莎白格勒', 'pop', -20000)],
+      lines: [[N, '七萬騎兵踏過結冰的布格河，沿途的村莊化為灰燼，上千人被擄走。同行的法國男爵托特說，火光連成了一條線。'], ['克里木格萊', '雪化之前回家。這樣的仗，我祖父打過，祖父的祖父也打過。'], [N, '這是歷史上最後一次大規模的韃靼人突襲。幾個星期後，汗突然去世。']] },
+    { id: 'khandead', title: '汗的藥', scene: 'court', cond: { from: [1769, 3], until: [1769, 12], active: ['克里木格萊'], after: ['lastraid'], later: ['lastraid'] }, effects: [ruler('crimea', '薩希布格萊', '克里木・格萊病逝（一說中毒），克里米亞換了新的汗。')],
+      lines: [['克里木格萊', '叫樂師進來。我想聽著音樂睡著。']] },
+    { id: 'khotyn', title: '霍京空了', scene: 'river', cond: { from: [1769, 8], until: [1770, 3], fighting: ['russia', 'ottoman'], owner: { 霍京: 'ottoman' } }, effects: [lose('ottoman', '霍京', 0.75), lose('ottoman', '雅西', 0.4), will('ottoman', -3)],
+      lines: [[N, '聶斯特河暴漲，沖斷了浮橋，把渡過河的鄂圖曼軍切成兩半。餓了一個夏天的守軍一夜之間走光。'], ['魯緬采夫', '進城的時候只找到二十個人。連我都不敢相信。']] },
+    { id: 'erekle', title: '山那邊的盟友', scene: 'mountain', cond: { from: [1769, 6], until: [1770, 12], calm: ['georgia'], active: ['伊拉克略二世'] }, effects: [join('georgia', 'A', '伊拉克略二世對鄂圖曼開戰'), troops('georgia', '第比利斯', 6000, { inf: 0.4, cav: 0.55, art: 0.05 }), lose('ottoman', '阿哈爾齊赫', 0.4)],
+      lines: [['伊拉克略二世', '俄國將軍在戰場上丟下我們，帶著大砲走了。'], ['所羅門一世', '那我們自己打。'], [N, '阿斯平扎一戰，國王親手擊殺了敵方的山民首領。']] },
+    { id: 'cesme', title: '切什梅的火', scene: 'sea', cond: { from: [1770, 6], until: [1771, 3], fighting: ['russia', 'ottoman'], active: ['阿列克謝奧爾洛夫', '加齊哈桑'] }, chooser: 'ottoman', aiChoice: 0,
+      lines: [[N, '波羅的海艦隊繞過整個歐洲，出現在愛琴海。法國人笑說，俄國人終於學會看地圖了。'], ['加齊哈桑', '我的旗艦燒了，敵人的也燒了。現在別躲進港裡，出海！'], ['斯皮里多夫', '（被從水裡撈起來）他們要是進港……']],
+      choices: [
+        { label: '退進切什梅灣', desc: '伊斯坦堡、薩洛尼卡損兵 20%，海上貿易受挫，戰意 -8（史實）', effects: [arrive('russia', '斯皮里多夫', '塔甘羅格'), lose('ottoman', '伊斯坦堡', 0.2), lose('ottoman', '薩洛尼卡', 0.2), add('伊斯坦堡', 'commerce', -100), will('ottoman', -8)], lines: [[N, '半夜，四艘火船漂進擠滿軍艦的海灣。十五艘戰列艦一艘接一艘爆炸，約一萬人喪生。'], ['斯皮里多夫', '（寫給海軍部）榮耀歸於上帝！敵艦隊已被攻擊、擊潰、擊破、燒毀、送上天、沉沒，化為灰燼。']] },
+        { label: '聽加齊哈桑的，出海迎戰', desc: '伊斯坦堡損兵 10%；俄國塔甘羅格損兵 20%', effects: [lose('ottoman', '伊斯坦堡', 0.1), lose('russia', '塔甘羅格', 0.2)], lines: [['加齊哈桑', '死在海上，總比在港裡被烤熟好！'], [N, '兩支艦隊都拖著殘破的船帆離開。史實中，海軍總司令沒有聽他的話。']] },
+      ] },
+    { id: 'kagul', title: '卡古爾河', scene: 'plain', cond: { from: [1770, 7], until: [1771, 3], fighting: ['russia', 'ottoman'], active: ['魯緬采夫', '哈利勒帕夏'] }, chooser: 'russia', aiChoice: 0,
+      lines: [[N, '前面是大宰相的十五萬人，背後是八萬韃靼騎兵。魯緬采夫能用的只有兩萬多人，糧食剩下三天。'], ['魯緬采夫', '不看見敵人而不攻擊，我的職責不允許。'], ['哈利勒帕夏', '他們那麼少，早上起來就看不到了。']],
+      choices: [
+        { label: '拂曉分五路進攻', desc: '鄂圖曼舒門、伊茲梅爾、布加勒斯特損兵 40%，戰意 -8；俄軍雅西／本德爾增兵 12000（若在手上），軍心 +5%（史實）', effects: [lose('ottoman', '舒門', 0.4), lose('ottoman', '伊茲梅爾', 0.4), lose('ottoman', '布加勒斯特', 0.4), lose('ottoman', '雅西', 0.4), will('ottoman', -8), troops('russia', '雅西', 12000, column), move('russia', '雅西', ['魯緬采夫', '波將金', '尼古拉列普寧']), morale('russia', 1.05)],
+          lines: [[N, '一萬名近衛軍突然從壕溝裡衝出來，撞散了一個方陣。'], ['魯緬采夫', '（跳進人群）站住，弟兄們！'], [N, '到了傍晚，大宰相的營帳、一百四十門砲與整個車隊都換了主人。']] },
+        { label: '據守營地，等待援軍', desc: '基輔增兵 9000；鄂圖曼舒門增兵 9000', effects: [troops('russia', '基輔', 9000, column), troops('ottoman', '舒門', 9000, turk)], lines: [['波將金', '士兵在煮皮帶了。'], [N, '援軍到的時候，敵人的援軍也到了。']] },
+      ] },
+    { id: 'plague', title: '莫斯科的瘟疫', scene: 'court', cond: { from: [1771, 8], until: [1772, 3], fighting: ['russia'] }, effects: [add('莫斯科', 'pop', -200000), add('莫斯科', 'order', -20), lose('russia', '莫斯科', 0.2), order('russia', -2)],
+      lines: [[N, '從前線帶回來的鼠疫每天奪走一千條人命。大主教為了防止傳染，下令收起聖像，被憤怒的群眾從修道院拖出來打死。'], ['葉卡捷琳娜二世', '派格里戈里・奧爾洛夫去。帶醫生去，也帶軍隊去。']] },
+    { id: 'crimea', title: '彼列科普的壕溝', scene: 'steppe', cond: { from: [1771, 6], until: [1772, 6], fighting: ['russia', 'crimea'], active: ['克雷姆斯基'] }, effects: [lose('crimea', '彼列科普', 0.55), lose('crimea', '巴赫奇薩賴', 0.45), lose('crimea', '卡法', 0.4), troops('russia', '波爾塔瓦', 14000, column), move('russia', '波爾塔瓦', ['克雷姆斯基'])],
+      lines: [['克雷姆斯基', '一路從正面佯攻，一路從海水裡涉過去。'], [N, '貴族們在卡拉蘇巴札爾簽下條約：克里米亞是獨立的國家，受俄國保護。'], ['薩希布格萊', '獨立？他們的軍隊會離開嗎？']] },
+    { id: 'partition', title: '分蛋糕的人', scene: 'court', cond: { from: [1772, 7], until: [1773, 6], neutral: ['poland', 'austria'], active: ['葉卡捷琳娜二世', '斯坦尼斯瓦夫', '瑪麗亞特蕾莎'] }, chooser: 'russia', aiChoice: 0,
+      lines: [[N, '奧地利害怕俄國在多瑙河坐大，普魯士提議：不如大家一起從波蘭拿一點，就不必打仗了。'], ['帕寧', '一個完整而聽話的波蘭，比三分之一的波蘭有用。'], ['瑪麗亞特蕾莎', '我為此感到羞恥。……可是約瑟夫說，別人都拿了。']],
+      choices: [
+        { label: '簽字：第一次瓜分', desc: '俄國得到莫吉廖夫，奧地利得到利沃夫；奧地利保持中立（史實）', effects: [cede('poland', 'russia', ['莫吉廖夫'], 8000, '第一次瓜分波蘭：俄國取得白俄羅斯東部。'), cede('poland', 'austria', ['利沃夫'], 10000, '第一次瓜分波蘭：奧地利取得加利西亞。'), cede('bar', 'austria', ['利沃夫'], 10000, '第一次瓜分波蘭：奧地利取得加利西亞。'), cede('bar', 'poland', ['克拉科夫'], 6000, '巴爾同盟失去克拉科夫。'), gold('russia', 600)], lines: [[N, '波蘭失去了三分之一的土地與三分之一以上的人口。一名議員躺在議會門口，請同僚從他的身體上踏過去。'], ['斯坦尼斯瓦夫', '我該寫信給誰呢？'], [N, '伏爾泰寫信向女皇道賀。']] },
+        { label: '拒絕瓜分', desc: '波蘭友好；奧地利不滿，鄂圖曼戰意 +10', effects: [will('ottoman', 10), order('russia', 2)], lines: [['帕寧', '歷史會感謝陛下的。'], [N, '史實中，女皇簽了字。']] },
+      ] },
+    { id: 'pugachev', title: '復活的沙皇', scene: 'steppe', cond: { from: [1773, 9], until: [1774, 6], fighting: ['russia', 'ottoman'] }, chooser: 'russia', aiChoice: 0,
+      lines: [[N, '一個叫普加喬夫的頓河哥薩克，宣稱自己就是十一年前被殺的彼得三世，發出詔書：土地、河流、鹽與自由，都還給人民。哥薩克、巴什基爾人、礦工與農奴湧向他，莊園一座座燒起來。'], ['葉卡捷琳娜二世', '「彼得三世」？這是第幾個了？……這一次不一樣。']],
+      choices: [
+        { label: '抽調前線的部隊鎮壓', desc: '雅西、錫利斯特拉、基輔各損兵 25%；全國民心 -2（史實）', effects: [lose('russia', '雅西', 0.25), lose('russia', '錫利斯特拉', 0.25), lose('russia', '基輔', 0.25), lose('russia', '布加勒斯特', 0.2), order('russia', -2)], lines: [['彼得帕寧', '每三百人抽一個。絞架放在木筏上，順著河漂下去，讓沿岸都看見。'], [N, '普加喬夫被部下出賣，關在籠子裡運到莫斯科處死。女皇下令把他家鄉的村莊與河流都改了名字。']] },
+        { label: '前線不動，由地方自行應付', desc: '察里津、沃羅涅日、莫斯科損兵 30%，全國民心 -8', effects: [lose('russia', '察里津', 0.3), lose('russia', '沃羅涅日', 0.3), lose('russia', '莫斯科', 0.3), order('russia', -8)], lines: [[N, '喀山城燒掉了三分之二。貴族們連夜逃往莫斯科。']] },
+      ] },
+    { id: 'sultan', title: '病榻上的蘇丹', scene: 'court', cond: { from: [1774, 1], until: [1774, 7], active: ['穆斯塔法三世', '阿卜杜勒哈米德一世'] }, effects: [ruler('ottoman', '阿卜杜勒哈米德一世', '穆斯塔法三世病逝，弟弟阿卜杜勒哈米德一世走出幽居四十三年的宮室。'), will('ottoman', -5)],
+      lines: [['穆斯塔法三世', '這世界正在崩壞，別以為會在我們手上修好。'], ['阿卜杜勒哈米德一世', '四十三年沒有走出過這扇門。……外面，是這麼亮的嗎？']] },
+    { id: 'kozludzha', title: '蘇沃洛夫不等人', scene: 'forest', cond: { from: [1774, 5], until: [1774, 7], fighting: ['russia', 'ottoman'], active: ['蘇沃洛夫', '穆赫辛扎德'] }, effects: [arrive('russia', '庫圖佐夫'), lose('ottoman', '舒門', 0.35), lose('ottoman', '瓦爾納', 0.3), lose('ottoman', '錫利斯特拉', 0.3), will('ottoman', -14)],
+      lines: [['蘇沃洛夫', '沒有命令？勝利者不必受審判。衝出這片林子！'], ['穆赫辛扎德', '近衛軍砍斷馬的挽繩逃走了，還對我開槍。寫信給魯緬采夫，請他訂個日子。'], [N, '大宰相簽下和約，回程的路上就去世了。']] },
+  ];
+
+  // ---------- 第二次俄土戰爭 ----------
+  TK.EVENTS_1787 = [
+    { id: 'journey', title: '女皇的南巡', scene: 'river', cond: { from: [1787, 8], until: [1787, 10] },
+      lines: [['波將金', '這裡三年前還是草原，陛下。那是赫爾松的船塢，這是塞瓦斯托波爾的艦隊。'], ['約瑟夫二世', '（低聲對大使說）為了這些，死了五萬個人。'], [N, '關於假村莊的傳說多半是政敵編的；移民與工人的死亡卻是真的。'], ['科賈優素福', '她在門上寫著「通往拜占庭之路」。陛下，還要等什麼？']] },
+    { id: 'kinburn', title: '沙嘴上的將軍', scene: 'harbor', cond: { from: [1787, 9], until: [1788, 2], fighting: ['russia', 'ottoman'], active: ['蘇沃洛夫'] }, effects: [lose('ottoman', '奧恰科夫', 0.2), lose('russia', '伊麗莎白格勒', 0.06), morale('russia', 1.03)],
+      lines: [['蘇沃洛夫', '讓他們都上岸。還沒上完，不許開槍。'], [N, '五千人登上金伯恩的沙嘴，回到船上的只有七百。將軍左臂中彈，在海水裡洗過傷口，又騎馬衝了回去。']] },
+    { id: 'joseph', title: '皇帝守約', scene: 'court', cond: { from: [1788, 2], until: [1788, 9], calm: ['austria'], active: ['約瑟夫二世'] }, effects: [join('austria', 'A', '奧地利依盟約對鄂圖曼宣戰'), will('ottoman', -4)],
+      lines: [['約瑟夫二世', '我十月去訪問，二月就得去打仗。'], ['勞東', '軍隊沿著一千公里的邊界排開，哪裡都守，哪裡都守不住。']] },
+    { id: 'karansebes', title: '黑夜裡的槍聲', scene: 'camp', cond: { from: [1788, 9], until: [1789, 1], fighting: ['austria', 'ottoman'], active: ['約瑟夫二世', '科賈優素福'] }, effects: [lose('austria', '蒂米什瓦拉', 0.3), lose('austria', '佩斯', 0.12), morale('austria', 0.95)],
+      lines: [[N, '夜行軍中，騎兵與步兵為了一桶燒酒爭吵，有人喊「土耳其人來了」。各族士兵聽不懂彼此的話，互相開火，潰散了一整夜。損失多少人，史家至今爭論。'], ['約瑟夫二世', '（被擠落馬下，掉進河裡）我不知道他們在喊什麼。']] },
+    { id: 'ochakov', title: '奧恰科夫的冬天', scene: 'winter', cond: { from: [1788, 11], until: [1789, 4], fighting: ['russia', 'ottoman'], owner: { 奧恰科夫: 'ottoman' }, active: ['波將金'] }, chooser: 'russia', aiChoice: 0,
+      lines: [['蘇沃洛夫', '用眼睛看是看不下要塞的。早聽我的，奧恰科夫老早就在我們手裡了。'], ['波將金', '兵士的命，我捨不得。……可是現在每天凍死三十個。'], [N, '圍了六個月。士兵們自己來請求強攻。']],
+      choices: [
+        { label: '零下二十三度，下令強攻', desc: '奧恰科夫守軍損失 80%；俄軍伊麗莎白格勒損兵 15%，戰意 -8（史實）', effects: [lose('ottoman', '奧恰科夫', 0.8), add('奧恰科夫', 'defense', -400), lose('russia', '伊麗莎白格勒', 0.15), will('ottoman', -8)], lines: [[N, '一個多小時，城破了。隨後的屠殺沒有人攔得住，近一萬名守軍與居民死亡，屍體用雪橇拖到結冰的海上。'], ['阿卜杜勒哈米德一世', '（讀著戰報）連孩子也……'], [N, '幾個月後，蘇丹中風去世。']] },
+        { label: '繼續圍困', desc: '伊麗莎白格勒損兵 25%；奧恰科夫損兵 35%', effects: [lose('russia', '伊麗莎白格勒', 0.25), lose('ottoman', '奧恰科夫', 0.35)], lines: [['波將金', '春天，他們會自己開門的。'], [N, '史實中，士兵沒有等到春天。']] },
+      ] },
+    { id: 'selim', title: '年輕的蘇丹', scene: 'court', cond: { from: [1789, 4], until: [1790, 1], active: ['阿卜杜勒哈米德一世', '塞利姆三世'] }, effects: [ruler('ottoman', '塞利姆三世', '阿卜杜勒哈米德一世去世，姪兒塞利姆三世即位。'), will('ottoman', 6)],
+      lines: [['塞利姆三世', '把帳冊、軍冊都拿來。我要知道，紙上的四十萬近衛軍，到底有幾個活人。']] },
+    { id: 'rymnik', title: '前進將軍', scene: 'plain', cond: { from: [1789, 7], until: [1790, 3], fighting: ['russia', 'austria', 'ottoman'], active: ['蘇沃洛夫', '科堡'] }, effects: [lose('ottoman', '布加勒斯特', 0.5), lose('ottoman', '魯塞', 0.3), lose('ottoman', '雅西', 0.5), lose('ottoman', '錫利斯特拉', 0.25), troops('russia', '伊麗莎白格勒', 10000, column), troops('austria', '赫曼施塔特', 8000, column), move('austria', '赫曼施塔特', ['科堡']), will('ottoman', -6)],
+      lines: [['科堡', '敵軍十萬，我只有一萬八千。請速來會合。'], ['蘇沃洛夫', '（在一張小紙條上寫）我來了。'], [N, '兩天走了一百公里，一到就開打。雷姆尼克河邊，大宰相的軍隊四散。奧地利士兵從此叫他「前進將軍」。']] },
+    { id: 'belgrade', title: '勞東進城', scene: 'siege', cond: { from: [1789, 9], until: [1790, 3], fighting: ['austria', 'ottoman'], owner: { 貝爾格勒: 'ottoman' }, active: ['勞東'] }, effects: [lose('ottoman', '貝爾格勒', 0.6), add('貝爾格勒', 'defense', -250), troops('austria', '蒂米什瓦拉', 10000, { inf: 0.65, cav: 0.1, art: 0.25 }), move('austria', '蒂米什瓦拉', ['勞東'])],
+      lines: [['勞東', '年輕人排成一條線守了一年。把大砲集中到一個地方，三個星期就夠了。']] },
+    { id: 'ushakov', title: '直衝旗艦', scene: 'sea', cond: { from: [1790, 7], until: [1791, 10], fighting: ['russia', 'ottoman'], active: ['烏沙科夫'], owner: { 卡法: 'russia' } }, effects: [arrive('russia', '德里巴斯'), troops('russia', '卡法', 7000, { navy: 0.7, inf: 0.3 }), lose('ottoman', '伊斯坦堡', 0.12), lose('ottoman', '阿納帕', 0.3), will('ottoman', -5)],
+      lines: [['烏沙科夫', '不排戰列線了。看見掛大旗的那艘嗎？全都打它。'], [N, '田德拉島、卡利亞克拉角，鄂圖曼艦隊一次次潰散。旗艦帶著破洞漂回博斯普魯斯，深夜鳴砲求救，全城驚醒。']] },
+    { id: 'izmail', title: '伊茲梅爾', scene: 'siege', cond: { from: [1790, 11], until: [1791, 6], fighting: ['russia', 'ottoman'], owner: { 伊茲梅爾: 'ottoman' }, active: ['蘇沃洛夫', '庫圖佐夫', '艾多斯魯'] }, chooser: 'russia', aiChoice: 0,
+      lines: [[N, '三個將軍圍了幾個月，已經決定撤退。蘇沃洛夫騎著哥薩克的馬到了，帶著一包乾糧。'], ['蘇沃洛夫', '二十四小時考慮，是自由；我的第一聲槍響，是奴役；強攻，就是死亡。'], ['艾多斯魯', '多瑙河會先倒流，天會先塌下來，伊茲梅爾才會投降。'], ['普拉托夫', '（第一個在軍事會議上發言）強攻。']],
+      choices: [
+        { label: '強攻', desc: '伊茲梅爾守軍損失 85%；俄軍伊麗莎白格勒、本德爾、奧恰科夫損兵 12%，戰意 -12（史實）', effects: [lose('ottoman', '伊茲梅爾', 0.85), add('伊茲梅爾', 'defense', -500), troops('russia', '本德爾', 12000, column), move('russia', '本德爾', ['蘇沃洛夫', '庫圖佐夫']), lose('russia', '伊麗莎白格勒', 0.12), lose('russia', '本德爾', 0.12), lose('russia', '奧恰科夫', 0.12), will('ottoman', -12)], lines: [['庫圖佐夫', '（派人回報）攻不上去，撐不住了。'], ['蘇沃洛夫', '告訴他，我已經寫信給女皇說城拿下了，也任命他當這裡的司令。'], [N, '兩萬六千名守軍與居民喪生，掠奪持續了三天。蘇沃洛夫後來說，這樣的強攻，一生只能做一次。']] },
+        { label: '照原議撤圍過冬', desc: '伊茲梅爾損兵 10%；鄂圖曼戰意 +8', effects: [lose('ottoman', '伊茲梅爾', 0.1), will('ottoman', 8)], lines: [['庫圖佐夫', '有時候，不打也是本事。'], [N, '城牆上的歡呼聲，隔著河都聽得見。']] },
+      ] },
+    { id: 'sistova', title: '奧地利退場', scene: 'court', cond: { from: [1791, 8], until: [1792, 1], fighting: ['austria', 'ottoman'], after: ['joseph'] }, effects: [{ do: 'truce', factions: ['austria'], restore: ['austria', 'ottoman'] }, will('ottoman', 3)],
+      lines: [[N, '約瑟夫二世病逝，法國爆發革命，匈牙利即將叛亂。新皇帝在西斯托瓦簽約，把貝爾格勒還給蘇丹。'], ['科堡', '仗打贏了，地還回去。']] },
+    { id: 'machin', title: '馬欽', scene: 'river', cond: { from: [1791, 7], until: [1791, 12], fighting: ['russia', 'ottoman'], active: ['尼古拉列普寧', '科賈優素福'] }, effects: [lose('ottoman', '舒門', 0.3), lose('ottoman', '瓦爾納', 0.25), will('ottoman', -10)],
+      lines: [['尼古拉列普寧', '庫圖佐夫的左翼繞過山崗，敵人的陣腳就亂了。'], ['科賈優素福', '八萬人被三萬人打敗。陛下，請准我求和。']] },
+    { id: 'potemkin', title: '草原上的斗篷', scene: 'steppe', cond: { from: [1791, 10], until: [1792, 1], active: ['波將金'] }, effects: [die('波將金')],
+      lines: [['波將金', '停車。……夠了，不用再走了。我想死在草地上。'], [N, '人們把他放在斗篷上。要替他闔上眼睛時，找不到金幣，一個哥薩克掏出了一枚銅錢。'], ['葉卡捷琳娜二世', '現在，我還能依靠誰呢？']] },
+  ];
+
+  // ---------- 波蘭的最後一戰 ----------
+  const scythe = { inf: 0.88, cav: 0.08, art: 0.04 };
+  TK.EVENTS_1794 = [
+    { id: 'oath', title: '克拉科夫廣場', scene: 'court', cond: { from: [1794, 3], until: [1794, 4] }, effects: [troops('poland', '克拉科夫', 6000, scythe), morale('poland', 1.05)],
+      lines: [[N, '三年前，波蘭通過了歐洲第一部成文憲法。鄰國說那是「瘟疫」，派兵把它廢掉，順便再瓜分了一次。'], ['科希丘什科', '我，塔德烏什・科希丘什科，在上帝面前向波蘭人民發誓……只為保衛國土的完整、獲得國家的主權、鞏固普遍的自由。'], ['科翁泰', '鐮刀在哪裡可以打直？']] },
+    { id: 'raclawice', title: '拉茨瓦維采的鐮刀', scene: 'plain', cond: { from: [1794, 4], until: [1794, 6], fighting: ['poland', 'russia'], active: ['科希丘什科'] }, effects: [morale('poland', 1.06), lose('russia', '華沙', 0.35), troops('poland', '克拉科夫', 5000, scythe)],
+      lines: [['科希丘什科', '弟兄們，奪下那些大砲！為了上帝與祖國，前進！'], [N, '三百多名農民衝過砲火，一個叫巴爾托什的農奴用帽子壓熄了引信。科希丘什科脫下軍服，換上農民的白袍。']] },
+    { id: 'warsaw', title: '鞋匠的起義', scene: 'siege', cond: { from: [1794, 4], until: [1794, 9], fighting: ['poland', 'russia'], owner: { 華沙: 'russia' }, active: ['伊格爾斯特羅姆'] }, effects: [cede('russia', 'poland', ['華沙'], 22000, '華沙市民起義，俄軍退出首都。'), die('伊格爾斯特羅姆', 'away'), arrive('poland', '約瑟夫波尼亞托夫斯基', '華沙'), arrive('poland', '東布羅夫斯基', '華沙'), core('poland', ['華沙'])],
+      lines: [[N, '復活節前的星期四，凌晨三點，鐘聲響起。鞋匠基林斯基帶著工匠攻打俄軍兵營，兩天巷戰，兩千多名俄軍陣亡，其中有些人在教堂裡做禮拜時被殺。'], ['伊格爾斯特羅姆', '他們只是一群鞋匠和屠夫……後門在哪裡？'], ['東布羅夫斯基', '首都是我們的了。現在要守得住它。']] },
+    { id: 'vilnius', title: '維爾諾的詩人', scene: 'siege', cond: { from: [1794, 4], until: [1794, 9], fighting: ['poland', 'russia'], owner: { 維爾諾: 'russia' } }, effects: [cede('russia', 'poland', ['維爾諾', '格羅德諾'], 10000, '立陶宛響應起義，俄軍退出維爾諾。'), arrive('poland', '亞辛斯基', '維爾諾')],
+      lines: [['亞辛斯基', '給我三百個人。明天早上，維爾諾就自由了。'], [N, '他們真的做到了，幾乎沒有流血。']] },
+    { id: 'polaniec', title: '波瓦涅茨宣言', scene: 'camp', cond: { from: [1794, 5], until: [1794, 9], fighting: ['poland'], active: ['科希丘什科', '科翁泰'] }, chooser: 'poland', aiChoice: 0,
+      lines: [['科翁泰', '農民為什麼要替地主的國家去死？先告訴他們，這也是他們的國家。'], ['科希丘什科', '地主們會不高興。'], ['科翁泰', '他們可以在俄國人的統治下繼續不高興。']],
+      choices: [
+        { label: '宣布農民人身自由、減少勞役', desc: '華沙得到 14000 名農民兵，民心 +8；金 -400（史實）', effects: [troops('poland', '華沙', 14000, scythe), order('poland', 8), gold('poland', -400)], lines: [[N, '許多地主把宣言藏起來，不讓佃農知道。知道的人，帶著鐮刀來了。']] },
+        { label: '先爭取貴族的捐款', desc: '金 +1200，得到騎兵 4000；民心 -3', effects: [gold('poland', 1200), troops('poland', '華沙', 4000, { cav: 1 }), order('poland', -3)], lines: [['科希丘什科', '我不會只為貴族打仗。……但馬，我們確實需要。']] },
+      ] },
+    { id: 'prussia', title: '第二個鄰居', scene: 'court', cond: { from: [1794, 5], until: [1794, 10], calm: ['prussia'], active: ['腓特烈威廉二世', '法夫拉特'] }, effects: [join('prussia', 'A', '普魯士軍越過邊界'), lose('poland', '克拉科夫', 0.45), lose('poland', '華沙', 0.12), troops('prussia', '波茲南', 10000)],
+      lines: [[N, '四年前，普魯士還是波蘭的盟友。'], ['腓特烈威廉二世', '那份盟約？情況變了。'], ['法夫拉特', '（在什切科齊內）波蘭人算漏了我們。兩匹馬死在他們的司令底下，他還不肯退。']] },
+    { id: 'siege', title: '圍城的夏天', scene: 'siege', cond: { from: [1794, 7], until: [1794, 10], fighting: ['poland', 'prussia'], owner: { 華沙: 'poland' }, active: ['東布羅夫斯基'] }, effects: [lose('prussia', '波茲南', 0.25), lose('prussia', '柏林', 0.1), add('華沙', 'defense', 140), troops('poland', '華沙', 6000, scythe), morale('prussia', 0.95)],
+      lines: [['科希丘什科', '（在工地上量土牆的角度）這是我在西點學會的，那邊的河比較寬。'], [N, '市民男女老少一起挖土。大波蘭在普軍背後起義，運砲彈的船被鑿沉。九月，普魯士國王撤圍而去。'], ['東布羅夫斯基', '現在換我們去他們那裡走走。']] },
+    { id: 'maciejowice', title: '馬切約維采', scene: 'forest', cond: { from: [1794, 10], until: [1795, 3], fighting: ['poland', 'russia'], active: ['科希丘什科', '費爾森', '東布羅夫斯基'] }, chooser: 'poland', aiChoice: 0,
+      lines: [[N, '蘇沃洛夫從南方急行軍而來。要是讓他和費爾森會合，華沙就守不住。'], ['科希丘什科', '在他們會合之前打掉一個。援軍，下午會到吧？']],
+      choices: [
+        { label: '親自率軍迎擊', desc: '華沙損兵 35%；科希丘什科負傷被俘，東布羅夫斯基接任，軍心 -10%；俄軍格羅德諾／明斯克損兵 10%（史實）', effects: [ruler('poland', '東布羅夫斯基', '科希丘什科在馬切約維采負傷被俘，東布羅夫斯基接掌軍隊。', 'away'), lose('poland', '華沙', 0.35), lose('russia', '明斯克', 0.1), morale('poland', 0.9), troops('russia', '明斯克', 18000, column), arrive('russia', '蘇沃洛夫'), move('russia', '明斯克', ['蘇沃洛夫', '費爾森'])], lines: [[N, '援軍始終沒有來。「波蘭完了！」——據說他倒下時喊了這一句，他自己後來堅決否認。'], ['費爾森', '用擔架，輕一點。沙皇的將軍們也想見見他。']] },
+        { label: '退守華沙的土牆', desc: '華沙增兵 5000；俄軍明斯克增兵 24000，蘇沃洛夫就位', effects: [troops('poland', '華沙', 5000, scythe), troops('russia', '明斯克', 24000, column), move('russia', '明斯克', ['蘇沃洛夫', '費爾森'])], lines: [['科希丘什科', '圍城我們守過一次。再守一次。'], [N, '史實中，他沒有等。']] },
+      ] },
+    { id: 'praga', title: '布拉加', scene: 'siege', cond: { from: [1794, 11], until: [1795, 6], fighting: ['poland', 'russia'], owner: { 華沙: 'poland' }, active: ['蘇沃洛夫'], after: ['maciejowice'], later: ['maciejowice'] }, effects: [lose('poland', '華沙', 0.6), add('華沙', 'defense', -250), add('華沙', 'pop', -40000), die('亞辛斯基'), lose('russia', '明斯克', 0.08), morale('poland', 0.92)],
+      lines: [['亞辛斯基', '投降？這裡沒有人懂那個字。'], [N, '四個小時，俄軍攻破了維斯瓦河東岸的布拉加。士兵喊著要為四月的死者報仇，約兩萬名軍民被殺，許多是婦女與孩童。河對岸的華沙看得清清楚楚。'], ['蘇沃洛夫', '（致女皇）烏拉！華沙是我們的！'], ['葉卡捷琳娜二世', '（回信）烏拉！元帥！']] },
+    { id: 'thirdpart', title: '抹去一個名字', scene: 'court', cond: { from: [1795, 1], until: [1795, 11], owner: { 華沙: 'russia' }, neutral: ['austria'], active: ['法蘭茲二世'] }, effects: [cede('russia', 'austria', ['克拉科夫'], 9000, '奧地利分得克拉科夫。'), cede('prussia', 'austria', ['克拉科夫'], 9000, '奧地利分得克拉科夫。'), cede('russia', 'prussia', ['華沙'], 12000, '普魯士分得華沙。')],
+      lines: [['法蘭茲二世', '上一次我們沒分到。'], [N, '三國的祕密條款寫著：「必須廢除一切足以喚起波蘭王國存在之記憶的事物。」'], [N, '可是有人把名字寫進了歌裡。']] },
+  ];
   TK.EVENT_LIB = [];
 })(globalThis.TK = globalThis.TK || {});

@@ -1,15 +1,21 @@
 # 俄羅斯帝國「雙頭鷹」規格
 
 與一戰、二戰、拿破崙、美國統一、蒙古共用 `europe/core/` 引擎（規則見 `europe/SPEC.md`）；這裡只寫俄羅斯專屬的部分。
-進度見 Issue #74：第 1 階段大北方戰爭（完成）、第 2 階段葉卡捷琳娜南下黑海與東進西伯利亞、第 3 階段克里米亞戰爭與日俄戰爭。1812 年在《拿破崙》、第一次世界大戰在《一戰》，不重做。
+進度見 Issue #74：第 1 階段大北方戰爭（完成）、第 2 階段東進西伯利亞與葉卡捷琳娜時代（完成）、第 3 階段克里米亞戰爭與日俄戰爭。1812 年在《拿破崙》、第一次世界大戰在《一戰》，不重做。
 
 ## 劇本
 | 代號 | 名稱 | 期間 | 每回合 | 地圖 |
 |---|---|---|---|---|
+| 1581 | 葉爾馬克東征 | 1581/9–1598/12 | 一季 | sibir |
+| 1685 | 雅克薩 | 1685/1–1689/9 | 一個月 | amur |
 | 1700 | 大北方戰爭 | 1700/9–1721/9 | 一季 | baltic |
+| 1768 | 南下黑海 | 1768/10–1774/7 | 一個月 | blacksea |
+| 1787 | 伊茲梅爾 | 1787/8–1792/1 | 一個月 | blacksea |
+| 1794 | 波蘭的最後一戰 | 1794/3–1795/11 | 一個月 | baltic（部分城用當時的名字） |
 
-## 改革（俄羅斯專用）
-指令「改革」：新式陸軍（戰力）、烏拉爾鐵廠（收入、砲兵）、行政改革（收入）、波羅的海艦隊（收入、艦隊，要先有出海口）。每級花 `cost`，全國民心 −`order`；效果逐級累加。
+## 改革／經營
+每個劇本、每個勢力有自己的項目（`tuning.js` 的 `reform`，`who` 是能用的勢力；名稱與說明在 `tsar.js` 的 INFO）。西伯利亞與黑龍江的劇本顯示為「經營」。`power` 戰力、`income` 收入、`defense` 全國城池工事、`art`／`navy` 得到部隊、`outlet` 要先有出海口。
+以 1700 為例：新式陸軍（戰力）、烏拉爾鐵廠（收入、砲兵）、行政改革（收入）、波羅的海艦隊（收入、艦隊，要先有出海口）。每級花 `cost`，全國民心 −`order`；效果逐級累加。
 
 ## 出海口
 握有不封凍的港口，每座收入 +`outlet.per`，最多 +`outlet.max`，並可徵艦隊。阿爾漢格爾斯克半年封凍，不算出海口。
@@ -22,16 +28,17 @@
 
 ## 軍隊素質與戰意
 - `might`：開局時俄軍較弱、瑞典軍較強；波爾塔瓦會戰之後瑞典降到 `swedenAfter`。
-- 瑞典有戰意，每季下降、丟城降得更快、部分事件也會影響；歸零就議和退出。
+- 其他劇本的 `might` 是各勢力的基本戰力倍率（例：1581 的哥薩克有火槍，人少但強）。
+- 有戰意（決心）的勢力：1700 瑞典、1685 雙方、1768 與 1787 鄂圖曼。每季下降、丟城降得更快、部分事件也會影響；歸零就議和退出。
 
 ## 事件的分歧
-納爾瓦、教堂的鐘、瑞典先打誰、聖彼得堡建不建、阿爾特蘭施泰特和約、馬澤帕的抉擇、波爾塔瓦、普魯特河，選不同的一方扮演時由玩家決定。
+納爾瓦、教堂的鐘、瑞典先打誰、聖彼得堡建不建、阿爾特蘭施泰特和約、馬澤帕的抉擇、波爾塔瓦、普魯特河；丘瓦什岬、瓦蓋河；雅克薩開城、尼布楚；切什梅、卡古爾、瓜分波蘭、普加喬夫；奧恰科夫、伊茲梅爾；波瓦涅茨宣言、馬切約維采。扮演不同的一方時由玩家決定。
 
 ## 史實原則
-依公開史料。改革、建城與戰爭的代價（徵調農民的死亡、利夫蘭與芬蘭的破壞、巴圖林的屠殺）如實寫進事件，語氣中性；不做成玩家指令。對馬澤帕這類評價分歧的人物，兩種看法都寫。
+依公開史料。改革、建城與戰爭的代價（徵調農民的死亡、利夫蘭與芬蘭的破壞、巴圖林、奧恰科夫、伊茲梅爾、布拉加的屠殺、西伯利亞各族的人口損失）如實寫進事件，語氣中性；不做成玩家指令。對馬澤帕這類評價分歧的人物，兩種看法都寫。
 
 ## 美術
-- 士兵圖與人物通用圖暫用拿破崙時代的一套；鄂圖曼與哥薩克部分人物先用名字牌。不用程式畫人像。
+- 士兵圖與人物通用圖暫用拿破崙時代的一套；鄂圖曼、西伯利亞各族、蒙古、清朝與部分哥薩克人物先用名字牌。不用程式畫人像。
 
 ## 手感數值（打包時由 tuning.js 自動更新）
 <!-- tuning:start -->
@@ -103,8 +110,59 @@
 | `war.rankA` | 70 |
 | `war.rankB` | 50 |
 | `war.rankC` | 30 |
+| `war.ranks.1581.A` | [70,50,30] |
+| `war.ranks.1581.B` | [50,30,10] |
+| `war.ranks.1685.A` | [55,40,25] |
+| `war.ranks.1685.B` | [70,50,30] |
 | `war.ranks.1700.A` | [110,80,50] |
 | `war.ranks.1700.B` | [70,45,20] |
+| `war.ranks.1768.A` | [80,60,40] |
+| `war.ranks.1768.B` | [60,40,20] |
+| `war.ranks.1787.A` | [80,60,40] |
+| `war.ranks.1787.B` | [60,40,20] |
+| `war.ranks.1794.A` | [70,50,30] |
+| `war.ranks.1794.B` | [40,25,10] |
+| `reform.1581.fur.who` | [ermak,russia] |
+| `reform.1581.fur.cost` | [500,900] |
+| `reform.1581.fur.order` | 1 |
+| `reform.1581.fur.income` | 0.1 |
+| `reform.1581.ostrog.who` | [ermak,russia] |
+| `reform.1581.ostrog.cost` | [500,800,1100] |
+| `reform.1581.ostrog.order` | 1 |
+| `reform.1581.ostrog.defense` | 60 |
+| `reform.1581.ostrog.power` | 0.03 |
+| `reform.1581.gun.who` | [ermak,russia] |
+| `reform.1581.gun.cost` | [700,1100] |
+| `reform.1581.gun.order` | 1 |
+| `reform.1581.gun.power` | 0.06 |
+| `reform.1581.gun.art` | 1500 |
+| `reform.1581.mosque.who` | [sibir] |
+| `reform.1581.mosque.cost` | [500,900] |
+| `reform.1581.mosque.order` | -4 |
+| `reform.1581.mosque.income` | 0.05 |
+| `reform.1581.forge.who` | [sibir] |
+| `reform.1581.forge.cost` | [700,1100,1500] |
+| `reform.1581.forge.order` | 2 |
+| `reform.1581.forge.power` | 0.08 |
+| `reform.1685.granary.who` | [russia] |
+| `reform.1685.granary.cost` | [600,1000] |
+| `reform.1685.granary.order` | 2 |
+| `reform.1685.granary.income` | 0.08 |
+| `reform.1685.ostrog.who` | [russia] |
+| `reform.1685.ostrog.cost` | [600,900,1200] |
+| `reform.1685.ostrog.order` | 1 |
+| `reform.1685.ostrog.defense` | 70 |
+| `reform.1685.ostrog.power` | 0.03 |
+| `reform.1685.relay.who` | [qing] |
+| `reform.1685.relay.cost` | [1200,1800] |
+| `reform.1685.relay.order` | 2 |
+| `reform.1685.relay.income` | 0.05 |
+| `reform.1685.relay.power` | 0.03 |
+| `reform.1685.cannon.who` | [qing] |
+| `reform.1685.cannon.cost` | [1400,2000] |
+| `reform.1685.cannon.order` | 1 |
+| `reform.1685.cannon.power` | 0.05 |
+| `reform.1685.cannon.art` | 3000 |
 | `reform.1700.army.cost` | [900,1400,2000] |
 | `reform.1700.army.order` | 3 |
 | `reform.1700.army.power` | 0.09 |
@@ -119,6 +177,52 @@
 | `reform.1700.fleet.order` | 1 |
 | `reform.1700.fleet.income` | 0.04 |
 | `reform.1700.fleet.navy` | 5000 |
+| `reform.1700.fleet.outlet` | true |
+| `reform.1768.square.who` | [russia] |
+| `reform.1768.square.cost` | [1200,1700,2300] |
+| `reform.1768.square.order` | 2 |
+| `reform.1768.square.power` | 0.06 |
+| `reform.1768.settle.who` | [russia] |
+| `reform.1768.settle.cost` | [1000,1500] |
+| `reform.1768.settle.order` | 1 |
+| `reform.1768.settle.income` | 0.07 |
+| `reform.1768.blackfleet.who` | [russia] |
+| `reform.1768.blackfleet.cost` | [1300,1900] |
+| `reform.1768.blackfleet.order` | 1 |
+| `reform.1768.blackfleet.income` | 0.04 |
+| `reform.1768.blackfleet.navy` | 5000 |
+| `reform.1768.blackfleet.outlet` | true |
+| `reform.1768.tott.who` | [ottoman] |
+| `reform.1768.tott.cost` | [1300,1900] |
+| `reform.1768.tott.order` | 2 |
+| `reform.1768.tott.power` | 0.05 |
+| `reform.1768.tott.art` | 4000 |
+| `reform.1768.finance.who` | [ottoman] |
+| `reform.1768.finance.cost` | [1000,1600] |
+| `reform.1768.finance.order` | 3 |
+| `reform.1768.finance.income` | 0.08 |
+| `reform.1787.square.who` | [russia] |
+| `reform.1787.square.cost` | [1200,1700,2300] |
+| `reform.1787.square.order` | 2 |
+| `reform.1787.square.power` | 0.06 |
+| `reform.1787.settle.who` | [russia] |
+| `reform.1787.settle.cost` | [1000,1500] |
+| `reform.1787.settle.order` | 1 |
+| `reform.1787.settle.income` | 0.07 |
+| `reform.1787.blackfleet.who` | [russia] |
+| `reform.1787.blackfleet.cost` | [1300,1900] |
+| `reform.1787.blackfleet.order` | 1 |
+| `reform.1787.blackfleet.income` | 0.04 |
+| `reform.1787.blackfleet.navy` | 6000 |
+| `reform.1787.blackfleet.outlet` | true |
+| `reform.1787.nizam.who` | [ottoman] |
+| `reform.1787.nizam.cost` | [1300,1900,2500] |
+| `reform.1787.nizam.order` | 3 |
+| `reform.1787.nizam.power` | 0.07 |
+| `reform.1787.finance.who` | [ottoman] |
+| `reform.1787.finance.cost` | [1000,1600] |
+| `reform.1787.finance.order` | 3 |
+| `reform.1787.finance.income` | 0.08 |
 | `reform.ai.reserve` | 500 |
 | `reform.ai.minOrder` | 45 |
 | `outlet.per` | 0.05 |
@@ -134,10 +238,35 @@
 | `raid.again` | 2 |
 | `raid.againCut` | 0.5 |
 | `raid.aiMin` | 0.7 |
+| `might.1581.ermak` | 1.75 |
+| `might.1581.russia` | 1.3 |
+| `might.1685.russia` | 1.15 |
+| `might.1685.qing` | 1.05 |
+| `might.1685.dzungar` | 1.15 |
 | `might.1700.russia` | 0.82 |
 | `might.1700.sweden` | 1.34 |
 | `might.1700.swedenAfter` | 1.08 |
 | `might.1700.frost` | 0.28 |
+| `might.1768.russia` | 1.2 |
+| `might.1768.ottoman` | 0.9 |
+| `might.1787.russia` | 1.2 |
+| `might.1787.ottoman` | 0.95 |
+| `might.1787.austria` | 0.95 |
+| `might.1794.poland` | 1.05 |
+| `will.1685.russia.label` | 莫斯科決心 |
+| `will.1685.russia.start` | 100 |
+| `will.1685.russia.month` | 0.5 |
+| `will.1685.russia.lose` | 13 |
+| `will.1685.russia.gain` | 6 |
+| `will.1685.russia.quit` | 莫斯科認為遠東不值得再打下去，下令撤回所有守軍。 |
+| `will.1685.russia.title` | 莫斯科願不願意為遙遠的黑龍江打仗：每月下降，丟城降得更快；歸零就撤出 |
+| `will.1685.qing.label` | 北京決心 |
+| `will.1685.qing.start` | 100 |
+| `will.1685.qing.month` | 0.6 |
+| `will.1685.qing.lose` | 12 |
+| `will.1685.qing.gain` | 7 |
+| `will.1685.qing.quit` | 康熙決定罷兵：喀爾喀與噶爾丹的事更要緊。 |
+| `will.1685.qing.title` | 北京願不願意繼續勞師遠征：每月下降，丟城降得更快；歸零就罷兵 |
 | `will.1700.sweden.label` | 瑞典戰意 |
 | `will.1700.sweden.start` | 100 |
 | `will.1700.sweden.month` | 0.35 |
@@ -145,6 +274,20 @@
 | `will.1700.sweden.gain` | 1.5 |
 | `will.1700.sweden.quit` | 二十年的戰爭耗盡了瑞典。斯德哥爾摩的國會接受和約，放下武器。 |
 | `will.1700.sweden.title` | 瑞典人願不願意繼續打下去：每季下降，丟城降得更快；歸零就議和退出 |
+| `will.1768.ottoman.label` | 蘇丹戰意 |
+| `will.1768.ottoman.start` | 100 |
+| `will.1768.ottoman.month` | 0.5 |
+| `will.1768.ottoman.lose` | 4 |
+| `will.1768.ottoman.gain` | 3 |
+| `will.1768.ottoman.quit` | 國庫空了，近衛軍也不肯再上前線。大宰相在庫楚克開納吉簽下和約。 |
+| `will.1768.ottoman.title` | 伊斯坦堡願不願意打下去：每月下降，丟城降得更快；歸零就簽和約 |
+| `will.1787.ottoman.label` | 蘇丹戰意 |
+| `will.1787.ottoman.start` | 100 |
+| `will.1787.ottoman.month` | 0.65 |
+| `will.1787.ottoman.lose` | 4 |
+| `will.1787.ottoman.gain` | 3 |
+| `will.1787.ottoman.quit` | 蘇丹在雅西簽下和約，承認了俄國的新疆界。 |
+| `will.1787.ottoman.title` | 伊斯坦堡願不願意打下去：每月下降，丟城降得更快；歸零就簽和約 |
 | `economy.commerceGold` | 0.35 |
 | `economy.harvestMonth` | 8 |
 | `economy.harvestPerFarm` | 30 |

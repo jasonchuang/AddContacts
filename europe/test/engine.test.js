@@ -417,6 +417,22 @@ for (const game of games) {
       const p = E.powerMult(s, 'sweden'); TK.Events.choose(s, 'poltava', 0); assert(E.powerMult(s, 'sweden') < p); s.will = { sweden: 0.1 }; R7.tick(s); assert(!E.active(s.factions.sweden));
     });
   }
+  if (game === 'russia') {
+    const go = (fid, id) => { const s = start(fid, id, 'calm'); s.mode = 'historical'; return s; }, who = (s, n) => Object.values(s.generals).find((g) => g.name === n);
+    test('俄羅斯：都城陷落後庫楚姆轉往草原；沙皇接到捷報才參戰', () => {
+      const s = go('ermak', '1581'); assert(E.calm(s, 'russia')); TK.Events.choose(s, 'chuvash', 0); s.year = 1583; s.month = 3; TK.Events.run(s); assert(!E.calm(s, 'russia'), '沙皇沒有參戰');
+      s.cities['伊斯克爾'].owner = 'ermak'; TK.Events.run(s); assert.deepStrictEqual(s.factions.sibir.core, ['巴拉賓']); assert(E.mixOf(s.cities['巴拉賓']).cav > 0);
+    });
+    test('俄羅斯：各方只看得到自己的經營項目；木堡加工事', () => {
+      const s = go('qing', '1685'), menu = TK.THEME.commands.reform.menu, c = s.cities['北京']; assert(menu(s, c).every((x) => ['relay', 'cannon'].includes(x.cmd.plan)));
+      const r = go('russia', '1685'), k = r.cities['尼布楚'], d = r.cities['雅克薩'].defense; k.gold = 5000; assert(E.exec(r, 'russia', { type: 'reform', city: k.id, general: who(r, '弗拉索夫').id, plan: 'ostrog' }).ok); assert(r.cities['雅克薩'].defense > d); assert(!E.exec(r, 'russia', { type: 'reform', city: k.id, general: who(r, '根特木爾').id, plan: 'cannon' }).ok);
+    });
+    test('俄羅斯：雅克薩開城、尼布楚條約當場結算；瓜分波蘭；華沙起義', () => {
+      const s = go('russia', '1685'); TK.Events.choose(s, 'siege1', 0); assert.strictEqual(s.cities['雅克薩'].owner, 'qing'); assert.strictEqual(who(s, '托爾布津').city, '尼布楚'); TK.Events.choose(s, 'nerchinsk', 0); assert(s.over);
+      const p = go('russia', '1768'); TK.Events.choose(p, 'partition', 0); assert.strictEqual(p.cities['莫吉廖夫'].owner, 'russia'); assert.strictEqual(p.cities['利沃夫'].owner, 'austria');
+      const w = go('poland', '1794'); w.month = 4; TK.Events.run(w); assert.strictEqual(w.cities['華沙'].owner, 'poland'); assert.deepStrictEqual(w.factions.poland.core, ['華沙']); assert(E.active(w.factions.poland));
+    });
+  }
   if (game === 'napoleon') {
     test('拿破崙：大陸封鎖依控制的港口壓低英國收入，盟國領英國補助金', () => {
       const s = start('france'); assert.strictEqual(E.incomeMult(s, 'britain'), 1); s.flags.blockade = true;

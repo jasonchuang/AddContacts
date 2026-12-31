@@ -96,7 +96,7 @@ SC.forEach((sc, i) => test(`劇本「${sc.title}」：換月三次不出錯`, as
   for (let k = 0; k < 3 && !(await p.$('.over-text')); k++) await endMonth(p);
   await shot(p, `劇本${sc.id}`); return p;
 }));
-if (WAR > 0) for (const mobile of [false, true]) test(`${mobile ? '手機' : '桌機'}：和平時期不能進攻；慕尼黑拒絕割讓後開戰，亡國顯示評等`, async (b, base) => {
+if (game === 'ww2') for (const mobile of [false, true]) test(`${mobile ? '手機' : '桌機'}：和平時期不能進攻；慕尼黑拒絕割讓後開戰，亡國顯示評等`, async (b, base) => {
   const p = await open(b, base, mobile), who = mobile ? '手機' : '桌機'; await newGame(p, { scenario: 0, nation: '捷克', keep: true });
   for (let i = 0; i < 80 && !(await p.$('.choice li')); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(150); }
   await p.waitForTimeout(300); await shot(p, who + '-慕尼黑'); assert((await state(p)).factions.czech.calm, '開局應該還沒參戰');
@@ -198,7 +198,7 @@ if (game === 'mongol') for (const mobile of [false, true]) { const who = mobile 
 }
 if (game === 'russia') for (const mobile of [false, true]) { const who = mobile ? '手機' : '桌機';
   test(`${who}：改革選單說明沒有出海口的原因，推行後戰力上升；襲擾看得到成功率`, async (b, base) => {
-    const p = await open(b, base, mobile); await newGame(p, { scenario: 0, nation: '俄羅斯', mode: '自由模式' }); await p.evaluate(() => { TK.UI.state().cities['莫斯科'].gold = 9000; TK.UI.select('莫斯科'); });
+    const p = await open(b, base, mobile); await newGame(p, { scenario: 2, nation: '俄羅斯', mode: '自由模式' }); await p.evaluate(() => { TK.UI.state().cities['莫斯科'].gold = 9000; TK.UI.select('莫斯科'); });
     await cmd(p, '改革'); await p.waitForTimeout(250); await shot(p, who + '-改革'); await p.click('#layer li:has-text("新式陸軍")'); await p.waitForTimeout(200); await row(p); await p.waitForTimeout(300); if (await p.$('#layer button:has-text("決定")')) await p.click('#layer button:has-text("決定") >> nth=-1'); await p.waitForTimeout(300);
     assert((await state(p)).reform.russia.army === 1, '改革沒有推行'); await settle(p); await p.evaluate(() => TK.UI.select('諾夫哥羅德'));
     await cmd(p, '襲擾'); await p.waitForTimeout(250); await p.click('#layer li:has-text("襲擾納爾瓦")'); await p.waitForTimeout(250); await shot(p, who + '-襲擾'); assert(/成功率|補給線/.test(await p.textContent('#layer')), '沒有說明'); return p;
