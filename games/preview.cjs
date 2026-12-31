@@ -119,10 +119,13 @@ let page = read(path.join(hub, 'index.html'))
   .replace('「預覽版」是開發中的最新內容，可能還在調整。', '本頁為預覽版，遊戲與正式版共用自動存檔。')
   .replace('minmax(320px, 1fr)', 'minmax(min(100%, 320px), 1fr)')
   .replace(/const VER = '[^']+'/, "const VER = '" + hash(JSON.stringify([covers, versions])) + "'")
-  .replace(/(id: '([a-z]+)', name: '[^']+', path: ')([^']+)('.*?cover: ')[^']+'(, era:)/g,
-    (_, prefix, game, url, mid, end) => {
-      if (!covers[game]) throw new Error('缺少封面 ' + game);
+  .replace(/(id: '([a-z0-9]+)', name: '[^']+', path: ')([^']+)('.*?cover: ')[^']+'(, era:)/g,
+    (all, prefix, game, url, mid, end) => {
       const path = '../' + url + 'preview/';
+      // 西洋款的封面放在大廳自己的 covers/（地圖截圖），不在遊戲資料夾裡
+      const own = all.match(/cover: '(covers\/[^']+)'/);
+      if (own) return prefix + path + mid + '../' + own[1] + "'" + end;
+      if (!covers[game]) throw new Error('缺少封面 ' + game);
       return prefix + path + mid + path + covers[game] + "'" + end;
     });
 // 只有預覽版的遊戲（early）：路徑本來就指向預覽版，只要改成從 games/preview/ 出發

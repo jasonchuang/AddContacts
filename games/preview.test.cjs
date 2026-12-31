@@ -260,15 +260,17 @@ async function check(browser, width) {
   await home.goto(hub);
   const links = await home.locator('a.play').evaluateAll(as => as.map(a => a.href));
   assert.equal(links.length, 12);
-  // 西洋四款只有預覽版：連結、版名都要標清楚，點進去能看到標題選單
+  // 西洋四款：二戰有正式版，其他三款只有預覽版。連結、版名都要標清楚，點進去能看到標題選單
   for (const game of ['ww1', 'ww2', 'napoleon', 'usa']) {
-    const card = home.locator('.game', { has: home.locator(`a.play[href*="/${game}/preview/"]`) });
-    assert.match(await card.locator('.era').textContent(), /預覽版/, game);
-    assert.equal(await card.locator('.acts a').count(), 1, game);
+    const early = game !== 'ww2', live = OFFICIAL && !early;
+    const card = home.locator('.game', { has: home.locator(`a.play[href*="/${game}/${live ? '?' : 'preview/'}"]`) });
+    assert.equal(/預覽版/.test(await card.locator('.era').textContent()), early, game);
+    assert.equal(await card.locator('.acts a').count(), live ? 2 : 1, game);
     const p = await ctx.newPage();
     await p.goto((await card.locator('a.play').getAttribute('href').then(h => new URL(h, home.url()).href)).replace('/?', '/index.html?'));
     await p.locator('.title-menu li:has-text("新遊戲")').waitFor();
     assert.equal(await p.evaluate(() => TK.THEME.id), game);
+    assert.equal(/預覽/.test(await p.title()), !live, game);
     await p.close();
   }
   assert.equal(await home.evaluate(() => document.documentElement.scrollWidth), width);

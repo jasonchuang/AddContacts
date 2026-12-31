@@ -37,14 +37,14 @@ node games/preview.test.cjs
 
 ## 西洋四款（一戰、二戰、拿破崙、美國統一）
 
-大廳有卡片，但標「預覽版」並直接連到 `docs/<遊戲>/preview/`（`docs/games/index.html` 的 `early: true`）。封面暫用地圖截圖，由 `node games/covers.cjs` 產生在 `docs/games/covers/`。出正式版時：拿掉 `early`、路徑改成 `../<遊戲>/`、封面換成場景圖，並加進 `release.cjs` 的 `ALL`。
+二戰已出正式版（2026-12-31，#57），改完照下面「發布正式版」升級。一戰、拿破崙、美國統一在大廳標「預覽版」並直接連到 `docs/<遊戲>/preview/`（`docs/games/index.html` 的 `early: true`）。四款封面暫用地圖截圖，由 `node games/covers.cjs` 產生在 `docs/games/covers/`。出正式版時：拿掉 `early`、路徑改成 `../<遊戲>/`，在 `release.cjs` 從 `EARLY` 移到 `ALL`，並改 `preview.test.cjs` 的 `early` 判斷；封面等場景圖到位再換。
 
 ## 發布正式版
 
 預覽版測過之後，直接升級成正式版（預覽版含系列共用功能，不要改用各分支的 `build.js --release`，會少掉勢力圖與武將搜尋）：
 
 ```sh
-node games/release.cjs            # 七款全部；也可以只寫幾款：node games/release.cjs chuhan zhanguo
+node games/release.cjs            # 七款＋二戰全部；也可以只寫幾款：node games/release.cjs chuhan zhanguo
 node games/release.cjs --check    # 檢查正式版有沒有落後
 OFFICIAL=1 node games/preview.test.cjs    # 測正式版；可加 GAMES=chuhan,zhanguo、WIDTH=390 分組同時跑
 ```
