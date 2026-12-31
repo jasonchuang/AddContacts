@@ -1,7 +1,7 @@
 # 俄羅斯帝國「雙頭鷹」規格
 
 與一戰、二戰、拿破崙、美國統一、蒙古共用 `europe/core/` 引擎（規則見 `europe/SPEC.md`）；這裡只寫俄羅斯專屬的部分。
-進度見 Issue #74：第 1 階段大北方戰爭（完成）、第 2 階段東進西伯利亞與葉卡捷琳娜時代（完成）、第 3 階段克里米亞戰爭與日俄戰爭。1812 年在《拿破崙》、第一次世界大戰在《一戰》，不重做。
+進度見 Issue #74：第 1 階段大北方戰爭（完成）、第 2 階段東進西伯利亞與葉卡捷琳娜時代（完成）、第 3 階段克里米亞戰爭與日俄戰爭（完成）。1812 年在《拿破崙》、第一次世界大戰在《一戰》，不重做。
 
 ## 劇本
 | 代號 | 名稱 | 期間 | 每回合 | 地圖 |
@@ -12,6 +12,8 @@
 | 1768 | 南下黑海 | 1768/10–1774/7 | 一個月 | blacksea |
 | 1787 | 伊茲梅爾 | 1787/8–1792/1 | 一個月 | blacksea |
 | 1794 | 波蘭的最後一戰 | 1794/3–1795/11 | 一個月 | baltic（部分城用當時的名字） |
+| 1853 | 克里米亞戰爭 | 1853/10–1856/3 | 一個月 | crimea |
+| 1904 | 日俄戰爭 | 1904/2–1905/9 | 一個月 | manchuria |
 
 ## 改革／經營
 每個劇本、每個勢力有自己的項目（`tuning.js` 的 `reform`，`who` 是能用的勢力；名稱與說明在 `tsar.js` 的 INFO）。西伯利亞與黑龍江的劇本顯示為「經營」。`power` 戰力、`income` 收入、`defense` 全國城池工事、`art`／`navy` 得到部隊、`outlet` 要先有出海口。
@@ -29,16 +31,19 @@
 ## 軍隊素質與戰意
 - `might`：開局時俄軍較弱、瑞典軍較強；波爾塔瓦會戰之後瑞典降到 `swedenAfter`。
 - 其他劇本的 `might` 是各勢力的基本戰力倍率（例：1581 的哥薩克有火槍，人少但強）。
-- 有戰意（決心）的勢力：1700 瑞典、1685 雙方、1768 與 1787 鄂圖曼。每季下降、丟城降得更快、部分事件也會影響；歸零就議和退出。
+- 有戰意（決心）的勢力：1700 瑞典、1685 雙方、1768 與 1787 鄂圖曼、1853 俄國與法國、1904 雙方（日本的叫「國力」，降得特別快）。
+- 渡海登陸：1853 的英法、1904 的日本需要的艦隊比例較低（`war.seaNavyAllied`、`seaNavyJapan`）。
+- 壕溝：1854 年 9 月以後，前線的城每月加深一級（`trenchMax`、`trenchDef`），砲兵可以抵消。
+- 撤退（`fallback`）：塞瓦斯托波爾、遼陽、奉天的抉擇，守軍依比例退到指定的城，不會憑空消失。每季下降、丟城降得更快、部分事件也會影響；歸零就議和退出。
 
 ## 事件的分歧
-納爾瓦、教堂的鐘、瑞典先打誰、聖彼得堡建不建、阿爾特蘭施泰特和約、馬澤帕的抉擇、波爾塔瓦、普魯特河；丘瓦什岬、瓦蓋河；雅克薩開城、尼布楚；切什梅、卡古爾、瓜分波蘭、普加喬夫；奧恰科夫、伊茲梅爾；波瓦涅茨宣言、馬切約維采。扮演不同的一方時由玩家決定。
+納爾瓦、教堂的鐘、瑞典先打誰、聖彼得堡建不建、阿爾特蘭施泰特和約、馬澤帕的抉擇、波爾塔瓦、普魯特河；丘瓦什岬、瓦蓋河；雅克薩開城、尼布楚；切什梅、卡古爾、瓜分波蘭、普加喬夫；奧恰科夫、伊茲梅爾；波瓦涅茨宣言、馬切約維采；多瑙河兩公國、沉船封港、輕騎兵、馬拉科夫、巴黎和約；黃海、遼陽、二〇三高地、旅順開城、奉天、朴次茅斯。扮演不同的一方時由玩家決定。
 
 ## 史實原則
 依公開史料。改革、建城與戰爭的代價（徵調農民的死亡、利夫蘭與芬蘭的破壞、巴圖林、奧恰科夫、伊茲梅爾、布拉加的屠殺、西伯利亞各族的人口損失）如實寫進事件，語氣中性；不做成玩家指令。對馬澤帕這類評價分歧的人物，兩種看法都寫。
 
 ## 美術
-- 士兵圖與人物通用圖暫用拿破崙時代的一套；鄂圖曼、西伯利亞各族、蒙古、清朝與部分哥薩克人物先用名字牌。不用程式畫人像。
+- 士兵圖與人物通用圖暫用拿破崙時代的一套（1904 年的俄國人用西洋近代、日本人用近代的通用圖）；鄂圖曼、西伯利亞各族、蒙古、清朝與部分哥薩克人物先用名字牌。不用程式畫人像。
 
 ## 手感數值（打包時由 tuning.js 自動更新）
 <!-- tuning:start -->
@@ -85,17 +90,19 @@
 | `units.artWall` | 22 |
 | `war.seaNavy` | 0.2 |
 | `war.seaNavySweden` | 0.12 |
+| `war.seaNavyAllied` | 0.06 |
+| `war.seaNavyJapan` | 0.08 |
 | `war.railRange` | 2 |
 | `war.aggro` | 1.1 |
 | `war.carry` | 3 |
 | `war.seaThreat` | true |
 | `war.aiMin` | 6000 |
-| `war.trenchFrom` | [1100,1] |
-| `war.trenchMax` | 0 |
-| `war.trenchDef` | 0 |
-| `war.trenchArt` | 1 |
-| `war.trenchTank` | 1 |
-| `war.trenchFloor` | 1 |
+| `war.trenchFrom` | [1854,9] |
+| `war.trenchMax` | 3 |
+| `war.trenchDef` | 0.12 |
+| `war.trenchArt` | 1.2 |
+| `war.trenchTank` | 0 |
+| `war.trenchFloor` | 0.35 |
 | `war.breakthrough` | 0.3 |
 | `war.coldPower` | 0.82 |
 | `war.coldLoss` | 0.06 |
@@ -122,6 +129,10 @@
 | `war.ranks.1787.B` | [60,40,20] |
 | `war.ranks.1794.A` | [70,50,30] |
 | `war.ranks.1794.B` | [40,25,10] |
+| `war.ranks.1853.A` | [70,50,30] |
+| `war.ranks.1853.B` | [80,60,35] |
+| `war.ranks.1904.A` | [70,45,15] |
+| `war.ranks.1904.B` | [140,100,50] |
 | `reform.1581.fur.who` | [ermak,russia] |
 | `reform.1581.fur.cost` | [500,900] |
 | `reform.1581.fur.order` | 1 |
@@ -223,6 +234,55 @@
 | `reform.1787.finance.cost` | [1000,1600] |
 | `reform.1787.finance.order` | 3 |
 | `reform.1787.finance.income` | 0.08 |
+| `reform.1853.rifle.who` | [russia,ottoman] |
+| `reform.1853.rifle.cost` | [1200,1700,2200] |
+| `reform.1853.rifle.order` | 1 |
+| `reform.1853.rifle.power` | 0.07 |
+| `reform.1853.wagon.who` | [russia] |
+| `reform.1853.wagon.cost` | [900,1400] |
+| `reform.1853.wagon.order` | 2 |
+| `reform.1853.wagon.income` | 0.06 |
+| `reform.1853.sappers.who` | [russia] |
+| `reform.1853.sappers.cost` | [800,1200,1600] |
+| `reform.1853.sappers.order` | 1 |
+| `reform.1853.sappers.defense` | 60 |
+| `reform.1853.sappers.art` | 2000 |
+| `reform.1853.railway.who` | [britain,france] |
+| `reform.1853.railway.cost` | [900,1400] |
+| `reform.1853.railway.order` | 1 |
+| `reform.1853.railway.income` | 0.06 |
+| `reform.1853.railway.power` | 0.04 |
+| `reform.1853.hospital.who` | [britain,france] |
+| `reform.1853.hospital.cost` | [700,1100] |
+| `reform.1853.hospital.order` | -5 |
+| `reform.1853.hospital.power` | 0.03 |
+| `reform.1853.tanzimat.who` | [ottoman] |
+| `reform.1853.tanzimat.cost` | [900,1400] |
+| `reform.1853.tanzimat.order` | -3 |
+| `reform.1853.tanzimat.income` | 0.05 |
+| `reform.1904.transsib.who` | [russia] |
+| `reform.1904.transsib.cost` | [1300,1900,2500] |
+| `reform.1904.transsib.order` | 1 |
+| `reform.1904.transsib.power` | 0.05 |
+| `reform.1904.transsib.income` | 0.05 |
+| `reform.1904.works.who` | [russia] |
+| `reform.1904.works.cost` | [900,1300] |
+| `reform.1904.works.order` | 1 |
+| `reform.1904.works.defense` | 70 |
+| `reform.1904.quickfire.who` | [russia] |
+| `reform.1904.quickfire.cost` | [1200,1800] |
+| `reform.1904.quickfire.order` | 1 |
+| `reform.1904.quickfire.power` | 0.05 |
+| `reform.1904.quickfire.art` | 3000 |
+| `reform.1904.loan.who` | [japan] |
+| `reform.1904.loan.cost` | [600,900,1200] |
+| `reform.1904.loan.order` | 2 |
+| `reform.1904.loan.income` | 0.12 |
+| `reform.1904.howitzer.who` | [japan] |
+| `reform.1904.howitzer.cost` | [1300,1900] |
+| `reform.1904.howitzer.order` | 1 |
+| `reform.1904.howitzer.power` | 0.05 |
+| `reform.1904.howitzer.art` | 3500 |
 | `reform.ai.reserve` | 500 |
 | `reform.ai.minOrder` | 45 |
 | `outlet.per` | 0.05 |
@@ -253,6 +313,13 @@
 | `might.1787.ottoman` | 0.95 |
 | `might.1787.austria` | 0.95 |
 | `might.1794.poland` | 1.05 |
+| `might.1853.russia` | 0.98 |
+| `might.1853.britain` | 1.3 |
+| `might.1853.france` | 1.3 |
+| `might.1853.ottoman` | 0.9 |
+| `might.1853.imam` | 1.15 |
+| `might.1904.russia` | 1 |
+| `might.1904.japan` | 1.18 |
 | `will.1685.russia.label` | 莫斯科決心 |
 | `will.1685.russia.start` | 100 |
 | `will.1685.russia.month` | 0.5 |
@@ -288,6 +355,34 @@
 | `will.1787.ottoman.gain` | 3 |
 | `will.1787.ottoman.quit` | 蘇丹在雅西簽下和約，承認了俄國的新疆界。 |
 | `will.1787.ottoman.title` | 伊斯坦堡願不願意打下去：每月下降，丟城降得更快；歸零就簽和約 |
+| `will.1853.russia.label` | 俄國戰意 |
+| `will.1853.russia.start` | 100 |
+| `will.1853.russia.month` | 0.7 |
+| `will.1853.russia.lose` | 5 |
+| `will.1853.russia.gain` | 2 |
+| `will.1853.russia.quit` | 國庫見底，奧地利也準備參戰。俄國在巴黎接受了和約，黑海不再有俄國軍艦。 |
+| `will.1853.russia.title` | 聖彼得堡願不願意打下去：每月下降，丟城降得更快；歸零就議和退出 |
+| `will.1853.france.label` | 巴黎戰意 |
+| `will.1853.france.start` | 100 |
+| `will.1853.france.month` | 1 |
+| `will.1853.france.lose` | 7 |
+| `will.1853.france.gain` | 4 |
+| `will.1853.france.quit` | 巴黎召回了遠征軍，英國獨木難支。 |
+| `will.1853.france.title` | 法國人願不願意為遙遠的半島流血：每月下降，丟城降得更快；歸零就撤軍 |
+| `will.1904.russia.label` | 俄國戰意 |
+| `will.1904.russia.start` | 100 |
+| `will.1904.russia.month` | 0.5 |
+| `will.1904.russia.lose` | 2.5 |
+| `will.1904.russia.gain` | 3 |
+| `will.1904.russia.quit` | 敗訊與革命逼得沙皇派維特去談判。俄國退出了南滿與朝鮮。 |
+| `will.1904.russia.title` | 聖彼得堡願不願意打下去：每月下降，丟城降得更快；歸零就議和退出 |
+| `will.1904.japan.label` | 日本國力 |
+| `will.1904.japan.start` | 100 |
+| `will.1904.japan.month` | 2 |
+| `will.1904.japan.lose` | 9 |
+| `will.1904.japan.gain` | 2 |
+| `will.1904.japan.quit` | 兵源與外債都到了極限，日本只能接受不利的和約。 |
+| `will.1904.japan.title` | 日本能打多久：兵源與外債每月都在減少，丟城降得更快；歸零就只能議和 |
 | `economy.commerceGold` | 0.35 |
 | `economy.harvestMonth` | 8 |
 | `economy.harvestPerFarm` | 30 |

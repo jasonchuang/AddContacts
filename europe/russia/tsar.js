@@ -26,6 +26,14 @@
       tott: ['托特男爵的砲兵', '請法國顧問教導快速射擊的野戰砲兵，並重修海峽的砲台。', '新砲手會算角度了。以前他們只會祈禱。'], finance: ['整頓包稅', '重新登記田產與包稅權，追回地方豪強侵吞的稅款。', '各省的帳冊送來了，厚得搬不動。'],
     },
   };
+  INFO[1853] = {
+    rifle: ['線膛槍', '換掉射程只有兩百步的滑膛槍。', '新槍打得到對岸。舊槍連自己的影子都打不到。'], wagon: ['南方補給線', '徵集牛車與倉庫，把糧食與火藥運到沒有鐵路的南方。', '一輛牛車走三個月，自己就把糧食吃掉一半。……總比沒有好。'], sappers: ['托特列本的稜堡', '拆下艦砲，讓水兵與市民用泥土築起稜堡。', '他們白天轟垮，我們晚上再堆起來。'],
+    railway: ['營地鐵路', '從港口鋪一條鐵路到前線，把砲彈與口糧送上去。', '七個星期鋪好的。今天運上去的第一車是靴子。'], hospital: ['斯庫塔里的醫院', '派護士、通下水道、換床單、記錄每一個死因。', '死於髒水的人，比死於砲彈的多七倍。圖表在這裡。'], tanzimat: ['坦志麥特', '推行新的稅制與徵兵制，各宗教的臣民一律平等。', '新的法典印好了，也翻成了希臘文與亞美尼亞文。'],
+  };
+  INFO[1904] = {
+    transsib: ['西伯利亞鐵路加班車', '增建會車站，在貝加爾湖冰上鋪軌，讓每天的列車多一倍。', '今天開來了十二列。莫斯科的兵坐了三十天的車。'], works: ['混凝土堡壘', '用混凝土與鐵絲網加固陣地。', '水泥有一半在倉庫裡不見了，我再去找。'], quickfire: ['速射野戰砲', '把新式三吋速射砲送到遠東，並教會砲手用。', '說明書是俄文的，砲手們總算看得懂了。'],
+    loan: ['倫敦外債', '派高橋是清到倫敦與紐約賣公債，拿關稅作抵押。', '第一筆一千萬英鎊，三天就賣光了。'], howitzer: ['二十八公分榴彈砲', '把守海岸的大砲拆下來，運到前線攻城。', '一發兩百多公斤。落下來的聲音像火車。'],
+  };
   INFO[1787] = Object.assign({}, INFO[1768], { nizam: ['新秩序', '用新稅養一支照歐洲方法訓練的步兵，與近衛軍分開。', '他們穿著合身的軍服，近衛軍在旁邊吐口水。'] });
   const levels = (s, fid) => (s.reform && s.reform[fid]) || {}, plansOf = (s, fid) => Object.fromEntries(Object.entries(T.reform[s.scenario] || {}).filter(([, p]) => !p.who || !fid || p.who.includes(fid)));
   const reformer = (s, fid) => (R(s).reformers || []).includes(fid);
@@ -136,10 +144,20 @@
   function willAdd(s, e) { const w = willOf(s, e.faction); if (!w) return; s.will = s.will || {}; s.will[e.faction] = clamp((s.will[e.faction] === undefined ? w.start : s.will[e.faction]) + e.amount, 0, 100); }
   const willChips = (s) => Object.entries((T.will || {})[s.scenario] || {}).filter(([fid]) => E().active(s.factions[fid])).map(([fid, w]) => [`${w.label} ${Math.round((s.will || {})[fid] === undefined ? w.start : s.will[fid])}`, w.title]);
 
+  // 有秩序的撤退：keep 比例的部隊與所有將領退到 to（不在手上就退到別的城），原城交給 give 的守軍
+  function fallback(s, e) {
+    const c = s.cities[e.from], fid = 'russia', own = E().citiesOf(s, fid).filter((x) => x.id !== e.from), to = own.find((x) => x.id === e.to) || own.find((x) => E().neighbors(s, e.from).includes(x.id)) || own[0];
+    if (!c || c.owner !== fid || !to || !E().active(s.factions[e.give])) return;
+    E().addUnits(to, E().scaleMix(E().mixOf(c), Math.round(c.troops * e.keep)), c.train);
+    for (const g of E().officers(s, c.id)) g.city = to.id;
+    Object.assign(c, { owner: e.give, troops: e.garrison, trench: 0, governor: null, mix: E().scaleMix({ inf: 0.78, cav: 0.04, art: 0.18 }, e.garrison) });
+    E().addLog(s, `俄軍放棄${c.name}，撤往${to.name}。`, 'major', [fid, e.give]);
+  }
+
   // ---------- 各劇本 ----------
   const M = (s) => T.might[s.scenario] || {};
   const common = (o) => ({
-    ai, tick: (s) => { willTick(s); if (o.tick) o.tick(s); }, willAdd, reformers: o.reformers || [], raiders: o.raiders || [], outlet: !!o.outlet, goalOf: o.goalOf,
+    ai, tick: (s) => { willTick(s); if (o.tick) o.tick(s); }, willAdd, fallback, reformers: o.reformers || [], raiders: o.raiders || [], outlet: !!o.outlet, goalOf: o.goalOf,
     income: (s, fid) => (1 + sumOf(s, fid, 'income')) * (1 + trade(s, fid)) * (o.income ? o.income(s, fid) : 1),
     power: (s, fid) => (o.power ? o.power(s, fid) : M(s)[fid] || 1) + sumOf(s, fid, 'power'),
     status(s) {
@@ -200,6 +218,18 @@
       winA: '第三次瓜分', winB: '波蘭沒有滅亡', end: '1795 年的地圖', wonA: '華沙的鑰匙送到了蘇沃洛夫的營帳。', wonB: '佔領軍退出國境，議會在華沙重新開會。',
       real: '史實中，科希丘什科 1794 年 10 月在馬切約維采負傷被俘，11 月蘇沃洛夫攻陷布拉加，約兩萬名軍民喪生。1795 年，俄、普、奧第三次瓜分波蘭，國王退位。波蘭人唱著「只要我們還活著，波蘭就沒有滅亡」，等了一百二十三年。',
     }),
+    1853: Object.assign(common({
+      reformers: ['russia', 'britain', 'france', 'ottoman'], raiders: ['russia', 'imam', 'ottoman'], outlet: true, outletNote: '波羅的海的港口不在這張地圖上',
+      goalA: '守住塞瓦斯托波爾，拖到盟軍打不下去', goalB: '攻下塞瓦斯托波爾，讓俄國艦隊離開黑海',
+      winA: '塞瓦斯托波爾不落', winB: '巴黎和約', end: '1856 年的巴黎', wonA: '盟軍的運兵船載著病人離開了半島。', wonB: '沙皇接受了條件，黑海中立，要塞拆除。',
+      real: '史實中，塞瓦斯托波爾守了三百四十九天，1855 年 9 月馬拉科夫失守後俄軍撤到北岸。1856 年 3 月的巴黎和約讓黑海中立化。這場戰爭約有六十萬人喪生，三分之二死於疾病；它也帶來電報、戰地記者、攝影、現代護理，以及俄國的廢除農奴制。戰後，數十萬克里米亞韃靼人離開故鄉。',
+    }), { seaNavy: (s, fid) => (['britain', 'france'].includes(fid) ? T.war.seaNavyAllied : T.war.seaNavy) }),
+    1904: Object.assign(common({
+      reformers: ['russia', 'japan'], raiders: ['russia', 'japan'],
+      goalA: '守住旅順，等鐵路把援軍送來', goalB: '在兵與錢用完之前，拿下旅順與奉天',
+      winA: '鐵路的盡頭', winB: '朴次茅斯和約', end: '朴次茅斯', wonA: '日軍退過了鴨綠江，倫敦不再借錢給東京。', wonB: '俄國退出南滿與朝鮮。',
+      real: '史實中，旅順在 1905 年 1 月開城，3 月日軍佔領奉天，5 月波羅的海艦隊在對馬覆沒。雙方死亡約十五萬人。戰場是中立的中國東北，約兩萬名中國平民喪生，村莊與莊稼毀於兩軍之手；朝鮮淪為日本的保護國，五年後被併吞。和約沒有賠款，東京爆發暴動；俄國則迎來了 1905 年革命。',
+    }), { noInvite: true, seaNavy: (s, fid) => (fid === 'japan' ? T.war.seaNavyJapan : T.war.seaNavy) }),
   };
   TK.TSAR = { outlets, trade, levels, reformBlock, raidChance, raidTargets, sumOf };
 })(globalThis.TK = globalThis.TK || {});

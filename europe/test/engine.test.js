@@ -28,7 +28,7 @@ for (const game of games) {
     for (const d of dirs) if (fs.existsSync(d)) for (const f of fs.readdirSync(d)) if (f.endsWith('.jpg')) files[f.slice(0, -4)] = f.slice(0, -4);
     TK.PORTRAIT_FILES = files;
     const p = path.join(__dirname, '../core/js/portraits.js'); delete require.cache[p]; require(p);
-    const japan = new Set(TK.SCENARIOS.flatMap((sc) => sc.generals.filter((g) => g.faction === 'japan').map((g) => g.name)).concat(['小磯國昭', '鈴木貫太郎', '豐田副武', '八原博通', '島田叡']));
+    const japan = new Set(TK.SCENARIOS.flatMap((sc) => sc.generals.filter((g) => g.faction === 'japan').map((g) => g.name)).concat(['小磯國昭', '鈴木貫太郎', '豐田副武', '八原博通', '島田叡'], TK.THEME.JAPAN || []));
     for (const sc of TK.SCENARIOS) for (const g of sc.generals) for (const mode of ['full', 'head']) {
       const a = TK.Portrait.art(g, mode); assert(a, `${g.name} 沒有頭像`);
       if (japan.has(g.name)) assert(!a.startsWith('通用_'), `${g.name} 用了西洋臉 ${a}`); else assert(!a.startsWith('_通用') || (TK.THEME.HAN || []).includes(g.name), `${g.name} 還在用東亞臉 ${a}`);
@@ -417,6 +417,7 @@ for (const game of games) {
       const p = E.powerMult(s, 'sweden'); TK.Events.choose(s, 'poltava', 0); assert(E.powerMult(s, 'sweden') < p); s.will = { sweden: 0.1 }; R7.tick(s); assert(!E.active(s.factions.sweden));
     });
   }
+  const RT2 = TK.TUNING.war;
   if (game === 'russia') {
     const go = (fid, id) => { const s = start(fid, id, 'calm'); s.mode = 'historical'; return s; }, who = (s, n) => Object.values(s.generals).find((g) => g.name === n);
     test('俄羅斯：都城陷落後庫楚姆轉往草原；沙皇接到捷報才參戰', () => {
@@ -431,6 +432,19 @@ for (const game of games) {
       const s = go('russia', '1685'); TK.Events.choose(s, 'siege1', 0); assert.strictEqual(s.cities['雅克薩'].owner, 'qing'); assert.strictEqual(who(s, '托爾布津').city, '尼布楚'); TK.Events.choose(s, 'nerchinsk', 0); assert(s.over);
       const p = go('russia', '1768'); TK.Events.choose(p, 'partition', 0); assert.strictEqual(p.cities['莫吉廖夫'].owner, 'russia'); assert.strictEqual(p.cities['利沃夫'].owner, 'austria');
       const w = go('poland', '1794'); w.month = 4; TK.Events.run(w); assert.strictEqual(w.cities['華沙'].owner, 'poland'); assert.deepStrictEqual(w.factions.poland.core, ['華沙']); assert(E.active(w.factions.poland));
+    });
+  }
+  if (game === 'russia') {
+    const go = (fid, id) => { const s = start(fid, id, 'calm'); s.mode = 'historical'; return s; }, who = (s, n) => Object.values(s.generals).find((g) => g.name === n);
+    test('俄羅斯：克里米亞——登陸、沉船封港、馬拉科夫撤退；談判當場結算', () => {
+      const s = go('russia', '1853'); s.year = 1854; s.month = 3; TK.Events.run(s); assert(!E.calm(s, 'france') && !E.calm(s, 'britain')); s.month = 9; TK.Events.run(s); assert.strictEqual(s.cities['葉夫帕托里亞'].owner, 'france'); assert.strictEqual(s.cities['巴拉克拉瓦'].owner, 'britain');
+      const c = s.cities['塞瓦斯托波爾'], n = c.troops; TK.Events.choose(s, 'scuttle', 0); assert(!c.port && c.troops === n + 16000); const m = s.cities['辛菲羅波爾'].troops, k = c.troops;
+      TK.Events.choose(s, 'malakoff', 0); assert.strictEqual(c.owner, 'france'); assert.strictEqual(s.cities['辛菲羅波爾'].troops, m + Math.round(k * 0.7)); assert(E.officers(s, '塞瓦斯托波爾').every((g) => g.faction === 'france')); assert.strictEqual(E.unitsTotal(E.mixOf(c)), c.troops);
+      TK.Events.choose(s, 'paris', 0); assert(s.over);
+    });
+    test('俄羅斯：日俄戰爭——朝鮮、奉天撤退、國力耗盡；壕溝只在 1854 年以後', () => {
+      const s = go('japan', '1904'); TK.Events.run(s); assert.strictEqual(s.cities['漢城'].owner, 'japan'); assert(!s.cities['旅順'].locked); TK.Events.choose(s, 'mukden', 0); assert.strictEqual(s.cities['奉天'].owner, 'japan'); assert.strictEqual(who(s, '庫羅帕特金').city !== '奉天', true);
+      s.will = { japan: 0.5 }; TK.THEME.scenarioRules['1904'].tick(s); assert(!E.active(s.factions.japan)); assert(RT2.trenchFrom[0] >= 1854 && RT2.trenchTank === 0);
     });
   }
   if (game === 'napoleon') {
