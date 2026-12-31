@@ -3293,3 +3293,449 @@ Trim man of about 45, olive skin, black upturned moustache, dark eyes. The perso
 ```
 Slim man of about 44, brown hair, brushed-up brown moustache, hazel eyes. The person is Austrian: draw clearly Austrian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue Austro-Hungarian naval coat. Background: cruiser bridge. China between 1856 and 1901: period-accurate Western clothing of the nation and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
+
+## 第 11 批：蒙古與俄羅斯的通用圖（這兩款的人物目前只有名字牌，優先做）（20 張，待生 20 張）
+
+### 通用_蒙古君主
+
+存檔：`通用_蒙古君主.png`
+
+```
+Anonymous steppe khan of about 1230, about 50, broad weathered face, high cheekbones, calm dark eyes, thin greying moustache and small chin beard, hair in looped braids behind the ears. The person is Mongol: natural Mongol facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing dark blue deel robe with a crossed collar edged in gold brocade and a fur-trimmed felt hat. Background: inside a large felt tent. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_蒙古文官
+
+存檔：`通用_蒙古文官.png`
+
+```
+Anonymous scribe-adviser of about 1240, about 45, lean sun-browned face, thoughtful dark eyes, sparse moustache, braided hair. The person is Mongol: natural Mongol facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing plain brown deel with a wide sash and a soft felt cap. Background: tent with rolled letters and a wooden chest. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_蒙古武將
+
+存檔：`通用_蒙古武將.png`
+
+```
+Anonymous cavalry commander of about 1230, about 38, strong square wind-burnt face, narrow alert dark eyes, short moustache, looped braids. The person is Mongol: natural Mongol facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing lamellar leather armour over a dark red deel and a plain pointed iron helmet with a leather neck guard. Background: open grassland under a wide sky. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_西域君主
+
+存檔：`通用_西域君主.png`
+
+```
+Anonymous sultan of the medieval Near East about 1230, about 45, olive skin, dark almond eyes, strong arched nose, full trimmed black beard. The person is Persian: draw clearly Persian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing white and gold turban and a deep green silk robe with patterned sleeve bands. Background: tiled palace courtyard. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_西域文官
+
+存檔：`通用_西域文官.png`
+
+```
+Anonymous vizier and scholar about 1240, about 60, thin olive face, deep-set brown eyes, long grey beard. The person is Persian: draw clearly Persian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing large white turban and a dark blue robe. Background: library with shelves of manuscripts and a brass lamp. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_西域武將
+
+存檔：`通用_西域武將.png`
+
+```
+Anonymous cavalry officer of the Near East about 1250, about 35, tanned face, dark brown eyes, trimmed dark beard and moustache. The person is Turkic Mamluk: natural Turkic Mamluk facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing mail shirt under a yellow coat with a rounded steel helmet wrapped by a small turban. Background: sandy plain with a distant citadel. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_東歐中世君主
+
+存檔：`通用_東歐中世君主.png`
+
+```
+Anonymous Christian prince about 1240, about 48, long fair face, grey eyes, light brown shoulder-length hair, full short beard. The person is Eastern European: draw clearly Eastern European facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark red mantle fastened at the shoulder and a simple gold circlet without symbols. Background: timber hall lit by candles. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_東歐中世文官
+
+存檔：`通用_東歐中世文官.png`
+
+```
+Anonymous court cleric about 1240, about 58, narrow pale face, blue eyes, grey beard. The person is Eastern European: draw clearly Eastern European facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain black wool robe and a round dark cap. Background: stone chamber with parchment and a candle. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_東歐中世武將
+
+存檔：`通用_東歐中世武將.png`
+
+```
+Anonymous knight-commander about 1240, about 36, square fair face, blue eyes, blond stubble beard. The person is Eastern European: draw clearly Eastern European facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing mail coif lowered around the neck, mail shirt and a plain undecorated blue surcoat. Background: snowy field with a wooden palisade. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_巴洛克君主
+
+存檔：`通用_巴洛克君主.png`
+
+```
+Anonymous monarch about 1705, about 45, fleshy fair face, blue eyes, clean-shaven, long curled light brown full-bottomed wig. The person is Northern European: draw clearly Northern European facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain steel breastplate over a red velvet coat with a lace cravat. Background: palace hall with tall windows. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_巴洛克文官
+
+存檔：`通用_巴洛克文官.png`
+
+```
+Anonymous chancellor about 1705, about 52, thin fair face, grey eyes, clean-shaven, long grey curled wig. The person is Northern European: draw clearly Northern European facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark brown velvet coat with a white lace cravat. Background: study with sealed letters and a globe. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_巴洛克武將
+
+存檔：`通用_巴洛克武將.png`
+
+```
+Anonymous general about 1705, about 40, weathered square face, blue eyes, thin moustache, brown hair tied back under a black tricorne hat. The person is Northern European: draw clearly Northern European facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain dark blue coat with brass buttons and a buff sash. Background: earthworks and tents. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_沙俄武將
+
+存檔：`通用_沙俄武將.png`
+
+```
+Anonymous frontier commander about 1585, about 42, broad ruddy face, grey eyes, full brown beard. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark green caftan with loop fastenings under a mail collar and a fur-trimmed hat. Background: wooden fort by a wide river. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_鄂圖曼君主
+
+存檔：`通用_鄂圖曼君主.png`
+
+```
+Anonymous sultan about 1740, about 45, light olive skin, dark brown eyes, arched nose, full black beard. The person is Turkish: draw clearly Turkish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing large white turban with a plain plume and a fur-lined red robe. Background: tiled palace room. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_鄂圖曼文官
+
+存檔：`通用_鄂圖曼文官.png`
+
+```
+Anonymous vizier about 1770, about 58, olive skin, brown eyes, long grey beard. The person is Turkish: draw clearly Turkish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing tall rounded white turban and a dark green fur-lined robe. Background: divan room with a low writing desk. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_鄂圖曼武將
+
+存檔：`通用_鄂圖曼武將.png`
+
+```
+Anonymous pasha about 1770, about 42, tanned olive face, dark eyes, thick black moustache. The person is Turkish: draw clearly Turkish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing red coat with a wide sash and a white turban, no visible weapon. Background: fortress wall above a river. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_清代君主
+
+存檔：`通用_清代君主.png`
+
+```
+Anonymous Qing ruler about 1690, about 35, oval face, calm dark eyes, thin moustache, shaved forehead under the hat. The person is Manchu: natural Manchu facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing dark blue silk robe with a plain round collar and a black winter hat with a red crown and fur brim. Background: palace hall. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_清代文官
+
+存檔：`通用_清代文官.png`
+
+```
+Anonymous Qing envoy about 1690, about 50, narrow face, thoughtful dark eyes, thin greying beard. The person is Manchu: natural Manchu facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing dark blue official surcoat without any emblem and a conical summer hat with red tassels. Background: tent by a river with documents. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_清代武將
+
+存檔：`通用_清代武將.png`
+
+```
+Anonymous Qing banner commander about 1690, about 40, square sun-browned face, steady dark eyes, short moustache. The person is Manchu: natural Manchu facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing plain blue padded brigandine armour with brass studs and a steel helmet with a red tassel. Background: wooden fort at the edge of a forest. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 通用_西伯利亞首領
+
+存檔：`通用_西伯利亞首領.png`
+
+```
+Anonymous respected leader of western Siberia about 1590, about 48, wide wind-tanned face, dark eyes, sparse grey-black beard. The person is Siberian Tatar: natural Siberian Tatar facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing fur-trimmed dark red coat and a round fur cap. Background: birch forest beside a broad river. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+## 第 12 批：蒙古帝國的主要人物（19 張，待生 19 張）
+
+### 鐵木真
+
+存檔：`鐵木真.png`
+
+```
+Tall man of about 28, broad youthful face, high cheekbones, clear steady grey-brown eyes, thin moustache, dark reddish-brown hair in looped braids. The person is Mongol: natural Mongol facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing worn brown deel with a plain leather belt and a fur cap. Background: riverbank on the steppe at dawn. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 成吉思汗
+
+存檔：`成吉思汗.png`
+
+```
+Powerful man of about 58, broad lined face, calm piercing grey-brown eyes, greying moustache and pointed beard, looped braids. The person is Mongol: natural Mongol facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing plain white felt-trimmed deel and a simple white fur hat. Background: great white tent with horses beyond the door. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 札木合
+
+存檔：`札木合.png`
+
+```
+Elegant man of about 32, narrow clever face, sharp dark eyes, thin moustache, looped braids. The person is Mongol: natural Mongol facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing black deel with silver-coloured trim and a sable cap. Background: windy hill at dusk. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 孛兒帖
+
+存檔：`孛兒帖.png`
+
+```
+Dignified woman of about 35, round fair face, warm dark eyes, black hair parted in the middle. The person is Mongol: natural Mongol facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing red deel with an embroidered collar and a modest tall cloth headdress. Background: inside a felt tent by the hearth. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 訶額侖
+
+存檔：`訶額侖.png`
+
+```
+Resolute woman of about 50, weathered oval face, strong dark eyes, black hair streaked with grey. The person is Mongol: natural Mongol facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing plain dark green deel and a tied headscarf. Background: riverside camp with a small fire. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 木華黎
+
+存檔：`木華黎.png`
+
+```
+Steady man of about 45, square sun-browned face, thoughtful eyes, short beard. The person is Mongol: natural Mongol facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing lamellar armour over a dark blue deel, no helmet, looped braids. Background: north Chinese plain with a walled town far away. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 者別
+
+存檔：`者別.png`
+
+```
+Lean man of about 40, long wind-burnt face, keen narrow eyes, thin moustache. The person is Mongol: natural Mongol facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing leather lamellar armour with a quiver strap across the chest and a fur-edged cap. Background: rocky mountain pass. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 速不台
+
+存檔：`速不台.png`
+
+```
+Heavy-set veteran of about 60, broad scarred face, patient half-closed eyes, grey moustache and beard. The person is Mongol: natural Mongol facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing dark iron lamellar armour and a plain helmet with a leather neck guard. Background: frozen river with birch trees. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 窩闊台
+
+存檔：`窩闊台.png`
+
+```
+Good-humoured man of about 45, full round face, smiling eyes, thin moustache and small beard. The person is Mongol: natural Mongol facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing gold-brown brocade deel and a fur hat. Background: tent with a silver-coloured drinking fountain. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 拖雷
+
+存檔：`拖雷.png`
+
+```
+Handsome man of about 38, firm oval face, serious eyes, short moustache. The person is Mongol: natural Mongol facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing lamellar armour with a dark red deel. Background: snowy hills. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 拔都
+
+存檔：`拔都.png`
+
+```
+Broad man of about 35, reddish-cheeked wide face, calm eyes, short dark beard. The person is Mongol: natural Mongol facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing blue silk deel edged with fur and a round fur hat. Background: camp on the Volga steppe. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 旭烈兀
+
+存檔：`旭烈兀.png`
+
+```
+Stern man of about 40, full face, heavy eyelids, trimmed moustache and beard. The person is Mongol: natural Mongol facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing white and gold deel with a feathered felt hat. Background: mountains of northern Persia. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 忽必烈
+
+存檔：`忽必烈.png`
+
+```
+Stout man of about 55, round ruddy face, bright black eyes, thin white-flecked beard. The person is Mongol: natural Mongol facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing white fur-trimmed robe and a soft white and black hat. Background: pavilion beside a lake. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 伯顏
+
+存檔：`伯顏.png`
+
+```
+Tall composed man of about 38, long handsome face, calm eyes, neat moustache and beard. The person is Mongol: natural Mongol facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing lamellar armour under a plain dark cloak. Background: wide river with sails. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 耶律楚材
+
+存檔：`耶律楚材.png`
+
+```
+Very tall scholar of about 40, long gentle face, thoughtful eyes, a magnificent long black beard. The person is Khitan: natural Khitan facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing plain dark blue scholar's robe and a black cloth cap. Background: tent with an astronomical instrument and books. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 札蘭丁
+
+存檔：`札蘭丁.png`
+
+```
+Slim man of about 25, brown skin, straight nose, dark burning eyes, mole on the nose, short black beard. The person is Turkic Khwarazmian: natural Turkic Khwarazmian facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing mail shirt under a torn green coat and a steel helmet wrapped with a white turban. Background: cliffs above a fast river. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 拜巴爾斯
+
+存檔：`拜巴爾斯.png`
+
+```
+Big man of about 35, brown-red face, striking blue eyes, one with a small white spot, short brown beard. The person is Kipchak Turkic: natural Kipchak Turkic facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing yellow coat over mail and a small turban over a steel cap. Background: desert spring with hills behind. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 亞歷山大_mongol
+
+存檔：`亞歷山大_mongol.png`
+
+```
+Tall young man of about 22, fair open face, grey-blue eyes, light brown hair to the ears, short beard. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing mail shirt with a plain dark red cloak. Background: frozen lake with pine forest. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 貝拉四世
+
+存檔：`貝拉四世.png`
+
+```
+Man of about 35, long fair face, tired hazel eyes, brown shoulder-length hair and beard. The person is Hungarian: draw clearly Hungarian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark blue mantle with a fur collar and a simple gold circlet. Background: river plain with wagons. Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+## 第 13 批：俄羅斯帝國的主要人物（16 張，待生 16 張）
+
+### 彼得一世_russia
+
+存檔：`彼得一世_russia.png`
+
+```
+Very tall man of about 35, round face, large dark brown eyes, short dark moustache, shoulder-length dark brown curly hair. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain dark green officer's coat with red cuffs, no hat. Background: shipyard beside a grey river. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 卡爾十二世
+
+存檔：`卡爾十二世.png`
+
+```
+Lean man of about 25, long fair face, high forehead, large nose, deep blue eyes, short cropped light brown hair, clean-shaven. The person is Swedish: draw clearly Swedish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain dark blue coat with brass buttons and a black neck cloth. Background: snowy field at dawn. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 緬什科夫
+
+存檔：`緬什科夫.png`
+
+```
+Slim elegant man of about 33, long clever face, blue eyes, thin moustache, long light brown wig. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing red coat with gold lace and a white lace cravat. Background: marshy island with timber houses. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 馬澤帕
+
+存檔：`馬澤帕.png`
+
+```
+Dignified man of about 65, lined face, intelligent grey eyes, long drooping grey moustache. The person is Ukrainian: draw clearly Ukrainian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark red caftan with a fur collar and a fur hat. Background: wooden hall with candles. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 葉卡捷琳娜二世
+
+存檔：`葉卡捷琳娜二世.png`
+
+```
+Poised woman of about 45, oval fair face, high forehead, bright blue eyes, small smile, powdered hair swept up. The person is German-born Russian: draw clearly German-born Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing pale silver silk gown with a plain blue sash, no medals. Background: study with books and maps. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 波將金
+
+存檔：`波將金.png`
+
+```
+Large handsome man of about 45, full face, one blue eye and one blind clouded eye, wavy light brown hair. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark green coat with a fur-lined cloak. Background: harbour under construction in the south. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 蘇沃洛夫
+
+存檔：`蘇沃洛夫.png`
+
+```
+Small thin man of about 60, wrinkled lively face, bright blue eyes, thin white hair with a tuft at the front. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain white shirt under an open dark green coat. Background: camp at sunrise. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 魯緬采夫
+
+存檔：`魯緬采夫.png`
+
+```
+Stout man of about 45, broad fair face, grey eyes, powdered hair tied back. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark green general's coat with red facings and gold lace, no medals. Background: river bend with campfires. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 烏沙科夫
+
+存檔：`烏沙科夫.png`
+
+```
+Sturdy man of about 46, square ruddy face, grey eyes, firm mouth, powdered hair. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing white naval coat with green facings, no medals. Background: deck of a sailing warship. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 納希莫夫
+
+存檔：`納希莫夫.png`
+
+```
+Thin man of about 51, fair weathered face, blue eyes, greying reddish-brown moustache and hair, slight stoop. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain black naval frock coat with gold epaulettes and a white cap, no medals. Background: earthwork bastion above a harbour. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 科爾尼洛夫_russia
+
+存檔：`科爾尼洛夫_russia.png`
+
+```
+Slender man of about 48, long pale face, dark eyes, dark brown hair and moustache. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain black naval frock coat with gold epaulettes, no hat, no medals. Background: harbour with sailing ships. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 科希丘什科
+
+存檔：`科希丘什科.png`
+
+```
+Man of about 48, long expressive face, turned-up nose, blue eyes, dark hair to the shoulders, clean-shaven. The person is Polish: draw clearly Polish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain white peasant coat with a dark belt. Background: field with standing grain. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 葉爾馬克
+
+存檔：`葉爾馬克.png`
+
+```
+Strong man of about 45, broad flat face, dark eyes, curly black beard. The person is Cossack Russian: draw clearly Cossack Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark caftan with a mail shirt beneath and a fur hat. Background: river boats among autumn forest. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 庫楚姆
+
+存檔：`庫楚姆.png`
+
+```
+Proud old man of about 70, thin brown face, clouded nearly blind eyes, long white beard. The person is Siberian Tatar: natural Siberian Tatar facial features and skin tone, realistic, individual and dignified, not a stereotype. Wearing dark blue fur-lined robe and a round fur cap. Background: hilltop fort above a wide river. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 伊凡四世
+
+存檔：`伊凡四世.png`
+
+```
+Gaunt man of about 51, long face, hooked nose, intense deep-set eyes, thinning reddish hair, long beard. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark robe with a plain fur collar and a simple black cap. Background: vaulted chamber with candles. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```
+
+### 庫圖佐夫_russia
+
+存檔：`庫圖佐夫_russia.png`
+
+```
+Heavy man of about 47, round face, one eye scarred and half-closed, powdered hair. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark green coat with red facings, no medals. Background: walls of a fortress on a river. Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
+```

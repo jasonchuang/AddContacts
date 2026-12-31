@@ -15,9 +15,9 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / 'sangoku' / 'tools'))
 import import_portraits as tool  # noqa: E402
 
-GAMES = ('ww1', 'ww2', 'napoleon', 'usa')
-# 通用圖：西洋近代放共用資料夾；拿破崙時代的三張，美國統一的前期人物也要用
-SHARED = {'通用_西洋近代': ['core'], '通用_拿破崙時代': ['napoleon', 'usa']}
+GAMES = ('ww1', 'ww2', 'napoleon', 'usa', 'mongol', 'russia')
+# 通用圖：西洋近代放共用資料夾；拿破崙時代的三張，美國統一與俄羅斯也要用
+SHARED = {'通用_西洋近代': ['core'], '通用_拿破崙時代': ['napoleon', 'usa', 'russia']}
 FACE = {'x': 0.5, 'y': 0.32, 'size': 0.55}
 
 args = sys.argv[1:]

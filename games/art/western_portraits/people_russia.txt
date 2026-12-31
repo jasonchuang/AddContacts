@@ -1,0 +1,31 @@
+# 批次|遊戲|名字（檔名）|國籍與族裔（決定臉部特徵）|外型（年齡、臉、髮、鬍）|服裝；背景
+# 俄羅斯帝國（1581～1905）。1850 年代以後的人物先找真人照片，這裡只列更早的人與通用圖。
+# ── 第 11 批：通用圖 ──
+11|russia|通用_巴洛克君主|Northern European|anonymous monarch about 1705, about 45, fleshy fair face, blue eyes, clean-shaven, long curled light brown full-bottomed wig|plain steel breastplate over a red velvet coat with a lace cravat; palace hall with tall windows
+11|russia|通用_巴洛克文官|Northern European|anonymous chancellor about 1705, about 52, thin fair face, grey eyes, clean-shaven, long grey curled wig|dark brown velvet coat with a white lace cravat; study with sealed letters and a globe
+11|russia|通用_巴洛克武將|Northern European|anonymous general about 1705, about 40, weathered square face, blue eyes, thin moustache, brown hair tied back under a black tricorne hat|plain dark blue coat with brass buttons and a buff sash; earthworks and tents
+11|russia|通用_沙俄武將|Russian|anonymous frontier commander about 1585, about 42, broad ruddy face, grey eyes, full brown beard|dark green caftan with loop fastenings under a mail collar and a fur-trimmed hat; wooden fort by a wide river
+11|russia|通用_鄂圖曼君主|Turkish|anonymous sultan about 1740, about 45, light olive skin, dark brown eyes, arched nose, full black beard|large white turban with a plain plume and a fur-lined red robe; tiled palace room
+11|russia|通用_鄂圖曼文官|Turkish|anonymous vizier about 1770, about 58, olive skin, brown eyes, long grey beard|tall rounded white turban and a dark green fur-lined robe; divan room with a low writing desk
+11|russia|通用_鄂圖曼武將|Turkish|anonymous pasha about 1770, about 42, tanned olive face, dark eyes, thick black moustache|red coat with a wide sash and a white turban, no visible weapon; fortress wall above a river
+11|russia|通用_清代君主|Manchu|anonymous Qing ruler about 1690, about 35, oval face, calm dark eyes, thin moustache, shaved forehead under the hat|dark blue silk robe with a plain round collar and a black winter hat with a red crown and fur brim; palace hall
+11|russia|通用_清代文官|Manchu|anonymous Qing envoy about 1690, about 50, narrow face, thoughtful dark eyes, thin greying beard|dark blue official surcoat without any emblem and a conical summer hat with red tassels; tent by a river with documents
+11|russia|通用_清代武將|Manchu|anonymous Qing banner commander about 1690, about 40, square sun-browned face, steady dark eyes, short moustache|plain blue padded brigandine armour with brass studs and a steel helmet with a red tassel; wooden fort at the edge of a forest
+11|russia|通用_西伯利亞首領|Siberian Tatar|anonymous respected leader of western Siberia about 1590, about 48, wide wind-tanned face, dark eyes, sparse grey-black beard|fur-trimmed dark red coat and a round fur cap; birch forest beside a broad river
+# ── 第 13 批：俄羅斯主要人物 ──
+13|russia|彼得一世_russia|Russian|very tall man of about 35, round face, large dark brown eyes, short dark moustache, shoulder-length dark brown curly hair|plain dark green officer's coat with red cuffs, no hat; shipyard beside a grey river
+13|russia|卡爾十二世|Swedish|lean man of about 25, long fair face, high forehead, large nose, deep blue eyes, short cropped light brown hair, clean-shaven|plain dark blue coat with brass buttons and a black neck cloth; snowy field at dawn
+13|russia|緬什科夫|Russian|slim elegant man of about 33, long clever face, blue eyes, thin moustache, long light brown wig|red coat with gold lace and a white lace cravat; marshy island with timber houses
+13|russia|馬澤帕|Ukrainian|dignified man of about 65, lined face, intelligent grey eyes, long drooping grey moustache|dark red caftan with a fur collar and a fur hat; wooden hall with candles
+13|russia|葉卡捷琳娜二世|German-born Russian|poised woman of about 45, oval fair face, high forehead, bright blue eyes, small smile, powdered hair swept up|pale silver silk gown with a plain blue sash, no medals; study with books and maps
+13|russia|波將金|Russian|large handsome man of about 45, full face, one blue eye and one blind clouded eye, wavy light brown hair|dark green coat with a fur-lined cloak; harbour under construction in the south
+13|russia|蘇沃洛夫|Russian|small thin man of about 60, wrinkled lively face, bright blue eyes, thin white hair with a tuft at the front|plain white shirt under an open dark green coat; camp at sunrise
+13|russia|魯緬采夫|Russian|stout man of about 45, broad fair face, grey eyes, powdered hair tied back|dark green general's coat with red facings and gold lace, no medals; river bend with campfires
+13|russia|烏沙科夫|Russian|sturdy man of about 46, square ruddy face, grey eyes, firm mouth, powdered hair|white naval coat with green facings, no medals; deck of a sailing warship
+13|russia|納希莫夫|Russian|thin man of about 51, fair weathered face, blue eyes, greying reddish-brown moustache and hair, slight stoop|plain black naval frock coat with gold epaulettes and a white cap, no medals; earthwork bastion above a harbour
+13|russia|科爾尼洛夫_russia|Russian|slender man of about 48, long pale face, dark eyes, dark brown hair and moustache|plain black naval frock coat with gold epaulettes, no hat, no medals; harbour with sailing ships
+13|russia|科希丘什科|Polish|man of about 48, long expressive face, turned-up nose, blue eyes, dark hair to the shoulders, clean-shaven|plain white peasant coat with a dark belt; field with standing grain
+13|russia|葉爾馬克|Cossack Russian|strong man of about 45, broad flat face, dark eyes, curly black beard|dark caftan with a mail shirt beneath and a fur hat; river boats among autumn forest
+13|russia|庫楚姆|Siberian Tatar|proud old man of about 70, thin brown face, clouded nearly blind eyes, long white beard|dark blue fur-lined robe and a round fur cap; hilltop fort above a wide river
+13|russia|伊凡四世|Russian|gaunt man of about 51, long face, hooked nose, intense deep-set eyes, thinning reddish hair, long beard|dark robe with a plain fur collar and a simple black cap; vaulted chamber with candles
+13|russia|庫圖佐夫_russia|Russian|heavy man of about 47, round face, one eye scarred and half-closed, powdered hair|dark green coat with red facings, no medals; walls of a fortress on a river

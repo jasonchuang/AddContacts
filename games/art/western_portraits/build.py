@@ -12,7 +12,7 @@ FACE_NATIVE = ("The person is {eth}: a real, individual historical person with n
                "no war paint, no large feathered war bonnet, no weapon, no fierce shouting expression, and clothing only as described.")
 FACE_PLAIN = "The person is {eth}: natural {eth} facial features and skin tone, realistic, individual and dignified, not a stereotype."
 NATIVE = ('Native American', 'Cherokee', 'Comanche', 'Indigenous Mexican')
-PLAIN = ('African American', 'Native Hawaiian', 'Mestizo')
+PLAIN = ('African American', 'Native Hawaiian', 'Mestizo', 'Mongol', 'Khitan', 'Manchu', 'Siberian Tatar', 'Turkic')  # 蒙古、滿、契丹、突厥系人物本來就是亞洲人的臉
 def face(eth):
     if eth == 'Japanese': return FACE_JP
     if any(k in eth for k in PLAIN): return FACE_PLAIN.format(eth=eth)
@@ -30,13 +30,16 @@ ERA = {'ww1': 'Europe and the Near East between 1914 and 1918, period-accurate c
        'napoleon': 'Europe between 1805 and 1815, period-accurate Napoleonic-era clothing of the nation described.',
        'minguo': 'China between 1856 and 1901: period-accurate Western clothing of the nation and decade described.',
        'usa': 'North America between 1775 and 1890: period-accurate clothing that matches the person and decade described; Civil War coats are plain, with no emblems.',
+       'mongol': 'Eurasia between 1189 and 1276: period-accurate medieval clothing of the people described; no crowns with crosses, no religious symbols.',
+       'russia': 'Russia and its neighbours between 1581 and 1855: the clothing must match the person and decade described.',
        'taiwan': 'Taiwan between 1624 and 1895: the clothing must match the person and decade described.'}
 REF = 'docs/taiwan/portraits/_通用近代武將.jpg'
-NOTE = {1: '全部通用圖（最先做）與一戰最重要的人物', 2: '一戰的主要將領、政治人物', 3: '一戰的其他將領', 4: '二戰（歐洲與太平洋）的主要人物', 5: '二戰的其他人物', 6: '拿破崙時代的主要人物', 7: '拿破崙時代的其他人物', 8: '美國統一的主要人物', 9: '美國統一的其他人物', 10: '台灣與民國遊戲的西洋人物（歐美四款做完再做）'}
+NOTE = {1: '全部通用圖（最先做）與一戰最重要的人物', 2: '一戰的主要將領、政治人物', 3: '一戰的其他將領', 4: '二戰（歐洲與太平洋）的主要人物', 5: '二戰的其他人物', 6: '拿破崙時代的主要人物', 7: '拿破崙時代的其他人物', 8: '美國統一的主要人物', 9: '美國統一的其他人物', 10: '台灣與民國遊戲的西洋人物（歐美四款做完再做）',
+        11: '蒙古與俄羅斯的通用圖（這兩款的人物目前只有名字牌，優先做）', 12: '蒙古帝國的主要人物', 13: '俄羅斯帝國的主要人物'}
 read = lambda f: [l.strip() for l in open(os.path.join(D, f), encoding='utf-8') if l.strip() and not l.startswith('#')]
 DONE = set(read('done.txt'))
 rows = []
-for l in [l for f in ['people.txt', 'people_ww2.txt', 'people_pacific.txt', 'people_napoleon.txt', 'people_qing.txt', 'people_usa.txt'] for l in read(f)]:
+for l in [l for f in ['people.txt', 'people_ww2.txt', 'people_pacific.txt', 'people_napoleon.txt', 'people_qing.txt', 'people_usa.txt', 'people_mongol.txt', 'people_russia.txt'] for l in read(f)]:
     b, game, n, eth, look, wear = l.split('|')
     rows.append({'batch': int(b), 'status': 'done' if n in DONE else 'todo', 'name_zh': n, 'games': [game], 'ethnicity': eth, 'file': n + '.png', 'reference': REF,
                  'prompt': f"{look[0].upper()}{look[1:]}. {face(eth)} Wearing {wear.replace('; ', '. Background: ', 1)}. {ERA[game]} {STYLE}"})

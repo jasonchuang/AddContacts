@@ -1,0 +1,32 @@
+# 批次|遊戲|名字（檔名）|國籍與族裔（決定臉部特徵）|外型（年齡、臉、髮、鬍）|服裝；背景
+# 蒙古帝國（1189～1276）。蒙古人要畫成有名有姓、有尊嚴的個人：不要誇張的兇惡表情、不要妖魔化。
+# ── 第 11 批：通用圖（蒙古、俄羅斯兩款目前只有名字牌，這批做完立刻都有臉） ──
+11|mongol|通用_蒙古君主|Mongol|anonymous steppe khan of about 1230, about 50, broad weathered face, high cheekbones, calm dark eyes, thin greying moustache and small chin beard, hair in looped braids behind the ears|dark blue deel robe with a crossed collar edged in gold brocade and a fur-trimmed felt hat; inside a large felt tent
+11|mongol|通用_蒙古文官|Mongol|anonymous scribe-adviser of about 1240, about 45, lean sun-browned face, thoughtful dark eyes, sparse moustache, braided hair|plain brown deel with a wide sash and a soft felt cap; tent with rolled letters and a wooden chest
+11|mongol|通用_蒙古武將|Mongol|anonymous cavalry commander of about 1230, about 38, strong square wind-burnt face, narrow alert dark eyes, short moustache, looped braids|lamellar leather armour over a dark red deel and a plain pointed iron helmet with a leather neck guard; open grassland under a wide sky
+11|mongol|通用_西域君主|Persian|anonymous sultan of the medieval Near East about 1230, about 45, olive skin, dark almond eyes, strong arched nose, full trimmed black beard|white and gold turban and a deep green silk robe with patterned sleeve bands; tiled palace courtyard
+11|mongol|通用_西域文官|Persian|anonymous vizier and scholar about 1240, about 60, thin olive face, deep-set brown eyes, long grey beard|large white turban and a dark blue robe; library with shelves of manuscripts and a brass lamp
+11|mongol|通用_西域武將|Turkic Mamluk|anonymous cavalry officer of the Near East about 1250, about 35, tanned face, dark brown eyes, trimmed dark beard and moustache|mail shirt under a yellow coat with a rounded steel helmet wrapped by a small turban; sandy plain with a distant citadel
+11|mongol|通用_東歐中世君主|Eastern European|anonymous Christian prince about 1240, about 48, long fair face, grey eyes, light brown shoulder-length hair, full short beard|dark red mantle fastened at the shoulder and a simple gold circlet without symbols; timber hall lit by candles
+11|mongol|通用_東歐中世文官|Eastern European|anonymous court cleric about 1240, about 58, narrow pale face, blue eyes, grey beard|plain black wool robe and a round dark cap; stone chamber with parchment and a candle
+11|mongol|通用_東歐中世武將|Eastern European|anonymous knight-commander about 1240, about 36, square fair face, blue eyes, blond stubble beard|mail coif lowered around the neck, mail shirt and a plain undecorated blue surcoat; snowy field with a wooden palisade
+# ── 第 12 批：蒙古主要人物 ──
+12|mongol|鐵木真|Mongol|tall man of about 28, broad youthful face, high cheekbones, clear steady grey-brown eyes, thin moustache, dark reddish-brown hair in looped braids|worn brown deel with a plain leather belt and a fur cap; riverbank on the steppe at dawn
+12|mongol|成吉思汗|Mongol|powerful man of about 58, broad lined face, calm piercing grey-brown eyes, greying moustache and pointed beard, looped braids|plain white felt-trimmed deel and a simple white fur hat; great white tent with horses beyond the door
+12|mongol|札木合|Mongol|elegant man of about 32, narrow clever face, sharp dark eyes, thin moustache, looped braids|black deel with silver-coloured trim and a sable cap; windy hill at dusk
+12|mongol|孛兒帖|Mongol|dignified woman of about 35, round fair face, warm dark eyes, black hair parted in the middle|red deel with an embroidered collar and a modest tall cloth headdress; inside a felt tent by the hearth
+12|mongol|訶額侖|Mongol|resolute woman of about 50, weathered oval face, strong dark eyes, black hair streaked with grey|plain dark green deel and a tied headscarf; riverside camp with a small fire
+12|mongol|木華黎|Mongol|steady man of about 45, square sun-browned face, thoughtful eyes, short beard|lamellar armour over a dark blue deel, no helmet, looped braids; north Chinese plain with a walled town far away
+12|mongol|者別|Mongol|lean man of about 40, long wind-burnt face, keen narrow eyes, thin moustache|leather lamellar armour with a quiver strap across the chest and a fur-edged cap; rocky mountain pass
+12|mongol|速不台|Mongol|heavy-set veteran of about 60, broad scarred face, patient half-closed eyes, grey moustache and beard|dark iron lamellar armour and a plain helmet with a leather neck guard; frozen river with birch trees
+12|mongol|窩闊台|Mongol|good-humoured man of about 45, full round face, smiling eyes, thin moustache and small beard|gold-brown brocade deel and a fur hat; tent with a silver-coloured drinking fountain
+12|mongol|拖雷|Mongol|handsome man of about 38, firm oval face, serious eyes, short moustache|lamellar armour with a dark red deel; snowy hills
+12|mongol|拔都|Mongol|broad man of about 35, reddish-cheeked wide face, calm eyes, short dark beard|blue silk deel edged with fur and a round fur hat; camp on the Volga steppe
+12|mongol|旭烈兀|Mongol|stern man of about 40, full face, heavy eyelids, trimmed moustache and beard|white and gold deel with a feathered felt hat; mountains of northern Persia
+12|mongol|忽必烈|Mongol|stout man of about 55, round ruddy face, bright black eyes, thin white-flecked beard|white fur-trimmed robe and a soft white and black hat; pavilion beside a lake
+12|mongol|伯顏|Mongol|tall composed man of about 38, long handsome face, calm eyes, neat moustache and beard|lamellar armour under a plain dark cloak; wide river with sails
+12|mongol|耶律楚材|Khitan|very tall scholar of about 40, long gentle face, thoughtful eyes, a magnificent long black beard|plain dark blue scholar's robe and a black cloth cap; tent with an astronomical instrument and books
+12|mongol|札蘭丁|Turkic Khwarazmian|slim man of about 25, brown skin, straight nose, dark burning eyes, mole on the nose, short black beard|mail shirt under a torn green coat and a steel helmet wrapped with a white turban; cliffs above a fast river
+12|mongol|拜巴爾斯|Kipchak Turkic|big man of about 35, brown-red face, striking blue eyes, one with a small white spot, short brown beard|yellow coat over mail and a small turban over a steel cap; desert spring with hills behind
+12|mongol|亞歷山大_mongol|Russian|tall young man of about 22, fair open face, grey-blue eyes, light brown hair to the ears, short beard|mail shirt with a plain dark red cloak; frozen lake with pine forest
+12|mongol|貝拉四世|Hungarian|man of about 35, long fair face, tired hazel eyes, brown shoulder-length hair and beard|dark blue mantle with a fur collar and a simple gold circlet; river plain with wagons
