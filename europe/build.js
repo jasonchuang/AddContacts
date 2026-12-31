@@ -1,5 +1,5 @@
 // 歐洲共用引擎各款的打包：core/（引擎與介面）＋ <遊戲>/（主題、數值、人物、劇本、事件、圖片）。
-// 執行：node europe/build.js <ww1|ww2|napoleon|usa|mongol>
+// 執行：node europe/build.js <ww1|ww2|napoleon|usa|mongol|russia>
 //   → <遊戲>/dist/<遊戲>.html（單檔版，圖片與字型內嵌、可離線）
 //   → docs/<遊戲>/preview/（預覽版）；正式版用 node games/release.cjs <遊戲> 從預覽版升級
 'use strict';
@@ -8,7 +8,7 @@ const strategy = require('../games/strategy.cjs');
 const { logicOf, fileOf } = require('./tools/load.js');
 const game = process.argv[2];
 const CORE = path.join(__dirname, 'core'), OWN = path.join(__dirname, game || '');
-if (!game || !fs.existsSync(path.join(OWN, 'theme.js'))) throw new Error('用法：node europe/build.js <ww1|ww2|napoleon|usa|mongol>');
+if (!game || !fs.existsSync(path.join(OWN, 'theme.js'))) throw new Error('用法：node europe/build.js <ww1|ww2|napoleon|usa|mongol|russia>');
 const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 const VIEW = ['icons', 'anime', 'sprite', 'flags', 'portraits', 'mapview', 'scenes', 'audio', 'sound', 'music', 'voice', 'warroom', 'ui'];
 const TK = require('./tools/load.js').load(game), TH = TK.THEME;

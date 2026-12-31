@@ -1,5 +1,5 @@
 // 西洋四款的畫面（E2E）測試：用 Chromium 實際打開打包好的網頁，模擬玩家操作（桌機與手機）。
-// 執行：node europe/test/e2e.test.js <ww1|ww2|napoleon|usa|mongol> [網址路徑，預設預覽版]；SHARD=1/3 分組、ONLY=名稱片段。截圖在 europe/test/e2e-shots/（不進版控）
+// 執行：node europe/test/e2e.test.js <ww1|ww2|napoleon|usa|mongol|russia> [網址路徑，預設預覽版]；SHARD=1/3 分組、ONLY=名稱片段。截圖在 europe/test/e2e-shots/（不進版控）
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium, devices } = require('playwright');
@@ -194,6 +194,14 @@ if (game === 'mongol') for (const mobile of [false, true]) { const who = mobile 
     assert((await state(p)).renown.mongol > v, '眾望沒有上升'); await settle(p);
     await p.evaluate(() => { const S = TK.UI.state(), E = TK.Engine, t = S.cities['迭里溫'], c = S.cities['桑沽兒河']; c.troops = 40000; c.mix = null; t.troops = 5000; t.mix = null; t.order = 20; TK.UI.select(c.id); });
     await cmd(p, '勸降'); await p.waitForTimeout(250); await shot(p, who + '-勸降'); await p.click('#layer li:has-text("勸降迭里溫")'); await p.waitForTimeout(200); await shot(p, who + '-勸降使者'); assert(/成功率|附近我軍/.test(await p.textContent('#layer')), '沒有說明'); return p;
+  });
+}
+if (game === 'russia') for (const mobile of [false, true]) { const who = mobile ? '手機' : '桌機';
+  test(`${who}：改革選單說明沒有出海口的原因，推行後戰力上升；襲擾看得到成功率`, async (b, base) => {
+    const p = await open(b, base, mobile); await newGame(p, { scenario: 0, nation: '俄羅斯', mode: '自由模式' }); await p.evaluate(() => { TK.UI.state().cities['莫斯科'].gold = 9000; TK.UI.select('莫斯科'); });
+    await cmd(p, '改革'); await p.waitForTimeout(250); await shot(p, who + '-改革'); await p.click('#layer li:has-text("新式陸軍")'); await p.waitForTimeout(200); await row(p); await p.waitForTimeout(300); if (await p.$('#layer button:has-text("決定")')) await p.click('#layer button:has-text("決定") >> nth=-1'); await p.waitForTimeout(300);
+    assert((await state(p)).reform.russia.army === 1, '改革沒有推行'); await settle(p); await p.evaluate(() => TK.UI.select('諾夫哥羅德'));
+    await cmd(p, '襲擾'); await p.waitForTimeout(250); await p.click('#layer li:has-text("襲擾納爾瓦")'); await p.waitForTimeout(250); await shot(p, who + '-襲擾'); assert(/成功率|補給線/.test(await p.textContent('#layer')), '沒有說明'); return p;
   });
 }
 test('讀檔續玩：抉擇做到一半重新整理，讀檔後補問；做完就存檔，不再重問 #67', async (b, base) => {

@@ -55,6 +55,12 @@ async function pressUntil(p, done, ms = 20000) {
   while (Date.now() < end && !(await done())) { await p.keyboard.press('Enter'); await p.waitForTimeout(150); }
 }
 
+// 按 Enter 直到出現抉擇視窗。檢查與按鍵在頁面裡一次做完：分開做的話，機器一卡，多出來的 Enter 會把抉擇選走
+async function pressToChoice(p, ms = 20000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end && !(await p.evaluate(() => { if (document.querySelector('.win.choice')) return true; document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); return false; }))) await p.waitForTimeout(150);
+}
+
 async function newGame(p, faction, scenario) {
   await ui.setup(p, faction, '自由模式', scenario);
   for (let i = 0; i < 60; i++) {
@@ -738,7 +744,7 @@ test('呂布奪兗州：可選 194 劇本扮演曹操；俘虜呂布時演出白
   await p.waitForSelector('.scene');
   await shot(p, '17-白門樓');
   await p.evaluate(() => { window.__quick = 0; new MutationObserver((_, o) => { if (!document.querySelector('.win.choice')) return; o.disconnect(); window.__quick = 1; document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }).observe(document.body, { childList: true, subtree: true }); });
-  await pressUntil(p, () => p.$('.win.choice'));
+  await pressToChoice(p);
   assert(await p.$('.win.choice li:has-text("斬呂布")'), '沒有白門樓抉擇');
   // #68：視窗一出現就按下的 Enter 不算；過了一會兒按 Enter 照常選取
   assert(await p.evaluate(() => window.__quick) === 1, '沒有測到剛跳出來就按 Enter');
@@ -768,7 +774,7 @@ test('高平陵之變：可選 248 劇本扮演司馬氏；249 年正月由玩�
     S.events_done.lisheng = 0; S.event_choice = { lisheng: 0 };
   });
   await p.click('#status .endturn');
-  await pressUntil(p, () => p.$('.win.choice'));
+  await pressToChoice(p);
   assert(await p.$('.win.choice li:has-text("發動政變")'), '沒有高平陵之變抉擇');
   await shot(p, '18-高平陵之變');
   await p.click('.win.choice li:has-text("發動政變")');

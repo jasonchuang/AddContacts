@@ -4,7 +4,7 @@
 const { chromium } = require('playwright'), path = require('node:path'), fs = require('node:fs'), { pathToFileURL } = require('node:url');
 const docs = path.resolve(__dirname, '../docs'), out = path.join(docs, 'games/covers');
 // 劇本代號、勢力、畫面中央的城
-const SHOT = { ww1: ['1914', 'germany', '柏林'], ww2: ['1940', 'britain', '巴黎'], napoleon: ['1805', 'france', '維也納'], usa: ['1866', 'usa', '芝加哥'], mongol: ['1189', 'mongol', '曲雕阿蘭'] };
+const SHOT = { ww1: ['1914', 'germany', '柏林'], ww2: ['1940', 'britain', '巴黎'], napoleon: ['1805', 'france', '維也納'], usa: ['1866', 'usa', '芝加哥'], mongol: ['1189', 'mongol', '曲雕阿蘭'], russia: ['1700', 'russia', '諾夫哥羅德'] };
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch();

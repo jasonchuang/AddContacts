@@ -38,7 +38,7 @@ function portraits(html, game) {
 }
 
 // 西洋與蒙古各款由 europe/build.js 打包，這裡只取內容雜湊，讓大廳的版本號跟著變
-for (const g of ['ww1', 'ww2', 'napoleon', 'usa', 'mongol']) versions[g] = hash(fs.readFileSync(path.join(docs, g, 'preview/index.html')));
+for (const g of ['ww1', 'ww2', 'napoleon', 'usa', 'mongol', 'russia']) versions[g] = hash(fs.readFileSync(path.join(docs, g, 'preview/index.html')));
 
 const covers = { sanguo: 'scenes/chibi_fire.jpg?v=' + hash(fs.readFileSync(path.join(docs, 'preview/scenes/chibi_fire.jpg'))) };
 for (const [game, [event, base]] of Object.entries(openings)) {

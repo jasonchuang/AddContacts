@@ -1,8 +1,8 @@
-// 歐洲共用引擎的單元測試。執行：node europe/test/engine.test.js [ww1|ww2|napoleon|usa|mongol，預設全部]
+// 歐洲共用引擎的單元測試。執行：node europe/test/engine.test.js [ww1|ww2|napoleon|usa|mongol|russia，預設全部]
 'use strict';
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const { load } = require('../tools/load.js');
-const games = process.argv[2] ? [process.argv[2]] : ['ww1', 'ww2', 'napoleon', 'usa', 'mongol'].filter((g) => fs.existsSync(path.join(__dirname, '..', g, 'theme.js')));
+const games = process.argv[2] ? [process.argv[2]] : ['ww1', 'ww2', 'napoleon', 'usa', 'mongol', 'russia'].filter((g) => fs.existsSync(path.join(__dirname, '..', g, 'theme.js')));
 let failed = 0, count = 0;
 for (const game of games) {
   const TK = load(game), E = TK.Engine, W = TK.TUNING.war;
@@ -394,6 +394,27 @@ for (const game of games) {
       const b = choose('song', '1268', 'fancheng', 0, 1273, 3); assert.strictEqual(b.cities['襄陽'].owner, 'mongol'); assert.strictEqual(Object.values(b.generals).find((g) => g.name === '呂文煥').faction, 'mongol');
       TK.Events.choose(b, 'linan', 0); assert.strictEqual(b.cities['臨安'].owner, 'mongol'); assert(b.factions.song.core.includes('崖山')); assert(E.active(b.factions.song), '臨安投降後宋朝還要能繼續'); assert(E.officers(b, E.citiesOf(b, 'song')[0].id)); assert(Object.values(b.generals).find((g) => g.name === '陸秀夫').ruler);
       const h = start('mongol', '1236', 'calm'); assert(!E.enemies(h, 'mongol', 'hungary')); const west = TK.scenarioById('1236').events.find((e) => e.id === 'west'); for (const e of west.effects) TK.Events.apply(h, e); assert(E.enemies(h, 'mongol', 'hungary') && !E.calm(h, 'hungary'));
+    });
+  }
+  if (game === 'russia') {
+    const Z = TK.TSAR, RT = TK.TUNING, who = (s, n) => Object.values(s.generals).find((g) => g.name === n);
+    test('俄羅斯：改革花錢、降民心、提高戰力；沒有出海口不能造艦隊', () => {
+      const s = start('russia', '1700'), c = s.cities['莫斯科'], g = who(s, '戈洛溫'), p = E.powerMult(s, 'russia'); c.gold = 9000; const o = c.order;
+      assert(E.exec(s, 'russia', { type: 'reform', city: c.id, general: g.id, plan: 'army' }).ok); assert(E.powerMult(s, 'russia') > p); assert.strictEqual(c.order, o - RT.reform[1700].army.order); assert.strictEqual(c.gold, 9000 - RT.reform[1700].army.cost[0]);
+      g.acted = false; assert(!E.exec(s, 'russia', { type: 'reform', city: c.id, general: g.id, plan: 'fleet' }).ok, '沒有港口卻能造艦隊');
+      const inc = E.incomeMult(s, 'russia'); s.cities['納爾瓦'].owner = 'russia'; assert(E.incomeMult(s, 'russia') > inc, '出海口沒有增加收入'); g.acted = false; assert(E.exec(s, 'russia', { type: 'reform', city: c.id, general: g.id, plan: 'fleet' }).ok); assert(E.mixOf(s.cities['納爾瓦']).navy >= RT.reform[1700].fleet.navy);
+      assert(!E.exec(s, 'sweden', { type: 'reform', city: '里加', general: who(s, '萊文豪普特').id, plan: 'army' }).ok, '瑞典不能用俄國的改革');
+    });
+    test('俄羅斯：襲擾只減敵軍的糧與兵，帶回一半；騎兵不足不能去', () => {
+      const s = start('russia', '1700'), c = s.cities['諾夫哥羅德'], t = s.cities['納爾瓦'], g = who(s, '緬什科夫'); let r;
+      const pop = t.pop; for (let i = 0; i < 40; i++) { g.acted = false; c.food = 20000; t.food = 10000; t.raided = undefined; const n = t.troops; r = E.exec(s, 'russia', { type: 'raid', city: c.id, general: g.id, target: t.id }); assert(r.ok, r.msg); if (r.success) { assert.strictEqual(t.food, 10000 - Math.round(10000 * RT.raid.food)); assert(t.troops < n); assert.strictEqual(E.unitsTotal(E.mixOf(t)), t.troops); break; } }
+      assert(r.success); assert.strictEqual(t.pop, pop); c.mix = E.scaleMix({ inf: 1 }, c.troops); g.acted = false; assert(!E.exec(s, 'russia', { type: 'raid', city: c.id, general: g.id, target: t.id }).ok);
+    });
+    test('俄羅斯：建城改名、嚴冬、馬澤帕轉向、波爾塔瓦後瑞典變弱', () => {
+      const s = start('russia', '1700'), R7 = TK.THEME.scenarioRules['1700']; s.mode = 'historical'; s.cities['尼恩尚茨'].owner = 'russia'; TK.Events.choose(s, 'petersburg', 0); assert.strictEqual(s.cities['尼恩尚茨'].name, '聖彼得堡'); assert(s.factions.russia.core.includes('尼恩尚茨'));
+      const c = s.cities['斯摩棱斯克']; c.owner = 'sweden'; s.month = 12; assert(E.coldMult(s, 'sweden', c, '莫吉廖夫') < 1 && E.coldMult(s, 'russia', c, '莫斯科') === 1); const n = c.troops; R7.frost(s); assert(c.troops < n);
+      TK.Events.choose(s, 'mazepa', 0); assert.strictEqual(E.sideOf(s, 'hetman'), 'B'); assert(E.enemies(s, 'russia', 'hetman')); assert.strictEqual(who(s, '帕利').faction, 'russia');
+      const p = E.powerMult(s, 'sweden'); TK.Events.choose(s, 'poltava', 0); assert(E.powerMult(s, 'sweden') < p); s.will = { sweden: 0.1 }; R7.tick(s); assert(!E.active(s.factions.sweden));
     });
   }
   if (game === 'napoleon') {
