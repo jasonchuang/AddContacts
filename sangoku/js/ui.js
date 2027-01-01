@@ -1392,7 +1392,7 @@
             },
             (u) => {
               const ids = gens.map((g) => g.id);
-              const go = () => { SND.march(); run({ type: 'attack', city: c.id, general: ids[0], generals: ids, target: t.id, units: u, interactive: manualBattle }); };
+              const go = () => { SND.march(); run({ type: 'attack', city: c.id, general: ids[0], generals: ids, target: t.id, units: u, interactive: battleMode !== 'auto' }); };
               const w = attackWarnings(c, t, u.spear + u.cav + u.xbow, gens);
               if (w.length) confirmWin(`${w.join('\n')}\n仍要出陣嗎？`, go, { center: true, width: 520, shade: true });
               else go();
@@ -1720,11 +1720,15 @@
     infoWin('記錄', list, { x: 120, y: 90, width: 1040 });
   }
 
-  // 設定：出征時是否手動下戰鬥指令
-  let manualBattle = store('qunxiong.manualBattle') !== '0';
+  // 設定：出征時怎麼打——field 走動戰場（#76）、orders 逐段下令、auto 自動（沿用舊設定：以前關掉手動的人維持自動）
+  const BATTLE_MODES = [['field', '走動戰場', '自己移動部隊攻城'], ['orders', '逐段下令', '每四回合下一次指令'], ['auto', '自動', '交給武將，直接看結果']];
+  let battleMode = store('qunxiong.battleMode') || (store('qunxiong.manualBattle') === '0' ? 'auto' : 'field');
+  function battleModeMenu() {
+    menuWin('戰鬥指揮', BATTLE_MODES.map(([k, label, hint]) => ({ label: (k === battleMode ? '● ' : '') + label, hint, act: () => { battleMode = k; store('qunxiong.battleMode', k); popWin(); popWin(); systemMenu(); } })), null, SUB);
+  }
   function systemMenu() {
     menuWin('系統', [
-      { label: `戰鬥指揮：${manualBattle ? '手動' : '自動'}`, hint: '出征時逐段下指令', act: () => { manualBattle = !manualBattle; store('qunxiong.manualBattle', manualBattle ? '1' : '0'); popWin(); systemMenu(); } },
+      { label: `戰鬥指揮：${BATTLE_MODES.find((m) => m[0] === battleMode)[1]}`, hint: '出征時怎麼打', act: battleModeMenu },
       { label: '存檔', off: busy, act: () => slotMenu(true) },
       { label: '讀檔', act: () => slotMenu(false) },
       { label: `音效：${SND.isMuted() ? '關' : '開'}`, act: () => { SND.toggle(); popWin(); } },
@@ -2326,7 +2330,53 @@
 
   // 戰場背景依城市地形選擇
   // 玩家手動指揮的戰鬥：把 battleStart 的 ctx 包成戰鬥畫面要的資料
+  // 走動戰場（#76）：畫面在 fieldview.js，這裡提供顏色、單挑演出與結算
+  function playField(ctx) {
+    closeAll();
+    $('toast')?.classList.remove('show');
+    if (TK.Music) TK.Music.play('battle');
+    return TK.FieldView.open({
+      s: S, ctx, mine: 'a', colors: { a: color(ctx.atk.faction), d: ctx.defOwner ? color(ctx.defOwner) : '#8a7a5c' }, names: { a: ctx.aName, d: ctx.dName },
+      icon: (k, col, flip) => svgNode(TK.Icons.unit(k, col, { flip, cls: `u u-${k} march` })),
+      sound: { drum: () => SND.drum(), clash: () => SND.clash(), volley: () => SND.volley(), tick: () => SND.ok() },
+      setKey: (fn) => { battleKey = fn; },
+      duel: fieldDuel,
+      onEnd: () => {
+        const r = E.battleEnd(S, ctx), win = r.result === 'win';
+        if (win) SND.win(); else SND.lose();
+        say(null, r.summary);
+        return { text: win ? '勝利' : r.retreated ? '撤退' : '敗退', good: win, summary: r.summary, lines: r.lines.filter((l) => /被俘|逃往|獲救/.test(l)).slice(0, 4) };
+      },
+    }).then(() => { battleKey = null; if (TK.Music) TK.Music.play('domestic'); });
+  }
+  // 走動戰場裡的單挑：能用 3D 就問要不要親自打，否則照平面演出。回傳勝方 'a' 或 'd'
+  async function fieldDuel(ctx, qa, qd, box, ask) {
+    const ga = S.generals[qa.gid], gd = S.generals[qd.gid];
+    const me = ga.faction === S.player ? 'a' : 'd';
+    let side = null;
+    if (duel3dPlayable() && await ask(`單挑！${ga.name}（武力 ${ga.war}）對 ${gd.name}（武力 ${gd.war}）`, [['親自操作（3D）', true, true], ['讓武將自己打', false]])) {
+      const [x, y] = me === 'a' ? [ga, gd] : [gd, ga];
+      const r = await openDuel3D(new URLSearchParams({ a: x.name, b: y.name, play: '1', wa: E.duelPower(x), wb: E.duelPower(y) }), (k) => { battleKey = k; }, true);
+      if (r.ok && r.result) side = (r.result.winner === 'a') === (me === 'a') ? 'a' : 'd';
+    }
+    if (!side) {
+      const d = E.duel(S, ga, gd), art = (TK.SCENE_FILES || {})[S.month % 2 ? 'duel_dusk' : 'duel_day'];
+      const duelEl = h('div', { class: 'duel' + (art ? ' art' : ''), style: art ? `--duel-bg:url("${art}")` : '' });
+      const wrap = h('div', { class: 'battle fduel' }, duelEl), timers = [];
+      box.append(wrap);
+      await new Promise((res) => {
+        const end = () => { timers.forEach(clearTimeout); wrap.remove(); res(); };
+        wrap.addEventListener('click', end); // 點一下略過演出
+        timers.push(setTimeout(end, playDuel(duelEl, { duel: [ga.id, gd.id], bouts: d.bouts, winner: d.winner }, timers) + 300));
+      });
+      side = d.winner;
+    }
+    E.stat(S, ga.faction, side === 'a' ? 'duelWin' : 'duelLose');
+    E.stat(S, gd.faction, side === 'd' ? 'duelWin' : 'duelLose');
+    return side;
+  }
   function playLive(ctx) {
+    if (battleMode === 'field' && TK.FieldView) return playField(ctx);
     const view = {
       city: ctx.city.id, frames: ctx.frames, lines: ctx.lines, result: null, summary: '',
       atk: { faction: ctx.atk.faction, name: ctx.aName, commander: ctx.aCmd, generals: ctx.atk.generals.map((g) => g.name), troops: ctx.A0, units: ctx.aUnits },

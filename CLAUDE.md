@@ -40,6 +40,11 @@ node sangoku/test/e2e.test.js             # 畫面測試（Playwright），測�
 - 新增 js 檔要同時加到 `sangoku/index.html`、`test/engine.test.js`、`tools/playtest.js`（若不碰 DOM）。
 - 只推到被指定的分支；不要自己開 PR。
 
+## 走動戰場（#76）
+
+- 規則 `sangoku/js/field.js`（不碰畫面）、畫面 `sangoku/js/fieldview.js`（樣式寫在檔內，準備給其他款共用）、數值 `tuning.js` 的 `field`。
+- 改了數值或電腦走法後跑 `node sangoku/tools/fieldtest.js 600` 看勝率與損失有沒有跟自動戰鬥差太多；試數值可用 `SET=siege=200,lossRate=0.3`。
+
 ## 3D 一騎討（duel3d/）
 
 - `duel3d/` 是 3D 單挑場，來源是 `dynasty-warriors` 分支的「烽火三國」（`無雙/`，commit fd5d306），只取原始碼與用到的素材（材質轉 WebP）。整合計畫與進度見 Issue #36 與 `duel3d/README.md`。

@@ -2,7 +2,7 @@
 'use strict';
 const assert = require('assert');
 const path = require('path');
-for (const f of ['tuning.js', 'data.js', 'scenarios.js', 'engine.js', 'ai.js', 'diplomacy.js', 'events.js', 'hegemony.js', 'emperor.js', 'treasures.js', 'bios.js', 'netconfig.js', 'net.js']) require(path.join(__dirname, '..', 'js', f));
+for (const f of ['tuning.js', 'data.js', 'scenarios.js', 'engine.js', 'ai.js', 'diplomacy.js', 'events.js', 'hegemony.js', 'emperor.js', 'treasures.js', 'field.js', 'bios.js', 'netconfig.js', 'net.js']) require(path.join(__dirname, '..', 'js', f));
 const { Engine: E } = globalThis.TK;
 
 let passed = 0;
@@ -1483,6 +1483,102 @@ test('城市風貌（#75）：每座城都有四字特色與說明，也都找�
     assert(a.url && fs.existsSync(path.join(__dirname, '..', a.url)), `${name} 沒有背景圖`);
     assert(t[2] === E.terrainOf(name), `${name} 的圖是 ${t[2]}，戰場地形卻是 ${E.terrainOf(name)}`);
   }
+});
+
+// ---------- 走動戰場（#76） ----------
+function fieldCase(to, gens, troops, seed) {
+  TK.SCENARIO = TK.SCENARIOS[0];
+  const s = E.newGame(TK.SCENARIO.factions.find((f) => /曹操/.test(f.ruler || f.name)).id, seed || 5, 'free'), from = E.neighbors(s, to).map((id) => s.cities[id]).find((c) => c.owner !== s.cities[to].owner) || s.cities[E.neighbors(s, to)[0]];
+  const ctx = E.battleStart(s, { faction: s.player, generals: gens.map((n) => s.generals[n]), troops, units: { spear: Math.round(troops * 0.4), cav: Math.round(troops * 0.3), xbow: troops - Math.round(troops * 0.4) - Math.round(troops * 0.3) }, train: 70, from: from.id }, to, { interactive: true });
+  return { s, ctx, F: TK.Field.create(s, ctx) };
+}
+test('走動戰場：每座城的地圖固定、從起點走得到城門，關隘兩側是山崖', () => {
+  const Fd = TK.Field;
+  for (const name of Object.keys(E.newGame(TK.SCENARIOS[0].factions[0].id, 1, 'free').cities)) {
+    const pass = TK.PASSES.includes(name), a = Fd.makeMap(name, E.terrainOf(name), pass, 300), b = Fd.makeMap(name, E.terrainOf(name), pass, 300);
+    assert.deepStrictEqual(a.map((c) => c.t), b.map((c) => c.t));
+    const seen = new Set([3 * Fd.W]), q = [3 * Fd.W];
+    while (q.length) { const k = q.pop(), x = k % Fd.W, y = (k - x) / Fd.W; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, n = ny * Fd.W + nx; if (nx >= 0 && ny >= 0 && nx < Fd.WALL_X && ny < Fd.H && !seen.has(n) && a[n].t !== 'cliff') { seen.add(n); q.push(n); } } }
+    assert(seen.has(3 * Fd.W + Fd.WALL_X - 1), `${name}走不到城門`);
+    if (pass) assert(a.filter((c) => c.t === 'cliff').length >= 12, `${name}應該兩側是山崖`);
+    if (E.terrainOf(name) === 'river') assert(a.some((c) => c.t === 'water') && a.some((c) => c.t === 'bridge'), `${name}應該有河與橋`);
+  }
+});
+test('走動戰場：編隊的兵數加起來等於開戰兵數，武將各帶一隊，位置不重疊', () => {
+  for (const troops of [1200, 5000, 15600]) {
+    const { ctx, F } = fieldCase('宛', ['曹操', '許褚', '典韋'], troops);
+    assert.strictEqual(TK.Field.sum(F, 'a'), ctx.A.troops);
+    assert.strictEqual(TK.Field.sum(F, 'd'), ctx.D.troops);
+    assert.strictEqual(new Set(F.squads.map((q) => `${q.x},${q.y}`)).size, F.squads.length);
+    if (troops >= 5000) assert.strictEqual(F.squads.filter((q) => q.side === 'a' && q.gen).length, 3);
+  }
+});
+test('走動戰場：城牆擋路，打破城門後才走得進去；佔領本陣就獲勝', () => {
+  const { s, ctx, F } = fieldCase('宛', ['曹操', '許褚', '典韋'], 15600), Fd = TK.Field;
+  F.squads = F.squads.filter((q) => q.side === 'a').concat(Object.assign(F.squads.find((q) => q.side === 'd'), { x: 8, y: 0 }));
+  const q = F.squads.find((z) => z.type === 'spear' && z.side === 'a');
+  q.x = 5; q.y = 3;
+  assert(![...Fd.reach(F, q).values()].some((n) => n.x >= Fd.WALL_X), '城門沒破就走進去了');
+  Fd.cell(F, 6, 3).hp = 1;
+  const gate = Fd.targets(F, q, 5, 3).find((t) => t.kind === 'wall' && t.y === 3);
+  assert(Fd.attack(s, F, ctx, q, gate).broken);
+  assert.strictEqual(Fd.cell(F, 6, 3).t, 'rubble');
+  q.x = 7; q.y = 3; q.moved = 0;
+  assert(Fd.move(F, q, 8, 3));
+  assert.strictEqual(F.result, 'win');
+});
+test('走動戰場：兵種相剋、弩兵遠射不被反擊、騎兵衝鋒與撞槍陣、樹林伏擊', () => {
+  const { ctx, F } = fieldCase('宛', ['曹操', '許褚', '典韋'], 15600), Fd = TK.Field;
+  const mk = (type, side, x, y) => ({ side, type, troops: 3000, max: 3000, lead: 70, war: 70, int: 60, apt: 1, x, y });
+  for (const c of F.cells) if (c.t === 'wood' || c.t === 'hill') c.t = 'plain';
+  F.turn = 5;
+  const est = (a, d, far, moved) => { const q = mk(a, 'a', 1, 3), o = mk(d, 'd', far ? 3 : 2, 3); F.squads = [q, o]; return Fd.estimate(F, ctx, q, o, q, moved || 0); };
+  assert(est('spear', 'cav').dealt > est('spear', 'spear').dealt && est('spear', 'spear').dealt > est('spear', 'xbow').dealt);
+  assert.strictEqual(est('xbow', 'spear', true).back, 0);
+  assert(est('xbow', 'spear').back > 0);
+  assert.strictEqual(est('cav', 'xbow', false, 3).charge, true);
+  const skC = ctx.skA.charge; ctx.skA.charge = 0;
+  assert(est('cav', 'spear', false, 3).back > est('cav', 'spear', false, 0).back, '騎兵撞槍陣應該損失更重');
+  ctx.skA.charge = skC;
+  const q = mk('spear', 'a', 1, 3), o = mk('spear', 'd', 2, 3);
+  F.squads = [q, o]; Fd.cell(F, 1, 3).t = 'wood'; q.rested = true;
+  const e = Fd.estimate(F, ctx, q, o, q, 0);
+  assert(e.ambush && e.back === 0);
+});
+test('走動戰場：火攻要敵軍在樹林裡、水攻要在河邊，每位武將一次；單挑敗將退場', () => {
+  const { s, ctx, F } = fieldCase('襄陽', ['曹操', '許褚', '典韋'], 15600), Fd = TK.Field;
+  const q = F.squads.find((z) => z.side === 'a' && z.gen), o = F.squads.find((z) => z.side === 'd' && z.gen);
+  F.squads = [q, o]; for (const c of F.cells) if (!c.hp) c.t = 'plain';
+  q.x = 1; q.y = 3; o.x = 2; o.y = 3; ctx.D0 = F.D0 = 1; F.A0 = 1;
+  assert.strictEqual(Fd.schemes(s, F, ctx, q, 1, 3).length, 0);
+  Fd.cell(F, 2, 3).t = 'wood';
+  const fire = Fd.schemes(s, F, ctx, q, 1, 3);
+  assert(fire.length === 1 && fire[0].type === 'fire');
+  const was = o.troops, r = Fd.scheme(s, F, ctx, q, { ...fire[0], hit: 1 });
+  assert(r.ok && o.troops < was && Fd.cell(F, 2, 3).t === 'plain');
+  assert.strictEqual(Fd.schemes(s, F, ctx, q, 1, 3).length, 0, '同一位武將一場只能用一次計');
+  q.schemed = false; Fd.cell(F, 1, 2).t = 'water'; Fd.cell(F, 2, 2).t = 'water';
+  assert(Fd.schemes(s, F, ctx, q, 1, 3).some((p) => p.type === 'flood'));
+  const st = Fd.duelState(q, o);
+  assert(st === 'ok' || st === 'refuse');
+  assert.strictEqual(Fd.duelState({ ...q, war: 100 }, { ...o, war: 40 }), 'refuse');
+  const n = o.troops; Fd.duelEnd(F, q, o);
+  assert(o.gen === null && o.troops < n && Fd.duelState(q, o) === null);
+});
+test('走動戰場：一路代打到結束，結算後兵力與城防都正常，和自動戰鬥一樣會易主', () => {
+  let won = 0;
+  for (let i = 1; i <= 12; i++) {
+    const { s, ctx, F } = fieldCase(i % 2 ? '宛' : '汝南', ['曹操', '許褚', '典韋'], i % 3 ? 60000 : 4000, i), to = ctx.city.id;
+    TK.Field.autoPlay(s, F, ctx); TK.Field.finish(s, F, ctx);
+    const r = E.battleEnd(s, ctx), c = s.cities[to];
+    assert(['win', 'lose'].includes(r.result) && Number.isInteger(c.troops) && c.troops >= 0 && c.defense >= 0 && r.atkLoss >= 0 && r.defLoss >= 0);
+    if (r.result === 'win') { won++; assert.strictEqual(c.owner, s.player); } else assert.notStrictEqual(c.owner, s.player);
+  }
+  assert(won >= 6, `兵力六萬應該常常打下來，只贏 ${won} 次`);
+  const { s, ctx, F } = fieldCase('宛', ['曹操'], 10000);
+  TK.Field.retreat(F); TK.Field.finish(s, F, ctx);
+  const r = E.battleEnd(s, ctx);
+  assert(r.retreated && r.atkLoss === Math.round(10000 * TK.TUNING.battle.retreatLoss));
 });
 
 test('事件背景：每個劇本事件（含抉擇後的演出）都有對應的插圖檔', () => {

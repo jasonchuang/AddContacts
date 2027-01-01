@@ -29,7 +29,7 @@ function serve() {
 }
 
 // ---------- 操作輔助 ----------
-async function open(browser, base, mobile) {
+async function open(browser, base, mobile, battle) {
   const ctx = await browser.newContext(mobile ? { ...devices['iPhone 13'] } : { viewport: { width: 1280, height: 800 } });
   const p = await ctx.newPage();
   p.errors = [];
@@ -44,6 +44,8 @@ async function open(browser, base, mobile) {
     const orig = AudioNode.prototype.connect;
     AudioNode.prototype.connect = function (d, ...r) { if (d instanceof AudioDestinationNode) window.__sounds++; return orig.call(this, d, ...r); };
   });
+  // 出征打法：舊的測試都用「逐段下令」；走動戰場的測試傳 'field'
+  await p.addInitScript((m) => { if (!localStorage.getItem('qunxiong.battleMode')) localStorage.setItem('qunxiong.battleMode', m); }, battle || 'orders');
   await p.goto(base + PAGE);
   await p.waitForSelector('.title-menu li');
   return { ctx, p };
@@ -437,6 +439,102 @@ test('手動戰鬥：出征北海，出現良機（火攻或伏兵）並發動�
   if (await p.$('.orders:not(.hidden)')) await p.click('.oauto');
   await p.waitForSelector('.stamp:not(.hidden)', { timeout: 20000 });
   await shot(p, '05-戰鬥結果');
+  assert(!p.errors.length, p.errors.join('\n'));
+  await ctx.close();
+});
+
+// ---------- 走動戰場（#76） ----------
+const fieldOf = (p, fn, arg) => p.evaluate(`(${fn})(TK.FieldView.open.current, TK.Field, ${JSON.stringify(arg === undefined ? null : arg)})`);
+const cellAt = (p, x, y) => p.click(`.fcell[data-x="${x}"][data-y="${y}"]`);
+async function fieldStart(p, to, names) {
+  await p.evaluate(([t, n]) => { window.__fieldDone = false; TK.UI.testBattle('許昌', t, n, 15600).then(() => { window.__fieldDone = true; }); }, [to, names]);
+  await p.waitForSelector('.fieldwin .fboard');
+}
+const fieldIdle = (p) => p.waitForFunction(() => { const s = TK.FieldView.open.current.state(); return !s.busy || s.over || document.querySelector('.fask'); }, null, { timeout: 30000 });
+test('走動戰場：出征進入格子戰場，桌機與手機都能點選、移動、退回、攻城、結束回合、快速結算，打完回到地圖', async (b, base) => {
+  for (const mobile of [false, true]) {
+    const { ctx, p } = await open(b, base, mobile, 'field');
+    await newGame(p, '劉備軍');
+    await ui.cmd(p, '出征');
+    await p.click('#layer tr:has-text("北海")');
+    await p.click('.win-foot .act.primary');
+    await p.click('.win-foot .act.primary >> nth=-1');
+    await p.waitForTimeout(300);
+    if (await p.$('.win.pop li:has-text("是")')) await p.click('.win.pop li:has-text("是")');
+    await p.waitForSelector('.fieldwin .fboard', { timeout: 15000 });
+    const fit = await p.evaluate(() => { const r = document.querySelector('.fboard').getBoundingClientRect(), a = document.querySelector('.facts').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && a.bottom <= innerHeight + 1 && r.top >= 0; });
+    assert(fit, `${mobile ? '手機' : '桌機'}戰場超出畫面`);
+    await shot(p, `70-走動戰場${mobile ? '-手機' : ''}`);
+    // 選一隊 → 移動 → 退回 → 再移動
+    const q = await fieldOf(p, (c, F) => { const z = F.alive(c.F, 'a')[0]; const to = [...F.reach(c.F, z).values()].find((n) => !n.pass && (n.x !== z.x || n.y !== z.y) && !F.targets(c.F, z, n.x, n.y).length); return { id: z.id, x: z.x, y: z.y, to: { x: to.x, y: to.y } }; });
+    await cellAt(p, q.x, q.y);
+    assert(await p.$('.fcell.go'), '選了部隊卻沒有顯示可以走的格子');
+    await cellAt(p, q.to.x, q.to.y); await fieldIdle(p);
+    let now = await fieldOf(p, (c, F, id) => { const z = c.F.squads[id]; return [z.x, z.y]; }, q.id);
+    assert(now[0] === q.to.x && now[1] === q.to.y, '部隊沒有走到點的格子');
+    await p.click('.facts button:has-text("退回原位")');
+    now = await fieldOf(p, (c, F, id) => { const z = c.F.squads[id]; return [z.x, z.y]; }, q.id);
+    assert(now[0] === q.x && now[1] === q.y, '沒有退回原位');
+    await p.click('.facts button:has-text("待命")');
+    // 把一隊放到城門前攻城
+    const g = await fieldOf(p, (c, F) => { const z = F.alive(c.F, 'a').find((o) => !o.acted); z.x = 5; z.y = 3; return { hp: F.cell(c.F, 6, 3).hp }; });
+    await cellAt(p, 5, 3); await cellAt(p, 6, 3);
+    assert(/攻打城門/.test(await p.textContent('.finfo')), '沒有顯示攻城預估');
+    if (await p.$('.facts button:has-text("攻城")')) await p.click('.facts button:has-text("攻城")');
+    await fieldIdle(p);
+    assert((await fieldOf(p, (c, F) => F.cell(c.F, 6, 3).hp)) < g.hp, '城門耐久沒有下降');
+    if (await p.$('.facts button:has-text("結束回合")')) await p.click('.facts button:has-text("結束回合")');
+    if (await p.$('.facts button:has-text("快轉")')) await p.click('.facts button:has-text("快轉")').catch(() => {});
+    for (let i = 0; i < 20; i++) { await fieldIdle(p); if (!(await p.$('.fask'))) break; await p.click('.fask button >> nth=1'); await p.waitForTimeout(200); }
+    if (!(await p.$('.fgo'))) { assert((await fieldOf(p, (c) => c.F.turn)) === 2, '敵軍走完沒有換到第 2 回合'); await p.click('.facts button:has-text("快速結算")'); }
+    await p.waitForSelector('.fstamp');
+    await shot(p, `71-走動戰場結果${mobile ? '-手機' : ''}`);
+    await p.click('.fgo');
+    await p.waitForFunction(() => !document.querySelector('.fieldwin'));
+    for (let i = 0; i < 30 && !(await p.$('#cmd-win li:has-text("開墾"):not(.off)')); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(200); }
+    assert(await p.$('#cmd-win li:has-text("開墾"):not(.off)'), '打完不能繼續下指令');
+    assert(!p.errors.length, p.errors.join('\n'));
+    await ctx.close();
+  }
+});
+test('走動戰場：火攻燒掉樹林裡的敵軍，兩將相鄰可以單挑，敵將叫陣可以應戰', async (b, base) => {
+  const { ctx, p } = await open(b, base, false, 'field');
+  await newGame(p, '曹操軍');
+  await fieldStart(p, '汝南', ['曹操', '許褚']);
+  await fieldOf(p, (c, F) => {
+    const q = F.alive(c.F, 'a').find((z) => z.gen === '許褚'), o = F.alive(c.F, 'd').find((z) => z.gen);
+    for (const z of c.F.cells) if (!z.hp) z.t = 'plain';
+    Object.assign(q, { x: 2, y: 1, int: 200 }); Object.assign(o, { x: 3, y: 1 }); F.cell(c.F, 3, 1).t = 'wood';
+    TK.TUNING.tactics.hitMax = 1; TK.TUNING.field.duelDare = 99; // 測試用：必定成功、必定應戰
+  });
+  await cellAt(p, 2, 1);
+  await p.click('.facts button.fire');
+  await p.waitForTimeout(500);
+  await shot(p, '72-走動戰場火攻');
+  await fieldIdle(p);
+  assert(await fieldOf(p, (c, F) => F.cell(c.F, 3, 1).t === 'plain' && c.F.log.some((l) => l.includes('趁風縱火'))), '火攻沒有燒掉樹林');
+  await fieldOf(p, (c, F) => { const q = c.F.squads.find((z) => z.gen === '許褚'); q.acted = false; q.moved = 0; });
+  await cellAt(p, 2, 1);
+  await p.click('.facts button.duel');
+  await p.waitForTimeout(300);
+  if (await p.$('.fask')) { await shot(p, '73-走動戰場單挑詢問'); await p.click('.fask button:has-text("讓武將自己打")'); }
+  await p.waitForSelector('.fduel .duel');
+  await p.waitForTimeout(1200);
+  await shot(p, '74-走動戰場單挑');
+  await p.click('.fduel');
+  await p.waitForFunction(() => TK.FieldView.open.current.F.log.some((l) => l.includes('單挑！')));
+  await fieldIdle(p);
+  await p.click('.facts button:has-text("撤退")');
+  await p.click('.fask button:has-text("撤退")');
+  await p.waitForSelector('.fstamp');
+  assert((await p.textContent('.fstamp')) === '撤退', '撤退後印章不對');
+  await p.click('.fgo');
+  await p.waitForFunction(() => window.__fieldDone);
+  // 系統選單可以改打法
+  await ui.cmd(p, '系統');
+  await p.click('#layer li:has-text("戰鬥指揮：走動戰場")');
+  await p.click('#layer li:has-text("逐段下令")');
+  assert(await p.$('#layer li:has-text("戰鬥指揮：逐段下令")') && await p.evaluate(() => localStorage.getItem('qunxiong.battleMode')) === 'orders', '打法沒有改成逐段下令');
   assert(!p.errors.length, p.errors.join('\n'));
   await ctx.close();
 });

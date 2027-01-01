@@ -802,8 +802,12 @@
     bonusD *= skD.def;
     // 霸業：爵位士氣、守都城
     if (TK.Hegemony) { bonusA *= TK.Hegemony.power(s, atk.faction); bonusD *= TK.Hegemony.power(s, defOwner) * TK.Hegemony.capitalDef(s, city); }
+    // 走動戰場（#76）逐隊計算兵種相剋與適性，這裡留下不含這兩項的倍率：難易度、特技、霸業
+    const hg = TK.Hegemony;
+    const coreA = powerMult(s, atk.faction) * skA.atk * (hg ? hg.power(s, atk.faction) : 1);
+    const coreD = powerMult(s, defOwner) * skD.def * (hg ? hg.power(s, defOwner) * hg.capitalDef(s, city) : 1);
     const ctx = {
-      city, atk, defOwner, defGens, A, D, aUnits, dUnits, fA, fD,
+      coreA, coreD, city, atk, defOwner, defGens, A, D, aUnits, dUnits, fA, fD,
       bonusA, bonusD, skA, skD,
       sturdyA: 1 - T.units.spearSturdy * fA.spear, sturdyD: 1 - T.units.spearSturdy * fD.spear,
       A0: A.troops, D0: D.troops,

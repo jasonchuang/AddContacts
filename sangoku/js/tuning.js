@@ -27,6 +27,37 @@
       schemeMin: 0.15, schemeMax: 0.85, // 主動計略成功率上下限
       passiveScheme: 1.5,      // 智略 75 以上自動用計（攻方，或守方智將設計）時的倍率
     },
+    // ---------- 走動戰場（#76） ----------
+    field: {
+      maxTurns: 12,            // 超過這麼多回合還沒攻下就撤兵
+      squadsExtra: 2,          // 每方隊數＝出陣武將數＋此值（上下限如下；沒有武將帶的隊由主將代管）
+      squadsMin: 3, squadsMax: 5,
+      squadTroops: 600,        // 平均每隊至少這麼多兵，兵少就少分幾隊
+      lossRate: 0.31,          // 一次攻擊的基本傷害係數
+      counter: 0.4,            // 被近身攻擊後反擊的力道
+      deputy: 0.92,            // 主將代管的隊，統率與武力打的折扣
+      bow: 0.7,                // 弩兵隔空射擊的力道（不會被反擊）
+      bowMelee: 0.65,          // 弩兵被貼身時的力道
+      chargeCells: 2,          // 騎兵走這麼多格以上再攻擊算衝鋒
+      charge: 1.25,            // 衝鋒傷害倍率
+      move: { spear: 3, cav: 5, xbow: 3 }, // 每回合可走的步數
+      defWood: 0.15, defHill: 0.22, defWater: -0.25, defCity: 0.02, defRubble: 0.1, // 地形防禦加成（負數＝更容易受傷）
+      gateBase: 60, gatePer: 0.4,    // 城門耐久＝基本＋城防×此值
+      wallBase: 120, wallPer: 0.8,   // 城牆耐久＝基本＋城防×此值
+      siege: 235,              // 一隊攻擊城門、城牆的基本破壞力
+      siegeUnit: { spear: 1, cav: 0.55, xbow: 0.45 }, // 各兵種攻城的效率
+      ambush: 1.35,            // 伏擊：回合開始就在樹林裡、沒有移動就出手的傷害倍率（不會被反擊）
+      schemeRange: 3,          // 火攻、水攻的距離（格）
+      fireLoss: 0.35, floodLoss: 0.32, // 火攻、水攻成功：目標損失的兵力比例
+      fireDry: 0.1, fireRain: -0.15,   // 秋冬乾燥、夏季多雨時火攻成功率增減
+      floodRain: 0.12, floodDry: -0.2, // 雨季、冬季水攻成功率增減
+      schemeFailLoss: 0.08,    // 計略被識破：自己那隊損失的兵力比例
+      duelDare: 12,            // 對方武力比我方低超過此值就不敢應戰
+      duelLoss: 0.28,          // 單挑落敗：那一隊損失的兵力比例（武將退場養傷，由副將帶隊）
+      duelCall: 0.35,          // 敵將來到我方武將旁邊時，叫陣的機率
+      duelRefuse: 0.05,        // 拒絕應戰：那一隊士氣受挫損失的兵力比例
+      wallWear: 0.12,          // 城門、城牆受到的破壞，有多少算進戰後的城防損失
+    },
     units: {
       counter: 1.3, countered: 0.8, // 兵種相剋：剋制方、被剋方
       apt: { S: 1.18, A: 1.07, B: 1, C: 0.9 }, // 主將兵種適性
