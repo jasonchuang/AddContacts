@@ -35,16 +35,16 @@ node games/preview.test.cjs
 - 缺圖的主要人物已經寫好提示詞，交給 agy 生圖：[`art/portrait_pack/`](art/portrait_pack/README.md)、[`art/western_portraits/`](art/western_portraits/README.md)（西洋人物）、[`art/sengoku_portraits/`](art/sengoku_portraits/README.md)。
 - 可先看[八款人物對照圖](../docs/games/preview/portraits.jpg)。新增同名插畫後，重新建置該款遊戲、同步預覽版，再跑 `node games/preview.cjs`。測試會逐一解碼人物圖，並擋下程式畫的頭像。
 
-## 西洋四款（一戰、二戰、拿破崙、美國統一）
+## 西洋與蒙古六款（一戰、二戰、拿破崙、美國統一、蒙古、俄羅斯）
 
-二戰已出正式版（2026-12-31，#57），改完照下面「發布正式版」升級。一戰、拿破崙、美國統一在大廳標「預覽版」並直接連到 `docs/<遊戲>/preview/`（`docs/games/index.html` 的 `early: true`）。四款封面暫用地圖截圖，由 `node games/covers.cjs` 產生在 `docs/games/covers/`。出正式版時：拿掉 `early`、路徑改成 `../<遊戲>/`，在 `release.cjs` 從 `EARLY` 移到 `ALL`，並改 `preview.test.cjs` 的 `early` 判斷；封面等場景圖到位再換。
+六款都已出正式版（二戰 2026-12-31；一戰、拿破崙、美國統一、蒙古、俄羅斯 2027-01-01），改完照下面「發布正式版」升級。封面暫用地圖截圖，由 `node games/covers.cjs` 產生在 `docs/games/covers/`，等場景圖到位再換。以後有只出預覽版的新遊戲：在 `docs/games/index.html` 那一筆加 `early: true`、路徑指向 `preview/`，在 `release.cjs` 放進 `EARLY`，並改 `preview.test.cjs` 的 `early` 判斷。
 
 ## 發布正式版
 
 預覽版測過之後，直接升級成正式版（預覽版含系列共用功能，不要改用各分支的 `build.js --release`，會少掉勢力圖與武將搜尋）：
 
 ```sh
-node games/release.cjs            # 七款＋二戰全部；也可以只寫幾款：node games/release.cjs chuhan zhanguo
+node games/release.cjs            # 十三款全部；也可以只寫幾款：node games/release.cjs chuhan zhanguo
 node games/release.cjs --check    # 檢查正式版有沒有落後
 OFFICIAL=1 node games/preview.test.cjs    # 測正式版；可加 GAMES=chuhan,zhanguo、WIDTH=390 分組同時跑
 ```

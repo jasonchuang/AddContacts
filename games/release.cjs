@@ -1,12 +1,12 @@
-// 七款分支遊戲與二戰發布正式版：把測過的預覽版（docs/<遊戲>/preview/）升級成正式版（docs/<遊戲>/）。
+// 三國以外的十三款發布正式版：把測過的預覽版（docs/<遊戲>/preview/）升級成正式版（docs/<遊戲>/）。
 // 預覽版已包含各分支原始碼與系列共用功能（勢力圖、武將搜尋、戰場），直接升級才不會漏東西。
 // 執行：node games/release.cjs [遊戲…]（不寫就 ALL 全部）；--check 只檢查正式版是不是最新，不寫檔。
 'use strict';
 const fs = require('node:fs'), path = require('node:path');
 const { createHash } = require('node:crypto');
 const docs = path.resolve(__dirname, '../docs');
-const ALL = ['chuhan', 'zhanguo', 'mingmo', 'taiwan', 'minguo', 'kangzhan', 'sengoku', 'ww2'];
-const EARLY = ['ww1', 'napoleon', 'usa', 'mongol', 'russia']; // 還沒有正式版，大廳直接連預覽版
+const ALL = ['chuhan', 'zhanguo', 'mingmo', 'taiwan', 'minguo', 'kangzhan', 'sengoku', 'ww2', 'ww1', 'napoleon', 'usa', 'mongol', 'russia'];
+const EARLY = []; // 還沒有正式版、大廳直接連預覽版的遊戲（大廳那一筆要加 early: true）
 const args = process.argv.slice(2), check = args.includes('--check');
 const games = args.filter(a => !a.startsWith('--'));
 for (const g of games) if (!ALL.includes(g)) throw Error('沒有這款遊戲：' + g);

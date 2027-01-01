@@ -260,9 +260,9 @@ async function check(browser, width) {
   await home.goto(hub);
   const links = await home.locator('a.play').evaluateAll(as => as.map(a => a.href));
   assert.equal(links.length, 14);
-  // 西洋與蒙古各款：二戰有正式版，其他只有預覽版。連結、版名都要標清楚，點進去能看到標題選單
+  // 西洋與蒙古各款：都有正式版。連結、版名都要標清楚，點進去能看到標題選單
   for (const game of ['ww1', 'ww2', 'napoleon', 'usa', 'mongol', 'russia']) {
-    const early = game !== 'ww2', live = OFFICIAL && !early;
+    const early = false, live = OFFICIAL;
     const card = home.locator('.game', { has: home.locator(`a.play[href*="/${game}/${live ? '?' : 'preview/'}"]`) });
     assert.equal(/預覽版/.test(await card.locator('.era').textContent()), early, game);
     assert.equal(await card.locator('.acts a').count(), live ? 2 : 1, game);
