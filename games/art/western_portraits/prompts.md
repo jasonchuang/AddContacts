@@ -2,7 +2,7 @@
 
 由 `build.py` 產生，請勿手改。批次處理用 `prompts.json`；要單張生圖就複製下面的整段文字。
 
-## 第 1 批：全部通用圖（最先做）與一戰最重要的人物（32 張，待生 10 張）
+## 第 1 批：全部通用圖（最先做）與一戰最重要的人物（32 張，待生 0 張）
 
 ### 通用_西洋近代武將（已完成，跳過）
 
@@ -164,7 +164,7 @@ Man of about 40, round smooth clean-shaven boyish face, pale skin, light blue ey
 Handsome upright man of about 54, strong square jaw, blue eyes, fair-grey hair, full neat grey moustache. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki British general's service dress with red collar tabs and a peaked cap. Background: chateau headquarters. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 基奇納
+### 基奇納（已完成，跳過）
 
 存檔：`基奇納.png`
 
@@ -172,7 +172,7 @@ Handsome upright man of about 54, strong square jaw, blue eyes, fair-grey hair, 
 Tall imposing man of about 64, broad sunburnt face, piercing pale blue eyes, very large thick brown-grey moustache, cleft chin. The person is British: draw clearly British facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki British field marshal's uniform with a red-banded peaked cap. Background: crowd of volunteers far in the background. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 克里蒙梭
+### 克里蒙梭（已完成，跳過）
 
 存檔：`克里蒙梭.png`
 
@@ -188,7 +188,7 @@ Vigorous old man of 75, bald round head, heavy white bushy brows, dark deep-set 
 Very stout calm man of about 62, large round face, fair complexion, white hair, thick bushy white moustache, light blue eyes under heavy brows. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing black French general's tunic and a red kepi with gold oak-leaf braid. Background: fields by a river. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 福煦
+### 福煦（已完成，跳過）
 
 存檔：`福煦.png`
 
@@ -196,7 +196,7 @@ Very stout calm man of about 62, large round face, fair complexion, white hair, 
 Small wiry man of about 65, thin lined face, big grey-blue eyes, prominent nose, grey hair, large untidy grey moustache. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing horizon-blue French general's tunic and a kepi with gold oak-leaf braid. Background: railway carriage in a foggy forest. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 貝當
+### 貝當（已完成，跳過）
 
 存檔：`貝當.png`
 
@@ -212,7 +212,7 @@ Dignified man of about 60, pale marble-like skin, clear blue eyes, short white h
 Gentle man of about 46, soft blue eyes, brown hair parted on the side, full neat reddish-brown beard and moustache. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing simple khaki Russian officer's blouse with shoulder boards. Background: snowy palace garden. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 布魯西洛夫
+### 布魯西洛夫（已完成，跳過）
 
 存檔：`布魯西洛夫.png`
 
@@ -220,7 +220,7 @@ Gentle man of about 46, soft blue eyes, brown hair parted on the side, full neat
 Lean elegant man of about 62, narrow face, sharp grey eyes, short grey hair, long thin pointed moustache. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki Russian general's tunic with shoulder boards and leather cross belts. Background: wide summer plain. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 列寧
+### 列寧（已完成，跳過）
 
 存檔：`列寧.png`
 
@@ -228,7 +228,7 @@ Lean elegant man of about 62, narrow face, sharp grey eyes, short grey hair, lon
 Compact man of 47, high domed bald forehead, slightly narrow keen brown eyes, reddish-brown moustache and short pointed beard. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing dark three-piece suit and tie. Background: crowded railway station at night, no flags. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 潘興
+### 潘興（已完成，跳過）
 
 存檔：`潘興.png`
 
@@ -236,7 +236,7 @@ Compact man of 47, high domed bald forehead, slightly narrow keen brown eyes, re
 Erect stern man of about 57, square jaw, blue-grey eyes, short grey hair, trimmed grey moustache, tight mouth. The person is American: draw clearly American facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing olive-drab American general's uniform with a high collar and a Sam Browne belt. Background: troopship pier. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 凱末爾
+### 凱末爾（已完成，跳過）
 
 存檔：`凱末爾.png`
 
@@ -244,7 +244,7 @@ Erect stern man of about 57, square jaw, blue-grey eyes, short grey hair, trimme
 Lean man of about 34, fair skin, striking pale blue eyes, light brown-blond hair, upturned fair moustache, high cheekbones. The person is Turkish: draw clearly Turkish facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki Ottoman officer's uniform with a grey fur-felt Ottoman officer's cap. Background: rocky ridge over a blue strait. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 阿爾貝一世
+### 阿爾貝一世（已完成，跳過）
 
 存檔：`阿爾貝一世.png`
 
@@ -252,7 +252,7 @@ Lean man of about 34, fair skin, striking pale blue eyes, light brown-blond hair
 Very tall man of about 39, long fair face, curly blond hair, blond moustache, short-sighted blue eyes behind small pince-nez glasses. The person is Belgian: draw clearly Belgian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing plain dark khaki Belgian officer's tunic. Background: flooded flat fields and dunes. Europe and the Near East between 1914 and 1918, period-accurate clothing of the nation described. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 彼得一世
+### 彼得一世（已完成，跳過）
 
 存檔：`彼得一世.png`
 
@@ -1154,7 +1154,7 @@ Man of about 56, round kind face, calm eyes, shaved head, small greying moustach
 Man of about 53, handsome oval face, composed intelligent eyes, short black hair, neat trimmed moustache. The person is Japanese: natural Japanese facial features and skin tone, realistic and dignified, not a stereotype. Wearing khaki Imperial Japanese Army general's tunic, no hat. Background: volcanic rock cave entrance and black sand. Europe, North Africa and the Pacific between 1939 and 1945, period-accurate clothing of the nation described; every uniform is plain, with no emblems, no badges with symbols, no political insignia and no armband. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-## 第 5 批：二戰的其他人物（61 張，待生 5 張）
+## 第 5 批：二戰的其他人物（61 張，待生 3 張）
 
 ### 韋維爾（已完成，跳過）
 
@@ -1228,7 +1228,7 @@ Man of about 53, lined freckled face, short grey-red hair, trimmed greying moust
 Portly man of about 65, sad heavy face, white hair, white moustache, pale skin. The person is French: draw clearly French facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki French general's tunic with one gloved hand. Background: dark chateau dining room used as headquarters. Europe, North Africa and the Pacific between 1939 and 1945, period-accurate clothing of the nation described; every uniform is plain, with no emblems, no badges with symbols, no political insignia and no armband. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 布朗夏爾
+### 布朗夏爾（已完成，跳過）
 
 存檔：`布朗夏爾.png`
 
@@ -1300,7 +1300,7 @@ Tall man of about 46, completely shaved head, long strong face, narrow light eye
 Dignified man of about 58, long pale ill-looking face, centre-parted greying hair, tired intelligent eyes, clean-shaven. The person is Russian: draw clearly Russian facial features, bone structure, nose, eye shape, eye colour and natural skin tone; the person must not look East Asian and must not look like a Japanese or Chinese character in a foreign uniform. Wearing khaki Soviet marshal's tunic of old-fashioned cut. Background: quiet library full of maps. Europe, North Africa and the Pacific between 1939 and 1945, period-accurate clothing of the nation described; every uniform is plain, with no emblems, no badges with symbols, no political insignia and no armband. Hand-drawn cel-shaded illustrated character portrait for an original historical strategy game. Crisp dark ink contour lines, warm cel shading, painted background, realistic adult proportions, dignified and human; not a monster, not a demon, no glowing eyes, not grotesque, not a caricature, not a photograph, no oversized anime eyes. Vertical 4:5 composition, single person only, chest-up bust, face in three-quarter view, face fully visible, centre of the face horizontally centred and about one third from the top, the whole head and headgear inside the frame. Original character design: do not imitate any existing game, comic or film. No flags, no political symbols, no text, no letters, no name plate, no signature, no watermark, no border, no extra people.
 ```
 
-### 巴夫洛夫
+### 巴夫洛夫（已完成，跳過）
 
 存檔：`巴夫洛夫.png`
 

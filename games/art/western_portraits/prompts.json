@@ -243,7 +243,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "基奇納",
    "games": [
     "ww1"
@@ -255,7 +255,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "克里蒙梭",
    "games": [
     "ww1"
@@ -279,7 +279,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "福煦",
    "games": [
     "ww1"
@@ -291,7 +291,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "貝當",
    "games": [
     "ww1"
@@ -315,7 +315,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "布魯西洛夫",
    "games": [
     "ww1"
@@ -327,7 +327,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "列寧",
    "games": [
     "ww1"
@@ -339,7 +339,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "潘興",
    "games": [
     "ww1"
@@ -351,7 +351,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "凱末爾",
    "games": [
     "ww1"
@@ -363,7 +363,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "阿爾貝一世",
    "games": [
     "ww1"
@@ -375,7 +375,7 @@
   },
   {
    "batch": 1,
-   "status": "todo",
+   "status": "done",
    "name_zh": "彼得一世",
    "games": [
     "ww1"
@@ -1827,7 +1827,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "布朗夏爾",
    "games": [
     "ww2"
@@ -1935,7 +1935,7 @@
   },
   {
    "batch": 5,
-   "status": "todo",
+   "status": "done",
    "name_zh": "巴夫洛夫",
    "games": [
     "ww2"
