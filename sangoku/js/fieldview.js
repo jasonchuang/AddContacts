@@ -25,7 +25,7 @@
 .fcell .whp i { display: block; height: 100%; background: #e2b04a; }
 .ftok { position: absolute; left: 0; top: 0; width: var(--fc); height: var(--fc); pointer-events: none; transition: transform .16s linear, opacity .5s; z-index: 3; }
 .ftok .men { position: absolute; left: 0; right: 0; bottom: 17%; height: 62%; }
-.ftok .men .u.pose, .ftok .men .u { --h: calc(var(--fc) * .62); position: absolute; bottom: 0; height: var(--h); width: calc(var(--h) * var(--pr, 1)); margin: 0; transform: translateX(-50%); }
+.ftok .men .u.pose, .ftok .men .u { --h: calc(var(--fc) * min(.62, 1.15 / var(--pr, 1))); position: absolute; bottom: 0; height: var(--h); width: calc(var(--h) * var(--pr, 1)); margin: 0; transform: translateX(-50%); }
 .ftok .men .u.pose img { width: 100%; height: 100%; display: block; object-fit: contain; }
 .ftok .men .u.pose img.flip { transform: scaleX(-1); }
 .ftok .men .u.march { animation: fbob .8s ease-in-out infinite; }
@@ -72,6 +72,7 @@
 @keyframes ffloat { 0% { opacity: 0; margin-top: 0; } 15% { opacity: 1; } 100% { opacity: 0; margin-top: calc(var(--fc) * -.5); } }
 @keyframes ffx { 0% { opacity: 0; scale: .3; } 25% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.25; } }
 body.mobile #game .win.fieldwin, body.mobile .win.fieldwin { position: fixed; inset: 0; width: auto; height: auto; margin: 0; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); border-radius: 0; grid-template: "head" auto "board" auto "side" 1fr / 1fr; gap: 4px; }
+body.mobile:has(.fieldwin) > div[style*="z-index:9999"] { display: none; } /* 預覽版標籤會蓋到按鈕 */
 body.mobile .fieldwin .fhead { gap: 6px; }
 body.mobile .fieldwin .fside { display: block; }
 body.mobile .fieldwin .fside b { font-size: 15px; line-height: 19px; display: block; overflow: hidden; text-overflow: ellipsis; }
@@ -105,6 +106,7 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
 
   // ---------- 地形圖磚（每格 100×100，自己畫的） ----------
   function rnd(seed) { let n = (seed * 7919 + 17) >>> 0; return () => { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return n / 4294967296; }; }
+  const STYLE = Object.assign({ style: 'castle', house: 'east' }, TK.FIELD); // 各款的外觀：castle 城牆、fort 土壘要塞、modern 戰壕碉堡
   function tile(F, x, y, px, py, snow) {
     const c = TK.Field.cell(F, x, y), r = rnd(y * 31 + x + 5), R = (a, b) => a + r() * (b - a), t = c.t;
     const G = snow ? ['#dfe5e6', '#d3dbdd', '#b9c6c9'] : ['#b9bd84', '#afb57a', '#8f9a5c'];
@@ -125,6 +127,11 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
       grass(2);
     } else if (t === 'cliff') {
       o += `<path d="M0 100 L6 46 L22 20 L36 42 L54 8 L72 38 L84 22 L100 56 L100 100 Z" fill="#6c6558"/><path d="M0 100 L6 46 L22 20 L26 60 L20 100 Z M36 42 L54 8 L56 58 L44 100 L34 100 Z M72 38 L84 22 L86 70 L78 100 L70 100 Z" fill="${snow ? '#eef1f0' : '#9a917e'}"/>`;
+    } else if (t === 'sea') {
+      o += '<rect width="101" height="101" fill="#3f7794"/>';
+      const shore = !['sea'].includes(TK.Field.cell(F, x, 1).t);
+      if (shore) { const k = Object.keys(px).find((d) => px[d][1] === 1 && px[d][0] === 0), bank = { l: 'M0 0h10q-6 25 1 50t-1 51h-10z', r: 'M101 0h-10q6 25 -1 50t1 51h10z', u: 'M0 0v10q25 -6 50 1t51 -1v-10z', d: 'M0 101v-10q25 6 50 -1t51 1v10z' }; o += `<path d="${bank[k]}" fill="${snow ? '#e8e6de' : '#dccb9c'}"/>`; }
+      for (let i = 0; i < 5; i++) { const a = R(6, 66), b = 14 + i * 18; o += `<path d="M${a} ${b}q7 -8 14 0t14 0" stroke="#bfdbe4" stroke-width="2.2" fill="none" opacity=".7"/>`; }
     } else if (t === 'water' || t === 'bridge') {
       const w = (z) => z === 'water' || z === 'bridge';
       o += `<rect width="101" height="101" fill="${snow ? '#8fb0bd' : '#5f97ad'}"/>`;
@@ -139,6 +146,7 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
         o += horiz ? p : `<g transform="rotate(90 50 50)">${p}</g>`;
       }
     } else if (t === 'wall' || t === 'gate' || t === 'rubble') {
+      if (STYLE.style !== 'castle' && t !== 'rubble') { o += works(t, py === 'side', snow, x + y * 9); return o; }
       const side = py === 'side'; // 桌機的城牆是直的、手機是橫的
       const st = snow ? '#9c9b98' : '#8d8069', lt = snow ? '#c4c3bf' : '#b0a184', dk = '#5d5240';
       if (t === 'rubble') {
@@ -154,9 +162,36 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
       }
     } else if (t === 'city') {
       o += `<path d="M0 34h101M0 68h101M34 0v34M70 34v34M30 68v33" stroke="#a8946d" stroke-width="1.5" opacity=".7"/>`;
-      if (r() < 0.75) { const a = R(8, 34), b = R(14, 30); o += `<g transform="translate(${a} ${b})"><rect x="6" y="16" width="44" height="26" fill="#d9c9a6" stroke="#7b674a" stroke-width="1.5"/><path d="M0 18L12 2H44L56 18Z" fill="${snow ? '#e6eaea' : '#6d7a80'}" stroke="#414a4e" stroke-width="1.5"/><rect x="23" y="26" width="10" height="16" fill="#6b4326"/></g>`; }
+      if (r() < 0.75 && STYLE.house === 'west') { const a = R(6, 40), b = R(12, 30), red = r() < 0.6; o += `<g transform="translate(${a} ${b})"><rect x="6" y="20" width="40" height="32" fill="#e2d6bd" stroke="#6f604a" stroke-width="1.5"/><path d="M2 22L26 2L50 22Z" fill="${snow ? '#e6eaea' : red ? '#a4553c' : '#5d6b75'}" stroke="#4b3a30" stroke-width="1.5"/><rect x="36" y="2" width="6" height="12" fill="#8b5a44"/><rect x="21" y="36" width="10" height="16" fill="#6b4326"/><rect x="10" y="28" width="7" height="7" fill="#5f7f8f"/><rect x="35" y="28" width="7" height="7" fill="#5f7f8f"/></g>`; } else if (r() < 0.75) { const a = R(8, 34), b = R(14, 30); o += `<g transform="translate(${a} ${b})"><rect x="6" y="16" width="44" height="26" fill="#d9c9a6" stroke="#7b674a" stroke-width="1.5"/><path d="M0 18L12 2H44L56 18Z" fill="${snow ? '#e6eaea' : '#6d7a80'}" stroke="#414a4e" stroke-width="1.5"/><rect x="23" y="26" width="10" height="16" fill="#6b4326"/></g>`; }
+    } else if (t === 'hq' && STYLE.style !== 'castle') {
+      o += `<rect x="14" y="34" width="72" height="58" fill="${STYLE.style === 'modern' ? '#a5a396' : '#dccfb2'}" stroke="#4d4636" stroke-width="3"/><path d="${STYLE.style === 'modern' ? 'M10 34h80v-8h-80z' : 'M8 36L50 12L92 36Z'}" fill="${STYLE.style === 'modern' ? '#77756a' : '#7a4a3a'}" stroke="#3f382b" stroke-width="2.5"/>${[24, 42, 60].map((a) => `<rect x="${a}" y="46" width="11" height="13" fill="#4f6a78"/>`).join('')}<rect x="43" y="68" width="15" height="24" fill="#4a3423"/><path d="M84 30V2" stroke="#3f382b" stroke-width="3"/><path d="M84 3l-24 6l24 7z" fill="#b23a2c"/>`;
     } else if (t === 'hq') {
       o += `<rect x="8" y="30" width="84" height="62" fill="#c9a66a" stroke="#77572b" stroke-width="3"/><path d="M0 34L16 10H84L100 34Z" fill="#a03a28" stroke="#5c1d12" stroke-width="2.5"/><path d="M14 14H86" stroke="#e2b04a" stroke-width="4"/><path d="M24 36V92M50 36V92M76 36V92" stroke="#8c2f20" stroke-width="5"/>`;
+    }
+    return o;
+  }
+
+  // 土壘要塞（fort）與戰壕碉堡（modern）；side：桌機的防線是直的
+  function works(t, side, snow, seed) {
+    const r = rnd(seed), earth = snow ? '#cfd3d1' : '#9a8257', dark = '#5d4a2e', bag = snow ? '#d9d6c9' : '#c2ad7c';
+    let b;
+    if (STYLE.style === 'fort') {
+      // 壕溝＋土坡＋尖木樁
+      b = `<rect x="-1" y="30" width="103" height="52" fill="${earth}"/><path d="M-1 30h103M-1 82h103" stroke="${dark}" stroke-width="3"/><rect x="-1" y="6" width="103" height="18" fill="#6b5638" opacity=".75"/>`;
+      for (let i = 0; i < 6; i++) b += `<path d="M${4 + i * 17} 36V16l5 -8l5 8V36Z" fill="#8b6237" stroke="#4e3419" stroke-width="1.5"/>`;
+      for (let i = 0; i < 9; i++) { const a = 4 + r() * 88, c = 44 + r() * 32; b += `<path d="M${a} ${c}h${8 + r() * 10}" stroke="${dark}" stroke-width="1.5" opacity=".45"/>`; }
+    } else {
+      // 鐵絲網＋沙包＋戰壕
+      b = `<rect x="-1" y="44" width="103" height="26" fill="#4d3f2a"/><path d="M-1 46h103M-1 68h103" stroke="#2f2617" stroke-width="2.5"/>`;
+      for (let j = 0; j < 2; j++) for (let i = 0; i < 6; i++) b += `<rect x="${i * 18 - (j ? 9 : 0)}" y="${26 + j * 10}" width="17" height="10" rx="5" fill="${bag}" stroke="#7b6a43" stroke-width="1.2"/>`;
+      for (let i = 0; i < 4; i++) b += `<path d="M${8 + i * 27} 20l10 -14M${18 + i * 27} 20l-10 -14" stroke="#4f4a42" stroke-width="2"/>`;
+      b += '<path d="M-1 12q8 -7 16 0t16 0t16 0t16 0t16 0t16 0t16 0" stroke="#55504a" stroke-width="1.6" fill="none"/>';
+    }
+    let o = side ? `<g transform="rotate(-90 50 50)">${b}</g>` : b;
+    if (t === 'gate') {
+      o += STYLE.style === 'fort'
+        ? `<rect x="8" y="22" width="84" height="64" fill="#a8977a" stroke="${dark}" stroke-width="3"/><path d="M8 22h84l-6 -12h-72z" fill="#857459" stroke="${dark}" stroke-width="2"/><path d="M30 86V54Q50 38 70 54V86Z" fill="#4f3320" stroke="#2d1c10" stroke-width="3"/><path d="M50 46V86" stroke="#2d1c10" stroke-width="3"/>`
+        : `<path d="M8 84V50Q10 24 50 22Q90 24 92 50V84Z" fill="${snow ? '#b9bab6' : '#928f84'}" stroke="#4a4840" stroke-width="3"/><rect x="24" y="46" width="52" height="11" fill="#23211d"/><path d="M50 51h34" stroke="#23211d" stroke-width="5"/><path d="M14 74h72" stroke="#4a4840" stroke-width="2" opacity=".5"/>`;
     }
     return o;
   }
@@ -164,7 +199,7 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
   function open(opt) {
     if (!document.getElementById('fieldview-css')) document.head.append(el('style', { id: 'fieldview-css' }, CSS));
     const { s, ctx } = opt, Fd = TK.Field, E = TK.Engine, U = E.UNITS, K = opt.sound || {};
-    const F = Fd.create(s, ctx), mine = opt.mine || 'a';
+    const F = Fd.create(s, ctx, { terrain: opt.terrain }), W = Fd.TERRAIN, mine = opt.mine || 'a';
     const snd = (n) => { try { if (K[n]) K[n](); } catch (e) { /* 沒有聲音也照打 */ } };
     const phone = () => document.body.classList.contains('mobile');
     const tall = phone();
@@ -173,6 +208,8 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
     const screen = tall ? { l: [0, -1], r: [0, 1], u: [1, 0], d: [-1, 0] } : { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] };
     const snow = [11, 12].includes(s.month);
     const fmt = (n) => Math.round(n).toLocaleString('en-US');
+    // 相剋說明：只列這場仗裡有的兵種
+    const kinds = [...new Set(F.squads.map((q) => q.type))], beats = kinds.flatMap((a) => kinds.filter((b) => E.matchup(a, b) > 1).map((b) => `${U[a].short}剋${U[b].short}`)).join('、') || '沒有相剋';
 
     return new Promise((resolve) => {
       let sel = null, map = null, aim = null, before = null, busy = false, over = false, fast = false, auto = false;
@@ -205,19 +242,21 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
       const cellEl = (x, y) => cells[y * F.W + x];
 
       // ---------- 部隊 ----------
+      // 一格畫幾個人：剩越少畫越少；車、船、飛機、大砲只畫一台
+      const count = (q) => (['gun', 'air', 'navy'].includes(q.role) || q.type === 'tank' && STYLE.style === 'modern' ? 1 : q.troops > q.max * 0.66 ? 3 : q.troops > q.max * 0.33 ? 2 : 1);
       const men = (q) => {
-        const col = opt.colors[q.side], flip = q.side === 'd', n = q.troops > q.max * 0.66 ? 3 : q.troops > q.max * 0.33 ? 2 : 1;
+        const col = opt.colors[q.side], flip = q.side === 'd', n = count(q);
         const spots = { 1: [[50, 0]], 2: [[34, 4], [64, 0]], 3: [[26, 7], [54, 9], [70, 0]] }[n];
         return { n, list: spots.map(([a, b]) => { const u = (TK.Sprite && TK.Sprite.make(q.type, col, flip)) || opt.icon(q.type, col, flip); u.style.left = a + '%'; u.style.bottom = b + '%'; return u; }) };
       };
       const refreshTok = (q) => {
         const t = toks.get(q);
         if (!t) return;
-        const m = t.n, now = q.troops > q.max * 0.66 ? 3 : q.troops > q.max * 0.33 ? 2 : 1;
+        const m = t.n, now = count(q);
         if (q.troops > 0 && m !== now) { const k = men(q); t.men.replaceChildren(...k.list); t.n = k.n; t.list = k.list; }
         t.num.textContent = fmt(q.troops);
         t.num.style.setProperty('--hp', `${Math.max(0, 100 * q.troops / q.max)}%`);
-        t.name.textContent = (q.gen ? '' : `${U[q.type].short}・`) + q.name.replace(/軍(槍|騎|弩)隊$/, '軍');
+        t.name.textContent = q.tag;
         t.name.classList.toggle('lead', !!q.gen);
         t.box.classList.toggle('done', q.side === F.phase && q.acted && !over);
         t.box.classList.toggle('ready', q.side === mine && F.phase === mine && !q.acted && !over);
@@ -282,21 +321,21 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
       const panel = () => {
         const kids = [], b = [];
         if (over) return;
-        if (F.phase !== mine || auto) { info.replaceChildren(el('div', { class: 'tip' }, auto ? '部將指揮中……' : '敵軍行動中……'), ...lastLog()); acts.replaceChildren(el('button', { class: 'wide', onclick: () => { fast = true; } }, '快轉 ▶▶')); return; }
+        if (F.phase !== mine || auto) { info.replaceChildren(el('div', { class: 'tip' }, auto ? `${W.staff}指揮中……` : '敵軍行動中……'), ...lastLog()); acts.replaceChildren(el('button', { class: 'wide', onclick: () => { fast = true; } }, '快轉 ▶▶')); return; }
         if (sel) {
           kids.push(...describe(sel));
           if (aim) { kids.push(el('div', { class: 'est' }, estText(aim).filter(Boolean).map((t) => el('div', {}, t)))); b.push(btn(aim.t.kind === 'wall' ? '攻城' : '攻擊', () => strike(aim), 'main wide')); }
           else kids.push(el('div', { class: 'tip' }, sel.moved ? '點紅色目標攻擊，或按「待命」。' : '點藍色格子移動；點紅色目標會自動走過去，再點一次就攻擊。'));
-          for (const p of Fd.schemes(s, F, ctx, sel, sel.x, sel.y)) b.push(btn(`${p.type === 'fire' ? '火攻' : '水攻'}${p.squad.name}（${Math.round(p.hit * 100)}%）`, () => cast(p), p.type));
-          for (const o of Fd.alive(F, mine === 'a' ? 'd' : 'a')) { const d = Fd.duelState(sel, o); if (d) b.push(btn(d === 'ok' ? `單挑${o.gen}（武 ${o.war}）` : `${o.gen}不敢應戰`, () => challenge(sel, o), 'duel', d !== 'ok')); }
+          for (const p of Fd.schemes(s, F, ctx, sel, sel.x, sel.y)) b.push(btn(`${Fd.TERRAIN[p.type]}：${p.squad.name}（${Math.round(p.hit * 100)}%）`, () => cast(p), p.type));
+          for (const o of Fd.alive(F, mine === 'a' ? 'd' : 'a')) { const d = Fd.duelState(sel, o, F); if (d) b.push(btn(d === 'ok' ? `單挑${o.gen}（武 ${o.war}）` : `${o.gen}不敢應戰`, () => challenge(sel, o), 'duel', d !== 'ok')); }
           if (before) b.push(btn('退回原位', undo));
           b.push(btn('待命', () => { sel.acted = true; done(); }));
         } else {
           const left = Fd.alive(F, mine).filter((q) => !q.acted).length;
-          kids.push(el('h4', {}, `${F.city}之戰`), el('div', {}, mine === 'a' ? '打破城門或城牆，佔領城中的本陣，或擊潰守軍就獲勝。' : '守住本陣，撐過回合就獲勝。'),
+          kids.push(el('h4', {}, `${F.city}之戰`), el('div', {}, mine === 'a' ? `打破${W.gate}或${W.wall}，佔領城中的${W.hq}，或擊潰守軍就獲勝。` : `守住${W.hq}，撐過回合就獲勝。`),
             el('div', { class: 'tip' }, `點發亮的部隊（還有 ${left} 隊可以行動），再點要去的地方。`),
-            el('div', { class: 'tip' }, '槍剋騎、騎剋弩、弩剋槍。樹林和高地好防守，站在河裡容易受傷。樹林怕火攻，河邊怕水攻。'), ...lastLog());
-          b.push(btn('結束回合', () => endTurn(), 'main wide'), btn(tall ? '交給部將' : '這回合交給部將', () => autoTurn()), btn('快速結算', () => quick()), btn('撤退', () => askRetreat(), 'ret'));
+            el('div', { class: 'tip' }, `${beats}。樹林和高地好防守，站在河裡容易受傷。樹林怕${W.fire}，河邊怕${W.flood}。`), ...lastLog());
+          b.push(btn('結束回合', () => endTurn(), 'main wide'), btn((tall ? '交給' : '這回合交給') + W.staff, () => autoTurn()), btn('快速結算', () => quick()), btn('撤退', () => askRetreat(), 'ret'));
         }
         info.replaceChildren(...kids); acts.replaceChildren(...b); info.scrollTop = 0;
       };
@@ -321,7 +360,7 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
       const showHit = async (q, t, r) => {
         const tk = toks.get(q);
         if (TK.Sprite) tk.list.forEach((u, i) => TK.Sprite.attack(u, i * 60));
-        if (q.type === 'xbow') { snd('volley'); arrows(q, t); } else snd(r.charge === true ? 'drum' : 'clash');
+        if (q.role !== 'foot' && q.role !== 'horse') { snd('volley'); arrows(q, t); } else snd(r.charge === true ? 'drum' : 'clash');
         await ms(260);
         if (r.wall) { puff(t.x, t.y, 'dust'); float(t.x, t.y, r.broken ? '破！' : `-${r.dealt}`, r.broken); if (r.broken) { drawMap(); snd('drum'); } } else {
           const o = t.squad, ok = toks.get(o);
@@ -334,7 +373,7 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
       };
       const showScheme = async (q, r, tx, ty) => {
         snd('volley');
-        float(q.x, q.y, r.ok ? (r.type === 'fire' ? '火攻' : '水攻') : '被識破', true);
+        float(q.x, q.y, r.ok ? Fd.TERRAIN[r.type] : '被識破', true);
         await ms(350);
         if (r.ok) { puff(tx, ty, r.type); for (const x of r.hits) { puff(x.squad.x, x.squad.y, r.type); } }
         for (const x of r.hits) float(x.squad.x, x.squad.y, `-${fmt(x.lost)}`);
@@ -405,8 +444,8 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
         else if (o) { info.replaceChildren(...describe(o)); } else { const c = Fd.cell(F, x, y); info.replaceChildren(el('h4', {}, Fd.TERRAIN[c.t]), el('div', { class: 'tip' }, TIPS[c.t] || ''), ...(c.hp ? [el('div', {}, `耐久 ${Math.round(c.hp)}／${c.max}`)] : [])); }
       }
       const TIPS = {
-        plain: '沒有遮蔽，走得最快。', wood: '難走但好防守。在這裡等一回合再出手就是伏擊；小心被火攻。', hill: '好防守，弩兵在這裡可以射 3 格。', water: '走得慢，站在水裡容易受傷，也怕水攻。',
-        bridge: '過河的捷徑。', cliff: '不能通過。', wall: '打破後就成為缺口，可以走進城。槍兵攻城最快。', gate: '比城牆容易打破。', rubble: '打破的缺口，可以通過。', city: '城裡的街道。', hq: '守軍本陣，攻方走進來就佔領這座城。',
+        plain: '沒有遮蔽，走得最快。', wood: `難走但好防守。在這裡等一回合再出手就是伏擊；小心${W.fire}。`, hill: '好防守；弓弩、火槍在這裡射得更遠。', water: `走得慢，站在水裡容易受傷，也怕${W.flood}。`, sea: '只有軍艦能走，可以砲擊岸上。',
+        bridge: '過河的捷徑。', cliff: '不能通過。', wall: '打破後就成為缺口，可以走進去。', gate: `比${W.wall}容易打破。`, rubble: '打破的缺口，可以通過。', city: '城裡的街道。', hq: '守軍的指揮中心，攻方走進來就佔領這座城。',
       };
       function hover(x, y) {
         if (phone() || busy || over || !sel || F.phase !== mine) return;
@@ -427,7 +466,7 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
           await showPlay(Fd.play(s, F, ctx, q));
           // 敵將來到我方武將旁邊：可能叫陣
           if (side !== mine && !F.result && q.troops > 0 && opt.duel) {
-            const o = Fd.alive(F, mine).find((z) => Fd.duelState(q, z) === 'ok');
+            const o = Fd.alive(F, mine).find((z) => Fd.duelState(q, z, F) === 'ok');
             if (o && !q.called && E.rand(s) < TK.TUNING.field.duelCall) {
               q.called = true;
               const was = fast; fast = false;

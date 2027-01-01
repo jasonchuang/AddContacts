@@ -37,6 +37,11 @@ jobs:
       - name: 美術預覽測試（七款遊戲的封面、第一幕、肖像，桌機與手機寬度）
         run: node games/preview.test.cjs
 
+      - name: 走動戰場（十三款各打一場；平衡工具檢查有無數值異常）
+        run: |
+          node games/field.test.cjs
+          for g in chuhan zhanguo sengoku mingmo taiwan minguo kangzhan ww1 ww2 napoleon usa mongol russia; do GAME=$g node sangoku/tools/fieldtest.js 100 || exit 1; done
+
       - name: 一騎討場測試（3D，SwiftShader 軟體繪圖）
         run: node duel3d/test/duel.test.cjs /docs/duel3d/preview/
 

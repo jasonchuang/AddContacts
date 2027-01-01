@@ -1529,7 +1529,7 @@ test('走動戰場：城牆擋路，打破城門後才走得進去；佔領本�
 });
 test('走動戰場：兵種相剋、弩兵遠射不被反擊、騎兵衝鋒與撞槍陣、樹林伏擊', () => {
   const { ctx, F } = fieldCase('宛', ['曹操', '許褚', '典韋'], 15600), Fd = TK.Field;
-  const mk = (type, side, x, y) => ({ side, type, troops: 3000, max: 3000, lead: 70, war: 70, int: 60, apt: 1, x, y });
+  const mk = (type, side, x, y) => ({ side, type, role: Fd.roleOf(type), troops: 3000, max: 3000, lead: 70, war: 70, int: 60, apt: 1, x, y });
   for (const c of F.cells) if (c.t === 'wood' || c.t === 'hill') c.t = 'plain';
   F.turn = 5;
   const est = (a, d, far, moved) => { const q = mk(a, 'a', 1, 3), o = mk(d, 'd', far ? 3 : 2, 3); F.squads = [q, o]; return Fd.estimate(F, ctx, q, o, q, moved || 0); };
@@ -1544,6 +1544,22 @@ test('走動戰場：兵種相剋、弩兵遠射不被反擊、騎兵衝鋒與�
   F.squads = [q, o]; Fd.cell(F, 1, 3).t = 'wood'; q.rested = true;
   const e = Fd.estimate(F, ctx, q, o, q, 0);
   assert(e.ambush && e.back === 0);
+});
+test('走動戰場：其他款的兵種——飛機飛得過城牆但不能佔領本陣，軍艦只在海上，騎射能跑又能射', () => {
+  const { ctx, F } = fieldCase('宛', ['曹操', '許褚', '典韋'], 15600), Fd = TK.Field;
+  const mk = (role, side, x, y) => ({ side, type: 'cav', role, afloat: role === 'navy', troops: 3000, max: 3000, lead: 70, war: 70, int: 60, apt: 1, x, y });
+  for (const c of F.cells) if (c.t === 'wood' || c.t === 'hill' || c.t === 'cliff' || c.t === 'water' || c.t === 'bridge') c.t = 'plain';
+  const go = (q) => { F.squads = [q]; return [...Fd.reach(F, q).values()].filter((n) => !n.pass); };
+  const air = go(mk('air', 'a', 4, 3));
+  assert(air.some((n) => n.x > Fd.WALL_X), '飛機應該飛得過城牆');
+  assert(!air.some((n) => n.x === Fd.HQ.x && n.y === Fd.HQ.y), '飛機不能佔領本陣');
+  assert(!go(mk('foot', 'a', 4, 3)).some((n) => n.x > Fd.WALL_X), '步兵不能穿過城牆');
+  for (let x = 0; x < Fd.W; x++) Fd.cell(F, x, 0).t = 'sea';
+  const sea = go(mk('navy', 'a', 0, 0));
+  assert(sea.length > 1 && sea.every((n) => Fd.cell(F, n.x, n.y).t === 'sea'), '軍艦只能走海上');
+  assert(!go(mk('foot', 'a', 1, 1)).some((n) => Fd.cell(F, n.x, n.y).t === 'sea'), '步兵不能走進海裡');
+  const q = mk('rider', 'a', 1, 3), o = mk('foot', 'd', 3, 3); F.squads = [q, o]; F.turn = 5;
+  assert(Fd.rangeOf(F, q, 1, 3) === 2 && Fd.estimate(F, ctx, q, o, q, 0).back === 0, '騎射隔一格射不會被反擊');
 });
 test('走動戰場：火攻要敵軍在樹林裡、水攻要在河邊，每位武將一次；單挑敗將退場', () => {
   const { s, ctx, F } = fieldCase('襄陽', ['曹操', '許褚', '典韋'], 15600), Fd = TK.Field;

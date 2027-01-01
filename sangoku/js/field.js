@@ -6,15 +6,21 @@
   const W = 9, H = 7, WALL_X = 6, MID = 3;
   const HQ = { x: W - 1, y: MID };
   const E = () => TK.Engine, T = () => TK.TUNING.field;
-  const TERRAIN = {
-    plain: '平地', wood: '樹林', hill: '高地', water: '河水', bridge: '橋', cliff: '山崖',
-    wall: '城牆', gate: '城門', rubble: '缺口', city: '城內', hq: '本陣',
-  };
+  // 用語可以依遊戲換掉（TK.FIELD.terms，例：近代款的城牆叫防線）
+  const TERRAIN = Object.assign({
+    plain: '平地', wood: '樹林', hill: '高地', water: '河水', bridge: '橋', cliff: '山崖', sea: '海面',
+    wall: '城牆', gate: '城門', rubble: '缺口', city: '城內', hq: '本陣', staff: '部將', fire: '火攻', flood: '水攻', burn: '趁風縱火', drown: '決堤放水',
+  }, (TK.FIELD || {}).terms);
+  // 兵種 → 角色（移動、射程、攻城方式）；各款可用 TK.FIELD.roles 改
+  const ROLE = Object.assign({ spear: 'foot', inf: 'foot', cav: 'horse', tank: 'horse', xbow: 'bow', gun: 'bow', art: 'gun', air: 'air', navy: 'navy' }, (TK.FIELD || {}).roles);
+  const roleOf = (k) => ROLE[k] || 'foot';
+  const FAR = { bow: 1, rider: 1, gun: 1, air: 1, navy: 1 };
+  const ZERO = { scheme: 0, fire: 0, flood: 0, ambush: 0, charge: 0, volley: 0, rush: 0, sturdy: 0 };
   const COST = {
     plain: [1, 1, 1], bridge: [1, 1, 1], city: [1, 1, 1], hq: [1, 1, 1], rubble: [2, 2, 2],
     wood: [2, 3, 2], hill: [2, 3, 2], water: [3, 4, 3],
   };
-  const TI = { spear: 0, cav: 1, xbow: 2 };
+  const TI = { foot: 0, horse: 1, bow: 2, rider: 1, gun: 1, air: 0, navy: 0 };
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
   const dist = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
@@ -89,8 +95,15 @@
     return layout(name, 'plain', false, defense, 0);
   }
 
+  // 靠海的城、又有軍艦參戰：最上面一排是海，軍艦只能在那裡
+  function addSea(cells) {
+    for (let x = 0; x < W; x++) cells[x] = { t: 'sea' };
+    for (let x = 0; x < WALL_X; x++) if (cells[W + x].t === 'cliff') cells[W + x] = { t: 'plain' };
+    return cells;
+  }
+
   // ---------- 編隊：依兵種比例分隊，武將帶適性最好、人數較多的隊 ----------
-  function makeSquads(side, gens, units, total, stats, cmdrName) {
+  function makeSquads(side, gens, units, total, stats, cmdrName, weight) {
     const f = T(), En = E();
     let n = clamp(gens.length + f.squadsExtra, f.squadsMin, f.squadsMax);
     n = clamp(Math.min(n, Math.floor(total / f.squadTroops)), Math.max(1, Math.min(gens.length, Math.floor(total / 100))), n);
@@ -107,7 +120,7 @@
     const list = [];
     for (const k of used) for (let i = 0; i < count[k]; i++) {
       const t = Math.floor(mix[k] / count[k]) + (i < mix[k] % count[k] ? 1 : 0);
-      list.push({ side, type: k, troops: t, max: t });
+      list.push({ side, type: k, role: roleOf(k), wt: weight(k), troops: t, max: t });
     }
     const free = list.slice();
     for (const g of gens.slice().sort((a, b) => b.lead + b.war - a.lead - a.war)) {
@@ -116,48 +129,82 @@
       const q = free.shift();
       Object.assign(q, { gen: g.name, gid: g.id, lead: g.lead, war: g.war, int: g.int, apt: En.APT_MULT[En.aptitude(g, q.type)] });
     }
-    const label = { spear: '槍隊', cav: '騎隊', xbow: '弩隊' };
     const cmdr = gens.find((g) => g.name === cmdrName);
     for (const q of free) Object.assign(q, { gen: null, lead: stats.lead * f.deputy, war: stats.war * f.deputy, int: stats.int, apt: cmdr ? 1 + (En.APT_MULT[En.aptitude(cmdr, q.type)] - 1) / 2 : 1 });
-    list.forEach((q) => { q.name = q.gen || `${cmdr ? surname(cmdr.name) : '守'}軍${label[q.type]}`; });
+    // 沒有武將帶的隊：東方各款叫「曹軍槍隊」，西洋各款叫「步兵第 1 隊」
+    const nth = {};
+    list.forEach((q) => {
+      const u = En.UNITS[q.type], own = cmdr ? surname(cmdr.name) : '守';
+      q.tag = q.gen || (TK.surname ? `${u.short}・${own}軍` : `${u.short}・第${(nth[q.type] = (nth[q.type] || 0) + 1)}隊`);
+      q.name = q.gen || (TK.surname ? `${own}軍${u.short}隊` : `${u.name}第${nth[q.type]}隊`);
+    });
     return list;
   }
   function deploy(F) {
     const order = [3, 2, 4, 1, 5, 0, 6];
-    const front = (k) => ({ cav: 0, spear: 1, xbow: 2 }[k]);
-    const a = F.squads.filter((q) => q.side === 'a').sort((p, q) => front(p.type) - front(q.type));
+    const front = (q) => ({ horse: 0, foot: 1, rider: 1, bow: 2, gun: 3, air: 4, navy: 5 }[q.role]);
+    const dry = (q) => q.role !== 'navy' || !F.sea;
+    F.squads.filter((q) => !dry(q)).forEach((q) => { const l = q.side === 'a' ? [0, 1, 2, 3, 4] : [W - 1, W - 2, W - 3, W - 4]; q.x = l.find((x) => !F.squads.some((o) => o.afloat && o.x === x)); q.y = 0; q.afloat = true; });
+    const a = F.squads.filter((q) => q.side === 'a' && dry(q)).sort((p, q) => front(p) - front(q));
     const spots = [];
-    for (const x of [1, 0]) for (const y of order) if (cell(F, x, y).t !== 'cliff') spots.push([x, y]);
+    for (const x of [1, 0]) for (const y of order) if (!['cliff', 'sea'].includes(cell(F, x, y).t)) spots.push([x, y]);
     a.forEach((q, i) => { [q.x, q.y] = spots[i]; });
     // 守軍：弩隊貼著城牆，其他隊守在本陣附近
-    const d = F.squads.filter((q) => q.side === 'd').sort((p, q) => front(q.type) - front(p.type));
+    const d = F.squads.filter((q) => q.side === 'd' && dry(q)).sort((p, q) => front(q) - front(p));
     const taken = new Set();
-    const take = (list) => { const s = list.find(([x, y]) => !taken.has(`${x},${y}`) && !['cliff', 'wall', 'gate'].includes(cell(F, x, y).t)); taken.add(s.join()); return s; };
+    const take = (list) => { const s = list.find(([x, y]) => !taken.has(`${x},${y}`) && !['cliff', 'wall', 'gate', 'sea'].includes(cell(F, x, y).t)); taken.add(s.join()); return s; };
     const wallSide = order.map((y) => [WALL_X + 1, y]), back = [[HQ.x, 2], [HQ.x, 4], ...order.map((y) => [HQ.x, y])];
-    d.forEach((q) => { [q.x, q.y] = take(q.type === 'xbow' ? [...wallSide, ...back] : [[HQ.x, HQ.y], ...wallSide, ...back]); });
+    d.forEach((q) => { [q.x, q.y] = take(FAR[q.role] ? [...wallSide, ...back] : [[HQ.x, HQ.y], ...wallSide, ...back]); });
   }
 
   // 用 battleStart 的 ctx 開場
-  function create(s, ctx) {
-    const name = ctx.city.name || ctx.city.id;
+  // 兩軍倍率裡含有全軍平均的相剋、適性、兵種權重；走動戰場逐隊計算，所以先除掉這三項，
+  // 只留難易度、特技、寶物、霸業等。ctx 已經附上 coreA／coreD 的（三國）直接用
+  function coreOf(ctx, weight) {
+    if (ctx.coreA != null) return [ctx.coreA, ctx.coreD];
+    const En = E(), land = En.UNIT_KEYS.filter((k) => !['air', 'navy'].includes(k));
+    const norm = (f) => { const t = land.reduce((n, k) => n + (f[k] || 0), 0) || 1; return Object.fromEntries(land.map((k) => [k, (f[k] || 0) / t])); };
+    const lA = norm(ctx.fA), lD = norm(ctx.fD);
+    let mA = 0, mD = 0, pA = 0, pD = 0, wA = 0, wD = 0;
+    for (const a of land) for (const d of land) { mA += lA[a] * lD[d] * En.matchup(a, d); mD += lD[d] * lA[a] * En.matchup(d, a); }
+    for (const k of En.UNIT_KEYS) {
+      pA += (ctx.fA[k] || 0) * En.APT_MULT[En.aptitude(ctx.A.commander, k)]; wA += (ctx.fA[k] || 0) * weight(k);
+      pD += (ctx.fD[k] || 0) * (ctx.D.commander ? En.APT_MULT[En.aptitude(ctx.D.commander, k)] : 1); wD += (ctx.fD[k] || 0) * weight(k);
+    }
+    if (!mA || !mD) mA = mD = 1;
+    return [ctx.bonusA / (mA * (pA || 1) * (wA || 1)), ctx.bonusD / (mD * (pD || 1) * (wD || 1))];
+  }
+
+  function create(s, ctx, opt) {
+    const name = ctx.city.name || ctx.city.id, En = E();
+    const weight = (k) => (En.unitWeight ? En.unitWeight(k, s, ctx.city) : 1);
+    const terrain = (opt && opt.terrain) || (En.terrainOf ? En.terrainOf(ctx.city.id) : 'plain');
+    [ctx.coreA, ctx.coreD] = coreOf(ctx, weight);
+    ctx.skA = Object.assign({}, ZERO, ctx.skA); ctx.skD = Object.assign({}, ZERO, ctx.skD);
     const F = {
       W, H, WALL_X, HQ, city: name, turn: 1, phase: 'a', result: null, log: [], siegeDone: 0, A0: ctx.A.troops, D0: ctx.D.troops,
-      terrain: E().terrainOf(ctx.city.id), cells: makeMap(name, E().terrainOf(ctx.city.id), (TK.PASSES || []).includes(ctx.city.id), ctx.city.defense), squads: [],
+      terrain, cells: makeMap(name, terrain, (TK.PASSES || []).includes(ctx.city.id), ctx.city.defense), squads: [], duels: ctx.canDuel !== false,
+      sea: !!ctx.city.port && !!((ctx.aUnits.navy || 0) + (ctx.dUnits.navy || 0)),
     };
+    if (F.sea) addSea(F.cells);
     F.squads = [
-      ...makeSquads('a', ctx.atk.generals, ctx.aUnits, ctx.A.troops, ctx.A, ctx.aCmd),
-      ...makeSquads('d', ctx.defGens, ctx.dUnits, ctx.D.troops, ctx.D, ctx.D.commander ? ctx.D.commander.name : ''),
+      ...makeSquads('a', ctx.atk.generals, ctx.aUnits, ctx.A.troops, ctx.A, ctx.aCmd, weight),
+      ...makeSquads('d', ctx.defGens, ctx.dUnits, ctx.D.troops, ctx.D, ctx.D.commander ? ctx.D.commander.name : '', weight),
     ];
     F.squads.forEach((q, i) => { q.id = i; q.moved = 0; q.acted = false; q.rested = false; });
+    if (!F.sea) F.squads.forEach((q) => { if (q.role === 'navy') q.role = 'foot'; });
     deploy(F);
     return F;
   }
 
   // ---------- 移動 ----------
   const stepCost = (c, q) => {
+    if (q.role === 'air') return 1; // 飛機不受地形阻擋
+    if (q.afloat) return c.t === 'sea' ? 1 : Infinity; // 軍艦只能在海上
+    if (c.t === 'sea') return Infinity;
     if (c.t === 'cliff' || c.t === 'wall') return Infinity;
     if (c.t === 'gate') return q.side === 'd' ? 1 : Infinity; // 守軍可以從城門進出，但不能停在門裡
-    return COST[c.t][TI[q.type]];
+    return COST[c.t][TI[q.role]];
   };
   // 可以走到的格子：Map(格號 → {x, y, cost, from})。走到敵軍旁邊就得停下來
   function reach(F, q) {
@@ -166,16 +213,16 @@
     while (open.length) {
       open.sort((a, b) => out.get(a).cost - out.get(b).cost);
       const k = open.shift(), n = out.get(k);
-      if (k !== start && near(n.x, n.y)) continue;
+      if (k !== start && q.role !== 'air' && near(n.x, n.y)) continue;
       for (const [dx, dy] of DIRS) {
         const x = n.x + dx, y = n.y + dy;
         if (!inside(x, y)) continue;
         const c = cell(F, x, y), cost = n.cost + stepCost(c, q), o = at(F, x, y), nk = y * W + x;
-        if (cost > T().move[q.type] || (o && o.side !== q.side)) continue;
+        if (cost > T().move[q.role] || (o && o.side !== q.side && q.role !== 'air')) continue;
         if (!out.has(nk) || out.get(nk).cost > cost) { out.set(nk, { x, y, cost, from: k }); open.push(nk); }
       }
     }
-    for (const [k, n] of out) if (k !== start && (at(F, n.x, n.y) || cell(F, n.x, n.y).t === 'gate')) n.pass = true; // 只能經過
+    for (const [k, n] of out) if (k !== start && (at(F, n.x, n.y) || isWall(cell(F, n.x, n.y)) || (q.role === 'air' && ['hq', 'cliff'].includes(cell(F, n.x, n.y).t)))) n.pass = true; // 只能經過
     return out;
   }
   function pathTo(map, x, y) {
@@ -183,7 +230,7 @@
     for (let k = y * W + x; k !== -1 && map.has(k); k = map.get(k).from) out.unshift({ x: map.get(k).x, y: map.get(k).y });
     return out;
   }
-  const rangeOf = (F, q, x, y) => (q.type === 'xbow' ? (cell(F, x, y).t === 'hill' ? 3 : 2) : 1);
+  const rangeOf = (F, q, x, y) => T().range[q.role] + (q.role === 'bow' && cell(F, x, y).t === 'hill' ? 1 : 0);
 
   // 從 (x, y) 可以打到的目標：敵隊，或（攻方）城門、城牆
   function targets(F, q, x, y) {
@@ -196,23 +243,24 @@
   // ---------- 攻擊 ----------
   function defMult(F, q) {
     const f = T(), t = cell(F, q.x, q.y).t;
+    if (q.role === 'air') return 1;
     return 1 + ({ wood: f.defWood, hill: f.defHill, water: f.defWater, rubble: f.defRubble, city: q.side === 'd' ? f.defCity : 0, hq: q.side === 'd' ? f.defCity : 0 }[t] || 0);
   }
   function power(ctx, q) {
     const side = q.side === 'a', S = side ? ctx.A : ctx.D;
-    return q.troops * (0.6 * q.lead + 0.4 * q.war) / 100 * (0.7 + S.train / 100 * 0.6) * q.apt * (side ? ctx.coreA : ctx.coreD);
+    return q.troops * (0.6 * q.lead + 0.4 * q.war) / 100 * (0.7 + S.train / 100 * 0.6) * q.apt * (q.wt == null ? 1 : q.wt) * (side ? ctx.coreA : ctx.coreD);
   }
-  const sturdy = (ctx, q) => (1 - (q.type === 'spear' ? TK.TUNING.units.spearSturdy : 0)) * (1 - (q.side === 'a' ? ctx.skA : ctx.skD).sturdy);
+  const sturdy = (ctx, q) => (1 - (q.role === 'foot' ? TK.TUNING.units.spearSturdy || TK.TUNING.units.infSturdy || 0 : 0)) * (1 - (q.side === 'a' ? ctx.skA : ctx.skD).sturdy);
   // 預估殺傷（不擲骰）。from：出手的位置；moved：這回合走了幾格
   function estimate(F, ctx, q, o, from, moved) {
-    const f = T(), U = TK.TUNING.units, sk = q.side === 'a' ? ctx.skA : ctx.skD, far = dist(from, o) > 1;
+    const f = T(), U = TK.TUNING.units, sk = q.side === 'a' ? ctx.skA : ctx.skD, far = dist(from, o) > 1 || q.role === 'air' || q.role === 'navy';
     let p = power(ctx, q) * E().matchup(q.type, o.type), charge = false;
-    if (q.type === 'xbow') p *= far ? f.bow * (1 + sk.volley) : f.bowMelee;
-    if (q.type === 'cav' && !far && moved >= f.chargeCells) {
-      if (o.type === 'spear' && !sk.charge) charge = 'fail';
+    if (FAR[q.role]) p *= far ? f[q.role] * (1 + sk.volley) : f.bowMelee;
+    if (q.role === 'horse' && !far && moved >= f.chargeCells) {
+      if (E().matchup(q.type, o.type) < 1 && !sk.charge) charge = 'fail';
       else { charge = true; p *= f.charge * (1 + sk.charge); }
     }
-    const ambush = !moved && q.rested && cell(F, from.x, from.y).t === 'wood';
+    const ambush = !moved && q.rested && q.role !== 'air' && cell(F, from.x, from.y).t === 'wood';
     if (ambush) p *= f.ambush * (1 + sk.ambush);
     if (F.turn <= 2) p *= 1 + sk.rush;
     const dealt = Math.min(o.troops, p * f.lossRate / defMult(F, o) * sturdy(ctx, o));
@@ -220,8 +268,8 @@
     if (!far && !ambush) {
       const rest = Object.assign({}, o, { troops: o.troops - dealt });
       const me = Object.assign({}, q, from);
-      back = power(ctx, rest) * E().matchup(o.type, q.type) * (o.type === 'xbow' ? f.bowMelee : 1) * f.lossRate * f.counter / defMult(F, me) * sturdy(ctx, q);
-      if (charge === 'fail') back *= U.chargeIntoSpear;
+      back = power(ctx, rest) * E().matchup(o.type, q.type) * (FAR[o.role] ? f.bowMelee : 1) * f.lossRate * f.counter / defMult(F, me) * sturdy(ctx, q);
+      if (charge === 'fail') back *= U.chargeIntoSpear || U.chargeIntoArt || f.charge;
       back = Math.min(q.troops, back);
     }
     return { dealt: Math.round(dealt), back: Math.round(back), charge, far, ambush };
@@ -229,13 +277,13 @@
   // 攻城：一隊對城門、城牆的破壞力
   function siegeHit(q) {
     const f = T();
-    return f.siege * f.siegeUnit[q.type] * (0.55 + q.war / 200) * clamp(Math.sqrt(q.troops / 3000), 0.5, 1.5);
+    return f.siege * f.siegeUnit[q.role] * clamp(q.wt == null ? 1 : q.wt, 0.3, 1.3) * (0.55 + q.war / 200) * clamp(Math.sqrt(q.troops / 3000), 0.5, 1.5);
   }
 
   // ---------- 計略：火攻（燒樹林裡的敵軍）、水攻（淹河邊的敵軍）；每位武將每場一次 ----------
   const wet = (F, x, y) => cell(F, x, y).t === 'water' || cell(F, x, y).t === 'bridge' || DIRS.some(([dx, dy]) => inside(x + dx, y + dy) && ['water', 'bridge'].includes(cell(F, x + dx, y + dy).t));
   function schemeHit(s, ctx, q, o, type) {
-    const X = TK.TUNING.tactics, f = T(), sk = q.side === 'a' ? ctx.skA : ctx.skD, m = s.month;
+    const X = TK.TUNING.tactics || TK.TUNING.fieldHit, f = T(), sk = q.side === 'a' ? ctx.skA : ctx.skD, m = s.month;
     const season = type === 'fire' ? ([9, 10, 11, 12, 1, 2].includes(m) ? f.fireDry : [5, 6, 7].includes(m) ? f.fireRain : 0)
       : ([6, 7, 8, 9].includes(m) ? f.floodRain : [11, 12, 1, 2].includes(m) ? f.floodDry : 0);
     return clamp(X.hitBase + (q.int - o.int) * X.hitInt + (sk[type] ? X.hitSkill : 0) + season, X.hitMin, X.hitMax);
@@ -246,13 +294,14 @@
     const out = [];
     for (const o of alive(F, q.side === 'a' ? 'd' : 'a')) {
       if (dist({ x, y }, o) > T().schemeRange) continue;
+      if (o.role === 'air') continue;
       if (cell(F, o.x, o.y).t === 'wood') out.push({ type: 'fire', squad: o, hit: schemeHit(s, ctx, q, o, 'fire') });
       if (wet(F, x, y) && wet(F, o.x, o.y)) out.push({ type: 'flood', squad: o, hit: schemeHit(s, ctx, q, o, 'flood') });
     }
     return out;
   }
   function scheme(s, F, ctx, q, p) {
-    const f = T(), name = p.type === 'fire' ? '火攻' : '水攻';
+    const f = T(), name = TERRAIN[p.type];
     q.acted = true; q.schemed = true;
     if (E().rand(s) >= p.hit) {
       const lost = Math.round(q.troops * f.schemeFailLoss);
@@ -269,14 +318,14 @@
       return { squad: o, lost };
     });
     if (p.type === 'fire') cell(F, p.squad.x, p.squad.y).t = 'plain';
-    F.log.push(p.type === 'fire' ? `${q.name}趁風縱火，${p.squad.name}陷入火海！` : `${q.name}決堤放水，${list.map((o) => o.name).join('、')}被大水沖散！`);
+    F.log.push(p.type === 'fire' ? `${q.name}${TERRAIN.burn}，${p.squad.name}陷入火海！` : `${q.name}${TERRAIN.drown}，${list.map((o) => o.name).join('、')}被大水沖散！`);
     checkEnd(F);
     return { type: p.type, ok: true, hits };
   }
 
   // ---------- 單挑：兩將相鄰，每位武將每場一次 ----------
-  function duelState(q, o) {
-    if (!q.gen || !o.gen || dist(q, o) !== 1 || q.duelled || o.duelled) return null;
+  function duelState(q, o, F) {
+    if ((F && !F.duels) || !q.gen || !o.gen || dist(q, o) !== 1 || q.duelled || o.duelled) return null;
     return o.war < q.war - T().duelDare ? 'refuse' : 'ok'; // refuse：對方不敢應戰
   }
   function duelEnd(F, win, lose) {
@@ -285,7 +334,7 @@
     lose.troops -= lost;
     F.log.push(`單挑！${win.gen}擊敗了${name}`);
     // 敗將退場養傷，改由副將帶隊（戰後仍照常結算）
-    Object.assign(lose, { gen: null, hurt: name, name: `${surname(name)}軍副將`, lead: lose.lead * T().deputy, war: lose.war * T().deputy });
+    Object.assign(lose, { gen: null, hurt: name, name: `${surname(name)}軍副將`, tag: `${surname(name)}軍副將`, lead: lose.lead * T().deputy, war: lose.war * T().deputy });
     checkEnd(F);
     return lost;
   }
@@ -344,7 +393,7 @@
     while (open.length) {
       open.sort((a, b) => d[a] - d[b]);
       const k = open.shift(), x = k % W, y = (k - x) / W, c = F.cells[k];
-      const inCost = c.t === 'cliff' ? Infinity : isWall(c) ? (q.side === 'd' && c.t === 'gate' ? 1 : q.side === 'd' ? Infinity : 2 + 3 * c.hp / siegeHit(q) / 2) : COST[c.t][TI[q.type]];
+      const inCost = q.role === 'air' ? 1 : q.afloat ? (c.t === 'sea' ? 1 : Infinity) : c.t === 'cliff' || c.t === 'sea' ? Infinity : isWall(c) ? (q.side === 'd' && c.t === 'gate' ? 1 : q.side === 'd' ? Infinity : 2 + 3 * c.hp / siegeHit(q) / 2) : COST[c.t][TI[q.role]];
       for (const [dx, dy] of DIRS) {
         const nx = x + dx, ny = y + dy, nk = ny * W + nx;
         if (inside(nx, ny) && d[k] + inCost < d[nk]) { d[nk] = d[k] + inCost; open.push(nk); }
@@ -357,7 +406,7 @@
     const map = reach(F, q), foes = alive(F, q.side === 'a' ? 'd' : 'a'), avg = (sum(F, 'a') + sum(F, 'd')) / Math.max(1, alive(F).length);
     const strong = sum(F, 'd') * (ctx.coreD || 1) > sum(F, 'a') * (ctx.coreA || 1) * 1.15; // 守軍佔優勢就出城迎戰
     const breached = F.cells.some((c, i) => i % W === WALL_X && c.t === 'rubble');
-    const sally = q.side === 'd' && strong && q.type !== 'xbow';
+    const far = !!FAR[q.role], sally = q.side === 'd' && strong && !far;
     const goal = q.side === 'a' ? [HQ] : sally ? foes.map((o) => ({ x: o.x, y: o.y }))
       : breached ? [HQ, { x: HQ.x - 1, y: MID }] : [{ x: WALL_X + 1, y: MID }];
     const d = distMap(F, goal.length ? goal : [HQ], q), here = d[q.y * W + q.x];
@@ -368,11 +417,11 @@
       const steps = pathTo(map, n.x, n.y).length - 1;
       let base = (Math.min(here, 60) - Math.min(d[k], 60)) * (q.side === 'a' || sally ? 0.09 : 0.03) + (defMult(F, me) - 1) * 0.5;
       if (q.side === 'a' && n.x === HQ.x && n.y === HQ.y) base += 100;
-      if (q.side === 'd' && !sally && !inCity(n.x)) base -= 0.45;
+      if (q.side === 'd' && !sally && !inCity(n.x) && q.role !== 'air' && q.role !== 'navy') base -= 0.45;
       if (q.side === 'd' && q.x === HQ.x && q.y === HQ.y && (n.x !== HQ.x || n.y !== HQ.y) && breached) base -= 1; // 本陣不能空著
       // 站在那裡會被幾隊圍攻
       const threat = foes.filter((o) => dist(o, n) <= 2).length;
-      base -= threat * (q.type === 'xbow' ? 0.08 : 0.03);
+      base -= threat * (far ? 0.08 : 0.03);
       const consider = (target, v, sch) => { const score = base + v; if (!best || score > best.score + 1e-9) best = { x: n.x, y: n.y, target, scheme: sch || null, score }; };
       consider(null, 0);
       for (const c2 of schemes(s, F, ctx, q, n.x, n.y)) consider(null, c2.hit * c2.squad.troops * (c2.type === 'fire' ? T().fireLoss : T().floodLoss) / avg - (1 - c2.hit) * q.troops * T().schemeFailLoss / avg, c2);
@@ -396,9 +445,9 @@
   }
   // 出手順序：弩隊先射、再騎、再槍；離敵近的先走
   function orderOf(F, side) {
-    const pr = { xbow: 0, cav: 1, spear: 2 }, foes = alive(F, side === 'a' ? 'd' : 'a');
+    const pr = { air: 0, navy: 0, gun: 0, bow: 0, rider: 0, horse: 1, foot: 2 }, foes = alive(F, side === 'a' ? 'd' : 'a');
     const near = (q) => Math.min(...foes.map((o) => dist(o, q)), 99);
-    return alive(F, side).filter((q) => !q.acted).sort((a, b) => pr[a.type] - pr[b.type] || near(a) - near(b));
+    return alive(F, side).filter((q) => !q.acted).sort((a, b) => pr[a.role] - pr[b.role] || near(a) - near(b));
   }
   // 一路代打到分出勝負（快速結算、平衡測試）
   function autoPlay(s, F, ctx) {
@@ -424,5 +473,5 @@
     return ctx;
   }
 
-  TK.Field = { W, H, WALL_X, HQ, TERRAIN, create, cell, at, alive, sum, reach, pathTo, targets, estimate, siegeHit, defMult, schemes, scheme, duelState, duelEnd, move, attack, nextPhase, think, play, orderOf, autoPlay, retreat, finish, checkEnd, makeMap, rangeOf };
+  TK.Field = { roleOf, W, H, WALL_X, HQ, TERRAIN, create, cell, at, alive, sum, reach, pathTo, targets, estimate, siegeHit, defMult, schemes, scheme, duelState, duelEnd, move, attack, nextPhase, think, play, orderOf, autoPlay, retreat, finish, checkEnd, makeMap, rangeOf };
 })(globalThis.TK = globalThis.TK || {});

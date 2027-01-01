@@ -2,8 +2,15 @@
 // 執行：node sangoku/tools/fieldtest.js [場數，預設 600] [每場印出來：show]
 'use strict';
 const path = require('path');
+// GAME=ww2（或 chuhan、mongol…）：測其他款的預覽版，直接取 docs/<遊戲>/preview/index.html 裡不碰畫面的程式
 global.TK = {};
-for (const f of ['tuning', 'data', 'scenarios', 'engine', 'ai', 'diplomacy', 'events', 'hegemony', 'emperor', 'treasures', 'field']) require(path.join('..', 'js', f + '.js'));
+const GAME = process.env.GAME;
+if (GAME) {
+  const html = require('fs').readFileSync(path.join(__dirname, '../../docs', GAME, 'preview/index.html'), 'utf8');
+  const VIEW = /^(portraits|sprites|scenes|audio)\/|^js\/(icons|anime|sprite|flags|portraits|mapview|scenes|audio|sound|music|voice|warroom|duel3d|ui)\.js$|^走動戰場/;
+  for (const m of html.matchAll(/<script>\s*\/\* ([^*]+?) \*\/([\s\S]*?)<\/script>/g)) if (!VIEW.test(m[1])) (0, eval)(m[2]);
+  (0, eval)(require('../../games/field.cjs').logic(GAME));
+} else for (const f of ['tuning', 'data', 'scenarios', 'engine', 'ai', 'diplomacy', 'events', 'hegemony', 'emperor', 'treasures', 'field']) require(path.join('..', 'js', f + '.js'));
 if (process.env.SET) for (const kv of process.env.SET.split(',')) { const [k, v] = kv.split('='); TK.TUNING.field[k] = +v; } // 試數值：SET=siege=200,lossRate=0.3
 const E = TK.Engine, Fd = TK.Field, N = +(process.argv[2] || 600);
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -12,14 +19,15 @@ const rnd = { seed: 20270101 }, R = () => E.rand(rnd);
 function setup() {
   const sc = TK.SCENARIOS[Math.floor(R() * TK.SCENARIOS.length)];
   TK.SCENARIO = sc;
-  const s = E.newGame(sc.factions[0].id, 1 + Math.floor(R() * 1e6), 'free');
+  const s = E.newGame((sc.factions.find((f) => f.id && !f.npc) || sc.factions[0]).id, 1 + Math.floor(R() * 1e6), 'free');
   const list = Object.values(s.cities).filter((c) => c.owner && E.neighbors(s, c.id).some((id) => s.cities[id].owner !== c.owner) && E.officers(s, c.id).length);
   if (!list.length) return null;
   const from = list[Math.floor(R() * list.length)];
-  const to = E.neighbors(s, from.id).map((id) => s.cities[id]).filter((c) => c.owner !== from.owner);
+  const to = E.neighbors(s, from.id).map((id) => s.cities[id]).filter((c) => c.owner !== from.owner && !c.sea);
+  if (!to.length) return null;
   const t = to[Math.floor(R() * to.length)];
   const gens = E.officers(s, from.id).sort((a, b) => b.lead + b.war - a.lead - a.war).slice(0, 1 + Math.floor(R() * 3));
-  const aid = E.reinforcePlan(s, t, from.id).reduce((n, x) => n + x.troops, 0);
+  const aid = E.reinforcePlan ? E.reinforcePlan(s, t, from.id).reduce((n, x) => n + x.troops, 0) : 0;
   const troops = Math.max(1500, Math.round((t.troops + aid) * (0.6 + R() * 2.2)));
   return { sc, s, from: from.id, to: t.id, gens: gens.map((g) => g.id), troops, units: E.scaleMix(E.mixOf(from), troops), train: from.train, fid: from.owner };
 }

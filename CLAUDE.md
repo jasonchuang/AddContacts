@@ -43,7 +43,8 @@ node sangoku/test/e2e.test.js             # 畫面測試（Playwright），測�
 ## 走動戰場（#76）
 
 - 規則 `sangoku/js/field.js`（不碰畫面）、畫面 `sangoku/js/fieldview.js`（樣式寫在檔內，準備給其他款共用）、數值 `tuning.js` 的 `field`。
-- 改了數值或電腦走法後跑 `node sangoku/tools/fieldtest.js 600` 看勝率與損失有沒有跟自動戰鬥差太多；試數值可用 `SET=siege=200,lossRate=0.3`。
+- 其他十三款由 `games/field.cjs` 在打包時接進去（見 `games/README.md`）；改完要重建各款並跑 `node games/field.test.cjs`。
+- 改了數值或電腦走法後跑 `node sangoku/tools/fieldtest.js 600`（其他款加 `GAME=ww2`） 看勝率與損失有沒有跟自動戰鬥差太多；試數值可用 `SET=siege=200,lossRate=0.3`。
 
 ## 3D 一騎討（duel3d/）
 

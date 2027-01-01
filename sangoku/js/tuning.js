@@ -36,16 +36,19 @@
       lossRate: 0.31,          // 一次攻擊的基本傷害係數
       counter: 0.4,            // 被近身攻擊後反擊的力道
       deputy: 0.92,            // 主將代管的隊，統率與武力打的折扣
+      // 兵種角色：foot 步兵／槍兵、horse 騎兵／坦克、bow 弓弩鳥銃、gun 砲兵、air 飛機、navy 軍艦（各款兵種對應哪個角色見 field.js 的 ROLE）
       bow: 0.7,                // 弩兵隔空射擊的力道（不會被反擊）
       bowMelee: 0.65,          // 弩兵被貼身時的力道
+      gun: 0.72, rider: 0.6, air: 0.6, navy: 0.7, // 砲兵、騎射（蒙古）、飛機、軍艦遠攻的力道（都不會被反擊）
+      range: { foot: 1, horse: 1, bow: 2, rider: 2, gun: 3, air: 1, navy: 3 }, // 射程（格）；弓弩在高地多 1 格
       chargeCells: 2,          // 騎兵走這麼多格以上再攻擊算衝鋒
       charge: 1.25,            // 衝鋒傷害倍率
-      move: { spear: 3, cav: 5, xbow: 3 }, // 每回合可走的步數
+      move: { foot: 3, horse: 5, bow: 3, rider: 5, gun: 2, air: 8, navy: 4 }, // 每回合可走的步數（飛機不受地形阻擋，軍艦只能在海上）
       defWood: 0.15, defHill: 0.22, defWater: -0.25, defCity: 0.02, defRubble: 0.1, // 地形防禦加成（負數＝更容易受傷）
       gateBase: 60, gatePer: 0.4,    // 城門耐久＝基本＋城防×此值
       wallBase: 120, wallPer: 0.8,   // 城牆耐久＝基本＋城防×此值
       siege: 235,              // 一隊攻擊城門、城牆的基本破壞力
-      siegeUnit: { spear: 1, cav: 0.55, xbow: 0.45 }, // 各兵種攻城的效率
+      siegeUnit: { foot: 1, horse: 0.55, bow: 0.45, rider: 0.35, gun: 1.5, air: 0.7, navy: 1 }, // 各兵種攻城的效率
       ambush: 1.35,            // 伏擊：回合開始就在樹林裡、沒有移動就出手的傷害倍率（不會被反擊）
       schemeRange: 3,          // 火攻、水攻的距離（格）
       fireLoss: 0.35, floodLoss: 0.32, // 火攻、水攻成功：目標損失的兵力比例

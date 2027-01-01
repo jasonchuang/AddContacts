@@ -140,7 +140,7 @@ async function checkStrategy(p, game, shot) {
 }
 
 async function checkBattle(p, game, shot) {
-  const modern = ['kangzhan', 'minguo'].includes(game);
+  const modern = ['kangzhan', 'minguo'].includes(game); // 這裡測「逐段下令」；走動戰場由 field.test.cjs 測
   if (game === 'taiwan') {
     await p.locator('#cmd-win li:has-text("出征")').first().click();
     await p.locator('#layer tr:has(td):has-text("泉州")').first().click();
@@ -293,6 +293,9 @@ async function check(browser, width) {
     const shot = name => p.screenshot({ path: path.join(shots, game + '-' + name + '-' + width + '.jpg'), quality: 89 });
     try {
       await p.goto(url);
+      // 開頁後再設定：用 addInitScript 寫的話，file:// 的網頁重新整理後存檔會不見
+      await p.evaluate(g => localStorage.setItem(g + '.battleMode', 'orders'), game);
+      await p.reload();
       // 正式版的「更多遊戲」連到網站網址，離線測試不點
       if (!OFFICIAL) {
         await p.locator('.title-menu li:has-text("更多遊戲")').click();

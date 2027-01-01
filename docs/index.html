@@ -1290,16 +1290,19 @@ body .duel3d.phone.ready .duel3d-skip { display: none; }
       lossRate: 0.31,          // 一次攻擊的基本傷害係數
       counter: 0.4,            // 被近身攻擊後反擊的力道
       deputy: 0.92,            // 主將代管的隊，統率與武力打的折扣
+      // 兵種角色：foot 步兵／槍兵、horse 騎兵／坦克、bow 弓弩鳥銃、gun 砲兵、air 飛機、navy 軍艦（各款兵種對應哪個角色見 field.js 的 ROLE）
       bow: 0.7,                // 弩兵隔空射擊的力道（不會被反擊）
       bowMelee: 0.65,          // 弩兵被貼身時的力道
+      gun: 0.72, rider: 0.6, air: 0.6, navy: 0.7, // 砲兵、騎射（蒙古）、飛機、軍艦遠攻的力道（都不會被反擊）
+      range: { foot: 1, horse: 1, bow: 2, rider: 2, gun: 3, air: 1, navy: 3 }, // 射程（格）；弓弩在高地多 1 格
       chargeCells: 2,          // 騎兵走這麼多格以上再攻擊算衝鋒
       charge: 1.25,            // 衝鋒傷害倍率
-      move: { spear: 3, cav: 5, xbow: 3 }, // 每回合可走的步數
+      move: { foot: 3, horse: 5, bow: 3, rider: 5, gun: 2, air: 8, navy: 4 }, // 每回合可走的步數（飛機不受地形阻擋，軍艦只能在海上）
       defWood: 0.15, defHill: 0.22, defWater: -0.25, defCity: 0.02, defRubble: 0.1, // 地形防禦加成（負數＝更容易受傷）
       gateBase: 60, gatePer: 0.4,    // 城門耐久＝基本＋城防×此值
       wallBase: 120, wallPer: 0.8,   // 城牆耐久＝基本＋城防×此值
       siege: 235,              // 一隊攻擊城門、城牆的基本破壞力
-      siegeUnit: { spear: 1, cav: 0.55, xbow: 0.45 }, // 各兵種攻城的效率
+      siegeUnit: { foot: 1, horse: 0.55, bow: 0.45, rider: 0.35, gun: 1.5, air: 0.7, navy: 1 }, // 各兵種攻城的效率
       ambush: 1.35,            // 伏擊：回合開始就在樹林裡、沒有移動就出手的傷害倍率（不會被反擊）
       schemeRange: 3,          // 火攻、水攻的距離（格）
       fireLoss: 0.35, floodLoss: 0.32, // 火攻、水攻成功：目標損失的兵力比例
@@ -6147,15 +6150,21 @@ body .duel3d.phone.ready .duel3d-skip { display: none; }
   const W = 9, H = 7, WALL_X = 6, MID = 3;
   const HQ = { x: W - 1, y: MID };
   const E = () => TK.Engine, T = () => TK.TUNING.field;
-  const TERRAIN = {
-    plain: '平地', wood: '樹林', hill: '高地', water: '河水', bridge: '橋', cliff: '山崖',
-    wall: '城牆', gate: '城門', rubble: '缺口', city: '城內', hq: '本陣',
-  };
+  // 用語可以依遊戲換掉（TK.FIELD.terms，例：近代款的城牆叫防線）
+  const TERRAIN = Object.assign({
+    plain: '平地', wood: '樹林', hill: '高地', water: '河水', bridge: '橋', cliff: '山崖', sea: '海面',
+    wall: '城牆', gate: '城門', rubble: '缺口', city: '城內', hq: '本陣', staff: '部將', fire: '火攻', flood: '水攻', burn: '趁風縱火', drown: '決堤放水',
+  }, (TK.FIELD || {}).terms);
+  // 兵種 → 角色（移動、射程、攻城方式）；各款可用 TK.FIELD.roles 改
+  const ROLE = Object.assign({ spear: 'foot', inf: 'foot', cav: 'horse', tank: 'horse', xbow: 'bow', gun: 'bow', art: 'gun', air: 'air', navy: 'navy' }, (TK.FIELD || {}).roles);
+  const roleOf = (k) => ROLE[k] || 'foot';
+  const FAR = { bow: 1, rider: 1, gun: 1, air: 1, navy: 1 };
+  const ZERO = { scheme: 0, fire: 0, flood: 0, ambush: 0, charge: 0, volley: 0, rush: 0, sturdy: 0 };
   const COST = {
     plain: [1, 1, 1], bridge: [1, 1, 1], city: [1, 1, 1], hq: [1, 1, 1], rubble: [2, 2, 2],
     wood: [2, 3, 2], hill: [2, 3, 2], water: [3, 4, 3],
   };
-  const TI = { spear: 0, cav: 1, xbow: 2 };
+  const TI = { foot: 0, horse: 1, bow: 2, rider: 1, gun: 1, air: 0, navy: 0 };
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
   const dist = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
@@ -6230,8 +6239,15 @@ body .duel3d.phone.ready .duel3d-skip { display: none; }
     return layout(name, 'plain', false, defense, 0);
   }
 
+  // 靠海的城、又有軍艦參戰：最上面一排是海，軍艦只能在那裡
+  function addSea(cells) {
+    for (let x = 0; x < W; x++) cells[x] = { t: 'sea' };
+    for (let x = 0; x < WALL_X; x++) if (cells[W + x].t === 'cliff') cells[W + x] = { t: 'plain' };
+    return cells;
+  }
+
   // ---------- 編隊：依兵種比例分隊，武將帶適性最好、人數較多的隊 ----------
-  function makeSquads(side, gens, units, total, stats, cmdrName) {
+  function makeSquads(side, gens, units, total, stats, cmdrName, weight) {
     const f = T(), En = E();
     let n = clamp(gens.length + f.squadsExtra, f.squadsMin, f.squadsMax);
     n = clamp(Math.min(n, Math.floor(total / f.squadTroops)), Math.max(1, Math.min(gens.length, Math.floor(total / 100))), n);
@@ -6248,7 +6264,7 @@ body .duel3d.phone.ready .duel3d-skip { display: none; }
     const list = [];
     for (const k of used) for (let i = 0; i < count[k]; i++) {
       const t = Math.floor(mix[k] / count[k]) + (i < mix[k] % count[k] ? 1 : 0);
-      list.push({ side, type: k, troops: t, max: t });
+      list.push({ side, type: k, role: roleOf(k), wt: weight(k), troops: t, max: t });
     }
     const free = list.slice();
     for (const g of gens.slice().sort((a, b) => b.lead + b.war - a.lead - a.war)) {
@@ -6257,48 +6273,82 @@ body .duel3d.phone.ready .duel3d-skip { display: none; }
       const q = free.shift();
       Object.assign(q, { gen: g.name, gid: g.id, lead: g.lead, war: g.war, int: g.int, apt: En.APT_MULT[En.aptitude(g, q.type)] });
     }
-    const label = { spear: '槍隊', cav: '騎隊', xbow: '弩隊' };
     const cmdr = gens.find((g) => g.name === cmdrName);
     for (const q of free) Object.assign(q, { gen: null, lead: stats.lead * f.deputy, war: stats.war * f.deputy, int: stats.int, apt: cmdr ? 1 + (En.APT_MULT[En.aptitude(cmdr, q.type)] - 1) / 2 : 1 });
-    list.forEach((q) => { q.name = q.gen || `${cmdr ? surname(cmdr.name) : '守'}軍${label[q.type]}`; });
+    // 沒有武將帶的隊：東方各款叫「曹軍槍隊」，西洋各款叫「步兵第 1 隊」
+    const nth = {};
+    list.forEach((q) => {
+      const u = En.UNITS[q.type], own = cmdr ? surname(cmdr.name) : '守';
+      q.tag = q.gen || (TK.surname ? `${u.short}・${own}軍` : `${u.short}・第${(nth[q.type] = (nth[q.type] || 0) + 1)}隊`);
+      q.name = q.gen || (TK.surname ? `${own}軍${u.short}隊` : `${u.name}第${nth[q.type]}隊`);
+    });
     return list;
   }
   function deploy(F) {
     const order = [3, 2, 4, 1, 5, 0, 6];
-    const front = (k) => ({ cav: 0, spear: 1, xbow: 2 }[k]);
-    const a = F.squads.filter((q) => q.side === 'a').sort((p, q) => front(p.type) - front(q.type));
+    const front = (q) => ({ horse: 0, foot: 1, rider: 1, bow: 2, gun: 3, air: 4, navy: 5 }[q.role]);
+    const dry = (q) => q.role !== 'navy' || !F.sea;
+    F.squads.filter((q) => !dry(q)).forEach((q) => { const l = q.side === 'a' ? [0, 1, 2, 3, 4] : [W - 1, W - 2, W - 3, W - 4]; q.x = l.find((x) => !F.squads.some((o) => o.afloat && o.x === x)); q.y = 0; q.afloat = true; });
+    const a = F.squads.filter((q) => q.side === 'a' && dry(q)).sort((p, q) => front(p) - front(q));
     const spots = [];
-    for (const x of [1, 0]) for (const y of order) if (cell(F, x, y).t !== 'cliff') spots.push([x, y]);
+    for (const x of [1, 0]) for (const y of order) if (!['cliff', 'sea'].includes(cell(F, x, y).t)) spots.push([x, y]);
     a.forEach((q, i) => { [q.x, q.y] = spots[i]; });
     // 守軍：弩隊貼著城牆，其他隊守在本陣附近
-    const d = F.squads.filter((q) => q.side === 'd').sort((p, q) => front(q.type) - front(p.type));
+    const d = F.squads.filter((q) => q.side === 'd' && dry(q)).sort((p, q) => front(q) - front(p));
     const taken = new Set();
-    const take = (list) => { const s = list.find(([x, y]) => !taken.has(`${x},${y}`) && !['cliff', 'wall', 'gate'].includes(cell(F, x, y).t)); taken.add(s.join()); return s; };
+    const take = (list) => { const s = list.find(([x, y]) => !taken.has(`${x},${y}`) && !['cliff', 'wall', 'gate', 'sea'].includes(cell(F, x, y).t)); taken.add(s.join()); return s; };
     const wallSide = order.map((y) => [WALL_X + 1, y]), back = [[HQ.x, 2], [HQ.x, 4], ...order.map((y) => [HQ.x, y])];
-    d.forEach((q) => { [q.x, q.y] = take(q.type === 'xbow' ? [...wallSide, ...back] : [[HQ.x, HQ.y], ...wallSide, ...back]); });
+    d.forEach((q) => { [q.x, q.y] = take(FAR[q.role] ? [...wallSide, ...back] : [[HQ.x, HQ.y], ...wallSide, ...back]); });
   }
 
   // 用 battleStart 的 ctx 開場
-  function create(s, ctx) {
-    const name = ctx.city.name || ctx.city.id;
+  // 兩軍倍率裡含有全軍平均的相剋、適性、兵種權重；走動戰場逐隊計算，所以先除掉這三項，
+  // 只留難易度、特技、寶物、霸業等。ctx 已經附上 coreA／coreD 的（三國）直接用
+  function coreOf(ctx, weight) {
+    if (ctx.coreA != null) return [ctx.coreA, ctx.coreD];
+    const En = E(), land = En.UNIT_KEYS.filter((k) => !['air', 'navy'].includes(k));
+    const norm = (f) => { const t = land.reduce((n, k) => n + (f[k] || 0), 0) || 1; return Object.fromEntries(land.map((k) => [k, (f[k] || 0) / t])); };
+    const lA = norm(ctx.fA), lD = norm(ctx.fD);
+    let mA = 0, mD = 0, pA = 0, pD = 0, wA = 0, wD = 0;
+    for (const a of land) for (const d of land) { mA += lA[a] * lD[d] * En.matchup(a, d); mD += lD[d] * lA[a] * En.matchup(d, a); }
+    for (const k of En.UNIT_KEYS) {
+      pA += (ctx.fA[k] || 0) * En.APT_MULT[En.aptitude(ctx.A.commander, k)]; wA += (ctx.fA[k] || 0) * weight(k);
+      pD += (ctx.fD[k] || 0) * (ctx.D.commander ? En.APT_MULT[En.aptitude(ctx.D.commander, k)] : 1); wD += (ctx.fD[k] || 0) * weight(k);
+    }
+    if (!mA || !mD) mA = mD = 1;
+    return [ctx.bonusA / (mA * (pA || 1) * (wA || 1)), ctx.bonusD / (mD * (pD || 1) * (wD || 1))];
+  }
+
+  function create(s, ctx, opt) {
+    const name = ctx.city.name || ctx.city.id, En = E();
+    const weight = (k) => (En.unitWeight ? En.unitWeight(k, s, ctx.city) : 1);
+    const terrain = (opt && opt.terrain) || (En.terrainOf ? En.terrainOf(ctx.city.id) : 'plain');
+    [ctx.coreA, ctx.coreD] = coreOf(ctx, weight);
+    ctx.skA = Object.assign({}, ZERO, ctx.skA); ctx.skD = Object.assign({}, ZERO, ctx.skD);
     const F = {
       W, H, WALL_X, HQ, city: name, turn: 1, phase: 'a', result: null, log: [], siegeDone: 0, A0: ctx.A.troops, D0: ctx.D.troops,
-      terrain: E().terrainOf(ctx.city.id), cells: makeMap(name, E().terrainOf(ctx.city.id), (TK.PASSES || []).includes(ctx.city.id), ctx.city.defense), squads: [],
+      terrain, cells: makeMap(name, terrain, (TK.PASSES || []).includes(ctx.city.id), ctx.city.defense), squads: [], duels: ctx.canDuel !== false,
+      sea: !!ctx.city.port && !!((ctx.aUnits.navy || 0) + (ctx.dUnits.navy || 0)),
     };
+    if (F.sea) addSea(F.cells);
     F.squads = [
-      ...makeSquads('a', ctx.atk.generals, ctx.aUnits, ctx.A.troops, ctx.A, ctx.aCmd),
-      ...makeSquads('d', ctx.defGens, ctx.dUnits, ctx.D.troops, ctx.D, ctx.D.commander ? ctx.D.commander.name : ''),
+      ...makeSquads('a', ctx.atk.generals, ctx.aUnits, ctx.A.troops, ctx.A, ctx.aCmd, weight),
+      ...makeSquads('d', ctx.defGens, ctx.dUnits, ctx.D.troops, ctx.D, ctx.D.commander ? ctx.D.commander.name : '', weight),
     ];
     F.squads.forEach((q, i) => { q.id = i; q.moved = 0; q.acted = false; q.rested = false; });
+    if (!F.sea) F.squads.forEach((q) => { if (q.role === 'navy') q.role = 'foot'; });
     deploy(F);
     return F;
   }
 
   // ---------- 移動 ----------
   const stepCost = (c, q) => {
+    if (q.role === 'air') return 1; // 飛機不受地形阻擋
+    if (q.afloat) return c.t === 'sea' ? 1 : Infinity; // 軍艦只能在海上
+    if (c.t === 'sea') return Infinity;
     if (c.t === 'cliff' || c.t === 'wall') return Infinity;
     if (c.t === 'gate') return q.side === 'd' ? 1 : Infinity; // 守軍可以從城門進出，但不能停在門裡
-    return COST[c.t][TI[q.type]];
+    return COST[c.t][TI[q.role]];
   };
   // 可以走到的格子：Map(格號 → {x, y, cost, from})。走到敵軍旁邊就得停下來
   function reach(F, q) {
@@ -6307,16 +6357,16 @@ body .duel3d.phone.ready .duel3d-skip { display: none; }
     while (open.length) {
       open.sort((a, b) => out.get(a).cost - out.get(b).cost);
       const k = open.shift(), n = out.get(k);
-      if (k !== start && near(n.x, n.y)) continue;
+      if (k !== start && q.role !== 'air' && near(n.x, n.y)) continue;
       for (const [dx, dy] of DIRS) {
         const x = n.x + dx, y = n.y + dy;
         if (!inside(x, y)) continue;
         const c = cell(F, x, y), cost = n.cost + stepCost(c, q), o = at(F, x, y), nk = y * W + x;
-        if (cost > T().move[q.type] || (o && o.side !== q.side)) continue;
+        if (cost > T().move[q.role] || (o && o.side !== q.side && q.role !== 'air')) continue;
         if (!out.has(nk) || out.get(nk).cost > cost) { out.set(nk, { x, y, cost, from: k }); open.push(nk); }
       }
     }
-    for (const [k, n] of out) if (k !== start && (at(F, n.x, n.y) || cell(F, n.x, n.y).t === 'gate')) n.pass = true; // 只能經過
+    for (const [k, n] of out) if (k !== start && (at(F, n.x, n.y) || isWall(cell(F, n.x, n.y)) || (q.role === 'air' && ['hq', 'cliff'].includes(cell(F, n.x, n.y).t)))) n.pass = true; // 只能經過
     return out;
   }
   function pathTo(map, x, y) {
@@ -6324,7 +6374,7 @@ body .duel3d.phone.ready .duel3d-skip { display: none; }
     for (let k = y * W + x; k !== -1 && map.has(k); k = map.get(k).from) out.unshift({ x: map.get(k).x, y: map.get(k).y });
     return out;
   }
-  const rangeOf = (F, q, x, y) => (q.type === 'xbow' ? (cell(F, x, y).t === 'hill' ? 3 : 2) : 1);
+  const rangeOf = (F, q, x, y) => T().range[q.role] + (q.role === 'bow' && cell(F, x, y).t === 'hill' ? 1 : 0);
 
   // 從 (x, y) 可以打到的目標：敵隊，或（攻方）城門、城牆
   function targets(F, q, x, y) {
@@ -6337,23 +6387,24 @@ body .duel3d.phone.ready .duel3d-skip { display: none; }
   // ---------- 攻擊 ----------
   function defMult(F, q) {
     const f = T(), t = cell(F, q.x, q.y).t;
+    if (q.role === 'air') return 1;
     return 1 + ({ wood: f.defWood, hill: f.defHill, water: f.defWater, rubble: f.defRubble, city: q.side === 'd' ? f.defCity : 0, hq: q.side === 'd' ? f.defCity : 0 }[t] || 0);
   }
   function power(ctx, q) {
     const side = q.side === 'a', S = side ? ctx.A : ctx.D;
-    return q.troops * (0.6 * q.lead + 0.4 * q.war) / 100 * (0.7 + S.train / 100 * 0.6) * q.apt * (side ? ctx.coreA : ctx.coreD);
+    return q.troops * (0.6 * q.lead + 0.4 * q.war) / 100 * (0.7 + S.train / 100 * 0.6) * q.apt * (q.wt == null ? 1 : q.wt) * (side ? ctx.coreA : ctx.coreD);
   }
-  const sturdy = (ctx, q) => (1 - (q.type === 'spear' ? TK.TUNING.units.spearSturdy : 0)) * (1 - (q.side === 'a' ? ctx.skA : ctx.skD).sturdy);
+  const sturdy = (ctx, q) => (1 - (q.role === 'foot' ? TK.TUNING.units.spearSturdy || TK.TUNING.units.infSturdy || 0 : 0)) * (1 - (q.side === 'a' ? ctx.skA : ctx.skD).sturdy);
   // 預估殺傷（不擲骰）。from：出手的位置；moved：這回合走了幾格
   function estimate(F, ctx, q, o, from, moved) {
-    const f = T(), U = TK.TUNING.units, sk = q.side === 'a' ? ctx.skA : ctx.skD, far = dist(from, o) > 1;
+    const f = T(), U = TK.TUNING.units, sk = q.side === 'a' ? ctx.skA : ctx.skD, far = dist(from, o) > 1 || q.role === 'air' || q.role === 'navy';
     let p = power(ctx, q) * E().matchup(q.type, o.type), charge = false;
-    if (q.type === 'xbow') p *= far ? f.bow * (1 + sk.volley) : f.bowMelee;
-    if (q.type === 'cav' && !far && moved >= f.chargeCells) {
-      if (o.type === 'spear' && !sk.charge) charge = 'fail';
+    if (FAR[q.role]) p *= far ? f[q.role] * (1 + sk.volley) : f.bowMelee;
+    if (q.role === 'horse' && !far && moved >= f.chargeCells) {
+      if (E().matchup(q.type, o.type) < 1 && !sk.charge) charge = 'fail';
       else { charge = true; p *= f.charge * (1 + sk.charge); }
     }
-    const ambush = !moved && q.rested && cell(F, from.x, from.y).t === 'wood';
+    const ambush = !moved && q.rested && q.role !== 'air' && cell(F, from.x, from.y).t === 'wood';
     if (ambush) p *= f.ambush * (1 + sk.ambush);
     if (F.turn <= 2) p *= 1 + sk.rush;
     const dealt = Math.min(o.troops, p * f.lossRate / defMult(F, o) * sturdy(ctx, o));
@@ -6361,8 +6412,8 @@ body .duel3d.phone.ready .duel3d-skip { display: none; }
     if (!far && !ambush) {
       const rest = Object.assign({}, o, { troops: o.troops - dealt });
       const me = Object.assign({}, q, from);
-      back = power(ctx, rest) * E().matchup(o.type, q.type) * (o.type === 'xbow' ? f.bowMelee : 1) * f.lossRate * f.counter / defMult(F, me) * sturdy(ctx, q);
-      if (charge === 'fail') back *= U.chargeIntoSpear;
+      back = power(ctx, rest) * E().matchup(o.type, q.type) * (FAR[o.role] ? f.bowMelee : 1) * f.lossRate * f.counter / defMult(F, me) * sturdy(ctx, q);
+      if (charge === 'fail') back *= U.chargeIntoSpear || U.chargeIntoArt || f.charge;
       back = Math.min(q.troops, back);
     }
     return { dealt: Math.round(dealt), back: Math.round(back), charge, far, ambush };
@@ -6370,13 +6421,13 @@ body .duel3d.phone.ready .duel3d-skip { display: none; }
   // 攻城：一隊對城門、城牆的破壞力
   function siegeHit(q) {
     const f = T();
-    return f.siege * f.siegeUnit[q.type] * (0.55 + q.war / 200) * clamp(Math.sqrt(q.troops / 3000), 0.5, 1.5);
+    return f.siege * f.siegeUnit[q.role] * clamp(q.wt == null ? 1 : q.wt, 0.3, 1.3) * (0.55 + q.war / 200) * clamp(Math.sqrt(q.troops / 3000), 0.5, 1.5);
   }
 
   // ---------- 計略：火攻（燒樹林裡的敵軍）、水攻（淹河邊的敵軍）；每位武將每場一次 ----------
   const wet = (F, x, y) => cell(F, x, y).t === 'water' || cell(F, x, y).t === 'bridge' || DIRS.some(([dx, dy]) => inside(x + dx, y + dy) && ['water', 'bridge'].includes(cell(F, x + dx, y + dy).t));
   function schemeHit(s, ctx, q, o, type) {
-    const X = TK.TUNING.tactics, f = T(), sk = q.side === 'a' ? ctx.skA : ctx.skD, m = s.month;
+    const X = TK.TUNING.tactics || TK.TUNING.fieldHit, f = T(), sk = q.side === 'a' ? ctx.skA : ctx.skD, m = s.month;
     const season = type === 'fire' ? ([9, 10, 11, 12, 1, 2].includes(m) ? f.fireDry : [5, 6, 7].includes(m) ? f.fireRain : 0)
       : ([6, 7, 8, 9].includes(m) ? f.floodRain : [11, 12, 1, 2].includes(m) ? f.floodDry : 0);
     return clamp(X.hitBase + (q.int - o.int) * X.hitInt + (sk[type] ? X.hitSkill : 0) + season, X.hitMin, X.hitMax);
@@ -6387,13 +6438,14 @@ body .duel3d.phone.ready .duel3d-skip { display: none; }
     const out = [];
     for (const o of alive(F, q.side === 'a' ? 'd' : 'a')) {
       if (dist({ x, y }, o) > T().schemeRange) continue;
+      if (o.role === 'air') continue;
       if (cell(F, o.x, o.y).t === 'wood') out.push({ type: 'fire', squad: o, hit: schemeHit(s, ctx, q, o, 'fire') });
       if (wet(F, x, y) && wet(F, o.x, o.y)) out.push({ type: 'flood', squad: o, hit: schemeHit(s, ctx, q, o, 'flood') });
     }
     return out;
   }
   function scheme(s, F, ctx, q, p) {
-    const f = T(), name = p.type === 'fire' ? '火攻' : '水攻';
+    const f = T(), name = TERRAIN[p.type];
     q.acted = true; q.schemed = true;
     if (E().rand(s) >= p.hit) {
       const lost = Math.round(q.troops * f.schemeFailLoss);
@@ -6410,14 +6462,14 @@ body .duel3d.phone.ready .duel3d-skip { display: none; }
       return { squad: o, lost };
     });
     if (p.type === 'fire') cell(F, p.squad.x, p.squad.y).t = 'plain';
-    F.log.push(p.type === 'fire' ? `${q.name}趁風縱火，${p.squad.name}陷入火海！` : `${q.name}決堤放水，${list.map((o) => o.name).join('、')}被大水沖散！`);
+    F.log.push(p.type === 'fire' ? `${q.name}${TERRAIN.burn}，${p.squad.name}陷入火海！` : `${q.name}${TERRAIN.drown}，${list.map((o) => o.name).join('、')}被大水沖散！`);
     checkEnd(F);
     return { type: p.type, ok: true, hits };
   }
 
   // ---------- 單挑：兩將相鄰，每位武將每場一次 ----------
-  function duelState(q, o) {
-    if (!q.gen || !o.gen || dist(q, o) !== 1 || q.duelled || o.duelled) return null;
+  function duelState(q, o, F) {
+    if ((F && !F.duels) || !q.gen || !o.gen || dist(q, o) !== 1 || q.duelled || o.duelled) return null;
     return o.war < q.war - T().duelDare ? 'refuse' : 'ok'; // refuse：對方不敢應戰
   }
   function duelEnd(F, win, lose) {
@@ -6426,7 +6478,7 @@ body .duel3d.phone.ready .duel3d-skip { display: none; }
     lose.troops -= lost;
     F.log.push(`單挑！${win.gen}擊敗了${name}`);
     // 敗將退場養傷，改由副將帶隊（戰後仍照常結算）
-    Object.assign(lose, { gen: null, hurt: name, name: `${surname(name)}軍副將`, lead: lose.lead * T().deputy, war: lose.war * T().deputy });
+    Object.assign(lose, { gen: null, hurt: name, name: `${surname(name)}軍副將`, tag: `${surname(name)}軍副將`, lead: lose.lead * T().deputy, war: lose.war * T().deputy });
     checkEnd(F);
     return lost;
   }
@@ -6485,7 +6537,7 @@ body .duel3d.phone.ready .duel3d-skip { display: none; }
     while (open.length) {
       open.sort((a, b) => d[a] - d[b]);
       const k = open.shift(), x = k % W, y = (k - x) / W, c = F.cells[k];
-      const inCost = c.t === 'cliff' ? Infinity : isWall(c) ? (q.side === 'd' && c.t === 'gate' ? 1 : q.side === 'd' ? Infinity : 2 + 3 * c.hp / siegeHit(q) / 2) : COST[c.t][TI[q.type]];
+      const inCost = q.role === 'air' ? 1 : q.afloat ? (c.t === 'sea' ? 1 : Infinity) : c.t === 'cliff' || c.t === 'sea' ? Infinity : isWall(c) ? (q.side === 'd' && c.t === 'gate' ? 1 : q.side === 'd' ? Infinity : 2 + 3 * c.hp / siegeHit(q) / 2) : COST[c.t][TI[q.role]];
       for (const [dx, dy] of DIRS) {
         const nx = x + dx, ny = y + dy, nk = ny * W + nx;
         if (inside(nx, ny) && d[k] + inCost < d[nk]) { d[nk] = d[k] + inCost; open.push(nk); }
@@ -6498,7 +6550,7 @@ body .duel3d.phone.ready .duel3d-skip { display: none; }
     const map = reach(F, q), foes = alive(F, q.side === 'a' ? 'd' : 'a'), avg = (sum(F, 'a') + sum(F, 'd')) / Math.max(1, alive(F).length);
     const strong = sum(F, 'd') * (ctx.coreD || 1) > sum(F, 'a') * (ctx.coreA || 1) * 1.15; // 守軍佔優勢就出城迎戰
     const breached = F.cells.some((c, i) => i % W === WALL_X && c.t === 'rubble');
-    const sally = q.side === 'd' && strong && q.type !== 'xbow';
+    const far = !!FAR[q.role], sally = q.side === 'd' && strong && !far;
     const goal = q.side === 'a' ? [HQ] : sally ? foes.map((o) => ({ x: o.x, y: o.y }))
       : breached ? [HQ, { x: HQ.x - 1, y: MID }] : [{ x: WALL_X + 1, y: MID }];
     const d = distMap(F, goal.length ? goal : [HQ], q), here = d[q.y * W + q.x];
@@ -6509,11 +6561,11 @@ body .duel3d.phone.ready .duel3d-skip { display: none; }
       const steps = pathTo(map, n.x, n.y).length - 1;
       let base = (Math.min(here, 60) - Math.min(d[k], 60)) * (q.side === 'a' || sally ? 0.09 : 0.03) + (defMult(F, me) - 1) * 0.5;
       if (q.side === 'a' && n.x === HQ.x && n.y === HQ.y) base += 100;
-      if (q.side === 'd' && !sally && !inCity(n.x)) base -= 0.45;
+      if (q.side === 'd' && !sally && !inCity(n.x) && q.role !== 'air' && q.role !== 'navy') base -= 0.45;
       if (q.side === 'd' && q.x === HQ.x && q.y === HQ.y && (n.x !== HQ.x || n.y !== HQ.y) && breached) base -= 1; // 本陣不能空著
       // 站在那裡會被幾隊圍攻
       const threat = foes.filter((o) => dist(o, n) <= 2).length;
-      base -= threat * (q.type === 'xbow' ? 0.08 : 0.03);
+      base -= threat * (far ? 0.08 : 0.03);
       const consider = (target, v, sch) => { const score = base + v; if (!best || score > best.score + 1e-9) best = { x: n.x, y: n.y, target, scheme: sch || null, score }; };
       consider(null, 0);
       for (const c2 of schemes(s, F, ctx, q, n.x, n.y)) consider(null, c2.hit * c2.squad.troops * (c2.type === 'fire' ? T().fireLoss : T().floodLoss) / avg - (1 - c2.hit) * q.troops * T().schemeFailLoss / avg, c2);
@@ -6537,9 +6589,9 @@ body .duel3d.phone.ready .duel3d-skip { display: none; }
   }
   // 出手順序：弩隊先射、再騎、再槍；離敵近的先走
   function orderOf(F, side) {
-    const pr = { xbow: 0, cav: 1, spear: 2 }, foes = alive(F, side === 'a' ? 'd' : 'a');
+    const pr = { air: 0, navy: 0, gun: 0, bow: 0, rider: 0, horse: 1, foot: 2 }, foes = alive(F, side === 'a' ? 'd' : 'a');
     const near = (q) => Math.min(...foes.map((o) => dist(o, q)), 99);
-    return alive(F, side).filter((q) => !q.acted).sort((a, b) => pr[a.type] - pr[b.type] || near(a) - near(b));
+    return alive(F, side).filter((q) => !q.acted).sort((a, b) => pr[a.role] - pr[b.role] || near(a) - near(b));
   }
   // 一路代打到分出勝負（快速結算、平衡測試）
   function autoPlay(s, F, ctx) {
@@ -6565,7 +6617,7 @@ body .duel3d.phone.ready .duel3d-skip { display: none; }
     return ctx;
   }
 
-  TK.Field = { W, H, WALL_X, HQ, TERRAIN, create, cell, at, alive, sum, reach, pathTo, targets, estimate, siegeHit, defMult, schemes, scheme, duelState, duelEnd, move, attack, nextPhase, think, play, orderOf, autoPlay, retreat, finish, checkEnd, makeMap, rangeOf };
+  TK.Field = { roleOf, W, H, WALL_X, HQ, TERRAIN, create, cell, at, alive, sum, reach, pathTo, targets, estimate, siegeHit, defMult, schemes, scheme, duelState, duelEnd, move, attack, nextPhase, think, play, orderOf, autoPlay, retreat, finish, checkEnd, makeMap, rangeOf };
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
@@ -9642,7 +9694,7 @@ body.mobile .cv-big figcaption { font-size: 16px; }`;
 .fcell .whp i { display: block; height: 100%; background: #e2b04a; }
 .ftok { position: absolute; left: 0; top: 0; width: var(--fc); height: var(--fc); pointer-events: none; transition: transform .16s linear, opacity .5s; z-index: 3; }
 .ftok .men { position: absolute; left: 0; right: 0; bottom: 17%; height: 62%; }
-.ftok .men .u.pose, .ftok .men .u { --h: calc(var(--fc) * .62); position: absolute; bottom: 0; height: var(--h); width: calc(var(--h) * var(--pr, 1)); margin: 0; transform: translateX(-50%); }
+.ftok .men .u.pose, .ftok .men .u { --h: calc(var(--fc) * min(.62, 1.15 / var(--pr, 1))); position: absolute; bottom: 0; height: var(--h); width: calc(var(--h) * var(--pr, 1)); margin: 0; transform: translateX(-50%); }
 .ftok .men .u.pose img { width: 100%; height: 100%; display: block; object-fit: contain; }
 .ftok .men .u.pose img.flip { transform: scaleX(-1); }
 .ftok .men .u.march { animation: fbob .8s ease-in-out infinite; }
@@ -9689,6 +9741,7 @@ body.mobile .cv-big figcaption { font-size: 16px; }`;
 @keyframes ffloat { 0% { opacity: 0; margin-top: 0; } 15% { opacity: 1; } 100% { opacity: 0; margin-top: calc(var(--fc) * -.5); } }
 @keyframes ffx { 0% { opacity: 0; scale: .3; } 25% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.25; } }
 body.mobile #game .win.fieldwin, body.mobile .win.fieldwin { position: fixed; inset: 0; width: auto; height: auto; margin: 0; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); border-radius: 0; grid-template: "head" auto "board" auto "side" 1fr / 1fr; gap: 4px; }
+body.mobile:has(.fieldwin) > div[style*="z-index:9999"] { display: none; } /* 預覽版標籤會蓋到按鈕 */
 body.mobile .fieldwin .fhead { gap: 6px; }
 body.mobile .fieldwin .fside { display: block; }
 body.mobile .fieldwin .fside b { font-size: 15px; line-height: 19px; display: block; overflow: hidden; text-overflow: ellipsis; }
@@ -9722,6 +9775,7 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
 
   // ---------- 地形圖磚（每格 100×100，自己畫的） ----------
   function rnd(seed) { let n = (seed * 7919 + 17) >>> 0; return () => { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return n / 4294967296; }; }
+  const STYLE = Object.assign({ style: 'castle', house: 'east' }, TK.FIELD); // 各款的外觀：castle 城牆、fort 土壘要塞、modern 戰壕碉堡
   function tile(F, x, y, px, py, snow) {
     const c = TK.Field.cell(F, x, y), r = rnd(y * 31 + x + 5), R = (a, b) => a + r() * (b - a), t = c.t;
     const G = snow ? ['#dfe5e6', '#d3dbdd', '#b9c6c9'] : ['#b9bd84', '#afb57a', '#8f9a5c'];
@@ -9742,6 +9796,11 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
       grass(2);
     } else if (t === 'cliff') {
       o += `<path d="M0 100 L6 46 L22 20 L36 42 L54 8 L72 38 L84 22 L100 56 L100 100 Z" fill="#6c6558"/><path d="M0 100 L6 46 L22 20 L26 60 L20 100 Z M36 42 L54 8 L56 58 L44 100 L34 100 Z M72 38 L84 22 L86 70 L78 100 L70 100 Z" fill="${snow ? '#eef1f0' : '#9a917e'}"/>`;
+    } else if (t === 'sea') {
+      o += '<rect width="101" height="101" fill="#3f7794"/>';
+      const shore = !['sea'].includes(TK.Field.cell(F, x, 1).t);
+      if (shore) { const k = Object.keys(px).find((d) => px[d][1] === 1 && px[d][0] === 0), bank = { l: 'M0 0h10q-6 25 1 50t-1 51h-10z', r: 'M101 0h-10q6 25 -1 50t1 51h10z', u: 'M0 0v10q25 -6 50 1t51 -1v-10z', d: 'M0 101v-10q25 6 50 -1t51 1v10z' }; o += `<path d="${bank[k]}" fill="${snow ? '#e8e6de' : '#dccb9c'}"/>`; }
+      for (let i = 0; i < 5; i++) { const a = R(6, 66), b = 14 + i * 18; o += `<path d="M${a} ${b}q7 -8 14 0t14 0" stroke="#bfdbe4" stroke-width="2.2" fill="none" opacity=".7"/>`; }
     } else if (t === 'water' || t === 'bridge') {
       const w = (z) => z === 'water' || z === 'bridge';
       o += `<rect width="101" height="101" fill="${snow ? '#8fb0bd' : '#5f97ad'}"/>`;
@@ -9756,6 +9815,7 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
         o += horiz ? p : `<g transform="rotate(90 50 50)">${p}</g>`;
       }
     } else if (t === 'wall' || t === 'gate' || t === 'rubble') {
+      if (STYLE.style !== 'castle' && t !== 'rubble') { o += works(t, py === 'side', snow, x + y * 9); return o; }
       const side = py === 'side'; // 桌機的城牆是直的、手機是橫的
       const st = snow ? '#9c9b98' : '#8d8069', lt = snow ? '#c4c3bf' : '#b0a184', dk = '#5d5240';
       if (t === 'rubble') {
@@ -9771,9 +9831,36 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
       }
     } else if (t === 'city') {
       o += `<path d="M0 34h101M0 68h101M34 0v34M70 34v34M30 68v33" stroke="#a8946d" stroke-width="1.5" opacity=".7"/>`;
-      if (r() < 0.75) { const a = R(8, 34), b = R(14, 30); o += `<g transform="translate(${a} ${b})"><rect x="6" y="16" width="44" height="26" fill="#d9c9a6" stroke="#7b674a" stroke-width="1.5"/><path d="M0 18L12 2H44L56 18Z" fill="${snow ? '#e6eaea' : '#6d7a80'}" stroke="#414a4e" stroke-width="1.5"/><rect x="23" y="26" width="10" height="16" fill="#6b4326"/></g>`; }
+      if (r() < 0.75 && STYLE.house === 'west') { const a = R(6, 40), b = R(12, 30), red = r() < 0.6; o += `<g transform="translate(${a} ${b})"><rect x="6" y="20" width="40" height="32" fill="#e2d6bd" stroke="#6f604a" stroke-width="1.5"/><path d="M2 22L26 2L50 22Z" fill="${snow ? '#e6eaea' : red ? '#a4553c' : '#5d6b75'}" stroke="#4b3a30" stroke-width="1.5"/><rect x="36" y="2" width="6" height="12" fill="#8b5a44"/><rect x="21" y="36" width="10" height="16" fill="#6b4326"/><rect x="10" y="28" width="7" height="7" fill="#5f7f8f"/><rect x="35" y="28" width="7" height="7" fill="#5f7f8f"/></g>`; } else if (r() < 0.75) { const a = R(8, 34), b = R(14, 30); o += `<g transform="translate(${a} ${b})"><rect x="6" y="16" width="44" height="26" fill="#d9c9a6" stroke="#7b674a" stroke-width="1.5"/><path d="M0 18L12 2H44L56 18Z" fill="${snow ? '#e6eaea' : '#6d7a80'}" stroke="#414a4e" stroke-width="1.5"/><rect x="23" y="26" width="10" height="16" fill="#6b4326"/></g>`; }
+    } else if (t === 'hq' && STYLE.style !== 'castle') {
+      o += `<rect x="14" y="34" width="72" height="58" fill="${STYLE.style === 'modern' ? '#a5a396' : '#dccfb2'}" stroke="#4d4636" stroke-width="3"/><path d="${STYLE.style === 'modern' ? 'M10 34h80v-8h-80z' : 'M8 36L50 12L92 36Z'}" fill="${STYLE.style === 'modern' ? '#77756a' : '#7a4a3a'}" stroke="#3f382b" stroke-width="2.5"/>${[24, 42, 60].map((a) => `<rect x="${a}" y="46" width="11" height="13" fill="#4f6a78"/>`).join('')}<rect x="43" y="68" width="15" height="24" fill="#4a3423"/><path d="M84 30V2" stroke="#3f382b" stroke-width="3"/><path d="M84 3l-24 6l24 7z" fill="#b23a2c"/>`;
     } else if (t === 'hq') {
       o += `<rect x="8" y="30" width="84" height="62" fill="#c9a66a" stroke="#77572b" stroke-width="3"/><path d="M0 34L16 10H84L100 34Z" fill="#a03a28" stroke="#5c1d12" stroke-width="2.5"/><path d="M14 14H86" stroke="#e2b04a" stroke-width="4"/><path d="M24 36V92M50 36V92M76 36V92" stroke="#8c2f20" stroke-width="5"/>`;
+    }
+    return o;
+  }
+
+  // 土壘要塞（fort）與戰壕碉堡（modern）；side：桌機的防線是直的
+  function works(t, side, snow, seed) {
+    const r = rnd(seed), earth = snow ? '#cfd3d1' : '#9a8257', dark = '#5d4a2e', bag = snow ? '#d9d6c9' : '#c2ad7c';
+    let b;
+    if (STYLE.style === 'fort') {
+      // 壕溝＋土坡＋尖木樁
+      b = `<rect x="-1" y="30" width="103" height="52" fill="${earth}"/><path d="M-1 30h103M-1 82h103" stroke="${dark}" stroke-width="3"/><rect x="-1" y="6" width="103" height="18" fill="#6b5638" opacity=".75"/>`;
+      for (let i = 0; i < 6; i++) b += `<path d="M${4 + i * 17} 36V16l5 -8l5 8V36Z" fill="#8b6237" stroke="#4e3419" stroke-width="1.5"/>`;
+      for (let i = 0; i < 9; i++) { const a = 4 + r() * 88, c = 44 + r() * 32; b += `<path d="M${a} ${c}h${8 + r() * 10}" stroke="${dark}" stroke-width="1.5" opacity=".45"/>`; }
+    } else {
+      // 鐵絲網＋沙包＋戰壕
+      b = `<rect x="-1" y="44" width="103" height="26" fill="#4d3f2a"/><path d="M-1 46h103M-1 68h103" stroke="#2f2617" stroke-width="2.5"/>`;
+      for (let j = 0; j < 2; j++) for (let i = 0; i < 6; i++) b += `<rect x="${i * 18 - (j ? 9 : 0)}" y="${26 + j * 10}" width="17" height="10" rx="5" fill="${bag}" stroke="#7b6a43" stroke-width="1.2"/>`;
+      for (let i = 0; i < 4; i++) b += `<path d="M${8 + i * 27} 20l10 -14M${18 + i * 27} 20l-10 -14" stroke="#4f4a42" stroke-width="2"/>`;
+      b += '<path d="M-1 12q8 -7 16 0t16 0t16 0t16 0t16 0t16 0t16 0" stroke="#55504a" stroke-width="1.6" fill="none"/>';
+    }
+    let o = side ? `<g transform="rotate(-90 50 50)">${b}</g>` : b;
+    if (t === 'gate') {
+      o += STYLE.style === 'fort'
+        ? `<rect x="8" y="22" width="84" height="64" fill="#a8977a" stroke="${dark}" stroke-width="3"/><path d="M8 22h84l-6 -12h-72z" fill="#857459" stroke="${dark}" stroke-width="2"/><path d="M30 86V54Q50 38 70 54V86Z" fill="#4f3320" stroke="#2d1c10" stroke-width="3"/><path d="M50 46V86" stroke="#2d1c10" stroke-width="3"/>`
+        : `<path d="M8 84V50Q10 24 50 22Q90 24 92 50V84Z" fill="${snow ? '#b9bab6' : '#928f84'}" stroke="#4a4840" stroke-width="3"/><rect x="24" y="46" width="52" height="11" fill="#23211d"/><path d="M50 51h34" stroke="#23211d" stroke-width="5"/><path d="M14 74h72" stroke="#4a4840" stroke-width="2" opacity=".5"/>`;
     }
     return o;
   }
@@ -9781,7 +9868,7 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
   function open(opt) {
     if (!document.getElementById('fieldview-css')) document.head.append(el('style', { id: 'fieldview-css' }, CSS));
     const { s, ctx } = opt, Fd = TK.Field, E = TK.Engine, U = E.UNITS, K = opt.sound || {};
-    const F = Fd.create(s, ctx), mine = opt.mine || 'a';
+    const F = Fd.create(s, ctx, { terrain: opt.terrain }), W = Fd.TERRAIN, mine = opt.mine || 'a';
     const snd = (n) => { try { if (K[n]) K[n](); } catch (e) { /* 沒有聲音也照打 */ } };
     const phone = () => document.body.classList.contains('mobile');
     const tall = phone();
@@ -9790,6 +9877,8 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
     const screen = tall ? { l: [0, -1], r: [0, 1], u: [1, 0], d: [-1, 0] } : { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] };
     const snow = [11, 12].includes(s.month);
     const fmt = (n) => Math.round(n).toLocaleString('en-US');
+    // 相剋說明：只列這場仗裡有的兵種
+    const kinds = [...new Set(F.squads.map((q) => q.type))], beats = kinds.flatMap((a) => kinds.filter((b) => E.matchup(a, b) > 1).map((b) => `${U[a].short}剋${U[b].short}`)).join('、') || '沒有相剋';
 
     return new Promise((resolve) => {
       let sel = null, map = null, aim = null, before = null, busy = false, over = false, fast = false, auto = false;
@@ -9822,19 +9911,21 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
       const cellEl = (x, y) => cells[y * F.W + x];
 
       // ---------- 部隊 ----------
+      // 一格畫幾個人：剩越少畫越少；車、船、飛機、大砲只畫一台
+      const count = (q) => (['gun', 'air', 'navy'].includes(q.role) || q.type === 'tank' && STYLE.style === 'modern' ? 1 : q.troops > q.max * 0.66 ? 3 : q.troops > q.max * 0.33 ? 2 : 1);
       const men = (q) => {
-        const col = opt.colors[q.side], flip = q.side === 'd', n = q.troops > q.max * 0.66 ? 3 : q.troops > q.max * 0.33 ? 2 : 1;
+        const col = opt.colors[q.side], flip = q.side === 'd', n = count(q);
         const spots = { 1: [[50, 0]], 2: [[34, 4], [64, 0]], 3: [[26, 7], [54, 9], [70, 0]] }[n];
         return { n, list: spots.map(([a, b]) => { const u = (TK.Sprite && TK.Sprite.make(q.type, col, flip)) || opt.icon(q.type, col, flip); u.style.left = a + '%'; u.style.bottom = b + '%'; return u; }) };
       };
       const refreshTok = (q) => {
         const t = toks.get(q);
         if (!t) return;
-        const m = t.n, now = q.troops > q.max * 0.66 ? 3 : q.troops > q.max * 0.33 ? 2 : 1;
+        const m = t.n, now = count(q);
         if (q.troops > 0 && m !== now) { const k = men(q); t.men.replaceChildren(...k.list); t.n = k.n; t.list = k.list; }
         t.num.textContent = fmt(q.troops);
         t.num.style.setProperty('--hp', `${Math.max(0, 100 * q.troops / q.max)}%`);
-        t.name.textContent = (q.gen ? '' : `${U[q.type].short}・`) + q.name.replace(/軍(槍|騎|弩)隊$/, '軍');
+        t.name.textContent = q.tag;
         t.name.classList.toggle('lead', !!q.gen);
         t.box.classList.toggle('done', q.side === F.phase && q.acted && !over);
         t.box.classList.toggle('ready', q.side === mine && F.phase === mine && !q.acted && !over);
@@ -9899,21 +9990,21 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
       const panel = () => {
         const kids = [], b = [];
         if (over) return;
-        if (F.phase !== mine || auto) { info.replaceChildren(el('div', { class: 'tip' }, auto ? '部將指揮中……' : '敵軍行動中……'), ...lastLog()); acts.replaceChildren(el('button', { class: 'wide', onclick: () => { fast = true; } }, '快轉 ▶▶')); return; }
+        if (F.phase !== mine || auto) { info.replaceChildren(el('div', { class: 'tip' }, auto ? `${W.staff}指揮中……` : '敵軍行動中……'), ...lastLog()); acts.replaceChildren(el('button', { class: 'wide', onclick: () => { fast = true; } }, '快轉 ▶▶')); return; }
         if (sel) {
           kids.push(...describe(sel));
           if (aim) { kids.push(el('div', { class: 'est' }, estText(aim).filter(Boolean).map((t) => el('div', {}, t)))); b.push(btn(aim.t.kind === 'wall' ? '攻城' : '攻擊', () => strike(aim), 'main wide')); }
           else kids.push(el('div', { class: 'tip' }, sel.moved ? '點紅色目標攻擊，或按「待命」。' : '點藍色格子移動；點紅色目標會自動走過去，再點一次就攻擊。'));
-          for (const p of Fd.schemes(s, F, ctx, sel, sel.x, sel.y)) b.push(btn(`${p.type === 'fire' ? '火攻' : '水攻'}${p.squad.name}（${Math.round(p.hit * 100)}%）`, () => cast(p), p.type));
-          for (const o of Fd.alive(F, mine === 'a' ? 'd' : 'a')) { const d = Fd.duelState(sel, o); if (d) b.push(btn(d === 'ok' ? `單挑${o.gen}（武 ${o.war}）` : `${o.gen}不敢應戰`, () => challenge(sel, o), 'duel', d !== 'ok')); }
+          for (const p of Fd.schemes(s, F, ctx, sel, sel.x, sel.y)) b.push(btn(`${Fd.TERRAIN[p.type]}：${p.squad.name}（${Math.round(p.hit * 100)}%）`, () => cast(p), p.type));
+          for (const o of Fd.alive(F, mine === 'a' ? 'd' : 'a')) { const d = Fd.duelState(sel, o, F); if (d) b.push(btn(d === 'ok' ? `單挑${o.gen}（武 ${o.war}）` : `${o.gen}不敢應戰`, () => challenge(sel, o), 'duel', d !== 'ok')); }
           if (before) b.push(btn('退回原位', undo));
           b.push(btn('待命', () => { sel.acted = true; done(); }));
         } else {
           const left = Fd.alive(F, mine).filter((q) => !q.acted).length;
-          kids.push(el('h4', {}, `${F.city}之戰`), el('div', {}, mine === 'a' ? '打破城門或城牆，佔領城中的本陣，或擊潰守軍就獲勝。' : '守住本陣，撐過回合就獲勝。'),
+          kids.push(el('h4', {}, `${F.city}之戰`), el('div', {}, mine === 'a' ? `打破${W.gate}或${W.wall}，佔領城中的${W.hq}，或擊潰守軍就獲勝。` : `守住${W.hq}，撐過回合就獲勝。`),
             el('div', { class: 'tip' }, `點發亮的部隊（還有 ${left} 隊可以行動），再點要去的地方。`),
-            el('div', { class: 'tip' }, '槍剋騎、騎剋弩、弩剋槍。樹林和高地好防守，站在河裡容易受傷。樹林怕火攻，河邊怕水攻。'), ...lastLog());
-          b.push(btn('結束回合', () => endTurn(), 'main wide'), btn(tall ? '交給部將' : '這回合交給部將', () => autoTurn()), btn('快速結算', () => quick()), btn('撤退', () => askRetreat(), 'ret'));
+            el('div', { class: 'tip' }, `${beats}。樹林和高地好防守，站在河裡容易受傷。樹林怕${W.fire}，河邊怕${W.flood}。`), ...lastLog());
+          b.push(btn('結束回合', () => endTurn(), 'main wide'), btn((tall ? '交給' : '這回合交給') + W.staff, () => autoTurn()), btn('快速結算', () => quick()), btn('撤退', () => askRetreat(), 'ret'));
         }
         info.replaceChildren(...kids); acts.replaceChildren(...b); info.scrollTop = 0;
       };
@@ -9938,7 +10029,7 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
       const showHit = async (q, t, r) => {
         const tk = toks.get(q);
         if (TK.Sprite) tk.list.forEach((u, i) => TK.Sprite.attack(u, i * 60));
-        if (q.type === 'xbow') { snd('volley'); arrows(q, t); } else snd(r.charge === true ? 'drum' : 'clash');
+        if (q.role !== 'foot' && q.role !== 'horse') { snd('volley'); arrows(q, t); } else snd(r.charge === true ? 'drum' : 'clash');
         await ms(260);
         if (r.wall) { puff(t.x, t.y, 'dust'); float(t.x, t.y, r.broken ? '破！' : `-${r.dealt}`, r.broken); if (r.broken) { drawMap(); snd('drum'); } } else {
           const o = t.squad, ok = toks.get(o);
@@ -9951,7 +10042,7 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
       };
       const showScheme = async (q, r, tx, ty) => {
         snd('volley');
-        float(q.x, q.y, r.ok ? (r.type === 'fire' ? '火攻' : '水攻') : '被識破', true);
+        float(q.x, q.y, r.ok ? Fd.TERRAIN[r.type] : '被識破', true);
         await ms(350);
         if (r.ok) { puff(tx, ty, r.type); for (const x of r.hits) { puff(x.squad.x, x.squad.y, r.type); } }
         for (const x of r.hits) float(x.squad.x, x.squad.y, `-${fmt(x.lost)}`);
@@ -10022,8 +10113,8 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
         else if (o) { info.replaceChildren(...describe(o)); } else { const c = Fd.cell(F, x, y); info.replaceChildren(el('h4', {}, Fd.TERRAIN[c.t]), el('div', { class: 'tip' }, TIPS[c.t] || ''), ...(c.hp ? [el('div', {}, `耐久 ${Math.round(c.hp)}／${c.max}`)] : [])); }
       }
       const TIPS = {
-        plain: '沒有遮蔽，走得最快。', wood: '難走但好防守。在這裡等一回合再出手就是伏擊；小心被火攻。', hill: '好防守，弩兵在這裡可以射 3 格。', water: '走得慢，站在水裡容易受傷，也怕水攻。',
-        bridge: '過河的捷徑。', cliff: '不能通過。', wall: '打破後就成為缺口，可以走進城。槍兵攻城最快。', gate: '比城牆容易打破。', rubble: '打破的缺口，可以通過。', city: '城裡的街道。', hq: '守軍本陣，攻方走進來就佔領這座城。',
+        plain: '沒有遮蔽，走得最快。', wood: `難走但好防守。在這裡等一回合再出手就是伏擊；小心${W.fire}。`, hill: '好防守；弓弩、火槍在這裡射得更遠。', water: `走得慢，站在水裡容易受傷，也怕${W.flood}。`, sea: '只有軍艦能走，可以砲擊岸上。',
+        bridge: '過河的捷徑。', cliff: '不能通過。', wall: '打破後就成為缺口，可以走進去。', gate: `比${W.wall}容易打破。`, rubble: '打破的缺口，可以通過。', city: '城裡的街道。', hq: '守軍的指揮中心，攻方走進來就佔領這座城。',
       };
       function hover(x, y) {
         if (phone() || busy || over || !sel || F.phase !== mine) return;
@@ -10044,7 +10135,7 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
           await showPlay(Fd.play(s, F, ctx, q));
           // 敵將來到我方武將旁邊：可能叫陣
           if (side !== mine && !F.result && q.troops > 0 && opt.duel) {
-            const o = Fd.alive(F, mine).find((z) => Fd.duelState(q, z) === 'ok');
+            const o = Fd.alive(F, mine).find((z) => Fd.duelState(q, z, F) === 'ok');
             if (o && !q.called && E.rand(s) < TK.TUNING.field.duelCall) {
               q.called = true;
               const was = fast; fast = false;

@@ -46,7 +46,7 @@ EXTRA = ''.join(chr(c) for c in range(0x20, 0x7f)) + '，。、；：？！「�
 
 def used_chars():
     chars = set(EXTRA)
-    for pattern in (ROOT + '/core/js/*.js', ROOT + '/core/index.html', ROOT + '/core/style.css', GAME + '/*.js'):
+    for pattern in (ROOT + '/core/js/*.js', ROOT + '/core/index.html', ROOT + '/core/style.css', GAME + '/*.js', ROOT + '/../sangoku/js/field*.js', ROOT + '/../games/field.cjs'):  # 走動戰場的畫面由 games/field.cjs 接進來
         for path in glob.glob(pattern):
             with open(path, encoding='utf-8') as f:
                 chars.update(f.read())

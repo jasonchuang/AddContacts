@@ -229,11 +229,13 @@
 | counter | 0.4 | 被近身攻擊後反擊的力道 | 主動進攻代價更高 |
 | deputy | 0.92 | 主將代管的隊、敗將退場後由副將帶的隊，統率與武力打的折扣 | 武將多寡的差別變小 |
 | bow / bowMelee | 0.7 / 0.65 | 弩兵隔空射擊、被貼身時的力道 | 弩兵更強 |
+| gun / rider / air / navy | 0.72 / 0.6 / 0.6 / 0.7 | 砲兵、騎射、飛機、軍艦遠攻的力道（不會被反擊；三國沒有，其他款使用） | 這些兵種更強 |
+| range.foot / range.horse / range.bow / range.rider / range.gun / range.air / range.navy | 1 / 1 / 2 / 2 / 3 / 1 / 3 | 步、騎（坦克）、弓弩、騎射、砲、飛機、軍艦的射程（格） | 打得更遠 |
 | chargeCells / charge | 2 / 1.25 | 騎兵走這麼多格以上再攻擊算衝鋒；衝鋒的傷害倍率 | （倍率）騎兵更強 |
-| move.spear / move.cav / move.xbow | 3 / 5 / 3 | 槍、騎、弩每回合可走的步數（樹林、高地 2～3 步，河水 3～4 步） | 推進更快 |
+| move.foot / move.horse / move.bow / move.rider / move.gun / move.air / move.navy | 3 / 5 / 3 / 5 / 2 / 8 / 4 | 步、騎（坦克）、弓弩、騎射、砲、飛機、軍艦每回合可走的步數（樹林、高地 2～3 步，河水 3～4 步） | 推進更快 |
 | defWood / defHill / defWater / defCity / defRubble | 0.15 / 0.22 / -0.25 / 0.02 / 0.1 | 樹林、高地、河水、城內（守方）、缺口的防禦加成；負數＝更容易受傷 | 守在那裡的部隊更耐打 |
 | gateBase / gatePer / wallBase / wallPer | 60 / 0.4 / 120 / 0.8 | 城門、城牆的耐久＝基本＋城防×係數 | 更難攻進城 |
-| siege / siegeUnit.spear / siegeUnit.cav / siegeUnit.xbow | 235 / 1 / 0.55 / 0.45 | 一隊攻擊城門、城牆的基本破壞力；槍、騎、弩攻城的效率 | 更快打破城牆 |
+| siege / siegeUnit.foot / siegeUnit.horse / siegeUnit.bow / siegeUnit.rider / siegeUnit.gun / siegeUnit.air / siegeUnit.navy | 235 / 1 / 0.55 / 0.45 / 0.35 / 1.5 / 0.7 / 1 | 一隊攻擊城門、城牆的基本破壞力；步、騎（坦克）、弓弩、騎射、砲、飛機、軍艦攻城的效率 | 更快打破城牆 |
 | ambush | 1.35 | 伏擊：回合開始就在樹林裡、沒有移動就出手的傷害倍率（不會被反擊） | 埋伏更划算 |
 | schemeRange | 3 | 火攻、水攻的距離（格） | 更容易用計 |
 | fireLoss / floodLoss | 0.35 / 0.32 | 火攻、水攻成功時，目標損失的兵力比例（水攻波及的隊伍減半） | 計略更致命 |

@@ -19,6 +19,7 @@ const state = (p) => p.evaluate(() => JSON.parse(JSON.stringify(TK.UI.state())))
 async function open(browser, base, mobile) {
   const ctx = await browser.newContext(mobile ? { ...devices['iPhone 13'], viewport: { width: 390, height: 664 } } : { viewport: { width: 1280, height: 800 } }), p = await ctx.newPage();
   p.errors = [];
+  await p.addInitScript((g) => { try { localStorage.setItem(g + '.battleMode', 'orders'); } catch { /* 測逐段下令；走動戰場由 games/field.test.cjs 測 */ } }, game);
   p.on('pageerror', (e) => p.errors.push(e.message));
   p.on('response', (r) => { if (r.status() >= 400) p.errors.push(`${r.status()} ${r.url()}`); });
   await p.goto(base + PAGE); await p.waitForSelector('.title-menu li');

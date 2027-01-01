@@ -97,6 +97,15 @@ OFFICIAL=1 node games/preview.test.cjs    # 測正式版；可加 GAMES=chuhan,z
 
 `node games/port.cjs <分支工作目錄> <遊戲>` 把預覽版的開場圖、手機焦點、頭像規則（`portraits/looks.js`）、戰場（海岸船隊、近代廠房）與重裁的照片肖像寫進該分支的原始碼。可重複執行（每段都有標記）。移植後該分支自己的 `build.js` 就會產生同樣的畫面，不必再靠 `preview.cjs` 事後修補。
 
+## 走動戰場（#76）
+
+- 規則與畫面只有一份，在 `sangoku/js/field.js`、`fieldview.js`，數值在 `sangoku/js/tuning.js` 的 `field`。`field.cjs` 在打包預覽版時把它們接進其他十三款，並改好 `ui.js`（系統 → 戰鬥指揮：走動戰場／逐段下令／自動）。各分支的原始碼不用改。
+- 各款的外觀（`castle` 城牆、`fort` 土壘要塞、`modern` 戰壕碉堡）、用語（城門＝碉堡、火攻＝集中砲火…）與兵種角色寫在 `field.cjs` 的 `GAMES`。
+- 兵種角色：步、騎（坦克）、弓弩（鐵砲、鳥銃）、騎射（能跑又能射）、砲（射 3 格，攻城最強）、飛機（不受地形阻擋，不能佔領指揮所）、軍艦（攻打港口時在海上砲擊；內陸戰當步兵用）。
+- 太平洋的島嶼（`city.sea`）仍用逐段下令。
+- 測試：`node games/field.test.cjs [遊戲…]`（桌機＋手機，約 1 分鐘；`OFFICIAL=1` 測正式版）；平衡：`GAME=ww2 node sangoku/tools/fieldtest.js 300`。
+- 七款分支遊戲的字型沒有新功能的字時，跑 `python3 games/build_font.py <遊戲>`（依預覽版網頁裡的字重抽）。
+
 ## 3D 單挑（楚漢、戰國，#46）
 
 - `node games/duel3d.cjs <分支工作目錄> <遊戲>` 把 `games/duel3d.js`（開關、載入、失敗改回平面單挑）與 `art/duel3d.css` 接進該分支的原始碼，可重複執行；之後照常 `build.js`、同步預覽版、`preview.cjs`、`release.cjs`。

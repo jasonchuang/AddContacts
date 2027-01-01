@@ -9,3 +9,5 @@ sangoku/art/review/
 node_modules/
 europe/test/e2e-shots/
 europe/*/dist/
+
+__pycache__/
