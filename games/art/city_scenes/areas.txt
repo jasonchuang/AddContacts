@@ -1,0 +1,88 @@
+# 地區共用圖：[代號] 四字特色|一句說明|沒有圖時用的戰場圖種類|英文場景；下一行起是屬於這個地區的城（頓號分隔）。
+# 城名前加「遊戲:」表示只有那一款這樣分，例如 ww2:吳。畫面不分年代，所以不要畫車輛與機器。
+[jiangnan] 江南水鄉|河道比道路多，石橋、柳樹和白牆黑瓦。|river|a water town of the lower Yangtze, arched stone bridge over a canal, whitewashed houses with black tiles, willows, rice paddies and misty low hills
+會稽、吳、杭州、合肥、安慶、南昌、廬州、建康、常州、慶元、淮安、揚州、楚州
+[zhongyuan] 中原平野|黃河兩岸的大平原，麥田一直到天邊。|plain|the great plain by the Yellow river, endless wheat fields, a distant low walled town, rows of poplars, wide muddy river bend, big sky
+安邑、洛陽、陽翟、宛、歷下、定陶、六、沛、新鄭、陶、蘭陵、開封、濟南、鳳陽、徐州、鄭州、亳州、保定、河間府、真定府、大名府、濟南府、益都府、東平府、開封府、河南府、益都、武陽、鉅鹿
+[loess] 黃土高原|深溝一道又一道，人住在土坡上的窯洞。|mountain|the loess plateau, deep eroded yellow ravines, terraced millet fields, arched cave dwellings, a beacon tower on a ridge
+延安、隴西、廢丘、櫟陽、高奴、晉陽、雍、上郡、上黨、太原、蘭州、京兆、京兆府、延安府、鳳翔府、臨洮府、太原府、平陽府、潞州、井陘
+[frontier_wall] 長城塞下|長城沿著山脊走，北邊就是草原。|mountain|the Great Wall winding over bare brown ridges, a brick beacon tower, a small garrison fort in the pass, steppe beyond, cold wind
+代、無終、宣府、大同、張家口、承德、宣德州、撫州、居庸關、西京、東勝州、桓州、淨州、russia:北京、平州、山海關、大定府
+[shu] 巴山蜀水|江水切開高山，棧道和梯田掛在半空。|mountain|deep green gorges of the upper Yangtze, plank road on a cliff, stilt houses above the river, terraced fields in cloud
+江州、重慶、南鄭、利州、瀘州、夔州、宜昌、貴陽、芷江、成都
+[jingchu] 荊楚湖澤|大江大湖連成一片，蘆葦和荷花望不到邊。|river|the lake country of the middle Yangtze, lotus and reed marshes, fishing boats with nets, a walled river port and a tall riverside tower
+江陵、長沙、衡陽、襄陽、襄陽府、武昌、郢州、鄂州、隆興、潭州、mongol:江州、瑞金
+[lingnan] 嶺南閩粵|多山靠海，榕樹、土樓和熱鬧的海港。|river|the subtropical southeast coast of China, banyan trees, karst peaks and terraced tea hills, a harbour crowded with junks, humid bright light
+福州、泉州、漳州、金門、銅山、廣州、桂林、南寧、溫州、潮州、贛州、靜江、瓊州、昇龍
+[yunnan] 西南高原|雪山、紅土和高原湖，馬幫走的古道。|mountain|the southwestern highlands, red earth terraces, a blue plateau lake, three white pagodas, snow peak and an old caravan trail
+大理、臘戌、列多
+[cncoast] 渤海黃海|海風很大的北方港口，岩岬上有烽火臺。|river|a northern Chinese seaport, rocky cape with a watchtower, salt flats, junks and fishing nets, cold blue-grey sea
+即墨、莒、登州、皮島、威海衛、大沽、金州、營口、海城
+[liaodong] 關外白山|黑土、樺樹林和很長的冬天。|plain|Manchuria in late autumn, black earth fields, birch and larch forests, a frozen river, log-walled town, long low mountains with first snow
+葉赫、開原、撫順、遼陽、廣寧、錦州、遼東、長春、哈爾濱、咸平府、遼陽府、泰州、寧古塔、三姓、吉林烏拉、吉林、盛京、璦琿、墨爾根、齊齊哈爾、四平街、鐵嶺、沙河、大石橋、得利寺、貔子窩、大孤山、摩天嶺、鳳凰城、新民屯、琿春
+[steppe] 塞外草原|天很低、草很高，氈帳跟著水草搬家。|plain|endless Mongolian grassland, round white felt tents beside a winding river, grazing horses and sheep, huge clouds and their shadows
+察哈爾、包頭、歸化、科爾沁、多倫、庫倫、車臣汗部、土拉河、烏里雅蘇台、科布多、呼倫貝爾、衛拉特、桑沽兒河、迭里溫、斡難河曲、豁兒豁納、班朱尼、黑林、回鶻故城、杭海嶺、汪吉河、者折額兒、額爾古涅、犍河、海剌兒、闊連海子、捕魚兒海、答蘭捏木、兀勒灰河、不兀剌川、薛涼格河、巴兒忽真、塔米兒河、匝盆河、兀魯塔、按台山、橫相乙兒、黑辛八石、也兒的石、霍博、失黑失惕、答兒海子、臨潢府、漠北大營、魚兒泊、亞梅什湖
+[silkroad] 大漠綠洲|沙丘中間的綠洲，駱駝商隊的休息站。|plain|a Silk Road oasis, golden dunes, poplars and a crescent-shaped spring, mud-brick beacon tower, a camel caravan as tiny silhouettes, snow mountains far away
+黑水城、北庭、兀剌海、甘州、西涼府、夏州、海押立、阿力麻里、虎思斡耳朵、可失哈兒、忽炭
+[turan] 河中綠洲|藍瓦圓頂、土磚城牆，果園靠水渠養活。|plain|a Central Asian oasis town, mud-brick walls, turquoise domes, a tall brick minaret, mulberry and melon gardens along canals, desert behind
+訛答剌、氈的、養吉干、察赤、忽氈、不花剌、馬魯、巴里黑、也里
+[persia] 波斯高原|乾燥的高山盆地，地下水道把雪水引進城。|mountain|the Persian plateau, a tiled mosque with tall gate, adobe town with wind towers and cypress gardens in a dry valley below bare snow-streaked mountains
+範延、八魯灣、哥疾寧、申河渡口、你沙不兒、禡拶答而、剌夷、哈馬丹、桃里寺、起兒漫、伊斯法罕、蔑剌合、阿剌模忒、吉兒都怯、設拉子、忽希斯坦、徒思
+[mideast] 沙漠古城|石頭城牆、尖塔和椰棗樹，水比黃金珍貴。|plain|an ancient desert city of the Middle East, honey-coloured stone walls and a citadel on a mound, minarets, date palms along a river, hazy heat
+大馬士革、耶路撒冷、阿勒坡、安條克、開羅、杜姆亞特、庫斯、加薩、艾因札魯特、阿卡、摩蘇爾、巴士拉、哈蘭、西斯
+[anatolia] 安納托利|高原上的石頭城堡，冬天大雪封路。|mountain|the Anatolian highland, a stone castle on a volcanic crag above an old town with pencil minarets, bare brown mountains, snow on the passes
+安卡拉、埃爾祖魯姆、額兒哲魯木、科尼亞、開塞利、卡爾斯、特拉布宗、薩姆松、辛諾普、加里波利、貝西卡灣、埃迪爾內
+[caucasus] 高加索山|雪峰下的山谷，石頭碉樓守著隘口。|mountain|the Caucasus, tall stone defensive towers in a green valley, a small church with conical dome on a hill, huge white peaks
+第比利斯、打耳班、馬加斯、莫茲多克、弗拉季高加索、韋杰諾、亞歷山德羅波爾、蘇呼米、阿納帕、阿哈爾齊赫、庫塔伊西、巴統、基茲利亞爾、庫班、斯塔夫羅波爾、葉卡捷琳諾達爾
+[siberia] 西伯利亞|針葉林和大河，木堡之間要走好幾個星期。|river|a Siberian log fort with corner towers on the bank of an enormous river, endless dark taiga, sledges on snow, pale sun with a halo
+維亞特卡、切爾登、索利卡姆斯克、楚索沃伊鎮、普斯托焦爾斯克、上圖里耶、葉潘欽營、秋明、伊斯克爾、佩利姆、瓦蓋河口、塔拉、巴拉賓、別列佐沃、奧比多爾斯克、科達、薩馬羅沃、蘇爾古特、納雷姆、托木斯克、曼加澤亞、克季、葉尼塞斯克、吉爾吉斯、克拉斯諾亞爾斯克、布拉茨克、伊利姆斯克、基廉斯克、色楞格斯克、上烏丁斯克、巴爾古津、雅庫茨克、奧廖克明斯克、圖吉爾斯克、結雅堡、鄂霍次克、烏第堡、呼瑪爾、奇集、海參崴
+[volga] 伏爾加岸|寬得看不到對岸的大河，東邊就是草原。|river|the lower Volga steppe, a very wide shining river with sandy islands, a wooden fort on the high bank, feather grass and distant herds
+薩馬拉、烏法、諾蓋草原、哈薩克草原、伊希姆草原、察里津、欽察草原、康里牧地、押亦河、不里阿耳、撒哈辛、莫爾多瓦、頓河草原、第聶伯草原、羅斯托夫、亞速、塔甘羅格、喀山
+[rus] 羅斯林野|白樺林、木屋和洋蔥圓頂的小教堂。|plain|central Russia, birch groves, log houses and a small white church with onion domes beside a slow river, a wooden kremlin wall on a low hill, soft evening
+梁贊、弗拉基米爾、莫斯科、特維爾、諾夫哥羅德、科澤利斯克、斯摩棱斯克、波洛茨克、切爾尼戈夫、普斯科夫、拉多加、沃洛格達、下諾夫哥羅德、圖拉、布良斯克、別爾哥羅德、沃羅涅日、什利謝利堡、明斯克、維爾紐斯、維爾諾、莫吉廖夫、格羅德諾、平斯克、聖彼得堡
+[ukraine] 黑土平原|全歐洲最肥的黑土，向日葵和麥田連到天邊。|plain|the black earth plain of Ukraine, golden wheat and sunflowers, a whitewashed village with thatched roofs, a broad calm river, towering summer clouds
+哈爾科夫、佩列亞斯拉夫、沃倫、加利奇、倫貝格、利沃夫、巴圖林、薩波羅熱、葉卡捷琳諾斯拉夫、伊麗莎白格勒、基希訥烏、本德爾、雅西、霍京、巴爾、基輔
+[blacksea] 黑海岸邊|草原一路走到海邊，懸崖下是深藍的海。|river|a Black Sea port, pale limestone cliffs, an old Genoese style fortress wall on a headland, dry steppe behind, deep blue water with sails
+敖德薩、奧德薩、塞瓦斯托波爾、蘇達克、巴赫奇薩賴、彼列科普、卡法、葉尼卡列、辛菲羅波爾、尼古拉耶夫、赫爾松、葉夫帕托里亞、巴拉克拉瓦、費奧多西亞、刻赤、阿克曼、奧恰科夫、伊茲梅爾、瓦爾納
+[nordic] 北歐海灣|花崗岩峽灣、松林和紅色木屋。|river|a Nordic harbour, red and ochre wooden houses on granite rocks, pine forest, a round stone castle tower, still cold water reflecting a pale sky
+哥本哈根、斯德哥爾摩、奧斯陸、克里斯蒂安尼亞、赫爾辛基、赫爾辛福斯、法倫、哥德堡、馬爾默、卡爾斯克魯納、于默奧、圖爾庫、維堡、諾特堡、尼恩尚茨、阿爾漢格爾斯克
+[baltic] 波羅的海|漢薩商人的磚造老城，港口堆滿木材和琥珀。|river|a Hanseatic brick-Gothic port on the Baltic, stepped gables, tall church spires, a medieval wooden harbour crane, cogs and schooners, grey-green sea
+里加、但澤、柯尼斯堡、雷瓦爾、多爾帕特、佩爾瑙、斯德丁、施特拉爾松、維斯馬、米塔、基爾、漢堡、納爾瓦
+[westport] 西歐海港|潮水很大的石砌海港，燈塔對著大西洋。|river|an Atlantic harbour town in western Europe, grey stone quays, a lighthouse on a rocky point, fishing boats lying at low tide, green cliffs, fast clouds
+普利茅斯、都柏林、康城、布雷斯特、敦克爾克、阿姆斯特丹、里斯本、波爾多、倫敦
+[westcity] 西歐河城|河邊的大教堂、石橋和山牆老屋。|river|a historic western European river city, Gothic cathedral spires, an arched stone bridge, tall gabled half-timbered houses, vineyards on the hills
+曼徹斯特、愛丁堡、巴黎、里爾、凡爾登、里昂、布魯塞爾、科隆、法蘭克福、史特拉斯堡、柏林
+[midcity] 中歐古城|山丘上的城堡俯看紅瓦老城。|river|a central European old town with red roofs, a castle on the hill, baroque church towers and a stone bridge with statues over a wide river, autumn woods
+慕尼黑、萊比錫、布雷斯勞、維也納、布拉格、布達佩斯、克拉科夫、華沙、德勒斯登、波茲南、桑多梅日、列格尼卡、佩斯、穆希、瓦拉丁、塞本、赫曼施塔特、蒂米什瓦拉
+[med] 地中海岸|橄欖、絲柏和白色的石頭房子。|river|a Mediterranean port, white and ochre houses stepping down to a turquoise bay, cypress and olive trees, an old sea castle, ruined columns on a hill
+馬賽、的里雅斯特、米蘭、羅馬、那不勒斯、巴勒摩、薩洛尼卡、雅典、巴塞隆納、馬德里、直布羅陀、馬爾他、斯普利特、君士坦丁堡、伊斯坦堡
+[balkan] 巴爾幹山|多瑙河南邊的山地，城堡守著每個山口。|mountain|the Balkans, a medieval fortress on a rocky bend of the Danube, wooded mountains, red-roofed town with a church and a minaret side by side
+塞拉耶佛、貝爾格勒、索菲亞、布加勒斯特、特爾諾沃、舒門、錫利斯特拉、魯塞、維丁
+[maghreb] 北非海岸|白色的老城夾在地中海和沙漠中間。|plain|the North African coast, a white walled medina with a square minaret, palms, a small harbour, and the desert beginning right behind it
+阿爾及爾、突尼斯、的黎波里、班加西、亞歷山卓
+[tropic] 南洋島嶼|棕櫚沙灘和叢林高山，雨說來就來。|river|a tropical Pacific island, white beach and coconut palms, turquoise lagoon, jungle-covered volcanic mountains wrapped in rain cloud
+塞班、特魯克、瓜加林、威克島、拉包爾、瓜達康納爾、荷蘭迪亞、峇里巴板、幌筵、荷蘭港、努美亞、莫士比港、達爾文、布里斯本、雪梨、法屬西印度、檀香山、沖繩
+[taiwan_plain] 嘉南平原|甘蔗田、水牛和紅磚三合院，東邊是高山。|plain|the western plain of Taiwan, sugar cane and rice fields, a red-brick courtyard farmhouse with swallow-tail roof, a water buffalo far away, very high blue mountains behind
+諸羅、新竹、噶瑪蘭、卑南、臺南、台灣
+[korea] 朝鮮山河|低緩的山、清澈的江，山脊上是石砌山城。|mountain|the Korean countryside, a stone mountain-fortress wall with a wooden pavilion gate on a pine ridge, a clear wide river, thatched and tiled villages
+義州、平壤、麗水、漢城、釜山、九連城、鏡城、元山、鎮南浦、仁川
+[jcastle] 城下町|白牆的城、筆直的街和成排的町屋。|plain|a Japanese castle town, a white keep above curved stone walls and a moat, straight streets of wooden townhouses, pine trees, rice fields and hills around
+府內、佐嘉、佐賀、山口、岡豐、浦戶、勝瑞、德島、雜賀、和歌山、岡崎、濱松、駿府、北之庄、中津、岡山、長濱、伏見、米澤、會津、水戶、廣島
+[jmountain] 山上之城|土壘和木柵繞著山頂，霧從谷底升上來。|mountain|a Japanese mountain castle with wooden palisades, earthen terraces and a small watchtower on a forested ridge, sea of clouds in the valley, cedar forest
+吉田郡山、郡山、月山富田、飯盛山、多聞山、觀音寺、小谷、一乘谷、金澤、海津、箕輪、太田、黑川、佐和山、松尾山、敦賀、上田、沼田、岩出山
+[jport] 瀨戶海港|海峽裡的軍港和漁村，松島一座接一座。|river|a Japanese harbour on a calm inland sea, pine-covered islets, a red torii standing in the water, fishing boats, layered blue mountains
+對馬、佐世保、名護屋、ww2:吳
+[uscolony] 東岸城鎮|白色尖塔的教堂、木板屋和秋天的楓紅。|plain|a New England style town, white steepled church, clapboard houses around a village green, stone walls, blazing red maples, a river with a mill
+魁北克、蒙特婁、哈利法克斯、提康德羅加、奧巴尼、新港、巴爾的摩、尼加拉堡、奧內達加、約克、多倫多、哈普斯渡口、弗雷德里克斯堡、皮特堡、匹茲堡、布恩斯堡、諾福克
+[ussouth] 南方河岸|棉花田、橡樹上垂著的苔蘚和大河渡口。|river|the American South, live oaks hung with moss, a slow brown river with a wooden landing and a paddle steamer, white-columned house far back, cotton fields, humid haze
+威明頓、卡姆登、查爾斯頓、薩凡納、聖奧古斯丁、彭薩科拉、米利奇維爾、新埃科塔、莫比爾、納什維爾、納奇茲、小岩城、孟菲斯、科林斯、查塔努加、蒙哥馬利、維克斯堡、加爾維斯頓、哥倫比亞、羅利、塔勒闊、本頓堡
+[usmidwest] 大河中西部|密西西比河上游的木屋聚落，往西就是大草原。|river|the American Midwest frontier, log cabins and a split-rail fence on a bluff above a broad river, flatboats, young corn fields, prairie stretching west
+底特律、文森斯、卡斯卡斯基亞、路易斯維爾、奇利科西、提皮卡努、聖路易、聖保羅、得梅因、萊文沃思堡、辛辛那提、usa:開羅、春田、印第安納
+[plains] 北美大平原|野牛、印第安錐帳和沒有盡頭的草海。|plain|the Great Plains, painted-hide tipis beside a winding creek with cottonwoods, a large bison herd in the distance, dark rolling hills, immense sunset
+曼丹村、黑山、拉勒米堡、俾斯麥、粉河、沙溪、本特堡、阿肯色河上游、科曼奇里亞、雷德河、溫尼伯、大瀑布
+[uswest] 西南荒漠|紅色岩臺、仙人掌和土磚的老鎮。|mountain|the American Southwest, red sandstone mesas, saguaro cactus, an adobe town with a small mission bell tower, long shadows, violet evening
+聖塔菲、土桑、奇里卡瓦、帕索、蒙特雷、馬塔莫羅斯、奇瓦瓦、馬薩特蘭、維拉克魯斯、洛杉磯、大鹽湖
+[nwcoast] 太平洋西北|雪山倒映在海灣裡，巨大的杉樹和圖騰柱。|mountain|the Pacific Northwest, a deep fjord-like bay with a snow-covered volcano behind, giant cedar trees, a cedar plank longhouse with carved poles, canoes, soft rain light
+阿斯托利亞、皮吉特灣、拉普韋、波特蘭、西雅圖、瓦洛瓦、錫特卡
+[sea] 海上艦隊|沒有城牆的海域，靠軍艦才能控制。|river|=
+法國艦隊、日本艦隊、美國艦隊、義國艦隊、奧國艦隊

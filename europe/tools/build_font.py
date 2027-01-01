@@ -6,6 +6,7 @@
 輸出：europe/<遊戲>/fonts/body.woff2、kai.woff2 與授權檔
 """
 import glob
+import json
 import os
 import re
 import shutil
@@ -50,6 +51,11 @@ def used_chars():
         for path in glob.glob(pattern):
             with open(path, encoding='utf-8') as f:
                 chars.update(f.read())
+    # 城市特色（#75）：這一款用到的組與地區
+    with open(ROOT + '/../games/art/city_scenes/cities.json', encoding='utf-8') as f:
+        data = json.load(f)
+    for used in [data['sets'][s] for s in data['games'].get(os.path.basename(GAME), [])] + [data['areas'], '看大圖返回的風貌']:
+        chars.update(json.dumps(used, ensure_ascii=False))
     return {c for c in chars if ord(c) >= 0x20 and not (0xD800 <= ord(c) <= 0xDFFF)}
 
 

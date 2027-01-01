@@ -1,4 +1,4 @@
-// 走動戰場（#76）畫面測試：十三款各打一場，桌機與手機都測。三國自己的在 sangoku/test/e2e.test.js
+// 走動戰場（#76）與城市風貌（#75）畫面測試：十三款各看一座城的大圖、各打一場，桌機與手機都測。三國自己的在 sangoku/test/e2e.test.js
 // 用法：node games/field.test.cjs [遊戲…]；OFFICIAL=1 測正式版；WIDTH=390|1280 只測一種寬度
 'use strict';
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), http = require('node:http');
@@ -24,6 +24,11 @@ async function run(browser, game, width, base) {
     await p.waitForFunction(() => TK.UI.state()); await p.waitForTimeout(300);
     // 略過開場事件與抉擇
     for (let i = 0; i < 150 && !(await p.$('#status .endturn:not([disabled])') && !(await p.$('.scene, .choice, .warroom, #layer .win'))); i++) { const c = await p.$('.choice li'); if (c) await c.click({ timeout: 500 }).catch(() => {}); else await p.keyboard.press('Escape'); await p.waitForTimeout(100); }
+    // 城市風貌：每座城都有特色文字；點面板上方會開大圖，按 Esc 關閉
+    assert.equal(await p.evaluate(() => Object.values(TK.UI.state().cities).filter((c) => !TK.CityView.trait(c.name)).map((c) => c.name).join('、')), '', '有城市沒有特色');
+    assert.ok((await p.textContent('#city-win .cv-trait')).length > 6, '城市面板沒有特色文字');
+    await p.evaluate(() => document.querySelector('#city-win .city-head').click()); await p.waitForSelector('.cv-big figcaption p'); await shot('城市');
+    await p.keyboard.press('Escape'); assert.equal(await p.$('.cv-big'), null, '大圖關不掉');
     // 用目前這局的城與將領組一場攻城戰，走遊戲真正的開戰與結算
     const begin = (seed) => p.evaluate((n) => {
       const S = TK.UI.state(), E = TK.Engine, fighter = (c) => E.officers(S, c.id).length;

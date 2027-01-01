@@ -1,0 +1,15 @@
+# 明末（1592～1673）
+北京|大明京師|天子守國門的都城，城牆又高又厚。|plain|Ming dynasty Beijing, golden imperial roofs behind enormous double city walls and a giant gate tower, camel road outside the moat, yellow dust sky
+山海關|天下第一關|長城從山上一路伸進海裡，關內關外只隔一道門。|mountain|the eastern end of the Great Wall running down from steep mountains into the sea, a massive brick fortress gate in the middle, waves breaking on the last tower
+瀋陽|盛京皇城|後金遷都的地方，八旗亭分列在大政殿兩邊。|plain|an early Manchu palace, an octagonal throne hall with yellow-green tiles flanked by ten small pavilions in two rows, coloured plain banners without symbols, light snow
+赫圖阿拉|建州老城|努爾哈赤起兵的山城，木柵和石牆依山而建。|mountain|a hilltop Jurchen stronghold with timber palisades and rough stone walls, log houses with smoking chimneys, birch forest in autumn red, river loop below
+寧遠|關外孤城|城牆四角架著紅夷大砲，袁崇煥在這裡守城。|plain|a small square brick fortress near a frozen sea, large bronze cannon on its projecting corner platforms, island offshore, blowing snow
+南京|金陵舊都|秦淮河的燈船，還有城外高高的琉璃塔。|river|Ming dynasty Nanjing, the shining white and green porcelain pagoda above the city roofs, lantern boats on the Qinhuai canal at blue dusk
+揚州|運河鹽商|大運河邊的繁華城市，園林一座接一座。|river|a prosperous Grand Canal city, arched stone bridge with pavilions over a slender lake, willow banks, merchants' gardens and moored salt barges
+西安|秦中重鎮|李自成在這裡稱王，城外就是黃土高原。|plain|a Ming walled city with a tall brick gate and arrow tower, loess plateau terraces rising behind, dry wind and a deep orange sky
+成都|錦官花城|岷江水養出的平原，蜀錦和茶館都有名。|river|a leafy Sichuan city with a wide brocade-washing river, covered wooden bridge, bamboo groves and teahouses with grey roofs, soft drizzle
+台灣|海上孤堡|沙洲上的紅磚城堡，荷蘭人建的熱蘭遮城。|river|Fort Zeelandia, a red-brick Dutch fortress with bastions on a sandbar between lagoon and open sea, junks and a tall European ship, intense tropical light
+漢城|北漢山下|朝鮮的王都，宮殿背後是白色的花崗岩山峰。|mountain|Joseon dynasty Hanyang, the main palace gate and elegant roofs below the white granite peak of Bugaksan, stone city wall climbing the ridge, clear autumn sky
+釜山|倭亂首戰|隔海就是對馬，1592 年日軍從這裡登陸。|river|a Korean coastal walled town on a hill above a wide bay, green islands, a fortified gate with low stone walls, many distant sails on the horizon
+昆明|滇池邊城|永曆帝和吳三桂都到過的西南邊城。|mountain|a remote southwestern walled city beside a great highland lake, pagodas, red earth fields and layered blue mountains, big white clouds
+名護屋|征韓大本營|為了出兵朝鮮，在海邊臨時蓋起的巨城。|river|a huge newly built Japanese castle on a cape above the sea, white and black multi-storey keep, hundreds of camps spread on the surrounding hills, ships gathering in the inlet

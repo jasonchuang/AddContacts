@@ -12,7 +12,6 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-SCENES = {'sangoku': 'sangoku/scenes'}
 SIZE = (1080, 720)
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -39,9 +38,10 @@ for path in sorted(a.inbox.glob('*/*.png')):
     im = ImageOps.fit(im, SIZE, Image.LANCZOS)
     cells.append((known[rel]['city'], im.resize((360, 240))))
     if a.apply:
-        out = ROOT / SCENES[path.parent.name]
-        out.mkdir(parents=True, exist_ok=True)
-        im.save(out / f'city_{path.stem}.jpg', quality=80, optimize=True, progressive=True)
+        # 三國放自己的 scenes，其他組放 images/（打包時由 games/cities.cjs 複製到各款）
+        out = ROOT / 'sangoku/scenes' / f'city_{path.stem}.jpg' if path.parent.name == 'sangoku' else HERE / 'images' / path.parent.name / f'{path.stem}.jpg'
+        out.parent.mkdir(parents=True, exist_ok=True)
+        im.save(out, quality=80, optimize=True, progressive=True)
 if not cells:
     raise SystemExit('沒有可用的圖')
 font = ImageFont.truetype('/usr/share/fonts/opentype/unifont/unifont_jp.otf', 24)

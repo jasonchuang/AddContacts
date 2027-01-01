@@ -402,13 +402,13 @@ function styleSource(src) {
   if (src.includes(begin)) return swap(src, begin, end, style.slice(0, -end.length));
   return src.trimEnd() + '\n' + style + '\n';
 }
-const field = require('./field.cjs');
+const field = require('./field.cjs'), cities = require('./cities.cjs');
 function preview(html, game) {
   for (const [file, transform] of [['mapview', mapSource], ['ui', uiSource]]) {
     const block = section(html, '/* js/' + file + '.js */', '</script>');
-    html = html.replace(block, () => (file === 'ui' && field.GAMES[game] ? field.ui(transform(block, game), game) : transform(block, game)));
+    html = html.replace(block, () => (file === 'ui' && field.GAMES[game] ? cities.ui(field.ui(transform(block, game), game), game) : transform(block, game)));
   }
-  html = field.apply(html, game); // 走動戰場（#76）
+  html = cities.apply(field.apply(html, game), game); // 走動戰場（#76）、城市風貌（#75）
   if (!html.includes('<style>')) throw Error(game + ' 找不到樣式表');
   return html.replace(/<style>([\s\S]*?)<\/style>/, (_, style) => '<style>' + styleSource(style) + '</style>')
     .replace(/>預覽版 \d{4}\/\d+\/\d+\s+\d+:\d+<\/div>/, '>系列預覽版</div>');

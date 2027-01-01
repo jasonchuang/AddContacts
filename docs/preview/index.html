@@ -8893,8 +8893,11 @@ function svg(g, color, mode, t) {
   function art(c) {
     const F = TK.SCENE_FILES || {}, own = F['city_' + c.name];
     if (own) return { url: own, own: true, x: 50 };
+    // 還沒有專屬圖：先用地區共用圖（其他款才有），再用戰場的共用圖
+    const t = trait(c.name), area = t && F['area_' + t[3]];
     let n = 0;
     for (const ch of c.name) n = (n * 31 + ch.charCodeAt(0)) % 997;
+    if (area) return { url: area, own: true, x: [30, 40, 50, 60, 70][n % 5] };
     return { url: F['field_' + kindOf(c)] || F.field_plain || '', own: false, x: [0, 25, 50, 75, 100][n % 5] };
   }
 
@@ -13580,6 +13583,6 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
 })(globalThis.TK = globalThis.TK || {});
 
 </script>
-<style>@keyframes pvfade{to{opacity:0;visibility:hidden}}</style><div style="position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:9999;padding:1px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:11px;opacity:.85;pointer-events:none;animation:pvfade .8s 6s forwards">預覽版 2027/1/1 13:40</div>
+<style>@keyframes pvfade{to{opacity:0;visibility:hidden}}</style><div style="position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:9999;padding:1px 8px;border-radius:4px;background:#b23a2c;color:#fff;font-size:11px;opacity:.85;pointer-events:none;animation:pvfade .8s 6s forwards">預覽版 2027/1/1 13:50</div>
 </body>
 </html>

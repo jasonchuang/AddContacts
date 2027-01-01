@@ -8,12 +8,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="蒙古帝國天驕鐵騎">
   <title>【預覽】蒙古帝國</title>
-  <link rel="preload" href="fonts/body.woff2?v=17a0b859" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/kai.woff2?v=a587233d" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/body.woff2?v=acda301f" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kai.woff2?v=6d50d8dd" as="font" type="font/woff2" crossorigin>
 <style>
 /* 三國 逐鹿中原：與 Godot 版一致的宣紙風格。紙底面板、墨色字、朱紅重點、深色資訊列。 */
-@font-face { font-family: Body; src: url("fonts/body.woff2?v=17a0b859") format("woff2"); font-display: block; }
-@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=a587233d") format("woff2"); font-display: block; }
+@font-face { font-family: Body; src: url("fonts/body.woff2?v=acda301f") format("woff2"); font-display: block; }
+@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=6d50d8dd") format("woff2"); font-display: block; }
 :root {
   --paper: #efe5cf;
   --panel: #f8f1df;
@@ -7128,6 +7128,126 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
 
 </script>
   <script>
+/* 城市風貌 */
+(function (TK) { TK.CITY_TRAITS = {"不兒罕山":["聖山故鄉","成吉思汗年輕時躲避敵人的聖山，三條大河從這裡發源。","mountain",null],"曲雕阿蘭":["大斡耳朵","克魯倫河邊的宮帳，召集諸部大會的地方。","plain",null],"中都":["金國京城","金國的都城，蒙古軍圍了三次才打下。","plain",null],"中興府":["黃河夏都","西夏的都城，賀蘭山擋住沙漠，黃河灌溉田地。","mountain",null],"撒馬爾罕":["絲路明珠","藍色圓頂和四通八達的市集，花剌子模最富的城。","plain",null],"玉龍傑赤":["阿姆河都","阿姆河邊的都城，兩邊城區用橋連接。","river",null],"報達":["圓城哈里發","底格里斯河邊的哈里發都城，圖書館聞名天下。","river",null],"基輔":["羅斯之母","聶伯河高岸上的金頂教堂，城門也貼著金。","river","ukraine"],"大都":["元朝新都","忽必烈用棋盤格規劃的新首都，湖水直通運河。","plain",null],"上都":["草原夏宮","夏天避暑的都城，竹宮搭在草原上。","plain",null],"襄陽":["漢水鐵城","漢水環繞的堅城，守了將近六年。","river","jingchu"],"臨安":["西湖行都","南宋的都城，西湖的畫舫和雷峰塔相映。","river",null],"釣魚城":["三江絕壁","三條江圍住的山城，蒙哥汗死在城下。","mountain",null],"崖山":["南海終章","南宋最後的船隊停泊的海灣。","river",null],"安慶":["江南水鄉","河道比道路多，石橋、柳樹和白牆黑瓦。","river","jiangnan"],"廬州":["江南水鄉","河道比道路多，石橋、柳樹和白牆黑瓦。","river","jiangnan"],"建康":["江南水鄉","河道比道路多，石橋、柳樹和白牆黑瓦。","river","jiangnan"],"常州":["江南水鄉","河道比道路多，石橋、柳樹和白牆黑瓦。","river","jiangnan"],"慶元":["江南水鄉","河道比道路多，石橋、柳樹和白牆黑瓦。","river","jiangnan"],"淮安":["江南水鄉","河道比道路多，石橋、柳樹和白牆黑瓦。","river","jiangnan"],"揚州":["江南水鄉","河道比道路多，石橋、柳樹和白牆黑瓦。","river","jiangnan"],"楚州":["江南水鄉","河道比道路多，石橋、柳樹和白牆黑瓦。","river","jiangnan"],"洛陽":["中原平野","黃河兩岸的大平原，麥田一直到天邊。","plain","zhongyuan"],"開封":["中原平野","黃河兩岸的大平原，麥田一直到天邊。","plain","zhongyuan"],"徐州":["中原平野","黃河兩岸的大平原，麥田一直到天邊。","plain","zhongyuan"],"河間府":["中原平野","黃河兩岸的大平原，麥田一直到天邊。","plain","zhongyuan"],"真定府":["中原平野","黃河兩岸的大平原，麥田一直到天邊。","plain","zhongyuan"],"大名府":["中原平野","黃河兩岸的大平原，麥田一直到天邊。","plain","zhongyuan"],"濟南府":["中原平野","黃河兩岸的大平原，麥田一直到天邊。","plain","zhongyuan"],"益都府":["中原平野","黃河兩岸的大平原，麥田一直到天邊。","plain","zhongyuan"],"東平府":["中原平野","黃河兩岸的大平原，麥田一直到天邊。","plain","zhongyuan"],"開封府":["中原平野","黃河兩岸的大平原，麥田一直到天邊。","plain","zhongyuan"],"河南府":["中原平野","黃河兩岸的大平原，麥田一直到天邊。","plain","zhongyuan"],"益都":["中原平野","黃河兩岸的大平原，麥田一直到天邊。","plain","zhongyuan"],"太原":["黃土高原","深溝一道又一道，人住在土坡上的窯洞。","mountain","loess"],"京兆":["黃土高原","深溝一道又一道，人住在土坡上的窯洞。","mountain","loess"],"京兆府":["黃土高原","深溝一道又一道，人住在土坡上的窯洞。","mountain","loess"],"延安府":["黃土高原","深溝一道又一道，人住在土坡上的窯洞。","mountain","loess"],"鳳翔府":["黃土高原","深溝一道又一道，人住在土坡上的窯洞。","mountain","loess"],"臨洮府":["黃土高原","深溝一道又一道，人住在土坡上的窯洞。","mountain","loess"],"太原府":["黃土高原","深溝一道又一道，人住在土坡上的窯洞。","mountain","loess"],"平陽府":["黃土高原","深溝一道又一道，人住在土坡上的窯洞。","mountain","loess"],"潞州":["黃土高原","深溝一道又一道，人住在土坡上的窯洞。","mountain","loess"],"宣德州":["長城塞下","長城沿著山脊走，北邊就是草原。","mountain","frontier_wall"],"撫州":["長城塞下","長城沿著山脊走，北邊就是草原。","mountain","frontier_wall"],"居庸關":["長城塞下","長城沿著山脊走，北邊就是草原。","mountain","frontier_wall"],"西京":["長城塞下","長城沿著山脊走，北邊就是草原。","mountain","frontier_wall"],"東勝州":["長城塞下","長城沿著山脊走，北邊就是草原。","mountain","frontier_wall"],"桓州":["長城塞下","長城沿著山脊走，北邊就是草原。","mountain","frontier_wall"],"淨州":["長城塞下","長城沿著山脊走，北邊就是草原。","mountain","frontier_wall"],"平州":["長城塞下","長城沿著山脊走，北邊就是草原。","mountain","frontier_wall"],"大定府":["長城塞下","長城沿著山脊走，北邊就是草原。","mountain","frontier_wall"],"江州":["荊楚湖澤","大江大湖連成一片，蘆葦和荷花望不到邊。","river","jingchu"],"重慶":["巴山蜀水","江水切開高山，棧道和梯田掛在半空。","mountain","shu"],"利州":["巴山蜀水","江水切開高山，棧道和梯田掛在半空。","mountain","shu"],"瀘州":["巴山蜀水","江水切開高山，棧道和梯田掛在半空。","mountain","shu"],"夔州":["巴山蜀水","江水切開高山，棧道和梯田掛在半空。","mountain","shu"],"成都":["巴山蜀水","江水切開高山，棧道和梯田掛在半空。","mountain","shu"],"江陵":["荊楚湖澤","大江大湖連成一片，蘆葦和荷花望不到邊。","river","jingchu"],"襄陽府":["荊楚湖澤","大江大湖連成一片，蘆葦和荷花望不到邊。","river","jingchu"],"郢州":["荊楚湖澤","大江大湖連成一片，蘆葦和荷花望不到邊。","river","jingchu"],"鄂州":["荊楚湖澤","大江大湖連成一片，蘆葦和荷花望不到邊。","river","jingchu"],"隆興":["荊楚湖澤","大江大湖連成一片，蘆葦和荷花望不到邊。","river","jingchu"],"潭州":["荊楚湖澤","大江大湖連成一片，蘆葦和荷花望不到邊。","river","jingchu"],"福州":["嶺南閩粵","多山靠海，榕樹、土樓和熱鬧的海港。","river","lingnan"],"泉州":["嶺南閩粵","多山靠海，榕樹、土樓和熱鬧的海港。","river","lingnan"],"廣州":["嶺南閩粵","多山靠海，榕樹、土樓和熱鬧的海港。","river","lingnan"],"溫州":["嶺南閩粵","多山靠海，榕樹、土樓和熱鬧的海港。","river","lingnan"],"潮州":["嶺南閩粵","多山靠海，榕樹、土樓和熱鬧的海港。","river","lingnan"],"贛州":["嶺南閩粵","多山靠海，榕樹、土樓和熱鬧的海港。","river","lingnan"],"靜江":["嶺南閩粵","多山靠海，榕樹、土樓和熱鬧的海港。","river","lingnan"],"瓊州":["嶺南閩粵","多山靠海，榕樹、土樓和熱鬧的海港。","river","lingnan"],"昇龍":["嶺南閩粵","多山靠海，榕樹、土樓和熱鬧的海港。","river","lingnan"],"大理":["西南高原","雪山、紅土和高原湖，馬幫走的古道。","mountain","yunnan"],"咸平府":["關外白山","黑土、樺樹林和很長的冬天。","plain","liaodong"],"遼陽府":["關外白山","黑土、樺樹林和很長的冬天。","plain","liaodong"],"泰州":["關外白山","黑土、樺樹林和很長的冬天。","plain","liaodong"],"桑沽兒河":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"迭里溫":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"斡難河曲":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"豁兒豁納":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"班朱尼":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"黑林":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"回鶻故城":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"杭海嶺":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"汪吉河":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"者折額兒":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"額爾古涅":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"犍河":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"海剌兒":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"闊連海子":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"捕魚兒海":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"答蘭捏木":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"兀勒灰河":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"不兀剌川":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"薛涼格河":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"巴兒忽真":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"塔米兒河":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"匝盆河":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"兀魯塔":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"按台山":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"橫相乙兒":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"黑辛八石":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"也兒的石":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"霍博":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"失黑失惕":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"答兒海子":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"臨潢府":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"漠北大營":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"魚兒泊":["塞外草原","天很低、草很高，氈帳跟著水草搬家。","plain","steppe"],"黑水城":["大漠綠洲","沙丘中間的綠洲，駱駝商隊的休息站。","plain","silkroad"],"北庭":["大漠綠洲","沙丘中間的綠洲，駱駝商隊的休息站。","plain","silkroad"],"兀剌海":["大漠綠洲","沙丘中間的綠洲，駱駝商隊的休息站。","plain","silkroad"],"甘州":["大漠綠洲","沙丘中間的綠洲，駱駝商隊的休息站。","plain","silkroad"],"西涼府":["大漠綠洲","沙丘中間的綠洲，駱駝商隊的休息站。","plain","silkroad"],"夏州":["大漠綠洲","沙丘中間的綠洲，駱駝商隊的休息站。","plain","silkroad"],"海押立":["大漠綠洲","沙丘中間的綠洲，駱駝商隊的休息站。","plain","silkroad"],"阿力麻里":["大漠綠洲","沙丘中間的綠洲，駱駝商隊的休息站。","plain","silkroad"],"虎思斡耳朵":["大漠綠洲","沙丘中間的綠洲，駱駝商隊的休息站。","plain","silkroad"],"可失哈兒":["大漠綠洲","沙丘中間的綠洲，駱駝商隊的休息站。","plain","silkroad"],"忽炭":["大漠綠洲","沙丘中間的綠洲，駱駝商隊的休息站。","plain","silkroad"],"訛答剌":["河中綠洲","藍瓦圓頂、土磚城牆，果園靠水渠養活。","plain","turan"],"氈的":["河中綠洲","藍瓦圓頂、土磚城牆，果園靠水渠養活。","plain","turan"],"養吉干":["河中綠洲","藍瓦圓頂、土磚城牆，果園靠水渠養活。","plain","turan"],"察赤":["河中綠洲","藍瓦圓頂、土磚城牆，果園靠水渠養活。","plain","turan"],"忽氈":["河中綠洲","藍瓦圓頂、土磚城牆，果園靠水渠養活。","plain","turan"],"不花剌":["河中綠洲","藍瓦圓頂、土磚城牆，果園靠水渠養活。","plain","turan"],"馬魯":["河中綠洲","藍瓦圓頂、土磚城牆，果園靠水渠養活。","plain","turan"],"巴里黑":["河中綠洲","藍瓦圓頂、土磚城牆，果園靠水渠養活。","plain","turan"],"也里":["河中綠洲","藍瓦圓頂、土磚城牆，果園靠水渠養活。","plain","turan"],"範延":["波斯高原","乾燥的高山盆地，地下水道把雪水引進城。","mountain","persia"],"八魯灣":["波斯高原","乾燥的高山盆地，地下水道把雪水引進城。","mountain","persia"],"哥疾寧":["波斯高原","乾燥的高山盆地，地下水道把雪水引進城。","mountain","persia"],"申河渡口":["波斯高原","乾燥的高山盆地，地下水道把雪水引進城。","mountain","persia"],"你沙不兒":["波斯高原","乾燥的高山盆地，地下水道把雪水引進城。","mountain","persia"],"禡拶答而":["波斯高原","乾燥的高山盆地，地下水道把雪水引進城。","mountain","persia"],"剌夷":["波斯高原","乾燥的高山盆地，地下水道把雪水引進城。","mountain","persia"],"哈馬丹":["波斯高原","乾燥的高山盆地，地下水道把雪水引進城。","mountain","persia"],"桃里寺":["波斯高原","乾燥的高山盆地，地下水道把雪水引進城。","mountain","persia"],"起兒漫":["波斯高原","乾燥的高山盆地，地下水道把雪水引進城。","mountain","persia"],"伊斯法罕":["波斯高原","乾燥的高山盆地，地下水道把雪水引進城。","mountain","persia"],"蔑剌合":["波斯高原","乾燥的高山盆地，地下水道把雪水引進城。","mountain","persia"],"阿剌模忒":["波斯高原","乾燥的高山盆地，地下水道把雪水引進城。","mountain","persia"],"吉兒都怯":["波斯高原","乾燥的高山盆地，地下水道把雪水引進城。","mountain","persia"],"設拉子":["波斯高原","乾燥的高山盆地，地下水道把雪水引進城。","mountain","persia"],"忽希斯坦":["波斯高原","乾燥的高山盆地，地下水道把雪水引進城。","mountain","persia"],"徒思":["波斯高原","乾燥的高山盆地，地下水道把雪水引進城。","mountain","persia"],"大馬士革":["沙漠古城","石頭城牆、尖塔和椰棗樹，水比黃金珍貴。","plain","mideast"],"耶路撒冷":["沙漠古城","石頭城牆、尖塔和椰棗樹，水比黃金珍貴。","plain","mideast"],"阿勒坡":["沙漠古城","石頭城牆、尖塔和椰棗樹，水比黃金珍貴。","plain","mideast"],"安條克":["沙漠古城","石頭城牆、尖塔和椰棗樹，水比黃金珍貴。","plain","mideast"],"開羅":["沙漠古城","石頭城牆、尖塔和椰棗樹，水比黃金珍貴。","plain","mideast"],"杜姆亞特":["沙漠古城","石頭城牆、尖塔和椰棗樹，水比黃金珍貴。","plain","mideast"],"庫斯":["沙漠古城","石頭城牆、尖塔和椰棗樹，水比黃金珍貴。","plain","mideast"],"加薩":["沙漠古城","石頭城牆、尖塔和椰棗樹，水比黃金珍貴。","plain","mideast"],"艾因札魯特":["沙漠古城","石頭城牆、尖塔和椰棗樹，水比黃金珍貴。","plain","mideast"],"阿卡":["沙漠古城","石頭城牆、尖塔和椰棗樹，水比黃金珍貴。","plain","mideast"],"摩蘇爾":["沙漠古城","石頭城牆、尖塔和椰棗樹，水比黃金珍貴。","plain","mideast"],"巴士拉":["沙漠古城","石頭城牆、尖塔和椰棗樹，水比黃金珍貴。","plain","mideast"],"哈蘭":["沙漠古城","石頭城牆、尖塔和椰棗樹，水比黃金珍貴。","plain","mideast"],"西斯":["沙漠古城","石頭城牆、尖塔和椰棗樹，水比黃金珍貴。","plain","mideast"],"安卡拉":["安納托利","高原上的石頭城堡，冬天大雪封路。","mountain","anatolia"],"埃爾祖魯姆":["安納托利","高原上的石頭城堡，冬天大雪封路。","mountain","anatolia"],"額兒哲魯木":["安納托利","高原上的石頭城堡，冬天大雪封路。","mountain","anatolia"],"科尼亞":["安納托利","高原上的石頭城堡，冬天大雪封路。","mountain","anatolia"],"開塞利":["安納托利","高原上的石頭城堡，冬天大雪封路。","mountain","anatolia"],"加里波利":["安納托利","高原上的石頭城堡，冬天大雪封路。","mountain","anatolia"],"第比利斯":["高加索山","雪峰下的山谷，石頭碉樓守著隘口。","mountain","caucasus"],"打耳班":["高加索山","雪峰下的山谷，石頭碉樓守著隘口。","mountain","caucasus"],"馬加斯":["高加索山","雪峰下的山谷，石頭碉樓守著隘口。","mountain","caucasus"],"察里津":["伏爾加岸","寬得看不到對岸的大河，東邊就是草原。","river","volga"],"欽察草原":["伏爾加岸","寬得看不到對岸的大河，東邊就是草原。","river","volga"],"康里牧地":["伏爾加岸","寬得看不到對岸的大河，東邊就是草原。","river","volga"],"押亦河":["伏爾加岸","寬得看不到對岸的大河，東邊就是草原。","river","volga"],"不里阿耳":["伏爾加岸","寬得看不到對岸的大河，東邊就是草原。","river","volga"],"撒哈辛":["伏爾加岸","寬得看不到對岸的大河，東邊就是草原。","river","volga"],"莫爾多瓦":["伏爾加岸","寬得看不到對岸的大河，東邊就是草原。","river","volga"],"頓河草原":["伏爾加岸","寬得看不到對岸的大河，東邊就是草原。","river","volga"],"第聶伯草原":["伏爾加岸","寬得看不到對岸的大河，東邊就是草原。","river","volga"],"梁贊":["羅斯林野","白樺林、木屋和洋蔥圓頂的小教堂。","plain","rus"],"弗拉基米爾":["羅斯林野","白樺林、木屋和洋蔥圓頂的小教堂。","plain","rus"],"莫斯科":["羅斯林野","白樺林、木屋和洋蔥圓頂的小教堂。","plain","rus"],"特維爾":["羅斯林野","白樺林、木屋和洋蔥圓頂的小教堂。","plain","rus"],"諾夫哥羅德":["羅斯林野","白樺林、木屋和洋蔥圓頂的小教堂。","plain","rus"],"科澤利斯克":["羅斯林野","白樺林、木屋和洋蔥圓頂的小教堂。","plain","rus"],"斯摩棱斯克":["羅斯林野","白樺林、木屋和洋蔥圓頂的小教堂。","plain","rus"],"波洛茨克":["羅斯林野","白樺林、木屋和洋蔥圓頂的小教堂。","plain","rus"],"切爾尼戈夫":["羅斯林野","白樺林、木屋和洋蔥圓頂的小教堂。","plain","rus"],"明斯克":["羅斯林野","白樺林、木屋和洋蔥圓頂的小教堂。","plain","rus"],"維爾紐斯":["羅斯林野","白樺林、木屋和洋蔥圓頂的小教堂。","plain","rus"],"聖彼得堡":["羅斯林野","白樺林、木屋和洋蔥圓頂的小教堂。","plain","rus"],"哈爾科夫":["黑土平原","全歐洲最肥的黑土，向日葵和麥田連到天邊。","plain","ukraine"],"佩列亞斯拉夫":["黑土平原","全歐洲最肥的黑土，向日葵和麥田連到天邊。","plain","ukraine"],"沃倫":["黑土平原","全歐洲最肥的黑土，向日葵和麥田連到天邊。","plain","ukraine"],"加利奇":["黑土平原","全歐洲最肥的黑土，向日葵和麥田連到天邊。","plain","ukraine"],"倫貝格":["黑土平原","全歐洲最肥的黑土，向日葵和麥田連到天邊。","plain","ukraine"],"敖德薩":["黑海岸邊","草原一路走到海邊，懸崖下是深藍的海。","river","blacksea"],"塞瓦斯托波爾":["黑海岸邊","草原一路走到海邊，懸崖下是深藍的海。","river","blacksea"],"蘇達克":["黑海岸邊","草原一路走到海邊，懸崖下是深藍的海。","river","blacksea"],"哥本哈根":["北歐海灣","花崗岩峽灣、松林和紅色木屋。","river","nordic"],"斯德哥爾摩":["北歐海灣","花崗岩峽灣、松林和紅色木屋。","river","nordic"],"奧斯陸":["北歐海灣","花崗岩峽灣、松林和紅色木屋。","river","nordic"],"赫爾辛基":["北歐海灣","花崗岩峽灣、松林和紅色木屋。","river","nordic"],"里加":["波羅的海","漢薩商人的磚造老城，港口堆滿木材和琥珀。","river","baltic"],"但澤":["波羅的海","漢薩商人的磚造老城，港口堆滿木材和琥珀。","river","baltic"],"柯尼斯堡":["波羅的海","漢薩商人的磚造老城，港口堆滿木材和琥珀。","river","baltic"],"漢堡":["波羅的海","漢薩商人的磚造老城，港口堆滿木材和琥珀。","river","baltic"],"普利茅斯":["西歐海港","潮水很大的石砌海港，燈塔對著大西洋。","river","westport"],"都柏林":["西歐海港","潮水很大的石砌海港，燈塔對著大西洋。","river","westport"],"康城":["西歐海港","潮水很大的石砌海港，燈塔對著大西洋。","river","westport"],"布雷斯特":["西歐海港","潮水很大的石砌海港，燈塔對著大西洋。","river","westport"],"阿姆斯特丹":["西歐海港","潮水很大的石砌海港，燈塔對著大西洋。","river","westport"],"里斯本":["西歐海港","潮水很大的石砌海港，燈塔對著大西洋。","river","westport"],"波爾多":["西歐海港","潮水很大的石砌海港，燈塔對著大西洋。","river","westport"],"倫敦":["西歐海港","潮水很大的石砌海港，燈塔對著大西洋。","river","westport"],"曼徹斯特":["西歐河城","河邊的大教堂、石橋和山牆老屋。","river","westcity"],"愛丁堡":["西歐河城","河邊的大教堂、石橋和山牆老屋。","river","westcity"],"巴黎":["西歐河城","河邊的大教堂、石橋和山牆老屋。","river","westcity"],"里爾":["西歐河城","河邊的大教堂、石橋和山牆老屋。","river","westcity"],"凡爾登":["西歐河城","河邊的大教堂、石橋和山牆老屋。","river","westcity"],"里昂":["西歐河城","河邊的大教堂、石橋和山牆老屋。","river","westcity"],"布魯塞爾":["西歐河城","河邊的大教堂、石橋和山牆老屋。","river","westcity"],"科隆":["西歐河城","河邊的大教堂、石橋和山牆老屋。","river","westcity"],"法蘭克福":["西歐河城","河邊的大教堂、石橋和山牆老屋。","river","westcity"],"史特拉斯堡":["西歐河城","河邊的大教堂、石橋和山牆老屋。","river","westcity"],"柏林":["西歐河城","河邊的大教堂、石橋和山牆老屋。","river","westcity"],"慕尼黑":["中歐古城","山丘上的城堡俯看紅瓦老城。","river","midcity"],"萊比錫":["中歐古城","山丘上的城堡俯看紅瓦老城。","river","midcity"],"布雷斯勞":["中歐古城","山丘上的城堡俯看紅瓦老城。","river","midcity"],"維也納":["中歐古城","山丘上的城堡俯看紅瓦老城。","river","midcity"],"布拉格":["中歐古城","山丘上的城堡俯看紅瓦老城。","river","midcity"],"布達佩斯":["中歐古城","山丘上的城堡俯看紅瓦老城。","river","midcity"],"克拉科夫":["中歐古城","山丘上的城堡俯看紅瓦老城。","river","midcity"],"華沙":["中歐古城","山丘上的城堡俯看紅瓦老城。","river","midcity"],"桑多梅日":["中歐古城","山丘上的城堡俯看紅瓦老城。","river","midcity"],"列格尼卡":["中歐古城","山丘上的城堡俯看紅瓦老城。","river","midcity"],"佩斯":["中歐古城","山丘上的城堡俯看紅瓦老城。","river","midcity"],"穆希":["中歐古城","山丘上的城堡俯看紅瓦老城。","river","midcity"],"瓦拉丁":["中歐古城","山丘上的城堡俯看紅瓦老城。","river","midcity"],"塞本":["中歐古城","山丘上的城堡俯看紅瓦老城。","river","midcity"],"馬賽":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"的里雅斯特":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"米蘭":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"羅馬":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"那不勒斯":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"巴勒摩":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"薩洛尼卡":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"雅典":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"巴塞隆納":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"馬德里":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"直布羅陀":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"馬爾他":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"斯普利特":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"君士坦丁堡":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"塞拉耶佛":["巴爾幹山","多瑙河南邊的山地，城堡守著每個山口。","mountain","balkan"],"貝爾格勒":["巴爾幹山","多瑙河南邊的山地，城堡守著每個山口。","mountain","balkan"],"索菲亞":["巴爾幹山","多瑙河南邊的山地，城堡守著每個山口。","mountain","balkan"],"布加勒斯特":["巴爾幹山","多瑙河南邊的山地，城堡守著每個山口。","mountain","balkan"],"特爾諾沃":["巴爾幹山","多瑙河南邊的山地，城堡守著每個山口。","mountain","balkan"],"阿爾及爾":["北非海岸","白色的老城夾在地中海和沙漠中間。","plain","maghreb"],"突尼斯":["北非海岸","白色的老城夾在地中海和沙漠中間。","plain","maghreb"],"的黎波里":["北非海岸","白色的老城夾在地中海和沙漠中間。","plain","maghreb"],"班加西":["北非海岸","白色的老城夾在地中海和沙漠中間。","plain","maghreb"],"亞歷山卓":["北非海岸","白色的老城夾在地中海和沙漠中間。","plain","maghreb"]}; TK.SCENE_FILES = Object.assign(TK.SCENE_FILES || {}, {}); })(globalThis.TK = globalThis.TK || {});
+/* 城市風貌（#75）：城市面板最上方的背景圖與一句特色，點一下看大圖。
+ * 各款共用：只要面板裡有 .city-head 就能套用；特色文字在 citytraits.js，圖在 scenes/city_<城名>.jpg。
+ * 還沒有專屬圖的城，依地形用戰場的共用圖；圖載入失敗時只剩深色底，照常操作。 */
+(function (TK) {
+  'use strict';
+  const KINDS = ['river', 'mountain', 'plain'];
+  const trait = (name) => (TK.CITY_TRAITS || {})[name] || null;
+
+  // 沒有寫特色的城，用引擎的地形判斷
+  function kindOf(c) {
+    const t = trait(c.name);
+    if (t) return t[2];
+    const k = TK.Engine && TK.Engine.terrainOf ? TK.Engine.terrainOf(c.id) : 'plain';
+    return KINDS.includes(k) ? k : 'plain';
+  }
+  // 圖片網址、是不是專屬圖、共用圖的取景位置（同一張圖在不同城取不同段，看起來不會都一樣）
+  function art(c) {
+    const F = TK.SCENE_FILES || {}, own = F['city_' + c.name];
+    if (own) return { url: own, own: true, x: 50 };
+    // 還沒有專屬圖：先用地區共用圖（其他款才有），再用戰場的共用圖
+    const t = trait(c.name), area = t && F['area_' + t[3]];
+    let n = 0;
+    for (const ch of c.name) n = (n * 31 + ch.charCodeAt(0)) % 997;
+    if (area) return { url: area, own: true, x: [30, 40, 50, 60, 70][n % 5] };
+    return { url: F['field_' + kindOf(c)] || F.field_plain || '', own: false, x: [0, 25, 50, 75, 100][n % 5] };
+  }
+
+  const CSS = `
+.city-head.cv { position: relative; flex: none; flex-wrap: wrap; align-content: flex-end; align-items: center; gap: 2px 10px; min-height: 84px; margin: 0 0 6px; padding: 6px 12px 5px;
+  border-radius: 8px; overflow: hidden; background: #4a3b2c; cursor: pointer; border: 0; width: 100%; box-sizing: border-box; text-align: left; }
+.city-head.cv::before { content: ''; position: absolute; inset: 0; background-image: var(--cv-img, none); background-size: cover; background-position: var(--cv-x, 50%) 45%; transition: opacity .25s; }
+.city-head.cv::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(22, 14, 8, .86) 0%, rgba(22, 14, 8, .55) 55%, rgba(22, 14, 8, .12) 100%); }
+.city-head.cv > * { position: relative; z-index: 1; }
+.city-head.cv .name { color: #fff8e6; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .6); line-height: 36px; }
+.city-head.cv .gov, .city-head.cv .gov.dim { color: #f3e6c8; text-shadow: 0 1px 2px #000; }
+.cv-trait { flex: 1 0 100%; font-size: 14px; line-height: 19px; color: #f8eed6; text-shadow: 0 1px 2px #000; }
+.cv-trait b { font-family: Kai, Body, serif; font-size: 16px; font-weight: normal; color: #ffd98a; margin-right: 8px; }
+.cv-big { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(10, 7, 4, .82); cursor: pointer; }
+.cv-big figure { margin: 0; max-width: min(1000px, 96vw); background: #1f1710; border: 1px solid #a98a55; border-radius: 10px; overflow: hidden; }
+.cv-big .pic { width: min(1000px, 96vw); aspect-ratio: 16 / 9; max-height: 64vh; background: #4a3b2c center / cover no-repeat; }
+.cv-big figcaption { padding: 12px 18px 14px; color: #f8eed6; font: 17px/26px Body, serif; }
+.cv-big figcaption strong { font: 30px/38px Kai, Body, serif; color: #fff8e6; margin-right: 12px; }
+.cv-big figcaption b { font: 20px/28px Kai, Body, serif; color: #ffd98a; }
+.cv-big figcaption p { margin: 4px 0 0; }
+.cv-big button { float: right; font: 16px/1 Body, serif; padding: 9px 16px; border-radius: 6px; border: 1px solid #a98a55; background: #873622; color: #fff9e6; cursor: pointer; }
+body:not(.mobile) #city-win .cres-row, body:not(.mobile) #city-win .mixrow { margin-bottom: 4px; }
+body:not(.mobile) #city-win .cres-row { gap: 1px 12px; }
+body:not(.mobile) #city-win .cbars { gap: 1px; }
+.cv-big .pic.wide { aspect-ratio: 5 / 2; }
+body.mobile .city-head.cv { min-height: 104px; gap: 2px 8px; }
+body.mobile .cv-big figcaption { font-size: 16px; }`;
+  let styled = false;
+  function style() {
+    if (styled) return;
+    styled = true;
+    const el = document.createElement('style');
+    el.textContent = CSS;
+    document.head.append(el);
+  }
+
+  const cssUrl = (u) => `url("${u.replace(/"/g, '%22')}")`;
+
+  // 看大圖：點畫面、按鈕、Esc 或 Enter 都會關
+  function openBig(c) {
+    style();
+    const a = art(c), t = trait(c.name);
+    const box = document.createElement('div');
+    box.className = 'cv-big';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', `${c.name}的風貌`);
+    const fig = document.createElement('figure'), pic = document.createElement('div'), cap = document.createElement('figcaption');
+    pic.className = a.own ? 'pic' : 'pic wide'; // 共用圖是橫幅，用寬一點的框
+    if (a.url) { pic.style.backgroundImage = cssUrl(a.url); pic.style.backgroundPosition = `${a.x}% ${a.own ? 50 : 20}%`; }
+    const btn = document.createElement('button'), nm = document.createElement('strong');
+    btn.type = 'button'; btn.textContent = '返回';
+    nm.textContent = c.name;
+    cap.append(btn, nm);
+    if (t) {
+      const b = document.createElement('b'), p = document.createElement('p');
+      b.textContent = t[0]; p.textContent = t[1];
+      cap.append(b, p);
+    }
+    fig.append(pic, cap);
+    box.append(fig);
+    const close = () => { box.remove(); removeEventListener('keydown', key, true); };
+    // 開著時先攔下按鍵，不讓底下的面板或對話也跟著反應
+    const key = (e) => { e.stopPropagation(); if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); close(); } };
+    addEventListener('keydown', key, true);
+    box.addEventListener('click', (e) => { e.stopPropagation(); close(); });
+    document.body.append(box);
+    btn.focus({ preventScroll: true });
+  }
+
+  // 面板重畫後呼叫：替 .city-head 加上背景圖與特色
+  function decorate(box, c) {
+    const head = box && c && box.querySelector('.city-head');
+    if (!head) return;
+    style();
+    const a = art(c), t = trait(c.name);
+    head.classList.add('cv');
+    head.setAttribute('title', '點一下看大圖');
+    head.style.setProperty('--cv-x', a.x + '%');
+    if (a.url) head.style.setProperty('--cv-img', cssUrl(a.url));
+    if (t) {
+      const line = document.createElement('span'), b = document.createElement('b');
+      line.className = 'cv-trait';
+      b.textContent = t[0];
+      line.append(b, t[1]);
+      head.append(line);
+    }
+    head.addEventListener('click', () => openBig(c));
+  }
+
+  TK.CityView = { trait, kindOf, art, decorate, openBig };
+})(globalThis.TK = globalThis.TK || {});
+
+</script>
+  <script>
 /* js/ui.js */
 /* 介面：90 年代策略遊戲風格（原創）。視窗堆疊、游標選單、表格選擇、參謀長訊息、像素戰鬥。 */
 (function (TK) {
@@ -8055,6 +8175,7 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
       h('div', { class: 'cbars' }, CITY_BARS.map(bar)),
       h('div', { class: 'sec' }, `將領（${gens.length}）`),
       gens.length ? h('div', { class: 'gcards' }, gens.map((g) => genCard(g, mine))) : h('div', { class: 'dim', style: 'padding:4px 2px' }, '無人駐守'));
+    if (TK.CityView) TK.CityView.decorate(box, c); // 城市風貌（#75）
   }
 
   // 將領卡片：頭像、身分、能力長條（1～100）、兵種適性；點一下看詳細

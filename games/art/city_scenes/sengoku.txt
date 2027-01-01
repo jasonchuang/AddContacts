@@ -1,0 +1,15 @@
+# 日本戰國
+京都|平安王城|天皇與將軍的都城，鴨川流過，東山寺塔林立。|plain|Kyoto in the 16th century, a five-storey pagoda above wooden townhouses, the Kamo river and the soft Higashiyama hills, maple leaves, evening glow
+安土|湖畔天主|信長在琵琶湖邊蓋的七層城，頂層貼滿金箔。|river|Azuchi castle on a green hill beside Lake Biwa, a spectacular seven-storey keep with a red octagonal level and a gold top floor, broad straight stone stairway, sparkling lake
+大坂|太閤巨城|秀吉蓋的大城，運河與商船四通八達。|river|an enormous black and gold Japanese castle above huge curved stone walls and double moats, merchant canals with many bridges in front, blue sky
+石山|水邊寺城|本願寺的寺內町，河道圍成天然的護城河。|river|a fortified Buddhist temple town on a river delta, giant temple roof surrounded by earthen ramparts, moats and wooden watchtowers, boats carrying rice, reeds
+小田原|關東堅城|把整個城下町都圍進去的長土壘，背山面海。|plain|a vast castle town enclosed by miles of earthen ramparts and dry moats, white keep in the centre, Hakone mountains behind and Sagami bay in front
+江戶|入海新城|家康從沼澤和海灣開出來的新城。|river|an early castle town growing out of tidal marshland, canals being dug, lumber rafts, a half-finished white keep, Mount Fuji tiny on the horizon at sunrise
+春日山|越後山城|上杉謙信的山城，雪季來時整座山都是白的。|mountain|a mountain castle of wooden halls and palisades on terraced ridges, a small war-god shrine at the top, deep snow, view to the cold Sea of Japan
+甲府|人即是城|信玄只住館邸不蓋高城，四面都是高山。|mountain|a modest moated lord's residence with low earthen walls in a wide basin of orchards, high blue mountains all around and Mount Fuji peeking over the ridge
+稻葉山|金華山頂|長良川邊的陡山，山頂的城俯看整個濃尾平原。|mountain|a small white keep on top of a very steep forested mountain above the clear Nagara river, cormorant fishing boats with torches at dusk
+岐阜|天下布武|信長改名岐阜的山城，山下就是樂市。|mountain|a castle on a steep golden-lit mountain above the Nagara river, a lively free market town of wooden shops at its foot, splendid lord's mansion with gardens
+清洲|尾張平城|信長年輕時的居城，五條川從城下流過。|plain|a riverside flatland castle with a modest wooden keep and a red arched bridge, rice fields and small villages on an open plain, early summer green
+姬路|白鷺飛舞|連到西國的要道，白色的城像一隻白鷺。|plain|a dazzling white multi-towered castle on a low hill, curving stone walls and cherry trees in full bloom, clear sky
+廣島|三角洲城|毛利輝元在太田川三角洲填土蓋起的城。|river|a black wooden castle keep on a river delta of many branching channels, moats reflecting it, inland sea and islands in the background
+鹿兒島|櫻島火山|海灣對面就是冒煙的火山，島津氏的根據地。|river|a southern castle town on a bay facing a smoking volcano island, black sand shore, subtropical trees, fishing boats, dramatic ash cloud lit by sunset

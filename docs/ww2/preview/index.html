@@ -8,12 +8,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="二戰燃燒大陸">
   <title>【預覽】二戰 燃燒大陸</title>
-  <link rel="preload" href="fonts/body.woff2?v=82a20fe2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/kai.woff2?v=29d1eac2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/body.woff2?v=94b74df8" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kai.woff2?v=ea76771f" as="font" type="font/woff2" crossorigin>
 <style>
 /* 三國 逐鹿中原：與 Godot 版一致的宣紙風格。紙底面板、墨色字、朱紅重點、深色資訊列。 */
-@font-face { font-family: Body; src: url("fonts/body.woff2?v=82a20fe2") format("woff2"); font-display: block; }
-@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=29d1eac2") format("woff2"); font-display: block; }
+@font-face { font-family: Body; src: url("fonts/body.woff2?v=94b74df8") format("woff2"); font-display: block; }
+@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=ea76771f") format("woff2"); font-display: block; }
 :root {
   --paper: #efe5cf;
   --panel: #f8f1df;
@@ -8231,6 +8231,126 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
 
 </script>
   <script>
+/* 城市風貌 */
+(function (TK) { TK.CITY_TRAITS = {"倫敦":["霧都首府","泰晤士河穿城而過，國會大鐘的鐘聲傳遍全城。","river","westport"],"巴黎":["塞納花都","塞納河兩岸的大道、咖啡館和鐵塔。","river","westcity"],"柏林":["施普雷河","布蘭登堡門前的大道筆直穿過全城。","plain","westcity"],"莫斯科":["紅牆金頂","莫斯科河邊的紅磚宮牆，冬天冷到零下三十度。","river","rus"],"凡爾登":["默茲要塞","默茲河邊的古城，四周山丘滿是堡壘。","mountain","westcity"],"維也納":["多瑙樂都","環城大道、歌劇院，還有史蒂芬大教堂的尖塔。","river","midcity"],"羅馬":["永恆之城","競技場、噴泉和兩千年的石板路。","plain","med"],"基輔":["聶伯高岸","聶伯河高岸上的金頂教堂，東邊是一望無際的平原。","river","ukraine"],"華沙":["維斯瓦河","王宮和老城廣場，平原上沒有天險可守。","river","midcity"],"君士坦丁堡":["兩洲之間","黑海與地中海的咽喉，清真寺圓頂排在海峽邊。","river","med"],"伊斯坦堡":["兩洲之間","黑海與地中海的咽喉，清真寺圓頂排在海峽邊。","river","med"],"聖彼得堡":["北方水都","涅瓦河邊的宮殿，夏天的夜晚幾乎不暗。","river","rus"],"列寧格勒":["涅瓦圍城","涅瓦河邊的大城，圍城時靠結冰的湖運糧。","river",null],"史達林格勒":["伏爾加河","沿著伏爾加河西岸伸展的工業城。","river",null],"敦克爾克":["淺灘長堤","退潮時沙灘又寬又平，大船靠不了岸。","river","westport"],"耶路撒冷":["三教聖城","石頭城牆裡擠滿教堂、清真寺與會堂。","mountain","mideast"],"亞歷山卓":["尼羅門戶","地中海邊的老港，東西方的船都在這裡停靠。","river","maghreb"],"東京":["帝都灣岸","東京灣邊的大城，宮城外還留著江戶的護城河。","river",null],"珍珠港":["太平洋艦隊","歐胡島上的深水港，港中間有一座小島。","river",null],"中途島":["環礁機場","太平洋正中央的小環礁，只有沙灘、海鳥和跑道。","river",null],"新加坡":["麻六甲鑰匙","馬來半島最南端的港口，扼住兩大洋的航道。","river",null],"硫磺島":["火山孤島","黑色火山沙灘，島的一頭是摺缽山。","mountain",null],"馬尼拉":["東方海港","巴石河口的石頭老城，海灣的夕陽很有名。","river",null],"舊金山":["金門大橋","淘金時代的老港，1937 年起有紅色大橋橫過海峽。","river",null],"吳":["瀨戶海港","海峽裡的軍港和漁村，松島一座接一座。","river","jport"],"大馬士革":["沙漠古城","石頭城牆、尖塔和椰棗樹，水比黃金珍貴。","plain","mideast"],"安卡拉":["安納托利","高原上的石頭城堡，冬天大雪封路。","mountain","anatolia"],"埃爾祖魯姆":["安納托利","高原上的石頭城堡，冬天大雪封路。","mountain","anatolia"],"加里波利":["安納托利","高原上的石頭城堡，冬天大雪封路。","mountain","anatolia"],"第比利斯":["高加索山","雪峰下的山谷，石頭碉樓守著隘口。","mountain","caucasus"],"察里津":["伏爾加岸","寬得看不到對岸的大河，東邊就是草原。","river","volga"],"斯摩棱斯克":["羅斯林野","白樺林、木屋和洋蔥圓頂的小教堂。","plain","rus"],"明斯克":["羅斯林野","白樺林、木屋和洋蔥圓頂的小教堂。","plain","rus"],"維爾紐斯":["羅斯林野","白樺林、木屋和洋蔥圓頂的小教堂。","plain","rus"],"哈爾科夫":["黑土平原","全歐洲最肥的黑土，向日葵和麥田連到天邊。","plain","ukraine"],"倫貝格":["黑土平原","全歐洲最肥的黑土，向日葵和麥田連到天邊。","plain","ukraine"],"敖德薩":["黑海岸邊","草原一路走到海邊，懸崖下是深藍的海。","river","blacksea"],"塞瓦斯托波爾":["黑海岸邊","草原一路走到海邊，懸崖下是深藍的海。","river","blacksea"],"哥本哈根":["北歐海灣","花崗岩峽灣、松林和紅色木屋。","river","nordic"],"斯德哥爾摩":["北歐海灣","花崗岩峽灣、松林和紅色木屋。","river","nordic"],"奧斯陸":["北歐海灣","花崗岩峽灣、松林和紅色木屋。","river","nordic"],"赫爾辛基":["北歐海灣","花崗岩峽灣、松林和紅色木屋。","river","nordic"],"里加":["波羅的海","漢薩商人的磚造老城，港口堆滿木材和琥珀。","river","baltic"],"但澤":["波羅的海","漢薩商人的磚造老城，港口堆滿木材和琥珀。","river","baltic"],"柯尼斯堡":["波羅的海","漢薩商人的磚造老城，港口堆滿木材和琥珀。","river","baltic"],"漢堡":["波羅的海","漢薩商人的磚造老城，港口堆滿木材和琥珀。","river","baltic"],"普利茅斯":["西歐海港","潮水很大的石砌海港，燈塔對著大西洋。","river","westport"],"都柏林":["西歐海港","潮水很大的石砌海港，燈塔對著大西洋。","river","westport"],"康城":["西歐海港","潮水很大的石砌海港，燈塔對著大西洋。","river","westport"],"布雷斯特":["西歐海港","潮水很大的石砌海港，燈塔對著大西洋。","river","westport"],"阿姆斯特丹":["西歐海港","潮水很大的石砌海港，燈塔對著大西洋。","river","westport"],"里斯本":["西歐海港","潮水很大的石砌海港，燈塔對著大西洋。","river","westport"],"波爾多":["西歐海港","潮水很大的石砌海港，燈塔對著大西洋。","river","westport"],"曼徹斯特":["西歐河城","河邊的大教堂、石橋和山牆老屋。","river","westcity"],"愛丁堡":["西歐河城","河邊的大教堂、石橋和山牆老屋。","river","westcity"],"里爾":["西歐河城","河邊的大教堂、石橋和山牆老屋。","river","westcity"],"里昂":["西歐河城","河邊的大教堂、石橋和山牆老屋。","river","westcity"],"布魯塞爾":["西歐河城","河邊的大教堂、石橋和山牆老屋。","river","westcity"],"科隆":["西歐河城","河邊的大教堂、石橋和山牆老屋。","river","westcity"],"法蘭克福":["西歐河城","河邊的大教堂、石橋和山牆老屋。","river","westcity"],"史特拉斯堡":["西歐河城","河邊的大教堂、石橋和山牆老屋。","river","westcity"],"慕尼黑":["中歐古城","山丘上的城堡俯看紅瓦老城。","river","midcity"],"萊比錫":["中歐古城","山丘上的城堡俯看紅瓦老城。","river","midcity"],"布雷斯勞":["中歐古城","山丘上的城堡俯看紅瓦老城。","river","midcity"],"布拉格":["中歐古城","山丘上的城堡俯看紅瓦老城。","river","midcity"],"布達佩斯":["中歐古城","山丘上的城堡俯看紅瓦老城。","river","midcity"],"克拉科夫":["中歐古城","山丘上的城堡俯看紅瓦老城。","river","midcity"],"馬賽":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"的里雅斯特":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"米蘭":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"那不勒斯":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"巴勒摩":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"薩洛尼卡":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"雅典":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"巴塞隆納":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"馬德里":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"直布羅陀":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"馬爾他":["地中海岸","橄欖、絲柏和白色的石頭房子。","river","med"],"塞拉耶佛":["巴爾幹山","多瑙河南邊的山地，城堡守著每個山口。","mountain","balkan"],"貝爾格勒":["巴爾幹山","多瑙河南邊的山地，城堡守著每個山口。","mountain","balkan"],"索菲亞":["巴爾幹山","多瑙河南邊的山地，城堡守著每個山口。","mountain","balkan"],"布加勒斯特":["巴爾幹山","多瑙河南邊的山地，城堡守著每個山口。","mountain","balkan"],"阿爾及爾":["北非海岸","白色的老城夾在地中海和沙漠中間。","plain","maghreb"],"突尼斯":["北非海岸","白色的老城夾在地中海和沙漠中間。","plain","maghreb"],"的黎波里":["北非海岸","白色的老城夾在地中海和沙漠中間。","plain","maghreb"],"班加西":["北非海岸","白色的老城夾在地中海和沙漠中間。","plain","maghreb"],"塞班":["南洋島嶼","棕櫚沙灘和叢林高山，雨說來就來。","river","tropic"],"特魯克":["南洋島嶼","棕櫚沙灘和叢林高山，雨說來就來。","river","tropic"],"瓜加林":["南洋島嶼","棕櫚沙灘和叢林高山，雨說來就來。","river","tropic"],"威克島":["南洋島嶼","棕櫚沙灘和叢林高山，雨說來就來。","river","tropic"],"拉包爾":["南洋島嶼","棕櫚沙灘和叢林高山，雨說來就來。","river","tropic"],"瓜達康納爾":["南洋島嶼","棕櫚沙灘和叢林高山，雨說來就來。","river","tropic"],"荷蘭迪亞":["南洋島嶼","棕櫚沙灘和叢林高山，雨說來就來。","river","tropic"],"峇里巴板":["南洋島嶼","棕櫚沙灘和叢林高山，雨說來就來。","river","tropic"],"幌筵":["南洋島嶼","棕櫚沙灘和叢林高山，雨說來就來。","river","tropic"],"荷蘭港":["南洋島嶼","棕櫚沙灘和叢林高山，雨說來就來。","river","tropic"],"努美亞":["南洋島嶼","棕櫚沙灘和叢林高山，雨說來就來。","river","tropic"],"莫士比港":["南洋島嶼","棕櫚沙灘和叢林高山，雨說來就來。","river","tropic"],"達爾文":["南洋島嶼","棕櫚沙灘和叢林高山，雨說來就來。","river","tropic"],"布里斯本":["南洋島嶼","棕櫚沙灘和叢林高山，雨說來就來。","river","tropic"],"雪梨":["南洋島嶼","棕櫚沙灘和叢林高山，雨說來就來。","river","tropic"],"沖繩":["南洋島嶼","棕櫚沙灘和叢林高山，雨說來就來。","river","tropic"],"台灣":["嘉南平原","甘蔗田、水牛和紅磚三合院，東邊是高山。","plain","taiwan_plain"],"蒙哥馬利":["南方河岸","棉花田、橡樹上垂著的苔蘚和大河渡口。","river","ussouth"]}; TK.SCENE_FILES = Object.assign(TK.SCENE_FILES || {}, {}); })(globalThis.TK = globalThis.TK || {});
+/* 城市風貌（#75）：城市面板最上方的背景圖與一句特色，點一下看大圖。
+ * 各款共用：只要面板裡有 .city-head 就能套用；特色文字在 citytraits.js，圖在 scenes/city_<城名>.jpg。
+ * 還沒有專屬圖的城，依地形用戰場的共用圖；圖載入失敗時只剩深色底，照常操作。 */
+(function (TK) {
+  'use strict';
+  const KINDS = ['river', 'mountain', 'plain'];
+  const trait = (name) => (TK.CITY_TRAITS || {})[name] || null;
+
+  // 沒有寫特色的城，用引擎的地形判斷
+  function kindOf(c) {
+    const t = trait(c.name);
+    if (t) return t[2];
+    const k = TK.Engine && TK.Engine.terrainOf ? TK.Engine.terrainOf(c.id) : 'plain';
+    return KINDS.includes(k) ? k : 'plain';
+  }
+  // 圖片網址、是不是專屬圖、共用圖的取景位置（同一張圖在不同城取不同段，看起來不會都一樣）
+  function art(c) {
+    const F = TK.SCENE_FILES || {}, own = F['city_' + c.name];
+    if (own) return { url: own, own: true, x: 50 };
+    // 還沒有專屬圖：先用地區共用圖（其他款才有），再用戰場的共用圖
+    const t = trait(c.name), area = t && F['area_' + t[3]];
+    let n = 0;
+    for (const ch of c.name) n = (n * 31 + ch.charCodeAt(0)) % 997;
+    if (area) return { url: area, own: true, x: [30, 40, 50, 60, 70][n % 5] };
+    return { url: F['field_' + kindOf(c)] || F.field_plain || '', own: false, x: [0, 25, 50, 75, 100][n % 5] };
+  }
+
+  const CSS = `
+.city-head.cv { position: relative; flex: none; flex-wrap: wrap; align-content: flex-end; align-items: center; gap: 2px 10px; min-height: 84px; margin: 0 0 6px; padding: 6px 12px 5px;
+  border-radius: 8px; overflow: hidden; background: #4a3b2c; cursor: pointer; border: 0; width: 100%; box-sizing: border-box; text-align: left; }
+.city-head.cv::before { content: ''; position: absolute; inset: 0; background-image: var(--cv-img, none); background-size: cover; background-position: var(--cv-x, 50%) 45%; transition: opacity .25s; }
+.city-head.cv::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(22, 14, 8, .86) 0%, rgba(22, 14, 8, .55) 55%, rgba(22, 14, 8, .12) 100%); }
+.city-head.cv > * { position: relative; z-index: 1; }
+.city-head.cv .name { color: #fff8e6; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .6); line-height: 36px; }
+.city-head.cv .gov, .city-head.cv .gov.dim { color: #f3e6c8; text-shadow: 0 1px 2px #000; }
+.cv-trait { flex: 1 0 100%; font-size: 14px; line-height: 19px; color: #f8eed6; text-shadow: 0 1px 2px #000; }
+.cv-trait b { font-family: Kai, Body, serif; font-size: 16px; font-weight: normal; color: #ffd98a; margin-right: 8px; }
+.cv-big { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(10, 7, 4, .82); cursor: pointer; }
+.cv-big figure { margin: 0; max-width: min(1000px, 96vw); background: #1f1710; border: 1px solid #a98a55; border-radius: 10px; overflow: hidden; }
+.cv-big .pic { width: min(1000px, 96vw); aspect-ratio: 16 / 9; max-height: 64vh; background: #4a3b2c center / cover no-repeat; }
+.cv-big figcaption { padding: 12px 18px 14px; color: #f8eed6; font: 17px/26px Body, serif; }
+.cv-big figcaption strong { font: 30px/38px Kai, Body, serif; color: #fff8e6; margin-right: 12px; }
+.cv-big figcaption b { font: 20px/28px Kai, Body, serif; color: #ffd98a; }
+.cv-big figcaption p { margin: 4px 0 0; }
+.cv-big button { float: right; font: 16px/1 Body, serif; padding: 9px 16px; border-radius: 6px; border: 1px solid #a98a55; background: #873622; color: #fff9e6; cursor: pointer; }
+body:not(.mobile) #city-win .cres-row, body:not(.mobile) #city-win .mixrow { margin-bottom: 4px; }
+body:not(.mobile) #city-win .cres-row { gap: 1px 12px; }
+body:not(.mobile) #city-win .cbars { gap: 1px; }
+.cv-big .pic.wide { aspect-ratio: 5 / 2; }
+body.mobile .city-head.cv { min-height: 104px; gap: 2px 8px; }
+body.mobile .cv-big figcaption { font-size: 16px; }`;
+  let styled = false;
+  function style() {
+    if (styled) return;
+    styled = true;
+    const el = document.createElement('style');
+    el.textContent = CSS;
+    document.head.append(el);
+  }
+
+  const cssUrl = (u) => `url("${u.replace(/"/g, '%22')}")`;
+
+  // 看大圖：點畫面、按鈕、Esc 或 Enter 都會關
+  function openBig(c) {
+    style();
+    const a = art(c), t = trait(c.name);
+    const box = document.createElement('div');
+    box.className = 'cv-big';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', `${c.name}的風貌`);
+    const fig = document.createElement('figure'), pic = document.createElement('div'), cap = document.createElement('figcaption');
+    pic.className = a.own ? 'pic' : 'pic wide'; // 共用圖是橫幅，用寬一點的框
+    if (a.url) { pic.style.backgroundImage = cssUrl(a.url); pic.style.backgroundPosition = `${a.x}% ${a.own ? 50 : 20}%`; }
+    const btn = document.createElement('button'), nm = document.createElement('strong');
+    btn.type = 'button'; btn.textContent = '返回';
+    nm.textContent = c.name;
+    cap.append(btn, nm);
+    if (t) {
+      const b = document.createElement('b'), p = document.createElement('p');
+      b.textContent = t[0]; p.textContent = t[1];
+      cap.append(b, p);
+    }
+    fig.append(pic, cap);
+    box.append(fig);
+    const close = () => { box.remove(); removeEventListener('keydown', key, true); };
+    // 開著時先攔下按鍵，不讓底下的面板或對話也跟著反應
+    const key = (e) => { e.stopPropagation(); if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); close(); } };
+    addEventListener('keydown', key, true);
+    box.addEventListener('click', (e) => { e.stopPropagation(); close(); });
+    document.body.append(box);
+    btn.focus({ preventScroll: true });
+  }
+
+  // 面板重畫後呼叫：替 .city-head 加上背景圖與特色
+  function decorate(box, c) {
+    const head = box && c && box.querySelector('.city-head');
+    if (!head) return;
+    style();
+    const a = art(c), t = trait(c.name);
+    head.classList.add('cv');
+    head.setAttribute('title', '點一下看大圖');
+    head.style.setProperty('--cv-x', a.x + '%');
+    if (a.url) head.style.setProperty('--cv-img', cssUrl(a.url));
+    if (t) {
+      const line = document.createElement('span'), b = document.createElement('b');
+      line.className = 'cv-trait';
+      b.textContent = t[0];
+      line.append(b, t[1]);
+      head.append(line);
+    }
+    head.addEventListener('click', () => openBig(c));
+  }
+
+  TK.CityView = { trait, kindOf, art, decorate, openBig };
+})(globalThis.TK = globalThis.TK || {});
+
+</script>
+  <script>
 /* js/ui.js */
 /* 介面：90 年代策略遊戲風格（原創）。視窗堆疊、游標選單、表格選擇、參謀長訊息、像素戰鬥。 */
 (function (TK) {
@@ -9158,6 +9278,7 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
       h('div', { class: 'cbars' }, CITY_BARS.map(bar)),
       h('div', { class: 'sec' }, `將領（${gens.length}）`),
       gens.length ? h('div', { class: 'gcards' }, gens.map((g) => genCard(g, mine))) : h('div', { class: 'dim', style: 'padding:4px 2px' }, '無人駐守'));
+    if (TK.CityView) TK.CityView.decorate(box, c); // 城市風貌（#75）
   }
 
   // 將領卡片：頭像、身分、能力長條（1～100）、兵種適性；點一下看詳細

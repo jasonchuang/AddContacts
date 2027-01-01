@@ -1,10 +1,388 @@
 {
- "說明": "每個城市一張背景圖；做法見 AGY_TASK.md",
+ "說明": "每個城市或地區一張背景圖；做法見 AGY_TASK.md",
  "size": "1536x1024",
  "cities": [
   {
+   "id": "area/jiangnan",
+   "game": "地區共用圖",
+   "city": "江南水鄉",
+   "file": "area/jiangnan.png",
+   "status": "todo",
+   "scene_zh": "江南水鄉：河道比道路多，石橋、柳樹和白牆黑瓦。",
+   "prompt": "A water town of the lower Yangtze, arched stone bridge over a canal, whitewashed houses with black tiles, willows, rice paddies and misty low hills. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/zhongyuan",
+   "game": "地區共用圖",
+   "city": "中原平野",
+   "file": "area/zhongyuan.png",
+   "status": "todo",
+   "scene_zh": "中原平野：黃河兩岸的大平原，麥田一直到天邊。",
+   "prompt": "The great plain by the Yellow river, endless wheat fields, a distant low walled town, rows of poplars, wide muddy river bend, big sky. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/loess",
+   "game": "地區共用圖",
+   "city": "黃土高原",
+   "file": "area/loess.png",
+   "status": "todo",
+   "scene_zh": "黃土高原：深溝一道又一道，人住在土坡上的窯洞。",
+   "prompt": "The loess plateau, deep eroded yellow ravines, terraced millet fields, arched cave dwellings, a beacon tower on a ridge. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/frontier_wall",
+   "game": "地區共用圖",
+   "city": "長城塞下",
+   "file": "area/frontier_wall.png",
+   "status": "todo",
+   "scene_zh": "長城塞下：長城沿著山脊走，北邊就是草原。",
+   "prompt": "The Great Wall winding over bare brown ridges, a brick beacon tower, a small garrison fort in the pass, steppe beyond, cold wind. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/shu",
+   "game": "地區共用圖",
+   "city": "巴山蜀水",
+   "file": "area/shu.png",
+   "status": "todo",
+   "scene_zh": "巴山蜀水：江水切開高山，棧道和梯田掛在半空。",
+   "prompt": "Deep green gorges of the upper Yangtze, plank road on a cliff, stilt houses above the river, terraced fields in cloud. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/jingchu",
+   "game": "地區共用圖",
+   "city": "荊楚湖澤",
+   "file": "area/jingchu.png",
+   "status": "todo",
+   "scene_zh": "荊楚湖澤：大江大湖連成一片，蘆葦和荷花望不到邊。",
+   "prompt": "The lake country of the middle Yangtze, lotus and reed marshes, fishing boats with nets, a walled river port and a tall riverside tower. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/lingnan",
+   "game": "地區共用圖",
+   "city": "嶺南閩粵",
+   "file": "area/lingnan.png",
+   "status": "todo",
+   "scene_zh": "嶺南閩粵：多山靠海，榕樹、土樓和熱鬧的海港。",
+   "prompt": "The subtropical southeast coast of China, banyan trees, karst peaks and terraced tea hills, a harbour crowded with junks, humid bright light. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/yunnan",
+   "game": "地區共用圖",
+   "city": "西南高原",
+   "file": "area/yunnan.png",
+   "status": "todo",
+   "scene_zh": "西南高原：雪山、紅土和高原湖，馬幫走的古道。",
+   "prompt": "The southwestern highlands, red earth terraces, a blue plateau lake, three white pagodas, snow peak and an old caravan trail. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/cncoast",
+   "game": "地區共用圖",
+   "city": "渤海黃海",
+   "file": "area/cncoast.png",
+   "status": "todo",
+   "scene_zh": "渤海黃海：海風很大的北方港口，岩岬上有烽火臺。",
+   "prompt": "A northern Chinese seaport, rocky cape with a watchtower, salt flats, junks and fishing nets, cold blue-grey sea. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/liaodong",
+   "game": "地區共用圖",
+   "city": "關外白山",
+   "file": "area/liaodong.png",
+   "status": "todo",
+   "scene_zh": "關外白山：黑土、樺樹林和很長的冬天。",
+   "prompt": "Manchuria in late autumn, black earth fields, birch and larch forests, a frozen river, log-walled town, long low mountains with first snow. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/steppe",
+   "game": "地區共用圖",
+   "city": "塞外草原",
+   "file": "area/steppe.png",
+   "status": "todo",
+   "scene_zh": "塞外草原：天很低、草很高，氈帳跟著水草搬家。",
+   "prompt": "Endless Mongolian grassland, round white felt tents beside a winding river, grazing horses and sheep, huge clouds and their shadows. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/silkroad",
+   "game": "地區共用圖",
+   "city": "大漠綠洲",
+   "file": "area/silkroad.png",
+   "status": "todo",
+   "scene_zh": "大漠綠洲：沙丘中間的綠洲，駱駝商隊的休息站。",
+   "prompt": "A Silk Road oasis, golden dunes, poplars and a crescent-shaped spring, mud-brick beacon tower, a camel caravan as tiny silhouettes, snow mountains far away. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/turan",
+   "game": "地區共用圖",
+   "city": "河中綠洲",
+   "file": "area/turan.png",
+   "status": "todo",
+   "scene_zh": "河中綠洲：藍瓦圓頂、土磚城牆，果園靠水渠養活。",
+   "prompt": "A Central Asian oasis town, mud-brick walls, turquoise domes, a tall brick minaret, mulberry and melon gardens along canals, desert behind. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/persia",
+   "game": "地區共用圖",
+   "city": "波斯高原",
+   "file": "area/persia.png",
+   "status": "todo",
+   "scene_zh": "波斯高原：乾燥的高山盆地，地下水道把雪水引進城。",
+   "prompt": "The Persian plateau, a tiled mosque with tall gate, adobe town with wind towers and cypress gardens in a dry valley below bare snow-streaked mountains. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/mideast",
+   "game": "地區共用圖",
+   "city": "沙漠古城",
+   "file": "area/mideast.png",
+   "status": "todo",
+   "scene_zh": "沙漠古城：石頭城牆、尖塔和椰棗樹，水比黃金珍貴。",
+   "prompt": "An ancient desert city of the Middle East, honey-coloured stone walls and a citadel on a mound, minarets, date palms along a river, hazy heat. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/anatolia",
+   "game": "地區共用圖",
+   "city": "安納托利",
+   "file": "area/anatolia.png",
+   "status": "todo",
+   "scene_zh": "安納托利：高原上的石頭城堡，冬天大雪封路。",
+   "prompt": "The Anatolian highland, a stone castle on a volcanic crag above an old town with pencil minarets, bare brown mountains, snow on the passes. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/caucasus",
+   "game": "地區共用圖",
+   "city": "高加索山",
+   "file": "area/caucasus.png",
+   "status": "todo",
+   "scene_zh": "高加索山：雪峰下的山谷，石頭碉樓守著隘口。",
+   "prompt": "The Caucasus, tall stone defensive towers in a green valley, a small church with conical dome on a hill, huge white peaks. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/siberia",
+   "game": "地區共用圖",
+   "city": "西伯利亞",
+   "file": "area/siberia.png",
+   "status": "todo",
+   "scene_zh": "西伯利亞：針葉林和大河，木堡之間要走好幾個星期。",
+   "prompt": "A Siberian log fort with corner towers on the bank of an enormous river, endless dark taiga, sledges on snow, pale sun with a halo. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/volga",
+   "game": "地區共用圖",
+   "city": "伏爾加岸",
+   "file": "area/volga.png",
+   "status": "todo",
+   "scene_zh": "伏爾加岸：寬得看不到對岸的大河，東邊就是草原。",
+   "prompt": "The lower Volga steppe, a very wide shining river with sandy islands, a wooden fort on the high bank, feather grass and distant herds. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/rus",
+   "game": "地區共用圖",
+   "city": "羅斯林野",
+   "file": "area/rus.png",
+   "status": "todo",
+   "scene_zh": "羅斯林野：白樺林、木屋和洋蔥圓頂的小教堂。",
+   "prompt": "Central Russia, birch groves, log houses and a small white church with onion domes beside a slow river, a wooden kremlin wall on a low hill, soft evening. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/ukraine",
+   "game": "地區共用圖",
+   "city": "黑土平原",
+   "file": "area/ukraine.png",
+   "status": "todo",
+   "scene_zh": "黑土平原：全歐洲最肥的黑土，向日葵和麥田連到天邊。",
+   "prompt": "The black earth plain of Ukraine, golden wheat and sunflowers, a whitewashed village with thatched roofs, a broad calm river, towering summer clouds. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/blacksea",
+   "game": "地區共用圖",
+   "city": "黑海岸邊",
+   "file": "area/blacksea.png",
+   "status": "todo",
+   "scene_zh": "黑海岸邊：草原一路走到海邊，懸崖下是深藍的海。",
+   "prompt": "A Black Sea port, pale limestone cliffs, an old Genoese style fortress wall on a headland, dry steppe behind, deep blue water with sails. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/nordic",
+   "game": "地區共用圖",
+   "city": "北歐海灣",
+   "file": "area/nordic.png",
+   "status": "todo",
+   "scene_zh": "北歐海灣：花崗岩峽灣、松林和紅色木屋。",
+   "prompt": "A Nordic harbour, red and ochre wooden houses on granite rocks, pine forest, a round stone castle tower, still cold water reflecting a pale sky. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/baltic",
+   "game": "地區共用圖",
+   "city": "波羅的海",
+   "file": "area/baltic.png",
+   "status": "todo",
+   "scene_zh": "波羅的海：漢薩商人的磚造老城，港口堆滿木材和琥珀。",
+   "prompt": "A Hanseatic brick-Gothic port on the Baltic, stepped gables, tall church spires, a medieval wooden harbour crane, cogs and schooners, grey-green sea. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/westport",
+   "game": "地區共用圖",
+   "city": "西歐海港",
+   "file": "area/westport.png",
+   "status": "todo",
+   "scene_zh": "西歐海港：潮水很大的石砌海港，燈塔對著大西洋。",
+   "prompt": "An Atlantic harbour town in western Europe, grey stone quays, a lighthouse on a rocky point, fishing boats lying at low tide, green cliffs, fast clouds. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/westcity",
+   "game": "地區共用圖",
+   "city": "西歐河城",
+   "file": "area/westcity.png",
+   "status": "todo",
+   "scene_zh": "西歐河城：河邊的大教堂、石橋和山牆老屋。",
+   "prompt": "A historic western European river city, Gothic cathedral spires, an arched stone bridge, tall gabled half-timbered houses, vineyards on the hills. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/midcity",
+   "game": "地區共用圖",
+   "city": "中歐古城",
+   "file": "area/midcity.png",
+   "status": "todo",
+   "scene_zh": "中歐古城：山丘上的城堡俯看紅瓦老城。",
+   "prompt": "A central European old town with red roofs, a castle on the hill, baroque church towers and a stone bridge with statues over a wide river, autumn woods. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/med",
+   "game": "地區共用圖",
+   "city": "地中海岸",
+   "file": "area/med.png",
+   "status": "todo",
+   "scene_zh": "地中海岸：橄欖、絲柏和白色的石頭房子。",
+   "prompt": "A Mediterranean port, white and ochre houses stepping down to a turquoise bay, cypress and olive trees, an old sea castle, ruined columns on a hill. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/balkan",
+   "game": "地區共用圖",
+   "city": "巴爾幹山",
+   "file": "area/balkan.png",
+   "status": "todo",
+   "scene_zh": "巴爾幹山：多瑙河南邊的山地，城堡守著每個山口。",
+   "prompt": "The Balkans, a medieval fortress on a rocky bend of the Danube, wooded mountains, red-roofed town with a church and a minaret side by side. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/maghreb",
+   "game": "地區共用圖",
+   "city": "北非海岸",
+   "file": "area/maghreb.png",
+   "status": "todo",
+   "scene_zh": "北非海岸：白色的老城夾在地中海和沙漠中間。",
+   "prompt": "The North African coast, a white walled medina with a square minaret, palms, a small harbour, and the desert beginning right behind it. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/tropic",
+   "game": "地區共用圖",
+   "city": "南洋島嶼",
+   "file": "area/tropic.png",
+   "status": "todo",
+   "scene_zh": "南洋島嶼：棕櫚沙灘和叢林高山，雨說來就來。",
+   "prompt": "A tropical Pacific island, white beach and coconut palms, turquoise lagoon, jungle-covered volcanic mountains wrapped in rain cloud. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/taiwan_plain",
+   "game": "地區共用圖",
+   "city": "嘉南平原",
+   "file": "area/taiwan_plain.png",
+   "status": "todo",
+   "scene_zh": "嘉南平原：甘蔗田、水牛和紅磚三合院，東邊是高山。",
+   "prompt": "The western plain of Taiwan, sugar cane and rice fields, a red-brick courtyard farmhouse with swallow-tail roof, a water buffalo far away, very high blue mountains behind. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/korea",
+   "game": "地區共用圖",
+   "city": "朝鮮山河",
+   "file": "area/korea.png",
+   "status": "todo",
+   "scene_zh": "朝鮮山河：低緩的山、清澈的江，山脊上是石砌山城。",
+   "prompt": "The Korean countryside, a stone mountain-fortress wall with a wooden pavilion gate on a pine ridge, a clear wide river, thatched and tiled villages. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/jcastle",
+   "game": "地區共用圖",
+   "city": "城下町",
+   "file": "area/jcastle.png",
+   "status": "todo",
+   "scene_zh": "城下町：白牆的城、筆直的街和成排的町屋。",
+   "prompt": "A Japanese castle town, a white keep above curved stone walls and a moat, straight streets of wooden townhouses, pine trees, rice fields and hills around. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/jmountain",
+   "game": "地區共用圖",
+   "city": "山上之城",
+   "file": "area/jmountain.png",
+   "status": "todo",
+   "scene_zh": "山上之城：土壘和木柵繞著山頂，霧從谷底升上來。",
+   "prompt": "A Japanese mountain castle with wooden palisades, earthen terraces and a small watchtower on a forested ridge, sea of clouds in the valley, cedar forest. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/jport",
+   "game": "地區共用圖",
+   "city": "瀨戶海港",
+   "file": "area/jport.png",
+   "status": "todo",
+   "scene_zh": "瀨戶海港：海峽裡的軍港和漁村，松島一座接一座。",
+   "prompt": "A Japanese harbour on a calm inland sea, pine-covered islets, a red torii standing in the water, fishing boats, layered blue mountains. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/uscolony",
+   "game": "地區共用圖",
+   "city": "東岸城鎮",
+   "file": "area/uscolony.png",
+   "status": "todo",
+   "scene_zh": "東岸城鎮：白色尖塔的教堂、木板屋和秋天的楓紅。",
+   "prompt": "A New England style town, white steepled church, clapboard houses around a village green, stone walls, blazing red maples, a river with a mill. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/ussouth",
+   "game": "地區共用圖",
+   "city": "南方河岸",
+   "file": "area/ussouth.png",
+   "status": "todo",
+   "scene_zh": "南方河岸：棉花田、橡樹上垂著的苔蘚和大河渡口。",
+   "prompt": "The American South, live oaks hung with moss, a slow brown river with a wooden landing and a paddle steamer, white-columned house far back, cotton fields, humid haze. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/usmidwest",
+   "game": "地區共用圖",
+   "city": "大河中西部",
+   "file": "area/usmidwest.png",
+   "status": "todo",
+   "scene_zh": "大河中西部：密西西比河上游的木屋聚落，往西就是大草原。",
+   "prompt": "The American Midwest frontier, log cabins and a split-rail fence on a bluff above a broad river, flatboats, young corn fields, prairie stretching west. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/plains",
+   "game": "地區共用圖",
+   "city": "北美大平原",
+   "file": "area/plains.png",
+   "status": "todo",
+   "scene_zh": "北美大平原：野牛、印第安錐帳和沒有盡頭的草海。",
+   "prompt": "The Great Plains, painted-hide tipis beside a winding creek with cottonwoods, a large bison herd in the distance, dark rolling hills, immense sunset. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/uswest",
+   "game": "地區共用圖",
+   "city": "西南荒漠",
+   "file": "area/uswest.png",
+   "status": "todo",
+   "scene_zh": "西南荒漠：紅色岩臺、仙人掌和土磚的老鎮。",
+   "prompt": "The American Southwest, red sandstone mesas, saguaro cactus, an adobe town with a small mission bell tower, long shadows, violet evening. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "area/nwcoast",
+   "game": "地區共用圖",
+   "city": "太平洋西北",
+   "file": "area/nwcoast.png",
+   "status": "todo",
+   "scene_zh": "太平洋西北：雪山倒映在海灣裡，巨大的杉樹和圖騰柱。",
+   "prompt": "The Pacific Northwest, a deep fjord-like bay with a snow-covered volcano behind, giant cedar trees, a cedar plank longhouse with carved poles, canoes, soft rain light. Timeless historical view that would fit any century from the 13th to the 19th; no vehicles, no machines, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
    "id": "sangoku/北平",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "北平",
    "file": "sangoku/北平.png",
    "status": "todo",
@@ -13,7 +391,7 @@
   },
   {
    "id": "sangoku/南皮",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "南皮",
    "file": "sangoku/南皮.png",
    "status": "todo",
@@ -22,7 +400,7 @@
   },
   {
    "id": "sangoku/鄴",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "鄴",
    "file": "sangoku/鄴.png",
    "status": "todo",
@@ -31,7 +409,7 @@
   },
   {
    "id": "sangoku/晉陽",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "晉陽",
    "file": "sangoku/晉陽.png",
    "status": "todo",
@@ -40,7 +418,7 @@
   },
   {
    "id": "sangoku/平原",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "平原",
    "file": "sangoku/平原.png",
    "status": "todo",
@@ -49,7 +427,7 @@
   },
   {
    "id": "sangoku/北海",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "北海",
    "file": "sangoku/北海.png",
    "status": "todo",
@@ -58,7 +436,7 @@
   },
   {
    "id": "sangoku/濮陽",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "濮陽",
    "file": "sangoku/濮陽.png",
    "status": "todo",
@@ -67,7 +445,7 @@
   },
   {
    "id": "sangoku/陳留",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "陳留",
    "file": "sangoku/陳留.png",
    "status": "todo",
@@ -76,7 +454,7 @@
   },
   {
    "id": "sangoku/洛陽",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "洛陽",
    "file": "sangoku/洛陽.png",
    "status": "todo",
@@ -85,7 +463,7 @@
   },
   {
    "id": "sangoku/虎牢關",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "虎牢關",
    "file": "sangoku/虎牢關.png",
    "status": "todo",
@@ -94,7 +472,7 @@
   },
   {
    "id": "sangoku/長安",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "長安",
    "file": "sangoku/長安.png",
    "status": "todo",
@@ -103,7 +481,7 @@
   },
   {
    "id": "sangoku/天水",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "天水",
    "file": "sangoku/天水.png",
    "status": "todo",
@@ -112,7 +490,7 @@
   },
   {
    "id": "sangoku/武威",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "武威",
    "file": "sangoku/武威.png",
    "status": "todo",
@@ -121,7 +499,7 @@
   },
   {
    "id": "sangoku/漢中",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "漢中",
    "file": "sangoku/漢中.png",
    "status": "todo",
@@ -130,7 +508,7 @@
   },
   {
    "id": "sangoku/陽平關",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "陽平關",
    "file": "sangoku/陽平關.png",
    "status": "todo",
@@ -139,7 +517,7 @@
   },
   {
    "id": "sangoku/成都",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "成都",
    "file": "sangoku/成都.png",
    "status": "todo",
@@ -148,7 +526,7 @@
   },
   {
    "id": "sangoku/永安",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "永安",
    "file": "sangoku/永安.png",
    "status": "todo",
@@ -157,7 +535,7 @@
   },
   {
    "id": "sangoku/許昌",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "許昌",
    "file": "sangoku/許昌.png",
    "status": "todo",
@@ -166,7 +544,7 @@
   },
   {
    "id": "sangoku/汝南",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "汝南",
    "file": "sangoku/汝南.png",
    "status": "todo",
@@ -175,7 +553,7 @@
   },
   {
    "id": "sangoku/壽春",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "壽春",
    "file": "sangoku/壽春.png",
    "status": "todo",
@@ -184,7 +562,7 @@
   },
   {
    "id": "sangoku/下邳",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "下邳",
    "file": "sangoku/下邳.png",
    "status": "todo",
@@ -193,7 +571,7 @@
   },
   {
    "id": "sangoku/宛",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "宛",
    "file": "sangoku/宛.png",
    "status": "todo",
@@ -202,7 +580,7 @@
   },
   {
    "id": "sangoku/新野",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "新野",
    "file": "sangoku/新野.png",
    "status": "todo",
@@ -211,7 +589,7 @@
   },
   {
    "id": "sangoku/襄陽",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "襄陽",
    "file": "sangoku/襄陽.png",
    "status": "todo",
@@ -220,7 +598,7 @@
   },
   {
    "id": "sangoku/江陵",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "江陵",
    "file": "sangoku/江陵.png",
    "status": "todo",
@@ -229,7 +607,7 @@
   },
   {
    "id": "sangoku/江夏",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "江夏",
    "file": "sangoku/江夏.png",
    "status": "todo",
@@ -238,7 +616,7 @@
   },
   {
    "id": "sangoku/長沙",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "長沙",
    "file": "sangoku/長沙.png",
    "status": "todo",
@@ -247,7 +625,7 @@
   },
   {
    "id": "sangoku/桂陽",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "桂陽",
    "file": "sangoku/桂陽.png",
    "status": "todo",
@@ -256,7 +634,7 @@
   },
   {
    "id": "sangoku/柴桑",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "柴桑",
    "file": "sangoku/柴桑.png",
    "status": "todo",
@@ -265,7 +643,7 @@
   },
   {
    "id": "sangoku/建業",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "建業",
    "file": "sangoku/建業.png",
    "status": "todo",
@@ -274,12 +652,1326 @@
   },
   {
    "id": "sangoku/會稽",
-   "game": "三國 逐鹿中原",
+   "game": "三國",
    "city": "會稽",
    "file": "sangoku/會稽.png",
    "status": "todo",
    "scene_zh": "越中水鄉：鑑湖的稻田連著水巷，越王勾踐的舊都。",
    "prompt": "A charming water town of old Yue country, whitewashed houses along narrow canals, arched stone bridges, a large mirror-like lake with rice fields and plum trees, green hills, fine drizzle. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "ancient/咸陽",
+   "game": "戰國、楚漢",
+   "city": "咸陽",
+   "file": "ancient/咸陽.png",
+   "status": "todo",
+   "scene_zh": "渭北宮城：秦國的都城，宮殿沿著渭水北岸一座連一座。",
+   "prompt": "The Qin capital on the north bank of the wide Wei river, endless palace halls on rammed-earth terraces linked by covered elevated walkways, a long timber bridge, dawn mist. Warring States to early Han China, 3rd century BC; rammed-earth walls and terraces, timber halls with simple straight roofs, no brick walls, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "ancient/函谷",
+   "game": "戰國、楚漢",
+   "city": "函谷",
+   "file": "ancient/函谷.png",
+   "status": "todo",
+   "scene_zh": "天下雄關：深谷裡只容一輛車通過，秦國東邊的大門。",
+   "prompt": "A colossal timber-and-earth gate tower blocking a narrow deep loess gorge, a single cart track between sheer yellow cliffs, pines on the rim, storm light. Warring States to early Han China, 3rd century BC; rammed-earth walls and terraces, timber halls with simple straight roofs, no brick walls, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "ancient/邯鄲",
+   "game": "戰國、楚漢",
+   "city": "邯鄲",
+   "file": "ancient/邯鄲.png",
+   "status": "todo",
+   "scene_zh": "趙國名都：冶鐵和歌舞都出名，趙王的叢臺高過城牆。",
+   "prompt": "A rich walled capital on the northern plain with a stack of tall rammed-earth terraces crowned by pavilions, iron foundry smoke at the city edge, Taihang mountains in the blue distance. Warring States to early Han China, 3rd century BC; rammed-earth walls and terraces, timber halls with simple straight roofs, no brick walls, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "ancient/臨淄",
+   "game": "戰國、楚漢",
+   "city": "臨淄",
+   "file": "ancient/臨淄.png",
+   "status": "todo",
+   "scene_zh": "海岱之都：齊國大城，街上車輪相碰，稷下學者在這裡辯論。",
+   "prompt": "A very large ancient city beside the Zi river, broad streets with rows of shops, a scholars' academy with open halls and old cypress trees outside the gate, bright spring morning. Warring States to early Han China, 3rd century BC; rammed-earth walls and terraces, timber halls with simple straight roofs, no brick walls, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "ancient/大梁",
+   "game": "戰國、楚漢",
+   "city": "大梁",
+   "file": "ancient/大梁.png",
+   "status": "todo",
+   "scene_zh": "水網魏都：鴻溝運河繞城，四通八達，也最怕水攻。",
+   "prompt": "A flat walled capital ringed by wide man-made canals full of grain barges, willow banks, water level almost reaching the walls, overcast sky. Warring States to early Han China, 3rd century BC; rammed-earth walls and terraces, timber halls with simple straight roofs, no brick walls, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "ancient/長平",
+   "game": "戰國、楚漢",
+   "city": "長平",
+   "file": "ancient/長平.png",
+   "status": "todo",
+   "scene_zh": "上黨山谷：丹水流過的狹長河谷，兩邊山上都是營壘。",
+   "prompt": "A long narrow river valley between bare hills, lines of abandoned rammed-earth ramparts and watch platforms climbing both ridges, low red sunset, crows, empty and silent. Warring States to early Han China, 3rd century BC; rammed-earth walls and terraces, timber halls with simple straight roofs, no brick walls, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "ancient/陳",
+   "game": "戰國、楚漢",
+   "city": "陳",
+   "file": "ancient/陳.png",
+   "status": "todo",
+   "scene_zh": "楚國東都：楚國東遷後的都城，陳勝也曾在這裡稱王。",
+   "prompt": "A quiet lakeside walled town on the Huai plain, lotus lake under the city wall, red-painted wooden gate tower in southern Chu style, soft humid light. Warring States to early Han China, 3rd century BC; rammed-earth walls and terraces, timber halls with simple straight roofs, no brick walls, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "ancient/壽春",
+   "game": "戰國、楚漢",
+   "city": "壽春",
+   "file": "ancient/壽春.png",
+   "status": "todo",
+   "scene_zh": "淮南重鎮：楚國最後的都城，淝水和芍陂灌溉萬頃稻田。",
+   "prompt": "A southern Chu capital by the Huai river, black and red lacquered palace roofs with curved eaves, a huge irrigation reservoir and rice paddies shining around it. Warring States to early Han China, 3rd century BC; rammed-earth walls and terraces, timber halls with simple straight roofs, no brick walls, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "ancient/薊",
+   "game": "戰國、楚漢",
+   "city": "薊",
+   "file": "ancient/薊.png",
+   "status": "todo",
+   "scene_zh": "北國燕都：燕國的都城，北邊就是連綿的燕山。",
+   "prompt": "A northern walled capital on a windy plain with the jagged Yan mountains close behind, millet fields, horse pens, cold clear sky. Warring States to early Han China, 3rd century BC; rammed-earth walls and terraces, timber halls with simple straight roofs, no brick walls, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "ancient/成都",
+   "game": "戰國、楚漢",
+   "city": "成都",
+   "file": "ancient/成都.png",
+   "status": "todo",
+   "scene_zh": "天府糧倉：都江堰修好後，水旱都不怕的大平原。",
+   "prompt": "An ancient timber city on a lush green plain, the Dujiangyan style weir splitting a bright river into irrigation canals in front, misty mountains far behind. Warring States to early Han China, 3rd century BC; rammed-earth walls and terraces, timber halls with simple straight roofs, no brick walls, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "ancient/滎陽",
+   "game": "戰國、楚漢",
+   "city": "滎陽",
+   "file": "ancient/滎陽.png",
+   "status": "todo",
+   "scene_zh": "楚漢前線：敖倉的糧食在河邊，兩軍在這裡對峙兩年。",
+   "prompt": "A hill fortress above the Yellow river with huge round granaries on the bluff, a deep ravine (the Honggou) separating two facing camps of tents and palisades, tense evening. Warring States to early Han China, 3rd century BC; rammed-earth walls and terraces, timber halls with simple straight roofs, no brick walls, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "ancient/彭城",
+   "game": "戰國、楚漢",
+   "city": "彭城",
+   "file": "ancient/彭城.png",
+   "status": "todo",
+   "scene_zh": "西楚王都：項羽定都的地方，泗水繞城，平野開闊。",
+   "prompt": "The capital of Western Chu on a bend of the Si river, a high terrace for reviewing horses on a hill beside the walls, wide flat fields, strong wind and fast clouds. Warring States to early Han China, 3rd century BC; rammed-earth walls and terraces, timber halls with simple straight roofs, no brick walls, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "ancient/垓下",
+   "game": "戰國、楚漢",
+   "city": "垓下",
+   "file": "ancient/垓下.png",
+   "status": "todo",
+   "scene_zh": "四面楚歌：淮北的高崗，楚軍最後紮營的地方。",
+   "prompt": "A lonely camp on a low bluff above a frozen plain at night, hundreds of distant campfires forming a ring around it, thin snow, full moon. Warring States to early Han China, 3rd century BC; rammed-earth walls and terraces, timber halls with simple straight roofs, no brick walls, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "ancient/烏江",
+   "game": "戰國、楚漢",
+   "city": "烏江",
+   "file": "ancient/烏江.png",
+   "status": "todo",
+   "scene_zh": "長江渡口：江面寬闊，一艘小船停在渡口。",
+   "prompt": "A wide empty Yangtze ferry landing at dusk, a single small wooden boat waiting at the reed bank, grey waves, far southern shore barely visible. Warring States to early Han China, 3rd century BC; rammed-earth walls and terraces, timber halls with simple straight roofs, no brick walls, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "ancient/南鄭",
+   "game": "戰國、楚漢",
+   "city": "南鄭",
+   "file": "ancient/南鄭.png",
+   "status": "todo",
+   "scene_zh": "漢王封地：群山圍住的盆地，燒掉棧道後與關中隔絕。",
+   "prompt": "A walled town in a green basin encircled by the steep Qinling mountains, remains of a plank road hanging on a cliff in the foreground, morning cloud sea. Warring States to early Han China, 3rd century BC; rammed-earth walls and terraces, timber halls with simple straight roofs, no brick walls, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sengoku/京都",
+   "game": "日本戰國",
+   "city": "京都",
+   "file": "sengoku/京都.png",
+   "status": "todo",
+   "scene_zh": "平安王城：天皇與將軍的都城，鴨川流過，東山寺塔林立。",
+   "prompt": "Kyoto in the 16th century, a five-storey pagoda above wooden townhouses, the Kamo river and the soft Higashiyama hills, maple leaves, evening glow. Sengoku period Japan, 1550-1615; no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sengoku/安土",
+   "game": "日本戰國",
+   "city": "安土",
+   "file": "sengoku/安土.png",
+   "status": "todo",
+   "scene_zh": "湖畔天主：信長在琵琶湖邊蓋的七層城，頂層貼滿金箔。",
+   "prompt": "Azuchi castle on a green hill beside Lake Biwa, a spectacular seven-storey keep with a red octagonal level and a gold top floor, broad straight stone stairway, sparkling lake. Sengoku period Japan, 1550-1615; no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sengoku/大坂",
+   "game": "日本戰國",
+   "city": "大坂",
+   "file": "sengoku/大坂.png",
+   "status": "todo",
+   "scene_zh": "太閤巨城：秀吉蓋的大城，運河與商船四通八達。",
+   "prompt": "An enormous black and gold Japanese castle above huge curved stone walls and double moats, merchant canals with many bridges in front, blue sky. Sengoku period Japan, 1550-1615; no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sengoku/石山",
+   "game": "日本戰國",
+   "city": "石山",
+   "file": "sengoku/石山.png",
+   "status": "todo",
+   "scene_zh": "水邊寺城：本願寺的寺內町，河道圍成天然的護城河。",
+   "prompt": "A fortified Buddhist temple town on a river delta, giant temple roof surrounded by earthen ramparts, moats and wooden watchtowers, boats carrying rice, reeds. Sengoku period Japan, 1550-1615; no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sengoku/小田原",
+   "game": "日本戰國",
+   "city": "小田原",
+   "file": "sengoku/小田原.png",
+   "status": "todo",
+   "scene_zh": "關東堅城：把整個城下町都圍進去的長土壘，背山面海。",
+   "prompt": "A vast castle town enclosed by miles of earthen ramparts and dry moats, white keep in the centre, Hakone mountains behind and Sagami bay in front. Sengoku period Japan, 1550-1615; no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sengoku/江戶",
+   "game": "日本戰國",
+   "city": "江戶",
+   "file": "sengoku/江戶.png",
+   "status": "todo",
+   "scene_zh": "入海新城：家康從沼澤和海灣開出來的新城。",
+   "prompt": "An early castle town growing out of tidal marshland, canals being dug, lumber rafts, a half-finished white keep, Mount Fuji tiny on the horizon at sunrise. Sengoku period Japan, 1550-1615; no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sengoku/春日山",
+   "game": "日本戰國",
+   "city": "春日山",
+   "file": "sengoku/春日山.png",
+   "status": "todo",
+   "scene_zh": "越後山城：上杉謙信的山城，雪季來時整座山都是白的。",
+   "prompt": "A mountain castle of wooden halls and palisades on terraced ridges, a small war-god shrine at the top, deep snow, view to the cold Sea of Japan. Sengoku period Japan, 1550-1615; no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sengoku/甲府",
+   "game": "日本戰國",
+   "city": "甲府",
+   "file": "sengoku/甲府.png",
+   "status": "todo",
+   "scene_zh": "人即是城：信玄只住館邸不蓋高城，四面都是高山。",
+   "prompt": "A modest moated lord's residence with low earthen walls in a wide basin of orchards, high blue mountains all around and Mount Fuji peeking over the ridge. Sengoku period Japan, 1550-1615; no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sengoku/稻葉山",
+   "game": "日本戰國",
+   "city": "稻葉山",
+   "file": "sengoku/稻葉山.png",
+   "status": "todo",
+   "scene_zh": "金華山頂：長良川邊的陡山，山頂的城俯看整個濃尾平原。",
+   "prompt": "A small white keep on top of a very steep forested mountain above the clear Nagara river, cormorant fishing boats with torches at dusk. Sengoku period Japan, 1550-1615; no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sengoku/岐阜",
+   "game": "日本戰國",
+   "city": "岐阜",
+   "file": "sengoku/岐阜.png",
+   "status": "todo",
+   "scene_zh": "天下布武：信長改名岐阜的山城，山下就是樂市。",
+   "prompt": "A castle on a steep golden-lit mountain above the Nagara river, a lively free market town of wooden shops at its foot, splendid lord's mansion with gardens. Sengoku period Japan, 1550-1615; no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sengoku/清洲",
+   "game": "日本戰國",
+   "city": "清洲",
+   "file": "sengoku/清洲.png",
+   "status": "todo",
+   "scene_zh": "尾張平城：信長年輕時的居城，五條川從城下流過。",
+   "prompt": "A riverside flatland castle with a modest wooden keep and a red arched bridge, rice fields and small villages on an open plain, early summer green. Sengoku period Japan, 1550-1615; no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sengoku/姬路",
+   "game": "日本戰國",
+   "city": "姬路",
+   "file": "sengoku/姬路.png",
+   "status": "todo",
+   "scene_zh": "白鷺飛舞：連到西國的要道，白色的城像一隻白鷺。",
+   "prompt": "A dazzling white multi-towered castle on a low hill, curving stone walls and cherry trees in full bloom, clear sky. Sengoku period Japan, 1550-1615; no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sengoku/廣島",
+   "game": "日本戰國",
+   "city": "廣島",
+   "file": "sengoku/廣島.png",
+   "status": "todo",
+   "scene_zh": "三角洲城：毛利輝元在太田川三角洲填土蓋起的城。",
+   "prompt": "A black wooden castle keep on a river delta of many branching channels, moats reflecting it, inland sea and islands in the background. Sengoku period Japan, 1550-1615; no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sengoku/鹿兒島",
+   "game": "日本戰國",
+   "city": "鹿兒島",
+   "file": "sengoku/鹿兒島.png",
+   "status": "todo",
+   "scene_zh": "櫻島火山：海灣對面就是冒煙的火山，島津氏的根據地。",
+   "prompt": "A southern castle town on a bay facing a smoking volcano island, black sand shore, subtropical trees, fishing boats, dramatic ash cloud lit by sunset. Sengoku period Japan, 1550-1615; no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mingmo/北京",
+   "game": "明末",
+   "city": "北京",
+   "file": "mingmo/北京.png",
+   "status": "todo",
+   "scene_zh": "大明京師：天子守國門的都城，城牆又高又厚。",
+   "prompt": "Ming dynasty Beijing, golden imperial roofs behind enormous double city walls and a giant gate tower, camel road outside the moat, yellow dust sky. Late Ming and early Qing era, 1592-1673; historically plausible architecture of the named country. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mingmo/山海關",
+   "game": "明末",
+   "city": "山海關",
+   "file": "mingmo/山海關.png",
+   "status": "todo",
+   "scene_zh": "天下第一關：長城從山上一路伸進海裡，關內關外只隔一道門。",
+   "prompt": "The eastern end of the Great Wall running down from steep mountains into the sea, a massive brick fortress gate in the middle, waves breaking on the last tower. Late Ming and early Qing era, 1592-1673; historically plausible architecture of the named country. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mingmo/瀋陽",
+   "game": "明末",
+   "city": "瀋陽",
+   "file": "mingmo/瀋陽.png",
+   "status": "todo",
+   "scene_zh": "盛京皇城：後金遷都的地方，八旗亭分列在大政殿兩邊。",
+   "prompt": "An early Manchu palace, an octagonal throne hall with yellow-green tiles flanked by ten small pavilions in two rows, coloured plain banners without symbols, light snow. Late Ming and early Qing era, 1592-1673; historically plausible architecture of the named country. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mingmo/赫圖阿拉",
+   "game": "明末",
+   "city": "赫圖阿拉",
+   "file": "mingmo/赫圖阿拉.png",
+   "status": "todo",
+   "scene_zh": "建州老城：努爾哈赤起兵的山城，木柵和石牆依山而建。",
+   "prompt": "A hilltop Jurchen stronghold with timber palisades and rough stone walls, log houses with smoking chimneys, birch forest in autumn red, river loop below. Late Ming and early Qing era, 1592-1673; historically plausible architecture of the named country. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mingmo/寧遠",
+   "game": "明末",
+   "city": "寧遠",
+   "file": "mingmo/寧遠.png",
+   "status": "todo",
+   "scene_zh": "關外孤城：城牆四角架著紅夷大砲，袁崇煥在這裡守城。",
+   "prompt": "A small square brick fortress near a frozen sea, large bronze cannon on its projecting corner platforms, island offshore, blowing snow. Late Ming and early Qing era, 1592-1673; historically plausible architecture of the named country. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mingmo/南京",
+   "game": "明末",
+   "city": "南京",
+   "file": "mingmo/南京.png",
+   "status": "todo",
+   "scene_zh": "金陵舊都：秦淮河的燈船，還有城外高高的琉璃塔。",
+   "prompt": "Ming dynasty Nanjing, the shining white and green porcelain pagoda above the city roofs, lantern boats on the Qinhuai canal at blue dusk. Late Ming and early Qing era, 1592-1673; historically plausible architecture of the named country. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mingmo/揚州",
+   "game": "明末",
+   "city": "揚州",
+   "file": "mingmo/揚州.png",
+   "status": "todo",
+   "scene_zh": "運河鹽商：大運河邊的繁華城市，園林一座接一座。",
+   "prompt": "A prosperous Grand Canal city, arched stone bridge with pavilions over a slender lake, willow banks, merchants' gardens and moored salt barges. Late Ming and early Qing era, 1592-1673; historically plausible architecture of the named country. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mingmo/西安",
+   "game": "明末",
+   "city": "西安",
+   "file": "mingmo/西安.png",
+   "status": "todo",
+   "scene_zh": "秦中重鎮：李自成在這裡稱王，城外就是黃土高原。",
+   "prompt": "A Ming walled city with a tall brick gate and arrow tower, loess plateau terraces rising behind, dry wind and a deep orange sky. Late Ming and early Qing era, 1592-1673; historically plausible architecture of the named country. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mingmo/成都",
+   "game": "明末",
+   "city": "成都",
+   "file": "mingmo/成都.png",
+   "status": "todo",
+   "scene_zh": "錦官花城：岷江水養出的平原，蜀錦和茶館都有名。",
+   "prompt": "A leafy Sichuan city with a wide brocade-washing river, covered wooden bridge, bamboo groves and teahouses with grey roofs, soft drizzle. Late Ming and early Qing era, 1592-1673; historically plausible architecture of the named country. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mingmo/台灣",
+   "game": "明末",
+   "city": "台灣",
+   "file": "mingmo/台灣.png",
+   "status": "todo",
+   "scene_zh": "海上孤堡：沙洲上的紅磚城堡，荷蘭人建的熱蘭遮城。",
+   "prompt": "Fort Zeelandia, a red-brick Dutch fortress with bastions on a sandbar between lagoon and open sea, junks and a tall European ship, intense tropical light. Late Ming and early Qing era, 1592-1673; historically plausible architecture of the named country. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mingmo/漢城",
+   "game": "明末",
+   "city": "漢城",
+   "file": "mingmo/漢城.png",
+   "status": "todo",
+   "scene_zh": "北漢山下：朝鮮的王都，宮殿背後是白色的花崗岩山峰。",
+   "prompt": "Joseon dynasty Hanyang, the main palace gate and elegant roofs below the white granite peak of Bugaksan, stone city wall climbing the ridge, clear autumn sky. Late Ming and early Qing era, 1592-1673; historically plausible architecture of the named country. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mingmo/釜山",
+   "game": "明末",
+   "city": "釜山",
+   "file": "mingmo/釜山.png",
+   "status": "todo",
+   "scene_zh": "倭亂首戰：隔海就是對馬，1592 年日軍從這裡登陸。",
+   "prompt": "A Korean coastal walled town on a hill above a wide bay, green islands, a fortified gate with low stone walls, many distant sails on the horizon. Late Ming and early Qing era, 1592-1673; historically plausible architecture of the named country. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mingmo/昆明",
+   "game": "明末",
+   "city": "昆明",
+   "file": "mingmo/昆明.png",
+   "status": "todo",
+   "scene_zh": "滇池邊城：永曆帝和吳三桂都到過的西南邊城。",
+   "prompt": "A remote southwestern walled city beside a great highland lake, pagodas, red earth fields and layered blue mountains, big white clouds. Late Ming and early Qing era, 1592-1673; historically plausible architecture of the named country. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mingmo/名護屋",
+   "game": "明末",
+   "city": "名護屋",
+   "file": "mingmo/名護屋.png",
+   "status": "todo",
+   "scene_zh": "征韓大本營：為了出兵朝鮮，在海邊臨時蓋起的巨城。",
+   "prompt": "A huge newly built Japanese castle on a cape above the sea, white and black multi-storey keep, hundreds of camps spread on the surrounding hills, ships gathering in the inlet. Late Ming and early Qing era, 1592-1673; historically plausible architecture of the named country. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "taiwan/台南",
+   "game": "台灣",
+   "city": "台南",
+   "file": "taiwan/台南.png",
+   "status": "todo",
+   "scene_zh": "府城古都：開發最早的城，赤崁樓、孔廟和五條港都在這裡。",
+   "prompt": "The old capital of Taiwan, a red-brick Chinese pavilion built on Dutch fort foundations, temple roofs with swallow-tail ridges, canals leading to the sea, warm evening. Taiwan and Fujian between the 17th and 19th centuries; traditional southern Fujian, Dutch or indigenous architecture, no cars, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "taiwan/淡水",
+   "game": "台灣",
+   "city": "淡水",
+   "file": "taiwan/淡水.png",
+   "status": "todo",
+   "scene_zh": "河口紅城：淡水河出海口，紅毛城對面就是觀音山。",
+   "prompt": "A river mouth with a square red fortress on a hill, sailing junks at anchor, a graceful green volcano across the water, orange sunset. Taiwan and Fujian between the 17th and 19th centuries; traditional southern Fujian, Dutch or indigenous architecture, no cars, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "taiwan/雞籠",
+   "game": "台灣",
+   "city": "雞籠",
+   "file": "taiwan/雞籠.png",
+   "status": "todo",
+   "scene_zh": "雨港要塞：常常下雨的深水港，山頭和小島上都有砲臺。",
+   "prompt": "A rainy deep-water harbour surrounded by dark green hills, stone fort on a small island at the entrance, wet docks, low clouds. Taiwan and Fujian between the 17th and 19th centuries; traditional southern Fujian, Dutch or indigenous architecture, no cars, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "taiwan/鹿港",
+   "game": "台灣",
+   "city": "鹿港",
+   "file": "taiwan/鹿港.png",
+   "status": "todo",
+   "scene_zh": "泉廈對渡：彎彎曲曲的老街和廟宇，從前船隻直通泉州。",
+   "prompt": "A historic port town with narrow curving red-brick lanes, an ornate temple square, shallow tidal harbour with flat-bottomed junks, soft golden haze. Taiwan and Fujian between the 17th and 19th centuries; traditional southern Fujian, Dutch or indigenous architecture, no cars, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "taiwan/打狗",
+   "game": "台灣",
+   "city": "打狗",
+   "file": "taiwan/打狗.png",
+   "status": "todo",
+   "scene_zh": "山港相依：打狗山下的潟湖港口，出口只有窄窄一道水門。",
+   "prompt": "A lagoon harbour protected by a long sand spit and a monkey-covered coral hill, a narrow rocky sea entrance with a white lighthouse, bright blue water. Taiwan and Fujian between the 17th and 19th centuries; traditional southern Fujian, Dutch or indigenous architecture, no cars, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "taiwan/澎湖",
+   "game": "台灣",
+   "city": "澎湖",
+   "file": "taiwan/澎湖.png",
+   "status": "todo",
+   "scene_zh": "海上列島：臺灣海峽中間的群島，風大，到處是玄武岩。",
+   "prompt": "Flat windswept islands in a turquoise strait, columnar basalt cliffs, coral-stone walls protecting small fields, stone fish traps in the shallows, strong wind. Taiwan and Fujian between the 17th and 19th centuries; traditional southern Fujian, Dutch or indigenous architecture, no cars, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "taiwan/廈門",
+   "game": "台灣",
+   "city": "廈門",
+   "file": "taiwan/廈門.png",
+   "status": "todo",
+   "scene_zh": "鷺島良港：鄭成功操練水師的海島，鼓浪嶼就在對面。",
+   "prompt": "An island port in Fujian, rounded granite boulders on a hill overlooking the strait, rows of war junks with ribbed sails in the channel, a small garden island opposite. Taiwan and Fujian between the 17th and 19th centuries; traditional southern Fujian, Dutch or indigenous architecture, no cars, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "taiwan/彰化",
+   "game": "台灣",
+   "city": "彰化",
+   "file": "taiwan/彰化.png",
+   "status": "todo",
+   "scene_zh": "八卦山下：山上看得到整片平原，是中部的兵家必爭之地。",
+   "prompt": "A brick-walled town at the foot of a long green hill with a small fort on top, endless rice plain reaching a silver sea, late afternoon. Taiwan and Fujian between the 17th and 19th centuries; traditional southern Fujian, Dutch or indigenous architecture, no cars, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "taiwan/埔里",
+   "game": "台灣",
+   "city": "埔里",
+   "file": "taiwan/埔里.png",
+   "status": "todo",
+   "scene_zh": "群山盆地：被高山圍住的盆地，是進入中央山脈的門口。",
+   "prompt": "A round green basin enclosed by steep misty mountains, slate-roofed indigenous houses on a slope, river terraces with cherry trees in blossom. Taiwan and Fujian between the 17th and 19th centuries; traditional southern Fujian, Dutch or indigenous architecture, no cars, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "taiwan/花蓮",
+   "game": "台灣",
+   "city": "花蓮",
+   "file": "taiwan/花蓮.png",
+   "status": "todo",
+   "scene_zh": "東岸峽谷：太平洋的浪拍著斷崖，後面是大理石峽谷。",
+   "prompt": "Sheer marble cliffs falling into the deep blue Pacific, a narrow white gorge opening behind a small coastal settlement, morning sun on the sea. Taiwan and Fujian between the 17th and 19th centuries; traditional southern Fujian, Dutch or indigenous architecture, no cars, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "taiwan/恆春",
+   "game": "台灣",
+   "city": "恆春",
+   "file": "taiwan/恆春.png",
+   "status": "todo",
+   "scene_zh": "南端小城：落山風吹過的石砌小城，四座城門都還在。",
+   "prompt": "A tiny walled town at the southern tip with thick stone gates, flat-topped green hills and a pointed mountain, waves of grass in strong wind, tropical sea beyond. Taiwan and Fujian between the 17th and 19th centuries; traditional southern Fujian, Dutch or indigenous architecture, no cars, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "taiwan/艋舺",
+   "game": "台灣",
+   "city": "艋舺",
+   "file": "taiwan/艋舺.png",
+   "status": "todo",
+   "scene_zh": "河岸商街：淡水河邊的老碼頭，龍山寺前最熱鬧。",
+   "prompt": "A bustling riverside quarter with a richly carved temple, lanterns, red-brick shophouses, and many small canoes and junks at a muddy landing. Taiwan and Fujian between the 17th and 19th centuries; traditional southern Fujian, Dutch or indigenous architecture, no cars, no modern buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "modern/北京",
+   "game": "民國、抗戰",
+   "city": "北京",
+   "file": "modern/北京.png",
+   "status": "todo",
+   "scene_zh": "九城古都：紫禁城的黃瓦、灰色的胡同，還有城樓上的鴿群。",
+   "prompt": "Old Beijing with the golden-roofed Forbidden City in the centre, grey courtyard roofs and a great city gate tower, a flock of pigeons circling, dusty golden autumn light. China between 1900 and 1940; period-correct architecture, no skyscrapers, no flags with emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "modern/天津",
+   "game": "民國、抗戰",
+   "city": "天津",
+   "file": "modern/天津.png",
+   "status": "todo",
+   "scene_zh": "九河下梢：海河邊的碼頭、洋行和租界小洋樓。",
+   "prompt": "A river port on the Hai river, mixed European stone bank buildings and old Chinese brick shops along the quay, steam barges, an iron swing bridge, hazy morning. China between 1900 and 1940; period-correct architecture, no skyscrapers, no flags with emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "modern/上海",
+   "game": "民國、抗戰",
+   "city": "上海",
+   "file": "modern/上海.png",
+   "status": "todo",
+   "scene_zh": "十里洋場：黃浦江邊高樓成排，是最熱鬧的通商口岸。",
+   "prompt": "The Bund waterfront on the Huangpu river, a row of grand neoclassical buildings, steamers and wooden junks with brown sails side by side, sunset reflections. China between 1900 and 1940; period-correct architecture, no skyscrapers, no flags with emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "modern/南京",
+   "game": "民國、抗戰",
+   "city": "南京",
+   "file": "modern/南京.png",
+   "status": "todo",
+   "scene_zh": "虎踞龍盤：紫金山下的石頭城，長江在城外轉彎。",
+   "prompt": "A huge grey brick Ming city wall winding along a lake, Purple Mountain rising behind, rows of plane trees, the Yangtze in the distance. China between 1900 and 1940; period-correct architecture, no skyscrapers, no flags with emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "modern/武漢",
+   "game": "民國、抗戰",
+   "city": "武漢",
+   "file": "modern/武漢.png",
+   "status": "todo",
+   "scene_zh": "九省通衢：長江與漢水交會，三鎮隔江相望。",
+   "prompt": "The meeting of the Yangtze and Han rivers seen from a hill, three riverside towns, a customs clock tower and long wharves, river steamers, muddy gold water. China between 1900 and 1940; period-correct architecture, no skyscrapers, no flags with emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "modern/重慶",
+   "game": "民國、抗戰",
+   "city": "重慶",
+   "file": "modern/重慶.png",
+   "status": "todo",
+   "scene_zh": "霧鎖山城：兩江環抱的陡坡上疊滿吊腳樓，冬天常起大霧。",
+   "prompt": "A steep mountain city between two rivers, layers of stilt houses climbing a cliff, endless stone stairways, thick winter fog below, warm windows. China between 1900 and 1940; period-correct architecture, no skyscrapers, no flags with emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "modern/西安",
+   "game": "民國、抗戰",
+   "city": "西安",
+   "file": "modern/西安.png",
+   "status": "todo",
+   "scene_zh": "關中古都：鐘樓、鼓樓與完整的明城牆，秦嶺在南邊。",
+   "prompt": "An old walled city with a massive brick wall and a wooden bell tower at its crossroads, Qinling mountains on the horizon, dry yellow light. China between 1900 and 1940; period-correct architecture, no skyscrapers, no flags with emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "modern/瀋陽",
+   "game": "民國、抗戰",
+   "city": "瀋陽",
+   "file": "modern/瀋陽.png",
+   "status": "todo",
+   "scene_zh": "關外重鎮：清朝的故都，鐵路在這裡交會，又叫奉天。",
+   "prompt": "A northeastern city with an old imperial palace of octagonal halls beside a modern railway station and factory chimneys, wide snowy plain, pale winter sun. China between 1900 and 1940; period-correct architecture, no skyscrapers, no flags with emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "modern/廣州",
+   "game": "民國、抗戰",
+   "city": "廣州",
+   "file": "modern/廣州.png",
+   "status": "todo",
+   "scene_zh": "南方商埠：珠江邊的騎樓老街，革命黨人從這裡出發。",
+   "prompt": "A southern port on the Pearl river, arcaded shophouses along the quay, sampans crowded on the water, green hills with a red five-storey tower, humid bright sky. China between 1900 and 1940; period-correct architecture, no skyscrapers, no flags with emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "modern/延安",
+   "game": "民國、抗戰",
+   "city": "延安",
+   "file": "modern/延安.png",
+   "status": "todo",
+   "scene_zh": "黃土窯洞：延河邊的山坡上，一排排窯洞和一座寶塔。",
+   "prompt": "Loess hills with rows of arched cave dwellings, a slender brick pagoda on the hilltop above a shallow river, warm lamp-lit arches at dusk. China between 1900 and 1940; period-correct architecture, no skyscrapers, no flags with emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "modern/青島",
+   "game": "民國、抗戰",
+   "city": "青島",
+   "file": "modern/青島.png",
+   "status": "todo",
+   "scene_zh": "紅瓦碧海：膠州灣口的海港，山坡上全是紅瓦洋房。",
+   "prompt": "A seaside port town with red-tiled German style villas on green slopes, a long stone pier with a small octagonal pavilion, clear blue bay. China between 1900 and 1940; period-correct architecture, no skyscrapers, no flags with emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "modern/香港",
+   "game": "民國、抗戰",
+   "city": "香港",
+   "file": "modern/香港.png",
+   "status": "todo",
+   "scene_zh": "維港帆影：太平山下的深水港，中式帆船和輪船擠在一起。",
+   "prompt": "A deep harbour below a steep green peak, white colonial verandah buildings on the shore, red-sailed junks and steamships, bright tropical clouds. China between 1900 and 1940; period-correct architecture, no skyscrapers, no flags with emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "modern/昆明",
+   "game": "民國、抗戰",
+   "city": "昆明",
+   "file": "modern/昆明.png",
+   "status": "todo",
+   "scene_zh": "四季春城：滇池邊的高原古城，滇緬公路的起點。",
+   "prompt": "A highland city beside a vast lake under a long reclining ridge, twin white-and-gold pagodas, winding mountain road, flowers and very clear blue sky. China between 1900 and 1940; period-correct architecture, no skyscrapers, no flags with emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "modern/旅順",
+   "game": "民國、抗戰",
+   "city": "旅順",
+   "file": "modern/旅順.png",
+   "status": "todo",
+   "scene_zh": "渤海門戶：窄窄的港口藏在群山裡，山頭全是砲臺。",
+   "prompt": "A narrow-mouthed naval harbour ringed by bare hills, stone coastal forts on every summit, old battleships at anchor, steel-grey sea. China between 1900 and 1940; period-correct architecture, no skyscrapers, no flags with emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "modern/臺北",
+   "game": "民國、抗戰",
+   "city": "臺北",
+   "file": "modern/臺北.png",
+   "status": "todo",
+   "scene_zh": "淡水河畔：城門旁邊是寬闊的三線路，遠處看得到觀音山。",
+   "prompt": "A city on a wide tidal river with an old stone city gate standing in a palm-lined boulevard, red brick arcades, a green mountain shaped like a resting face behind. China between 1900 and 1940; period-correct architecture, no skyscrapers, no flags with emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/倫敦",
+   "game": "一戰、二戰",
+   "city": "倫敦",
+   "file": "west20/倫敦.png",
+   "status": "todo",
+   "scene_zh": "霧都首府：泰晤士河穿城而過，國會大鐘的鐘聲傳遍全城。",
+   "prompt": "Early 20th century London, the Thames with the Houses of Parliament clock tower and Tower Bridge style silhouettes, barges, soft fog and pale gold light. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/巴黎",
+   "game": "一戰、二戰",
+   "city": "巴黎",
+   "file": "west20/巴黎.png",
+   "status": "todo",
+   "scene_zh": "塞納花都：塞納河兩岸的大道、咖啡館和鐵塔。",
+   "prompt": "Paris in the early 20th century, the Seine with stone bridges, mansard roofs and the iron tower in the centre, plane trees, calm grey-blue morning. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/柏林",
+   "game": "一戰、二戰",
+   "city": "柏林",
+   "file": "west20/柏林.png",
+   "status": "todo",
+   "scene_zh": "施普雷河：布蘭登堡門前的大道筆直穿過全城。",
+   "prompt": "Early 20th century Berlin, the Brandenburg Gate at the end of a broad linden avenue, domed cathedral and factory chimneys beyond, cold clear light, no flags or emblems. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/莫斯科",
+   "game": "一戰、二戰",
+   "city": "莫斯科",
+   "file": "west20/莫斯科.png",
+   "status": "todo",
+   "scene_zh": "紅牆金頂：莫斯科河邊的紅磚宮牆，冬天冷到零下三十度。",
+   "prompt": "Moscow under snow, red brick Kremlin towers and colourful onion domes beside a frozen river, smoke rising straight in the icy air, pink sunrise. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/凡爾登",
+   "game": "一戰、二戰",
+   "city": "凡爾登",
+   "file": "west20/凡爾登.png",
+   "status": "todo",
+   "scene_zh": "默茲要塞：默茲河邊的古城，四周山丘滿是堡壘。",
+   "prompt": "A fortress town on the Meuse river, twin round towers of an old gate, low wooded hills with half-buried concrete forts, rain clouds opening. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/維也納",
+   "game": "一戰、二戰",
+   "city": "維也納",
+   "file": "west20/維也納.png",
+   "status": "todo",
+   "scene_zh": "多瑙樂都：環城大道、歌劇院，還有史蒂芬大教堂的尖塔。",
+   "prompt": "Vienna with the tall Gothic spire and patterned roof of its cathedral, grand ring boulevard palaces, the Danube and vineyard hills behind, autumn light. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/羅馬",
+   "game": "一戰、二戰",
+   "city": "羅馬",
+   "file": "west20/羅馬.png",
+   "status": "todo",
+   "scene_zh": "永恆之城：競技場、噴泉和兩千年的石板路。",
+   "prompt": "Rome with the Colosseum and umbrella pines in the centre, domes and terracotta roofs, ancient columns, honey-coloured evening. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/基輔",
+   "game": "一戰、二戰",
+   "city": "基輔",
+   "file": "west20/基輔.png",
+   "status": "todo",
+   "scene_zh": "聶伯高岸：聶伯河高岸上的金頂教堂，東邊是一望無際的平原。",
+   "prompt": "Kyiv on a high wooded bluff above the wide Dnipro river, golden church domes and a white bell tower, endless plain on the other bank. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/華沙",
+   "game": "一戰、二戰",
+   "city": "華沙",
+   "file": "west20/華沙.png",
+   "status": "todo",
+   "scene_zh": "維斯瓦河：王宮和老城廣場，平原上沒有天險可守。",
+   "prompt": "Warsaw old town with colourful gabled houses and a royal castle clock tower above the Vistula river, flat plain behind, soft cloudy sky. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/君士坦丁堡",
+   "game": "一戰、二戰",
+   "city": "君士坦丁堡",
+   "file": "west20/君士坦丁堡.png",
+   "status": "todo",
+   "scene_zh": "兩洲之間：黑海與地中海的咽喉，清真寺圓頂排在海峽邊。",
+   "prompt": "Istanbul at the Golden Horn, great mosque domes and slender minarets on the hills, ferries and sailing boats in the strait, purple dusk. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/聖彼得堡",
+   "game": "一戰、二戰",
+   "city": "聖彼得堡",
+   "file": "west20/聖彼得堡.png",
+   "status": "todo",
+   "scene_zh": "北方水都：涅瓦河邊的宮殿，夏天的夜晚幾乎不暗。",
+   "prompt": "St Petersburg on the Neva, long green-and-white palace facades, a golden needle spire on an island fortress, drawbridge open, luminous white night. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/列寧格勒",
+   "game": "一戰、二戰",
+   "city": "列寧格勒",
+   "file": "west20/列寧格勒.png",
+   "status": "todo",
+   "scene_zh": "涅瓦圍城：涅瓦河邊的大城，圍城時靠結冰的湖運糧。",
+   "prompt": "A great northern city on the frozen Neva in deep winter, palace facades and a golden needle spire, a thin line of trucks crossing the ice far away, blue twilight. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/史達林格勒",
+   "game": "一戰、二戰",
+   "city": "史達林格勒",
+   "file": "west20/史達林格勒.png",
+   "status": "todo",
+   "scene_zh": "伏爾加河：沿著伏爾加河西岸伸展的工業城。",
+   "prompt": "A long industrial city stretched along the high west bank of the very wide Volga, factory halls and tall chimneys, grain silo, first ice floes on the river, heavy smoke-coloured sky. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/敦克爾克",
+   "game": "一戰、二戰",
+   "city": "敦克爾克",
+   "file": "west20/敦克爾克.png",
+   "status": "todo",
+   "scene_zh": "淺灘長堤：退潮時沙灘又寬又平，大船靠不了岸。",
+   "prompt": "A very wide flat sandy beach at low tide on the North Sea, a long wooden breakwater reaching out, dozens of small civilian boats offshore, pale dawn. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/耶路撒冷",
+   "game": "一戰、二戰",
+   "city": "耶路撒冷",
+   "file": "west20/耶路撒冷.png",
+   "status": "todo",
+   "scene_zh": "三教聖城：石頭城牆裡擠滿教堂、清真寺與會堂。",
+   "prompt": "The walled old city of Jerusalem in pale golden stone, a shining golden dome in the centre, olive trees on the facing hill, clear desert light. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/亞歷山卓",
+   "game": "一戰、二戰",
+   "city": "亞歷山卓",
+   "file": "west20/亞歷山卓.png",
+   "status": "todo",
+   "scene_zh": "尼羅門戶：地中海邊的老港，東西方的船都在這裡停靠。",
+   "prompt": "A curved Mediterranean harbour with a white sea fort at its tip, palm-lined corniche, date palms and sailing feluccas, brilliant blue sea. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/東京",
+   "game": "一戰、二戰",
+   "city": "東京",
+   "file": "west20/東京.png",
+   "status": "todo",
+   "scene_zh": "帝都灣岸：東京灣邊的大城，宮城外還留著江戶的護城河。",
+   "prompt": "Early 20th century Tokyo, an old castle moat with white corner turret and pine trees, red-brick station dome and low city roofs beyond, Mount Fuji faint behind. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/珍珠港",
+   "game": "一戰、二戰",
+   "city": "珍珠港",
+   "file": "west20/珍珠港.png",
+   "status": "todo",
+   "scene_zh": "太平洋艦隊：歐胡島上的深水港，港中間有一座小島。",
+   "prompt": "A broad calm Hawaiian harbour with a small island in the middle, a row of moored grey warships, green volcanic ridges with rain clouds, very peaceful early Sunday morning. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/中途島",
+   "game": "一戰、二戰",
+   "city": "中途島",
+   "file": "west20/中途島.png",
+   "status": "todo",
+   "scene_zh": "環礁機場：太平洋正中央的小環礁，只有沙灘、海鳥和跑道。",
+   "prompt": "Two tiny flat sand islands inside a turquoise coral ring seen from above, an airstrip shaped like a triangle, white seabirds, endless ocean. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/新加坡",
+   "game": "一戰、二戰",
+   "city": "新加坡",
+   "file": "west20/新加坡.png",
+   "status": "todo",
+   "scene_zh": "麻六甲鑰匙：馬來半島最南端的港口，扼住兩大洋的航道。",
+   "prompt": "A tropical port city with white colonial buildings and a cricket green, bumboats crowded at a river mouth, palms, towering monsoon clouds. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/硫磺島",
+   "game": "一戰、二戰",
+   "city": "硫磺島",
+   "file": "west20/硫磺島.png",
+   "status": "todo",
+   "scene_zh": "火山孤島：黑色火山沙灘，島的一頭是摺缽山。",
+   "prompt": "A small barren volcanic island, black sand terraces and a single cone-shaped mountain at the end, steam vents, dark blue sea, harsh light. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/馬尼拉",
+   "game": "一戰、二戰",
+   "city": "馬尼拉",
+   "file": "west20/馬尼拉.png",
+   "status": "todo",
+   "scene_zh": "東方海港：巴石河口的石頭老城，海灣的夕陽很有名。",
+   "prompt": "An old Spanish walled quarter with a stone church and mossy bastions at a river mouth, wide bay with a flaming sunset, palm trees. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west20/舊金山",
+   "game": "一戰、二戰",
+   "city": "舊金山",
+   "file": "west20/舊金山.png",
+   "status": "todo",
+   "scene_zh": "金門大橋：淘金時代的老港，1937 年起有紅色大橋橫過海峽。",
+   "prompt": "San Francisco around 1940, the long red suspension bridge crossing the strait with fog below its deck, steep hills covered with pastel wooden houses, ferries in the bay. First half of the 20th century; period-correct architecture, no flags, no emblems, no battle damage. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west19/倫敦",
+   "game": "拿破崙",
+   "city": "倫敦",
+   "file": "west19/倫敦.png",
+   "status": "todo",
+   "scene_zh": "海上霸主：泰晤士河上擠滿商船，聖保羅大教堂高高在上。",
+   "prompt": "Georgian London, the Thames crowded with sailing ships, the great dome of St Paul's above brick houses and church spires, hazy sun. Napoleonic era, 1800-1815; sailing ships and horse carts only, no railways, no flags with emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west19/巴黎",
+   "game": "拿破崙",
+   "city": "巴黎",
+   "file": "west19/巴黎.png",
+   "status": "todo",
+   "scene_zh": "帝國首都：杜樂麗宮和凱旋門，拿破崙的法令從這裡發出。",
+   "prompt": "Paris about 1810, the Seine with classical palaces and stone bridges, a triumphal arch with columns, no iron tower, clear spring morning. Napoleonic era, 1800-1815; sailing ships and horse carts only, no railways, no flags with emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west19/柏林",
+   "game": "拿破崙",
+   "city": "柏林",
+   "file": "west19/柏林.png",
+   "status": "todo",
+   "scene_zh": "普魯士都：菩提樹大道盡頭是布蘭登堡門。",
+   "prompt": "Berlin about 1806, the sandstone Brandenburg Gate with its four-horse chariot at the end of a linden avenue, low classical town houses, pale cold light. Napoleonic era, 1800-1815; sailing ships and horse carts only, no railways, no flags with emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west19/維也納",
+   "game": "拿破崙",
+   "city": "維也納",
+   "file": "west19/維也納.png",
+   "status": "todo",
+   "scene_zh": "哈布斯堡：多瑙河邊的皇都，老城還圍著稜堡。",
+   "prompt": "Vienna about 1809, a tall Gothic cathedral spire rising above star-shaped bastions and green glacis, the Danube with wooded islands behind. Napoleonic era, 1800-1815; sailing ships and horse carts only, no railways, no flags with emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west19/莫斯科",
+   "game": "拿破崙",
+   "city": "莫斯科",
+   "file": "west19/莫斯科.png",
+   "status": "todo",
+   "scene_zh": "白石聖城：克里姆林宮的金頂，和滿城的木頭房子。",
+   "prompt": "Moscow about 1812, white and red Kremlin walls with golden domes above a sea of wooden houses and gardens, late summer evening with a slightly red sky. Napoleonic era, 1800-1815; sailing ships and horse carts only, no railways, no flags with emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west19/聖彼得堡",
+   "game": "拿破崙",
+   "city": "聖彼得堡",
+   "file": "west19/聖彼得堡.png",
+   "status": "todo",
+   "scene_zh": "沙皇新都：彼得大帝在沼澤上蓋出來的海港首都。",
+   "prompt": "Imperial St Petersburg, baroque palaces along the broad Neva, golden needle spire of an island fortress, sailing frigates, white summer night. Napoleonic era, 1800-1815; sailing ships and horse carts only, no railways, no flags with emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west19/羅馬",
+   "game": "拿破崙",
+   "city": "羅馬",
+   "file": "west19/羅馬.png",
+   "status": "todo",
+   "scene_zh": "教皇之城：聖彼得大教堂的圓頂，俯看古代的廢墟。",
+   "prompt": "Rome about 1800, the huge dome of St Peter's above terracotta roofs, overgrown ancient ruins and umbrella pines in front, warm light. Napoleonic era, 1800-1815; sailing ships and horse carts only, no railways, no flags with emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west19/米蘭",
+   "game": "拿破崙",
+   "city": "米蘭",
+   "file": "west19/米蘭.png",
+   "status": "todo",
+   "scene_zh": "倫巴底府：義大利王國的首都，大教堂有上百座尖塔。",
+   "prompt": "Milan about 1805, the white marble cathedral bristling with spires, a large brick castle, canals and poplar plain, snowy Alps far behind. Napoleonic era, 1800-1815; sailing ships and horse carts only, no railways, no flags with emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west19/馬德里",
+   "game": "拿破崙",
+   "city": "馬德里",
+   "file": "west19/馬德里.png",
+   "status": "todo",
+   "scene_zh": "高原王都：卡斯提亞高原上的都城，五月的民眾起義震動歐洲。",
+   "prompt": "Madrid about 1808, a white granite royal palace on a bluff above a dry river valley, church domes, the snowy Guadarrama mountains beyond, hard blue sky. Napoleonic era, 1800-1815; sailing ships and horse carts only, no railways, no flags with emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west19/里斯本",
+   "game": "拿破崙",
+   "city": "里斯本",
+   "file": "west19/里斯本.png",
+   "status": "todo",
+   "scene_zh": "特茹河口：葡萄牙王室的海港，城北築起三道防線。",
+   "prompt": "Lisbon about 1810, pastel houses climbing hills above the wide Tagus mouth, a white carved sea tower at the shore, British style sailing warships at anchor. Napoleonic era, 1800-1815; sailing ships and horse carts only, no railways, no flags with emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west19/君士坦丁堡",
+   "game": "拿破崙",
+   "city": "君士坦丁堡",
+   "file": "west19/君士坦丁堡.png",
+   "status": "todo",
+   "scene_zh": "鄂圖曼都：蘇丹的都城，控制黑海的出口。",
+   "prompt": "Ottoman Constantinople about 1800, palace gardens on the point, great domed mosques and minarets on the hills, caiques on the Golden Horn, rose dusk. Napoleonic era, 1800-1815; sailing ships and horse carts only, no railways, no flags with emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "west19/亞歷山卓",
+   "game": "拿破崙",
+   "city": "亞歷山卓",
+   "file": "west19/亞歷山卓.png",
+   "status": "todo",
+   "scene_zh": "尼羅門戶：1798 年法軍在這裡登陸，艦隊停在附近海灣。",
+   "prompt": "Alexandria about 1798, a low sandy port with a white medieval sea fort, one tall ancient column among palms, sailing ships in the bay, blazing sun. Napoleonic era, 1800-1815; sailing ships and horse carts only, no railways, no flags with emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "usa/波士頓",
+   "game": "美國統一",
+   "city": "波士頓",
+   "file": "usa/波士頓.png",
+   "status": "todo",
+   "scene_zh": "自由搖籃：茶葉倒進海裡的港口，獨立戰爭從附近開打。",
+   "prompt": "Colonial Boston, a white church steeple above brick and clapboard houses, long wooden wharves and tall ships in the harbour, green hill with a small beacon, fresh morning. North America, 1775-1890; period-correct architecture, no cars, no flags with letters. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "usa/紐約",
+   "game": "美國統一",
+   "city": "紐約",
+   "file": "usa/紐約.png",
+   "status": "todo",
+   "scene_zh": "哈德遜河口：最好的天然港口，移民和貨物都從這裡上岸。",
+   "prompt": "19th century New York harbour, a forest of masts around the tip of Manhattan, brick warehouses and church spires, paddle steamers, sunrise. North America, 1775-1890; period-correct architecture, no cars, no flags with letters. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "usa/費城",
+   "game": "美國統一",
+   "city": "費城",
+   "file": "usa/費城.png",
+   "status": "todo",
+   "scene_zh": "獨立廳鐘：獨立宣言和憲法都在這裡簽署。",
+   "prompt": "18th century Philadelphia, a red-brick hall with a white bell tower behind tidy trees, neat straight streets, the Delaware river and ships behind, summer light. North America, 1775-1890; period-correct architecture, no cars, no flags with letters. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "usa/約克鎮",
+   "game": "美國統一",
+   "city": "約克鎮",
+   "file": "usa/約克鎮.png",
+   "status": "todo",
+   "scene_zh": "海灣終戰：半島上的小鎮，英軍在這裡向聯軍投降。",
+   "prompt": "A small tobacco port on a bluff above a wide Virginia river, zigzag siege trenches in autumn fields, a line of sailing warships closing the bay. North America, 1775-1890; period-correct architecture, no cars, no flags with letters. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "usa/華盛頓",
+   "game": "美國統一",
+   "city": "華盛頓",
+   "file": "usa/華盛頓.png",
+   "status": "todo",
+   "scene_zh": "波多馬克：沼澤邊規劃出來的首都，國會圓頂花了多年才完工。",
+   "prompt": "19th century Washington, the white Capitol dome with scaffolding around its top, muddy broad avenues, the Potomac river, cherry and elm trees, pearly sky. North America, 1775-1890; period-correct architecture, no cars, no flags with letters. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "usa/里奇蒙",
+   "game": "美國統一",
+   "city": "里奇蒙",
+   "file": "usa/里奇蒙.png",
+   "status": "todo",
+   "scene_zh": "南方首都：詹姆斯河急流邊的工業城，南方政府設在這裡。",
+   "prompt": "Richmond on hills above the rocky falls of the James river, a white temple-like capitol, iron works and flour mills along a canal, warm haze. North America, 1775-1890; period-correct architecture, no cars, no flags with letters. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "usa/紐奧良",
+   "game": "美國統一",
+   "city": "紐奧良",
+   "file": "usa/紐奧良.png",
+   "status": "todo",
+   "scene_zh": "密西西比口：法式鐵花陽臺、教堂尖塔，還有滿河的蒸汽船。",
+   "prompt": "New Orleans riverfront, a three-spired cathedral and houses with iron-lace balconies, white paddle steamers along the levee, moss-hung oaks, humid sunset. North America, 1775-1890; period-correct architecture, no cars, no flags with letters. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "usa/芝加哥",
+   "game": "美國統一",
+   "city": "芝加哥",
+   "file": "usa/芝加哥.png",
+   "status": "todo",
+   "scene_zh": "大湖鐵路：湖邊的新城，鐵路和糧食都在這裡轉運。",
+   "prompt": "A fast-growing city on the shore of a lake like a sea, tall wooden grain elevators, many railway tracks converging, lake schooners, endless prairie behind. North America, 1775-1890; period-correct architecture, no cars, no flags with letters. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "usa/聖安東尼奧",
+   "game": "美國統一",
+   "city": "聖安東尼奧",
+   "file": "usa/聖安東尼奧.png",
+   "status": "todo",
+   "scene_zh": "阿拉莫堡：西班牙傳教站改成的堡壘，德州人在這裡死守。",
+   "prompt": "A weathered limestone Spanish mission church with a low walled courtyard, cottonwood trees and a small river, dusty Texas plain, deep blue dawn. North America, 1775-1890; period-correct architecture, no cars, no flags with letters. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "usa/舊金山",
+   "game": "美國統一",
+   "city": "舊金山",
+   "file": "usa/舊金山.png",
+   "status": "todo",
+   "scene_zh": "淘金門戶：金門海峽裡的海灣，一個消息讓帳篷變成城市。",
+   "prompt": "Gold Rush San Francisco, steep hills of tents and wooden houses above a bay full of abandoned sailing ships, fog pouring through the strait. North America, 1775-1890; period-correct architecture, no cars, no flags with letters. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "usa/鹽湖城",
+   "game": "美國統一",
+   "city": "鹽湖城",
+   "file": "usa/鹽湖城.png",
+   "status": "todo",
+   "scene_zh": "沙漠聖殿：摩門教徒在大鹽湖邊開墾的綠洲。",
+   "prompt": "A neat irrigated town with wide streets and a many-spired granite temple, the snowy Wasatch mountains rising directly behind, a pale salt lake on the other side. North America, 1775-1890; period-correct architecture, no cars, no flags with letters. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "usa/蓋茨堡",
+   "game": "美國統一",
+   "city": "蓋茨堡",
+   "file": "usa/蓋茨堡.png",
+   "status": "todo",
+   "scene_zh": "賓州田野：小鎮外的石牆、麥田和山脊，內戰在這裡轉折。",
+   "prompt": "Gentle Pennsylvania farmland with stone walls, split-rail fences, golden wheat and a low rocky ridge, a white farmhouse and small town beyond, heavy July clouds. North America, 1775-1890; period-correct architecture, no cars, no flags with letters. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "usa/亞特蘭大",
+   "game": "美國統一",
+   "city": "亞特蘭大",
+   "file": "usa/亞特蘭大.png",
+   "status": "todo",
+   "scene_zh": "南方鐵路：四條鐵路交會的城市，是南方的補給中心。",
+   "prompt": "A railroad town among red clay hills and pines, big brick train shed with converging tracks, warehouses, tall church spires, hot summer evening. North America, 1775-1890; period-correct architecture, no cars, no flags with letters. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "usa/墨西哥城",
+   "game": "美國統一",
+   "city": "墨西哥城",
+   "file": "usa/墨西哥城.png",
+   "status": "todo",
+   "scene_zh": "高原古都：阿茲特克湖城的舊址，兩座雪山火山看著它。",
+   "prompt": "Mexico City in the 19th century, a great baroque cathedral on a vast square, a castle on a wooded hill, two snow-capped volcanoes behind, clear highland light. North America, 1775-1890; period-correct architecture, no cars, no flags with letters. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mongol/不兒罕山",
+   "game": "蒙古帝國",
+   "city": "不兒罕山",
+   "file": "mongol/不兒罕山.png",
+   "status": "todo",
+   "scene_zh": "聖山故鄉：成吉思汗年輕時躲避敵人的聖山，三條大河從這裡發源。",
+   "prompt": "A sacred broad mountain with larch forest and stone cairns tied with blue silk, three young rivers shining in the valleys, herds of horses, huge morning sky. The Mongol era, 1180-1280; medieval architecture of the named region only. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mongol/曲雕阿蘭",
+   "game": "蒙古帝國",
+   "city": "曲雕阿蘭",
+   "file": "mongol/曲雕阿蘭.png",
+   "status": "todo",
+   "scene_zh": "大斡耳朵：克魯倫河邊的宮帳，召集諸部大會的地方。",
+   "prompt": "A vast nomad court on a river steppe, one giant white-and-gold felt palace tent in the middle of hundreds of round white tents, horse herds, sunset. The Mongol era, 1180-1280; medieval architecture of the named region only. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mongol/中都",
+   "game": "蒙古帝國",
+   "city": "中都",
+   "file": "mongol/中都.png",
+   "status": "todo",
+   "scene_zh": "金國京城：金國的都城，蒙古軍圍了三次才打下。",
+   "prompt": "The Jin dynasty capital, high rammed-earth walls with many gate towers, lakeside palace with green-glazed roofs, an arched marble bridge with carved lions outside the city, wind-blown dust. The Mongol era, 1180-1280; medieval architecture of the named region only. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mongol/中興府",
+   "game": "蒙古帝國",
+   "city": "中興府",
+   "file": "mongol/中興府.png",
+   "status": "todo",
+   "scene_zh": "黃河夏都：西夏的都城，賀蘭山擋住沙漠，黃河灌溉田地。",
+   "prompt": "The Western Xia capital on an irrigated green strip between the Yellow river and the jagged Helan mountains, strange beehive-shaped royal tomb mounds in front, desert edge. The Mongol era, 1180-1280; medieval architecture of the named region only. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mongol/撒馬爾罕",
+   "game": "蒙古帝國",
+   "city": "撒馬爾罕",
+   "file": "mongol/撒馬爾罕.png",
+   "status": "todo",
+   "scene_zh": "絲路明珠：藍色圓頂和四通八達的市集，花剌子模最富的城。",
+   "prompt": "13th century Samarkand, mud-brick city walls with turquoise-tiled domes, covered bazaars, poplar-lined canals and melon gardens, snowy mountains on the horizon. The Mongol era, 1180-1280; medieval architecture of the named region only. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mongol/玉龍傑赤",
+   "game": "蒙古帝國",
+   "city": "玉龍傑赤",
+   "file": "mongol/玉龍傑赤.png",
+   "status": "todo",
+   "scene_zh": "阿姆河都：阿姆河邊的都城，兩邊城區用橋連接。",
+   "prompt": "A great oasis capital split by the wide Amu Darya with a long bridge between its two halves, tall slender brick minaret, reed beds and desert dunes beyond. The Mongol era, 1180-1280; medieval architecture of the named region only. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mongol/報達",
+   "game": "蒙古帝國",
+   "city": "報達",
+   "file": "mongol/報達.png",
+   "status": "todo",
+   "scene_zh": "圓城哈里發：底格里斯河邊的哈里發都城，圖書館聞名天下。",
+   "prompt": "Medieval Baghdad on the Tigris, a round inner city with a green dome, pontoon bridge of boats, date palms, libraries and minarets, warm dusty sunset. The Mongol era, 1180-1280; medieval architecture of the named region only. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mongol/基輔",
+   "game": "蒙古帝國",
+   "city": "基輔",
+   "file": "mongol/基輔.png",
+   "status": "todo",
+   "scene_zh": "羅斯之母：聶伯河高岸上的金頂教堂，城門也貼著金。",
+   "prompt": "13th century Kyiv in winter, white stone churches with golden domes behind log-filled earthen ramparts and a golden gate, high above the frozen Dnipro. The Mongol era, 1180-1280; medieval architecture of the named region only. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mongol/大都",
+   "game": "蒙古帝國",
+   "city": "大都",
+   "file": "mongol/大都.png",
+   "status": "todo",
+   "scene_zh": "元朝新都：忽必烈用棋盤格規劃的新首都，湖水直通運河。",
+   "prompt": "Yuan dynasty Dadu, a huge planned capital with straight avenues, palace halls with white marble terraces beside a lake full of canal boats, a white Tibetan stupa. The Mongol era, 1180-1280; medieval architecture of the named region only. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mongol/上都",
+   "game": "蒙古帝國",
+   "city": "上都",
+   "file": "mongol/上都.png",
+   "status": "todo",
+   "scene_zh": "草原夏宮：夏天避暑的都城，竹宮搭在草原上。",
+   "prompt": "The summer capital on a green steppe plateau, white-walled palace city and a round golden bamboo pavilion held by silk ropes, flower meadows, falcons in the sky. The Mongol era, 1180-1280; medieval architecture of the named region only. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mongol/襄陽",
+   "game": "蒙古帝國",
+   "city": "襄陽",
+   "file": "mongol/襄陽.png",
+   "status": "todo",
+   "scene_zh": "漢水鐵城：漢水環繞的堅城，守了將近六年。",
+   "prompt": "A mighty Song dynasty fortress city with brick walls and an extremely wide moat on a bend of the Han river, a twin city on the other bank joined by a floating bridge, war junks. The Mongol era, 1180-1280; medieval architecture of the named region only. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mongol/臨安",
+   "game": "蒙古帝國",
+   "city": "臨安",
+   "file": "mongol/臨安.png",
+   "status": "todo",
+   "scene_zh": "西湖行都：南宋的都城，西湖的畫舫和雷峰塔相映。",
+   "prompt": "Southern Song Hangzhou, West Lake with painted boats, willow causeway and a tall pagoda on a hill, dense elegant city roofs beyond, misty rain. The Mongol era, 1180-1280; medieval architecture of the named region only. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mongol/釣魚城",
+   "game": "蒙古帝國",
+   "city": "釣魚城",
+   "file": "mongol/釣魚城.png",
+   "status": "todo",
+   "scene_zh": "三江絕壁：三條江圍住的山城，蒙哥汗死在城下。",
+   "prompt": "A fortress on a flat-topped mountain with sheer cliffs on all sides, three rivers meeting far below, stone walls along the rim, rice terraces inside, moving clouds. The Mongol era, 1180-1280; medieval architecture of the named region only. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "mongol/崖山",
+   "game": "蒙古帝國",
+   "city": "崖山",
+   "file": "mongol/崖山.png",
+   "status": "todo",
+   "scene_zh": "南海終章：南宋最後的船隊停泊的海灣。",
+   "prompt": "A narrow sea inlet between two green headlands in southern China, hundreds of large Song junks chained together in a long line, storm clouds and dim sunlight over grey water. The Mongol era, 1180-1280; medieval architecture of the named region only. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "russia/喀山",
+   "game": "俄羅斯帝國",
+   "city": "喀山",
+   "file": "russia/喀山.png",
+   "status": "todo",
+   "scene_zh": "伏爾加汗城：喀山汗國的都城，白牆裡有清真寺和塔樓。",
+   "prompt": "A white-walled hill fortress above the Volga and Kazanka rivers, a leaning seven-tier red tower, mosques with slender minarets and wooden suburbs, summer clouds. Russian Empire history, 1550-1905; period-correct architecture, no emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "russia/納爾瓦",
+   "game": "俄羅斯帝國",
+   "city": "納爾瓦",
+   "file": "russia/納爾瓦.png",
+   "status": "todo",
+   "scene_zh": "雙堡對望：一條河隔開兩座城堡，彼得大帝在這裡吃過敗仗。",
+   "prompt": "Two medieval castles facing each other across a narrow fast river, one with a tall white square tower, the other with long grey walls and round towers, first snowfall. Russian Empire history, 1550-1905; period-correct architecture, no emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "russia/波爾塔瓦",
+   "game": "俄羅斯帝國",
+   "city": "波爾塔瓦",
+   "file": "russia/波爾塔瓦.png",
+   "status": "todo",
+   "scene_zh": "烏克蘭原野：1709 年俄軍在城外打敗瑞典軍。",
+   "prompt": "A small wooden fortress town with a white monastery on a hill, rolling green steppe with a line of earthen redoubts, big summer sky. Russian Empire history, 1550-1905; period-correct architecture, no emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "russia/塞瓦斯托波爾",
+   "game": "俄羅斯帝國",
+   "city": "塞瓦斯托波爾",
+   "file": "russia/塞瓦斯托波爾.png",
+   "status": "todo",
+   "scene_zh": "黑海軍港：深深的海灣兩邊都是石頭砲臺，港口沉著自家的船。",
+   "prompt": "A white-stone naval port on a deep blue bay in Crimea, round casemate forts on both headlands, tips of sunken ship masts sticking out across the harbour mouth. Russian Empire history, 1550-1905; period-correct architecture, no emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "russia/伊爾庫茨克",
+   "game": "俄羅斯帝國",
+   "city": "伊爾庫茨克",
+   "file": "russia/伊爾庫茨克.png",
+   "status": "todo",
+   "scene_zh": "西伯利亞都：貝加爾湖旁的大城，茶葉和毛皮在這裡換手。",
+   "prompt": "A wooden Siberian merchant city with lace-carved houses and white baroque churches on the clear Angara river, caravans of sledges, distant Baikal mountains, frosty sun. Russian Empire history, 1550-1905; period-correct architecture, no emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "russia/雅克薩",
+   "game": "俄羅斯帝國",
+   "city": "雅克薩",
+   "file": "russia/雅克薩.png",
+   "status": "todo",
+   "scene_zh": "黑龍江堡：江邊的木造堡壘，清軍和哥薩克兩次在這裡對峙。",
+   "prompt": "A small Cossack log fort with earthen rampart on the high bank of the wide Amur river, dense taiga on the far shore, autumn gold larches. Russian Empire history, 1550-1905; period-correct architecture, no emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "russia/尼布楚",
+   "game": "俄羅斯帝國",
+   "city": "尼布楚",
+   "file": "russia/尼布楚.png",
+   "status": "todo",
+   "scene_zh": "條約之地：1689 年清朝與俄國在這裡談定邊界。",
+   "prompt": "A wooden frontier fort on a grassy river plain in Transbaikal, rows of white and blue ceremonial tents pitched in front, bare rolling hills, wide sky. Russian Empire history, 1550-1905; period-correct architecture, no emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "russia/奉天",
+   "game": "俄羅斯帝國",
+   "city": "奉天",
+   "file": "russia/奉天.png",
+   "status": "todo",
+   "scene_zh": "盛京故都：鐵路旁的古城，日俄兩軍在城外拉開百里戰線。",
+   "prompt": "An old grey-walled Manchurian city with palace roofs and a tall brick pagoda, a railway line crossing the frozen plain, low winter sun. Russian Empire history, 1550-1905; period-correct architecture, no emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "russia/旅順",
+   "game": "俄羅斯帝國",
+   "city": "旅順",
+   "file": "russia/旅順.png",
+   "status": "todo",
+   "scene_zh": "不凍軍港：群山環抱的窄口軍港，二〇三高地俯看全港。",
+   "prompt": "A narrow-mouthed harbour ringed by bare brown hills with concrete forts on the ridgelines, grey battleships with tall funnels at anchor, cold sea wind. Russian Empire history, 1550-1905; period-correct architecture, no emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "russia/海參崴",
+   "game": "俄羅斯帝國",
+   "city": "海參崴",
+   "file": "russia/海參崴.png",
+   "status": "todo",
+   "scene_zh": "東方之主：西伯利亞鐵路的終點，金角灣邊的軍港。",
+   "prompt": "A hilly Pacific port around a curved bay, green-domed church and brick station, warships and fishing boats among thin ice, blue hills across the water. Russian Empire history, 1550-1905; period-correct architecture, no emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "russia/對馬",
+   "game": "俄羅斯帝國",
+   "city": "對馬",
+   "file": "russia/對馬.png",
+   "status": "todo",
+   "scene_zh": "海峽要衝：日本與朝鮮中間的島，1905 年大海戰就在附近。",
+   "prompt": "A mountainous forested island with deeply indented inlets, a stone torii standing in calm water, smoke trails of distant ships on the grey horizon. Russian Empire history, 1550-1905; period-correct architecture, no emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "russia/斯德哥爾摩",
+   "game": "俄羅斯帝國",
+   "city": "斯德哥爾摩",
+   "file": "russia/斯德哥爾摩.png",
+   "status": "todo",
+   "scene_zh": "北方威尼斯：建在十幾座島上的瑞典首都。",
+   "prompt": "A northern capital spread over rocky islands, tall coloured merchant houses and a royal palace on the waterfront, sailing warships, crisp summer evening. Russian Empire history, 1550-1905; period-correct architecture, no emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "russia/基輔",
+   "game": "俄羅斯帝國",
+   "city": "基輔",
+   "file": "russia/基輔.png",
+   "status": "todo",
+   "scene_zh": "羅斯之母：聶伯河高岸上的金頂修道院。",
+   "prompt": "Old Kyiv on a wooded bluff above the broad Dnipro, golden monastery domes and white walls, cart road climbing the hill, endless green plain beyond. Russian Empire history, 1550-1905; period-correct architecture, no emblems. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
   }
  ]
 }

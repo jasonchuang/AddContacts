@@ -1,0 +1,16 @@
+# 民國（含清末）、抗戰共用
+北京|九城古都|紫禁城的黃瓦、灰色的胡同，還有城樓上的鴿群。|plain|old Beijing with the golden-roofed Forbidden City in the centre, grey courtyard roofs and a great city gate tower, a flock of pigeons circling, dusty golden autumn light
+天津|九河下梢|海河邊的碼頭、洋行和租界小洋樓。|river|a river port on the Hai river, mixed European stone bank buildings and old Chinese brick shops along the quay, steam barges, an iron swing bridge, hazy morning
+上海|十里洋場|黃浦江邊高樓成排，是最熱鬧的通商口岸。|river|the Bund waterfront on the Huangpu river, a row of grand neoclassical buildings, steamers and wooden junks with brown sails side by side, sunset reflections
+南京|虎踞龍盤|紫金山下的石頭城，長江在城外轉彎。|river|a huge grey brick Ming city wall winding along a lake, Purple Mountain rising behind, rows of plane trees, the Yangtze in the distance
+武漢|九省通衢|長江與漢水交會，三鎮隔江相望。|river|the meeting of the Yangtze and Han rivers seen from a hill, three riverside towns, a customs clock tower and long wharves, river steamers, muddy gold water
+重慶|霧鎖山城|兩江環抱的陡坡上疊滿吊腳樓，冬天常起大霧。|mountain|a steep mountain city between two rivers, layers of stilt houses climbing a cliff, endless stone stairways, thick winter fog below, warm windows
+西安|關中古都|鐘樓、鼓樓與完整的明城牆，秦嶺在南邊。|plain|an old walled city with a massive brick wall and a wooden bell tower at its crossroads, Qinling mountains on the horizon, dry yellow light
+瀋陽|關外重鎮|清朝的故都，鐵路在這裡交會，又叫奉天。|plain|a northeastern city with an old imperial palace of octagonal halls beside a modern railway station and factory chimneys, wide snowy plain, pale winter sun
+廣州|南方商埠|珠江邊的騎樓老街，革命黨人從這裡出發。|river|a southern port on the Pearl river, arcaded shophouses along the quay, sampans crowded on the water, green hills with a red five-storey tower, humid bright sky
+延安|黃土窯洞|延河邊的山坡上，一排排窯洞和一座寶塔。|mountain|loess hills with rows of arched cave dwellings, a slender brick pagoda on the hilltop above a shallow river, warm lamp-lit arches at dusk
+青島|紅瓦碧海|膠州灣口的海港，山坡上全是紅瓦洋房。|river|a seaside port town with red-tiled German style villas on green slopes, a long stone pier with a small octagonal pavilion, clear blue bay
+香港|維港帆影|太平山下的深水港，中式帆船和輪船擠在一起。|river|a deep harbour below a steep green peak, white colonial verandah buildings on the shore, red-sailed junks and steamships, bright tropical clouds
+昆明|四季春城|滇池邊的高原古城，滇緬公路的起點。|mountain|a highland city beside a vast lake under a long reclining ridge, twin white-and-gold pagodas, winding mountain road, flowers and very clear blue sky
+旅順|渤海門戶|窄窄的港口藏在群山裡，山頭全是砲臺。|mountain|a narrow-mouthed naval harbour ringed by bare hills, stone coastal forts on every summit, old battleships at anchor, steel-grey sea
+臺北|淡水河畔|城門旁邊是寬闊的三線路，遠處看得到觀音山。|river|a city on a wide tidal river with an old stone city gate standing in a palm-lined boulevard, red brick arcades, a green mountain shaped like a resting face behind
