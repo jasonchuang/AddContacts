@@ -157,6 +157,13 @@
   - 春：底色嫩綠、林木開桃花、地上飄落花點；夏：底色濃綠、水色較藍；秋：底色金黃、林木轉紅黃、落葉；冬：山頂與樹梢積雪、北方地面覆雪、河色變淡。
 - 地圖上飄落雪花（冬）、花瓣（春）、落葉（秋），夏天不飄；系統設定「減少動態」時不播。只畫在地景層，城名、勢力顏色、道路照常清楚。
 
+## 城市風貌（#75）
+
+- 選城後，城市面板最上方顯示該城的背景圖、四字特色與一句說明；點一下看大圖（再點、Esc、Enter 關閉）。
+- 圖是 `scenes/city_<城名>.jpg`；還沒有的城依地形（沿江、山地、平原）用戰場的共用圖，不同城取不同段。圖載入失敗時只剩深色底，照常操作；單檔版只用共用圖。
+- 特色文字與 agy 提示詞都由 `games/art/city_scenes/sangoku.txt` 產生（`build.py`），畫面程式在 `js/cityview.js`（各款共用）。
+- 不影響任何數值。
+
 ## 多人連線（#37～#40）
 
 - **後端**：`js/net.js`（`TK.Net`）。`js/netconfig.js` 填了 Firebase 設定就用 Firebase（Realtime Database＋Authentication，免費方案即可）；留 `null` 時是「本機測試模式」：資料放 localStorage，同一個瀏覽器開兩個分頁、用不同名字登入就能自己測試。資料庫規則在 `firebase/database.rules.json`。Firebase 專案：`sangoku-online`（資料庫在新加坡）。自動測試一律用本機測試模式（`window.__netLocal`），網址加 `?net=local` 也可以強制本機模式，不碰正式資料庫。指令與戰報整包轉成文字傳送（Firebase 會丟掉空陣列、不接受 undefined）。

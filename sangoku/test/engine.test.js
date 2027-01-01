@@ -1469,6 +1469,22 @@ test('寶物：無主寶物可以在該城搜索找到；去世的人物寶物�
   assert(old.generals['呂布'].items.includes('方天畫戟'));
 });
 
+test('城市風貌（#75）：每座城都有四字特色與說明，也都找得到背景圖；共用圖種類和戰場地形一致', () => {
+  const fs = require('fs');
+  require('../js/citytraits.js');
+  require('../js/cityview.js');
+  require('../scenes/manifest.js');
+  const names = new Set(TK.SCENARIOS.flatMap((sc) => sc.cities.map((c) => c.name)));
+  assert(names.size >= 31, '城市數不對');
+  for (const name of names) {
+    const t = TK.CityView.trait(name);
+    assert(t && t[0].length === 4 && t[1].length >= 10, `${name} 沒有特色文字`);
+    const a = TK.CityView.art({ id: name, name });
+    assert(a.url && fs.existsSync(path.join(__dirname, '..', a.url)), `${name} 沒有背景圖`);
+    assert(t[2] === E.terrainOf(name), `${name} 的圖是 ${t[2]}，戰場地形卻是 ${E.terrainOf(name)}`);
+  }
+});
+
 test('事件背景：每個劇本事件（含抉擇後的演出）都有對應的插圖檔', () => {
   const fs = require('fs');
   require('../js/scenes.js');

@@ -1,0 +1,285 @@
+{
+ "說明": "每個城市一張背景圖；做法見 AGY_TASK.md",
+ "size": "1536x1024",
+ "cities": [
+  {
+   "id": "sangoku/北平",
+   "game": "三國 逐鹿中原",
+   "city": "北平",
+   "file": "sangoku/北平.png",
+   "status": "todo",
+   "scene_zh": "幽燕邊塞：白馬義從馳騁的北疆，出了長城就是烏桓的草原。",
+   "prompt": "A walled frontier garrison town on the northern edge of China, rammed-earth walls and watchtowers, an old earthen Great Wall line on the ridge behind, wide dry steppe beyond, a herd of white horses grazing far away, cold clear autumn light. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/南皮",
+   "game": "三國 逐鹿中原",
+   "city": "南皮",
+   "file": "sangoku/南皮.png",
+   "status": "todo",
+   "scene_zh": "渤海大郡：靠海產鹽、土地平曠，袁紹在河北起家的地方。",
+   "prompt": "A prosperous walled city on a very flat coastal plain, steaming salt pans and drying racks outside the walls, reed marshes leading to the grey Bohai sea on the horizon, pale morning sky. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/鄴",
+   "game": "三國 逐鹿中原",
+   "city": "鄴",
+   "file": "sangoku/鄴.png",
+   "status": "todo",
+   "scene_zh": "河北名都：漳水繞城，西門豹開渠灌田；後來曹操在這裡築起銅雀臺。",
+   "prompt": "A great northern city beside the Zhang river, three tall terrace towers on high rammed-earth platforms linked by bridges rising over the western wall, irrigation canals and green wheat fields in front, golden late afternoon. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/晉陽",
+   "game": "三國 逐鹿中原",
+   "city": "晉陽",
+   "file": "sangoku/晉陽.png",
+   "status": "todo",
+   "scene_zh": "表裡山河：汾水流過、群山環抱，并州騎兵的故鄉。",
+   "prompt": "A fortified city in a long river valley, the Fen river curving past its walls, layered brown loess hills and dark mountain ranges on both sides, horse pastures, dramatic clouds. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/平原",
+   "game": "三國 逐鹿中原",
+   "city": "平原",
+   "file": "sangoku/平原.png",
+   "status": "todo",
+   "scene_zh": "大河平野：黃河下游的大平原，劉備在這裡當過平原相。",
+   "prompt": "A modest walled county town surrounded by endless flat farmland, the wide muddy Yellow River and its dyke lined with willows in the distance, village smoke, soft spring light. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/北海",
+   "game": "三國 逐鹿中原",
+   "city": "北海",
+   "file": "sangoku/北海.png",
+   "status": "todo",
+   "scene_zh": "齊地文風：靠海的齊國舊地，孔融在這裡興學、招攬名士。",
+   "prompt": "An elegant walled town in old Qi country near the sea, an academy courtyard with pine trees and a lecture hall on a low hill, mulberry groves, blue sea in the far background, bright calm morning. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/濮陽",
+   "game": "三國 逐鹿中原",
+   "city": "濮陽",
+   "file": "sangoku/濮陽.png",
+   "status": "todo",
+   "scene_zh": "黃河渡口：大河邊的要地，曹操與呂布曾在這裡反覆苦戰。",
+   "prompt": "A fortified river-crossing city on the south bank of the broad yellow-brown Yellow River, a wooden ferry landing with flat-bottomed boats, scorched city gate showing signs of old battles, windy dusk. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/陳留",
+   "game": "三國 逐鹿中原",
+   "city": "陳留",
+   "file": "sangoku/陳留.png",
+   "status": "todo",
+   "scene_zh": "兗豫通衢：四通八達的平原，曹操在這裡散家財、起義兵。",
+   "prompt": "A busy crossroads city on the central plains, several straight roads meeting at the city gate, market awnings, inns and carts outside the walls, millet fields, warm noon sun. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/洛陽",
+   "game": "三國 逐鹿中原",
+   "city": "洛陽",
+   "file": "sangoku/洛陽.png",
+   "status": "todo",
+   "scene_zh": "漢家帝都：北靠邙山、南臨洛水，宮闕相望，天下的中心。",
+   "prompt": "The imperial capital of the Eastern Han seen from a height: two huge palace complexes with dark tiled roofs joined by a covered elevated way, tall twin gate towers, broad avenues lined with elms, the Luo river in front and the low Mang hills behind, majestic sunrise. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/虎牢關",
+   "game": "三國 逐鹿中原",
+   "city": "虎牢關",
+   "file": "sangoku/虎牢關.png",
+   "status": "todo",
+   "scene_zh": "東都鎖鑰：山崖夾道、北臨黃河，洛陽東面最險的一道門。",
+   "prompt": "A massive stone and rammed-earth fortress gate blocking a narrow pass between steep loess cliffs, the Yellow River far below on one side, a winding road leading to the gate, war drums on the wall, stormy sky. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/長安",
+   "game": "三國 逐鹿中原",
+   "city": "長安",
+   "file": "sangoku/長安.png",
+   "status": "todo",
+   "scene_zh": "關中故都：渭水邊的八百里秦川，西漢兩百年的舊都。",
+   "prompt": "The old Western Han capital on the Guanzhong plain, immense ancient city walls, weathered palace terraces partly overgrown, the Wei river and golden wheat fields, the blue Qinling mountains along the southern horizon, late summer light. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/天水",
+   "game": "三國 逐鹿中原",
+   "city": "天水",
+   "file": "sangoku/天水.png",
+   "status": "todo",
+   "scene_zh": "隴右良馬：隴山以西羌漢雜居，出產好馬與騎射之士。",
+   "prompt": "A hill town west of the Long mountains, terraced loess slopes, a horse market with wooden corrals outside an earthen wall, felt tents of Qiang herders beside timber houses, dry bright highland sun. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/武威",
+   "game": "三國 逐鹿中原",
+   "city": "武威",
+   "file": "sangoku/武威.png",
+   "status": "todo",
+   "scene_zh": "河西走廊：祁連雪山下的綠洲，商隊由此往來西域。",
+   "prompt": "An oasis city in the Hexi corridor, mud-brick walls and poplar trees, a line of camels of a distant caravan arriving, sand dunes on one side and the snow-covered Qilian mountains across the whole background, vivid blue sky. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/漢中",
+   "game": "三國 逐鹿中原",
+   "city": "漢中",
+   "file": "sangoku/漢中.png",
+   "status": "todo",
+   "scene_zh": "秦巴糧倉：漢水上游的盆地，靠棧道連著關中，是蜀地北面的門戶。",
+   "prompt": "A green basin city among high mountains, rice paddies and the young Han river, a wooden plank road clinging to a cliff face in the foreground side, mist in the valleys, fresh early morning. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/陽平關",
+   "game": "三國 逐鹿中原",
+   "city": "陽平關",
+   "file": "sangoku/陽平關.png",
+   "status": "todo",
+   "scene_zh": "蜀口雄關：兩山對峙、一水中流，入蜀的第一道關口。",
+   "prompt": "A mountain fortress at a river confluence, stone walls climbing both steep slopes, a gate tower guarding the narrow road between cliff and rushing green river, pine forest, cold mist. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/成都",
+   "game": "三國 逐鹿中原",
+   "city": "成都",
+   "file": "sangoku/成都.png",
+   "status": "todo",
+   "scene_zh": "天府之國：都江堰灌溉出千里沃野，蜀錦名聞天下。",
+   "prompt": "A rich city on the Sichuan plain, canals branching from a great river, lush green rice fields, bamboo groves and hibiscus trees, weavers' workshops with long strips of colourful brocade being rinsed in a river, humid golden light. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/永安",
+   "game": "三國 逐鹿中原",
+   "city": "永安",
+   "file": "sangoku/永安.png",
+   "status": "todo",
+   "scene_zh": "白帝雄峽：長江三峽口，白帝城高踞山上，江水從夔門奔出。",
+   "prompt": "A small white-walled fortress town high on a mountain above the entrance of the Yangtze gorges, two enormous vertical cliffs forming a gateway, the powerful river squeezing through far below, drifting clouds, sunrise glow. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/許昌",
+   "game": "三國 逐鹿中原",
+   "city": "許昌",
+   "file": "sangoku/許昌.png",
+   "status": "todo",
+   "scene_zh": "屯田新都：田野平闊宜於屯田，後來曹操迎天子，在這裡設立朝廷。",
+   "prompt": "A newly built capital on the central plain, a modest new palace with fresh timber, rows of large round granaries, vast orderly military farm fields with ripe grain, autumn harvest light. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/汝南",
+   "game": "三國 逐鹿中原",
+   "city": "汝南",
+   "file": "sangoku/汝南.png",
+   "status": "todo",
+   "scene_zh": "豫州望郡：人口稠密、名士輩出，袁氏四世三公的老家。",
+   "prompt": "A dense prosperous old city with large aristocratic manor compounds, many tiled courtyards and gate towers, small rivers and stone bridges, persimmon trees with fruit, mellow autumn afternoon. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/壽春",
+   "game": "三國 逐鹿中原",
+   "city": "壽春",
+   "file": "sangoku/壽春.png",
+   "status": "todo",
+   "scene_zh": "淮南重鎮：淮水與淝水交會，南北爭奪的水陸要衝。",
+   "prompt": "A strong walled city at the meeting of two rivers, water gates and warships moored under the wall, wide wetlands with reeds and egrets, a low green mountain behind, moody overcast light. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/下邳",
+   "game": "三國 逐鹿中原",
+   "city": "下邳",
+   "file": "sangoku/下邳.png",
+   "status": "todo",
+   "scene_zh": "水繞孤城：沂水、泗水繞城而過，史上曹操曾引水灌城。",
+   "prompt": "An isolated walled city almost completely encircled by two rivers, its walls reflected in still water, a white gate tower, flooded low fields and half-sunken willow trees, quiet grey dawn. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/宛",
+   "game": "三國 逐鹿中原",
+   "city": "宛",
+   "file": "sangoku/宛.png",
+   "status": "todo",
+   "scene_zh": "南陽帝鄉：冶鐵興盛的大城，光武帝從這一帶起兵。",
+   "prompt": "A large industrial city in the Nanyang basin, rows of tall iron-smelting furnaces glowing and smoking outside the wall, charcoal heaps, water-powered bellows on a stream, red evening sky. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/新野",
+   "game": "三國 逐鹿中原",
+   "city": "新野",
+   "file": "sangoku/新野.png",
+   "status": "todo",
+   "scene_zh": "荊北小城：白水邊的小縣，劉備屯兵於此時三顧茅廬。",
+   "prompt": "A small humble walled county town beside a clear shallow river, thatched houses, a little drill ground with straw targets, bamboo and low hills, a snowy road leading away to distant wooded hills, quiet winter morning. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/襄陽",
+   "game": "三國 逐鹿中原",
+   "city": "襄陽",
+   "file": "sangoku/襄陽.png",
+   "status": "todo",
+   "scene_zh": "荊襄咽喉：漢水環抱，和樊城隔江相望，也是荊州的學問中心。",
+   "prompt": "A very strong moated city on the bend of the Han river, a twin city visible on the opposite bank, high walls with green hills behind, scholars' pavilion on the hillside, clear summer day. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/江陵",
+   "game": "三國 逐鹿中原",
+   "city": "江陵",
+   "file": "sangoku/江陵.png",
+   "status": "todo",
+   "scene_zh": "楚都舊地：長江邊的富庶大城，旁邊就是春秋楚國的郢都。",
+   "prompt": "A wealthy trading and arsenal city on the north bank of the Yangtze, crowded wharves with cargo junks and warships, warehouses, overgrown ruins of an ancient Chu capital platform nearby, lotus lakes, warm sunset. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/江夏",
+   "game": "三國 逐鹿中原",
+   "city": "江夏",
+   "file": "sangoku/江夏.png",
+   "status": "todo",
+   "scene_zh": "江漢交會：漢水在這裡流入長江，江面開闊，是水戰的戰場。",
+   "prompt": "A cliff-top river fortress where the green Han river flows into the vast brown Yangtze, two colours of water meeting, a wooden naval stockade with tower ships, gulls, dramatic wide sky. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/長沙",
+   "game": "三國 逐鹿中原",
+   "city": "長沙",
+   "file": "sangoku/長沙.png",
+   "status": "todo",
+   "scene_zh": "湘江名城：湘水北流入洞庭，魚米豐足，孫堅曾在這裡當太守。",
+   "prompt": "A riverside city on the Xiang river with a long sandbar island in midstream, orange groves with ripe fruit, rice boats, a forested mountain with red maple leaves on the far bank, crisp autumn light. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/桂陽",
+   "game": "三國 逐鹿中原",
+   "city": "桂陽",
+   "file": "sangoku/桂陽.png",
+   "status": "todo",
+   "scene_zh": "五嶺北麓：翻過五嶺就到南海，山路上常有採藥與運貨的人。",
+   "prompt": "A small southern mountain town at the foot of the misty Nanling ranges, karst-like peaks, terraced fields, a stone-paved mountain trail with a wooden covered bridge, cassia trees, warm humid haze. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/柴桑",
+   "game": "三國 逐鹿中原",
+   "city": "柴桑",
+   "file": "sangoku/柴桑.png",
+   "status": "todo",
+   "scene_zh": "鄱陽水寨：廬山腳下、鄱陽湖口，江東水軍操練的地方。",
+   "prompt": "A naval base where a huge lake opens into the Yangtze, rows of tower ships and a wooden water fortress, the great blue Mount Lu with waterfalls rising behind, morning mist on the water. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/建業",
+   "game": "三國 逐鹿中原",
+   "city": "建業",
+   "file": "sangoku/建業.png",
+   "status": "todo",
+   "scene_zh": "龍盤虎踞：鍾山如龍、石頭城如虎，俯臨長江的江東大城。",
+   "prompt": "A great riverside city seen from the Yangtze, a stone citadel built on red cliffs at the water's edge, a long dragon-like green mountain behind the city, ocean-going ships with many sails, radiant morning. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  },
+  {
+   "id": "sangoku/會稽",
+   "game": "三國 逐鹿中原",
+   "city": "會稽",
+   "file": "sangoku/會稽.png",
+   "status": "todo",
+   "scene_zh": "越中水鄉：鑑湖的稻田連著水巷，越王勾踐的舊都。",
+   "prompt": "A charming water town of old Yue country, whitewashed houses along narrow canals, arched stone bridges, a large mirror-like lake with rice fields and plum trees, green hills, fine drizzle. Late Han dynasty and Three Kingdoms China, about 190-230 AD; architecture of rammed earth, timber and grey tiles, no later Ming or Qing style buildings. Anime background art for a historical strategy game, cel-shaded with painterly detail, cinematic wide landscape, rich atmosphere. The main landmark sits in the middle band of the picture, because the game also shows it as a wide banner (centre strip). No people in the foreground (at most tiny distant silhouettes), no text, no letters, no characters on flags, no watermark, no UI, no violence. Landscape 3:2, 1536x1024."
+  }
+ ]
+}

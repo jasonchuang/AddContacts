@@ -1077,6 +1077,7 @@
       ...(free.length || pris.length ? [h('div', { class: 'sec' }, '城中人物'),
         h('div', { class: 'others' }, ...free.map((g) => h('span', { class: 'ochip', onclick: () => generalDetail(g) }, face(g, 'head', 0, 0, 'mini'), g.name, h('small', {}, '在野'))),
           ...pris.map((g) => h('span', { class: 'ochip pris', onclick: () => generalDetail(g) }, face(g, 'head', 0, 0, 'mini'), g.name, h('small', {}, '俘虜'))))] : [])));
+    if (TK.CityView) TK.CityView.decorate(box, c);
   }
 
   // 武將卡片：頭像、身分、能力長條（1～100）、兵種適性；點一下看詳細

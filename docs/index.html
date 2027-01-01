@@ -8,12 +8,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="逐鹿中原">
   <title>三國 逐鹿中原</title>
-  <link rel="preload" href="fonts/body.woff2?v=87adf9a2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/kai.woff2?v=ec6a3692" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/body.woff2?v=d26cebb0" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kai.woff2?v=4fbb39c7" as="font" type="font/woff2" crossorigin>
 <style>
 /* 三國 逐鹿中原：與 Godot 版一致的宣紙風格。紙底面板、墨色字、朱紅重點、深色資訊列。 */
-@font-face { font-family: Body; src: url("fonts/body.woff2?v=87adf9a2") format("woff2"); font-display: block; }
-@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=ec6a3692") format("woff2"); font-display: block; }
+@font-face { font-family: Body; src: url("fonts/body.woff2?v=d26cebb0") format("woff2"); font-display: block; }
+@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=4fbb39c7") format("woff2"); font-display: block; }
 :root {
   --paper: #efe5cf;
   --panel: #f8f1df;
@@ -8191,6 +8191,285 @@ function svg(g, color, mode, t) {
 
 </script>
   <script>
+/* js/citytraits.js */
+/* 城市特色（#75）：由 games/art/city_scenes/build.py 產生，請改同資料夾的 txt，不要手動編輯這裡。
+ * 格式：城名 → [四字特色, 一句說明, 沒有專屬圖時用的共用圖] */
+(function (TK) { TK.CITY_TRAITS = {
+ "北平": [
+  "幽燕邊塞",
+  "白馬義從馳騁的北疆，出了長城就是烏桓的草原。",
+  "plain"
+ ],
+ "南皮": [
+  "渤海大郡",
+  "靠海產鹽、土地平曠，袁紹在河北起家的地方。",
+  "plain"
+ ],
+ "鄴": [
+  "河北名都",
+  "漳水繞城，西門豹開渠灌田；後來曹操在這裡築起銅雀臺。",
+  "plain"
+ ],
+ "晉陽": [
+  "表裡山河",
+  "汾水流過、群山環抱，并州騎兵的故鄉。",
+  "mountain"
+ ],
+ "平原": [
+  "大河平野",
+  "黃河下游的大平原，劉備在這裡當過平原相。",
+  "plain"
+ ],
+ "北海": [
+  "齊地文風",
+  "靠海的齊國舊地，孔融在這裡興學、招攬名士。",
+  "plain"
+ ],
+ "濮陽": [
+  "黃河渡口",
+  "大河邊的要地，曹操與呂布曾在這裡反覆苦戰。",
+  "plain"
+ ],
+ "陳留": [
+  "兗豫通衢",
+  "四通八達的平原，曹操在這裡散家財、起義兵。",
+  "plain"
+ ],
+ "洛陽": [
+  "漢家帝都",
+  "北靠邙山、南臨洛水，宮闕相望，天下的中心。",
+  "plain"
+ ],
+ "虎牢關": [
+  "東都鎖鑰",
+  "山崖夾道、北臨黃河，洛陽東面最險的一道門。",
+  "mountain"
+ ],
+ "長安": [
+  "關中故都",
+  "渭水邊的八百里秦川，西漢兩百年的舊都。",
+  "plain"
+ ],
+ "天水": [
+  "隴右良馬",
+  "隴山以西羌漢雜居，出產好馬與騎射之士。",
+  "mountain"
+ ],
+ "武威": [
+  "河西走廊",
+  "祁連雪山下的綠洲，商隊由此往來西域。",
+  "mountain"
+ ],
+ "漢中": [
+  "秦巴糧倉",
+  "漢水上游的盆地，靠棧道連著關中，是蜀地北面的門戶。",
+  "mountain"
+ ],
+ "陽平關": [
+  "蜀口雄關",
+  "兩山對峙、一水中流，入蜀的第一道關口。",
+  "mountain"
+ ],
+ "成都": [
+  "天府之國",
+  "都江堰灌溉出千里沃野，蜀錦名聞天下。",
+  "mountain"
+ ],
+ "永安": [
+  "白帝雄峽",
+  "長江三峽口，白帝城高踞山上，江水從夔門奔出。",
+  "river"
+ ],
+ "許昌": [
+  "屯田新都",
+  "田野平闊宜於屯田，後來曹操迎天子，在這裡設立朝廷。",
+  "plain"
+ ],
+ "汝南": [
+  "豫州望郡",
+  "人口稠密、名士輩出，袁氏四世三公的老家。",
+  "plain"
+ ],
+ "壽春": [
+  "淮南重鎮",
+  "淮水與淝水交會，南北爭奪的水陸要衝。",
+  "plain"
+ ],
+ "下邳": [
+  "水繞孤城",
+  "沂水、泗水繞城而過，史上曹操曾引水灌城。",
+  "plain"
+ ],
+ "宛": [
+  "南陽帝鄉",
+  "冶鐵興盛的大城，光武帝從這一帶起兵。",
+  "plain"
+ ],
+ "新野": [
+  "荊北小城",
+  "白水邊的小縣，劉備屯兵於此時三顧茅廬。",
+  "plain"
+ ],
+ "襄陽": [
+  "荊襄咽喉",
+  "漢水環抱，和樊城隔江相望，也是荊州的學問中心。",
+  "river"
+ ],
+ "江陵": [
+  "楚都舊地",
+  "長江邊的富庶大城，旁邊就是春秋楚國的郢都。",
+  "river"
+ ],
+ "江夏": [
+  "江漢交會",
+  "漢水在這裡流入長江，江面開闊，是水戰的戰場。",
+  "river"
+ ],
+ "長沙": [
+  "湘江名城",
+  "湘水北流入洞庭，魚米豐足，孫堅曾在這裡當太守。",
+  "river"
+ ],
+ "桂陽": [
+  "五嶺北麓",
+  "翻過五嶺就到南海，山路上常有採藥與運貨的人。",
+  "mountain"
+ ],
+ "柴桑": [
+  "鄱陽水寨",
+  "廬山腳下、鄱陽湖口，江東水軍操練的地方。",
+  "river"
+ ],
+ "建業": [
+  "龍盤虎踞",
+  "鍾山如龍、石頭城如虎，俯臨長江的江東大城。",
+  "river"
+ ],
+ "會稽": [
+  "越中水鄉",
+  "鑑湖的稻田連著水巷，越王勾踐的舊都。",
+  "river"
+ ]
+}; })(globalThis.TK = globalThis.TK || {});
+
+</script>
+  <script>
+/* js/cityview.js */
+/* 城市風貌（#75）：城市面板最上方的背景圖與一句特色，點一下看大圖。
+ * 各款共用：只要面板裡有 .city-head 就能套用；特色文字在 citytraits.js，圖在 scenes/city_<城名>.jpg。
+ * 還沒有專屬圖的城，依地形用戰場的共用圖；圖載入失敗時只剩深色底，照常操作。 */
+(function (TK) {
+  'use strict';
+  const KINDS = ['river', 'mountain', 'plain'];
+  const trait = (name) => (TK.CITY_TRAITS || {})[name] || null;
+
+  // 沒有寫特色的城，用引擎的地形判斷
+  function kindOf(c) {
+    const t = trait(c.name);
+    if (t) return t[2];
+    const k = TK.Engine && TK.Engine.terrainOf ? TK.Engine.terrainOf(c.id) : 'plain';
+    return KINDS.includes(k) ? k : 'plain';
+  }
+  // 圖片網址、是不是專屬圖、共用圖的取景位置（同一張圖在不同城取不同段，看起來不會都一樣）
+  function art(c) {
+    const F = TK.SCENE_FILES || {}, own = F['city_' + c.name];
+    if (own) return { url: own, own: true, x: 50 };
+    let n = 0;
+    for (const ch of c.name) n = (n * 31 + ch.charCodeAt(0)) % 997;
+    return { url: F['field_' + kindOf(c)] || F.field_plain || '', own: false, x: [0, 25, 50, 75, 100][n % 5] };
+  }
+
+  const CSS = `
+.city-head.cv { position: relative; flex: none; flex-wrap: wrap; align-content: flex-end; align-items: center; gap: 2px 10px; min-height: 84px; margin: 0 0 6px; padding: 6px 12px 5px;
+  border-radius: 8px; overflow: hidden; background: #4a3b2c; cursor: pointer; border: 0; width: 100%; box-sizing: border-box; text-align: left; }
+.city-head.cv::before { content: ''; position: absolute; inset: 0; background-image: var(--cv-img, none); background-size: cover; background-position: var(--cv-x, 50%) 45%; transition: opacity .25s; }
+.city-head.cv::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(22, 14, 8, .86) 0%, rgba(22, 14, 8, .55) 55%, rgba(22, 14, 8, .12) 100%); }
+.city-head.cv > * { position: relative; z-index: 1; }
+.city-head.cv .name { color: #fff8e6; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .6); line-height: 36px; }
+.city-head.cv .gov, .city-head.cv .gov.dim { color: #f3e6c8; text-shadow: 0 1px 2px #000; }
+.cv-trait { flex: 1 0 100%; font-size: 14px; line-height: 19px; color: #f8eed6; text-shadow: 0 1px 2px #000; }
+.cv-trait b { font-family: Kai, Body, serif; font-size: 16px; font-weight: normal; color: #ffd98a; margin-right: 8px; }
+.cv-big { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(10, 7, 4, .82); cursor: pointer; }
+.cv-big figure { margin: 0; max-width: min(1000px, 96vw); background: #1f1710; border: 1px solid #a98a55; border-radius: 10px; overflow: hidden; }
+.cv-big .pic { width: min(1000px, 96vw); aspect-ratio: 16 / 9; max-height: 64vh; background: #4a3b2c center / cover no-repeat; }
+.cv-big figcaption { padding: 12px 18px 14px; color: #f8eed6; font: 17px/26px Body, serif; }
+.cv-big figcaption strong { font: 30px/38px Kai, Body, serif; color: #fff8e6; margin-right: 12px; }
+.cv-big figcaption b { font: 20px/28px Kai, Body, serif; color: #ffd98a; }
+.cv-big figcaption p { margin: 4px 0 0; }
+.cv-big button { float: right; font: 16px/1 Body, serif; padding: 9px 16px; border-radius: 6px; border: 1px solid #a98a55; background: #873622; color: #fff9e6; cursor: pointer; }
+body:not(.mobile) #city-win .cres-row, body:not(.mobile) #city-win .mixrow { margin-bottom: 4px; }
+body:not(.mobile) #city-win .cres-row { gap: 1px 12px; }
+body:not(.mobile) #city-win .cbars { gap: 1px; }
+.cv-big .pic.wide { aspect-ratio: 5 / 2; }
+body.mobile .city-head.cv { min-height: 104px; gap: 2px 8px; }
+body.mobile .cv-big figcaption { font-size: 16px; }`;
+  let styled = false;
+  function style() {
+    if (styled) return;
+    styled = true;
+    const el = document.createElement('style');
+    el.textContent = CSS;
+    document.head.append(el);
+  }
+
+  const cssUrl = (u) => `url("${u.replace(/"/g, '%22')}")`;
+
+  // 看大圖：點畫面、按鈕、Esc 或 Enter 都會關
+  function openBig(c) {
+    style();
+    const a = art(c), t = trait(c.name);
+    const box = document.createElement('div');
+    box.className = 'cv-big';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', `${c.name}的風貌`);
+    const fig = document.createElement('figure'), pic = document.createElement('div'), cap = document.createElement('figcaption');
+    pic.className = a.own ? 'pic' : 'pic wide'; // 共用圖是橫幅，用寬一點的框
+    if (a.url) { pic.style.backgroundImage = cssUrl(a.url); pic.style.backgroundPosition = `${a.x}% ${a.own ? 50 : 20}%`; }
+    const btn = document.createElement('button'), nm = document.createElement('strong');
+    btn.type = 'button'; btn.textContent = '返回';
+    nm.textContent = c.name;
+    cap.append(btn, nm);
+    if (t) {
+      const b = document.createElement('b'), p = document.createElement('p');
+      b.textContent = t[0]; p.textContent = t[1];
+      cap.append(b, p);
+    }
+    fig.append(pic, cap);
+    box.append(fig);
+    const close = () => { box.remove(); removeEventListener('keydown', key, true); };
+    // 開著時先攔下按鍵，不讓底下的面板或對話也跟著反應
+    const key = (e) => { e.stopPropagation(); if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); close(); } };
+    addEventListener('keydown', key, true);
+    box.addEventListener('click', (e) => { e.stopPropagation(); close(); });
+    document.body.append(box);
+    btn.focus({ preventScroll: true });
+  }
+
+  // 面板重畫後呼叫：替 .city-head 加上背景圖與特色
+  function decorate(box, c) {
+    const head = box && c && box.querySelector('.city-head');
+    if (!head) return;
+    style();
+    const a = art(c), t = trait(c.name);
+    head.classList.add('cv');
+    head.setAttribute('title', '點一下看大圖');
+    head.style.setProperty('--cv-x', a.x + '%');
+    if (a.url) head.style.setProperty('--cv-img', cssUrl(a.url));
+    if (t) {
+      const line = document.createElement('span'), b = document.createElement('b');
+      line.className = 'cv-trait';
+      b.textContent = t[0];
+      line.append(b, t[1]);
+      head.append(line);
+    }
+    head.addEventListener('click', () => openBig(c));
+  }
+
+  TK.CityView = { trait, kindOf, art, decorate, openBig };
+})(globalThis.TK = globalThis.TK || {});
+
+</script>
+  <script>
 /* js/audio.js */
 /* 共用的 AudioContext：音效（sound.js）與音樂（music.js）共用同一個。
  * 手機瀏覽器（尤其 iPhone Safari）的規則：
@@ -9948,6 +10227,7 @@ function svg(g, color, mode, t) {
       ...(free.length || pris.length ? [h('div', { class: 'sec' }, '城中人物'),
         h('div', { class: 'others' }, ...free.map((g) => h('span', { class: 'ochip', onclick: () => generalDetail(g) }, face(g, 'head', 0, 0, 'mini'), g.name, h('small', {}, '在野'))),
           ...pris.map((g) => h('span', { class: 'ochip pris', onclick: () => generalDetail(g) }, face(g, 'head', 0, 0, 'mini'), g.name, h('small', {}, '俘虜'))))] : [])));
+    if (TK.CityView) TK.CityView.decorate(box, c);
   }
 
   // 武將卡片：頭像、身分、能力長條（1～100）、兵種適性；點一下看詳細

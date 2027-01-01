@@ -168,6 +168,47 @@ test('大地圖：桌機與手機都能點選城樓和名牌，切換配樂後�
   }
 });
 
+test('城市風貌（#75）：選城後面板有背景圖與特色，點一下看大圖，Esc 或點一下關閉；圖載不到也能操作', async (b, base) => {
+  for (const mobile of [false, true]) {
+    const { ctx, p } = await open(b, base, mobile);
+    await newGame(p, '劉備軍');
+    for (const name of ['平原', '成都', '虎牢關']) {
+      await p.evaluate((n) => TK.UI.selectCity(n), name);
+      const r = await p.evaluate(async () => {
+        const head = document.querySelector('#city-win .city-head'), img = new Image();
+        img.src = head.style.getPropertyValue('--cv-img').replace(/^url\("|"\)$/g, '');
+        await img.decode();
+        const hb = head.getBoundingClientRect(), wb = document.querySelector('#city-win').getBoundingClientRect();
+        return { w: img.naturalWidth, text: head.textContent, inside: hb.left >= wb.left && hb.right <= wb.right + 1, tall: hb.height };
+      });
+      assert(r.w > 600 && r.inside && r.tall > 80, `${name} 的背景圖不對：${JSON.stringify(r)}`);
+      assert(r.text.includes(await p.evaluate((n) => TK.CITY_TRAITS[n][0], name)), `${name} 沒有特色文字`);
+    }
+    if (!mobile) {
+      await p.evaluate(() => TK.UI.selectCity('平原'));
+      const cut = await p.evaluate(() => { const b = document.querySelector('#city-win .city-body'); return b.scrollHeight - b.clientHeight; });
+      assert(cut <= 1, `桌機的武將名字被切掉 ${cut}px`);
+    }
+    await shot(p, mobile ? '75m-城市風貌' : '75-城市風貌');
+    await p.click('#city-win .city-head');
+    await p.waitForSelector('.cv-big');
+    await p.waitForTimeout(300);
+    await shot(p, mobile ? '75m-城市大圖' : '75-城市大圖');
+    const month = await p.evaluate(() => TK.UI.state().month);
+    await p.keyboard.press('Escape');
+    assert(await p.locator('.cv-big').count() === 0, 'Esc 關不掉大圖');
+    await p.click('#city-win .city-head');
+    await p.click('.cv-big button');
+    assert(await p.locator('.cv-big').count() === 0, '按「返回」關不掉大圖');
+    assert(await p.evaluate(() => TK.UI.state().month) === month, '關大圖不該動到遊戲');
+    // 圖載不到：面板照常
+    await p.evaluate(() => { TK.SCENE_FILES = {}; TK.UI.selectCity('平原'); });
+    assert((await p.textContent('#city-win .city-head .name')) === '平原', '沒有圖時面板壞了');
+    assert(!p.errors.length, p.errors.join('\n'));
+    await ctx.close();
+  }
+});
+
 test('城市管理：切換畫面、搜尋未行動武將、勾選多城委任及收回', async (b, base) => {
   for (const mobile of [false, true]) {
     const { ctx, p } = await open(b, base, mobile);
