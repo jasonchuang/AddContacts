@@ -1641,6 +1641,23 @@ test('走動戰場：擾亂讓敵隊停一回合且不反擊，鼓舞加強附�
   assert(!od.duels.length && od.why.duel.includes('走到敵將旁邊'));
   assert(Fd.orders(s, F, ctx, { ...q, gen: null }).why.duel.includes('副將'));
 });
+test('走動戰場：殘兵一次打光（#78）、單挑勝算、全軍推進只帶碰不到敵軍的部隊（#82）', () => {
+  const { s, ctx, F } = fieldCase('襄陽', ['曹操', '許褚', '典韋'], 15600), Fd = TK.Field;
+  const [q, r] = F.squads.filter((z) => z.side === 'a' && z.gen), o = F.squads.find((z) => z.side === 'd' && z.gen);
+  F.squads = [q, r, o]; for (const c of F.cells) if (!c.hp) c.t = 'plain'; F.D0 = F.A0 = 1; F.turn = 5;
+  Object.assign(q, { x: 1, y: 3, role: 'foot' }); Object.assign(o, { x: 2, y: 3, role: 'foot' }); Object.assign(r, { x: 0, y: 0, role: 'foot' });
+  const full = Fd.estimate(F, ctx, q, o, q, 0).raw; o.troops = Math.floor(full * 0.8); // 最低的擲骰 0.85 倍也打得光
+  assert.strictEqual(Fd.estimate(F, ctx, q, o, q, 0).kill, 'sure');
+  for (let i = 0; i < 20; i++) { const n = o.troops; F.result = null; const hit = Fd.attack(s, F, ctx, q, { kind: 'squad', squad: o, x: 2, y: 3 }); assert(hit.dead && !hit.back, '預估擊潰就不能剩殘兵'); o.troops = n; }
+  F.result = null; o.troops = o.max; q.acted = false;
+  const seed = s.seed, p = Fd.duelOdds(s, q, o), back = Fd.duelOdds(s, o, q);
+  assert(p >= 0 && p <= 1 && Math.abs(p + back - 1) < 1e-9 && s.seed === seed, '勝算不能動到遊戲的亂數');
+  Object.assign(o, { x: 5, y: 6 });
+  const moved = Fd.advance(s, F, ctx, 'a');
+  assert(!moved.some((m) => m.squad === q && Math.abs(q.x - o.x) + Math.abs(q.y - o.y) < 2) && moved.some((m) => m.squad === r) && r.x > 0 && r.acted, '碰不到敵軍的要往前走');
+  Object.assign(q, { x: 3, y: 5, acted: false, moved: 0 });
+  assert(!Fd.advance(s, F, ctx, 'a').length && !q.acted, '打得到敵軍的留給玩家');
+});
 test('走動戰場：一路代打到結束，結算後兵力與城防都正常，和自動戰鬥一樣會易主', () => {
   let won = 0;
   for (let i = 1; i <= 12; i++) {

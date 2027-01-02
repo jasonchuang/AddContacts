@@ -467,7 +467,13 @@ test('走動戰場：出征進入格子戰場，桌機與手機都能點選、�
     const fit = await p.evaluate(() => { const r = document.querySelector('.fboard').getBoundingClientRect(), a = document.querySelector('.facts').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && a.bottom <= innerHeight + 1 && r.top >= 0; });
     assert(fit, `${mobile ? '手機' : '桌機'}戰場超出畫面`);
     await shot(p, `70-走動戰場${mobile ? '-手機' : ''}`);
-    // 選一隊 → 移動 → 退回 → 再移動
+    // 全軍推進（#82）：只有碰不到敵軍的部隊往前走；先記下位置，驗完放回原位繼續測其他操作
+    const was = await fieldOf(p, (c) => c.F.squads.map((z) => [z.x, z.y]));
+    await fieldOf(p, (c, F) => { const z = F.alive(c.F, 'a')[0]; z.x = 5; z.y = 3; c.put(z); const r = F.alive(c.F, 'a')[1]; r.was = r.role; r.role = 'foot'; r.x = 0; r.y = 0; c.put(r); }); // 一隊在城門前（打得到，要留給玩家），一隊步兵在最後面（碰不到，要往前走）
+    await p.click('.facts button:has-text("全軍推進")'); await fieldIdle(p);
+    const went = await fieldOf(p, (c, F) => ({ turn: c.F.turn, phase: c.F.phase, front: F.alive(c.F, 'a')[0].acted, gone: F.alive(c.F, 'a').filter((z) => z.acted).length }));
+    assert(went.phase === 'a' && !went.front && went.gone > 0, '全軍推進不對：' + JSON.stringify(went));
+    await fieldOf(p, (c, F, at) => { c.F.squads.forEach((z, n) => { [z.x, z.y] = at[n]; z.acted = false; z.moved = 0; if (z.was) z.role = z.was; c.put(z); }); }, was);
     const q = await fieldOf(p, (c, F) => { const z = F.alive(c.F, 'a')[0]; const to = [...F.reach(c.F, z).values()].find((n) => !n.pass && (n.x !== z.x || n.y !== z.y) && !F.targets(c.F, z, n.x, n.y).length); return { id: z.id, x: z.x, y: z.y, to: { x: to.x, y: to.y } }; });
     await cellAt(p, q.x, q.y);
     assert(await p.$('.fcell.go'), '選了部隊卻沒有顯示可以走的格子');
@@ -615,6 +621,7 @@ test('走動戰場：火攻燒掉樹林裡的敵軍，兩將相鄰可以單挑�
   await fieldOf(p, (c, F) => { const q = c.F.squads.find((z) => z.gen === '許褚'); q.acted = false; q.moved = 0; });
   await cellAt(p, 2, 1);
   await p.click('.facts button.duel');
+  assert(/勝算約 \d+%/.test(await p.textContent('.fopt')), '單挑清單沒有勝算');
   await p.click('.fopt:not([disabled])');
   await p.waitForTimeout(300);
   if (await p.$('.fask')) { await shot(p, '73-走動戰場單挑詢問'); await p.click('.fask button:has-text("讓武將自己打")'); }

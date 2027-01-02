@@ -8,12 +8,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="明末天下">
   <title>【預覽】明末 天下</title>
-  <link rel="preload" href="fonts/body.woff2?v=8fe54add" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/kai.woff2?v=e53e1974" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/body.woff2?v=d4eef138" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kai.woff2?v=562c263f" as="font" type="font/woff2" crossorigin>
 <style>
 /* 三國 逐鹿中原：與 Godot 版一致的宣紙風格。紙底面板、墨色字、朱紅重點、深色資訊列。 */
-@font-face { font-family: Body; src: url("fonts/body.woff2?v=8fe54add") format("woff2"); font-display: block; }
-@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=e53e1974") format("woff2"); font-display: block; }
+@font-face { font-family: Body; src: url("fonts/body.woff2?v=d4eef138") format("woff2"); font-display: block; }
+@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=562c263f") format("woff2"); font-display: block; }
 :root {
   --paper: #efe5cf;
   --panel: #f8f1df;
@@ -6700,7 +6700,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
 </script>
   <script>
 /* 走動戰場 規則與畫面 */
-(function (TK) { TK.FIELD = {"lead":"tank"}; TK.TUNING.field = {"maxTurns":12,"squadsExtra":2,"squadsMin":3,"squadsMax":8,"squadTroops":600,"lossRate":0.31,"counter":0.4,"deputy":0.92,"bow":0.7,"bowMelee":0.65,"gun":0.72,"rider":0.6,"air":0.6,"navy":0.7,"range":{"foot":1,"horse":1,"bow":2,"rider":2,"gun":3,"air":1,"navy":3},"chargeCells":2,"charge":1.25,"move":{"foot":3,"horse":5,"bow":3,"rider":5,"gun":2,"air":8,"navy":4},"defWood":0.15,"defHill":0.22,"defWater":-0.25,"defCity":0.02,"defRubble":0.1,"gateBase":60,"gatePer":0.4,"wallBase":120,"wallPer":0.8,"siege":235,"siegeUnit":{"foot":1,"horse":0.55,"bow":0.45,"rider":0.35,"gun":1.5,"air":0.7,"navy":1},"ambush":1.35,"schemeRange":3,"fireLoss":0.35,"floodLoss":0.32,"fireDry":0.1,"fireRain":-0.15,"floodRain":0.12,"floodDry":-0.2,"confuseRange":2,"confuseHit":-0.05,"cheerRange":2,"cheer":1.35,"schemeFailLoss":0.08,"duelDare":12,"duelLoss":0.28,"duelCall":0.35,"duelRefuse":0.05,"wallWear":0.12,"show":{"men":[7,20,180],"menPhone":[5,13,280],"horseMen":0.6,"stepMs":190,"walkSpeed":4.6,"runSpeed":5.2,"clashMs":1350,"volleyMs":800,"bodyMs":1100,"dust":140,"sayMs":1700,"close":{"ms":2600,"men":130,"menPhone":60,"speed":0.62,"arrows":110,"bodyMs":1300,"dust":180}}}; TK.TUNING.fieldHit = {"hitBase":0.55,"hitInt":0.006,"hitSkill":0.15,"hitMin":0.25,"hitMax":0.92};  })(globalThis.TK = globalThis.TK || {});
+(function (TK) { TK.FIELD = {"duelPower":true,"lead":"tank"}; TK.TUNING.field = {"maxTurns":12,"squadsExtra":2,"squadsMin":3,"squadsMax":8,"squadTroops":600,"lossRate":0.31,"counter":0.4,"deputy":0.92,"bow":0.7,"bowMelee":0.65,"gun":0.72,"rider":0.6,"air":0.6,"navy":0.7,"range":{"foot":1,"horse":1,"bow":2,"rider":2,"gun":3,"air":1,"navy":3},"chargeCells":2,"charge":1.25,"move":{"foot":3,"horse":5,"bow":3,"rider":5,"gun":2,"air":8,"navy":4},"defWood":0.15,"defHill":0.22,"defWater":-0.25,"defCity":0.02,"defRubble":0.1,"gateBase":60,"gatePer":0.4,"wallBase":120,"wallPer":0.8,"siege":235,"siegeUnit":{"foot":1,"horse":0.55,"bow":0.45,"rider":0.35,"gun":1.5,"air":0.7,"navy":1},"ambush":1.35,"schemeRange":3,"fireLoss":0.35,"floodLoss":0.32,"fireDry":0.1,"fireRain":-0.15,"floodRain":0.12,"floodDry":-0.2,"confuseRange":2,"confuseHit":-0.05,"cheerRange":2,"cheer":1.35,"schemeFailLoss":0.08,"duelDare":12,"duelLoss":0.28,"duelCall":0.35,"duelRefuse":0.05,"wallWear":0.12,"show":{"men":[7,20,180],"menPhone":[5,13,280],"horseMen":0.6,"stepMs":190,"walkSpeed":4.6,"runSpeed":5.2,"clashMs":1350,"volleyMs":800,"bodyMs":1100,"dust":140,"sayMs":1700,"close":{"ms":2600,"men":130,"menPhone":60,"speed":0.62,"arrows":110,"bodyMs":1300,"dust":180}}}; TK.TUNING.fieldHit = {"hitBase":0.55,"hitInt":0.006,"hitSkill":0.15,"hitMin":0.25,"hitMax":0.92};  })(globalThis.TK = globalThis.TK || {});
 /* 走動戰場（#76）的規則：格子地圖、移動、攻擊、攻城、電腦的走法。不碰畫面，單元測試與電腦代打可以直接用。
  * 用 battleStart 產生的 ctx 開場，打完把剩餘兵力、城防、勝負寫回 ctx，再交給 battleEnd 結算，
  * 所以城池易主、俘虜、戰報都和原本的戰鬥相同。數值全部在 tuning.js 的 field。 */
@@ -6970,16 +6970,17 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     const ambush = !moved && q.rested && q.role !== 'air' && cell(F, from.x, from.y).t === 'wood';
     if (ambush) p *= f.ambush * (1 + sk.ambush);
     if (F.turn <= 2) p *= 1 + sk.rush;
-    const dealt = Math.min(o.troops, p * f.lossRate / defMult(F, o) * sturdy(ctx, o));
-    let back = 0;
+    const raw = p * f.lossRate / defMult(F, o) * sturdy(ctx, o), dealt = Math.min(o.troops, raw); // raw：沒有以剩餘兵力封頂的殺傷，出手時用它擲骰，殘兵才不會剩幾個人
+    let back = 0, backRaw = 0;
     if (!far && !ambush && !o.stun) { // 陷入混亂的部隊不會反擊
       const rest = Object.assign({}, o, { troops: o.troops - dealt });
       const me = Object.assign({}, q, from);
       back = power(ctx, rest) * E().matchup(o.type, q.type) * (FAR[o.role] ? f.bowMelee : 1) * f.lossRate * f.counter / defMult(F, me) * sturdy(ctx, q);
       if (charge === 'fail') back *= U.chargeIntoSpear || U.chargeIntoArt || f.charge;
-      back = Math.min(q.troops, back);
+      backRaw = back; back = Math.min(q.troops, back);
     }
-    return { dealt: Math.round(dealt), back: Math.round(back), charge, far, ambush };
+    // kill：sure 一定擊潰、maybe 有機會擊潰（擲骰是 0.85～1.15 倍）
+    return { dealt: Math.round(dealt), back: Math.round(back), raw, backRaw, kill: raw * 0.85 >= o.troops ? 'sure' : raw * 1.15 >= o.troops ? 'maybe' : '', charge, far, ambush };
   }
   // 攻城：一隊對城門、城牆的破壞力
   function siegeHit(q) {
@@ -7047,6 +7048,15 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   function duelState(q, o, F) {
     if ((F && !F.duels) || !q.gen || !o.gen || dist(q, o) !== 1 || q.duelled || o.duelled) return null;
     return o.war < q.war - T().duelDare ? 'refuse' : 'ok'; // refuse：對方不敢應戰
+  }
+  // 讓武將自己打時的勝算（0～1）：用同一套單挑規則試打，不動遊戲的亂數。攻方先出手，所以要分攻守
+  function duelOdds(s, q, o) {
+    // 楚漢、戰國、日本戰國的 duel 不含特技與寶物，要先換成單挑武力（games/field.cjs 會標 duelPower）
+    const g = (z) => { const x = s.generals[z.gid]; return (TK.FIELD || {}).duelPower && E().duelPower ? Object.assign({}, x, { war: E().duelPower(x) }) : x; };
+    const a = g(q.side === 'a' ? q : o), d = g(q.side === 'a' ? o : q), dice = { seed: 20270102 };
+    let won = 0;
+    for (let i = 0; i < 400; i++) won += E().duel(dice, a, d).winner === q.side;
+    return won / 400;
   }
   function duelEnd(F, win, lose) {
     win.duelled = lose.duelled = true;
@@ -7116,7 +7126,8 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       return { wall: was, dealt: hit, back: 0, broken };
     }
     const o = t.squad, e = estimate(F, ctx, q, o, q, q.moved);
-    const dealt = Math.min(o.troops, Math.round(e.dealt * roll())), back = dealt >= o.troops ? 0 : Math.min(q.troops, Math.round(e.back * roll()));
+    const dealt = Math.min(o.troops, Math.round(e.raw * roll()));
+    const back = dealt >= o.troops ? 0 : Math.min(q.troops, Math.round(e.backRaw * roll()));
     o.troops -= dealt; q.troops -= back;
     if (o.troops <= 0) F.log.push(`${q.name}擊潰了${o.name}！`);
     if (q.troops <= 0) F.log.push(`${q.name}被${o.name}擊潰了`);
@@ -7196,6 +7207,21 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     q.acted = true;
     return { squad: q, from, path: path || [from], target: p && p.target, hit, scheme: sch, plan: p && p.scheme };
   }
+  // 全軍推進：這回合還碰不到敵軍的部隊，一起朝本陣前進；打得到、用得上計略或單挑的留給玩家指揮。回傳 [{squad, path}]
+  function advance(s, F, ctx, side) {
+    const out = [], foes = alive(F, side === 'a' ? 'd' : 'a');
+    const list = alive(F, side).filter((q) => !q.acted && !q.moved).map((q) => ({ q, d: distMap(F, [HQ], q) })).sort((a, b) => a.d[a.q.y * W + a.q.x] - b.d[b.q.y * W + b.q.x]);
+    for (const { q, d } of list) {
+      const map = reach(F, q), spots = [...map.values()].filter((n) => !n.pass), od = orders(s, F, ctx, q, map);
+      if (od.duels.length || od.schemes.some((p) => p.type !== 'cheer') || spots.some((n) => targets(F, q, n.x, n.y).length)) continue;
+      const score = (n) => -Math.min(d[n.y * W + n.x], 60) * 0.09 + (defMult(F, Object.assign({}, q, { x: n.x, y: n.y })) - 1) * 0.5 - foes.filter((o) => dist(o, n) <= 2).length * 0.03;
+      const to = spots.sort((a, b) => score(b) - score(a))[0];
+      const path = to.x === q.x && to.y === q.y ? [{ x: q.x, y: q.y }] : move(F, q, to.x, to.y);
+      q.acted = true;
+      out.push({ squad: q, path });
+    }
+    return out;
+  }
   // 出手順序：弩隊先射、再騎、再槍；離敵近的先走
   function orderOf(F, side) {
     const pr = { air: 0, navy: 0, gun: 0, bow: 0, rider: 0, horse: 1, foot: 2 }, foes = alive(F, side === 'a' ? 'd' : 'a');
@@ -7226,7 +7252,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     return ctx;
   }
 
-  TK.Field = { roleOf, W, H, WALL_X, HQ, TERRAIN, create, cell, at, alive, sum, reach, pathTo, targets, estimate, siegeHit, defMult, schemes, scheme, orders, duelState, duelEnd, move, attack, nextPhase, think, play, orderOf, autoPlay, retreat, finish, checkEnd, makeMap, rangeOf };
+  TK.Field = { roleOf, W, H, WALL_X, HQ, TERRAIN, create, cell, at, alive, sum, reach, pathTo, targets, estimate, siegeHit, defMult, schemes, scheme, orders, advance, duelOdds, duelState, duelEnd, move, attack, nextPhase, think, play, orderOf, autoPlay, retreat, finish, checkEnd, makeMap, rangeOf };
 })(globalThis.TK = globalThis.TK || {});
 
 /* 走動戰場的美術對應（#77）：每支部隊用哪張圖、是人是馬是戰車、射箭還是開槍開砲、武將騎馬還是立旗；小兵群（fieldcrowd.js）與特寫（fieldclose.js）共用。
@@ -7920,7 +7946,6 @@ body.mobile .fclose .cz { font-size: 48px; line-height: 60px; }
 .fpanel .fopts button .k { flex: none; min-width: 3.2em; padding: 1px 6px; border-radius: 4px; text-align: center; background: #8a6a3c; color: #fff; }
 .fpanel .fopts button .k.fire { background: #c8501c; } .fpanel .fopts button .k.flood { background: #2f6c9c; } .fpanel .fopts button .k.confuse { background: #7a4aa0; } .fpanel .fopts button .k.cheer { background: #c98a10; } .fpanel .fopts button .k.duel { background: #b23a2c; }
 .fpanel .fopts button .r { margin-left: auto; white-space: nowrap; color: #6d6252; }
-.fpanel button.duel { background: #6b3f86; border-color: #6b3f86; color: #fff; }
 .fpanel .wide, .fpanel .ret { grid-column: 1 / -1; }
 .fieldwin .fstamp { position: absolute; z-index: 12; left: 50%; top: 46%; transform: translate(-50%, -50%) rotate(-8deg); padding: 6px 30px; border-radius: 6px; font: 88px/1.25 Kai, Body; color: #fbf3df; background: #b23a2c; box-shadow: inset 0 0 0 4px #b23a2c, inset 0 0 0 8px rgba(251,243,223,.85), 0 8px 24px rgba(0,0,0,.4); pointer-events: none; }
 .fieldwin .fstamp.lose { background: #4a4038; box-shadow: inset 0 0 0 4px #4a4038, inset 0 0 0 8px rgba(251,243,223,.85), 0 8px 24px rgba(0,0,0,.4); }
@@ -7964,6 +7989,7 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
 .lively .fcrowd { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
 .lively .ftok { z-index: 4; }
 .lively .ftok .fname { top: -5%; }
+.ftok.top .fname, .ftok.top .fnum { margin-top: calc(var(--fc) * .07); } /* 最上排的名牌不要被棋盤邊切掉 */
 .lively .ftok .fnum { font-size: 0; line-height: 0; padding: 0; left: 50%; top: calc(-5% + var(--fc) * .165 * 1.45); bottom: auto; width: 50%; height: 5px; background: rgba(25,20,14,.6); }
 .lively .ftok .fnum::before { height: 5px; border-radius: 3px; }
 .lively .ftok.done .fname { filter: saturate(.35) brightness(.85); }
@@ -8041,7 +8067,7 @@ body.mobile .lively .fpanel .finfo h4 { font-size: 17px; line-height: 21px; }
 body.mobile .lively .fpanel .facts { gap: 4px; }
 body.mobile .lively .fpanel .facts button { flex: 1 1 30%; padding: 8px 2px; min-height: 40px; }
 body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
-body.mobile .lively .fpanel .facts button.order { flex: 1 1 21%; }
+body.mobile .lively .fpanel .facts button.order, body.mobile .lively .fpanel .facts button.q4 { flex: 1 1 21%; }
 @media (prefers-reduced-motion: reduce) { .lively .fboard.shake, .fcard.hurt { animation: none; } }
 `;
   // 武將喊話：依情況挑一句（原創台詞）。各款可用 TK.FIELD.says 換成自己的用語
@@ -8276,7 +8302,7 @@ body.mobile .lively .fpanel .facts button.order { flex: 1 1 21%; }
       };
       const jolt = (q) => { const c = cards.get(q); if (c) { c.box.classList.remove('hurt'); void c.box.offsetWidth; c.box.classList.add('hurt'); } };
       const shake = () => { board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake'); };
-      const put = (q, x, y) => { const [cx, cy] = pos(x == null ? q.x : x, y == null ? q.y : y); toks.get(q).box.style.transform = `translate(calc(${cx} * var(--fc)), calc(${cy} * var(--fc)))`; if (crowd) crowd.go(q, cx, cy, hurry || fast); };
+      const put = (q, x, y) => { const [cx, cy] = pos(x == null ? q.x : x, y == null ? q.y : y); toks.get(q).box.classList.toggle('top', cy === 0); toks.get(q).box.style.transform = `translate(calc(${cx} * var(--fc)), calc(${cy} * var(--fc)))`; if (crowd) crowd.go(q, cx, cy, hurry || fast); };
       for (const q of F.squads) {
         const k = crowd ? { n: 0, list: [] } : men(q);
         if (crowd) { crowd.add(q, ...pos(q.x, q.y), opt.colors[q.side]); addCard(q); }
@@ -8321,6 +8347,7 @@ body.mobile .lively .fpanel .facts button.order { flex: 1 1 21%; }
       };
 
       // ---------- 說明與按鈕 ----------
+      const oddsText = (q, o) => `勝算約 ${Math.max(1, Math.min(99, Math.round(Fd.duelOdds(s, q, o) * 100)))}%`;
       const btn = (label, fn, cls, dis) => el('button', { class: cls || '', disabled: !!dis, onclick: (e) => { e.stopPropagation(); if (!busy) fn(); } }, label);
       const describe = (q) => [
         el('h4', { style: `--col:${opt.colors[q.side]}` }, el('i', {}), q.name, el('small', { class: 'dim' }, `${U[q.type].name}`)),
@@ -8331,7 +8358,7 @@ body.mobile .lively .fpanel .facts button.order { flex: 1 1 21%; }
       const estText = (p) => {
         if (p.t.kind === 'wall') return [`攻打${Fd.TERRAIN[p.t.cell.t]}：耐久 ${Math.round(p.t.cell.hp)}，這一擊約 ${Math.round(Fd.siegeHit(sel))}`];
         const e = p.e, m = E.matchup(sel.type, p.t.squad.type);
-        return [`攻擊${p.t.squad.name}：約殺敵 ${fmt(e.dealt)}，${e.back ? `我損 ${fmt(e.back)}` : p.t.squad.stun ? '敵軍混亂，不會反擊' : '不會被反擊'}`,
+        return [`攻擊${p.t.squad.name}：約殺敵 ${fmt(e.dealt)}${e.kill === 'sure' ? '（擊潰）' : e.kill ? '（有機會擊潰）' : ''}，${e.back && e.kill !== 'sure' ? `我損 ${fmt(e.back)}` : p.t.squad.stun ? '敵軍混亂，不會反擊' : '不會被反擊'}`,
           [m > 1 ? `${U[sel.type].name}剋${U[p.t.squad.type].name}` : m < 1 ? `${U[sel.type].name}被${U[p.t.squad.type].name}剋制` : '', e.charge === true ? '騎兵衝鋒' : e.charge === 'fail' ? '騎兵撞上槍陣，損失加重' : '', e.ambush ? '伏擊' : '', sel.cheer ? '士氣大振' : ''].filter(Boolean).join('・')];
       };
       const panel = () => {
@@ -8342,7 +8369,7 @@ body.mobile .lively .fpanel .facts button.order { flex: 1 1 21%; }
           // 計略、單挑的清單：選了就自動走過去執行
           kids.push(el('h4', {}, menu === 'duel' ? '單挑誰？' : `用什麼${Fd.TERRAIN.scheme}？`, el('small', { class: 'dim' }, `${sel.name}　${menu === 'duel' ? `武力 ${Math.round(sel.war)}` : `智略 ${Math.round(sel.int)}`}`)),
             el('div', { class: 'fopts' }, choices().map((p) => (menu === 'duel'
-              ? el('button', { class: 'fopt', disabled: p.state !== 'ok', onclick: () => { if (!busy) challenge(p); } }, el('span', { class: 'k duel' }, '單挑'), p.squad.gen, el('span', { class: 'r' }, p.state === 'ok' ? `武力 ${Math.round(p.squad.war)}` : '不敢應戰'))
+              ? el('button', { class: 'fopt', disabled: p.state !== 'ok', onclick: () => { if (!busy) challenge(p); } }, el('span', { class: 'k duel' }, '單挑'), p.squad.gen, el('span', { class: 'r' }, p.state === 'ok' ? `武力 ${Math.round(p.squad.war)}・${oddsText(sel, p.squad)}` : '不敢應戰'))
               : el('button', { class: 'fopt ' + p.type, onclick: () => { if (!busy) cast(p); } }, el('span', { class: 'k ' + p.type }, Fd.TERRAIN[p.type]), p.allies ? `附近 ${p.allies.length} 隊攻擊＋${Math.round((TK.TUNING.field.cheer - 1) * 100)}%` : p.squad.name, el('span', { class: 'r' }, p.allies ? '必定成功' : `${p.type === 'confuse' ? '停一回合・' : ''}成功 ${Math.round(p.hit * 100)}%`))))));
           b.push(btn('◀ 返回', () => { menu = null; draw(); }, 'wide'));
         } else if (sel) {
@@ -8363,7 +8390,7 @@ body.mobile .lively .fpanel .facts button.order { flex: 1 1 21%; }
           kids.push(el('h4', {}, `${F.city}之戰`), el('div', {}, mine === 'a' ? `打破${W.gate}或${W.wall}，佔領城中的${W.hq}，或擊潰守軍就獲勝。` : `守住${W.hq}，撐過回合就獲勝。`),
             el('div', { class: 'tip' }, `點發亮的部隊（還有 ${left} 隊可以行動），再點要去的地方，或用${Fd.TERRAIN.scheme}${canDuel ? '、單挑' : ''}。`),
             el('div', { class: 'tip' }, `${beats}。樹林和高地好防守，站在河裡容易受傷。樹林怕${W.fire}，河邊怕${W.flood}。`), ...lastLog());
-          b.push(btn('結束回合', () => endTurn(), 'main wide'), btn((tall ? '交給' : '這回合交給') + W.staff, () => autoTurn()), btn('快速結算', () => quick()), btn('撤退', () => askRetreat(), 'ret'));
+          b.push(btn('結束回合', () => endTurn(), 'main wide'), ...(mine === 'a' ? [btn('全軍推進', () => marchAll(), 'q4')] : []), btn((tall ? '交給' : '這回合交給') + W.staff, () => autoTurn(), 'q4'), btn('快速結算', () => quick(), 'q4'), btn('撤退', () => askRetreat(), 'ret q4'));
         }
         info.replaceChildren(...kids); acts.replaceChildren(...b); info.scrollTop = 0;
       };
@@ -8530,6 +8557,14 @@ body.mobile .lively .fpanel .facts button.order { flex: 1 1 21%; }
         if ((p.x !== q.x || p.y !== q.y) && !(await goTo(p.x, p.y))) return;
         q.acted = true; await fight(q, o); busy = false; done();
       };
+      // 全軍推進：碰不到敵軍的部隊一起往前走，其餘留給玩家
+      const marchAll = async () => {
+        const list = Fd.advance(s, F, ctx, mine);
+        if (!list.length) { info.replaceChildren(el('div', { class: 'est' }, '每支部隊都已經碰得到敵軍或城牆，請分別下令。')); return; }
+        busy = true; snd('drum'); marks();
+        await Promise.all(list.map((m) => walk(m.squad, m.path)));
+        busy = false; done();
+      };
       const askRetreat = async () => { busy = true; const y = await ask('下令撤退？殿後部隊會有些損失。', [['撤退', true, true], ['繼續打', false]]); busy = false; if (y) { Fd.retreat(F); finish(); } };
 
       function tap(x, y) {
@@ -8581,7 +8616,7 @@ body.mobile .lively .fpanel .facts button.order { flex: 1 1 21%; }
             if (o && !q.called && E.rand(s) < TK.TUNING.field.duelCall) {
               q.called = true;
               const was = fast; fast = false;
-              const yes = await ask(`${q.gen}（武力 ${q.war}）向${o.gen}（武力 ${o.war}）叫陣，要應戰嗎？`, [['應戰', true, true], ['不理會（士氣受挫）', false]]);
+              const yes = await ask(`${q.gen}（武力 ${q.war}）向${o.gen}（武力 ${o.war}）叫陣，要應戰嗎？${oddsText(o, q)}。`, [['應戰', true, true], ['不理會（士氣受挫）', false]]);
               if (yes) await fight(o, q);
               else { const lost = Math.round(o.troops * TK.TUNING.field.duelRefuse); o.troops -= lost; F.log.push(`${o.gen}拒絕了${q.gen}的叫陣`); float(o.x, o.y, `-${fmt(lost)}`); draw(); }
               fast = was;

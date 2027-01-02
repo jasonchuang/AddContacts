@@ -267,16 +267,17 @@
     const ambush = !moved && q.rested && q.role !== 'air' && cell(F, from.x, from.y).t === 'wood';
     if (ambush) p *= f.ambush * (1 + sk.ambush);
     if (F.turn <= 2) p *= 1 + sk.rush;
-    const dealt = Math.min(o.troops, p * f.lossRate / defMult(F, o) * sturdy(ctx, o));
-    let back = 0;
+    const raw = p * f.lossRate / defMult(F, o) * sturdy(ctx, o), dealt = Math.min(o.troops, raw); // raw：沒有以剩餘兵力封頂的殺傷，出手時用它擲骰，殘兵才不會剩幾個人
+    let back = 0, backRaw = 0;
     if (!far && !ambush && !o.stun) { // 陷入混亂的部隊不會反擊
       const rest = Object.assign({}, o, { troops: o.troops - dealt });
       const me = Object.assign({}, q, from);
       back = power(ctx, rest) * E().matchup(o.type, q.type) * (FAR[o.role] ? f.bowMelee : 1) * f.lossRate * f.counter / defMult(F, me) * sturdy(ctx, q);
       if (charge === 'fail') back *= U.chargeIntoSpear || U.chargeIntoArt || f.charge;
-      back = Math.min(q.troops, back);
+      backRaw = back; back = Math.min(q.troops, back);
     }
-    return { dealt: Math.round(dealt), back: Math.round(back), charge, far, ambush };
+    // kill：sure 一定擊潰、maybe 有機會擊潰（擲骰是 0.85～1.15 倍）
+    return { dealt: Math.round(dealt), back: Math.round(back), raw, backRaw, kill: raw * 0.85 >= o.troops ? 'sure' : raw * 1.15 >= o.troops ? 'maybe' : '', charge, far, ambush };
   }
   // 攻城：一隊對城門、城牆的破壞力
   function siegeHit(q) {
@@ -344,6 +345,15 @@
   function duelState(q, o, F) {
     if ((F && !F.duels) || !q.gen || !o.gen || dist(q, o) !== 1 || q.duelled || o.duelled) return null;
     return o.war < q.war - T().duelDare ? 'refuse' : 'ok'; // refuse：對方不敢應戰
+  }
+  // 讓武將自己打時的勝算（0～1）：用同一套單挑規則試打，不動遊戲的亂數。攻方先出手，所以要分攻守
+  function duelOdds(s, q, o) {
+    // 楚漢、戰國、日本戰國的 duel 不含特技與寶物，要先換成單挑武力（games/field.cjs 會標 duelPower）
+    const g = (z) => { const x = s.generals[z.gid]; return (TK.FIELD || {}).duelPower && E().duelPower ? Object.assign({}, x, { war: E().duelPower(x) }) : x; };
+    const a = g(q.side === 'a' ? q : o), d = g(q.side === 'a' ? o : q), dice = { seed: 20270102 };
+    let won = 0;
+    for (let i = 0; i < 400; i++) won += E().duel(dice, a, d).winner === q.side;
+    return won / 400;
   }
   function duelEnd(F, win, lose) {
     win.duelled = lose.duelled = true;
@@ -413,7 +423,8 @@
       return { wall: was, dealt: hit, back: 0, broken };
     }
     const o = t.squad, e = estimate(F, ctx, q, o, q, q.moved);
-    const dealt = Math.min(o.troops, Math.round(e.dealt * roll())), back = dealt >= o.troops ? 0 : Math.min(q.troops, Math.round(e.back * roll()));
+    const dealt = Math.min(o.troops, Math.round(e.raw * roll()));
+    const back = dealt >= o.troops ? 0 : Math.min(q.troops, Math.round(e.backRaw * roll()));
     o.troops -= dealt; q.troops -= back;
     if (o.troops <= 0) F.log.push(`${q.name}擊潰了${o.name}！`);
     if (q.troops <= 0) F.log.push(`${q.name}被${o.name}擊潰了`);
@@ -493,6 +504,21 @@
     q.acted = true;
     return { squad: q, from, path: path || [from], target: p && p.target, hit, scheme: sch, plan: p && p.scheme };
   }
+  // 全軍推進：這回合還碰不到敵軍的部隊，一起朝本陣前進；打得到、用得上計略或單挑的留給玩家指揮。回傳 [{squad, path}]
+  function advance(s, F, ctx, side) {
+    const out = [], foes = alive(F, side === 'a' ? 'd' : 'a');
+    const list = alive(F, side).filter((q) => !q.acted && !q.moved).map((q) => ({ q, d: distMap(F, [HQ], q) })).sort((a, b) => a.d[a.q.y * W + a.q.x] - b.d[b.q.y * W + b.q.x]);
+    for (const { q, d } of list) {
+      const map = reach(F, q), spots = [...map.values()].filter((n) => !n.pass), od = orders(s, F, ctx, q, map);
+      if (od.duels.length || od.schemes.some((p) => p.type !== 'cheer') || spots.some((n) => targets(F, q, n.x, n.y).length)) continue;
+      const score = (n) => -Math.min(d[n.y * W + n.x], 60) * 0.09 + (defMult(F, Object.assign({}, q, { x: n.x, y: n.y })) - 1) * 0.5 - foes.filter((o) => dist(o, n) <= 2).length * 0.03;
+      const to = spots.sort((a, b) => score(b) - score(a))[0];
+      const path = to.x === q.x && to.y === q.y ? [{ x: q.x, y: q.y }] : move(F, q, to.x, to.y);
+      q.acted = true;
+      out.push({ squad: q, path });
+    }
+    return out;
+  }
   // 出手順序：弩隊先射、再騎、再槍；離敵近的先走
   function orderOf(F, side) {
     const pr = { air: 0, navy: 0, gun: 0, bow: 0, rider: 0, horse: 1, foot: 2 }, foes = alive(F, side === 'a' ? 'd' : 'a');
@@ -523,5 +549,5 @@
     return ctx;
   }
 
-  TK.Field = { roleOf, W, H, WALL_X, HQ, TERRAIN, create, cell, at, alive, sum, reach, pathTo, targets, estimate, siegeHit, defMult, schemes, scheme, orders, duelState, duelEnd, move, attack, nextPhase, think, play, orderOf, autoPlay, retreat, finish, checkEnd, makeMap, rangeOf };
+  TK.Field = { roleOf, W, H, WALL_X, HQ, TERRAIN, create, cell, at, alive, sum, reach, pathTo, targets, estimate, siegeHit, defMult, schemes, scheme, orders, advance, duelOdds, duelState, duelEnd, move, attack, nextPhase, think, play, orderOf, autoPlay, retreat, finish, checkEnd, makeMap, rangeOf };
 })(globalThis.TK = globalThis.TK || {});

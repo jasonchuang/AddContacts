@@ -63,6 +63,22 @@ async function run(browser, game, width, base) {
     // 每位武將都上場（最多 squadsMax 隊），小兵群畫得出來，每種兵都有圖
     const look = await p.evaluate(async () => { const F = TK.FieldView.open.current.F, A = F.squads.filter((q) => q.side === 'a'), c = document.querySelector('.fcrowd'), px = c && c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let ink = 0; for (let i = 3; px && i < px.length; i += 64) if (px[i]) ink++; const none = []; for (const q of F.squads) { const k = TK.FieldArt.look(q); if (!(await TK.FieldArt.image(k.art, 'idle', '#336699'))) none.push(q.type); if (q.gen && k.lead && !(await TK.FieldArt.image(k.lead, 'idle', '#336699'))) none.push(k.lead); } return { lead: A.filter((q) => q.gen).length, max: TK.TUNING.field.squadsMax, ink, none }; });
     assert.ok(look.lead >= Math.min(sent, look.max), `派了 ${sent} 名武將，只有 ${look.lead} 名帶隊`); assert.ok(look.ink > 50, '小兵群沒有畫出來'); assert.deepEqual(look.none, [], '有兵種沒有圖'); assert.equal(size.blank, 0, '出現 undefined 或 NaN');
+    // 全軍推進（#82）：貼著敵軍的留下，最後面的步兵往前走；驗完放回原位
+    const march = await p.evaluate(() => {
+      const c = TK.FieldView.open.current, F = c.F, Fd = TK.Field, A = Fd.alive(F, 'a').filter((z) => !['air', 'navy'].includes(z.role)), o = Fd.alive(F, 'd').find((z) => !['air', 'navy'].includes(z.role));
+      if (A.length < 2 || !o) return null;
+      globalThis.__was = F.squads.map((z) => [z.x, z.y, z.role, z.acted, z.moved]); globalThis.__cells = F.cells.map((z) => z.t);
+      for (const z of F.cells) if (!z.hp && !['hq', 'sea'].includes(z.t)) z.t = 'plain';
+      const near = A[0], far = A[1], put = (z, x, y) => { const k = Fd.at(F, x, y); if (k && k !== z) { k.x = z.x; k.y = z.y; c.put(k); } z.x = x; z.y = y; c.put(z); };
+      put(near, 2, 3); put(o, 3, 3); put(far, 0, 0); far.role = 'foot';
+      return { near: F.squads.indexOf(near), far: F.squads.indexOf(far) };
+    });
+    if (march) {
+      await p.click('.facts button:has-text("全軍推進")'); await p.waitForFunction(() => !TK.FieldView.open.current.state().busy); await shot('推進');
+      const went = await p.evaluate((m) => { const c = TK.FieldView.open.current, F = c.F, r = { near: F.squads[m.near].acted, far: F.squads[m.far].acted, moved: F.squads[m.far].x + F.squads[m.far].y, turn: F.turn };
+        F.squads.forEach((z, n) => { [z.x, z.y, z.role, z.acted, z.moved] = globalThis.__was[n]; c.put(z); }); F.cells.forEach((z, n) => { z.t = globalThis.__cells[n]; }); return r; }, march);
+      assert.ok(!went.near && went.far && went.moved > 0 && went.turn === 1, `全軍推進不對：${JSON.stringify(went)}`);
+    }
     // 走一步：真的點部隊、再點要去的格子
     const go = await p.evaluate(() => { const F = TK.FieldView.open.current.F, Fd = TK.Field; for (const q of Fd.alive(F, 'a')) { const to = [...Fd.reach(F, q).values()].filter((n) => !n.pass && !Fd.at(F, n.x, n.y)).sort((x, y) => y.x - x.x)[0]; if (to) return { i: F.squads.indexOf(q), from: [q.x, q.y], to: [to.x, to.y] }; } return null; });
     assert.ok(go, '沒有部隊能移動');
@@ -97,9 +113,9 @@ async function run(browser, game, width, base) {
     await tap(at[0]); await tap(at[1]); 
     // 有的兵種點了就打，有的要再按一次攻擊
     if (!(await p.waitForSelector('.fclose canvas', { timeout: 1000 }).catch(() => null))) await p.evaluate(() => { const b = document.querySelector('.facts button.main'); if (b) b.click(); });
-    await p.waitForSelector('.fclose canvas'); await p.waitForTimeout(700); await shot('特寫');
-    // 一次按完：特寫只有兩秒多，分開按會碰到它自己播完
-    const mode = await p.evaluate(() => { const b = [...document.querySelectorAll('.fclose button')].find((x) => /^特寫：/.test(x.textContent)), t = [b.textContent]; b.click(); t.push(b.textContent); b.click(); t.push(b.textContent); document.querySelector('.fclose .skip').click(); return t.join(' '); });
+    // 特寫一出現就在頁面裡一次按完再截圖：特寫只有兩秒多，電腦忙時先截圖會等到它自己播完
+    const mode = await (await p.waitForFunction(() => { const b = document.querySelector('.fclose canvas') && [...document.querySelectorAll('.fclose button')].find((x) => /^特寫：/.test(x.textContent)); if (!b) return null; const t = [b.textContent]; b.click(); t.push(b.textContent); b.click(); t.push(b.textContent); return t.join(' '); })).jsonValue();
+    await p.waitForTimeout(700); await shot('特寫'); await p.evaluate(() => { const k = document.querySelector('.fclose .skip'); if (k) k.click(); });
     assert.equal(mode, '特寫：適中 特寫：每次 特寫：關閉', '特寫鈕沒有切換');
  await p.waitForSelector('.fclose', { state: 'detached' });
     await p.waitForFunction(() => !TK.FieldView.open.current.state().busy);
@@ -109,7 +125,7 @@ async function run(browser, game, width, base) {
     assert.ok(r.done, '打完沒有回到地圖'); assert.ok(!r.bad, '兵力異常');
     assert.ok(r.result === 'win' ? r.owner === r.a || (r.home && r.owner === r.home) : r.owner === r.old, `勝負與城的歸屬不一致：${JSON.stringify(r)}`); // 西洋各款：電腦盟友收復的城會還給原主
     assert.deepEqual(errors, []); console.log('通過', game, width, r.result, picked, `${look.lead} 隊`);
-  } catch (e) { await shot('錯誤'); console.error('失敗', game, width, errors, e.message.slice(0, 400)); process.exitCode = 1; } finally { await ctx.close(); }
+  } catch (e) { await shot('錯誤'); console.error('失敗', game, width, errors, e.message.slice(0, 1500), (e.stack.match(/field\.test\.cjs:\d+/) || [''])[0]); process.exitCode = 1; } finally { await ctx.close(); }
 }
 server.listen(0, async () => {
   fs.mkdirSync(shots, { recursive: true });

@@ -48,7 +48,7 @@ function tuning() {
 }
 const logic = (game) => {
   const t = tuning();
-  return `(function (TK) { TK.FIELD = ${JSON.stringify(GAMES[game])}; TK.TUNING.field = ${JSON.stringify(t.field)}; TK.TUNING.fieldHit = ${JSON.stringify(t.hit)}; ${borrowed(game)} })(globalThis.TK = globalThis.TK || {});\n${read('field.js')}`;
+  return `(function (TK) { TK.FIELD = ${JSON.stringify({ duelPower: true, ...GAMES[game] })}; TK.TUNING.field = ${JSON.stringify(t.field)}; TK.TUNING.fieldHit = ${JSON.stringify(t.hit)}; ${borrowed(game)} })(globalThis.TK = globalThis.TK || {});\n${read('field.js')}`;
 };
 
 // 介面：打法選單、出征改走走動戰場、單挑演出
