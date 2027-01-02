@@ -503,7 +503,7 @@
         if (TK.Diplomacy && !TK.Diplomacy.canAttack(s, fid, target.owner)) {
           return fail(`與${factionName(s, target.owner)}處於${TK.Diplomacy.STATE_LABEL[TK.Diplomacy.stateOf(s, fid, target.owner)]}，不能進攻`);
         }
-        const ids = uniq([g.id].concat(cmd.generals || [])).slice(0, 3);
+        const ids = uniq([g.id].concat(cmd.generals || [])); // 人數不限（#79）
         const army = ids.map((id) => s.generals[id]);
         for (const m of army) {
           if (!m || m.faction !== fid || m.city !== city.id || m.status !== 'active' || m.acted) return fail('有武將無法出陣');
@@ -578,7 +578,7 @@
     opts = opts || {};
     const city = s.cities[targetId];
     const defOwner = city.owner;
-    const defGens = defOwner ? officers(s, city.id).sort((a, b) => b.lead - a.lead).slice(0, 3) : [];
+    const defGens = defOwner ? officers(s, city.id).sort((a, b) => b.lead - a.lead) : []; // 城中武將全部參與防守（#79）
     const A = Object.assign(sideStats(atk.generals), { troops: atk.troops, train: atk.train });
     const D = Object.assign(sideStats(defGens), { troops: city.troops, train: city.train });
     // 軍師運籌帷幄：計略以軍師與出陣武將中較高的智略計算（軍師不在場略打折扣）
