@@ -1009,7 +1009,7 @@
       (row) => {
         const t = row.t;
         const list = E.officers(S, c.id).filter((g) => !g.acted).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
-        tableWin(`出征${t.name}：選擇武將（最多 3 名）`, genCols('lead', ['槍', '騎', '弩']), genRows(list, { extra: (g) => UK.map((k) => E.aptitude(g, k)) }), (picked) => {
+        tableWin(`出征${t.name}：選擇武將`, genCols('lead', ['槍', '騎', '弩']), genRows(list, { extra: (g) => UK.map((k) => E.aptitude(g, k)) }), (picked) => {
           const gens = picked.map((r) => r.g);
           const mix = E.mixOf(c);
           const cmdr = gens.slice().sort((a, b) => b.lead - a.lead)[0];
@@ -1018,7 +1018,7 @@
               const n = u.spear + u.cav + u.xbow;
               const st = E.strategistOf(S, S.player);
               const est = st ? `\n軍師${st.name}：${oddsText(TK.AI.estimate(S, c, n, t))}` : '\n（任命軍師後可估計勝算）';
-              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}：${verdictOf(u, E.mixOf(t))}（槍剋騎・騎剋弩・弩剋槍）${est}`;
+              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}：${verdictOf(u, E.mixOf(t))}（槍剋騎・騎剋弩・弩剋槍）${gens.length >= E.officers(S, c.id).length ? '\n武將全部出征，城中沒有人留守。' : ''}${est}`;
             },
             (u) => {
               const ids = gens.map((g) => g.id);
@@ -1030,7 +1030,7 @@
               why: (u) => (u.spear + u.cav + u.xbow < 1000 ? '出陣兵力至少要 1000。' : '軍糧不足。'),
               pos: { x: 320, y: 200 },
             });
-        }, { multi: true, max: 3, marks: [0], side: genSide, width: 940, x: 160 });
+        }, { multi: true, all: true, note: `人數不限。走動戰場每人帶一隊，最多 ${TK.TUNING.field ? TK.TUNING.field.squadsMax : 8} 隊，其餘隨軍，帶隊武將受傷時接替。`, marks: [0], side: genSide, width: 940, x: 160 });
       }, { width: 760, x: 300 });
   }
 
