@@ -2340,6 +2340,7 @@
       icon: (k, col, flip) => svgNode(TK.Icons.unit(k, col, { flip, cls: `u u-${k} march` })),
       sound: { drum: () => SND.drum(), clash: () => SND.clash(), volley: () => SND.volley(), tick: () => SND.ok() },
       setKey: (fn) => { battleKey = fn; },
+      face: (id) => face(S.generals[id], 'head', 96, 96),
       duel: fieldDuel,
       onEnd: () => {
         const r = E.battleEnd(S, ctx), win = r.result === 'win';

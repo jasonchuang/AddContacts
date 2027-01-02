@@ -123,6 +123,8 @@
     has: (k) => !!cfgOf(k) || !!poseCfg(k),
     hasPose: (k) => !!poseCfg(k),
     setPose,
+    // 塗好勢力色的姿勢圖（給 canvas 用）；沒有這個兵種或姿勢就回傳 null
+    image: (k, pose, col) => { const u = poseCfg(k); return u && u.poses[pose] ? tinted(u, pose, col).then(loadImg) : Promise.resolve(null); },
     make: (k, col, flip) => (poseCfg(k) ? makePose(k, col, flip) : make(k, col, flip)),
     play,
     attack(el, delay) {

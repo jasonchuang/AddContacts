@@ -50,6 +50,10 @@ const DOCS = [
     [['duelLoss'], '單挑落敗的那一隊損失的兵力比例', '單挑影響更大'],
     [['duelCall', 'duelRefuse'], '敵將來到我方武將旁邊時叫陣的機率；拒絕應戰時那一隊損失的兵力比例', '更常被叫陣、拒戰代價更高'],
     [['wallWear'], '城門、城牆受到的破壞，有多少算進戰後的城防損失', '攻城後城防掉更多'],
+    [['show.men', 'show.menPhone', 'show.horseMen'], '（只影響演出）桌機、手機每隊畫幾個小兵：最少／最多／每幾個兵畫一個；騎兵隊的人數比例', '畫面更擁擠、手機較吃力'],
+    [['show.stepMs', 'show.walkSpeed', 'show.runSpeed'], '（只影響演出）行軍走一格的毫秒數；小兵行軍、衝鋒的速度（格／秒）', '行軍演得更久；小兵跑得更快'],
+    [['show.clashMs', 'show.volleyMs', 'show.bodyMs', 'show.sayMs'], '（只影響演出）混戰、箭雨、倒下的小兵消失、武將喊話的毫秒數', '演得更久'],
+    [['show.dust'], '（只影響演出）畫面上最多幾團塵土', '塵土更濃、手機較吃力'],
   ] },
   { key: 'treasure', title: '寶物規則', effect: true, rows: [
     [['searchBase', 'searchIntDiv'], '搜索時找到城中無主寶物的機率：基本值＋智略/此值', '寶物更容易被找到'],

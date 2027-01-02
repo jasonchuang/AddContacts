@@ -497,6 +497,46 @@ test('走動戰場：出征進入格子戰場，桌機與手機都能點選、�
     await ctx.close();
   }
 });
+test('走動戰場：小兵群隨兵力減少、武將會喊話、頭像卡與擊破印章（#77）；減少動態效果時也能打', async (b, base) => {
+  for (const [mobile, still] of [[false, false], [true, false], [false, true]]) {
+    const { ctx, p } = await open(b, base, mobile, 'field');
+    if (still) await p.emulateMedia({ reducedMotion: 'reduce' });
+    await newGame(p, '曹操軍');
+    await fieldStart(p, '汝南', ['曹操', '夏侯惇', '許褚']);
+    await p.waitForTimeout(600);
+    const look = await p.evaluate(() => {
+      const { F, crowd } = TK.FieldView.open.current, cards = [...document.querySelectorAll('.fcard')], cv = document.querySelector('.fcrowd');
+      const px = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let ink = 0; for (let i = 3; i < px.length; i += 4) if (px[i] > 60) ink++;
+      return { squads: F.squads.length, cards: cards.length, faces: document.querySelectorAll('.fcard img.face').length, gens: F.squads.filter((q) => q.gen).length, broken: [...document.querySelectorAll('.fcard img')].filter((i) => !i.complete || !i.naturalWidth).length,
+        out: cards.filter((c) => { const r = c.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.bottom > innerHeight; }).length, few: F.squads.filter((q) => crowd.count(q) < 2).length, ink: ink / (cv.width * cv.height) };
+    });
+    assert(look.cards === look.squads && look.faces === look.gens, `頭像卡數量不對：${JSON.stringify(look)}`);
+    assert(!look.broken && !look.out, `頭像卡沒載到圖或超出畫面：${JSON.stringify(look)}`);
+    assert(!look.few && look.ink > 0.02, `畫面上沒有小兵群：${JSON.stringify(look)}`);
+    // 一隊快被打光的敵軍放到夏侯惇面前，打一下就擊破
+    const id = await fieldOf(p, (c, F) => {
+      const q = F.alive(c.F, 'a').find((z) => z.gen === '夏侯惇'), o = F.alive(c.F, 'd').find((z) => z.gen);
+      for (const z of c.F.cells) if (!z.hp && z.t !== 'hq') z.t = 'plain';
+      for (const z of F.alive(c.F, 'a')) if (z !== q) z.acted = true;
+      Object.assign(q, { x: 3, y: 5, troops: q.max * 0.5 }); Object.assign(o, { x: 4, y: 5, troops: 1 }); c.put(q); c.put(o); c.crowd.sync(q); return [q.id, o.id];
+    });
+    await p.waitForTimeout(200);
+    const half = await p.evaluate((i) => { const { F, crowd } = TK.FieldView.open.current; return [crowd.count(F.squads[i]), crowd.want(Object.assign({}, F.squads[i], { troops: F.squads[i].max }))]; }, id[0]);
+    assert(half[0] < half[1], `兵力剩一半，小兵卻沒有變少：${half}`);
+    await cellAt(p, 3, 5); await cellAt(p, 4, 5);
+    const seen = await p.evaluate(() => { const e = document.querySelector('.finfo .est').getBoundingClientRect(), f = document.querySelector('.finfo').getBoundingClientRect(); return e.bottom <= f.bottom + 1 && e.right <= f.right + 1; });
+    assert(seen, '預估殺傷被切掉，看不到');
+    await p.click('.facts button.main');
+    await p.waitForSelector('.fsay', { timeout: 3000 });
+    assert((await p.textContent('.fsay')).length > 1, '武將沒有喊話');
+    await p.waitForTimeout(450);
+    await shot(p, `75-走動戰場混戰${mobile ? '-手機' : still ? '-減少動態' : ''}`);
+    await p.waitForSelector(`.fcard[data-id="${id[1]}"] .fout`, { timeout: 5000 });
+    await p.waitForFunction((i) => { const { F, crowd } = TK.FieldView.open.current; return crowd.count(F.squads[i]) === 0 && !crowd.leader(F.squads[i]); }, id[1], { timeout: 5000 });
+    assert(!p.errors.length, p.errors.join('\n'));
+    await ctx.close();
+  }
+});
 test('走動戰場：火攻燒掉樹林裡的敵軍，兩將相鄰可以單挑，敵將叫陣可以應戰', async (b, base) => {
   const { ctx, p } = await open(b, base, false, 'field');
   await newGame(p, '曹操軍');
