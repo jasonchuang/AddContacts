@@ -243,7 +243,9 @@
   function menuWin(title, items, onCancel, opts) {
     opts = opts || {};
     const el = h('div', { class: 'win pop' + (opts.cls ? ' ' + opts.cls : '') }, title ? h('h3', {}, title) : null);
-    const win = { el }, born = performance.now();
+    const win = { el };
+    let born = Infinity; // 從視窗真的畫到螢幕上才開始算，手機或電腦卡住時也不會提早收鍵
+    requestAnimationFrame(() => { born = performance.now(); });
     const m = makeMenu(items, (it) => it.act(), opts);
     el.append(m.ul);
     win.onKey = (e) => {
