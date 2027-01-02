@@ -183,6 +183,7 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
   const SAYS = Object.assign({
     brave: ['擋我者死！', '誰敢與我一戰！', '跟我衝進去！'], wise: ['依計行事。', '時機到了，進攻。', '不急，穩穩推上去。'],
     melee: ['殺！', '列陣，上前！', '一步也不許退！', '跟緊我的旗！'], charge: ['隨我衝！', '踏破敵陣！', '騎兵，突擊！'], volley: ['放箭！', '拉滿弓，射！', '用箭雨壓住他們！'],
+    bullet: ['開火！', '瞄準了再打！', '齊射，放！'], shell: ['開砲！', '校正方位，放！', '把他們的陣地打爛！'], stone: ['放石！', '拉緊繩索，放！'], bomb: ['投彈！', '對準目標，俯衝！', '別讓他們抬頭！'], armor: ['戰車，突破！', '全速前進！', '從側翼穿過去！'],
     siege: ['撞開它！', '快把梯子架上！', '城破就在眼前！'], broken: ['破了！殺進去！', '缺口開了，上！'], ambush: ['等你們很久了！', '伏兵，出擊！'],
     fire: ['風向正好，點火！', '燒！一個也別放過！'], flood: ['掘開堤防！', '讓大水替我們打仗！'], foiled: ['糟了，被看穿了……'], saw: ['這點小計，瞞不過我。'],
     hurt: ['穩住陣腳！', '別亂，補上缺口！', '撐住！援手就來！'], rout: ['撤……快撤！', '大勢已去……'], win: ['敵軍潰了！', '下一個是誰？'],
@@ -302,7 +303,7 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
     const cols = tall ? F.H : F.W, rows = tall ? F.W : F.H;
     const pos = (x, y) => (tall ? [y, F.W - 1 - x] : [x, y]);
     const screen = tall ? { l: [0, -1], r: [0, 1], u: [1, 0], d: [-1, 0] } : { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] };
-    const snow = [11, 12].includes(s.month);
+    const snow = opt.snow == null ? [11, 12].includes(s.month) : opt.snow;
     const fmt = (n) => Math.round(n).toLocaleString('en-US');
     // 相剋說明：只列這場仗裡有的兵種
     const kinds = [...new Set(F.squads.map((q) => q.type))], beats = kinds.flatMap((a) => kinds.filter((b) => E.matchup(a, b) > 1).map((b) => `${U[a].short}剋${U[b].short}`)).join('、') || '沒有相剋';
@@ -326,7 +327,7 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
       const shade = el('div', { class: 'shade' });
       const layer = document.getElementById('layer');
       layer.append(shade, box);
-      const crowd = lively ? TK.FieldCrowd.create({ board, cols, rows, phone: tall, still, snow, wet: (cx, cy) => { const [x, y] = tall ? [F.W - 1 - cy, cx] : [cx, cy]; return x >= 0 && y >= 0 && x < F.W && y < F.H && Fd.cell(F, x, y).t === 'water'; } }) : null;
+      const crowd = lively ? TK.FieldCrowd.create({ label: (q) => flagText(q), nation: (side) => nation(side), board, cols, rows, phone: tall, still, snow, wet: (cx, cy) => { const [x, y] = tall ? [F.W - 1 - cy, cx] : [cx, cy]; return x >= 0 && y >= 0 && x < F.W && y < F.H && Fd.cell(F, x, y).t === 'water'; } }) : null;
 
       const drawMap = () => {
         let g = '';
@@ -366,7 +367,8 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
       };
       // ---------- 頭像卡（#77）：我軍在左、敵軍在右，點卡片等於點那支部隊 ----------
       const cards = new Map(), sides = box.querySelectorAll('.fcards');
-      const picOf = (q) => (q.gid && q.gen && opt.face ? opt.face(q.gid) : (TK.Sprite && TK.Sprite.make(q.type, opt.colors[q.side], q.side === 'd')) || opt.icon(q.type, opt.colors[q.side], q.side === 'd'));
+      const picOf = (q) => (q.gid && q.gen && opt.face ? opt.face(q.gid) : TK.FieldArt.icon(q, opt.colors[q.side], q.side === 'd'));
+      const flagText = (q) => (TK.surname ? TK.surname(q.gen || q.name) : String(q.gen || q.name).slice(0, 1)), nation = (side) => (opt.nation ? opt.nation(side) : null);
       const addCard = (q) => {
         const c = { pic: el('div', { class: 'fpic' }), name: el('b', {}), num: el('div', { class: 'n' }), hp: el('i', {}), st: el('div', { class: 'fst' }), np: el('div', { class: 'fnp' }) };
         c.box = el('div', { class: 'fcard', style: `--col:${opt.colors[q.side]}`, 'data-id': q.id, onclick: () => { if (q.troops > 0) tap(q.x, q.y); } }, c.pic, el('div', { class: 'fd' }, c.name, c.num, el('div', { class: 'fhp' }, c.hp), c.st), c.np);
@@ -388,7 +390,8 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
       }
       // 武將喊話：棋盤上跳出對話泡泡，同時亮起那張頭像卡
       const lineOf = (q, kind) => {
-        let list = SAYS[kind];
+        const k = TK.FieldArt.look(q);
+        let list = ((kind === 'volley' || (kind === 'melee' && k.shot === 'bomb')) && SAYS[k.shot]) || (kind === 'charge' && k.cls === 'tank' && SAYS.armor) || SAYS[kind];
         if (kind === 'melee' && Math.random() < 0.5) list = q.war >= 88 ? SAYS.brave : q.int >= 82 && q.war < 75 ? SAYS.wise : list;
         return list[Math.floor(Math.random() * list.length)];
       };
@@ -506,16 +509,18 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
       const closeup = async (q, t, r, kind, far) => {
         const c = opt.closeup;
         if (!c || !TK.FieldClose || still || fast || hurry || c.mode() === 'off') return false;
+        const heavy = ['bomb', 'shell', 'stone'].includes(TK.FieldArt.look(q).shot) && TK.FieldArt.look(q).cls !== 'tank';
+        if (heavy) { far = true; if (kind === 'melee') kind = 'volley'; } // 飛機、火砲、軍艦貼著打也是轟擊
         const o = t.squad, key1 = r.wall ? r.broken : kind === 'charge' || kind === 'ambush' || r.dead || r.selfDead || !!(q.gen && o.gen);
         if (c.mode() !== 'all' && !(q.side === mine && !auto && !r.wall) && !key1) return false;
-        const full = (z) => (z.gen ? `${z.gen}軍` : z.name);
-        const info = (z, lost, kd) => ({ type: z.type, role: z.role, col: opt.colors[z.side], name: z.tag, gen: z.gen, pic: picOf(z), from: z.troops + lost, to: z.troops, max: z.max, say: z.gen && kd ? lineOf(z, kd) : '' });
+        const full = (z) => (z.gen ? `${z.gen}${STYLE.style === 'modern' ? '部' : '軍'}` : z.name), look = TK.FieldArt.look(q), shot = kind === 'volley' || (r.wall && far) ? look.shot : null;
+        const info = (z, lost, kd) => ({ look: TK.FieldArt.look(z), label: flagText(z), nation: nation(z.side), col: opt.colors[z.side], name: z.tag, gen: z.gen, pic: picOf(z), from: z.troops + lost, to: z.troops, max: z.max, say: z.gen && kd ? lineOf(z, kd) : '' });
         const A = info(q, r.back || 0, r.broken ? 'siege' : kind), B = o && info(o, r.dealt, o.troops > 0 ? 'hurt' : 'rout');
         const wall = r.wall && q.side === 'a' ? Object.assign({ dealt: r.dealt, done: r.broken, far }, c.wall()) : null;
-        const name = r.wall ? W[r.wall] : '', verb = { melee: '進攻', charge: '衝鋒', ambush: '發動伏擊', volley: '放箭' }[kind];
+        const name = r.wall ? W[r.wall] : '', verb = { melee: '進攻', charge: '衝鋒', ambush: '發動伏擊', volley: { bullet: '開火', shell: '開砲', stone: '投石', bomb: '投彈' }[shot] || '放箭' }[kind];
         const play = TK.FieldClose.play({
           box, a: q.side === 'a' ? A : B, d: q.side === 'a' ? B : A, striker: A, kind, wall, bg: c.bg(snow), snow, phone: tall, snd,
-          big: { melee: '混戰', charge: '衝鋒', ambush: '伏擊', volley: '箭雨', siege: '攻城' }[kind], title: r.wall ? `${full(q)}猛攻${F.city}的${name}！` : `${full(q)}向${full(o)}${verb}！`,
+          big: { melee: look.shot === 'bullet' ? '交火' : '混戰', charge: '衝鋒', ambush: '伏擊', volley: { bullet: '齊射', shell: '砲擊', stone: '投石', bomb: '空襲' }[shot] || '箭雨', siege: STYLE.style === 'modern' ? '攻堅' : '攻城' }[kind], title: r.wall ? `${full(q)}猛攻${F.city}的${name}！` : `${full(q)}向${full(o)}${verb}！`,
           mode: { label: c.label, next: c.next },
         });
         opt.setKey((e) => { if (['Enter', ' ', 'Escape'].includes(e.key)) { if (TK.FieldClose.play.skip) TK.FieldClose.play.skip(); return true; } return false; });

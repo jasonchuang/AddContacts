@@ -4,7 +4,7 @@
   'use strict';
   TK.TUNING = {
     battle: {
-      lossRate: 0.07, wallPerDefense: 2500, wallWearMin: 3, wallWearMax: 12, maxRounds: 20, routDefender: 0.2, routAttacker: 0.35, retreatLoss: 0.08, phaseRounds: 4,
+      lossRate: 0.07, wallPerDefense: 2500, wallWearMin: 3, wallWearMax: 12, maxRounds: 20, routDefender: 0.2, routAttacker: 0.35, retreatLoss: 0.08, phaseRounds: 4, aiArmy: 5,
     },
     orders: {
       assault: { dealt: 1.35, taken: 1.25 }, hold: { dealt: 0.75, taken: 0.65 },

@@ -97,13 +97,16 @@ OFFICIAL=1 node games/preview.test.cjs    # 測正式版；可加 GAMES=chuhan,z
 
 `node games/port.cjs <分支工作目錄> <遊戲>` 把預覽版的開場圖、手機焦點、頭像規則（`portraits/looks.js`）、戰場（海岸船隊、近代廠房）與重裁的照片肖像寫進該分支的原始碼。可重複執行（每段都有標記）。移植後該分支自己的 `build.js` 就會產生同樣的畫面，不必再靠 `preview.cjs` 事後修補。
 
-## 走動戰場（#76）
+## 走動戰場（#76、#77）
 
-- 規則與畫面只有一份，在 `sangoku/js/field.js`、`fieldview.js`，數值在 `sangoku/js/tuning.js` 的 `field`。`field.cjs` 在打包預覽版時把它們接進其他十三款，並改好 `ui.js`（系統 → 戰鬥指揮：走動戰場／逐段下令／自動）。各分支的原始碼不用改。
+- 規則與畫面只有一份，在 `sangoku/js/field.js`、`fieldview.js`（加上演出 `fieldart.js`、`fieldcrowd.js`、`fieldclose.js`），數值在 `sangoku/js/tuning.js` 的 `field`。`field.cjs` 在打包預覽版時把它們接進其他十三款，並改好 `ui.js`（系統 → 戰鬥指揮：走動戰場／逐段下令／自動）。各分支的原始碼不用改。
 - 各款的外觀（`castle` 城牆、`fort` 土壘要塞、`modern` 戰壕碉堡）、用語（城門＝碉堡、火攻＝集中砲火…）與兵種角色寫在 `field.cjs` 的 `GAMES`。
 - 兵種角色：步、騎（坦克）、弓弩（鐵砲、鳥銃）、騎射（能跑又能射）、砲（射 3 格，攻城最強）、飛機（不受地形阻擋，不能佔領指揮所）、軍艦（攻打港口時在海上砲擊；內陸戰當步兵用）。
+- 小兵群與交戰特寫：`GAMES` 的 `gun`（步兵用槍，射擊時是槍口火光與彈道）、`tanks`（tank 欄位是戰車）、`shots`（個別兵種的射擊方式：`arrow`、`bullet`、`shell`、`stone`、`bomb`）、`lead`（帶隊者用的兵種圖）、`mounted`（帶隊者騎馬，不立旗）、`says`（喊話）。沒有騎馬主將圖的款式改立軍旗：有國旗的畫國旗，其他畫勢力色與姓氏。
+- 兵種圖用各款自己的士兵圖；沒有姿勢圖的兵種用遊戲的兵種圖示。楚漢、戰國借用三國的士兵圖（打包時複製到 `preview/sprites`）。攻城特寫的對象：各款的城牆圖，抗戰與兩次大戰是碉堡（`field.cjs` 的 `bunker`），蒙古的營地是氈帳。
+- 出征不限人數（#79）：規則在各款原始碼，電腦一次最多派 `battle.aiArmy` 名（三國與歐美六款 5 名；其他七款 3 名，派太多會讓電腦同月能發動的進攻變少，秦、日本統一明顯變慢）；戰場上最多 `field.squadsMax` 隊，其餘隨軍接替。
 - 太平洋的島嶼（`city.sea`）仍用逐段下令。
-- 測試：`node games/field.test.cjs [遊戲…]`（桌機＋手機，約 1 分鐘；`OFFICIAL=1` 測正式版）；平衡：`GAME=ww2 node sangoku/tools/fieldtest.js 300`。
+- 測試：`node games/field.test.cjs [遊戲…]`（桌機＋手機，約 2 分鐘；`OFFICIAL=1` 測正式版，`SCENARIO=0` 換劇本）；平衡：`GAME=ww2 node sangoku/tools/fieldtest.js 300`。
 - 七款分支遊戲的字型沒有新功能的字時，跑 `python3 games/build_font.py <遊戲>`（依預覽版網頁裡的字重抽）。
 
 ## 3D 單挑（楚漢、戰國，#46）

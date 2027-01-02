@@ -70,6 +70,7 @@
 | `battle.routAttacker` | 0.35 |
 | `battle.retreatLoss` | 0.08 |
 | `battle.phaseRounds` | 4 |
+| `battle.aiArmy` | 5 |
 | `orders.assault.dealt` | 1.35 |
 | `orders.assault.taken` | 1.25 |
 | `orders.hold.dealt` | 0.75 |

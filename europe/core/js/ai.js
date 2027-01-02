@@ -269,7 +269,7 @@
     const targets = Object.entries(Eng.reach(s, city.id)).filter(([id, via]) => seaOk(s, city, id, via)).map(([id]) => s.cities[id]).filter((t) => !halted(s, fid, t.owner) && wants(s, fid, t));
     if (!targets.length) return;
 
-    const army = avail.slice(0, Math.min(3, all.length > 1 ? Math.min(avail.length, all.length - 1) : 1));
+    const army = avail.slice(0, Math.min(TK.TUNING.battle.aiArmy, all.length > 1 ? Math.min(avail.length, all.length - 1) : 1));
     const troops = Math.min(Math.floor(city.troops * (focus ? 0.85 : 0.75)), city.troops - guardOf(s, city));
     if (troops < 1000) return;
     const lead = army[0].lead, war = Math.max.apply(null, army.map((g) => g.war));

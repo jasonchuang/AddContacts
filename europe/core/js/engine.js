@@ -459,7 +459,7 @@
         if (city.food < foodNeed) return fail(`軍糧不足（需 ${foodNeed}）`);
         city.food -= foodNeed;
         takeUnits(city, units);
-        const gens = list.slice(0, 3);
+        const gens = list; // 人數不限（#79）
         for (const m of gens) m.acted = true;
         const info = { faction: fid, generals: gens, troops, units, train: city.train, from: city.id };
         if (cmd.interactive) return { ok: true, msg: `${g.name}率兵 ${troops} 進攻${target.name}`, live: battleStart(s, info, target.id, { interactive: true }) };
@@ -499,7 +499,7 @@
   function battleStart(s, atk, targetId, opts) {
     opts = opts || {};
     const city = s.cities[targetId], defOwner = city.owner;
-    const defGens = defOwner ? officers(s, city.id).sort((a, b) => b.lead - a.lead).slice(0, 3) : [];
+    const defGens = defOwner ? officers(s, city.id).sort((a, b) => b.lead - a.lead) : []; // 城中將領全部參與防守（#79）
     const A = Object.assign(sideStats(atk.generals), { troops: atk.troops, train: atk.train });
     const D = Object.assign(sideStats(defGens), { troops: city.troops, train: city.train });
     // 參謀長運籌帷幄（不在場略打折扣）

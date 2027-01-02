@@ -8,12 +8,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="戰國 七雄爭霸">
   <title>戰國 七雄爭霸</title>
-  <link rel="preload" href="fonts/body.woff2?v=6f7a4751" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/kai.woff2?v=c2267553" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/body.woff2?v=d868402b" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kai.woff2?v=cd99f89d" as="font" type="font/woff2" crossorigin>
 <style>
 /* 楚漢相爭：與 Godot 版一致的宣紙風格。紙底面板、墨色字、朱紅重點、深色資訊列。 */
-@font-face { font-family: Body; src: url("fonts/body.woff2?v=6f7a4751") format("woff2"); font-display: block; }
-@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=c2267553") format("woff2"); font-display: block; }
+@font-face { font-family: Body; src: url("fonts/body.woff2?v=d868402b") format("woff2"); font-display: block; }
+@font-face { font-family: Kai; src: url("fonts/kai.woff2?v=cd99f89d") format("woff2"); font-display: block; }
 :root {
   --paper: #efe5cf;
   --panel: #f8f1df;
@@ -867,6 +867,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
       routAttacker: 0.3,       // 攻方剩不到開戰時的 30%，且少於守方 → 敗退
       retreatLoss: 0.08,       // 撤退時殿後損失
       phaseRounds: 4,          // 手動指揮時，每下一次指令打幾回合
+      aiArmy: 3,               // 電腦一次出征最多帶幾名武將（玩家不限人數，#79）
     },
     orders: {
       assault: { dealt: 1.35, taken: 1.25 }, // 突擊：對敵傷害、我方損失倍率
@@ -1890,7 +1891,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
         if (TK.Diplomacy && !TK.Diplomacy.canAttack(s, fid, target.owner)) {
           return fail(`與${factionName(s, target.owner)}處於${TK.Diplomacy.STATE_LABEL[TK.Diplomacy.stateOf(s, fid, target.owner)]}，不能進攻`);
         }
-        const ids = uniq([g.id].concat(cmd.generals || [])).slice(0, 3);
+        const ids = uniq([g.id].concat(cmd.generals || [])); // 人數不限（#79）
         const army = ids.map((id) => s.generals[id]);
         for (const m of army) {
           if (!m || m.faction !== fid || m.city !== city.id || m.status !== 'active' || m.acted) return fail('有武將無法出陣');
@@ -1995,7 +1996,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     opts = opts || {};
     const city = s.cities[targetId];
     const defOwner = city.owner;
-    const defGens = defOwner ? officers(s, city.id).sort((a, b) => b.lead - a.lead).slice(0, 3) : [];
+    const defGens = defOwner ? officers(s, city.id).sort((a, b) => b.lead - a.lead) : []; // 城中武將全部參與防守（#79）
     const A = Object.assign(sideStats(atk.generals), { troops: atk.troops, train: atk.train });
     const D = Object.assign(sideStats(defGens), { troops: city.troops, train: city.train });
     // 軍師運籌帷幄：計略以軍師與出陣武將中較高的智略計算（軍師不在場略打折扣）
@@ -2776,7 +2777,7 @@ body:not(.mobile) #map-win .zoom-ctl { bottom:47%; }
     const targets = Eng.neighbors(s, city.id).map((id) => s.cities[id]).filter((c) => c.owner !== fid && (!TK.Diplomacy || TK.Diplomacy.canAttack(s, fid, c.owner)));
     if (!targets.length) return;
 
-    const army = avail.slice(0, Math.min(3, all.length > 1 ? Math.min(avail.length, all.length - 1) : 1));
+    const army = avail.slice(0, Math.min(TK.TUNING.battle.aiArmy, all.length > 1 ? Math.min(avail.length, all.length - 1) : 1));
     const troops = Math.floor(city.troops * (focus ? 0.85 : 0.75));
     const lead = army[0].lead, war = Math.max.apply(null, army.map((g) => g.war));
     const myPow = troops * (0.6 * lead + 0.4 * war) / 100 * (0.7 + city.train / 100 * 0.6);
@@ -5505,7 +5506,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
 </script>
   <script>
 /* 走動戰場 規則與畫面 */
-(function (TK) { TK.FIELD = {}; TK.TUNING.field = {"maxTurns":12,"squadsExtra":2,"squadsMin":3,"squadsMax":5,"squadTroops":600,"lossRate":0.31,"counter":0.4,"deputy":0.92,"bow":0.7,"bowMelee":0.65,"gun":0.72,"rider":0.6,"air":0.6,"navy":0.7,"range":{"foot":1,"horse":1,"bow":2,"rider":2,"gun":3,"air":1,"navy":3},"chargeCells":2,"charge":1.25,"move":{"foot":3,"horse":5,"bow":3,"rider":5,"gun":2,"air":8,"navy":4},"defWood":0.15,"defHill":0.22,"defWater":-0.25,"defCity":0.02,"defRubble":0.1,"gateBase":60,"gatePer":0.4,"wallBase":120,"wallPer":0.8,"siege":235,"siegeUnit":{"foot":1,"horse":0.55,"bow":0.45,"rider":0.35,"gun":1.5,"air":0.7,"navy":1},"ambush":1.35,"schemeRange":3,"fireLoss":0.35,"floodLoss":0.32,"fireDry":0.1,"fireRain":-0.15,"floodRain":0.12,"floodDry":-0.2,"schemeFailLoss":0.08,"duelDare":12,"duelLoss":0.28,"duelCall":0.35,"duelRefuse":0.05,"wallWear":0.12}; TK.TUNING.fieldHit = {"hitBase":0.55,"hitInt":0.006,"hitSkill":0.15,"hitMin":0.25,"hitMax":0.92}; })(globalThis.TK = globalThis.TK || {});
+(function (TK) { TK.FIELD = {}; TK.TUNING.field = {"maxTurns":12,"squadsExtra":2,"squadsMin":3,"squadsMax":8,"squadTroops":600,"lossRate":0.31,"counter":0.4,"deputy":0.92,"bow":0.7,"bowMelee":0.65,"gun":0.72,"rider":0.6,"air":0.6,"navy":0.7,"range":{"foot":1,"horse":1,"bow":2,"rider":2,"gun":3,"air":1,"navy":3},"chargeCells":2,"charge":1.25,"move":{"foot":3,"horse":5,"bow":3,"rider":5,"gun":2,"air":8,"navy":4},"defWood":0.15,"defHill":0.22,"defWater":-0.25,"defCity":0.02,"defRubble":0.1,"gateBase":60,"gatePer":0.4,"wallBase":120,"wallPer":0.8,"siege":235,"siegeUnit":{"foot":1,"horse":0.55,"bow":0.45,"rider":0.35,"gun":1.5,"air":0.7,"navy":1},"ambush":1.35,"schemeRange":3,"fireLoss":0.35,"floodLoss":0.32,"fireDry":0.1,"fireRain":-0.15,"floodRain":0.12,"floodDry":-0.2,"schemeFailLoss":0.08,"duelDare":12,"duelLoss":0.28,"duelCall":0.35,"duelRefuse":0.05,"wallWear":0.12,"show":{"men":[7,20,180],"menPhone":[5,13,280],"horseMen":0.6,"stepMs":190,"walkSpeed":4.6,"runSpeed":5.2,"clashMs":1350,"volleyMs":800,"bodyMs":1100,"dust":140,"sayMs":1700,"close":{"ms":2600,"men":130,"menPhone":60,"speed":0.62,"arrows":110,"bodyMs":1300,"dust":180}}}; TK.TUNING.fieldHit = {"hitBase":0.55,"hitInt":0.006,"hitSkill":0.15,"hitMin":0.25,"hitMax":0.92}; TK.SPRITES = Object.assign({}, TK.SPRITES, {"spear":{"height":50,"facing":"right","poses":{"idle":"sprites/spear_idle.png?v=eacc6795","attack":"sprites/spear_attack.png?v=1b1ff263","fall":"sprites/spear_fall.png?v=420302c4"},"masks":{"idle":"sprites/spear_idle_mask.png?v=f77d0e35","attack":"sprites/spear_attack_mask.png?v=2ee0fd37","fall":"sprites/spear_fall_mask.png?v=e9f63dc0"}},"cav":{"height":64,"facing":"right","poses":{"idle":"sprites/cav_idle.png?v=413b54b6","attack":"sprites/cav_attack.png?v=295311ed","fall":"sprites/cav_fall.png?v=554807ba"},"masks":{"idle":"sprites/cav_idle_mask.png?v=9588b044","attack":"sprites/cav_attack_mask.png?v=39221760","fall":"sprites/cav_fall_mask.png?v=64e245d6"}},"xbow":{"height":50,"facing":"right","poses":{"idle":"sprites/xbow_idle.png?v=25b077e3","attack":"sprites/xbow_attack.png?v=692bd5d4","fall":"sprites/xbow_fall.png?v=5df1b7e9"},"masks":{"idle":"sprites/xbow_idle_mask.png?v=cc124381","attack":"sprites/xbow_attack_mask.png?v=55b8911a","fall":"sprites/xbow_fall_mask.png?v=66b116e5"}},"general":{"height":86,"facing":"right","poses":{"idle":"sprites/general_idle.png?v=8744f095","attack":"sprites/general_attack.png?v=61ccd343","fall":"sprites/general_fall.png?v=5de35e4f"},"masks":{"idle":"sprites/general_idle_mask.png?v=c047266c","attack":"sprites/general_attack_mask.png?v=175ce020","fall":"sprites/general_fall_mask.png?v=6fcd51c2"}}}); })(globalThis.TK = globalThis.TK || {});
 /* 走動戰場（#76）的規則：格子地圖、移動、攻擊、攻城、電腦的走法。不碰畫面，單元測試與電腦代打可以直接用。
  * 用 battleStart 產生的 ctx 開場，打完把剩餘兵力、城防、勝負寫回 ctx，再交給 battleEnd 結算，
  * 所以城池易主、俘虜、戰報都和原本的戰鬥相同。數值全部在 tuning.js 的 field。 */
@@ -5614,7 +5615,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   function makeSquads(side, gens, units, total, stats, cmdrName, weight) {
     const f = T(), En = E();
     let n = clamp(gens.length + f.squadsExtra, f.squadsMin, f.squadsMax);
-    n = clamp(Math.min(n, Math.floor(total / f.squadTroops)), Math.max(1, Math.min(gens.length, Math.floor(total / 100))), n);
+    n = clamp(Math.min(n, Math.floor(total / f.squadTroops)), Math.max(1, Math.min(gens.length, Math.floor(total / 100), n)), n);
     const mix = En.scaleMix(units, total), kinds = En.UNIT_KEYS.filter((k) => mix[k] > 0).sort((a, b) => mix[b] - mix[a]);
     const count = {};
     kinds.forEach((k) => { count[k] = 0; });
@@ -5655,7 +5656,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     F.squads.filter((q) => !dry(q)).forEach((q) => { const l = q.side === 'a' ? [0, 1, 2, 3, 4] : [W - 1, W - 2, W - 3, W - 4]; q.x = l.find((x) => !F.squads.some((o) => o.afloat && o.x === x)); q.y = 0; q.afloat = true; });
     const a = F.squads.filter((q) => q.side === 'a' && dry(q)).sort((p, q) => front(p) - front(q));
     const spots = [];
-    for (const x of [1, 0]) for (const y of order) if (!['cliff', 'sea'].includes(cell(F, x, y).t)) spots.push([x, y]);
+    for (const x of [1, 0, 2, 3]) for (const y of order) if (!['cliff', 'sea', x > 1 ? 'water' : ''].includes(cell(F, x, y).t)) spots.push([x, y]);
     a.forEach((q, i) => { [q.x, q.y] = spots[i]; });
     // 守軍：弩隊貼著城牆，其他隊守在本陣附近
     const d = F.squads.filter((q) => q.side === 'd' && dry(q)).sort((p, q) => front(q) - front(p));
@@ -5699,6 +5700,9 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       ...makeSquads('a', ctx.atk.generals, ctx.aUnits, ctx.A.troops, ctx.A, ctx.aCmd, weight),
       ...makeSquads('d', ctx.defGens, ctx.dUnits, ctx.D.troops, ctx.D, ctx.D.commander ? ctx.D.commander.name : '', weight),
     ];
+    // 隊數有上限，沒分到隊伍的武將隨軍待命
+    const led = new Set(F.squads.map((q) => q.gid)), spare = (l) => l.filter((g) => !led.has(g.id)).sort((a, b) => b.lead + b.war - a.lead - a.war);
+    F.reserve = { a: spare(ctx.atk.generals), d: spare(ctx.defGens) };
     F.squads.forEach((q, i) => { q.id = i; q.moved = 0; q.acted = false; q.rested = false; });
     if (!F.sea) F.squads.forEach((q) => { if (q.role === 'navy') q.role = 'foot'; });
     deploy(F);
@@ -5841,7 +5845,14 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     const lost = Math.round(lose.troops * T().duelLoss), name = lose.gen;
     lose.troops -= lost;
     F.log.push(`單挑！${win.gen}擊敗了${name}`);
-    // 敗將退場養傷，改由副將帶隊（戰後仍照常結算）
+    // 敗將退場養傷（戰後仍照常結算）：有隨軍武將就由他接替，否則改由副將帶隊
+    const next = (F.reserve && F.reserve[lose.side] || []).shift();
+    if (next) {
+      F.log.push(`${next.name}接替${name}帶隊`);
+      Object.assign(lose, { gen: next.name, gid: next.id, hurt: name, name: next.name, tag: next.name, lead: next.lead, war: next.war, int: next.int, apt: E().APT_MULT[E().aptitude(next, lose.type)], duelled: false, schemed: false, called: false });
+      checkEnd(F);
+      return lost;
+    }
     Object.assign(lose, { gen: null, hurt: name, name: `${surname(name)}軍副將`, tag: `${surname(name)}軍副將`, lead: lose.lead * T().deputy, war: lose.war * T().deputy });
     checkEnd(F);
     return lost;
@@ -5984,6 +5995,626 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   TK.Field = { roleOf, W, H, WALL_X, HQ, TERRAIN, create, cell, at, alive, sum, reach, pathTo, targets, estimate, siegeHit, defMult, schemes, scheme, duelState, duelEnd, move, attack, nextPhase, think, play, orderOf, autoPlay, retreat, finish, checkEnd, makeMap, rangeOf };
 })(globalThis.TK = globalThis.TK || {});
 
+/* 走動戰場的美術對應（#77）：每支部隊用哪張圖、是人是馬是戰車、射箭還是開槍開砲、武將騎馬還是立旗；小兵群（fieldcrowd.js）與特寫（fieldclose.js）共用。
+ * 各款的差異寫在 TK.FIELD（由 games/field.cjs 產生）：gun 步兵用槍、tanks 有戰車、shots 個別兵種的射擊方式、lead 帶隊者用的兵種圖。
+ * 沒有姿勢圖的兵種改用遊戲自己的兵種圖示（TK.Icons.unit）。只負責演出，亂數用 Math.random。 */
+(function (TK) {
+  'use strict';
+  const G = () => TK.FIELD || {};
+  const FAST = { horse: 1, rider: 1 };
+  // 部隊 → { art 圖, cls 類別（man 人、horse 馬、gun 砲、tank 戰車、plane 飛機、ship 船）, shot 射擊方式（arrow、bullet、shell、stone、bomb，null 是肉搏）, lead 帶隊者的圖（null 不畫）, flag 是否立旗 }
+  const known = new WeakMap();
+  function look(q) {
+    let v = known.get(q);
+    if (v) return v;
+    const g = G(), art = q.type === 'navy' && q.role !== 'navy' ? 'inf' : (TK.FieldArt.pick && TK.FieldArt.pick(q)) || q.type; // 軍艦的兵上岸後是步兵
+    const cls = q.role === 'air' ? 'plane' : q.role === 'navy' ? 'ship' : q.role === 'gun' ? 'gun' : FAST[q.role] ? (g.tanks && art === 'tank' ? 'tank' : 'horse') : 'man';
+    const shot = (g.shots || {})[q.type] || { air: 'bomb', navy: 'shell', gun: 'shell', bow: g.gun ? 'bullet' : 'arrow', rider: 'arrow', foot: g.gun && art !== 'spear' ? 'bullet' : null, horse: cls === 'tank' ? 'shell' : null }[q.role] || null;
+    const mounted = hasPose('general') ? 'general' : g.lead || 'inf';
+    v = { art, cls, shot, lead: cls === 'plane' || cls === 'ship' ? null : mounted, flag: mounted !== 'general' && !g.mounted };
+    known.set(q, v);
+    return v;
+  }
+
+  // ---------- 圖 ----------
+  const poses = (k) => { const u = TK.SPRITES && TK.SPRITES[k]; return u && u.poses && u.poses.idle ? u : null; };
+  const hasPose = (k) => !!poses(k);
+  const files = {}, tints = {};
+  const load = (src) => (!src ? Promise.resolve(null) : files[src] || (files[src] = new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; })));
+  function drawing(kind, col) { // 遊戲自己的兵種圖示（SVG）轉成圖片
+    let s = TK.Icons && TK.Icons.unit && TK.Icons.unit(kind, col, {});
+    if (!s) return null;
+    const box = /viewBox="([\d.\s-]+)"/.exec(s), [, , w, h] = (box ? box[1] : '0 0 100 100').trim().split(/\s+/).map(Number);
+    if (!/xmlns=/.test(s)) s = s.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+    s = s.replace('<svg', `<svg width="${Math.round(240 * w / h)}" height="240"`);
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+  }
+  // 塗上勢力色的圖 → Promise<圖片或 canvas>；圖示沒有分姿勢，一律用同一張
+  function image(kind, pose, col) {
+    const u = poses(kind), key = u ? `${u.poses[pose]}|${col}` : `${kind}|${col}`;
+    if (u && !u.poses[pose]) return Promise.resolve(null);
+    if (!tints[key]) tints[key] = !u ? load(drawing(kind, col)) : Promise.all([load(u.poses[pose]), load(u.masks && u.masks[pose])]).then(([base, mask]) => {
+      if (!base || !mask) return base;
+      const w = base.naturalWidth, h = base.naturalHeight, mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+      const color = mk(), c = color.getContext('2d'), out = mk(), o = out.getContext('2d');
+      c.fillStyle = col; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'destination-in'; c.drawImage(mask, 0, 0, w, h);
+      o.drawImage(base, 0, 0); o.globalAlpha = 0.92; o.drawImage(color, 0, 0);
+      return out;
+    });
+    return tints[key];
+  }
+  // 頭像卡與特寫上的兵種圖
+  function icon(q, col, flip) {
+    const e = document.createElement('div'), k = look(q).art;
+    e.className = `u u-${k} pose`;
+    image(k, 'idle', col).then((im) => { if (!im) return; const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, t = document.createElement('img'); t.alt = ''; t.draggable = false; t.src = im.src || im.toDataURL(); if (flip) t.className = 'flip'; e.style.setProperty('--pr', (w / h).toFixed(3)); e.append(t); });
+    return e;
+  }
+
+  // 先把勢力色塗好、縮到要畫的大小，之後直接貼。
+  // 回傳 pic(兵種, 姿勢, 顏色, 高度 px, 是否翻面) → {im, w, h}，還沒準備好時是 null；pic.ready() 等全部準備好；pic.clear() 清掉
+  function baker(done, rimAlpha = 0.5) {
+    const cache = new Map(), jobs = new Set();
+    let gone = false;
+    function pic(kind, pose, col, h, flip) {
+      const key = [kind, pose, col, h, flip].join('|');
+      let c = cache.get(key);
+      if (c) return c.ok ? c : null;
+      cache.set(key, c = { ok: false });
+      const job = image(kind, pose, col).then((im) => {
+        if (!im || gone) return;
+        // 一次縮太多會有鋸齒，先對半縮幾次
+        let src = im, w = im.naturalWidth || im.width, hh = im.naturalHeight || im.height;
+        const W = Math.max(1, Math.round(h * w / hh));
+        const step = (nw, nh, f) => { const t = document.createElement('canvas'); t.width = nw; t.height = nh; const x = t.getContext('2d'); x.imageSmoothingQuality = 'high'; if (f) { x.translate(nw, 0); x.scale(-1, 1); } x.drawImage(src, 0, 0, nw, nh); src = t; w = nw; hh = nh; };
+        while (hh > h * 2) step(Math.max(1, w >> 1), Math.max(1, hh >> 1));
+        step(W, h, flip);
+        // 小兵很小又擠在一起：罩一層勢力色、描一圈淡邊，才分得出敵我與每個人
+        const pad = Math.max(1, Math.round(h / 34)), out = document.createElement('canvas'), x = src.getContext('2d');
+        x.globalCompositeOperation = 'source-atop'; x.globalAlpha = kind === 'general' ? 0.08 : 0.2; x.fillStyle = col; x.fillRect(0, 0, W, h);
+        const rim = document.createElement('canvas'); rim.width = W; rim.height = h;
+        const r = rim.getContext('2d'); r.drawImage(src, 0, 0); r.globalCompositeOperation = 'source-in'; r.fillStyle = '#fff3d6'; r.fillRect(0, 0, W, h);
+        out.width = W + pad * 2; out.height = h + pad * 2;
+        const o = out.getContext('2d');
+        o.globalAlpha = rimAlpha; for (const [a, b] of [[0, 1], [2, 1], [1, 0], [1, 2]]) o.drawImage(rim, a * pad, b * pad);
+        o.globalAlpha = 1; o.filter = 'brightness(1.18) saturate(1.15)'; o.drawImage(src, pad, pad);
+        Object.assign(c, { ok: true, im: out, w: out.width, h: out.height });
+        if (done) done();
+      }).catch(() => {}).then(() => jobs.delete(job));
+      jobs.add(job);
+      return null;
+    }
+    pic.ready = () => Promise.all([...jobs]);
+    pic.clear = () => cache.clear();
+    pic.close = () => { gone = true; cache.clear(); };
+    return pic;
+  }
+
+  // ---------- 畫在 canvas 上的小東西（座標與大小都是 px） ----------
+  // 隨風飄的軍旗：(x, y) 是旗桿底，h 是旗桿高；有國旗（TK.Flags）的款式畫國旗，其他畫勢力色與主將的姓
+  function banner(g, x, y, h, dir, col, text, fid, t) {
+    const w = h * 0.52, fh = h * 0.36, top = y - h, nation = fid && TK.Flags && TK.Flags.draw && TK.THEME && TK.THEME.flags && TK.THEME.flags[fid];
+    g.save();
+    g.strokeStyle = '#4a3018'; g.lineWidth = Math.max(1.2, h * 0.03); g.beginPath(); g.moveTo(x, y); g.lineTo(x, top - h * 0.04); g.stroke();
+    g.translate(x, top); g.transform(1, Math.sin(t / 260) * 0.09 - 0.02, 0, 1, 0, 0); // 旗尾上下飄；旗面固定往右，字才不會反過來
+    if (nation) TK.Flags.draw(g, 0, 0, w, fh, fid, 'rgba(40,25,10,.55)');
+    else {
+      g.fillStyle = col; g.fillRect(0, 0, w, fh); g.strokeStyle = 'rgba(255,246,224,.9)'; g.lineWidth = Math.max(1, h * 0.02); g.strokeRect(0, 0, w, fh);
+      if (h > 26) { g.fillStyle = '#fff8e6'; g.font = `${Math.round(fh * 0.78)}px Kai, Body, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, fh * 0.54); }
+    }
+    g.restore();
+  }
+  // 槍口火光：f 是 0～1 的進度
+  function flash(g, x, y, r, dir, f) {
+    g.globalAlpha = 1 - f; g.fillStyle = '#ffd257'; g.beginPath(); g.moveTo(x, y - r * 0.28); g.lineTo(x + dir * r * 1.5, y); g.lineTo(x, y + r * 0.28); g.lineTo(x - dir * r * 0.2, y); g.fill();
+    g.fillStyle = '#fffbe0'; g.beginPath(); g.arc(x + dir * r * 0.15, y, r * 0.3, 0, 7); g.fill();
+  }
+  // 砲彈、炸彈爆開：先噴出火球與火星，再變成往上飄的煙
+  const balls = {};
+  function ball(name, stops) { // 邊緣柔和的圓，先畫好再貼
+    if (balls[name]) return balls[name];
+    const c = document.createElement('canvas'); c.width = c.height = 96;
+    const g = c.getContext('2d'), r = g.createRadialGradient(48, 48, 2, 48, 48, 47);
+    stops.forEach(([at, col]) => r.addColorStop(at, col)); g.fillStyle = r; g.fillRect(0, 0, 96, 96);
+    return (balls[name] = c);
+  }
+  function boom(g, x, y, r, f) {
+    const fire = ball('fire', [[0, '#fffbe2'], [0.3, '#ffd65a'], [0.62, 'rgba(238,122,34,.9)'], [1, 'rgba(160,52,14,0)']]), smoke = ball('smoke', [[0, 'rgba(92,82,72,.95)'], [0.55, 'rgba(104,94,84,.7)'], [1, 'rgba(120,110,100,0)']]);
+    const put = (im, px, py, s, a) => { if (a <= 0) return; g.globalAlpha = a; g.drawImage(im, px - s, py - s, s * 2, s * 2); };
+    for (let i = 0; i < 6; i++) { const a = i * 1.047 + x, d = r * (0.25 + 0.55 * f); put(smoke, x + Math.cos(a) * d, y - r * 0.35 - Math.abs(Math.sin(a)) * d - f * r * 0.8, r * (0.4 + 0.5 * f), Math.min(1, f * 4) * (1 - f) * 0.9); }
+    const k = 1 - f / 0.55;
+    for (let i = 0; i < 5; i++) { const a = -0.3 - i * 0.63, d = r * 0.9 * Math.sqrt(f); put(fire, x + Math.cos(a) * d, y - r * 0.2 + Math.sin(a) * d, r * 0.42, k); }
+    put(fire, x, y - r * 0.3, r * (0.6 + 0.6 * f), k * 1.2 > 1 ? 1 : k * 1.2);
+    if (k > 0) { g.globalAlpha = k; g.strokeStyle = '#ffe08a'; g.lineWidth = Math.max(1, r * 0.06); for (let i = 0; i < 6; i++) { const a = -0.25 - i * 0.53, d = r * (0.6 + 1.5 * f); g.beginPath(); g.moveTo(x + Math.cos(a) * d, y + Math.sin(a) * d); g.lineTo(x + Math.cos(a) * d * 1.2, y + Math.sin(a) * d * 1.2); g.stroke(); } }
+  }
+  TK.FieldArt = { look, image, icon, baker, load, banner, flash, boom, pick: null };
+})(globalThis.TK = globalThis.TK || {});
+
+/* 走動戰場的小兵群（#77）：用一張 canvas 畫出每支部隊的一群小兵，會行軍、衝上去混戰、倒下、射箭、揚塵。
+ * 只負責演出，不碰規則；人數由 fieldview.js 依剩餘兵力告知。座標單位是「格」（畫面上的欄、列），數值在 tuning.js 的 field.show。
+ * 每種兵用哪張圖、怎麼射擊由 fieldart.js 決定。亂數一律用 Math.random，不可動用遊戲的亂數（會影響戰鬥結果）。 */
+(function (TK) {
+  'use strict';
+  const Art = TK.FieldArt, R = (a, b) => a + Math.random() * (b - a);
+  // 身高（格）；人數倍率（砲、戰車、飛機、船一隊只畫幾個）；移動快慢
+  const MAN = { man: 0.47, horse: 0.56, gun: 0.42, tank: 0.44, plane: 0.34, ship: 0.52, general: 0.7, lead: 0.52 };
+  const MANY = { man: 1, gun: 0.3, tank: 0.3, plane: 0.22, ship: 0.16 }, LIFT = 0.3; // 飛機離地幾格
+
+  /* opt：board 棋盤元素、cols/rows 畫面格數、phone 手機、still 減少動態效果、snow 冬天、wet(cx,cy) 那格是不是水 */
+  function create(opt) {
+    const C = TK.TUNING.field.show, cv = document.createElement('canvas'), g = cv.getContext('2d');
+    cv.className = 'fcrowd';
+    opt.board.append(cv);
+    const teams = new Map(); // 部隊 → { x, y, face, men, k }
+    let parts = [], bodies = [], px = 0, raf = 0, last = 0, drawn = 0, clock = 0, dead = false;
+
+    const pic = Art.baker(wake);
+
+    // ---------- 隊形 ----------
+    const size = (q) => { const [lo, hi, per] = opt.phone ? C.menPhone : C.men; return Math.max(lo, Math.min(hi, Math.round(q.max / per))) * (MANY[Art.look(q).cls] || C.horseMen); };
+    const want = (q) => (q.troops <= 0 ? 0 : Math.max(1, Math.ceil(size(q) * q.troops / q.max)));
+    function slots(n, cls) {
+      const wide = cls !== 'man', rows = Math.max(1, Math.min(wide ? 3 : 4, Math.round(Math.sqrt(n * (wide && cls !== 'horse' ? 1 : 0.62))))), per = Math.ceil(n / rows), out = [];
+      for (let i = 0; i < n; i++) {
+        const r = i % rows, c = Math.floor(i / rows);
+        out.push([(per > 1 ? c / (per - 1) - 0.5 : 0) * 0.8 + (r % 2 ? 0.06 : -0.06) + R(-0.02, 0.02), (rows > 1 ? r / (rows - 1) : 0.6) * 0.5 - 0.04 + R(-0.015, 0.015)]);
+      }
+      return out;
+    }
+    const man = (t, off, lead) => ({ lead, off, x: t.x + 0.5 + off[0], y: t.y + 0.5 + off[1], v: R(0.85, 1.18), ph: R(0, 6.28), face: t.face, pose: 'idle', hop: 0 });
+    function add(q, x, y, col) {
+      const t = { q, x, y, col, face: q.side === 'a' ? 1 : -1, men: [], look: Art.look(q) };
+      t.cls = t.look.cls; t.horse = t.cls === 'horse';
+      teams.set(q, t);
+      t.men = slots(want(q), t.cls).map((o) => man(t, o));
+      if (q.gen && t.look.lead) t.men.push(man(t, [0.2 * t.face, 0.26], true));
+      wake();
+    }
+    const home = (t, m) => [t.x + 0.5 + m.off[0], t.y + 0.5 + m.off[1]];
+
+    // ---------- 給 fieldview 用的動作 ----------
+    // 走到另一格：小兵各自追上去，看起來像一條流動的隊伍
+    function go(q, x, y, now) {
+      const t = teams.get(q);
+      if (!t) return;
+      if (x !== t.x) t.face = x > t.x ? 1 : -1;
+      t.x = x; t.y = y;
+      if (now || opt.still) for (const m of t.men) { [m.x, m.y] = home(t, m); m.fight = null; }
+      wake();
+    }
+    const rest = (q) => { const t = teams.get(q); if (t) t.face = q.side === 'a' ? 1 : -1; };
+    // 近身混戰：雙方小兵衝進兩格之間的地帶，ms 毫秒後各自歸隊
+    function clash(a, b, ms) {
+      const A = teams.get(a), B = teams.get(b);
+      if (!A || !B || opt.still) return;
+      const mid = [A.x * 0.4 + B.x * 0.6 + 0.5, A.y * 0.4 + B.y * 0.6 + 0.6], dx = Math.sign(B.x - A.x);
+      for (const [t, s] of [[A, 1], [B, -1]]) for (const m of t.men) {
+        // 砲、船守在原地；拿槍的停在自己這一側對射；其他人衝進去混戰
+        if (t.cls === 'gun' || t.cls === 'ship') { m.face = dx * s || m.face; if (t.look.shot) shoot(t, m, B === t ? A : B, ms, 1); continue; }
+        const own = t.look.shot && !m.lead ? 0.42 : 0.22;
+        m.fight = { end: clock + ms * R(0.85, 1.1), mid, side: -s * own * dx, next: 0, dx: dx * s || (Math.random() < 0.5 ? 1 : -1), rx: own > 0.3 ? 0.4 : 0 };
+        spot(m);
+      }
+      wake();
+    }
+    // 攻城：擠到牆邊猛砸
+    function storm(a, x, y, ms) {
+      const A = teams.get(a);
+      if (!A || opt.still) return;
+      const ux = Math.sign(x - A.x), uy = Math.sign(y - A.y);
+      for (const m of A.men) { m.fight = { end: clock + ms * R(0.85, 1.1), mid: [A.x + 0.5 + ux * 0.42, A.y + 0.6 + uy * 0.42], side: 0, next: 0, dx: ux || m.face, rx: ux ? 0.16 : 0.44, ry: ux ? 0.34 : 0.14 }; spot(m); }
+      wake();
+    }
+    // 一個人的射擊：箭與砲彈走拋物線，子彈筆直，砲彈落地會爆開。n 是每人幾發
+    function shoot(t, m, B, ms, n) {
+      const k = t.look.shot, f = m.face, high = { plane: LIFT, ship: 0.2 }[t.cls] || 0, len = { gun: 0.3, tank: 0.3, ship: 0.3 }[t.cls] || 0.16;
+      for (let i = 0; i < n; i++) {
+        const at = R(20, ms * 0.45) + i * ms * 0.22, x = m.x + f * len, y = m.y - 0.24 - high, tx = B.x + 0.5 + R(-0.4, 0.4), ty = B.y + 0.5 + R(-0.15, 0.4);
+        if (k === 'arrow') { parts.push({ k: 'arrow', t: -at, life: ms * 0.55, x: m.x, y, tx, ty, arc: R(0.5, 0.9) }); continue; }
+        if (k !== 'stone' && k !== 'bomb') parts.push({ k: 'flash', t: -at, life: 110, x, y, dx: f, r: k === 'shell' ? 0.2 : 0.11 }, { k: 'dust', t: -at, life: 500, x: x + f * 0.06, y, r: k === 'shell' ? 0.13 : 0.06, dx: f * 0.12, smoke: true });
+        if (k === 'bullet') { parts.push({ k: 'bullet', t: -at, life: 130, x, y, tx, ty: ty - 0.15, arc: 0 }); continue; }
+        const life = ms * (k === 'bomb' ? 0.25 : 0.45);
+        parts.push({ k: 'shell', t: -at, life, x: k === 'bomb' ? tx - f * 0.1 : x, y: k === 'bomb' ? ty - LIFT - 0.3 : y, tx, ty, arc: k === 'bomb' ? 0 : R(0.5, 0.9) }, k === 'stone' ? { k: 'dust', t: -at - life, life: 600, x: tx, y: ty, r: 0.2, dx: 0 } : { k: 'boom', t: -at - life, life: 480, x: tx, y: ty, r: 0.26 });
+      }
+    }
+    // 遠攻：弓弩放箭、槍兵開火、砲兵轟擊，飛機則飛到目標上空投彈
+    function volley(a, b, ms) {
+      const A = teams.get(a), B = teams.get(b) || b;
+      if (!A || opt.still) return;
+      const f = Math.sign(B.x - A.x);
+      for (const m of A.men) {
+        if (f) m.face = f;
+        if (A.cls === 'plane') m.fight = { end: clock + ms * R(0.9, 1.1), fly: true, mid: [B.x + 0.5, B.y + 0.5], side: 0, next: Infinity, dx: f || m.face, rx: 0.4, ry: 0.25 }, spot(m);
+        else { m.shoot = clock + R(0, ms * 0.3); m.stand = clock + ms * 1.3; }
+        if (A.look.shot && !(m.lead && A.cls !== 'man')) shoot(A, m, B, ms, { man: 2, horse: 2, plane: 3 }[A.cls] || 1);
+      }
+      wake();
+    }
+    // 依剩餘兵力調整人數；多出來的人在 ms 毫秒內陸續倒下。show：至少倒下幾個（損失很小也看得到）
+    function sync(q, ms, show) {
+      const t = teams.get(q);
+      if (!t) return;
+      const lead = t.men.find((m) => m.lead && !m.fall), men = t.men.filter((m) => !m.lead && !m.fall), n = want(q);
+      let out = men.length - n;
+      if (out > 0) { men.sort(() => Math.random() - 0.5); for (const m of men.slice(0, out)) m.fall = clock + R(0, ms || 1); }
+      if (show && !opt.still) for (out = Math.max(0, out); out < show && men.length; out++) bodies.push({ ...men[Math.floor(R(0, men.length))], team: t, at: clock + R(0, ms || 1), pose: 'fall' });
+      if (lead && (!q.gen || q.troops <= 0)) lead.fall = clock + (ms || 1);
+      if (!lead && q.gen && t.look.lead && q.troops > 0) t.men.push(man(t, [0.2 * t.face, 0.26], true));
+      // 人少了就往中間靠攏
+      const left = t.men.filter((m) => !m.lead && !m.fall), sl = slots(left.length, t.cls);
+      if (men.length > n) left.forEach((m, i) => { m.off = sl[i]; });
+      if (opt.still) t.men = t.men.filter((m) => !m.fall);
+      wake();
+    }
+    // 快轉：把還沒演完的動作直接演完
+    function rush() {
+      for (const t of teams.values()) { t.men = t.men.filter((m) => !m.fall); for (const m of t.men) { m.fight = null; m.shoot = m.stand = 0; [m.x, m.y] = home(t, m); } }
+      parts = []; bodies = []; wake();
+    }
+
+    // ---------- 每一格動畫 ----------
+    function spot(m) { const f = m.fight; m.tx = f.mid[0] + f.side + R(-1, 1) * (f.rx || 0.92); m.ty = f.mid[1] + R(-1, 1) * (f.ry || 0.5); }
+    function dust(x, y, big) { if (parts.length < C.dust) parts.push({ k: opt.wet && opt.wet(Math.floor(x), Math.floor(y)) ? 'splash' : 'dust', t: 0, life: R(350, 750), x: x + R(-0.05, 0.05), y: y + R(-0.03, 0.02), r: R(0.05, big ? 0.16 : 0.1), dx: R(-0.1, 0.1) }); }
+    function step(dt) {
+      let busy = false;
+      clock += dt;
+      for (const t of teams.values()) {
+        for (const m of t.men) {
+          if (m.fall && m.fall <= clock) { bodies.push({ ...m, team: t, at: clock, pose: 'fall' }); m.gone = true; continue; }
+          if (m.fall) busy = true;
+          if (m.fight && clock > m.fight.end) { m.fight = null; m.pose = 'idle'; m.face = t.face; }
+          const [hx, hy] = m.fight ? [m.tx, m.ty] : home(t, m), dx = hx - m.x, dy = hy - m.y, d = Math.hypot(dx, dy);
+          const v = (m.fight ? C.runSpeed : C.walkSpeed) * m.v * (t.cls === 'plane' ? 1.8 : t.horse ? 1.25 : 1) * dt / 1000;
+          m.moving = d > 0.015;
+          if (m.moving) {
+            busy = true;
+            const k = Math.min(1, v / d);
+            m.x += dx * k; m.y += dy * k; m.ph += dt * 0.022;
+            if (Math.abs(dx) > 0.06) m.face = dx > 0 ? 1 : -1;
+            if (d > 0.2 && t.cls !== 'plane' && Math.random() < (t.cls === 'man' ? 0.04 : 0.09)) dust(m.x, m.y, t.cls !== 'man');
+          }
+          if (m.fight) {
+            busy = true;
+            if (d < 0.14) m.face = m.fight.dx;
+            if (clock > m.fight.next) {
+              // 揮一下、收回來，偶爾換個位置
+              m.pose = m.pose === 'attack' ? 'idle' : 'attack'; m.fight.next = clock + R(150, 340);
+              if (m.pose === 'attack') { m.hop = 1; if (Math.random() < 0.4) spot(m); if (t.look.shot && !m.lead) shoot(t, m, { x: m.x - 0.5 + m.fight.dx * 0.5, y: m.y - 0.5 }, 100, 1); else if (d < 0.3 && Math.random() < 0.18) parts.push({ k: 'spark', t: 0, life: 170, x: m.x + m.face * 0.16, y: m.y - 0.18, r: R(0.05, 0.1), a: R(0, 3) }); if (Math.random() < 0.25) dust(m.x, m.y); }
+            }
+          } else if (m.stand) { busy = true; m.pose = clock > m.shoot && clock < m.stand ? 'attack' : 'idle'; if (clock >= m.stand) { m.stand = m.shoot = 0; m.face = t.face; } } else { m.pose = 'idle'; if (!m.moving) m.face = t.face; }
+          m.hop = Math.max(0, m.hop - dt / 180);
+        }
+        t.men = t.men.filter((m) => !m.gone);
+      }
+      for (const p of parts) p.t += dt;
+      parts = parts.filter((p) => p.t < p.life + (p.k === 'arrow' ? 500 : 0));
+      bodies = bodies.filter((b) => clock - b.at < C.bodyMs);
+      return busy || parts.length > 0 || bodies.length > 0;
+    }
+    function paint() {
+      const w = cv.width, z = w / opt.cols, list = [];
+      g.clearRect(0, 0, w, cv.height);
+      for (const t of teams.values()) for (const m of t.men) list.push([m, t]);
+      for (const b of bodies) if (b.at <= clock) list.push([b, b.team]);
+      list.sort((a, b) => a[0].y - b[0].y);
+      for (const p of parts) if (p.t >= 0 && (p.k === 'dust' || p.k === 'splash')) {
+        const f = p.t / p.life;
+        g.globalAlpha = (1 - f) * (p.k === 'splash' ? 0.7 : 0.5); g.fillStyle = p.smoke ? '#d8d4cb' : p.k === 'splash' ? '#e4f3f8' : opt.snow ? '#f4f7f7' : '#d9c7a0';
+        g.beginPath(); g.arc((p.x + p.dx * f) * z, (p.y - 0.12 * f) * z, p.r * (0.5 + f) * z, 0, 7); g.fill();
+      }
+      for (const [m, t] of list) {
+        const down = m.pose === 'fall', f = down ? (clock - m.at) / C.bodyMs : 0, kind = m.lead ? t.look.lead : t.look.art;
+        const h = Math.round(z * (m.lead ? MAN[kind] || MAN.lead : MAN[t.cls])), im = pic(kind, m.pose, t.col, h, m.face < 0) || pic(kind, 'idle', t.col, h, m.face < 0);
+        if (!im) continue;
+        const bob = down || opt.still ? 0 : m.moving ? Math.abs(Math.sin(m.ph)) * 0.035 : Math.sin(clock / 420 + m.ph) * 0.006;
+        const x = (m.x + (m.hop * 0.05 - f * 0.12) * m.face) * z, y = m.y * z;
+        g.globalAlpha = (down ? Math.min(1, (1 - f) * 1.8) : 1) * 0.22; g.fillStyle = '#1c1408';
+        g.beginPath(); g.ellipse(x, y - 1, im.w * 0.3, h * 0.07, 0, 0, 7); g.fill();
+        g.globalAlpha = down ? Math.min(1, (1 - f) * 1.8) : 1;
+        if (m.lead && t.look.flag && !down) Art.banner(g, x - m.face * h * 0.28, y, h * 1.55, m.face, t.col, opt.label ? opt.label(t.q) : '', opt.nation && opt.nation(t.q.side), clock + m.ph * 100);
+        g.save(); g.translate(x, y - bob * z - (t.cls === 'plane' ? LIFT * z * (1 - f) : 0));
+        if (down) g.rotate(-m.face * Math.min(1, f * 3.5) * 0.9); else if (m.moving) g.rotate(Math.sin(m.ph) * 0.05);
+        g.drawImage(im.im, -im.w / 2, -im.h); g.restore();
+      }
+      for (const p of parts) {
+        if (p.t < 0) continue;
+        if (p.k === 'spark') {
+          g.globalAlpha = 1 - p.t / p.life; g.strokeStyle = '#fff6c8'; g.lineWidth = Math.max(1, z * 0.018); g.beginPath();
+          for (let i = 0; i < 4; i++) { const a = p.a + i * 1.57; g.moveTo(p.x * z, p.y * z); g.lineTo((p.x + Math.cos(a) * p.r) * z, (p.y + Math.sin(a) * p.r) * z); }
+          g.stroke();
+        } else if (p.k === 'flash') Art.flash(g, p.x * z, p.y * z, p.r * z, p.dx || 1, p.t / p.life);
+        else if (p.k === 'boom') Art.boom(g, p.x * z, p.y * z, p.r * z, p.t / p.life);
+        else if (p.k === 'shell') { const f = p.t / p.life; g.globalAlpha = 1; g.fillStyle = '#2b2622'; g.beginPath(); g.arc((p.x + (p.tx - p.x) * f) * z, (p.y + (p.ty - p.y) * f - Math.sin(f * Math.PI) * p.arc) * z, Math.max(1.5, z * 0.028), 0, 7); g.fill(); }
+        else if (p.k === 'bullet') { const f = p.t / p.life, b = Math.max(0, f - 0.3); g.globalAlpha = 0.9; g.strokeStyle = '#ffe9a0'; g.lineWidth = Math.max(1, z * 0.014); g.beginPath(); g.moveTo((p.x + (p.tx - p.x) * b) * z, (p.y + (p.ty - p.y) * b) * z); g.lineTo((p.x + (p.tx - p.x) * f) * z, (p.y + (p.ty - p.y) * f) * z); g.stroke(); } else if (p.k === 'arrow') {
+          const f = Math.min(1, p.t / p.life), at = (u) => [p.x + (p.tx - p.x) * u, p.y + (p.ty - p.y) * u - Math.sin(u * Math.PI) * p.arc], [x, y] = at(f), [bx, by] = at(Math.max(0, f - 0.04)), a = f < 0.02 ? 0 : Math.atan2(y - by, x - bx), l = 0.15;
+          g.globalAlpha = p.t > p.life ? Math.max(0, 1 - (p.t - p.life) / 500) : 1; g.strokeStyle = '#3a2815'; g.lineWidth = Math.max(1, z * 0.016);
+          g.beginPath(); g.moveTo(x * z, y * z); g.lineTo((x - Math.cos(a) * l) * z, (y - Math.sin(a) * l) * z); g.stroke();
+        }
+      }
+      g.globalAlpha = 1;
+    }
+    function frame(now) {
+      raf = 0;
+      if (dead) return;
+      const dt = Math.min(50, now - last); last = now;
+      const busy = step(dt);
+      // 沒有動作時只輕輕晃動，降低更新次數省電
+      if (busy || now - drawn > 90) { drawn = now; paint(); }
+      if (!opt.still || busy) raf = requestAnimationFrame(frame);
+    }
+    function wake() { if (!raf && !dead) { last = performance.now(); drawn = 0; raf = requestAnimationFrame(frame); } }
+    function resize() {
+      const r = opt.board.getBoundingClientRect(), w = Math.round(r.width * Math.min(2.5, window.devicePixelRatio || 1));
+      if (!w || w === px) return;
+      px = w; cv.width = w; cv.height = Math.round(w * opt.rows / opt.cols); pic.clear(); wake();
+    }
+    resize();
+    return { add, go, rest, clash, storm, volley, sync, rush, resize, want, count: (q) => teams.get(q).men.filter((m) => !m.lead && !m.fall).length, leader: (q) => teams.get(q).men.some((m) => m.lead && !m.fall), fallen: () => bodies.length, destroy() { dead = true; cancelAnimationFrame(raf); pic.close(); cv.remove(); } };
+  }
+  TK.FieldCrowd = { create };
+})(globalThis.TK = globalThis.TK || {});
+
+/* 走動戰場的交戰特寫（#77 第 2 階段）：攻擊時切到側面大場景，兩軍從兩側衝向中央混戰、射箭或攻城。
+ * 只負責演出，不碰規則：損失、是否擊破都由 fieldview.js 傳進來，倒下的比例就是實際損失。數值在 tuning.js 的 field.show.close。
+ * 每種兵用哪張圖、射箭還是開槍開砲由 fieldart.js 決定：拿槍的停在自己這一側對射，砲與船守在原地，飛機從上空投彈。
+ * 用法：TK.FieldClose.play({ box, a, d, kind, title, wall, bg, snow, phone, snd }) → Promise（演完、點一下或按鍵略過後完成）
+ *   a／d：{ look（FieldArt.look）, label 旗上的字, nation 國旗, col, name, gen, pic（頭像元素）, from, to, max, say }，a 一律在左（攻城戰的攻方），striker 是這次出手的一方 */
+(function (TK) {
+  'use strict';
+  const CSS = `
+.fclose { position: absolute; inset: 0; z-index: 12; overflow: hidden; background: #1b1610; border-radius: inherit; cursor: pointer; user-select: none; animation: fcin .22s ease-out; }
+.fclose canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fclose .ct { position: absolute; left: 0; right: 0; top: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; padding: 14px 16px 30px; background: linear-gradient(rgba(20,15,10,.78), rgba(20,15,10,0)); color: #fff6e2; }
+.fclose .cs { display: grid; grid-template-columns: 104px minmax(0, 300px); gap: 0 14px; align-items: center; }
+.fclose .cs.r { justify-self: end; grid-template-columns: minmax(0, 300px) 104px; text-align: right; }
+.fclose .cs.r .cp { order: 2; }
+.fclose .cp { width: 104px; height: 104px; overflow: hidden; border: 3px solid var(--col); border-radius: 8px; background: color-mix(in srgb, var(--col) 30%, #e9dcc2); display: flex; align-items: flex-end; justify-content: center; }
+.fclose .cp img.face { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; display: block; margin: 0; border: 0; border-radius: 0; }
+.fclose .cp .u { position: static; height: 88%; width: auto; aspect-ratio: var(--pr, 1); margin: 0; animation: none; }
+.fclose .cp .u img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.fclose .cp .u img.flip { transform: scaleX(-1); }
+.fclose .cs b { display: block; font: 30px/36px Kai, Body; white-space: nowrap; text-shadow: 0 2px 4px #000; }
+.fclose .cs .cn { font: 24px/30px Body; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px #000; }
+.fclose .ch { height: 10px; border-radius: 5px; background: rgba(0,0,0,.5); overflow: hidden; }
+.fclose .ch i { display: block; height: 100%; background: var(--col); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); transition: width .5s; }
+.fclose .cs.r .ch i { margin-left: auto; }
+.fclose .ck { font: 44px/52px Kai, Body; letter-spacing: 6px; text-indent: 6px; padding: 4px 22px; color: #fff3d2; background: rgba(150,38,26,.9); border-radius: 6px; box-shadow: inset 0 0 0 2px rgba(255,240,205,.6); white-space: nowrap; }
+.fclose .cb { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 20px 14px; display: flex; gap: 10px; align-items: flex-end; background: linear-gradient(rgba(20,15,10,0), rgba(20,15,10,.82) 45%); color: #fff6e2; }
+.fclose .cl { flex: 1; text-align: center; min-width: 0; }
+.fclose .cl div { font: 22px/30px Body; text-shadow: 0 1px 3px #000; }
+.fclose .cl .cq { font: 32px/42px Kai, Body; min-height: 42px; color: #ffe39a; text-shadow: 0 2px 5px #000; }
+.fclose button { font: 17px/24px Body; padding: 8px 14px; border: 1px solid rgba(255,240,205,.5); border-radius: 6px; background: rgba(30,22,14,.72); color: #fff6e2; cursor: pointer; white-space: nowrap; }
+.fclose .cf { position: absolute; transform: translate(-50%, -50%); font: bold 52px/60px Body; color: #ffe9d0; text-shadow: 0 0 5px #7a0d00, 0 0 5px #7a0d00, 0 3px 6px #000; animation: fcpop 1.5s ease-out both; white-space: nowrap; pointer-events: none; }
+.fclose .cz { position: absolute; top: 50%; padding: 4px 26px; border-radius: 6px; transform: translate(-50%, -50%) rotate(-9deg); font: 76px/92px Kai, Body; letter-spacing: 8px; text-indent: 8px; color: #fbf3df; background: #b23a2c; box-shadow: inset 0 0 0 4px #b23a2c, inset 0 0 0 7px rgba(251,243,223,.85), 0 8px 24px rgba(0,0,0,.5); animation: fcstamp .35s cubic-bezier(.2,1.6,.5,1) both; pointer-events: none; white-space: nowrap; }
+.fclose.out { opacity: 0; transition: opacity .18s; }
+@keyframes fcin { 0% { opacity: 0; transform: scale(1.06); } }
+@keyframes fcpop { 0% { opacity: 0; scale: .4; } 14% { opacity: 1; scale: 1.15; } 24% { scale: 1; } 75% { opacity: 1; } 100% { opacity: 0; margin-top: -34px; } }
+@keyframes fcstamp { 0% { opacity: 0; scale: 2.4; } }
+body.mobile .fclose { border-radius: 0; }
+body.mobile .fclose .ct { padding: 8px 8px 24px; }
+body.mobile .fclose .cs, body.mobile .fclose .cs.r { grid-template-columns: 1fr; gap: 3px; width: 116px; }
+body.mobile .fclose .cs.r .cp { order: 0; justify-self: end; }
+body.mobile .fclose .cp { width: 74px; height: 74px; border-width: 2px; }
+body.mobile .fclose .cs b { font-size: 20px; line-height: 24px; }
+body.mobile .fclose .cs .cn { font-size: 17px; line-height: 21px; }
+body.mobile .fclose .ck { font-size: 28px; line-height: 36px; padding: 2px 10px; letter-spacing: 3px; text-indent: 3px; }
+body.mobile .fclose .cb { flex-wrap: wrap; padding: 40px 8px calc(10px + env(safe-area-inset-bottom)); }
+body.mobile .fclose .cl { flex: 1 0 100%; }
+body.mobile .fclose .cl div { font-size: 17px; line-height: 23px; }
+body.mobile .fclose .cl .cq { font-size: 25px; line-height: 34px; min-height: 34px; }
+body.mobile .fclose button { flex: 1; min-height: 42px; }
+body.mobile .fclose .cf { font-size: 36px; line-height: 44px; }
+body.mobile .fclose .cz { font-size: 48px; line-height: 60px; }
+`;
+  const R = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const el = (cls, ...kids) => { const e = document.createElement('div'); e.className = cls; for (const k of kids) if (k != null && k !== false) e.append(k); return e; };
+  const Art = TK.FieldArt, load = Art.load;
+  const puffs = {};
+  function puff(snow) { // 柔邊的塵土（只畫一次）
+    if (puffs[snow]) return puffs[snow];
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31), rgb = snow === 'smoke' ? '226,222,212' : snow ? '246,249,250' : '222,203,164';
+    g.addColorStop(0, `rgba(${rgb},.85)`); g.addColorStop(0.5, `rgba(${rgb},.4)`); g.addColorStop(1, `rgba(${rgb},0)`);
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64); return (puffs[snow] = c);
+  }
+
+  async function play(o) {
+    if (!document.getElementById('fieldclose-css')) { const s = document.createElement('style'); s.id = 'fieldclose-css'; s.textContent = CSS; document.head.append(s); }
+    const C = TK.TUNING.field.show.close, fmt = (n) => Math.round(n).toLocaleString('en-US');
+    const far = o.kind === 'volley', siege = !!o.wall, T = C.ms, HIT = T * (far ? 0.45 : 0.36), END = T * 0.8;
+    const cv = document.createElement('canvas'), g = cv.getContext('2d');
+    const panel = (s, right) => {
+      const n = el('cn', fmt(s.from)), i = document.createElement('i'), b = document.createElement('b');
+      b.textContent = s.name; i.style.width = `${100 * s.from / s.max}%`;
+      const e = el('cs' + (right ? ' r' : ''), el('cp', s.pic), el('', b, n, el('ch', i)));
+      e.style.setProperty('--col', s.col);
+      return { e, set(v) { n.textContent = fmt(v); i.style.width = `${Math.max(0, 100 * v / s.max)}%`; } };
+    };
+    const PA = panel(o.a), PD = o.d ? panel(o.d, true) : null;
+    const text = el(''), quote = el('cq'), skip = document.createElement('button'), opt = document.createElement('button');
+    text.textContent = o.title; skip.textContent = '略過 ▶'; skip.className = 'skip';
+    const label = () => { opt.textContent = `特寫：${o.mode.label()}`; };
+    label(); opt.onclick = (e) => { e.stopPropagation(); o.mode.next(); label(); opt.blur(); };
+    const root = el('fclose', cv, el('ct', PA.e, el('ck', o.big), PD ? PD.e : el('')), el('cb', el('cl', quote, text), opt, skip));
+    o.box.append(root);
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); // 焦點留在按鈕上，Enter 會按到它而不是略過
+
+    // ---------- 畫面大小與素材 ----------
+    const rect = root.getBoundingClientRect(), dpr = Math.min(o.phone ? 2 : 1.5, window.devicePixelRatio || 1);
+    const W = cv.width = Math.max(1, Math.round(rect.width * dpr)), H = cv.height = Math.max(1, Math.round(rect.height * dpr));
+    const top = H * (o.phone ? 0.4 : 0.46), bottom = H * (o.phone ? 0.84 : 0.95), unit = Math.min(H * 0.25, W * (o.phone ? 0.3 : 0.16)); // 地平線、最前排、最前排小兵的身高
+    const pic = Art.baker(null, 0.22);
+    const leadK = (s) => (s.look.flag ? 1.12 : 1.5), LV = 6, hOf = (d, k) => Math.round(unit * (0.34 + 0.66 * Math.round(d * LV) / LV) * k); // 遠近分成幾級，圖才能重複使用
+    // 類別 → [身高倍率, 人數倍率]
+    const KIND = { man: [1, 1], horse: [1.22, 0.62], gun: [0.92, 0.14], tank: [1.15, 0.1], plane: [0.95, 0.07], ship: [1.5, 0.05] };
+    const stay = (s) => !!s && ['gun', 'ship'].includes(s.look.cls), holdA = stay(o.a), holdD = siege || stay(o.d);
+    const armies = [], all = [];
+    const big = Math.max(o.a.from, o.d ? o.d.from : 0), N = o.phone ? C.menPhone : C.men;
+    for (const [s, dir] of [[o.a, 1], [o.d, -1]]) {
+      if (!s) continue;
+      const cls = s.look.cls, [k, many] = KIND[cls], n = Math.max(s.from > 0 ? Math.min(3, Math.ceil(s.from / 400)) : 1, Math.round(clamp(N * Math.sqrt(s.from / big), N * 0.2, N) * many)), lost = clamp(1 - s.to / Math.max(1, s.from), 0, 1);
+      const hold = far || (siege && dir < 0) || stay(s), army = { s, dir, k, cls, shot: s.look.shot, hold, men: [] }, few = n < 24;
+      // 出手的一方先衝，挨打的一方晚一點才迎上來
+      for (let i = 0; i < n; i++) {
+        const d = few ? (i + R(0.3, 0.7)) / n : Math.pow(Math.random(), 0.8), x0 = (dir > 0 ? 0 : 1) + dir * (cls === 'plane' ? R(-0.5, 0.05) : hold ? (few ? 0.05 + (i * 0.618 % 1) * 0.28 : R(0.02, 0.34)) : R(-0.42, 0.2));
+        army.men.push({ army, d, x: x0, hx: x0, v: R(0.85, 1.2), ph: R(0, 6.3), face: dir, pose: 'idle', next: 0, go: (s === o.striker ? 0 : 260) + R(0, 160), at: null, fall: 0 });
+      }
+      const die = army.men.slice().sort(() => Math.random() - 0.5).slice(0, s.to <= 0 ? n : Math.max(s.to < s.from ? (few ? 1 : 2) : 0, Math.round(n * lost)));
+      for (const m of die) m.fall = R(HIT + 60, s.to <= 0 ? END + 120 : END - 80);
+      if (s.gen && s.look.lead) army.men.push({ army, lead: true, d: 0.8, x: (dir > 0 ? 0 : 1) + dir * (hold ? 0.36 : 0.16), hx: (dir > 0 ? 0 : 1) + dir * 0.36, v: 1.1, ph: 0, face: dir, pose: 'idle', next: 0, go: s === o.striker ? 0 : 200, at: null, fall: s.to <= 0 ? END : 0 });
+      armies.push(army); all.push(...army.men);
+      for (const pose of ['idle', 'attack', 'fall']) { for (let l = 0; l <= LV; l++) pic(s.look.art, pose, s.col, hOf(l / LV, k), dir < 0); if (s.gen && s.look.lead) pic(s.look.lead, pose, s.col, hOf(0.8, leadK(s)), dir < 0); }
+    }
+    all.sort((p, q) => p.d - q.d);
+    const [bg, wall, wall2] = await Promise.race([Promise.all([load(o.bg), siege ? load(o.wall.img) : null, siege ? load(o.wall.broken) : null, pic.ready()]), new Promise((r) => setTimeout(() => r([null, null, null]), 1500))]);
+
+    // ---------- 每一格 ----------
+    const dustImg = puff(!!o.snow), smokeImg = puff('smoke'), parts = [], arrows = [], mid = siege ? (o.phone ? 0.64 : 0.74) : holdD && !holdA ? 0.68 : holdA && !holdD ? 0.32 : 0.5;
+    let t = 0, last = performance.now(), raf = 0, over = false, hit = false, shown = false, shake = 0;
+    const Y = (d) => top + (bottom - top) * (0.1 + 0.9 * d);
+    const dust = (x, d, r) => { if (parts.length < C.dust) parts.push({ x, d, r: r * R(0.7, 1.3), t: 0, life: R(420, 900), dx: R(-0.02, 0.02) }); };
+    const spot = (m) => (m.lead ? mid - m.army.dir * R(0.06, 0.1) - (siege ? 0.06 : 0) : m.army.shot && !siege ? mid - m.army.dir * R(0.07, 0.34) : mid + (siege ? R(-0.22, 0.03) : R(-0.27, 0.27)) - m.army.dir * 0.03);
+    // 開火：槍口火光、硝煙與彈道。u 是這種兵的大小（px）
+    const fire = (m, far2) => {
+      const A = m.army, k = A.shot, dir = A.dir, u = hOf(m.d, A.k) / H, x = m.x + dir * (A.cls === 'man' ? 0.03 : 0.06), lift = A.cls === 'plane' ? 0 : u * (A.cls === 'man' ? 0.62 : 0.55), y = Y(m.d) / H - lift, heavy = k === 'shell';
+      if (k === 'arrow' || k === 'bomb') return;
+      if (k !== 'stone') parts.push({ flash: true, x, y, r: heavy ? 0.42 : 0.2, d: m.d, dir, t: 0, life: heavy ? 150 : 90 });
+      if (parts.length < C.dust) parts.push({ smoke: true, x: x + dir * 0.01, y, d: m.d, r: heavy ? 0.34 : 0.13, t: 0, life: heavy ? 900 : 500, dx: dir * 0.03 });
+      if (k === 'bullet') arrows.push({ k: 'bullet', x0: x, y0: y, x1: x + dir * (far2 ? R(0.45, 0.7) : R(0.2, 0.35)), y1: y + R(-0.02, 0.05), d: m.d, t: 0, life: far2 ? 170 : 110 });
+      else arrows.push({ k: 'shell', stone: k === 'stone', x0: x, y0: y, x1: siege ? R(0.72, 0.92) : far2 ? (dir > 0 ? 1 : 0) - dir * R(0.04, 0.34) : mid + dir * R(0, 0.2), d: R(0, 1), up: far2 ? R(0.16, 0.34) : 0.04, t: 0, life: HIT * (far2 ? 0.55 : 0.3) });
+    };
+    const land = (p) => { // 砲彈、炸彈落地
+      if (p.stone) { for (let i = 0; i < 3; i++) dust(p.x1, p.d, 1); } else parts.push({ boom: true, x: p.x1, d: p.d, r: R(0.5, 0.85), t: 0, life: R(420, 700) });
+      shake = Math.max(shake, 0.25); if (Math.random() < 0.3) o.snd('clash');
+    };
+    function step(dt) {
+      t += dt;
+      for (const m of all) {
+        const dir = m.army.dir;
+        if (m.fall && t >= m.fall) { if (m.pose !== 'fall') { m.pose = 'fall'; dust(m.x, m.d, 0.5); } continue; }
+        if (far || (siege && o.wall.far)) {
+          // 弓弩對射：出手的一方放箭，挨打的一方撐著
+          const shooting = m.army.s === o.striker, A = m.army;
+          if (A.cls === 'plane') { // 飛越戰場，邊飛邊投彈
+            m.x += dir * m.v * dt / T * 1.45; m.moving = true;
+            if (shooting && t > m.next && m.x > 0.1 && m.x < 0.95 && t < END) { m.next = t + R(160, 300); m.pose = 'attack'; arrows.push({ k: 'shell', bomb: true, x0: m.x, y0: flyY(m) / H, x1: m.x + dir * 0.07, d: R(0, 1), up: 0, t: 0, life: 420 }); }
+            continue;
+          }
+          if (shooting && A.shot !== 'arrow' && !m.lead) {
+            m.pose = m.kick > t ? 'attack' : A.shot === 'bullet' ? 'attack' : 'idle';
+            if (t > m.next + m.ph * 60 && t < END - 120) { fire(m, true); m.kick = t + 220; m.next = t + (A.shot === 'bullet' ? R(300, 620) : R(700, 1000)) - m.ph * 60; }
+            continue;
+          }
+          m.pose = shooting && t > 140 + m.ph * 40 && t < END ? 'attack' : 'idle';
+          if (!shooting) m.x = m.hx - dir * Math.max(0, Math.min(1, (t - HIT) / 300)) * 0.02;
+          continue;
+        }
+        if (t < m.go) continue;
+        if (m.army.hold || m.army.cls === 'plane') { // 近戰時守在原地的砲、船，與在上空盤旋的飛機
+          if (m.army.cls === 'plane') m.x += dir * m.v * dt / T * 1.1; else if (m.army.shot && t > m.next && t < END) { fire(m); m.pose = 'attack'; m.next = t + R(600, 900); m.kick = t + 220; } else if (t > m.kick) m.pose = 'idle';
+          continue;
+        }
+        if (m.at == null) m.at = spot(m);
+        const dx = m.at - m.x, v = (m.army.k > 1 ? 1.35 : 1) * m.v * C.speed * dt / 1000;
+        m.moving = Math.abs(dx) > 0.012;
+        if (m.moving) { m.x += clamp(dx, -v, v); m.ph += dt * 0.02; m.face = Math.abs(dx) > 0.12 ? Math.sign(dx) : dir; if (Math.random() < 0.05) dust(m.x, m.d, 0.3); } else if (t < END) {
+          m.face = dir;
+          if (t > m.next) { m.pose = m.pose === 'attack' ? 'idle' : 'attack'; m.next = t + R(130, 320); if (m.pose === 'attack') { m.hop = 1; if (Math.random() < (m.army.shot ? 0.1 : 0.3)) { m.at = spot(m); } if (m.army.shot && !m.lead) { fire(m); m.next = t + R(260, 520); } else if (Math.random() < 0.3) parts.push({ spark: true, x: m.x + dir * 0.02, d: m.d, t: 0, life: 150, a: R(0, 3) }); } }
+        } else { m.pose = 'idle'; m.face = dir; }
+        m.hop = Math.max(0, (m.hop || 0) - dt / 180);
+      }
+      // 放箭
+      if ((far || (siege && o.wall.far)) && t < END - 200 && o.striker.look.shot === 'arrow') {
+        const s = o.striker === o.a ? 1 : -1, n = C.arrows * dt / 1000;
+        for (let i = 0; i < n || Math.random() < n % 1 && i < 1; i++) { const d = R(0, 1); arrows.push({ x0: (s > 0 ? 0 : 1) + s * R(0.05, 0.36), x1: siege ? R(0.7, 0.95) : (s > 0 ? 1 : 0) - s * R(0.02, 0.36), d, up: R(0.22, 0.4), t: 0, life: HIT * 0.62 }); }
+      }
+      if (!hit && t >= HIT) {
+        hit = true; shake = 1; o.snd(far ? 'volley' : 'clash');
+        for (let i = 0; i < 26; i++) dust(mid + R(-0.16, 0.16) + (far ? 0.25 * (o.striker === o.a ? 1 : -1) : 0), R(0, 1), R(0.5, 1.1));
+        PA.set(o.a.to); if (PD) PD.set(o.d.to);
+        const foe = o.striker === o.a ? o.d : o.a;
+        if (foe && foe.say) { quote.textContent = `${foe.gen}「${foe.say}」`; }
+        for (const [s, x] of [[o.a, 25], [o.d, 75]]) if (s && s.from > s.to) pop(`-${fmt(s.from - s.to)}`, x);
+        if (siege) pop(o.wall.done ? '破！' : `-${o.wall.dealt}`, 78);
+      }
+      if (hit && !far && t < END && Math.random() < dt / 380) { o.snd('clash'); shake = Math.max(shake, 0.35); }
+      if (!shown && t >= END) { shown = true; for (const [s, x] of [[o.a, 27], [o.d, 73]]) if (s && s.to <= 0) { const z = el('cz', '擊破'); z.style.left = x + '%'; root.append(z); o.snd('drum'); shake = 0.8; } }
+      shake = Math.max(0, shake - dt / 420);
+      for (const p of arrows) if (p.k === 'shell' && !p.done && p.t + dt >= p.life) { p.done = true; land(p); }
+      for (const l of [parts, arrows]) { for (const p of l) p.t += dt; for (let i = l.length - 1; i >= 0; i--) if (l[i].t > l[i].life + (l === arrows && !l[i].k ? 250 : 0)) l.splice(i, 1); }
+    }
+    const pop = (s, x) => { const f = el('cf', s); f.style.left = x + '%'; f.style.top = o.phone ? '52%' : '44%'; root.append(f); };
+    const flyY = (m) => top * (0.5 + 0.55 * m.d) + Math.sin(t / 240 + m.ph) * H * 0.008;
+    function paint() {
+      // 鏡頭：先貼近出手的一方，撞上時拉到中央
+      const s = o.striker === o.a ? -1 : 1, e = clamp(t / HIT, 0, 1), k = e * e * (3 - 2 * e), zoom = 1.34 - 0.3 * k + 0.05 * clamp((t - HIT) / (T - HIT), 0, 1);
+      const cx = W * (0.5 + s * 0.15 * (1 - k)), sx = Math.sin(t / 17) * shake * W * 0.006, sy = Math.cos(t / 13) * shake * H * 0.008;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+      g.fillStyle = o.snow ? '#d7dfe2' : '#a7a468'; g.fillRect(0, 0, W, H);
+      if (bg) { // 背景地平線約在圖的四成高，對齊場景的地平線；視差只跟一半
+        const z = Math.max(W * 1.12 / bg.naturalWidth, top / (bg.naturalHeight * 0.4), (H - top) / (bg.naturalHeight * 0.6)) * (1 + (zoom - 1) * 0.35), w = bg.naturalWidth * z, h = bg.naturalHeight * z;
+        g.drawImage(bg, clamp((W - w) / 2 - (cx - W / 2) * 0.6 + sx, W - w, 0), top - h * 0.4 + sy, w, h);
+      }
+      g.setTransform(zoom, 0, 0, zoom, W / 2 - cx * zoom + sx, bottom - bottom * zoom + sy);
+      const im = siege && (o.wall.done && hit && wall2 ? wall2 : wall);
+      if (im) { const h = (bottom - top) * (o.phone ? 1.25 : 1.6) * (o.wall.h || 1), w = h * im.naturalWidth / im.naturalHeight * 1.15; g.drawImage(im, W * (o.phone ? 0.99 : 1) - w * (o.phone ? 0.72 : 0.8), bottom - h * 1.02, w, h); }
+      // 船停在水面上
+      for (const A of armies) if (A.cls === 'ship') { const x = A.dir > 0 ? -W * 0.25 : W * 0.56, q = g.createLinearGradient(x, 0, x + W * 0.69, 0), c = ['rgba(74,118,140,0)', 'rgba(74,118,140,.95)']; q.addColorStop(0, c[A.dir > 0 ? 1 : 0]); q.addColorStop(0.28, c[1]); q.addColorStop(0.72, c[1]); q.addColorStop(1, c[A.dir > 0 ? 0 : 1]); g.fillStyle = q; g.fillRect(x, top + (bottom - top) * 0.04, W * 0.69, H); g.strokeStyle = 'rgba(226,240,244,.5)'; g.lineWidth = Math.max(1, H * 0.003); for (let i = 0; i < 9; i++) { const y = top + (bottom - top) * (0.12 + i * 0.11), wx = (A.dir > 0 ? 0.02 : 0.68) * W + (i * 0.37 % 1) * W * 0.24 + Math.sin(t / 500 + i) * W * 0.008; g.beginPath(); g.moveTo(wx, y); g.quadraticCurveTo(wx + W * 0.02, y - H * 0.006, wx + W * 0.045, y); g.stroke(); } }
+      for (const p of parts) if (!p.spark && !p.flash && !p.boom && !p.smoke) { const f = p.t / p.life, r = p.r * unit * (0.5 + f) * (0.45 + 0.55 * p.d); g.globalAlpha = (1 - f) * 0.7; g.drawImage(dustImg, (p.x + p.dx * f) * W - r, Y(p.d) - r * (0.9 + f * 0.5), r * 2, r * 1.5); }
+      for (const m of all) {
+        const A = m.army, f = m.pose === 'fall' ? (t - m.fall) / C.bodyMs : 0;
+        if (f >= 1) continue;
+        const kind = m.lead ? A.s.look.lead : A.s.look.art, h = hOf(m.d, m.lead ? leadK(A.s) : A.k), q = pic(kind, m.pose, A.s.col, h, m.face < 0) || pic(kind, 'idle', A.s.col, h, A.dir < 0), fly = A.cls === 'plane';
+        if (!q) continue;
+        const a = f > 0.5 ? 2 - f * 2 : 1, x = (m.x + (m.hop || 0) * 0.008 * m.face - f * 0.03 * m.face) * W, y = fly ? flyY(m) + h * 0.5 + f * (bottom - top) : Y(m.d), bob = m.pose === 'fall' || fly || A.cls === 'tank' ? 0 : m.moving ? Math.abs(Math.sin(m.ph)) * h * 0.07 : Math.sin(t / 300 + m.ph) * h * 0.008;
+        if (!fly) { g.globalAlpha = a * 0.25; g.fillStyle = '#1c1408'; g.beginPath(); g.ellipse(x, y, q.w * 0.3, h * 0.06, 0, 0, 7); g.fill(); }
+        g.globalAlpha = a;
+        if (m.lead && A.s.look.flag && !f) Art.banner(g, x - m.face * h * 0.3, y, h * 1.42, m.face, A.s.col, A.s.label, A.s.nation, t);
+        g.save(); g.translate(x, y - bob);
+        if (f && !['tank', 'gun', 'ship'].includes(A.cls)) g.rotate((fly ? 0.5 : -Math.min(1, f * 3) * 0.8) * m.face); else if (m.moving) g.rotate(Math.sin(m.ph) * 0.04);
+        g.drawImage(q.im, -q.w / 2, -q.h); g.restore();
+      }
+      g.lineCap = 'round';
+      for (const p of parts) if (p.spark) { const r = unit * 0.16 * (0.5 + p.d * 0.5), x = p.x * W, y = Y(p.d) - unit * 0.45 * (0.4 + 0.6 * p.d); g.globalAlpha = 1 - p.t / p.life; g.strokeStyle = '#fff4bd'; g.lineWidth = Math.max(1.5, unit * 0.02); g.beginPath(); for (let i = 0; i < 4; i++) { const a = p.a + i * 1.57; g.moveTo(x, y); g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.stroke(); }
+      for (const p of parts) {
+        const f = p.t / p.life, z = unit * (0.45 + 0.55 * (p.d || 0));
+        if (p.smoke) { const r = p.r * z * (0.6 + f); g.globalAlpha = (1 - f) * 0.55; g.drawImage(smokeImg, (p.x + p.dx * f) * W - r, p.y * H - r - f * z * 0.1, r * 2, r * 2); }
+        if (p.flash) Art.flash(g, p.x * W, p.y * H, p.r * z, p.dir, f);
+        if (p.boom) Art.boom(g, p.x * W, Y(p.d), p.r * z, f);
+      }
+      g.strokeStyle = '#2e2012'; g.lineWidth = Math.max(1.5, unit * 0.014);
+      for (const p of arrows) {
+        if (p.k) {
+          const u = Math.min(1, p.t / p.life), y1 = p.y1 == null ? Y(p.d) / H : p.y1, at = (v) => [(p.x0 + (p.x1 - p.x0) * v) * W, (p.y0 + (y1 - p.y0) * (p.bomb ? v * v : v) - Math.sin(v * Math.PI) * (p.up || 0)) * H], [x, y] = at(u);
+          g.globalAlpha = 0.95;
+          if (p.k === 'bullet') { const [bx, by] = at(Math.max(0, u - 0.28)); g.save(); g.strokeStyle = '#ffeaa6'; g.lineWidth = Math.max(1.2, unit * 0.01); g.beginPath(); g.moveTo(bx, by); g.lineTo(x, y); g.stroke(); g.restore(); } else { g.fillStyle = p.stone ? '#7c7468' : '#26221e'; g.beginPath(); g.ellipse(x, y, unit * (p.stone ? 0.07 : 0.035), unit * (p.stone ? 0.07 : p.bomb ? 0.07 : 0.035), 0, 0, 7); g.fill(); }
+          continue;
+        }
+        const at = (u) => [(p.x0 + (p.x1 - p.x0) * u) * W, Y(p.d) - unit * 0.4 * (0.4 + 0.6 * p.d) * (1 - u) - Math.sin(u * Math.PI) * p.up * H], u = Math.min(1, p.t / p.life), [x, y] = at(u), [bx, by] = at(Math.max(0, u - 0.03)), a = Math.atan2(y - by, x - bx), l = unit * 0.26 * (0.5 + 0.5 * p.d);
+        if (u < 0.03) continue;
+        g.globalAlpha = p.t > p.life ? Math.max(0, 1 - (p.t - p.life) / 250) : 0.9; g.beginPath(); g.moveTo(x, y); g.lineTo(x - Math.cos(a) * l, y - Math.sin(a) * l); g.stroke();
+      }
+      g.globalAlpha = 1;
+    }
+    if (o.striker.say) quote.textContent = `${o.striker.gen}「${o.striker.say}」`;
+    o.snd(o.kind === 'charge' || o.kind === 'ambush' ? 'drum' : far ? 'volley' : 'clash');
+    return new Promise((resolve) => {
+      let timer = 0;
+      const end = () => {
+        if (over) return;
+        over = true; cancelAnimationFrame(raf); clearTimeout(timer); root.classList.add('out');
+        setTimeout(() => { root.remove(); pic.close(); resolve(); }, 180);
+      };
+      const loop = (now) => { if (over) return; step(Math.min(50, now - last)); last = now; paint(); if (t >= T) end(); else raf = requestAnimationFrame(loop); };
+      root.addEventListener('click', (e) => { e.stopPropagation(); end(); });
+      play.skip = end; // 給鍵盤略過用
+      last = performance.now(); raf = requestAnimationFrame(loop);
+      timer = setTimeout(end, T * 2.5); // 分頁在背景時動畫會停，到時間一樣結束
+    });
+  }
+  TK.FieldClose = { play };
+})(globalThis.TK = globalThis.TK || {});
+
 /* 走動戰場（#76）的畫面：格子地圖、部隊、點選操作與動畫。規則全部在 field.js。
  * 用法：TK.FieldView.open({ s, ctx, mine, colors, icon, names, duel, sound, setKey, onEnd }) → Promise（玩家按「繼續」後完成）
  * 桌機橫向（我軍由左往右攻城），手機把棋盤轉成直向（我軍在下、城在上）。樣式寫在本檔，其他款遊戲也能共用。 */
@@ -6080,6 +6711,100 @@ body.mobile .fpanel button { font-size: 15px; line-height: 20px; padding: 9px 2p
 body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px 26px; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .ftok .men .u.march { animation: none; } }
 `;
+  // 有小兵群（fieldcrowd.js）時的版面：中間棋盤、兩側頭像卡、下方說明與按鈕
+  const LIVELY = `
+.win.fieldwin.lively { grid-template: "head head head" auto "la board ra" auto "side side side" 1fr / 1fr auto 1fr; gap: 8px 12px; }
+.lively .fcrowd { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+.lively .ftok { z-index: 4; }
+.lively .ftok .fname { top: -5%; }
+.lively .ftok .fnum { font-size: 0; line-height: 0; padding: 0; left: 50%; top: calc(-5% + var(--fc) * .165 * 1.45); bottom: auto; width: 50%; height: 5px; background: rgba(25,20,14,.6); }
+.lively .ftok .fnum::before { height: 5px; border-radius: 3px; }
+.lively .ftok.done .fname { filter: saturate(.35) brightness(.85); }
+.lively .ftok.sel .fname { box-shadow: 0 0 0 2px #ffe27a, 0 0 10px #ffb400; }
+.lively .ffloat { z-index: 9; font-size: calc(var(--fc) * .3); }
+.lively .ffloat.big { font-size: calc(var(--fc) * .5); }
+.lively .fboard.shake { animation: fshake .32s; }
+.fcards { grid-area: la; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.fcards.r { grid-area: ra; }
+.fcard { --pic: 96px; position: relative; flex: 0 0 calc((var(--fc) * var(--rows) + 4px - 8px * (var(--cards) - 1)) / var(--cards)); box-sizing: border-box; display: grid; grid-template-columns: var(--pic) 1fr; gap: 0 10px; padding: 0 10px 0 0; text-align: left; font: 16px/21px Body; color: #2f261c; background: linear-gradient(90deg, color-mix(in srgb, var(--col) 26%, #fffaf0), #fffaf0 75%); border: 1px solid #b79d78; border-left: 5px solid var(--col); border-radius: 6px; overflow: hidden; cursor: pointer; transition: transform .18s, box-shadow .18s; }
+.fcards.r .fcard { grid-template-columns: 1fr var(--pic); padding: 0 0 0 10px; text-align: right; border-left-width: 1px; border-left-color: #b79d78; border-right: 5px solid var(--col); background: linear-gradient(270deg, color-mix(in srgb, var(--col) 26%, #fffaf0), #fffaf0 75%); }
+.fcards.r .fcard .fpic { order: 2; }
+.fcard .fpic { position: relative; height: 100%; min-height: 0; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; background: color-mix(in srgb, var(--col) 30%, #e9dcc2); }
+.fcard .fpic img.face { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; display: block; margin: 0; border: 0; border-radius: 0; }
+.fcard .fpic .u { position: static; height: 86%; width: auto; aspect-ratio: var(--pr, 1); margin: 0; animation: none; }
+.fcard .fpic .u img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.fcard .fpic .u img.flip { transform: scaleX(-1); }
+.fcard .fd { align-self: center; min-width: 0; }
+.fcard .fd b { display: block; font: 22px/28px Kai, Body; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fcard .fd .n { font-variant-numeric: tabular-nums; font-size: 18px; }
+.fcard .fd .n small { font-size: 13px; color: var(--dim, #6d6252); }
+.fcard .fhp { height: 7px; margin: 3px 0; border-radius: 4px; background: rgba(59,51,42,.2); overflow: hidden; }
+.fcard .fhp i { display: block; height: 100%; background: var(--col); transition: width .6s; }
+.fcards.r .fcard .fhp i { margin-left: auto; }
+.fcard .fnp { display: none; }
+.fcard .fst { font-size: 14px; line-height: 18px; color: var(--dim, #6d6252); white-space: nowrap; overflow: hidden; }
+.fcard.ready { box-shadow: 0 0 0 2px #e8b93a; }
+.fcard.done { filter: saturate(.55); }
+.fcard.sel, .fcard.say { transform: translateX(6px); box-shadow: 0 0 0 3px #ffcf3f, 0 4px 14px rgba(0,0,0,.3); z-index: 2; }
+.fcards.r .fcard.sel, .fcards.r .fcard.say { transform: translateX(-6px); }
+.fcard.hurt { animation: fcardhurt .4s; }
+.fcard.out { cursor: default; box-shadow: none; }
+.fcard.out .fpic, .fcard.out .fd { filter: grayscale(1) brightness(.72); opacity: .8; }
+.fcard .fout { position: absolute; left: 50%; top: 50%; padding: 2px 12px; border-radius: 4px; transform: translate(-50%, -50%) rotate(-9deg); font: 30px/38px Kai, Body; letter-spacing: 4px; color: #fbf3df; background: #b23a2c; box-shadow: inset 0 0 0 2px #b23a2c, inset 0 0 0 4px rgba(251,243,223,.8); animation: fstampin .35s cubic-bezier(.2,1.6,.5,1); white-space: nowrap; }
+.fsay { position: absolute; z-index: 10; max-width: calc(var(--fc) * 3.4); padding: 3px 12px 4px; border-radius: 9px; background: #fffaf0; border: 2px solid var(--col); color: #2b2118; font: 20px/27px Kai, Body; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,.35); pointer-events: none; transform: translate(-50%, -100%); animation: fsay var(--ms, 1700ms) both; }
+.fsay::after { content: ''; position: absolute; left: var(--tip, 50%); bottom: -8px; width: 11px; height: 11px; background: #fffaf0; border: solid var(--col); border-width: 0 2px 2px 0; transform: translateX(-50%) rotate(45deg); }
+.fsay.low { transform: translate(-50%, 0); }
+.fsay.low::after { bottom: auto; top: -8px; border-width: 2px 0 0 2px; }
+.lively .fpanel { display: grid; grid-template-columns: 1.7fr 1fr; gap: 12px; }
+.lively .fpanel .finfo { padding: 6px 12px; font-size: 16px; line-height: 22px; columns: 2; column-gap: 22px; column-fill: auto; }
+.lively .fpanel .finfo h4 { font-size: 20px; line-height: 24px; }
+.lively .fpanel .finfo .est { margin: 0 0 2px; padding: 1px 8px; break-inside: avoid; }
+.lively .fpanel .finfo > div { break-inside: avoid; }
+.lively .fpanel .facts { display: flex; flex-wrap: wrap; gap: 6px; align-content: stretch; }
+.lively .fpanel .facts button { flex: 1 1 auto; padding: 4px 14px; min-height: 38px; }
+.lively .fpanel .facts button.main { flex-grow: 3; }
+.many .fcard { --pic: 72px; font-size: 15px; line-height: 19px; }
+.many .fcard .fd b { font-size: 19px; line-height: 22px; }
+.many .fcard .fd .n { font-size: 16px; }
+.many .fcard .fhp { height: 6px; margin: 2px 0 0; }
+.many .fcard .fst { display: none; }
+.many .fcard .fout { font-size: 24px; line-height: 30px; }
+@keyframes fsay { 0% { opacity: 0; scale: .6; } 9% { opacity: 1; scale: 1.06; } 14% { scale: 1; } 86% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes fshake { 20% { transform: translate(-5px, 2px); } 45% { transform: translate(5px, -2px); } 70% { transform: translate(-3px, 1px); } }
+@keyframes fcardhurt { 25% { translate: -5px 0; } 60% { translate: 5px 0; } }
+@keyframes fstampin { 0% { opacity: 0; scale: 2.2; } }
+body.mobile #game .win.fieldwin.lively, body.mobile .win.fieldwin.lively { grid-template: "head head" auto "la ra" auto "board board" auto "side side" 1fr / 1fr 1fr; gap: 4px 6px; }
+body.mobile .fcards { flex-direction: row; gap: 3px; }
+body.mobile .fcards.r { flex-direction: row-reverse; }
+body.mobile .fcards .fcard, body.mobile .fcards.r .fcard { flex: 0 1 calc(20% - 2.4px); height: 46px; display: block; padding: 0; border: 1px solid var(--col); border-radius: 4px; }
+body.mobile .fcard .fpic { height: 39px; }
+body.mobile .many .fcards { flex-wrap: wrap; align-content: flex-start; }
+body.mobile .many .fcards .fcard, body.mobile .many .fcards.r .fcard { flex: 0 0 calc(25% - 2.3px); height: 37px; }
+body.mobile .many .fcard .fpic { height: 30px; }
+body.mobile .fcard .fd b, body.mobile .fcard .fd .n, body.mobile .fcard .fst { display: none; }
+body.mobile .fcard .fnp { display: block; position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; font: 12px/13px Body; color: #fff; background: rgba(25,20,14,.66); font-variant-numeric: tabular-nums; }
+body.mobile .fcard .fhp { height: 5px; margin: 0; border-radius: 0; }
+body.mobile .fcard.sel, body.mobile .fcard.say, body.mobile .fcards.r .fcard.sel, body.mobile .fcards.r .fcard.say { transform: translateY(3px); }
+body.mobile .fcard .fout { font-size: 14px; line-height: 19px; padding: 0 3px; letter-spacing: 0; }
+body.mobile .lively .ftok .fnum { font-size: 0; top: calc(-5% + var(--fc) * .2 * 1.45); height: 4px; }
+body.mobile .fsay { font-size: 15px; line-height: 21px; padding: 1px 8px 2px; }
+body.mobile .lively .fpanel { display: flex; }
+body.mobile .lively .fpanel .finfo { padding: 4px 8px; font-size: 14px; line-height: 19px; columns: auto; }
+body.mobile .lively .fpanel .finfo h4 { font-size: 17px; line-height: 21px; }
+body.mobile .lively .fpanel .facts { gap: 4px; }
+body.mobile .lively .fpanel .facts button { flex: 1 1 30%; padding: 8px 2px; min-height: 40px; }
+body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
+@media (prefers-reduced-motion: reduce) { .lively .fboard.shake, .fcard.hurt { animation: none; } }
+`;
+  // 武將喊話：依情況挑一句（原創台詞）。各款可用 TK.FIELD.says 換成自己的用語
+  const SAYS = Object.assign({
+    brave: ['擋我者死！', '誰敢與我一戰！', '跟我衝進去！'], wise: ['依計行事。', '時機到了，進攻。', '不急，穩穩推上去。'],
+    melee: ['殺！', '列陣，上前！', '一步也不許退！', '跟緊我的旗！'], charge: ['隨我衝！', '踏破敵陣！', '騎兵，突擊！'], volley: ['放箭！', '拉滿弓，射！', '用箭雨壓住他們！'],
+    bullet: ['開火！', '瞄準了再打！', '齊射，放！'], shell: ['開砲！', '校正方位，放！', '把他們的陣地打爛！'], stone: ['放石！', '拉緊繩索，放！'], bomb: ['投彈！', '對準目標，俯衝！', '別讓他們抬頭！'], armor: ['戰車，突破！', '全速前進！', '從側翼穿過去！'],
+    siege: ['撞開它！', '快把梯子架上！', '城破就在眼前！'], broken: ['破了！殺進去！', '缺口開了，上！'], ambush: ['等你們很久了！', '伏兵，出擊！'],
+    fire: ['風向正好，點火！', '燒！一個也別放過！'], flood: ['掘開堤防！', '讓大水替我們打仗！'], foiled: ['糟了，被看穿了……'], saw: ['這點小計，瞞不過我。'],
+    hurt: ['穩住陣腳！', '別亂，補上缺口！', '撐住！援手就來！'], rout: ['撤……快撤！', '大勢已去……'], win: ['敵軍潰了！', '下一個是誰？'],
+  }, (TK.FIELD || {}).says);
   const el = (tag, attrs, ...kids) => {
     const e = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
@@ -6184,6 +6909,9 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
 
   function open(opt) {
     if (!document.getElementById('fieldview-css')) document.head.append(el('style', { id: 'fieldview-css' }, CSS));
+    const lively = !!TK.FieldCrowd; // 有小兵群就用新的版面；還沒接上的款式維持原樣（#77）
+    if (lively && !document.getElementById('fieldlively-css')) document.head.append(el('style', { id: 'fieldlively-css' }, LIVELY));
+    const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, show = TK.TUNING.field.show;
     const { s, ctx } = opt, Fd = TK.Field, E = TK.Engine, U = E.UNITS, K = opt.sound || {};
     const F = Fd.create(s, ctx, { terrain: opt.terrain }), W = Fd.TERRAIN, mine = opt.mine || 'a';
     const snd = (n) => { try { if (K[n]) K[n](); } catch (e) { /* 沒有聲音也照打 */ } };
@@ -6192,14 +6920,16 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
     const cols = tall ? F.H : F.W, rows = tall ? F.W : F.H;
     const pos = (x, y) => (tall ? [y, F.W - 1 - x] : [x, y]);
     const screen = tall ? { l: [0, -1], r: [0, 1], u: [1, 0], d: [-1, 0] } : { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] };
-    const snow = [11, 12].includes(s.month);
+    const snow = opt.snow == null ? [11, 12].includes(s.month) : opt.snow;
     const fmt = (n) => Math.round(n).toLocaleString('en-US');
     // 相剋說明：只列這場仗裡有的兵種
     const kinds = [...new Set(F.squads.map((q) => q.type))], beats = kinds.flatMap((a) => kinds.filter((b) => E.matchup(a, b) > 1).map((b) => `${U[a].short}剋${U[b].short}`)).join('、') || '沒有相剋';
 
     return new Promise((resolve) => {
       let sel = null, map = null, aim = null, before = null, busy = false, over = false, fast = false, auto = false;
-      const size = () => (tall ? Math.floor(Math.min((innerWidth - 16) / cols, (innerHeight - 236) / rows)) : 96);
+      const most = Math.max(...['a', 'd'].map((z) => F.squads.filter((q) => q.side === z).length)); // 隊數多的一方，決定頭像卡大小
+      const size = () => (tall ? Math.floor(Math.min((innerWidth - 16) / cols, (innerHeight - (lively ? (most > 5 ? 330 : 302) : 236)) / rows)) : lively ? 84 : 96);
+      let hurry = false; // 點一下畫面：把這次演出加快
       const svgBox = el('div', { style: 'position:absolute;inset:0' });
       const cells = [], toks = new Map();
       const board = el('div', { class: 'fboard', style: `--cols:${cols};--rows:${rows};--fc:${size()}px` }, svgBox);
@@ -6210,10 +6940,11 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
       const HA = sideBox('a'), HD = sideBox('d');
       const turnEl = el('div', { class: 'fturn' });
       const info = el('div', { class: 'finfo' }), acts = el('div', { class: 'facts' });
-      const box = el('div', { class: 'win fieldwin' }, el('div', { class: 'fhead' }, HA.box, turnEl, HD.box), board, el('div', { class: 'fpanel' }, info, acts));
+      const box = el('div', { class: 'win fieldwin' + (lively ? ' lively' : '') + (most > 5 ? ' many' : ''), style: lively ? `--rows:${rows};--fc:${size()}px;--cards:${Math.max(5, most)}` : null }, el('div', { class: 'fhead' }, HA.box, turnEl, HD.box), lively && el('div', { class: 'fcards' }), board, lively && el('div', { class: 'fcards r' }), el('div', { class: 'fpanel' }, info, acts));
       const shade = el('div', { class: 'shade' });
       const layer = document.getElementById('layer');
       layer.append(shade, box);
+      const crowd = lively ? TK.FieldCrowd.create({ label: (q) => flagText(q), nation: (side) => nation(side), board, cols, rows, phone: tall, still, snow, wet: (cx, cy) => { const [x, y] = tall ? [F.W - 1 - cy, cx] : [cx, cy]; return x >= 0 && y >= 0 && x < F.W && y < F.H && Fd.cell(F, x, y).t === 'water'; } }) : null;
 
       const drawMap = () => {
         let g = '';
@@ -6239,7 +6970,8 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
         const t = toks.get(q);
         if (!t) return;
         const m = t.n, now = count(q);
-        if (q.troops > 0 && m !== now) { const k = men(q); t.men.replaceChildren(...k.list); t.n = k.n; t.list = k.list; }
+        if (crowd) crowd.sync(q);
+        else if (q.troops > 0 && m !== now) { const k = men(q); t.men.replaceChildren(...k.list); t.n = k.n; t.list = k.list; }
         t.num.textContent = fmt(q.troops);
         t.num.style.setProperty('--hp', `${Math.max(0, 100 * q.troops / q.max)}%`);
         t.name.textContent = q.tag;
@@ -6248,10 +6980,52 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
         t.box.classList.toggle('ready', q.side === mine && F.phase === mine && !q.acted && !over);
         t.box.classList.toggle('sel', q === sel);
         t.box.classList.toggle('dead', q.troops <= 0);
+        if (crowd) refreshCard(q);
       };
-      const put = (q, x, y) => { const [cx, cy] = pos(x == null ? q.x : x, y == null ? q.y : y); toks.get(q).box.style.transform = `translate(calc(${cx} * var(--fc)), calc(${cy} * var(--fc)))`; };
+      // ---------- 頭像卡（#77）：我軍在左、敵軍在右，點卡片等於點那支部隊 ----------
+      const cards = new Map(), sides = box.querySelectorAll('.fcards');
+      const picOf = (q) => (q.gid && q.gen && opt.face ? opt.face(q.gid) : TK.FieldArt.icon(q, opt.colors[q.side], q.side === 'd'));
+      const flagText = (q) => (TK.surname ? TK.surname(q.gen || q.name) : String(q.gen || q.name).slice(0, 1)), nation = (side) => (opt.nation ? opt.nation(side) : null);
+      const addCard = (q) => {
+        const c = { pic: el('div', { class: 'fpic' }), name: el('b', {}), num: el('div', { class: 'n' }), hp: el('i', {}), st: el('div', { class: 'fst' }), np: el('div', { class: 'fnp' }) };
+        c.box = el('div', { class: 'fcard', style: `--col:${opt.colors[q.side]}`, 'data-id': q.id, onclick: () => { if (q.troops > 0) tap(q.x, q.y); } }, c.pic, el('div', { class: 'fd' }, c.name, c.num, el('div', { class: 'fhp' }, c.hp), c.st), c.np);
+        sides[q.side === mine ? 0 : 1].append(c.box); cards.set(q, c);
+      };
+      function refreshCard(q) {
+        const c = cards.get(q), who = q.gen || '', out = q.troops <= 0;
+        if (c.who !== who) { c.who = who; c.pic.replaceChildren(picOf(q)); }
+        c.name.textContent = q.tag;
+        c.num.replaceChildren(fmt(Math.max(0, q.troops)), el('small', {}, `／${fmt(q.max)}`));
+        c.np.textContent = out ? '' : q.troops >= 9950 ? `${(q.troops / 10000).toFixed(1)}萬` : Math.round(q.troops); // 手機的小卡片
+        c.hp.style.width = `${Math.max(0, 100 * q.troops / q.max)}%`;
+        c.st.textContent = U[q.type].name + (out ? '' : q.side === F.phase && !over ? (q.acted ? '・已行動' : q.side === mine ? '・待命中' : '') : '');
+        c.box.classList.toggle('ready', q.side === mine && F.phase === mine && !q.acted && !over && !out);
+        c.box.classList.toggle('done', q.side === F.phase && q.acted && !over);
+        c.box.classList.toggle('sel', q === sel);
+        c.box.classList.toggle('out', out);
+        if (out && !c.out) { c.out = el('span', { class: 'fout' }, '擊破'); c.box.append(c.out); }
+      }
+      // 武將喊話：棋盤上跳出對話泡泡，同時亮起那張頭像卡
+      const lineOf = (q, kind) => {
+        const k = TK.FieldArt.look(q);
+        let list = ((kind === 'volley' || (kind === 'melee' && k.shot === 'bomb')) && SAYS[k.shot]) || (kind === 'charge' && k.cls === 'tank' && SAYS.armor) || SAYS[kind];
+        if (kind === 'melee' && Math.random() < 0.5) list = q.war >= 88 ? SAYS.brave : q.int >= 82 && q.war < 75 ? SAYS.wise : list;
+        return list[Math.floor(Math.random() * list.length)];
+      };
+      const say = (q, kind, low) => {
+        if (!crowd || !q.gen || fast) return;
+        const [cx, cy] = pos(q.x, q.y), at = Math.max(1.1, Math.min(cols - 1.1, cx + 0.5));
+        board.querySelectorAll(`.fsay[data-id="${q.id}"]`).forEach((e) => e.remove());
+        const top = low ? Math.min(cy + 1.14, rows - 0.5) : Math.max(cy - 0.12, tall ? 0.75 : 0.55), b = el('div', { class: 'fsay' + (low ? ' low' : ''), 'data-id': q.id, style: `--col:${opt.colors[q.side]};--ms:${show.sayMs}ms;left:calc(${at} * var(--fc));top:calc(${top} * var(--fc));--tip:calc(50% + ${(cx + 0.5 - at).toFixed(2)} * var(--fc))` }, lineOf(q, kind));
+        board.append(b); cards.get(q).box.classList.add('say');
+        setTimeout(() => { b.remove(); cards.get(q).box.classList.remove('say'); }, show.sayMs);
+      };
+      const jolt = (q) => { const c = cards.get(q); if (c) { c.box.classList.remove('hurt'); void c.box.offsetWidth; c.box.classList.add('hurt'); } };
+      const shake = () => { board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake'); };
+      const put = (q, x, y) => { const [cx, cy] = pos(x == null ? q.x : x, y == null ? q.y : y); toks.get(q).box.style.transform = `translate(calc(${cx} * var(--fc)), calc(${cy} * var(--fc)))`; if (crowd) crowd.go(q, cx, cy, hurry || fast); };
       for (const q of F.squads) {
-        const k = men(q);
+        const k = crowd ? { n: 0, list: [] } : men(q);
+        if (crowd) { crowd.add(q, ...pos(q.x, q.y), opt.colors[q.side]); addCard(q); }
         const t = { ...k, men: el('div', { class: 'men' }, k.list), name: el('span', { class: 'fname' }), num: el('span', { class: 'fnum' }) };
         t.box = el('div', { class: 'ftok' + (q.side === mine ? ' mine' : ''), style: `--col:${opt.colors[q.side]}` }, t.men, t.name, t.num);
         toks.set(q, t); board.append(t.box); put(q); refreshTok(q);
@@ -6326,11 +7100,15 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
         info.replaceChildren(...kids); acts.replaceChildren(...b); info.scrollTop = 0;
       };
       const lastLog = () => F.log.slice(-3).map((t) => el('div', {}, `・${t}`));
-      const draw = () => { head(); marks(); F.squads.forEach(refreshTok); panel(); };
+      const draw = () => { if (!busy) hurry = false; head(); marks(); F.squads.forEach(refreshTok); panel(); };
 
       // ---------- 動畫 ----------
-      const ms = (n) => wait(fast ? Math.min(n, 25) : n);
-      const float = (x, y, text, big) => { const [cx, cy] = pos(x, y); const f = el('div', { class: 'ffloat' + (big ? ' big' : ''), style: `left:calc(${cx + 0.5} * var(--fc));top:calc(${cy + 0.45} * var(--fc))` }, text); board.append(f); setTimeout(() => f.remove(), 1150); };
+      const ms = async (n) => {
+        for (const end = performance.now() + n; !fast && !hurry;) { const left = end - performance.now(); if (left <= 0) return; await wait(Math.min(left, 60)); }
+        if (crowd) crowd.rush();
+        await wait(Math.min(n, 25));
+      };
+      const float = (x, y, text, big) => { const [cx, cy] = pos(x, y); const f = el('div', { class: 'ffloat' + (big ? ' big' : ''), style: `left:calc(${cx + 0.5} * var(--fc));top:calc(${cy + (crowd ? 0.72 : 0.45)} * var(--fc))` }, text); board.append(f); setTimeout(() => f.remove(), 1150); };
       const puff = (x, y, k) => { const [cx, cy] = pos(x, y); const f = el('div', { class: 'ffx ' + k, style: `left:calc(${cx + 0.5} * var(--fc));top:calc(${cy + 0.5} * var(--fc))` }); board.append(f); setTimeout(() => f.remove(), 1000); };
       const arrows = (a, b) => {
         const [ax, ay] = pos(a.x, a.y), [bx, by] = pos(b.x, b.y), ang = Math.atan2(by - ay, bx - ax);
@@ -6342,8 +7120,67 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
           setTimeout(() => f.remove(), 460);
         }
       };
-      const walk = async (q, path) => { for (const p of path.slice(1)) { put(q, p.x, p.y); await ms(170); } };
+      const walk = async (q, path) => { for (const p of path.slice(1)) { put(q, p.x, p.y); await ms(crowd ? show.stepMs : 170); } };
+      // 小兵群的交戰演出：衝上去混戰、倒下、歸隊；只演，不改任何數值
+      // 交戰特寫：「適中」＝我軍出手都播，敵軍（和交給部將時）只播衝鋒、伏擊、武將對決、擊破；攻城只播打破的那一擊
+      const closeup = async (q, t, r, kind, far) => {
+        const c = opt.closeup;
+        if (!c || !TK.FieldClose || still || fast || hurry || c.mode() === 'off') return false;
+        const heavy = ['bomb', 'shell', 'stone'].includes(TK.FieldArt.look(q).shot) && TK.FieldArt.look(q).cls !== 'tank';
+        if (heavy) { far = true; if (kind === 'melee') kind = 'volley'; } // 飛機、火砲、軍艦貼著打也是轟擊
+        const o = t.squad, key1 = r.wall ? r.broken : kind === 'charge' || kind === 'ambush' || r.dead || r.selfDead || !!(q.gen && o.gen);
+        if (c.mode() !== 'all' && !(q.side === mine && !auto && !r.wall) && !key1) return false;
+        const full = (z) => (z.gen ? `${z.gen}${STYLE.style === 'modern' ? '部' : '軍'}` : z.name), look = TK.FieldArt.look(q), shot = kind === 'volley' || (r.wall && far) ? look.shot : null;
+        const info = (z, lost, kd) => ({ look: TK.FieldArt.look(z), label: flagText(z), nation: nation(z.side), col: opt.colors[z.side], name: z.tag, gen: z.gen, pic: picOf(z), from: z.troops + lost, to: z.troops, max: z.max, say: z.gen && kd ? lineOf(z, kd) : '' });
+        const A = info(q, r.back || 0, r.broken ? 'siege' : kind), B = o && info(o, r.dealt, o.troops > 0 ? 'hurt' : 'rout');
+        const wall = r.wall && q.side === 'a' ? Object.assign({ dealt: r.dealt, done: r.broken, far }, c.wall()) : null;
+        const name = r.wall ? W[r.wall] : '', verb = { melee: '進攻', charge: '衝鋒', ambush: '發動伏擊', volley: { bullet: '開火', shell: '開砲', stone: '投石', bomb: '投彈' }[shot] || '放箭' }[kind];
+        const play = TK.FieldClose.play({
+          box, a: q.side === 'a' ? A : B, d: q.side === 'a' ? B : A, striker: A, kind, wall, bg: c.bg(snow), snow, phone: tall, snd,
+          big: { melee: look.shot === 'bullet' ? '交火' : '混戰', charge: '衝鋒', ambush: '伏擊', volley: { bullet: '齊射', shell: '砲擊', stone: '投石', bomb: '空襲' }[shot] || '箭雨', siege: STYLE.style === 'modern' ? '攻堅' : '攻城' }[kind], title: r.wall ? `${full(q)}猛攻${F.city}的${name}！` : `${full(q)}向${full(o)}${verb}！`,
+          mode: { label: c.label, next: c.next },
+        });
+        opt.setKey((e) => { if (['Enter', ' ', 'Escape'].includes(e.key)) { if (TK.FieldClose.play.skip) TK.FieldClose.play.skip(); return true; } return false; });
+        await play;
+        opt.setKey(key);
+        return true;
+      };
+      const showClash = async (q, t, r) => {
+        const o = t.squad, from = pos(q.x, q.y), to = pos(t.x, t.y), far = Math.abs(from[0] - to[0]) + Math.abs(from[1] - to[1]) > 1;
+        const up = to[1] < from[1]; // 往上打：攻方說在下面，才不會擋住混戰；挨打的一方說在另一側，兩人同時喊話不會疊在一起
+        const kind = r.wall ? 'siege' : r.ambush ? 'ambush' : r.charge === true ? 'charge' : far ? 'volley' : 'melee';
+        if (await closeup(q, t, r, kind, far)) {
+          // 特寫演過了，棋盤上只交代結果
+          if (r.wall) { float(t.x, t.y, '破！', true); drawMap(); shake(); } else { float(t.x, t.y, `-${fmt(r.dealt)}`); crowd.sync(t.squad, 300); if (r.back) { float(q.x, q.y, `-${fmt(r.back)}`); crowd.sync(q, 300); } }
+          draw(); await ms(450);
+          return;
+        }
+        say(q, kind, up);
+        if (r.wall) {
+          snd(far ? 'volley' : 'clash');
+          if (far) crowd.volley(q, { x: to[0], y: to[1] }, show.volleyMs); else crowd.storm(q, ...to, show.clashMs * 0.8);
+          await ms(show.clashMs * 0.5); puff(t.x, t.y, 'dust'); shake(); snd('clash');
+          float(t.x, t.y, r.broken ? '破！' : `-${r.dealt}`, r.broken);
+          if (r.broken) { drawMap(); snd('drum'); await ms(350); say(q, 'broken', up); }
+          draw(); await ms(show.clashMs * 0.5);
+        } else {
+          const falls = Math.max(1, Math.round(crowd.count(o) * 0.1));
+          if (far) { snd('volley'); crowd.volley(q, o, show.volleyMs); await ms(show.volleyMs * 0.8); } else {
+            snd(r.charge === true ? 'drum' : 'clash'); crowd.clash(q, o, show.clashMs); await ms(show.clashMs * 0.32);
+            if (r.charge === true) shake();
+          }
+          if (r.ambush || r.charge === true) float(q.x, q.y, r.ambush ? '伏擊' : '衝鋒', true);
+          snd('clash'); float(o.x, o.y, `-${fmt(r.dealt)}`); jolt(o);
+          crowd.sync(o, show.clashMs * 0.4, falls); head(); refreshCard(o);
+          if (o.troops > 0 && r.dealt > o.max * 0.15) setTimeout(() => say(o, 'hurt', !up), 250);
+          await ms(show.clashMs * 0.3);
+          if (r.back) { float(q.x, q.y, `-${fmt(r.back)}`); jolt(q); crowd.sync(q, show.clashMs * 0.25, 1); refreshCard(q); await ms(show.clashMs * 0.3); }
+          if (o.troops <= 0) say(q, 'win', up);
+          draw(); await ms(show.clashMs * 0.35);
+        }
+      };
       const showHit = async (q, t, r) => {
+        if (crowd) return showClash(q, t, r);
         const tk = toks.get(q);
         if (TK.Sprite) tk.list.forEach((u, i) => TK.Sprite.attack(u, i * 60));
         if (q.role !== 'foot' && q.role !== 'horse') { snd('volley'); arrows(q, t); } else snd(r.charge === true ? 'drum' : 'clash');
@@ -6359,9 +7196,12 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
       };
       const showScheme = async (q, r, tx, ty) => {
         snd('volley');
+        const foe = Fd.at(F, tx, ty);
+        say(q, r.ok ? r.type : 'foiled');
+        if (!r.ok && foe) setTimeout(() => say(foe, 'saw', true), 500);
         float(q.x, q.y, r.ok ? Fd.TERRAIN[r.type] : '被識破', true);
         await ms(350);
-        if (r.ok) { puff(tx, ty, r.type); for (const x of r.hits) { puff(x.squad.x, x.squad.y, r.type); } }
+        if (r.ok) { puff(tx, ty, r.type); for (const x of r.hits) { puff(x.squad.x, x.squad.y, r.type); if (crowd) { crowd.sync(x.squad, 500, 2); jolt(x.squad); } } if (crowd) shake(); }
         for (const x of r.hits) float(x.squad.x, x.squad.y, `-${fmt(x.lost)}`);
         drawMap(); draw(); await ms(750);
       };
@@ -6415,6 +7255,7 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
       const askRetreat = async () => { busy = true; const y = await ask('下令撤退？殿後部隊會有些損失。', [['撤退', true, true], ['繼續打', false]]); busy = false; if (y) { Fd.retreat(F); finish(); } };
 
       function tap(x, y) {
+        if (busy && crowd && !over) { hurry = true; return; } // 演出中點一下：直接看結果
         if (busy || over || F.phase !== mine) return;
         const o = Fd.at(F, x, y);
         if (sel) {
@@ -6441,6 +7282,7 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
 
       // ---------- 回合 ----------
       const showPlay = async (r) => {
+        hurry = false; // 點一下只加快一隊
         if (r.path.length > 1) await walk(r.squad, r.path);
         if (r.scheme) await showScheme(r.squad, r.scheme, r.plan.squad.x, r.plan.squad.y);
         else if (r.hit) await showHit(r.squad, r.target, r.hit);
@@ -6476,7 +7318,7 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
         snd('drum'); draw();
       }
       const autoTurn = async () => { busy = true; auto = true; sel = null; draw(); await runSide(mine); busy = false; auto = false; if (F.result) return finish(); return endTurn(); };
-      const quick = () => { sel = null; Fd.autoPlay(s, F, ctx); F.squads.forEach((q) => { if (q.troops > 0) put(q); }); drawMap(); finish(); };
+      const quick = () => { sel = null; Fd.autoPlay(s, F, ctx); F.squads.forEach((q) => { if (q.troops > 0) put(q); }); if (crowd) crowd.rush(); drawMap(); finish(); };
 
       function finish() {
         if (over) return;
@@ -6494,7 +7336,7 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
       let closed = false;
       function close() {
         if (closed) return;
-        closed = true; opt.setKey(null); removeEventListener('resize', onSize); box.remove(); shade.remove(); resolve();
+        closed = true; if (crowd) crowd.destroy(); opt.setKey(null); removeEventListener('resize', onSize); box.remove(); shade.remove(); resolve();
       }
       function key(e) {
         if (busy) return e.key === 'Enter' || e.key === ' ';
@@ -6503,11 +7345,11 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
         if (e.key === 'Tab') { const l = Fd.alive(F, mine).filter((q) => !q.acted); if (l.length && !(sel && sel.moved)) pick(l[(l.indexOf(sel) + 1) % l.length]); return true; }
         return e.key === ' ';
       }
-      const onSize = () => board.style.setProperty('--fc', `${size()}px`);
+      const onSize = () => { for (const e of [board, box]) e.style.setProperty('--fc', `${size()}px`); if (crowd) crowd.resize(); };
       addEventListener('resize', onSize);
       opt.setKey(key);
       drawMap(); draw();
-      open.current = { F, ctx, tap, state: () => ({ sel, busy, over, aim }) }; // 測試用
+      open.current = { F, ctx, tap, put, crowd, state: () => ({ sel, busy, over, aim }) }; // 測試用
     });
   }
 
@@ -6895,7 +7737,7 @@ body.mobile .cv-big figcaption { font-size: 16px; }`;
   function tableWin(title, cols, rows, onPick, opts) {
     opts = opts || {};
     const el = h('div', { class: 'win pop' }, h('h3', {}, title),
-      opts.multi ? h('div', { class: 'dim multi-hint' }, `點一下勾選或取消（●）${opts.max ? `，最多 ${opts.max} 名` : ''}；選好後按下方「決定」。`) : null);
+      opts.multi ? h('div', { class: 'dim multi-hint' }, `點一下勾選或取消（●）${opts.max ? `，最多 ${opts.max} 名` : ''}；選好後按下方「決定」。${opts.note || ''}`) : null);
     const win = { el, index: Math.max(0, rows.findIndex((r) => !r.off)), marks: new Set(opts.marks || []) };
     const side = opts.side ? h('div', { class: 'side-card' }) : null;
     const table = h('table', { class: 'grid' });
@@ -6905,7 +7747,7 @@ body.mobile .cv-big figcaption { font-size: 16px; }`;
     if (info) el.append(info);
     // 多選時，「決定」是固定在視窗底部的按鈕
     const decide = opts.multi ? h('button', { class: 'act primary', onclick: () => { win.index = rows.length; choose(); } }) : null;
-    if (decide) el.append(h('div', { class: 'win-foot' }, decide, h('button', { class: 'act', onclick: () => win.onKey({ key: 'Escape' }) }, '取消')));
+    if (decide) el.append(h('div', { class: 'win-foot' }, decide, opts.all ? h('button', { class: 'act all', onclick: () => { const ok = rows.map((r, i) => i).filter((i) => !rows[i].off); win.marks = new Set(ok.every((i) => win.marks.has(i)) ? [] : ok); SND.cursor(); render(); } }, '全選') : null, h('button', { class: 'act', onclick: () => win.onKey({ key: 'Escape' }) }, '取消')));
     let total = rows.length + (opts.multi ? 1 : 0);
     // 排序：點欄位標題排序，再點一次反向（數字先由大到小，文字由小到大）
     const sort = { col: -1, dir: 1 };
@@ -6947,6 +7789,8 @@ body.mobile .cv-big figcaption { font-size: 16px; }`;
         opts.multi && ci === 0 ? [win.marks.has(i) ? '●' : '○', v] : v))));
       if (decide) {
         decide.textContent = `決定（已選 ${win.marks.size}）`;
+        const all = decide.parentNode && decide.parentNode.querySelector('.all');
+        if (all) all.textContent = rows.every((r, i) => r.off || win.marks.has(i)) ? '全不選' : '全選';
         decide.classList.toggle('sel', win.index === rows.length);
         decide.disabled = !win.marks.size;
       }
@@ -7811,7 +8655,7 @@ body.mobile .cv-big figcaption { font-size: 16px; }`;
       (row) => {
         const t = row.t;
         const list = E.officers(S, c.id).filter((g) => !g.acted).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
-        tableWin(`出征${t.name}：選擇武將（最多 3 名）`, genCols('lead', ['槍', '騎', '弩']), genRows(list, { extra: (g) => UK.map((k) => E.aptitude(g, k)) }), (picked) => {
+        tableWin(`出征${t.name}：選擇武將`, genCols('lead', ['槍', '騎', '弩']), genRows(list, { extra: (g) => UK.map((k) => E.aptitude(g, k)) }), (picked) => {
           const gens = picked.map((r) => r.g);
           const mix = E.mixOf(c);
           const cmdr = gens.slice().sort((a, b) => b.lead - a.lead)[0];
@@ -7820,7 +8664,7 @@ body.mobile .cv-big figcaption { font-size: 16px; }`;
               const n = u.spear + u.cav + u.xbow;
               const st = E.strategistOf(S, S.player);
               const est = st ? `\n軍師${st.name}：${oddsText(TK.AI.estimate(S, c, n, t))}` : '\n（任命軍師後可估計勝算）';
-              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}：${verdictOf(u, E.mixOf(t))}（槍剋騎・騎剋弩・弩剋槍）${est}`;
+              return `出陣 ${n} 人（軍糧 ${Math.ceil(n / 10)}／城中 ${c.food}）主將 ${cmdr.name}\n守軍 ${fmtW(t.troops)}：${verdictOf(u, E.mixOf(t))}（槍剋騎・騎剋弩・弩剋槍）${gens.length >= E.officers(S, c.id).length ? '\n武將全部出征，城中沒有人留守。' : ''}${est}`;
             },
             (u) => {
               const ids = gens.map((g) => g.id);
@@ -7832,7 +8676,7 @@ body.mobile .cv-big figcaption { font-size: 16px; }`;
               why: (u) => (u.spear + u.cav + u.xbow < 1000 ? '出陣兵力至少要 1000。' : '軍糧不足。'),
               pos: { x: 320, y: 200 },
             });
-        }, { multi: true, max: 3, marks: [0], side: genSide, width: 940, x: 160 });
+        }, { multi: true, all: true, note: `人數不限。走動戰場每人帶一隊，最多 ${TK.TUNING.field ? TK.TUNING.field.squadsMax : 8} 隊，其餘隨軍，帶隊武將受傷時接替。`, marks: [0], side: genSide, width: 940, x: 160 });
       }, { width: 760, x: 300 });
   }
 
@@ -7996,6 +8840,10 @@ body.mobile .cv-big figcaption { font-size: 16px; }`;
   // 由 games/field.cjs 產生。出征時怎麼打：field 走動戰場、orders 逐段下令、auto 自動（以前關掉手動的人維持自動）
   const BATTLE_MODES = [['field', '走動戰場', '自己移動部隊進攻'], ['orders', '逐段下令', '每四回合下一次指令'], ['auto', '自動', '直接看結果']];
   let battleMode = store('zhanguo.battleMode') || (store('zhanguo.manualBattle') === '0' ? 'auto' : 'field');
+  // 交戰特寫（#77）：mid 我軍出手與重要場面、all 每次攻擊、off 關閉
+  const CLOSE_MODES = [['mid', '適中'], ['all', '每次'], ['off', '關閉']];
+  const closeMode = () => CLOSE_MODES.find((m) => m[0] === store('zhanguo.closeup')) || CLOSE_MODES[0];
+  const nextCloseMode = () => store('zhanguo.closeup', CLOSE_MODES[(CLOSE_MODES.indexOf(closeMode()) + 1) % CLOSE_MODES.length][0]);
   function battleModeMenu() {
     menuWin('戰鬥指揮', BATTLE_MODES.map(([k, label, hint]) => ({ label: (k === battleMode ? '● ' : '') + label, hint, act: () => { battleMode = k; store('zhanguo.battleMode', k); popWin(); popWin(); systemMenu(); } })));
   }
@@ -8008,8 +8856,15 @@ body.mobile .cv-big figcaption { font-size: 16px; }`;
     closeAll();
     if (TK.Music) TK.Music.play('battle');
     const col = (f) => (f ? color(f) : '#8a7a5c'), a = col(ctx.atk.faction), d = col(ctx.defOwner);
+    const art = TK.SCENE_FILES || {}, terrain = fieldTerrain(ctx.city), fac = { a: ctx.atk.faction, d: ctx.defOwner };
     return TK.FieldView.open({
-      s: S, ctx, mine: 'a', colors: { a, d: d === a ? '#8a7a5c' : d }, names: { a: ctx.aName, d: ctx.dName }, terrain: fieldTerrain(ctx.city),
+      s: S, ctx, mine: 'a', colors: { a, d: d === a ? '#8a7a5c' : d }, names: { a: ctx.aName, d: ctx.dName }, terrain,
+      face: (id) => face(S.generals[id], 'head', 96, 96), nation: (side) => fac[side], snow: [11, 12].includes(S.month),
+      closeup: {
+        mode: () => closeMode()[0], label: () => closeMode()[1], next: nextCloseMode,
+        bg: (snow) => art['field_' + (snow ? 'snow' : terrain)] || art.field_plain,
+        wall: () => ({ img: art.wall, broken: art.wall_damaged || art.wall }),
+      },
       icon: (k, c, flip) => svgNode(TK.Icons.unit(k, c, { flip, cls: 'u u-' + k + ' march' })),
       sound: { drum: () => SND.drum(), clash: () => SND.clash(), volley: () => SND.volley(), tick: () => SND.ok() },
       setKey: (fn) => { battleKey = fn; },
@@ -8049,6 +8904,7 @@ body.mobile .cv-big figcaption { font-size: 16px; }`;
   function systemMenu() {
     menuWin('系統', [
       { label: `戰鬥指揮：${BATTLE_MODES.find((m) => m[0] === battleMode)[1]}`, hint: '出征時怎麼打', act: battleModeMenu },
+      ...(battleMode === 'field' ? [{ label: `交戰特寫：${closeMode()[1]}`, hint: '適中：我軍出手與重要場面', act: () => { nextCloseMode(); popWin(); systemMenu(); } }] : []),
       { label: '存檔', off: busy, act: () => slotMenu(true) },
       { label: '讀檔', act: () => slotMenu(false) },
       { label: `音效：${SND.isMuted() ? '關' : '開'}`, act: () => { SND.toggle(); popWin(); } },
@@ -8683,7 +9539,7 @@ body.mobile .cv-big figcaption { font-size: 16px; }`;
 
   bind();
   // 供自動測試直接播放戰鬥畫面
-  TK.UI = { playField, playBattle, rulerCaptiveFlow, state: () => S };
+  TK.UI = { playField, pickCity: (id) => selectCity(id), playBattle, rulerCaptiveFlow, state: () => S };
   const start = () => showTitle();
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('24px Kai'), document.fonts.load('16px Body')]).then(start, start);
   else start();
