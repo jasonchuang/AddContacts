@@ -39,11 +39,16 @@
 .ftok.sel .men { filter: drop-shadow(0 0 5px #ffe27a) drop-shadow(0 0 2px #ffb400); }
 .ftok.hurt .men { animation: fhurt .35s; }
 .ftok.dead { opacity: 0; }
+.ftok .fmark { position: absolute; right: 2%; top: 20%; z-index: 2; width: 1.5em; font: bold calc(var(--fc) * .2)/1.5em Kai, Body; text-align: center; color: #fff; border-radius: 50%; box-shadow: 0 0 0 1.5px #fff3d6, 0 1px 4px rgba(0,0,0,.5); display: none; }
+.ftok.stun .fmark { display: block; background: #7a4aa0; }
+.ftok.cheer .fmark { display: block; background: #c98a10; }
 .ffloat { position: absolute; z-index: 9; transform: translate(-50%, -50%); font: bold calc(var(--fc) * .25) Body; color: #ffe9d0; text-shadow: 0 0 3px #7a0d00, 0 0 3px #7a0d00, 0 2px 4px #000; animation: ffloat 1.1s ease-out forwards; pointer-events: none; white-space: nowrap; }
 .ffloat.big { font: calc(var(--fc) * .42) Kai, Body; color: #ffd75a; }
 .ffx { position: absolute; z-index: 7; width: calc(var(--fc) * 1.3); height: calc(var(--fc) * 1.3); transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; animation: ffx 1s ease-out forwards; }
 .ffx.fire { background: radial-gradient(circle at 50% 65%, #fff3a8 0 12%, #ffab2e 30%, rgba(214,58,16,.85) 52%, rgba(90,20,10,0) 72%); }
 .ffx.flood { background: radial-gradient(circle, rgba(235,248,255,.95) 0 14%, rgba(92,160,205,.9) 42%, rgba(40,90,140,0) 72%); }
+.ffx.confuse { background: radial-gradient(circle, rgba(244,232,255,.95) 0 12%, rgba(138,92,180,.8) 42%, rgba(70,40,110,0) 72%); }
+.ffx.cheer { background: radial-gradient(circle, rgba(255,250,214,.95) 0 14%, rgba(240,182,40,.75) 42%, rgba(200,120,0,0) 72%); }
 .ffx.dust { background: radial-gradient(circle, rgba(240,225,195,.95), rgba(140,110,75,.6) 45%, rgba(0,0,0,0) 70%); }
 .farrow { position: absolute; z-index: 8; width: calc(var(--fc) * .34); height: 3px; background: linear-gradient(90deg, rgba(60,40,20,.2), #3a2815 75%, #eee 76%); pointer-events: none; transition: left .26s linear, top .26s linear; }
 .fpanel { grid-area: side; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
@@ -56,8 +61,14 @@
 .fpanel button { font: 18px/24px Body; padding: 9px 6px; border: 1px solid #b79d78; border-radius: 6px; background: #fffaf0; color: #2f261c; cursor: pointer; }
 .fpanel button:disabled { opacity: .45; cursor: default; }
 .fpanel button.main { background: var(--red, #b23a2c); border-color: var(--red, #b23a2c); color: #fff; }
-.fpanel button.fire { background: #c8501c; border-color: #c8501c; color: #fff; }
-.fpanel button.flood { background: #2f6c9c; border-color: #2f6c9c; color: #fff; }
+.fpanel button.order { background: #f4e3c2; border-color: #a9814b; }
+.fpanel button.order b { color: #b23a2c; margin-left: .25em; }
+.fpanel button.order.off { background: #efe8dc; border-color: #cfc3b0; color: #8a7f70; }
+.fpanel .fopts { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 6px; margin-top: 4px; }
+.fpanel .fopts button { display: flex; align-items: center; gap: 8px; text-align: left; padding: 5px 10px 5px 6px; min-height: 40px; }
+.fpanel .fopts button .k { flex: none; min-width: 3.2em; padding: 1px 6px; border-radius: 4px; text-align: center; background: #8a6a3c; color: #fff; }
+.fpanel .fopts button .k.fire { background: #c8501c; } .fpanel .fopts button .k.flood { background: #2f6c9c; } .fpanel .fopts button .k.confuse { background: #7a4aa0; } .fpanel .fopts button .k.cheer { background: #c98a10; } .fpanel .fopts button .k.duel { background: #b23a2c; }
+.fpanel .fopts button .r { margin-left: auto; white-space: nowrap; color: #6d6252; }
 .fpanel button.duel { background: #6b3f86; border-color: #6b3f86; color: #fff; }
 .fpanel .wide, .fpanel .ret { grid-column: 1 / -1; }
 .fieldwin .fstamp { position: absolute; z-index: 12; left: 50%; top: 46%; transform: translate(-50%, -50%) rotate(-8deg); padding: 6px 30px; border-radius: 6px; font: 88px/1.25 Kai, Body; color: #fbf3df; background: #b23a2c; box-shadow: inset 0 0 0 4px #b23a2c, inset 0 0 0 8px rgba(251,243,223,.85), 0 8px 24px rgba(0,0,0,.4); pointer-events: none; }
@@ -90,6 +101,8 @@ body.mobile .fpanel .finfo .est { margin: 2px 0; padding: 2px 8px; }
 body.mobile .fpanel .facts { gap: 4px; }
 body.mobile .fpanel .facts:has(.ret) { grid-template-columns: 1fr 1fr 1fr; }
 body.mobile .fpanel .ret { grid-column: auto; }
+body.mobile .fpanel .fopts { grid-template-columns: 1fr; gap: 4px; }
+body.mobile .fpanel .fopts button { padding: 4px 8px 4px 4px; min-height: 40px; }
 body.mobile .fpanel button { font-size: 15px; line-height: 20px; padding: 9px 2px; min-height: 40px; }
 body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px 26px; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .ftok .men .u.march { animation: none; } }
@@ -177,6 +190,7 @@ body.mobile .lively .fpanel .finfo h4 { font-size: 17px; line-height: 21px; }
 body.mobile .lively .fpanel .facts { gap: 4px; }
 body.mobile .lively .fpanel .facts button { flex: 1 1 30%; padding: 8px 2px; min-height: 40px; }
 body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
+body.mobile .lively .fpanel .facts button.order { flex: 1 1 21%; }
 @media (prefers-reduced-motion: reduce) { .lively .fboard.shake, .fcard.hurt { animation: none; } }
 `;
   // 武將喊話：依情況挑一句（原創台詞）。各款可用 TK.FIELD.says 換成自己的用語
@@ -185,7 +199,7 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
     melee: ['殺！', '列陣，上前！', '一步也不許退！', '跟緊我的旗！'], charge: ['隨我衝！', '踏破敵陣！', '騎兵，突擊！'], volley: ['放箭！', '拉滿弓，射！', '用箭雨壓住他們！'],
     bullet: ['開火！', '瞄準了再打！', '齊射，放！'], shell: ['開砲！', '校正方位，放！', '把他們的陣地打爛！'], stone: ['放石！', '拉緊繩索，放！'], bomb: ['投彈！', '對準目標，俯衝！', '別讓他們抬頭！'], armor: ['戰車，突破！', '全速前進！', '從側翼穿過去！'],
     siege: ['撞開它！', '快把梯子架上！', '城破就在眼前！'], broken: ['破了！殺進去！', '缺口開了，上！'], ambush: ['等你們很久了！', '伏兵，出擊！'],
-    fire: ['風向正好，點火！', '燒！一個也別放過！'], flood: ['掘開堤防！', '讓大水替我們打仗！'], foiled: ['糟了，被看穿了……'], saw: ['這點小計，瞞不過我。'],
+    fire: ['風向正好，點火！', '燒！一個也別放過！'], confuse: ['讓他們自己先亂起來。', '虛張聲勢，亂他陣腳！'], cheer: ['擂鼓！全軍振作！', '兄弟們，勝負在此一舉！'], flood: ['掘開堤防！', '讓大水替我們打仗！'], foiled: ['糟了，被看穿了……'], saw: ['這點小計，瞞不過我。'],
     hurt: ['穩住陣腳！', '別亂，補上缺口！', '撐住！援手就來！'], rout: ['撤……快撤！', '大勢已去……'], win: ['敵軍潰了！', '下一個是誰？'],
   }, (TK.FIELD || {}).says);
   const el = (tag, attrs, ...kids) => {
@@ -309,6 +323,9 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
     const kinds = [...new Set(F.squads.map((q) => q.type))], beats = kinds.flatMap((a) => kinds.filter((b) => E.matchup(a, b) > 1).map((b) => `${U[a].short}剋${U[b].short}`)).join('、') || '沒有相剋';
 
     return new Promise((resolve) => {
+      // 這款有單挑、只是對方沒有武將時，仍顯示單挑並說明原因；不開放單挑的戰鬥（抗戰對日）不顯示
+      const canDuel = !!opt.duel && (F.duels || (!STYLE.quietDuel && !(ctx.ahero && ctx.dhero)));
+      let menu = null, note = ''; // 指令列：打開的清單（scheme 計略／duel 單挑）、不能用時的說明
       let sel = null, map = null, aim = null, before = null, busy = false, over = false, fast = false, auto = false;
       const most = Math.max(...['a', 'd'].map((z) => F.squads.filter((q) => q.side === z).length)); // 隊數多的一方，決定頭像卡大小
       const size = () => (tall ? Math.floor(Math.min((innerWidth - 16) / cols, (innerHeight - (lively ? (most > 5 ? 330 : 302) : 236)) / rows)) : lively ? 84 : 96);
@@ -363,6 +380,9 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
         t.box.classList.toggle('ready', q.side === mine && F.phase === mine && !q.acted && !over);
         t.box.classList.toggle('sel', q === sel);
         t.box.classList.toggle('dead', q.troops <= 0);
+        t.box.classList.toggle('stun', !!q.stun && q.troops > 0);
+        t.box.classList.toggle('cheer', !!q.cheer && !q.stun && q.troops > 0);
+        t.mark.textContent = q.stun ? '亂' : q.cheer ? '鼓' : '';
         if (crowd) refreshCard(q);
       };
       // ---------- 頭像卡（#77）：我軍在左、敵軍在右，點卡片等於點那支部隊 ----------
@@ -381,7 +401,7 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
         c.num.replaceChildren(fmt(Math.max(0, q.troops)), el('small', {}, `／${fmt(q.max)}`));
         c.np.textContent = out ? '' : q.troops >= 9950 ? `${(q.troops / 10000).toFixed(1)}萬` : Math.round(q.troops); // 手機的小卡片
         c.hp.style.width = `${Math.max(0, 100 * q.troops / q.max)}%`;
-        c.st.textContent = U[q.type].name + (out ? '' : q.side === F.phase && !over ? (q.acted ? '・已行動' : q.side === mine ? '・待命中' : '') : '');
+        c.st.textContent = U[q.type].name + (out ? '' : q.stun ? '・混亂中' : q.side === F.phase && !over ? (q.acted ? '・已行動' : q.side === mine ? '・待命中' : '') : '');
         c.box.classList.toggle('ready', q.side === mine && F.phase === mine && !q.acted && !over && !out);
         c.box.classList.toggle('done', q.side === F.phase && q.acted && !over);
         c.box.classList.toggle('sel', q === sel);
@@ -409,8 +429,8 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
       for (const q of F.squads) {
         const k = crowd ? { n: 0, list: [] } : men(q);
         if (crowd) { crowd.add(q, ...pos(q.x, q.y), opt.colors[q.side]); addCard(q); }
-        const t = { ...k, men: el('div', { class: 'men' }, k.list), name: el('span', { class: 'fname' }), num: el('span', { class: 'fnum' }) };
-        t.box = el('div', { class: 'ftok' + (q.side === mine ? ' mine' : ''), style: `--col:${opt.colors[q.side]}` }, t.men, t.name, t.num);
+        const t = { ...k, men: el('div', { class: 'men' }, k.list), name: el('span', { class: 'fname' }), num: el('span', { class: 'fnum' }), mark: el('i', { class: 'fmark' }) };
+        t.box = el('div', { class: 'ftok' + (q.side === mine ? ' mine' : ''), style: `--col:${opt.colors[q.side]}` }, t.men, t.name, t.num, t.mark);
         toks.set(q, t); board.append(t.box); put(q); refreshTok(q);
       }
 
@@ -426,10 +446,12 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
         if (!sel || busy || over) return;
         cellEl(sel.x, sel.y).classList.add('sel');
         if (!sel.moved) for (const n of map.values()) if (!n.pass && (n.x !== sel.x || n.y !== sel.y)) cellEl(n.x, n.y).classList.add('go');
+        if (menu) { for (const p of choices()) cellEl(p.squad.x, p.squad.y).classList.add('hit'); return; }
         for (const p of plans().values()) cellEl(p.t.x, p.t.y).classList.add('hit');
         if (aim) cellEl(aim.t.x, aim.t.y).classList.add('aim');
       };
       // 選中的部隊可以打到的目標；還沒移動時，會替玩家挑最好的出手位置（點敵軍就自動走過去打）
+      const choices = () => { const o = Fd.orders(s, F, ctx, sel, map); return menu === 'duel' ? o.duels : o.schemes.filter((p, i) => i < 8); };
       const plans = () => {
         const out = new Map();
         if (!sel) return out;
@@ -452,31 +474,43 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
       const describe = (q) => [
         el('h4', { style: `--col:${opt.colors[q.side]}` }, el('i', {}), q.name, el('small', { class: 'dim' }, `${U[q.type].name}`)),
         el('div', {}, `兵 ${fmt(q.troops)}　統率 ${Math.round(q.lead)}　武力 ${Math.round(q.war)}　智略 ${Math.round(q.int)}`),
-        el('div', { class: 'tip' }, `在${Fd.TERRAIN[Fd.cell(F, q.x, q.y).t]}${defText(q)}${q.rested && !q.moved && Fd.cell(F, q.x, q.y).t === 'wood' ? '・埋伏中：不移動直接出手可伏擊' : ''}`),
+        el('div', { class: 'tip' }, `在${Fd.TERRAIN[Fd.cell(F, q.x, q.y).t]}${defText(q)}${q.rested && !q.moved && Fd.cell(F, q.x, q.y).t === 'wood' ? '・埋伏中：不移動直接出手可伏擊' : ''}${q.stun ? '・陷入混亂：不能行動、不會反擊' : q.cheer ? `・士氣大振：這回合攻擊＋${Math.round((TK.TUNING.field.cheer - 1) * 100)}%` : ''}`),
       ];
       const defText = (q) => { const m = Math.round((Fd.defMult(F, q) - 1) * 100); return m > 0 ? `（防禦＋${m}%）` : m < 0 ? `（容易受傷 ${m}%）` : ''; };
       const estText = (p) => {
         if (p.t.kind === 'wall') return [`攻打${Fd.TERRAIN[p.t.cell.t]}：耐久 ${Math.round(p.t.cell.hp)}，這一擊約 ${Math.round(Fd.siegeHit(sel))}`];
         const e = p.e, m = E.matchup(sel.type, p.t.squad.type);
-        return [`攻擊${p.t.squad.name}：約殺敵 ${fmt(e.dealt)}，${e.back ? `我損 ${fmt(e.back)}` : '不會被反擊'}`,
-          [m > 1 ? `${U[sel.type].name}剋${U[p.t.squad.type].name}` : m < 1 ? `${U[sel.type].name}被${U[p.t.squad.type].name}剋制` : '', e.charge === true ? '騎兵衝鋒' : e.charge === 'fail' ? '騎兵撞上槍陣，損失加重' : '', e.ambush ? '伏擊' : ''].filter(Boolean).join('・')];
+        return [`攻擊${p.t.squad.name}：約殺敵 ${fmt(e.dealt)}，${e.back ? `我損 ${fmt(e.back)}` : p.t.squad.stun ? '敵軍混亂，不會反擊' : '不會被反擊'}`,
+          [m > 1 ? `${U[sel.type].name}剋${U[p.t.squad.type].name}` : m < 1 ? `${U[sel.type].name}被${U[p.t.squad.type].name}剋制` : '', e.charge === true ? '騎兵衝鋒' : e.charge === 'fail' ? '騎兵撞上槍陣，損失加重' : '', e.ambush ? '伏擊' : '', sel.cheer ? '士氣大振' : ''].filter(Boolean).join('・')];
       };
       const panel = () => {
         const kids = [], b = [];
         if (over) return;
         if (F.phase !== mine || auto) { info.replaceChildren(el('div', { class: 'tip' }, auto ? `${W.staff}指揮中……` : '敵軍行動中……'), ...lastLog()); acts.replaceChildren(el('button', { class: 'wide', onclick: () => { fast = true; } }, '快轉 ▶▶')); return; }
-        if (sel) {
+        if (sel && menu) {
+          // 計略、單挑的清單：選了就自動走過去執行
+          kids.push(el('h4', {}, menu === 'duel' ? '單挑誰？' : `用什麼${Fd.TERRAIN.scheme}？`, el('small', { class: 'dim' }, `${sel.name}　${menu === 'duel' ? `武力 ${Math.round(sel.war)}` : `智略 ${Math.round(sel.int)}`}`)),
+            el('div', { class: 'fopts' }, choices().map((p) => (menu === 'duel'
+              ? el('button', { class: 'fopt', disabled: p.state !== 'ok', onclick: () => { if (!busy) challenge(p); } }, el('span', { class: 'k duel' }, '單挑'), p.squad.gen, el('span', { class: 'r' }, p.state === 'ok' ? `武力 ${Math.round(p.squad.war)}` : '不敢應戰'))
+              : el('button', { class: 'fopt ' + p.type, onclick: () => { if (!busy) cast(p); } }, el('span', { class: 'k ' + p.type }, Fd.TERRAIN[p.type]), p.allies ? `附近 ${p.allies.length} 隊攻擊＋${Math.round((TK.TUNING.field.cheer - 1) * 100)}%` : p.squad.name, el('span', { class: 'r' }, p.allies ? '必定成功' : `${p.type === 'confuse' ? '停一回合・' : ''}成功 ${Math.round(p.hit * 100)}%`))))));
+          b.push(btn('◀ 返回', () => { menu = null; draw(); }, 'wide'));
+        } else if (sel) {
           kids.push(...describe(sel));
+          const od = Fd.orders(s, F, ctx, sel, map), list = [...plans().values()], order = (label, n, cls, fn, why) => el('button', { class: `order ${cls}${n ? '' : ' off'}`, onclick: (e) => { e.stopPropagation(); if (busy) return; if (n) fn(); else { note = why; aim = null; marks(); panel(); } } }, label, n ? el('b', {}, n) : '');
           if (aim) { kids.push(el('div', { class: 'est' }, estText(aim).filter(Boolean).map((t) => el('div', {}, t)))); b.push(btn(aim.t.kind === 'wall' ? '攻城' : '攻擊', () => strike(aim), 'main wide')); }
-          else kids.push(el('div', { class: 'tip' }, sel.moved ? '點紅色目標攻擊，或按「待命」。' : '點藍色格子移動；點紅色目標會自動走過去，再點一次就攻擊。'));
-          for (const p of Fd.schemes(s, F, ctx, sel, sel.x, sel.y)) b.push(btn(`${Fd.TERRAIN[p.type]}：${p.squad.name}（${Math.round(p.hit * 100)}%）`, () => cast(p), p.type));
-          for (const o of Fd.alive(F, mine === 'a' ? 'd' : 'a')) { const d = Fd.duelState(sel, o, F); if (d) b.push(btn(d === 'ok' ? `單挑${o.gen}（武 ${o.war}）` : `${o.gen}不敢應戰`, () => challenge(sel, o), 'duel', d !== 'ok')); }
-          if (before) b.push(btn('退回原位', undo));
-          b.push(btn('待命', () => { sel.acted = true; done(); }));
+          else {
+            kids.push(note ? el('div', { class: 'est' }, note) : el('div', { class: 'tip' }, sel.moved ? '點紅色目標攻擊，或按下面的指令。' : '點藍色格子移動；點紅色目標會自動走過去，再點一次就攻擊。'));
+            b.push(order('攻擊', list.length, 'atk', () => { aim = list.sort((p, q) => (p.e ? p.e.dealt - p.e.back : -1) < (q.e ? q.e.dealt - q.e.back : -1) ? 1 : -1)[0]; note = ''; snd('tick'); marks(); panel(); }, `這回合走得到的範圍內沒有敵軍${sel.side === 'a' ? `或${W.wall}` : ''}可以打。先往前移動。`));
+          }
+          const open2 = (k) => { menu = k; aim = null; note = ''; snd('tick'); draw(); };
+          b.push(order(Fd.TERRAIN.scheme, od.schemes.length, 'scheme', () => open2('scheme'), od.why.scheme));
+          if (canDuel) b.push(order('單挑', od.duels.length, 'duel', () => open2('duel'), od.why.duel));
+          b.push(btn('待命', () => { sel.acted = true; done(); }, 'order'));
+          if (before) b.push(btn('退回原位', undo, 'order'));
         } else {
           const left = Fd.alive(F, mine).filter((q) => !q.acted).length;
           kids.push(el('h4', {}, `${F.city}之戰`), el('div', {}, mine === 'a' ? `打破${W.gate}或${W.wall}，佔領城中的${W.hq}，或擊潰守軍就獲勝。` : `守住${W.hq}，撐過回合就獲勝。`),
-            el('div', { class: 'tip' }, `點發亮的部隊（還有 ${left} 隊可以行動），再點要去的地方。`),
+            el('div', { class: 'tip' }, `點發亮的部隊（還有 ${left} 隊可以行動），再點要去的地方，或用${Fd.TERRAIN.scheme}${canDuel ? '、單挑' : ''}。`),
             el('div', { class: 'tip' }, `${beats}。樹林和高地好防守，站在河裡容易受傷。樹林怕${W.fire}，河邊怕${W.flood}。`), ...lastLog());
           b.push(btn('結束回合', () => endTurn(), 'main wide'), btn((tall ? '交給' : '這回合交給') + W.staff, () => autoTurn()), btn('快速結算', () => quick()), btn('撤退', () => askRetreat(), 'ret'));
         }
@@ -580,29 +614,31 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
       const showScheme = async (q, r, tx, ty) => {
         snd('volley');
         const foe = Fd.at(F, tx, ty);
-        say(q, r.ok ? r.type : 'foiled');
-        if (!r.ok && foe) setTimeout(() => say(foe, 'saw', true), 500);
+        const up = pos(tx, ty)[1] < pos(q.x, q.y)[1]; // 目標在上面：用計的一方說在下面，兩個泡泡不會疊在一起
+        say(q, r.ok ? r.type : 'foiled', up);
+        if (!r.ok && foe) setTimeout(() => say(foe, 'saw', !up), 500);
         float(q.x, q.y, r.ok ? Fd.TERRAIN[r.type] : '被識破', true);
         await ms(350);
         if (r.ok) { puff(tx, ty, r.type); for (const x of r.hits) { puff(x.squad.x, x.squad.y, r.type); if (crowd) { crowd.sync(x.squad, 500, 2); jolt(x.squad); } } if (crowd) shake(); }
-        for (const x of r.hits) float(x.squad.x, x.squad.y, `-${fmt(x.lost)}`);
+        for (const x of r.hits) if (x.lost) float(x.squad.x, x.squad.y, `-${fmt(x.lost)}`); else float(x.squad.x, x.squad.y, '混亂', true);
+        for (const o of r.allies || []) { puff(o.x, o.y, 'cheer'); float(o.x, o.y, '士氣↑', true); }
         drawMap(); draw(); await ms(750);
       };
 
       // ---------- 玩家操作 ----------
-      const pick = (q) => { sel = q; aim = null; before = null; map = Fd.reach(F, q); snd('tick'); draw(); };
+      const pick = (q) => { sel = q; aim = null; before = null; menu = null; note = ''; map = Fd.reach(F, q); snd('tick'); draw(); };
       const done = () => {
-        sel = null; aim = null; before = null; map = null;
+        menu = null; note = ''; sel = null; aim = null; before = null; map = null;
         if (F.result) return finish();
         draw();
         if (!Fd.alive(F, mine).some((q) => !q.acted)) endTurn();
       };
-      const undo = () => { sel.x = before.x; sel.y = before.y; sel.moved = 0; before = null; aim = null; map = Fd.reach(F, sel); put(sel); draw(); };
+      const undo = () => { sel.x = before.x; sel.y = before.y; sel.moved = 0; before = null; aim = null; menu = null; note = ''; map = Fd.reach(F, sel); put(sel); draw(); };
       const goTo = async (x, y) => {
         const from = { x: sel.x, y: sel.y }, path = Fd.move(F, sel, x, y);
         if (!path) return false;
         busy = true; marks(); await walk(sel, path); busy = false;
-        before = from; aim = null;
+        before = from; aim = null; note = '';
         if (F.result) { done(); return false; }
         return true;
       };
@@ -615,7 +651,10 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
         busy = false; done();
       };
       const cast = async (p) => {
-        const q = sel, { x, y } = p.squad;
+        const q = sel;
+        menu = null;
+        if ((p.x !== q.x || p.y !== q.y) && !(await goTo(p.x, p.y))) return;
+        const { x, y } = p.squad;
         busy = true; marks();
         await showScheme(q, Fd.scheme(s, F, ctx, q, p), x, y);
         busy = false; done();
@@ -634,13 +673,23 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
         float(l.x, l.y, `-${fmt(lost)}`); float(w.x, w.y, '勝', true); snd('drum');
         draw(); await ms(900);
       };
-      const challenge = async (q, o) => { q.acted = true; await fight(q, o); busy = false; done(); };
+      const challenge = async (p) => {
+        const q = sel, o = p.squad;
+        menu = null;
+        if ((p.x !== q.x || p.y !== q.y) && !(await goTo(p.x, p.y))) return;
+        q.acted = true; await fight(q, o); busy = false; done();
+      };
       const askRetreat = async () => { busy = true; const y = await ask('下令撤退？殿後部隊會有些損失。', [['撤退', true, true], ['繼續打', false]]); busy = false; if (y) { Fd.retreat(F); finish(); } };
 
       function tap(x, y) {
         if (busy && crowd && !over) { hurry = true; return; } // 演出中點一下：直接看結果
         if (busy || over || F.phase !== mine) return;
         const o = Fd.at(F, x, y);
+        if (sel && menu) {
+          const l = choices().filter((p) => p.squad === o && p.state !== 'refuse'); // 直接點棋盤上的對象；同一隊有兩種計可用時，還是從清單選
+          if (l.length === 1) { if (menu === 'duel') challenge(l[0]); else cast(l[0]); } else if (!l.length) { menu = null; draw(); }
+          return;
+        }
         if (sel) {
           const p = plans().get(y * F.W + x);
           if (p) { if (aim && aim.t.x === x && aim.t.y === y) strike(aim); else { aim = p; snd('tick'); marks(); panel(); } return; }
@@ -658,7 +707,7 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
         bridge: '過河的捷徑。', cliff: '不能通過。', wall: '打破後就成為缺口，可以走進去。', gate: `比${W.wall}容易打破。`, rubble: '打破的缺口，可以通過。', city: '城裡的街道。', hq: '守軍的指揮中心，攻方走進來就佔領這座城。',
       };
       function hover(x, y) {
-        if (phone() || busy || over || !sel || F.phase !== mine) return;
+        if (phone() || busy || over || !sel || menu || F.phase !== mine) return;
         const p = plans().get(y * F.W + x);
         if (p && (!aim || aim.t.x !== x || aim.t.y !== y)) { aim = p; marks(); panel(); }
       }
@@ -691,7 +740,7 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
       };
       async function endTurn() {
         if (busy || over) return;
-        sel = null; aim = null; before = null; busy = true;
+        sel = null; aim = null; before = null; menu = null; note = ''; busy = true;
         Fd.nextPhase(F); draw();
         if (!F.result) { await ms(350); await runSide(F.phase); }
         fast = false;
@@ -723,6 +772,7 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
       }
       function key(e) {
         if (busy) return e.key === 'Enter' || e.key === ' ';
+        if (menu && (e.key === 'Escape' || e.key === 'Enter')) { menu = null; draw(); return true; }
         if (e.key === 'Escape') { if (sel && !sel.moved) { sel = null; aim = null; draw(); } else if (sel && before) undo(); return true; }
         if (e.key === 'Enter') { if (sel && aim) strike(aim); else if (!sel) endTurn(); return true; }
         if (e.key === 'Tab') { const l = Fd.alive(F, mine).filter((q) => !q.acted); if (l.length && !(sel && sel.moved)) pick(l[(l.indexOf(sel) + 1) % l.length]); return true; }

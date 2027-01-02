@@ -3,14 +3,14 @@
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), { createHash } = require('node:crypto');
 const read = (f) => fs.readFileSync(path.join(__dirname, '../sangoku/js', f), 'utf8');
-const FORT = { wall: '工事', gate: '要塞大門', hq: '指揮所', city: '城區', staff: '副官', fire: '火攻', burn: '放火燒林' };
-const MODERN = { wall: '防線', gate: '碉堡', rubble: '突破口', hq: '司令部', city: '市區', staff: '參謀', fire: '集中砲火', burn: '呼叫砲兵轟擊樹林', flood: '炸堤', drown: '炸開堤防' };
+const FORT = { wall: '工事', gate: '要塞大門', hq: '指揮所', city: '城區', staff: '副官', fire: '火攻', burn: '放火燒林', scheme: '戰術', confuse: '佯攻', lure: '佯裝進攻', rouse: '鼓舞士氣' };
+const MODERN = { wall: '防線', gate: '碉堡', rubble: '突破口', hq: '司令部', city: '市區', staff: '參謀', fire: '集中砲火', burn: '呼叫砲兵轟擊樹林', flood: '炸堤', drown: '炸開堤防', scheme: '戰術', confuse: '佯攻', lure: '佯裝進攻', rouse: '鼓舞士氣' };
 // 武將喊話：用槍的時代與近代各一套，其他款沿用三國的
 const GUNS = {
   brave: ['跟我衝上去！', '誰也別落後！', '把旗子插到他們陣地上！'], wise: ['按計畫推進。', '等他們露出側翼。', '不急，穩穩推上去。'],
   melee: ['上刺刀！', '保持隊形，前進！', '跟緊軍旗！', '再往前五十步！'], charge: ['騎兵，突擊！', '衝散他們的隊形！', '隨我衝！'],
   siege: ['架梯子！', '炸開它！', '拿下這座要塞！'], broken: ['缺口開了，衝進去！', '破了！全軍前進！'], ambush: ['等他們靠近……開火！', '伏兵，出擊！'],
-  fire: ['火把準備，點！', '燒掉那片林子！'], hurt: ['穩住隊形！', '補上缺口！', '撐住！援軍就來！'], rout: ['撤退……快撤退！', '守不住了……'], win: ['敵軍潰退了！', '追上去！'],
+  fire: ['火把準備，點！', '燒掉那片林子！'], confuse: ['假裝從正面進攻！', '讓他們以為主力在這裡。'], cheer: ['弟兄們，勝利就在眼前！', '抬起頭來，我們能贏！'], hurt: ['穩住隊形！', '補上缺口！', '撐住！援軍就來！'], rout: ['撤退……快撤退！', '守不住了……'], win: ['敵軍潰退了！', '追上去！'],
 };
 const TROOPS = {
   ...GUNS, brave: ['跟我來！', '一步也不退！', '拿下那個陣地！'], melee: ['壓制射擊，前進！', '交替掩護，上！', '逐屋推進！', '別停下來！'],
@@ -25,7 +25,7 @@ const GAMES = {
   taiwan: { roles: { tank: 'bow' }, shots: { tank: 'bullet' } }, // tank 欄位是鳥銃兵
   minguo: { style: 'fort', terms: { ...FORT, staff: '部下' }, gun: true, tanks: true, says: GUNS },
   napoleon: { style: 'fort', house: 'west', terms: FORT, gun: true, says: GUNS }, usa: { roles: { guard: 'bow' }, style: 'fort', house: 'west', terms: FORT, gun: true, says: GUNS }, russia: { style: 'fort', house: 'west', terms: FORT, gun: true, says: GUNS },
-  kangzhan: { style: 'modern', terms: MODERN, gun: true, tanks: true, says: TROOPS },
+  kangzhan: { quietDuel: true, style: 'modern', terms: MODERN, gun: true, tanks: true, says: TROOPS },
   ww1: { style: 'modern', house: 'west', terms: MODERN, gun: true, tanks: true, says: TROOPS }, ww2: { style: 'modern', house: 'west', terms: MODERN, gun: true, tanks: true, says: TROOPS },
 };
 // 楚漢與戰國沒有自己的士兵圖，借用三國的（同樣是古代的槍兵、騎兵、弩兵與騎馬主將）

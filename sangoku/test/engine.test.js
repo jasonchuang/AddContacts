@@ -1600,9 +1600,10 @@ test('走動戰場：火攻要敵軍在樹林裡、水攻要在河邊，每位�
   const q = F.squads.find((z) => z.side === 'a' && z.gen), o = F.squads.find((z) => z.side === 'd' && z.gen);
   F.squads = [q, o]; for (const c of F.cells) if (!c.hp) c.t = 'plain';
   q.x = 1; q.y = 3; o.x = 2; o.y = 3; ctx.D0 = F.D0 = 1; F.A0 = 1;
-  assert.strictEqual(Fd.schemes(s, F, ctx, q, 1, 3).length, 0);
+  const ground = () => Fd.schemes(s, F, ctx, q, 1, 3).filter((p) => ['fire', 'flood'].includes(p.type)); // 靠地形的計略
+  assert.strictEqual(ground().length, 0);
   Fd.cell(F, 2, 3).t = 'wood';
-  const fire = Fd.schemes(s, F, ctx, q, 1, 3);
+  const fire = ground();
   assert(fire.length === 1 && fire[0].type === 'fire');
   const was = o.troops, r = Fd.scheme(s, F, ctx, q, { ...fire[0], hit: 1 });
   assert(r.ok && o.troops < was && Fd.cell(F, 2, 3).t === 'plain');
@@ -1614,6 +1615,31 @@ test('走動戰場：火攻要敵軍在樹林裡、水攻要在河邊，每位�
   assert.strictEqual(Fd.duelState({ ...q, war: 100 }, { ...o, war: 40 }), 'refuse');
   const n = o.troops; Fd.duelEnd(F, q, o);
   assert(o.gen === null && o.troops < n && Fd.duelState(q, o) === null);
+});
+test('走動戰場：擾亂讓敵隊停一回合且不反擊，鼓舞加強附近我軍，指令列會說明不能用的原因（#81）', () => {
+  const { s, ctx, F } = fieldCase('襄陽', ['曹操', '許褚', '典韋'], 15600), Fd = TK.Field, f = TK.TUNING.field;
+  const [q, r] = F.squads.filter((z) => z.side === 'a' && z.gen), o = F.squads.find((z) => z.side === 'd' && z.gen);
+  F.squads = [q, r, o]; for (const c of F.cells) if (!c.hp) c.t = 'plain';
+  Object.assign(q, { x: 0, y: 3 }); Object.assign(r, { x: 1, y: 2 }); Object.assign(o, { x: 2, y: 3, role: 'foot' }); F.D0 = F.A0 = 1; F.turn = 5;
+  let od = Fd.orders(s, F, ctx, q);
+  const c = od.schemes.find((p) => p.type === 'confuse' && p.squad === o), ch = od.schemes.find((p) => p.type === 'cheer');
+  assert(c && ch && od.duels.some((d) => d.squad === o), '走得到的對象都要列出來');
+  const plain = Fd.estimate(F, ctx, r, o, { x: 1, y: 3 }, 1);
+  Fd.scheme(s, F, ctx, q, ch);
+  assert(r.cheer && !q.cheer && Fd.estimate(F, ctx, r, o, { x: 1, y: 3 }, 1).dealt > plain.dealt * (f.cheer - 0.1), '鼓舞後攻擊要變強');
+  q.schemed = q.acted = false;
+  Fd.scheme(s, F, ctx, q, { ...c, hit: 1 });
+  assert(o.stun && Fd.estimate(F, ctx, r, { ...o }, { x: 1, y: 3 }, 1).back === 0, '混亂的部隊不反擊');
+  od = Fd.orders(s, F, ctx, q);
+  assert(!od.schemes.length && od.why.scheme.includes('已經用過'));
+  Fd.nextPhase(F);
+  assert(F.phase === 'd' && o.acted && o.stun && !r.cheer, '混亂的部隊這回合不能行動，鼓舞到回合結束');
+  Fd.nextPhase(F);
+  assert(!o.stun && !o.acted && !q.acted, '下一回合恢復');
+  Object.assign(o, { x: 8, y: 0 });
+  od = Fd.orders(s, F, ctx, { ...q, moved: 1 });
+  assert(!od.duels.length && od.why.duel.includes('走到敵將旁邊'));
+  assert(Fd.orders(s, F, ctx, { ...q, gen: null }).why.duel.includes('副將'));
 });
 test('走動戰場：一路代打到結束，結算後兵力與城防都正常，和自動戰鬥一樣會易主', () => {
   let won = 0;

@@ -70,6 +70,22 @@ async function run(browser, game, width, base) {
     await tap(go.from); await tap(go.to); await p.waitForFunction(() => !TK.FieldView.open.current.state().busy); await p.waitForTimeout(400);
     assert.deepEqual(await p.evaluate((i) => { const q = TK.FieldView.open.current.F.squads[i]; return [q.x, q.y]; }, go.i), go.to, '部隊沒有走到點的格子'); await shot('走一步');
     const wait = await p.$('.facts button:has-text("待命")'); if (wait) await wait.click();
+    // 指令列（#81）：固定有攻擊、計略、待命；這場開放單挑才有單挑。擾亂不看地形，選了就自動走過去用
+    const lead = await p.evaluate(() => {
+      const c = TK.FieldView.open.current, F = c.F, Fd = TK.Field, q = Fd.alive(F, 'a').find((z) => z.gen && !z.acted && z.role !== 'navy') || Fd.alive(F, 'a').find((z) => z.gen), o = Fd.alive(F, 'd').find((z) => z.role !== 'navy' && z.role !== 'air');
+      for (const z of F.cells) if (!z.hp && !['hq', 'sea', 'water'].includes(z.t)) z.t = 'plain';
+      const free = (x, y) => { const was = Fd.at(F, x, y); if (was) { const i = F.cells.findIndex((n, k) => n.t === 'plain' && k % F.W > 4 && !Fd.at(F, k % F.W, Math.floor(k / F.W))); was.x = i % F.W; was.y = Math.floor(i / F.W); c.put(was); } };
+      for (const [z, x, y] of [[q, 0, 3], [o, 3, 3]]) { free(x, y); z.x = x; z.y = y; c.put(z); }
+      q.acted = q.schemed = false; q.moved = 0; return { i: F.squads.indexOf(q), duels: F.duels };
+    });
+    await tap([0, 3]); await p.waitForSelector('.facts button.scheme');
+    const bar = await p.evaluate(() => [...document.querySelectorAll('.facts button')].map((b) => b.textContent));
+    assert.ok(/^攻擊/.test(bar[0]) && /^(計略|戰術)\d/.test(bar[1]) && bar.some((b) => b === '待命'), '指令列不完整：' + bar.join('、'));
+    const canDuel = bar.some((b) => /^單挑/.test(b)); if (['kangzhan', 'ww1', 'ww2', 'napoleon', 'usa', 'mongol', 'russia'].includes(game)) { if (!lead.duels) assert.ok(!canDuel, '不開放單挑的戰鬥出現單挑'); } else assert.ok(canDuel, '沒有單挑指令'); await shot('指令列');
+    await p.click('.facts button.scheme'); await p.waitForSelector('.fopt'); await shot('計略清單');
+    const fits = await p.evaluate(() => { const a = document.querySelector('.fopt').getBoundingClientRect(); return a.bottom <= innerHeight && a.right <= innerWidth && a.height >= 36; }); assert.ok(fits, '計略清單超出畫面或太小');
+    await p.click('.fopt.confuse'); await p.waitForFunction((i) => { const c = TK.FieldView.open.current; return c.F.squads[i].schemed && !c.state().busy; }, lead.i);
+    await shot('計略後');
     // 交戰特寫：把一支部隊放到敵軍旁邊，點敵軍就播；可以略過，也可以切成關閉
     const at = await p.evaluate(() => {
       const c = TK.FieldView.open.current, F = c.F, Fd = TK.Field, q = Fd.alive(F, 'a').find((z) => !z.acted && z.role !== 'navy'), o = Fd.alive(F, 'd').find((z) => z.role !== 'navy');

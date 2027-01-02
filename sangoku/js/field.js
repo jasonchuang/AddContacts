@@ -10,6 +10,7 @@
   const TERRAIN = Object.assign({
     plain: '平地', wood: '樹林', hill: '高地', water: '河水', bridge: '橋', cliff: '山崖', sea: '海面',
     wall: '城牆', gate: '城門', rubble: '缺口', city: '城內', hq: '本陣', staff: '部將', fire: '火攻', flood: '水攻', burn: '趁風縱火', drown: '決堤放水',
+    scheme: '計略', confuse: '擾亂', cheer: '鼓舞', lure: '派人擾亂敵陣', rouse: '擂鼓助威',
   }, (TK.FIELD || {}).terms);
   // 兵種 → 角色（移動、射程、攻城方式）；各款可用 TK.FIELD.roles 改
   const ROLE = Object.assign({ spear: 'foot', inf: 'foot', cav: 'horse', tank: 'horse', xbow: 'bow', gun: 'bow', art: 'gun', air: 'air', navy: 'navy' }, (TK.FIELD || {}).roles);
@@ -257,7 +258,7 @@
   // 預估殺傷（不擲骰）。from：出手的位置；moved：這回合走了幾格
   function estimate(F, ctx, q, o, from, moved) {
     const f = T(), U = TK.TUNING.units, sk = q.side === 'a' ? ctx.skA : ctx.skD, far = dist(from, o) > 1 || q.role === 'air' || q.role === 'navy';
-    let p = power(ctx, q) * E().matchup(q.type, o.type), charge = false;
+    let p = power(ctx, q) * E().matchup(q.type, o.type) * (q.cheer ? f.cheer : 1), charge = false;
     if (FAR[q.role]) p *= far ? f[q.role] * (1 + sk.volley) : f.bowMelee;
     if (q.role === 'horse' && !far && moved >= f.chargeCells) {
       if (E().matchup(q.type, o.type) < 1 && !sk.charge) charge = 'fail';
@@ -268,7 +269,7 @@
     if (F.turn <= 2) p *= 1 + sk.rush;
     const dealt = Math.min(o.troops, p * f.lossRate / defMult(F, o) * sturdy(ctx, o));
     let back = 0;
-    if (!far && !ambush) {
+    if (!far && !ambush && !o.stun) { // 陷入混亂的部隊不會反擊
       const rest = Object.assign({}, o, { troops: o.troops - dealt });
       const me = Object.assign({}, q, from);
       back = power(ctx, rest) * E().matchup(o.type, q.type) * (FAR[o.role] ? f.bowMelee : 1) * f.lossRate * f.counter / defMult(F, me) * sturdy(ctx, q);
@@ -280,38 +281,51 @@
   // 攻城：一隊對城門、城牆的破壞力
   function siegeHit(q) {
     const f = T();
-    return f.siege * f.siegeUnit[q.role] * clamp(q.wt == null ? 1 : q.wt, 0.3, 1.3) * (0.55 + q.war / 200) * clamp(Math.sqrt(q.troops / 3000), 0.5, 1.5);
+    return f.siege * (q.cheer ? f.cheer : 1) * f.siegeUnit[q.role] * clamp(q.wt == null ? 1 : q.wt, 0.3, 1.3) * (0.55 + q.war / 200) * clamp(Math.sqrt(q.troops / 3000), 0.5, 1.5);
   }
 
-  // ---------- 計略：火攻（燒樹林裡的敵軍）、水攻（淹河邊的敵軍）；每位武將每場一次 ----------
+  // ---------- 計略：火攻（燒樹林裡的敵軍）、水攻（淹河邊的敵軍）、擾亂（敵隊停止行動一回合）、鼓舞（附近我軍攻擊加成）；每位武將每場一次 ----------
   const wet = (F, x, y) => cell(F, x, y).t === 'water' || cell(F, x, y).t === 'bridge' || DIRS.some(([dx, dy]) => inside(x + dx, y + dy) && ['water', 'bridge'].includes(cell(F, x + dx, y + dy).t));
   function schemeHit(s, ctx, q, o, type) {
     const X = TK.TUNING.tactics || TK.TUNING.fieldHit, f = T(), sk = q.side === 'a' ? ctx.skA : ctx.skD, m = s.month;
     const season = type === 'fire' ? ([9, 10, 11, 12, 1, 2].includes(m) ? f.fireDry : [5, 6, 7].includes(m) ? f.fireRain : 0)
-      : ([6, 7, 8, 9].includes(m) ? f.floodRain : [11, 12, 1, 2].includes(m) ? f.floodDry : 0);
+      : type === 'flood' ? ([6, 7, 8, 9].includes(m) ? f.floodRain : [11, 12, 1, 2].includes(m) ? f.floodDry : 0) : f.confuseHit + sk.scheme;
     return clamp(X.hitBase + (q.int - o.int) * X.hitInt + (sk[type] ? X.hitSkill : 0) + season, X.hitMin, X.hitMax);
   }
-  // 站在 (x, y) 時可以用的計略：[{type, squad, hit}]
+  // 站在 (x, y) 時可以用的計略：[{type, squad, hit}]；鼓舞的 squad 是自己，allies 是受到鼓舞的部隊
   function schemes(s, F, ctx, q, x, y) {
     if (!q.gen || q.schemed) return [];
     const out = [];
     for (const o of alive(F, q.side === 'a' ? 'd' : 'a')) {
-      if (dist({ x, y }, o) > T().schemeRange) continue;
       if (o.role === 'air') continue;
+      if (!o.stun && dist({ x, y }, o) <= T().confuseRange) out.push({ type: 'confuse', squad: o, hit: schemeHit(s, ctx, q, o, 'confuse') });
+      if (dist({ x, y }, o) > T().schemeRange) continue;
       if (cell(F, o.x, o.y).t === 'wood') out.push({ type: 'fire', squad: o, hit: schemeHit(s, ctx, q, o, 'fire') });
       if (wet(F, x, y) && wet(F, o.x, o.y)) out.push({ type: 'flood', squad: o, hit: schemeHit(s, ctx, q, o, 'flood') });
     }
+    const allies = alive(F, q.side).filter((o) => o !== q && !o.acted && !o.cheer && dist({ x, y }, o) <= T().cheerRange);
+    if (allies.length) out.push({ type: 'cheer', squad: q, hit: 1, allies });
     return out;
   }
   function scheme(s, F, ctx, q, p) {
     const f = T(), name = TERRAIN[p.type];
     q.acted = true; q.schemed = true;
+    if (p.type === 'cheer') {
+      for (const o of p.allies) o.cheer = true;
+      F.log.push(`${q.name}${TERRAIN.rouse}，附近 ${p.allies.length} 隊士氣大振！`);
+      return { type: 'cheer', ok: true, hits: [], allies: p.allies };
+    }
     if (E().rand(s) >= p.hit) {
       const lost = Math.round(q.troops * f.schemeFailLoss);
       q.troops -= lost;
       F.log.push(`${q.name}的${name}被識破了`);
       checkEnd(F);
       return { type: p.type, ok: false, hits: [{ squad: q, lost }] };
+    }
+    if (p.type === 'confuse') {
+      p.squad.stun = true;
+      F.log.push(`${q.name}${TERRAIN.lure}，${p.squad.name}陷入混亂！`);
+      return { type: 'confuse', ok: true, hits: [{ squad: p.squad, lost: 0 }] };
     }
     // 水攻會波及旁邊也在河岸的敵軍；火攻燒掉那片樹林
     const list = p.type === 'fire' ? [p.squad] : alive(F, p.squad.side).filter((o) => dist(o, p.squad) <= 1 && wet(F, o.x, o.y));
@@ -359,6 +373,25 @@
     else if (a < F.A0 * B.routAttacker && a < d) F.result = 'lose';
     return F.result;
   }
+  // 指令列用：這回合走得到的所有計略與單挑對象，各自挑好要站的位置；沒有可用的就說明原因
+  function orders(s, F, ctx, q, map) {
+    const f = T(), foe = q.side === 'a' ? 'd' : 'a', foes = alive(F, foe), sch = new Map(), duels = new Map(), why = {};
+    const spots = q.moved ? [{ x: q.x, y: q.y }] : [...(map || reach(F, q)).values()].filter((n) => !n.pass);
+    for (const n of spots) {
+      const me = Object.assign({}, q, { x: n.x, y: n.y });
+      // 站的位置：原地就能用便不移動；否則好防守、離敵軍遠、少走路的優先；鼓舞則以人多優先
+      const spot = defMult(F, me) * 2 - foes.filter((o) => dist(o, n) <= 1).length - dist(q, n) * 0.1 + (n.x === q.x && n.y === q.y ? 5 : 0);
+      const put = (m, k, v) => { if (!m.has(k) || v.spot > m.get(k).spot) m.set(k, v); };
+      for (const p of schemes(s, F, ctx, q, n.x, n.y)) put(sch, p.type + p.squad.id, Object.assign(p, { x: n.x, y: n.y, spot: spot + (p.allies ? p.allies.length * 10 : 0) }));
+      for (const o of foes) { const st = duelState(me, o, F); if (st) put(duels, o.id, { squad: o, state: st, x: n.x, y: n.y, spot }); }
+    }
+    const rank = { fire: 0, flood: 0, cheer: 1, confuse: 2 };
+    const list = [...sch.values()].sort((a, b) => rank[a.type] - rank[b.type] || b.hit * b.squad.troops - a.hit * a.squad.troops);
+    if (!list.length) why.scheme = !q.gen ? '這隊由副將帶領，只有武將能用計。' : q.schemed ? `${q.gen}這場已經用過計了（每位武將一場一次）。`
+      : `這回合沒有對象。${TERRAIN.confuse}要走到敵軍 ${f.confuseRange} 格內；${TERRAIN.cheer}要身邊有還沒行動的我軍；${TERRAIN.fire}要敵軍在樹林裡，${TERRAIN.flood}要雙方都在河邊（${f.schemeRange} 格內）。`;
+    if (!duels.size) why.duel = !q.gen ? '這隊由副將帶領，只有武將能單挑。' : q.duelled ? `${q.gen}這場已經單挑過了（每位武將一場一次）。` : !foes.some((o) => o.gen && !o.duelled) ? '敵軍沒有可以單挑的武將。' : '單挑要走到敵將旁邊，這回合還走不到。先靠近一點。';
+    return { schemes: list, duels: [...duels.values()].sort((a, b) => (a.state === 'ok' ? 0 : 1) - (b.state === 'ok' ? 0 : 1) || a.squad.war - b.squad.war), why };
+  }
   function move(F, q, x, y) {
     const map = reach(F, q), n = map.get(y * W + x);
     if (!n || n.pass) return null;
@@ -390,9 +423,10 @@
   // 換邊；守方走完算一回合
   function nextPhase(F) {
     if (F.result) return;
+    for (const q of F.squads) if (q.side === F.phase) q.stun = q.cheer = false; // 混亂、鼓舞只到自己這回合結束
     if (F.phase === 'a') F.phase = 'd';
     else { F.phase = 'a'; F.turn++; if (F.turn > T().maxTurns) { F.result = 'lose'; F.timeout = true; F.log.push('久攻不下，撤兵'); } }
-    for (const q of F.squads) { q.rested = cell(F, q.x, q.y).t === 'wood'; q.moved = 0; q.acted = false; }
+    for (const q of F.squads) { q.rested = cell(F, q.x, q.y).t === 'wood'; q.moved = 0; q.acted = !!q.stun && q.side === F.phase; } // 陷入混亂的這回合不能行動
   }
 
   // ---------- 電腦的走法 ----------
@@ -434,7 +468,13 @@
       base -= threat * (far ? 0.08 : 0.03);
       const consider = (target, v, sch) => { const score = base + v; if (!best || score > best.score + 1e-9) best = { x: n.x, y: n.y, target, scheme: sch || null, score }; };
       consider(null, 0);
-      for (const c2 of schemes(s, F, ctx, q, n.x, n.y)) consider(null, c2.hit * c2.squad.troops * (c2.type === 'fire' ? T().fireLoss : T().floodLoss) / avg - (1 - c2.hit) * q.troops * T().schemeFailLoss / avg, c2);
+      for (const c2 of schemes(s, F, ctx, q, n.x, n.y)) {
+        const f = T();
+        // 鼓舞：附近打得到敵軍的友軍多出來的傷害；擾亂：敵隊少打一回合、也不會反擊；火攻、水攻：直接的損失
+        const gain = c2.type === 'cheer' ? c2.allies.filter((o) => foes.some((z) => dist(z, o) <= f.range[o.role] + f.move[o.role] * 0.6)).reduce((n2, o) => n2 + o.troops, 0) * f.lossRate * (f.cheer - 1)
+          : c2.squad.troops * (c2.type === 'fire' ? f.fireLoss : c2.type === 'flood' ? f.floodLoss : f.lossRate * (1 + f.counter) * 0.7);
+        consider(null, c2.hit * gain / avg - (1 - c2.hit) * q.troops * f.schemeFailLoss / avg, c2);
+      }
       for (const t of targets(F, q, n.x, n.y)) {
         if (t.kind === 'wall') { consider(t, 0.35 + 0.35 * Math.min(1, siegeHit(q) / t.cell.hp) - (t.cell.t === 'wall' ? 0.05 : 0)); continue; }
         const e = estimate(F, ctx, q, t.squad, { x: n.x, y: n.y }, steps);
@@ -483,5 +523,5 @@
     return ctx;
   }
 
-  TK.Field = { roleOf, W, H, WALL_X, HQ, TERRAIN, create, cell, at, alive, sum, reach, pathTo, targets, estimate, siegeHit, defMult, schemes, scheme, duelState, duelEnd, move, attack, nextPhase, think, play, orderOf, autoPlay, retreat, finish, checkEnd, makeMap, rangeOf };
+  TK.Field = { roleOf, W, H, WALL_X, HQ, TERRAIN, create, cell, at, alive, sum, reach, pathTo, targets, estimate, siegeHit, defMult, schemes, scheme, orders, duelState, duelEnd, move, attack, nextPhase, think, play, orderOf, autoPlay, retreat, finish, checkEnd, makeMap, rangeOf };
 })(globalThis.TK = globalThis.TK || {});

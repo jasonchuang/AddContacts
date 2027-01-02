@@ -605,7 +605,9 @@ test('走動戰場：火攻燒掉樹林裡的敵軍，兩將相鄰可以單挑�
     TK.TUNING.tactics.hitMax = 1; TK.TUNING.field.duelDare = 99; // 測試用：必定成功、必定應戰
   });
   await cellAt(p, 2, 1);
-  await p.click('.facts button.fire');
+  await p.click('.facts button.scheme');
+  await shot(p, '72a-走動戰場計略清單');
+  await p.click('.fopt.fire');
   await p.waitForTimeout(500);
   await shot(p, '72-走動戰場火攻');
   await fieldIdle(p);
@@ -613,6 +615,7 @@ test('走動戰場：火攻燒掉樹林裡的敵軍，兩將相鄰可以單挑�
   await fieldOf(p, (c, F) => { const q = c.F.squads.find((z) => z.gen === '許褚'); q.acted = false; q.moved = 0; });
   await cellAt(p, 2, 1);
   await p.click('.facts button.duel');
+  await p.click('.fopt:not([disabled])');
   await p.waitForTimeout(300);
   if (await p.$('.fask')) { await shot(p, '73-走動戰場單挑詢問'); await p.click('.fask button:has-text("讓武將自己打")'); }
   await p.waitForSelector('.fduel .duel');
