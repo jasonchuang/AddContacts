@@ -35,7 +35,7 @@
 - 1815：飛鷹歸來、維也納宣言、百日的軍隊、托倫蒂諾、利尼與四臂村、滑鐵盧（格魯希的去向）、第二次退位。
 
 ## 美術狀態
-- `sprites/` 是**暫用圖**：由 `art/make_placeholder_sprites.py` 把系列既有插圖改色而成（步兵與近衛是 1910 年代的步槍兵、騎兵是古代騎兵、砲兵是 1910 年代的野戰砲），艦隊用風帆戰艦圖示。正式圖的任務在 `games/art/napoleon_units/`。
+- `sprites/` 是**暫用圖**：由 `art/make_placeholder_sprites.py` 把系列既有插圖改色而成（步兵與近衛是 1910 年代的步槍兵、騎兵是古代騎兵、砲兵是 1910 年代的野戰砲），艦隊用風帆戰艦圖示。正式圖的任務在 `games/art/unit_pack/（west19 組）`。
 - `scenes/wall*.png` 是裁掉城樓的系列城牆；事件背景清單在 `games/art/western_scenes/scenes_napoleon.txt`。
 - 頭像清單在 `games/art/western_portraits/people_napoleon.txt`；通用圖已換成西洋臉（2026-12-26），專屬圖陸續補上。
 

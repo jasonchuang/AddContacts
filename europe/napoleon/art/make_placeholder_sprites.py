@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""拿破崙戰爭的「暫用」士兵圖：由系列既有插圖改色而成，等 agy 交了 games/art/napoleon_units/ 的正式圖就換掉。
+"""拿破崙戰爭的「暫用」士兵圖：由系列既有插圖改色而成，等 agy 交了 games/art/unit_pack/（west19 組） 的正式圖就換掉。
 執行（在 repo 根目錄）：python3 europe/napoleon/art/make_placeholder_sprites.py
 步兵、近衛＝core 的步槍兵（軍服改灰，遮罩塗上各國軍服色）；騎兵＝sangoku 的騎兵；砲兵＝core 的野戰砲；艦隊沒有合適的圖，用 icons.js 的帆船圖示。
 另外把系列城牆裁掉東方式城樓，留下石砌堡壘。"""
