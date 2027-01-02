@@ -895,6 +895,7 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
       routAttacker: 0.3,       // 攻方剩不到開戰時的 30%，且少於守方 → 敗退
       retreatLoss: 0.08,       // 撤退時殿後損失
       phaseRounds: 4,          // 手動指揮時，每下一次指令打幾回合
+      aiArmy: 3,               // 電腦一次出征最多帶幾名武將（玩家不限人數，#79）
       warnOdds: 0.35,          // 出征前：試算勝算低於此值時要玩家再確認
       goodOdds: 0.8,           // 建議兵力：試算勝算達到此值所需的兵力
       oddsRuns: 80,            // 出征試算：用實際戰鬥規則模擬幾場
@@ -2645,7 +2646,7 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
         if (TK.Diplomacy && !TK.Diplomacy.canAttack(s, fid, target.owner)) {
           return fail(`與${factionName(s, target.owner)}處於${TK.Diplomacy.STATE_LABEL[TK.Diplomacy.stateOf(s, fid, target.owner)]}，不能進攻`);
         }
-        const ids = uniq([g.id].concat(cmd.generals || [])).slice(0, 3);
+        const ids = uniq([g.id].concat(cmd.generals || [])); // 人數不限（#79）
         const army = ids.map((id) => s.generals[id]);
         for (const m of army) {
           if (!m || m.faction !== fid || m.city !== city.id || m.status !== 'active' || m.acted) return fail('有武將無法出陣');
@@ -2722,7 +2723,7 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     opts = opts || {};
     const city = s.cities[targetId];
     const defOwner = city.owner;
-    const defGens = defOwner ? officers(s, city.id).sort((a, b) => b.lead - a.lead).slice(0, 3) : [];
+    const defGens = defOwner ? officers(s, city.id).sort((a, b) => b.lead - a.lead) : []; // 城中武將全部參與防守（#79）
     const A = Object.assign(sideStats(atk.generals), { troops: atk.troops, train: atk.train });
     const D = Object.assign(sideStats(defGens), { troops: city.troops, train: city.train });
     // 軍師運籌帷幄：計略以軍師與出陣武將中較高的智略計算（軍師不在場略打折扣）
@@ -3591,7 +3592,7 @@ body:not(.mobile) .battle .orders .o3d { position: absolute; top: 8px; right: 14
     const targets = Eng.neighbors(s, city.id).map((id) => s.cities[id]).filter((c) => c.owner !== fid && (!TK.Diplomacy || TK.Diplomacy.canAttack(s, fid, c.owner)));
     if (!targets.length) return;
 
-    const army = avail.slice(0, Math.min(3, all.length > 1 ? Math.min(avail.length, all.length - 1) : 1));
+    const army = avail.slice(0, Math.min(TK.TUNING.battle.aiArmy, all.length > 1 ? Math.min(avail.length, all.length - 1) : 1));
     const troops = Math.floor(city.troops * (focus ? 0.85 : 0.75));
     const lead = army[0].lead, war = Math.max.apply(null, army.map((g) => g.war));
     const myPow = troops * (0.6 * lead + 0.4 * war) / 100 * (0.7 + city.train / 100 * 0.6);
@@ -7632,6 +7633,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
   function attackWarnings(c, t, u, gens) {
     const out = [], n = E.unitsTotal(u), st = E.strategistOf(S, S.player), { p } = battleOdds(c, t, u, gens), risk = afterRisk(c, t, n);
     if (n >= 1000 && p < TK.TUNING.battle.warnOdds) out.push(`${st ? `軍師${st.name}` : '家臣'}：此戰${winText(p)}，恐怕會損兵折將。`);
+    if (gens.length >= E.officers(S, c.id).length) out.push(`${c.name}的武將全部出征，城中沒有人留守。`);
     if (risk.level === '高') out.push(`戰後${c.name}只剩 ${fmt(risk.left)} 兵，鄰近的${risk.foes.join('、')}最多有 ${fmtW(risk.threat)} 兵，可能趁虛而入。`);
     return out;
   }
@@ -7646,7 +7648,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
       (row) => {
         const t = row.t;
         const list = E.officers(S, c.id).filter((g) => !g.acted).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
-        tableWin(`出征${t.name}：選擇武將（最多 3 名）`, genCols('lead', UN), genRows(list, { extra: (g) => UK.map((k) => E.aptitude(g, k)) }), (picked) => {
+        tableWin(`出征${t.name}：選擇武將`, genCols('lead', UN), genRows(list, { extra: (g) => UK.map((k) => E.aptitude(g, k)) }), (picked) => {
           const gens = picked.map((r) => r.g);
           const mix = E.mixOf(c);
           const cmdr = gens.slice().sort((a, b) => b.lead - a.lead)[0];
@@ -7671,7 +7673,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
               why: (u) => (E.unitsTotal(u) < 1000 ? '出陣兵力至少要 1000。' : '軍糧不足。'),
               pos: { x: 320, y: 200 },
             });
-        }, { multi: true, max: 3, marks: [0], side: genSide, width: 940, x: 160 });
+        }, { multi: true, all: true, note: `人數不限。走動戰場每人帶一隊，最多 ${TK.TUNING.field ? TK.TUNING.field.squadsMax : 8} 隊，其餘隨軍，帶隊武將受傷時接替。`, marks: [0], side: genSide, width: 940, x: 160 });
         stack[stack.length - 1].el.classList.add('war-pick'); // 手機寬度有限：出征時藏起政務與魅力，讓四種兵種適性都看得到
       }, { width: 760, x: 300 });
   }
@@ -8143,7 +8145,7 @@ function drawPlaque(ctx, c, fc, x, y, scale, mine, strong) {
     // 智略越高，判斷越準：低智略的軍師估計會有偏差
     const fuzz = (r) => r * (1 + (100 - st.int) / 250 * (S.month % 2 ? 1 : -1));
     if (best) {
-      const gens = E.officers(S, best.from.id).slice().sort((a, b) => (b.lead + b.war) - (a.lead + a.war)).slice(0, 3);
+      const gens = E.officers(S, best.from.id).slice().sort((a, b) => (b.lead + b.war) - (a.lead + a.war)).slice(0, TK.TUNING.battle.aiArmy);
       const r = Math.max(0, Math.min(1, fuzz(TK.AI.odds(S, best.from, E.scaleMix(E.mixOf(best.from), Math.floor(best.from.troops * 0.85)), best.t, gens))));
       const owner = best.t.owner ? E.factionName(S, best.t.owner) : '無主的';
       if (r >= 0.7) out.push(`依在下之見，${owner}${best.t.name}可取。自${best.from.name}出兵，${winText(r)}。`);

@@ -1198,6 +1198,7 @@
   function attackWarnings(c, t, u, gens) {
     const out = [], n = E.unitsTotal(u), st = E.strategistOf(S, S.player), { p } = battleOdds(c, t, u, gens), risk = afterRisk(c, t, n);
     if (n >= 1000 && p < TK.TUNING.battle.warnOdds) out.push(`${st ? `軍師${st.name}` : '家臣'}：此戰${winText(p)}，恐怕會損兵折將。`);
+    if (gens.length >= E.officers(S, c.id).length) out.push(`${c.name}的武將全部出征，城中沒有人留守。`);
     if (risk.level === '高') out.push(`戰後${c.name}只剩 ${fmt(risk.left)} 兵，鄰近的${risk.foes.join('、')}最多有 ${fmtW(risk.threat)} 兵，可能趁虛而入。`);
     return out;
   }
@@ -1212,7 +1213,7 @@
       (row) => {
         const t = row.t;
         const list = E.officers(S, c.id).filter((g) => !g.acted).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
-        tableWin(`出征${t.name}：選擇武將（最多 3 名）`, genCols('lead', UN), genRows(list, { extra: (g) => UK.map((k) => E.aptitude(g, k)) }), (picked) => {
+        tableWin(`出征${t.name}：選擇武將`, genCols('lead', UN), genRows(list, { extra: (g) => UK.map((k) => E.aptitude(g, k)) }), (picked) => {
           const gens = picked.map((r) => r.g);
           const mix = E.mixOf(c);
           const cmdr = gens.slice().sort((a, b) => b.lead - a.lead)[0];
@@ -1237,7 +1238,7 @@
               why: (u) => (E.unitsTotal(u) < 1000 ? '出陣兵力至少要 1000。' : '軍糧不足。'),
               pos: { x: 320, y: 200 },
             });
-        }, { multi: true, max: 3, marks: [0], side: genSide, width: 940, x: 160 });
+        }, { multi: true, all: true, note: `人數不限。走動戰場每人帶一隊，最多 ${TK.TUNING.field ? TK.TUNING.field.squadsMax : 8} 隊，其餘隨軍，帶隊武將受傷時接替。`, marks: [0], side: genSide, width: 940, x: 160 });
         stack[stack.length - 1].el.classList.add('war-pick'); // 手機寬度有限：出征時藏起政務與魅力，讓四種兵種適性都看得到
       }, { width: 760, x: 300 });
   }
@@ -1709,7 +1710,7 @@
     // 智略越高，判斷越準：低智略的軍師估計會有偏差
     const fuzz = (r) => r * (1 + (100 - st.int) / 250 * (S.month % 2 ? 1 : -1));
     if (best) {
-      const gens = E.officers(S, best.from.id).slice().sort((a, b) => (b.lead + b.war) - (a.lead + a.war)).slice(0, 3);
+      const gens = E.officers(S, best.from.id).slice().sort((a, b) => (b.lead + b.war) - (a.lead + a.war)).slice(0, TK.TUNING.battle.aiArmy);
       const r = Math.max(0, Math.min(1, fuzz(TK.AI.odds(S, best.from, E.scaleMix(E.mixOf(best.from), Math.floor(best.from.troops * 0.85)), best.t, gens))));
       const owner = best.t.owner ? E.factionName(S, best.t.owner) : '無主的';
       if (r >= 0.7) out.push(`依在下之見，${owner}${best.t.name}可取。自${best.from.name}出兵，${winText(r)}。`);
