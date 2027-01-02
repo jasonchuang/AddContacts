@@ -450,6 +450,8 @@ async function fieldStart(p, to, names) {
   await p.evaluate(([t, n]) => { window.__fieldDone = false; TK.UI.testBattle('許昌', t, n, 15600).then(() => { window.__fieldDone = true; }); }, [to, names]);
   await p.waitForSelector('.fieldwin .fboard');
 }
+// 桌機滑鼠停在目標上再點就出手；手機要再按一次「攻擊」
+const strike = async (p) => { await p.waitForTimeout(150); if (!(await p.evaluate(() => TK.FieldView.open.current.state().busy))) await p.click('.facts button.main'); };
 const fieldIdle = (p) => p.waitForFunction(() => { const s = TK.FieldView.open.current.state(); return !s.busy || s.over || document.querySelector('.fask'); }, null, { timeout: 30000 });
 test('走動戰場：出征進入格子戰場，桌機與手機都能點選、移動、退回、攻城、結束回合、快速結算，打完回到地圖', async (b, base) => {
   for (const mobile of [false, true]) {
@@ -526,13 +528,68 @@ test('走動戰場：小兵群隨兵力減少、武將會喊話、頭像卡與�
     await cellAt(p, 3, 5); await cellAt(p, 4, 5);
     const seen = await p.evaluate(() => { const e = document.querySelector('.finfo .est').getBoundingClientRect(), f = document.querySelector('.finfo').getBoundingClientRect(); return e.bottom <= f.bottom + 1 && e.right <= f.right + 1; });
     assert(seen, '預估殺傷被切掉，看不到');
-    await p.click('.facts button.main');
-    await p.waitForSelector('.fsay', { timeout: 3000 });
-    assert((await p.textContent('.fsay')).length > 1, '武將沒有喊話');
-    await p.waitForTimeout(450);
-    await shot(p, `75-走動戰場混戰${mobile ? '-手機' : still ? '-減少動態' : ''}`);
+    await strike(p);
+    if (!still) { // 交戰特寫：我軍出手一定播；兩邊頭像、喊話、略過鈕都在畫面內，畫布上有東西
+      await p.waitForSelector('.fclose', { timeout: 3000 });
+      await p.waitForTimeout(1100);
+      const c = await p.evaluate(() => {
+        const r = document.querySelector('.fclose'), cv = r.querySelector('canvas'), b = [...r.querySelectorAll('.cp, button, .cl')].map((e) => e.getBoundingClientRect());
+        return { text: r.querySelector('.cl').textContent, faces: r.querySelectorAll('.cp img.face').length, out: b.filter((z) => z.left < 0 || z.right > innerWidth + 1 || z.bottom > innerHeight + 1).length, wide: cv.width };
+      });
+      assert(c.faces === 2 && !c.out && c.wide > 300 && /夏侯惇/.test(c.text), `特寫畫面不對：${JSON.stringify(c)}`);
+      await shot(p, `76-交戰特寫${mobile ? '-手機' : ''}`);
+      await p.click('.fclose .skip');
+      await p.waitForSelector('.fclose', { state: 'detached', timeout: 1500 });
+    } else {
+      await p.waitForSelector('.fsay', { timeout: 3000 });
+      assert((await p.textContent('.fsay')).length > 1, '武將沒有喊話');
+      assert(!(await p.$('.fclose')), '減少動態效果時不該播特寫');
+    }
     await p.waitForSelector(`.fcard[data-id="${id[1]}"] .fout`, { timeout: 5000 });
     await p.waitForFunction((i) => { const { F, crowd } = TK.FieldView.open.current; return crowd.count(F.squads[i]) === 0 && !crowd.leader(F.squads[i]); }, id[1], { timeout: 5000 });
+    assert(!p.errors.length, p.errors.join('\n'));
+    await ctx.close();
+  }
+});
+test('走動戰場：交戰特寫可以關掉，關掉後改在棋盤上混戰；出征可以全選武將（#77、#79）', async (b, base) => {
+  for (const mobile of [false, true]) {
+    const { ctx, p } = await open(b, base, mobile, 'field');
+    await newGame(p, '曹操軍');
+    await ui.cmd(p, '出征');
+    await p.click('#layer tr:has-text("許昌")');
+    await p.waitForSelector('.win-foot .all');
+    const n = await p.evaluate(() => TK.UI.state()).then((S) => Object.values(S.generals).filter((g) => g.city === '陳留' && g.status === 'active' && g.faction === S.player).length);
+    await p.click('.win-foot .all');
+    assert((await p.textContent('.win-foot .act.primary >> nth=-1')).includes(`已選 ${n}`) && n > 3, '全選沒有選到全部武將');
+    await shot(p, `77-出征全選${mobile ? '-手機' : ''}`);
+    await p.click('.win-foot .all');
+    assert((await p.textContent('.win-foot .act.primary >> nth=-1')).includes('已選 0'), '再按一次應該全部取消');
+    await p.keyboard.press('Escape'); await p.keyboard.press('Escape');
+    const names = await p.evaluate(() => { const S = TK.UI.state(); return Object.values(S.generals).filter((g) => g.faction === S.player && g.status === 'active').slice(0, 10).map((g) => g.name); });
+    await fieldStart(p, '汝南', names);
+    await p.waitForTimeout(500);
+    const look = await p.evaluate(() => ({ a: TK.FieldView.open.current.F.squads.filter((q) => q.side === 'a').length, out: [...document.querySelectorAll('.fcard, .facts, .fboard')].filter((c) => { const r = c.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1; }).length,
+      cut: [...document.querySelectorAll('.fcard')].filter((c) => c.scrollHeight > c.clientHeight + 2).length, cover: [...document.querySelectorAll('.fcard')].filter((c) => { const r = c.getBoundingClientRect(), z = document.querySelector('.fboard').getBoundingClientRect(); return r.bottom > z.top + 1 && r.right > z.left + 1 && r.left < z.right - 1 && r.top < z.bottom - 1; }).length }));
+    await shot(p, `78-走動戰場八隊${mobile ? '-手機' : ''}`);
+    assert(look.a > 5 && !look.out && !look.cut && !look.cover, `八隊的版面不對：${JSON.stringify(look)}`);
+    // 在特寫上切成「關閉」，之後就不再播
+    const hit = async () => { await fieldOf(p, (c, F) => {
+      const q = F.alive(c.F, 'a').find((z) => z.gen), o = F.alive(c.F, 'd').find((z) => z.gen);
+      for (const z of c.F.squads) z.duelled = z.called = true; // 敵將隨機叫陣會跳出對話框，這裡不測
+      for (const z of c.F.cells) if (!z.hp && z.t !== 'hq') z.t = 'plain';
+      for (const z of F.alive(c.F, 'a')) if (z !== q) { z.acted = true; if (z.x === 3 || z.x === 4) z.x = 0; }
+      q.acted = false; q.moved = 0; q.type = 'spear'; q.role = 'foot'; o.troops = o.max; q.troops = q.max; Object.assign(q, { x: 3, y: 5 }); Object.assign(o, { x: 4, y: 5 });
+    }); await cellAt(p, 3, 5); await cellAt(p, 4, 5); await strike(p); };
+    await hit();
+    await p.waitForSelector('.fclose');
+    await p.click('.fclose button:has-text("特寫：適中")'); await p.click('.fclose button:has-text("特寫：每次")');
+    assert(await p.$('.fclose button:has-text("特寫：關閉")'), '特寫鈕沒有切到關閉');
+    await p.keyboard.press('Enter');
+    await p.waitForSelector('.fclose', { state: 'detached', timeout: 1500 });
+    await fieldIdle(p);
+    await hit();
+    await p.waitForSelector('.fsay', { timeout: 3000 });
+    assert(!(await p.$('.fclose')), '關閉後還在播特寫');
     assert(!p.errors.length, p.errors.join('\n'));
     await ctx.close();
   }

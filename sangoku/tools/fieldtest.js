@@ -26,7 +26,7 @@ function setup() {
   const to = E.neighbors(s, from.id).map((id) => s.cities[id]).filter((c) => c.owner !== from.owner && !c.sea);
   if (!to.length) return null;
   const t = to[Math.floor(R() * to.length)];
-  const gens = E.officers(s, from.id).sort((a, b) => b.lead + b.war - a.lead - a.war).slice(0, 1 + Math.floor(R() * 3));
+  const all = E.officers(s, from.id).sort((a, b) => b.lead + b.war - a.lead - a.war), gens = all.slice(0, 1 + Math.floor(R() * (GAME ? 3 : all.length))); // 三國出征不限人數（#79）
   const aid = E.reinforcePlan ? E.reinforcePlan(s, t, from.id).reduce((n, x) => n + x.troops, 0) : 0;
   const troops = Math.max(1500, Math.round((t.troops + aid) * (0.6 + R() * 2.2)));
   return { sc, s, from: from.id, to: t.id, gens: gens.map((g) => g.id), troops, units: E.scaleMix(E.mixOf(from), troops), train: from.train, fid: from.owner };

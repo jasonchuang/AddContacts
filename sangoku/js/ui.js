@@ -276,7 +276,7 @@
   function tableWin(title, cols, rows, onPick, opts) {
     opts = opts || {};
     const el = h('div', { class: 'win pop' }, h('h3', {}, title),
-      opts.multi ? h('div', { class: 'dim multi-hint' }, `點一下勾選或取消（●）${opts.max ? `，最多 ${opts.max} 名` : ''}；選好後按下方「決定」。`) : null);
+      opts.multi ? h('div', { class: 'dim multi-hint' }, `點一下勾選或取消（●）${opts.max ? `，最多 ${opts.max} 名` : ''}；選好後按下方「決定」。${opts.note || ''}`) : null);
     const win = { el, index: Math.max(0, rows.findIndex((r) => !r.off)), marks: new Set(opts.marks || []) };
     const side = opts.side ? h('div', { class: 'side-card' }) : null;
     const table = h('table', { class: 'grid' });
@@ -286,7 +286,7 @@
     if (info) el.append(info);
     // 多選時，「決定」是固定在視窗底部的按鈕
     const decide = opts.multi ? h('button', { class: 'act primary', onclick: () => { win.index = rows.length; choose(); } }) : null;
-    if (decide) el.append(h('div', { class: 'win-foot' }, decide, h('button', { class: 'act', onclick: () => win.onKey({ key: 'Escape' }) }, '取消')));
+    if (decide) el.append(h('div', { class: 'win-foot' }, decide, opts.all ? h('button', { class: 'act all', onclick: () => { const ok = rows.map((r, i) => i).filter((i) => !rows[i].off); win.marks = new Set(ok.every((i) => win.marks.has(i)) ? [] : ok); SND.cursor(); render(); } }, '全選') : null, h('button', { class: 'act', onclick: () => win.onKey({ key: 'Escape' }) }, '取消')));
     let total = rows.length + (opts.multi ? 1 : 0);
     // 排序：點欄位標題排序，再點一次反向（數字先由大到小，文字由小到大）
     const sort = { col: -1, dir: 1 };
@@ -328,6 +328,8 @@
         opts.multi && ci === 0 ? [win.marks.has(i) ? '●' : '○', v] : v))));
       if (decide) {
         decide.textContent = `決定（已選 ${win.marks.size}）`;
+        const all = decide.parentNode && decide.parentNode.querySelector('.all');
+        if (all) all.textContent = rows.every((r, i) => r.off || win.marks.has(i)) ? '全不選' : '全選';
         decide.classList.toggle('sel', win.index === rows.length);
         decide.disabled = !win.marks.size;
       }
@@ -1350,6 +1352,7 @@
     const st = E.strategistOf(S, S.player);
     const odds = TK.AI.estimateFull(S, c, n, t, gens).r;
     if (odds < B.warnOdds) out.push(`${st ? `軍師${st.name}` : '依估計'}：此戰${oddsText(odds)}（已算進援軍），恐怕會損兵折將。`);
+    if (gens.length >= E.officers(S, c.id).length) out.push(`${c.name}的武將全部出征，城中沒有人留守。`);
     const risk = afterRisk(c, t, n);
     if (risk.level === '高') out.push(`戰後${c.name}只剩 ${fmt(risk.left)} 兵，鄰近的${risk.foes.join('、')}最多有 ${fmtW(risk.threat)} 兵，可能趁虛而入。`);
     return out;
@@ -1374,7 +1377,7 @@
       (row) => {
         const t = row.t;
         const list = E.officers(S, c.id).filter((g) => !g.acted).sort((a, b) => (b.lead + b.war) - (a.lead + a.war));
-        tableWin(`出征${t.name}：選擇武將（最多 3 名）`, genCols('lead', ['槍', '騎', '弩']), genRows(list, { extra: (g) => UK.map((k) => E.aptitude(g, k)) }), (picked) => {
+        tableWin(`出征${t.name}：選擇武將`, genCols('lead', ['槍', '騎', '弩']), genRows(list, { extra: (g) => UK.map((k) => E.aptitude(g, k)) }), (picked) => {
           const gens = picked.map((r) => r.g);
           const mix = E.mixOf(c);
           const cmdr = gens.slice().sort((a, b) => b.lead - a.lead)[0];
@@ -1402,7 +1405,7 @@
               why: (u) => (u.spear + u.cav + u.xbow < 1000 ? '出陣兵力至少要 1000。' : '軍糧不足。'),
               pos: { x: 320, y: 200 },
             });
-        }, { multi: true, max: 3, marks: [0], side: genSide, width: 940, x: 160 });
+        }, { multi: true, all: true, note: `人數不限。走動戰場每人帶一隊，最多 ${TK.TUNING.field.squadsMax} 隊，其餘隨軍，帶隊武將受傷時接替。`, marks: [0], side: genSide, width: 940, x: 160 });
       }, { width: 760, x: 300 });
   }
 
@@ -1723,12 +1726,17 @@
   // 設定：出征時怎麼打——field 走動戰場（#76）、orders 逐段下令、auto 自動（沿用舊設定：以前關掉手動的人維持自動）
   const BATTLE_MODES = [['field', '走動戰場', '自己移動部隊攻城'], ['orders', '逐段下令', '每四回合下一次指令'], ['auto', '自動', '交給武將，直接看結果']];
   let battleMode = store('qunxiong.battleMode') || (store('qunxiong.manualBattle') === '0' ? 'auto' : 'field');
+  // 交戰特寫（#77）：mid 我軍出手與重要場面、all 每次攻擊、off 關閉
+  const CLOSE_MODES = [['mid', '適中'], ['all', '每次'], ['off', '關閉']];
+  const closeMode = () => (CLOSE_MODES.find((m) => m[0] === store('qunxiong.closeup')) || CLOSE_MODES[0]);
+  const nextCloseMode = () => store('qunxiong.closeup', CLOSE_MODES[(CLOSE_MODES.indexOf(closeMode()) + 1) % CLOSE_MODES.length][0]);
   function battleModeMenu() {
     menuWin('戰鬥指揮', BATTLE_MODES.map(([k, label, hint]) => ({ label: (k === battleMode ? '● ' : '') + label, hint, act: () => { battleMode = k; store('qunxiong.battleMode', k); popWin(); popWin(); systemMenu(); } })), null, SUB);
   }
   function systemMenu() {
     menuWin('系統', [
       { label: `戰鬥指揮：${BATTLE_MODES.find((m) => m[0] === battleMode)[1]}`, hint: '出征時怎麼打', act: battleModeMenu },
+      ...(battleMode === 'field' ? [{ label: `交戰特寫：${closeMode()[1]}`, hint: '適中：我軍出手與重要場面', act: () => { nextCloseMode(); popWin(); systemMenu(); } }] : []),
       { label: '存檔', off: busy, act: () => slotMenu(true) },
       { label: '讀檔', act: () => slotMenu(false) },
       { label: `音效：${SND.isMuted() ? '關' : '開'}`, act: () => { SND.toggle(); popWin(); } },
@@ -2341,6 +2349,11 @@
       sound: { drum: () => SND.drum(), clash: () => SND.clash(), volley: () => SND.volley(), tick: () => SND.ok() },
       setKey: (fn) => { battleKey = fn; },
       face: (id) => face(S.generals[id], 'head', 96, 96),
+      closeup: {
+        mode: () => closeMode()[0], label: () => closeMode()[1], next: nextCloseMode,
+        bg: (snow) => { const art = TK.SCENE_FILES || {}; return art['field_' + (snow ? 'snow' : E.terrainOf(ctx.city.id))] || art.field_plain; },
+        wall: () => { const art = TK.SCENE_FILES || {}; return { img: art.wall, broken: art.wall_damaged || art.wall }; },
+      },
       duel: fieldDuel,
       onEnd: () => {
         const r = E.battleEnd(S, ctx), win = r.result === 'win';
@@ -2405,7 +2418,7 @@
         const setMix = (cur) => { const m = E.scaleMix(info.units || { spear: cur }, cur); for (const k of kinds) cnt[k].textContent = fmtW(m[k]); };
         setMix(info.troops);
         const el = h('div', { class: 'side' + (right ? ' right' : '') }, g ? face(g, 'head', 36, 36) : h('div', { class: 'face guard', style: `--c:${dCol}` }, '守'),
-          h('div', { style: 'flex:1' }, h('div', { class: 'hi' }, `${info.name}${right ? '（守）' : '（攻）'}`), h('div', { class: 'dim' }, info.generals.length ? info.generals.join('・') : '守軍'), mix, num, h('div', { class: 'hp' }, bar)));
+          h('div', { style: 'flex:1' }, h('div', { class: 'hi' }, `${info.name}${right ? '（守）' : '（攻）'}`), h('div', { class: 'dim' }, info.generals.length ? info.generals.slice(0, 6).join('・') + (info.generals.length > 6 ? `等 ${info.generals.length} 名` : '') : '守軍'), mix, num, h('div', { class: 'hp' }, bar)));
         return { el, num, bar, setMix };
       };
       const A = side(r.atk, false), D = side(r.def, true);

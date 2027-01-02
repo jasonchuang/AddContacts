@@ -109,7 +109,7 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
 .lively .fboard.shake { animation: fshake .32s; }
 .fcards { grid-area: la; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .fcards.r { grid-area: ra; }
-.fcard { --pic: 96px; position: relative; flex: 0 0 calc((var(--fc) * var(--rows) - 32px) / 5); box-sizing: border-box; display: grid; grid-template-columns: var(--pic) 1fr; gap: 0 10px; padding: 0 10px 0 0; text-align: left; font: 16px/21px Body; color: #2f261c; background: linear-gradient(90deg, color-mix(in srgb, var(--col) 26%, #fffaf0), #fffaf0 75%); border: 1px solid #b79d78; border-left: 5px solid var(--col); border-radius: 6px; overflow: hidden; cursor: pointer; transition: transform .18s, box-shadow .18s; }
+.fcard { --pic: 96px; position: relative; flex: 0 0 calc((var(--fc) * var(--rows) + 4px - 8px * (var(--cards) - 1)) / var(--cards)); box-sizing: border-box; display: grid; grid-template-columns: var(--pic) 1fr; gap: 0 10px; padding: 0 10px 0 0; text-align: left; font: 16px/21px Body; color: #2f261c; background: linear-gradient(90deg, color-mix(in srgb, var(--col) 26%, #fffaf0), #fffaf0 75%); border: 1px solid #b79d78; border-left: 5px solid var(--col); border-radius: 6px; overflow: hidden; cursor: pointer; transition: transform .18s, box-shadow .18s; }
 .fcards.r .fcard { grid-template-columns: 1fr var(--pic); padding: 0 0 0 10px; text-align: right; border-left-width: 1px; border-left-color: #b79d78; border-right: 5px solid var(--col); background: linear-gradient(270deg, color-mix(in srgb, var(--col) 26%, #fffaf0), #fffaf0 75%); }
 .fcards.r .fcard .fpic { order: 2; }
 .fcard .fpic { position: relative; height: 100%; min-height: 0; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; background: color-mix(in srgb, var(--col) 30%, #e9dcc2); }
@@ -146,6 +146,12 @@ body.mobile .fieldwin .fstamp { font-size: 54px; line-height: 70px; padding: 8px
 .lively .fpanel .facts { display: flex; flex-wrap: wrap; gap: 6px; align-content: stretch; }
 .lively .fpanel .facts button { flex: 1 1 auto; padding: 4px 14px; min-height: 38px; }
 .lively .fpanel .facts button.main { flex-grow: 3; }
+.many .fcard { --pic: 72px; font-size: 15px; line-height: 19px; }
+.many .fcard .fd b { font-size: 19px; line-height: 22px; }
+.many .fcard .fd .n { font-size: 16px; }
+.many .fcard .fhp { height: 6px; margin: 2px 0 0; }
+.many .fcard .fst { display: none; }
+.many .fcard .fout { font-size: 24px; line-height: 30px; }
 @keyframes fsay { 0% { opacity: 0; scale: .6; } 9% { opacity: 1; scale: 1.06; } 14% { scale: 1; } 86% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes fshake { 20% { transform: translate(-5px, 2px); } 45% { transform: translate(5px, -2px); } 70% { transform: translate(-3px, 1px); } }
 @keyframes fcardhurt { 25% { translate: -5px 0; } 60% { translate: 5px 0; } }
@@ -155,6 +161,9 @@ body.mobile .fcards { flex-direction: row; gap: 3px; }
 body.mobile .fcards.r { flex-direction: row-reverse; }
 body.mobile .fcards .fcard, body.mobile .fcards.r .fcard { flex: 0 1 calc(20% - 2.4px); height: 46px; display: block; padding: 0; border: 1px solid var(--col); border-radius: 4px; }
 body.mobile .fcard .fpic { height: 39px; }
+body.mobile .many .fcards { flex-wrap: wrap; align-content: flex-start; }
+body.mobile .many .fcards .fcard, body.mobile .many .fcards.r .fcard { flex: 0 0 calc(25% - 2.3px); height: 37px; }
+body.mobile .many .fcard .fpic { height: 30px; }
 body.mobile .fcard .fd b, body.mobile .fcard .fd .n, body.mobile .fcard .fst { display: none; }
 body.mobile .fcard .fnp { display: block; position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; font: 12px/13px Body; color: #fff; background: rgba(25,20,14,.66); font-variant-numeric: tabular-nums; }
 body.mobile .fcard .fhp { height: 5px; margin: 0; border-radius: 0; }
@@ -300,7 +309,8 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
 
     return new Promise((resolve) => {
       let sel = null, map = null, aim = null, before = null, busy = false, over = false, fast = false, auto = false;
-      const size = () => (tall ? Math.floor(Math.min((innerWidth - 16) / cols, (innerHeight - (lively ? 302 : 236)) / rows)) : lively ? 84 : 96);
+      const most = Math.max(...['a', 'd'].map((z) => F.squads.filter((q) => q.side === z).length)); // 隊數多的一方，決定頭像卡大小
+      const size = () => (tall ? Math.floor(Math.min((innerWidth - 16) / cols, (innerHeight - (lively ? (most > 5 ? 330 : 302) : 236)) / rows)) : lively ? 84 : 96);
       let hurry = false; // 點一下畫面：把這次演出加快
       const svgBox = el('div', { style: 'position:absolute;inset:0' });
       const cells = [], toks = new Map();
@@ -312,7 +322,7 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
       const HA = sideBox('a'), HD = sideBox('d');
       const turnEl = el('div', { class: 'fturn' });
       const info = el('div', { class: 'finfo' }), acts = el('div', { class: 'facts' });
-      const box = el('div', { class: 'win fieldwin' + (lively ? ' lively' : ''), style: lively ? `--rows:${rows};--fc:${size()}px` : null }, el('div', { class: 'fhead' }, HA.box, turnEl, HD.box), lively && el('div', { class: 'fcards' }), board, lively && el('div', { class: 'fcards r' }), el('div', { class: 'fpanel' }, info, acts));
+      const box = el('div', { class: 'win fieldwin' + (lively ? ' lively' : '') + (most > 5 ? ' many' : ''), style: lively ? `--rows:${rows};--fc:${size()}px;--cards:${Math.max(5, most)}` : null }, el('div', { class: 'fhead' }, HA.box, turnEl, HD.box), lively && el('div', { class: 'fcards' }), board, lively && el('div', { class: 'fcards r' }), el('div', { class: 'fpanel' }, info, acts));
       const shade = el('div', { class: 'shade' });
       const layer = document.getElementById('layer');
       layer.append(shade, box);
@@ -377,13 +387,16 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
         if (out && !c.out) { c.out = el('span', { class: 'fout' }, '擊破'); c.box.append(c.out); }
       }
       // 武將喊話：棋盤上跳出對話泡泡，同時亮起那張頭像卡
-      const say = (q, kind, low) => {
-        if (!crowd || !q.gen || fast) return;
+      const lineOf = (q, kind) => {
         let list = SAYS[kind];
         if (kind === 'melee' && Math.random() < 0.5) list = q.war >= 88 ? SAYS.brave : q.int >= 82 && q.war < 75 ? SAYS.wise : list;
+        return list[Math.floor(Math.random() * list.length)];
+      };
+      const say = (q, kind, low) => {
+        if (!crowd || !q.gen || fast) return;
         const [cx, cy] = pos(q.x, q.y), at = Math.max(1.1, Math.min(cols - 1.1, cx + 0.5));
         board.querySelectorAll(`.fsay[data-id="${q.id}"]`).forEach((e) => e.remove());
-        const top = low ? Math.min(cy + 1.14, rows - 0.5) : Math.max(cy - 0.12, tall ? 0.75 : 0.55), b = el('div', { class: 'fsay' + (low ? ' low' : ''), 'data-id': q.id, style: `--col:${opt.colors[q.side]};--ms:${show.sayMs}ms;left:calc(${at} * var(--fc));top:calc(${top} * var(--fc));--tip:calc(50% + ${(cx + 0.5 - at).toFixed(2)} * var(--fc))` }, list[Math.floor(Math.random() * list.length)]);
+        const top = low ? Math.min(cy + 1.14, rows - 0.5) : Math.max(cy - 0.12, tall ? 0.75 : 0.55), b = el('div', { class: 'fsay' + (low ? ' low' : ''), 'data-id': q.id, style: `--col:${opt.colors[q.side]};--ms:${show.sayMs}ms;left:calc(${at} * var(--fc));top:calc(${top} * var(--fc));--tip:calc(50% + ${(cx + 0.5 - at).toFixed(2)} * var(--fc))` }, lineOf(q, kind));
         board.append(b); cards.get(q).box.classList.add('say');
         setTimeout(() => { b.remove(); cards.get(q).box.classList.remove('say'); }, show.sayMs);
       };
@@ -489,10 +502,37 @@ body.mobile .lively .fpanel .facts button.wide { flex-basis: 100%; }
       };
       const walk = async (q, path) => { for (const p of path.slice(1)) { put(q, p.x, p.y); await ms(crowd ? show.stepMs : 170); } };
       // 小兵群的交戰演出：衝上去混戰、倒下、歸隊；只演，不改任何數值
+      // 交戰特寫：「適中」＝我軍出手都播，敵軍（和交給部將時）只播衝鋒、伏擊、武將對決、擊破；攻城只播打破的那一擊
+      const closeup = async (q, t, r, kind, far) => {
+        const c = opt.closeup;
+        if (!c || !TK.FieldClose || still || fast || hurry || c.mode() === 'off') return false;
+        const o = t.squad, key1 = r.wall ? r.broken : kind === 'charge' || kind === 'ambush' || r.dead || r.selfDead || !!(q.gen && o.gen);
+        if (c.mode() !== 'all' && !(q.side === mine && !auto && !r.wall) && !key1) return false;
+        const full = (z) => (z.gen ? `${z.gen}軍` : z.name);
+        const info = (z, lost, kd) => ({ type: z.type, role: z.role, col: opt.colors[z.side], name: z.tag, gen: z.gen, pic: picOf(z), from: z.troops + lost, to: z.troops, max: z.max, say: z.gen && kd ? lineOf(z, kd) : '' });
+        const A = info(q, r.back || 0, r.broken ? 'siege' : kind), B = o && info(o, r.dealt, o.troops > 0 ? 'hurt' : 'rout');
+        const wall = r.wall && q.side === 'a' ? Object.assign({ dealt: r.dealt, done: r.broken, far }, c.wall()) : null;
+        const name = r.wall ? W[r.wall] : '', verb = { melee: '進攻', charge: '衝鋒', ambush: '發動伏擊', volley: '放箭' }[kind];
+        const play = TK.FieldClose.play({
+          box, a: q.side === 'a' ? A : B, d: q.side === 'a' ? B : A, striker: A, kind, wall, bg: c.bg(snow), snow, phone: tall, snd,
+          big: { melee: '混戰', charge: '衝鋒', ambush: '伏擊', volley: '箭雨', siege: '攻城' }[kind], title: r.wall ? `${full(q)}猛攻${F.city}的${name}！` : `${full(q)}向${full(o)}${verb}！`,
+          mode: { label: c.label, next: c.next },
+        });
+        opt.setKey((e) => { if (['Enter', ' ', 'Escape'].includes(e.key)) { if (TK.FieldClose.play.skip) TK.FieldClose.play.skip(); return true; } return false; });
+        await play;
+        opt.setKey(key);
+        return true;
+      };
       const showClash = async (q, t, r) => {
         const o = t.squad, from = pos(q.x, q.y), to = pos(t.x, t.y), far = Math.abs(from[0] - to[0]) + Math.abs(from[1] - to[1]) > 1;
         const up = to[1] < from[1]; // 往上打：攻方說在下面，才不會擋住混戰；挨打的一方說在另一側，兩人同時喊話不會疊在一起
         const kind = r.wall ? 'siege' : r.ambush ? 'ambush' : r.charge === true ? 'charge' : far ? 'volley' : 'melee';
+        if (await closeup(q, t, r, kind, far)) {
+          // 特寫演過了，棋盤上只交代結果
+          if (r.wall) { float(t.x, t.y, '破！', true); drawMap(); shake(); } else { float(t.x, t.y, `-${fmt(r.dealt)}`); crowd.sync(t.squad, 300); if (r.back) { float(q.x, q.y, `-${fmt(r.back)}`); crowd.sync(q, 300); } }
+          draw(); await ms(450);
+          return;
+        }
         say(q, kind, up);
         if (r.wall) {
           snd(far ? 'volley' : 'clash');

@@ -106,7 +106,7 @@
   function makeSquads(side, gens, units, total, stats, cmdrName, weight) {
     const f = T(), En = E();
     let n = clamp(gens.length + f.squadsExtra, f.squadsMin, f.squadsMax);
-    n = clamp(Math.min(n, Math.floor(total / f.squadTroops)), Math.max(1, Math.min(gens.length, Math.floor(total / 100))), n);
+    n = clamp(Math.min(n, Math.floor(total / f.squadTroops)), Math.max(1, Math.min(gens.length, Math.floor(total / 100), n)), n);
     const mix = En.scaleMix(units, total), kinds = En.UNIT_KEYS.filter((k) => mix[k] > 0).sort((a, b) => mix[b] - mix[a]);
     const count = {};
     kinds.forEach((k) => { count[k] = 0; });
@@ -147,7 +147,7 @@
     F.squads.filter((q) => !dry(q)).forEach((q) => { const l = q.side === 'a' ? [0, 1, 2, 3, 4] : [W - 1, W - 2, W - 3, W - 4]; q.x = l.find((x) => !F.squads.some((o) => o.afloat && o.x === x)); q.y = 0; q.afloat = true; });
     const a = F.squads.filter((q) => q.side === 'a' && dry(q)).sort((p, q) => front(p) - front(q));
     const spots = [];
-    for (const x of [1, 0]) for (const y of order) if (!['cliff', 'sea'].includes(cell(F, x, y).t)) spots.push([x, y]);
+    for (const x of [1, 0, 2, 3]) for (const y of order) if (!['cliff', 'sea', x > 1 ? 'water' : ''].includes(cell(F, x, y).t)) spots.push([x, y]);
     a.forEach((q, i) => { [q.x, q.y] = spots[i]; });
     // 守軍：弩隊貼著城牆，其他隊守在本陣附近
     const d = F.squads.filter((q) => q.side === 'd' && dry(q)).sort((p, q) => front(q) - front(p));
@@ -191,6 +191,9 @@
       ...makeSquads('a', ctx.atk.generals, ctx.aUnits, ctx.A.troops, ctx.A, ctx.aCmd, weight),
       ...makeSquads('d', ctx.defGens, ctx.dUnits, ctx.D.troops, ctx.D, ctx.D.commander ? ctx.D.commander.name : '', weight),
     ];
+    // 隊數有上限，沒分到隊伍的武將隨軍待命
+    const led = new Set(F.squads.map((q) => q.gid)), spare = (l) => l.filter((g) => !led.has(g.id)).sort((a, b) => b.lead + b.war - a.lead - a.war);
+    F.reserve = { a: spare(ctx.atk.generals), d: spare(ctx.defGens) };
     F.squads.forEach((q, i) => { q.id = i; q.moved = 0; q.acted = false; q.rested = false; });
     if (!F.sea) F.squads.forEach((q) => { if (q.role === 'navy') q.role = 'foot'; });
     deploy(F);
@@ -333,7 +336,14 @@
     const lost = Math.round(lose.troops * T().duelLoss), name = lose.gen;
     lose.troops -= lost;
     F.log.push(`單挑！${win.gen}擊敗了${name}`);
-    // 敗將退場養傷，改由副將帶隊（戰後仍照常結算）
+    // 敗將退場養傷（戰後仍照常結算）：有隨軍武將就由他接替，否則改由副將帶隊
+    const next = (F.reserve && F.reserve[lose.side] || []).shift();
+    if (next) {
+      F.log.push(`${next.name}接替${name}帶隊`);
+      Object.assign(lose, { gen: next.name, gid: next.id, hurt: name, name: next.name, tag: next.name, lead: next.lead, war: next.war, int: next.int, apt: E().APT_MULT[E().aptitude(next, lose.type)], duelled: false, schemed: false, called: false });
+      checkEnd(F);
+      return lost;
+    }
     Object.assign(lose, { gen: null, hurt: name, name: `${surname(name)}軍副將`, tag: `${surname(name)}軍副將`, lead: lose.lead * T().deputy, war: lose.war * T().deputy });
     checkEnd(F);
     return lost;

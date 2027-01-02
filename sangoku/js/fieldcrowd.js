@@ -6,23 +6,18 @@
   const R = (a, b) => a + Math.random() * (b - a);
   const MAN = { foot: 0.47, bow: 0.47, horse: 0.56, rider: 0.56, lead: 0.7 }; // 小兵身高（格）
 
-  /* opt：board 棋盤元素、cols/rows 畫面格數、phone 手機、still 減少動態效果、snow 冬天、wet(cx,cy) 那格是不是水 */
-  function create(opt) {
-    const C = TK.TUNING.field.show, cv = document.createElement('canvas'), g = cv.getContext('2d');
-    cv.className = 'fcrowd';
-    opt.board.append(cv);
-    const teams = new Map(); // 部隊 → { x, y, face, men, k }
-    let parts = [], bodies = [], px = 0, raf = 0, last = 0, drawn = 0, clock = 0, dead = false;
-
-    // ---------- 士兵圖：先把勢力色塗好、縮到要畫的大小，之後直接貼 ----------
-    const cache = new Map();
+  // ---------- 士兵圖：先把勢力色塗好、縮到要畫的大小，之後直接貼（特寫 fieldclose.js 也用） ----------
+  // 回傳 pic(兵種, 姿勢, 顏色, 高度 px, 是否翻面) → {im, w, h}，還沒準備好時是 null；pic.ready() 等全部準備好；pic.clear() 清掉
+  function baker(done, rimAlpha = 0.5) {
+    const cache = new Map(), jobs = new Set();
+    let gone = false;
     function pic(kind, pose, col, h, flip) {
       const key = [kind, pose, col, h, flip].join('|');
       let c = cache.get(key);
       if (c) return c.ok ? c : null;
       cache.set(key, c = { ok: false });
-      TK.Sprite.image(kind, pose, col).then((im) => {
-        if (!im || dead) return;
+      const job = TK.Sprite.image(kind, pose, col).then((im) => {
+        if (!im || gone) return;
         // 一次縮太多會有鋸齒，先對半縮幾次
         let src = im, w = im.naturalWidth, hh = im.naturalHeight;
         const W = Math.max(1, Math.round(h * w / hh));
@@ -36,13 +31,29 @@
         const r = rim.getContext('2d'); r.drawImage(src, 0, 0); r.globalCompositeOperation = 'source-in'; r.fillStyle = '#fff3d6'; r.fillRect(0, 0, W, h);
         out.width = W + pad * 2; out.height = h + pad * 2;
         const o = out.getContext('2d');
-        o.globalAlpha = 0.5; for (const [a, b] of [[0, 1], [2, 1], [1, 0], [1, 2]]) o.drawImage(rim, a * pad, b * pad);
+        o.globalAlpha = rimAlpha; for (const [a, b] of [[0, 1], [2, 1], [1, 0], [1, 2]]) o.drawImage(rim, a * pad, b * pad);
         o.globalAlpha = 1; o.filter = 'brightness(1.18) saturate(1.15)'; o.drawImage(src, pad, pad);
         Object.assign(c, { ok: true, im: out, w: out.width, h: out.height });
-        wake();
-      });
+        if (done) done();
+      }).catch(() => {}).then(() => jobs.delete(job));
+      jobs.add(job);
       return null;
     }
+    pic.ready = () => Promise.all([...jobs]);
+    pic.clear = () => cache.clear();
+    pic.close = () => { gone = true; cache.clear(); };
+    return pic;
+  }
+
+  /* opt：board 棋盤元素、cols/rows 畫面格數、phone 手機、still 減少動態效果、snow 冬天、wet(cx,cy) 那格是不是水 */
+  function create(opt) {
+    const C = TK.TUNING.field.show, cv = document.createElement('canvas'), g = cv.getContext('2d');
+    cv.className = 'fcrowd';
+    opt.board.append(cv);
+    const teams = new Map(); // 部隊 → { x, y, face, men, k }
+    let parts = [], bodies = [], px = 0, raf = 0, last = 0, drawn = 0, clock = 0, dead = false;
+
+    const pic = baker(wake);
 
     // ---------- 隊形 ----------
     const size = (q) => { const [lo, hi, per] = opt.phone ? C.menPhone : C.men; return Math.max(lo, Math.min(hi, Math.round(q.max / per))) * (q.role === 'horse' || q.role === 'rider' ? C.horseMen : 1); };
@@ -219,10 +230,10 @@
     function resize() {
       const r = opt.board.getBoundingClientRect(), w = Math.round(r.width * Math.min(2.5, window.devicePixelRatio || 1));
       if (!w || w === px) return;
-      px = w; cv.width = w; cv.height = Math.round(w * opt.rows / opt.cols); cache.clear(); wake();
+      px = w; cv.width = w; cv.height = Math.round(w * opt.rows / opt.cols); pic.clear(); wake();
     }
     resize();
-    return { add, go, rest, clash, storm, volley, sync, rush, resize, want, count: (q) => teams.get(q).men.filter((m) => !m.lead && !m.fall).length, leader: (q) => teams.get(q).men.some((m) => m.lead && !m.fall), fallen: () => bodies.length, destroy() { dead = true; cancelAnimationFrame(raf); cv.remove(); } };
+    return { add, go, rest, clash, storm, volley, sync, rush, resize, want, count: (q) => teams.get(q).men.filter((m) => !m.lead && !m.fall).length, leader: (q) => teams.get(q).men.some((m) => m.lead && !m.fall), fallen: () => bodies.length, destroy() { dead = true; cancelAnimationFrame(raf); pic.close(); cv.remove(); } };
   }
-  TK.FieldCrowd = { create };
+  TK.FieldCrowd = { create, baker };
 })(globalThis.TK = globalThis.TK || {});

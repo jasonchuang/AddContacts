@@ -1513,6 +1513,40 @@ test('走動戰場：編隊的兵數加起來等於開戰兵數，武將各帶�
     if (troops >= 5000) assert.strictEqual(F.squads.filter((q) => q.side === 'a' && q.gen).length, 3);
   }
 });
+test('走動戰場：出征人數不限（#79）——每人一隊、最多八隊，多的隨軍；關隘也站得下；帶隊的單挑落敗由隨軍武將接替', () => {
+  const max = TK.TUNING.field.squadsMax, Fd = TK.Field;
+  for (const to of ['宛', '汝南', '襄陽']) for (let n = 1; n <= 14; n++) for (const pass of [false, true]) {
+    const { s, ctx } = fieldCase(to, ['曹操'], 15600), R = E.officers(s, ctx.city.id);
+    const pool = Object.values(s.generals).filter((g) => !R.includes(g)).slice(0, n);
+    ctx.atk.generals = pool; ctx.defGens = R.concat(Object.values(s.generals).filter((g) => !R.includes(g) && !pool.includes(g))).slice(0, n);
+    if (pass) TK.PASSES.push(ctx.city.id);
+    const F = Fd.create(s, ctx);
+    if (pass) TK.PASSES.pop();
+    for (const side of ['a', 'd']) {
+      const q = F.squads.filter((z) => z.side === side), led = q.filter((z) => z.gen).length;
+      assert(q.length <= max && led === Math.min(n, max), `${to} ${side} ${n} 人：${q.length} 隊、${led} 隊有武將`);
+      assert.strictEqual(F.reserve[side].length, n - led);
+    }
+    assert(F.squads.every((z) => Number.isInteger(z.x) && Number.isInteger(z.y) && Fd.cell(F, z.x, z.y).t !== 'cliff'), `${to} ${n} 人：有部隊沒地方站`);
+    assert.strictEqual(new Set(F.squads.map((z) => `${z.x},${z.y}`)).size, F.squads.length, `${to} ${n} 人：位置重疊`);
+    assert.strictEqual(Fd.sum(F, 'a'), ctx.A.troops); assert.strictEqual(Fd.sum(F, 'd'), ctx.D.troops);
+  }
+  const { s, ctx } = fieldCase('宛', ['曹操'], 15600);
+  ctx.atk.generals = Object.values(s.generals).slice(0, max + 1);
+  const F = Fd.create(s, ctx), next = F.reserve.a[0], lose = F.squads.find((z) => z.side === 'a' && z.gen), win = F.squads.find((z) => z.side === 'd');
+  Fd.duelEnd(F, win, lose);
+  assert(lose.gen === next.name && lose.gid === next.id && !F.reserve.a.length, '隨軍武將沒有接替');
+});
+test('出征：帶幾個武將就有幾個參戰，守城時城中武將全部參與（#79）', () => {
+  TK.SCENARIO = TK.SCENARIOS[0];
+  const s = E.newGame(TK.SCENARIO.factions.find((f) => /曹操/.test(f.ruler || f.name)).id, 5, 'free');
+  const from = E.citiesOf(s, s.player).map((c) => [c, E.neighbors(s, c.id).map((id) => s.cities[id]).find((t) => t.owner !== s.player)]).find((x) => x[1]), ids = [];
+  for (const g of Object.values(s.generals).filter((z) => z.faction === s.player && z.status === 'active').slice(0, 7)) { g.city = from[0].id; g.acted = false; ids.push(g.id); }
+  assert(ids.length > 3); from[0].troops = Math.max(from[0].troops, 20000);
+  E.normalize && E.normalize(s);
+  const r = E.exec(s, s.player, { type: 'attack', city: from[0].id, general: ids[0], generals: ids, target: from[1].id, troops: 5000 });
+  assert.strictEqual(r.battle.atk.generals.length, ids.length, '有武將沒跟上');
+});
 test('走動戰場：城牆擋路，打破城門後才走得進去；佔領本陣就獲勝', () => {
   const { s, ctx, F } = fieldCase('宛', ['曹操', '許褚', '典韋'], 15600), Fd = TK.Field;
   F.squads = F.squads.filter((q) => q.side === 'a').concat(Object.assign(F.squads.find((q) => q.side === 'd'), { x: 8, y: 0 }));

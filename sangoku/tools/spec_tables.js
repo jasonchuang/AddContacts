@@ -22,6 +22,7 @@ const DOCS = [
     [['routAttacker'], '攻方剩不到此比例且少於守方就敗退', '進攻方更早放棄'],
     [['retreatLoss'], '撤退時殿後損失', '撤退代價更高'],
     [['warnOdds', 'warnLeft'], '出征前提醒：估計勝算比低於此值要再確認；城中所剩兵力低於原本此比例且鄰近有敵城時提醒', '提醒更頻繁'],
+    [['aiArmy'], '電腦一次出征最多帶幾名武將（玩家不限人數；守城時城中武將全部參與）', '電腦進攻更強、後方武將更少'],
     [['phaseRounds'], '手動指揮時，每下一次指令打幾回合', '下指令的次數變少'],
     [['reinforceShare', 'reinforceKeep'], '城池被攻時，相鄰同勢力城市派出援軍的比例（超過留守量的部分）、至少留守兵數', '守城更容易、後方更空虛'],
   ] },
@@ -53,6 +54,8 @@ const DOCS = [
     [['show.men', 'show.menPhone', 'show.horseMen'], '（只影響演出）桌機、手機每隊畫幾個小兵：最少／最多／每幾個兵畫一個；騎兵隊的人數比例', '畫面更擁擠、手機較吃力'],
     [['show.stepMs', 'show.walkSpeed', 'show.runSpeed'], '（只影響演出）行軍走一格的毫秒數；小兵行軍、衝鋒的速度（格／秒）', '行軍演得更久；小兵跑得更快'],
     [['show.clashMs', 'show.volleyMs', 'show.bodyMs', 'show.sayMs'], '（只影響演出）混戰、箭雨、倒下的小兵消失、武將喊話的毫秒數', '演得更久'],
+    [['show.close.ms', 'show.close.men', 'show.close.menPhone'], '（只影響演出）交戰特寫的毫秒數；桌機、手機上人數較多的一方畫幾個小兵', '演得更久；場面更大、手機較吃力'],
+    [['show.close.speed', 'show.close.arrows', 'show.close.bodyMs', 'show.close.dust'], '（只影響演出）特寫的衝鋒速度（畫面寬／秒）、每秒幾枝箭、倒下的小兵消失的毫秒數、最多幾團塵土', '更快、更密'],
     [['show.dust'], '（只影響演出）畫面上最多幾團塵土', '塵土更濃、手機較吃力'],
   ] },
   { key: 'treasure', title: '寶物規則', effect: true, rows: [
